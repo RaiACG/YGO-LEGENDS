@@ -448,8 +448,8 @@ button.gallery-portrait:focus-visible,button.gallery-backdrop:focus-visible{outl
    background, whose transparent !important background wins over it, so it is off there. The shop's ultra glow and
    sparkle behind an open pack are not seen through the blurred backdrop and pause until it closes. */
 .pack-theatre.opening.game-vector-host{animation:none}
-:root:has(dialog.pack-theatre[open]) :is(.shop-product.shop-ultra,.shop-ultra .product-art){animation-play-state:paused}
-:root:has(dialog.pack-theatre[open]) :is(.shop-ultra .product-art::after,.shop-product.shop-ultra::before){animation-play-state:paused}
+:root.pack-theatre-open :is(.shop-product.shop-ultra,.shop-ultra .product-art){animation-play-state:paused}
+:root.pack-theatre-open :is(.shop-ultra .product-art::after,.shop-product.shop-ultra::before){animation-play-state:paused}
 /* Full-screen pack celebration; overlays never intercept controls. */
 .pack-theatre{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;margin:0}
 .pack-money{position:fixed;inset:0;width:100vw;height:100dvh;object-fit:fill;opacity:.65;background-size:100% 100%;background-repeat:no-repeat;background-position:center top}
@@ -1071,7 +1071,10 @@ html{width:100%;height:100%;overflow:hidden}body{width:100%;height:100vh;height:
 .duel-main,.field-wrap,.inspection,.lpbar{min-width:0}
 @media(orientation:portrait){.duel{padding-bottom:36px}}
 .tag-room-code{position:fixed;top:max(2px,calc(var(--safe-top) + 2px));right:calc(var(--screen-right) + 5px);z-index:190;padding:2px 5px;border-radius:4px;background:#071b24db;color:#ffffff;font-size:10px;line-height:12px;letter-spacing:1px;pointer-events:none}
-body:has(.tag-room-code){--screen-top:max(18px,calc(var(--safe-top) + 18px))}
+/* Perf (Dec 19): no body/:root :has() anywhere. Each one made the page re-check thousands of elements for every
+   effect a duel appends to <body>; the JS sets these classes instead (room-code-shown, settings-dialog-open,
+   reward-text-stage-on, reward-tally-open, pack-theatre-open, duel-on-screen). */
+body.room-code-shown{--screen-top:max(18px,calc(var(--safe-top) + 18px))}
 
 .choices button.selected{border-color:var(--ui-accent);box-shadow:0 0 0 2px rgba(var(--ui-accent-rgb),0.4);background:#345369}.selection-actions .inline-choice-confirm{padding:7px 14px;min-width:90px;flex:none}
 
@@ -2578,7 +2581,7 @@ body.toss-animating :is(.selection-dialog,.field-selection,.return-prompt,.react
 .zone[data-fx-power].reaction-picked{border-color:var(--ui-accent);box-shadow:0 0 0 2px var(--ui-accent),0 0 20px var(--ui-accent),inset 0 0 14px rgba(var(--ui-accent-rgb),0.6);z-index:2}
 .zone[data-fx-power].target-picked{box-shadow:0 0 24px var(--ui-accent);z-index:2}
 /* The floating Chain button would sit over the in-duel settings' toggles. */
-body:has(#modal[open] .settings-dialog) .floating-chain-control{display:none!important}
+body.settings-dialog-open .floating-chain-control{display:none!important}
 /* Settings → Effects: hidden at once, even mid-duel; the effect code itself stops on the next redraw. */
 .no-fx-flames .fx-flame-layer,.no-fx-lp .fx-danger,.no-fx-particles .duel-particles{display:none}
 .no-fx-flames .zone[data-fx-power]:not(.selectable,.reaction-available,.reaction-picked){background:#062b36b3;border-color:#a3afaa}
@@ -3026,7 +3029,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 :root[data-duel-theme="shadow-realm"] .duel .zone .power{background:#0d0618e6!important;color:#e6d4ff!important}
 :root[data-duel-theme="shadow-realm"] .duel .inspection{background:#0d0618f2!important;border-right:1px solid #7a3fd1!important}
 :root[data-duel-theme="shadow-realm"] .duel .inspection h3{color:#d9bfff!important}
-:root[data-duel-theme="shadow-realm"]:has(.duel) .bg-stage::after{content:"";position:absolute;inset:0;background:#14082c73;pointer-events:none}
+:root.duel-on-screen[data-duel-theme="shadow-realm"] .bg-stage::after{content:"";position:absolute;inset:0;background:#14082c73;pointer-events:none}
 :root[data-duel-theme="clean-tournament"] .duel{background:#0e1419!important}
 :root[data-duel-theme="clean-tournament"] .duel .lpbar{background:transparent!important;gap:10px!important;padding:4px 8px!important;height:auto!important}
 :root[data-duel-theme="clean-tournament"] .duel .life,:root[data-duel-theme="clean-tournament"] .duel .life.enemy{background:#18212a!important;border-radius:8px!important;box-shadow:none!important;border:0!important}
@@ -3042,7 +3045,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 :root[data-duel-theme="clean-tournament"] .duel .inspection h3{color:#fff!important}
 :root[data-duel-theme="clean-tournament"] .duel .field-wrap{perspective:none!important}
 :root[data-duel-theme="clean-tournament"] .duel .mat{transform:none!important}
-:root[data-duel-theme="clean-tournament"]:has(.duel) .bg-stage::after{content:"";position:absolute;inset:0;background:#0e14198c;pointer-events:none}
+:root.duel-on-screen[data-duel-theme="clean-tournament"] .bg-stage::after{content:"";position:absolute;inset:0;background:#0e14198c;pointer-events:none}
 :root[data-duel-theme="millennium-stone"] .duel{background:#1a140c!important}
 :root[data-duel-theme="millennium-stone"] .duel .lpbar{background:linear-gradient(#5c4f3c,#3a3024)!important;border-bottom:3px solid #d9b45c!important;box-shadow:inset 0 1px 0 #8a7a60,0 2px 6px #000}
 :root[data-duel-theme="millennium-stone"] .duel .life,:root[data-duel-theme="millennium-stone"] .duel .life.enemy{background:linear-gradient(#4a3f30,#2c241a)!important;border-radius:0!important}
@@ -3056,7 +3059,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 :root[data-duel-theme="millennium-stone"] .duel .zone .power{background:#231b11e6!important;color:#ffe9b0!important;font-family:Georgia,serif}
 :root[data-duel-theme="millennium-stone"] .duel .inspection{background:linear-gradient(#2c241af2,#1a140cf2)!important;border-right:3px solid #a68a56!important}
 :root[data-duel-theme="millennium-stone"] .duel .inspection h3{color:#ffe9b0!important;font-family:Georgia,serif}
-:root[data-duel-theme="millennium-stone"]:has(.duel) .bg-stage::after{content:"";position:absolute;inset:0;background:#2a1c0c6b;pointer-events:none}
+:root.duel-on-screen[data-duel-theme="millennium-stone"] .bg-stage::after{content:"";position:absolute;inset:0;background:#2a1c0c6b;pointer-events:none}
 :root[data-duel-theme="kaiba-hologram"] .duel{background:#030c16!important}
 :root[data-duel-theme="kaiba-hologram"] .duel .lpbar{background:#04121ecc!important;border-bottom:1px solid #4fe1ff!important;box-shadow:0 1px 8px #4fe1ff55}
 :root[data-duel-theme="kaiba-hologram"] .duel .life,:root[data-duel-theme="kaiba-hologram"] .duel .life.enemy{background:#061a2bcc!important;border-radius:0!important}
@@ -3070,9 +3073,9 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 :root[data-duel-theme="kaiba-hologram"] .duel .zone .power{background:#04121ee6!important;color:#d9f6ff!important;font-family:Consolas,monospace}
 :root[data-duel-theme="kaiba-hologram"] .duel .inspection{background:#04121ef2!important;border-right:1px solid #4fe1ff!important}
 :root[data-duel-theme="kaiba-hologram"] .duel .inspection h3{color:#d9f6ff!important}
-:root[data-duel-theme="kaiba-hologram"]:has(.duel) .bg-stage::after{content:"";position:absolute;inset:0;background:#02122273;pointer-events:none}
+:root.duel-on-screen[data-duel-theme="kaiba-hologram"] .bg-stage::after{content:"";position:absolute;inset:0;background:#02122273;pointer-events:none}
 /* The floating Chain button is in the top layer, so the clear backdrop would no longer cover it. */
-body:has(#modal.reward-text-stage) .floating-chain-control{display:none!important}
+body.reward-text-stage-on .floating-chain-control{display:none!important}
 
 .reward-best{margin:-6px 0 0;text-align:center;font:400 22px "YGO Display",Impact,"Arial Black",sans-serif;letter-spacing:.05em;color:#ffe066}
 
@@ -3794,7 +3797,7 @@ dialog:has(.lesson-done){overflow:hidden}
 :root[data-duel-theme="pixel-art"] .duel .zone .power{background:var(--pix-ink)!important;color:var(--pix-text)!important;text-shadow:1px 1px 0 #000}
 :root[data-duel-theme="pixel-art"] .duel .inspection{background:#141830f2!important;border-right:4px solid var(--pix-ink)!important;box-shadow:4px 0 0 0 #0007}
 :root[data-duel-theme="pixel-art"] .duel .inspection h3{color:var(--ui-accent)!important}
-:root[data-duel-theme="pixel-art"]:has(.duel) .bg-stage::after{content:"";position:absolute;inset:0;background:#0a0c1c5c;pointer-events:none}
+:root.duel-on-screen[data-duel-theme="pixel-art"] .bg-stage::after{content:"";position:absolute;inset:0;background:#0a0c1c5c;pointer-events:none}
 /* Pixel Art readability (user, 2026-11-19). Deck editor cards (solo, Tag, Draft: .draft-card-scroll) are not pixelated:
    the shared img[src] swap rules from pixel-art.js are undone here, and pixel-art.js never measures these pictures. */
 :root[data-duel-theme="pixel-art"] .draft-card-scroll img:not([src*="/pixel/"]){content:normal!important;image-rendering:auto!important}
@@ -4199,7 +4202,7 @@ button.start-run.start-run-unlock:disabled{opacity:1!important;filter:none!impor
 .shop-product.shop-deck::before{content:"";position:absolute;pointer-events:none;inset:0 auto 0 0;width:400%;z-index:-1;opacity:.9;background:linear-gradient(90deg,#ff4f8b,#ff9f43,#ffe45c,#5cf08f,#45c8ff,#8f6bff,#ff5fd2,#ff4f8b) 0 0/50% 100% repeat-x;will-change:transform;animation:roster-rainbow 6s steps(100) infinite}
 .shop-product.shop-deck .product-art>img{padding:4px;filter:drop-shadow(0 0 3px #000c)}
 .shop-product.shop-deck.sold{box-shadow:none}.shop-product.shop-deck.sold::before{animation:none;will-change:auto;opacity:.3}
-:root:has(dialog.pack-theatre[open]) .shop-product.shop-deck::before{animation-play-state:paused}
+:root.pack-theatre-open .shop-product.shop-deck::before{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.shop-product.shop-deck::before{animation:none;will-change:auto}}
 html.performance-mode .shop-product.shop-deck::before,html.compatibility-mode .shop-product.shop-deck::before{animation:none;will-change:auto}
 
@@ -5766,7 +5769,7 @@ button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px 
 :root[data-duel-theme="paper"] .duel .inspection{background:#2f2f2f!important;border-right:2px solid #ffffff!important}
 :root[data-duel-theme="paper"] .duel .inspection h3{color:#ffffff!important}
 /* A light coat of blackboard over the field's animated background, which shows through (user, Dec 15). */
-:root[data-duel-theme="paper"]:has(.duel) .bg-stage::after{content:"";position:absolute;inset:0;background:var(--board);opacity:.3;pointer-events:none}
+:root.duel-on-screen[data-duel-theme="paper"] .bg-stage::after{content:"";position:absolute;inset:0;background:var(--board);opacity:.3;pointer-events:none}
 :root[data-duel-theme="paper"] .duel.has-field>.game-vector-background>.bg-stage::after{display:none}
 
 /* My decks editor: blackboard page, paper deck button, white chalk for the small print. */

@@ -98,6 +98,8 @@ export function installVectorBackgrounds(app,modal,settings=()=>({})){
    else if(page.matches('.collector-page'))kind='rings';
    else if(simple)kind=page.matches('.shop')?'shop':'plain';
   }
+  // The duel Looks tint the backdrop while a duel is on screen (was :root:has(.duel), perf Dec 19).
+  document.documentElement.classList.toggle('duel-on-screen',!!document.querySelector('.duel'));
   setVectorBackground(target,kind,simple);syncPause();watch();
  }
  function queue(){if(!frame)frame=requestAnimationFrame(refresh)}
