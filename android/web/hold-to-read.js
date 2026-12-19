@@ -36,18 +36,28 @@ export function installHoldToRead({doc=document,win=window,modal,enabled,inDuel,
   if(press){finish();return}   // a second finger ends the hold
   if(e.pointerType!=='touch'||!e.isPrimary||modal.open||!inDuel()||!enabled())return;
   const el=readableCard(e.target,modal);if(!el)return;
-  const code=el.dataset.preview,p=press={id:e.pointerId,x:e.clientX,y:e.clientY,panel:null};
-  p.timer=setTimeout(()=>{
-   if(press!==p||!el.isConnected||el.dataset.preview!==code||modal.open||!inDuel())return;
-   p.panel=open(el)||null;
-   if(!p.panel)press=null;
-  },holdMs);
+  const p=press={id:e.pointerId,x:e.clientX,y:e.clientY,panel:null,el,code:el.dataset.preview};
+  p.timer=setTimeout(()=>read(p),holdMs);
+ },true);
+ const read=p=>{
+  clearTimeout(p.timer);
+  if(press!==p||p.panel||!p.el.isConnected||p.el.dataset.preview!==p.code||modal.open||!inDuel())return;
+  p.panel=open(p.el)||null;
+  if(!p.panel)press=null;
+ };
+ // Discord Dec 19 #6 (Chinopa, phone: holding stopped reading cards): a phone whose own touch-and-hold is quicker than
+ // HOLD_MS (Android 12+: 400 ms) sends contextmenu and then pointercancel, which ended the hold before it opened (or
+ // closed the window at once). That native long press on the held card is the hold itself, and a pointercancel once the
+ // window is open leaves it open; it then closes like any card window.
+ doc.addEventListener('contextmenu',e=>{
+  if(press&&!press.panel&&readableCard(e.target,modal)===press.el){e.preventDefault();read(press)}
  },true);
  doc.addEventListener('pointermove',e=>{
   if(!press||e.pointerId!==press.id||press.panel)return;
   if(Math.hypot(e.clientX-press.x,e.clientY-press.y)>=MOVE_PX)finish();
  },{capture:true,passive:true});
- for(const type of ['pointerup','pointercancel'])doc.addEventListener(type,e=>{if(press&&e.pointerId===press.id)finish()},true);
+ doc.addEventListener('pointerup',e=>{if(press&&e.pointerId===press.id)finish()},true);
+ doc.addEventListener('pointercancel',e=>{if(!press||e.pointerId!==press.id)return;if(press.panel){clearTimeout(press.timer);press=null}else finish()},true);
  win.addEventListener('blur',finish);
  doc.addEventListener('visibilitychange',()=>{if(doc.hidden)finish()});
  doc.addEventListener('click',e=>{

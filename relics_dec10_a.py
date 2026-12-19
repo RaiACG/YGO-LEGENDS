@@ -65,7 +65,8 @@ t:SetOperation(function()
  --[[relic-ask]] if not Duel.SelectYesNo(0,94) then return end
  Duel.Hint(HINT_SELECTMSG,0,HINTMSG_RTOHAND) local g=Duel.SelectMatchingCard(0,function(c) return c:IsSpellTrap() and c:IsAbleToHand() end,0,0,LOCATION_ONFIELD,1,1,nil)
  if #g>0 then Duel.SendtoHand(g,nil,REASON_EFFECT) end end)
-Duel.RegisterEffect(t,0) end'''
+Duel.RegisterEffect(t,0) end
+'''+__import__('approved_relic_effects').START_OF_MAIN1_WINDOW  # Discord Dec 19 #8: Cold Wave at the start of their Main Phase 1
 
 SCRIPTS={'retribution_ward':retribution_ward,'royal_guard':royal_guard,'spell_ambush':spell_ambush}
 

@@ -9,8 +9,10 @@ import approved_relics as ar
 
 # key, name, rules text, illustration (card name, or a custom image in data/relic-custom-art.json), pieces
 FUSED=[
- ('chaos_orb','Chaos Orb','LIGHT and DARK monsters you control gain 400 ATK.','Black Luster Soldier - Envoy of the Beginning',('light','dark')),
- ('four_elements','Four Elements','Monsters you control gain 200 ATK for each different Attribute among monsters you control.','Doriado',('ember','tide','gale','earth')),
+ # Discord Dec 19 #2 (Staruniva; user: "the ones coming from orbs should"): Chaos Orb and Four Elements boost DEF too, as
+ # their Orb pieces (200 ATK and DEF) do.
+ ('chaos_orb','Chaos Orb','LIGHT and DARK monsters you control gain 400 ATK/DEF.','Black Luster Soldier - Envoy of the Beginning',('light','dark')),
+ ('four_elements','Four Elements','Monsters you control gain 200 ATK/DEF for each different Attribute among monsters you control.','Doriado',('ember','tide','gale','earth')),
  # Harpie's Call joined the set (user, 2026-12-01): its starting-hand Harpie Ladies plus a Harpie's Pet Dragon from the Deck.
  ('harpie_nest',"Harpie Lady Sisters' Nest",'Add up to 3 random "Harpie Lady" from your Deck to your starting hand. Once per Duel, during either player\'s Standby Phase, if you have "Harpie\'s Pet Dragon" in your Deck: Special Summon it in Attack Position. Your "Harpie" monsters gain 800 ATK. The first time each turn that one or more of your "Harpie" monsters would be destroyed by battle or card effect, they are not destroyed.','Harpie Girl',('harpie_feather','harpies_of_a_feather','harpies_call')),
  ('zaloog_hideout',"Don Zaloog's Hideout",'Your "Dark Scorpion" monsters and "Don Zaloog" gain 800 ATK and can attack your opponent directly.','Don Zaloog',('scorpion_emblem','dark_scorpion_squad')),
@@ -19,7 +21,8 @@ FUSED=[
  ('necrovalley_throne','Necrovalley Throne','Add 1 "Necrovalley" to your starting hand. Your "Gravekeeper\'s" monsters gain 800 ATK/DEF. Your Field Spell cannot be destroyed.','Necrovalley',('necrovalley_tablet','gravekeepers_union')),
  # Fusion Gate (user, 2026-12-13): +500 ATK and any monster as any Fusion Material; Fusion Weapon (fusion_insignia) left the
  # game and its recipe the same day. Its pieces (user, 2026-12-19): Fusion Chamber, Tainted Goddess Blessing (in place of
- # Fusion Time) and Machine Foundry.
+ # Fusion Time) and Machine Foundry. Fusion Time's own effect, kept since Discord Dec 19 #41 while it was a piece, left with it;
+ # Tainted Goddess Blessing's needs nothing kept: any monster already is any Fusion Material.
  ('fusion_gate','Fusion Gate','Fusion Monsters you control gain 500 ATK. Any monster can be used as any Fusion Material for your Fusion Summons. During your Standby Phase, if you control no monsters, Special Summon 1 monster from your Fusion Deck.','Fusion Gate',('fusion_chamber','tainted_goddess_blessing','machine_foundry')),
  ('jar_of_greed','Jar of Greed','Gain 1 free reroll in each shop and 1 additional reroll for each shadow relic choice. Gain 1 free opponent reveal per encounter and 1 free boss reroll per boss encounter. Shop rerolls restock your character booster pack. Draw 1 additional card during your first turn. 1 relic in each shop costs 0 coins.','Jar Robber',('dice_jar','cyber_jar','morphing_jar_2')),
  ('second_coin_toss','Divine Gambler','You choose the results of all your coin tosses and dice rolls.','Lucky Chance',('lets_go_gambling','weighted_coins','weighted_dice','cursed_jesters_coin')),
@@ -246,8 +249,8 @@ def effect(kind):
  from approved_relic_effects import stat,phase,event,player_rule,STRONGHOLD
  key=kind[6:]
  both=lambda v,t='true':stat('EFFECT_UPDATE_ATTACK',v,t)+'\n'+stat('EFFECT_UPDATE_DEFENSE',v,t)
- if key=='chaos_orb':return stat('EFFECT_UPDATE_ATTACK',400,'c:IsAttribute(ATTRIBUTE_LIGHT|ATTRIBUTE_DARK)')
- if key=='four_elements':return stat('EFFECT_UPDATE_ATTACK','''function(e,c) local seen,n=0,0
+ if key=='chaos_orb':return both(400,'c:IsAttribute(ATTRIBUTE_LIGHT|ATTRIBUTE_DARK)')  # Discord Dec 19 #2: ATK/DEF
+ if key=='four_elements':return both('''function(e,c) local seen,n=0,0
  for m in Duel.GetMatchingGroup(Card.IsFaceup,0,LOCATION_MZONE,0,nil):Iter() do seen=seen|m:GetAttribute() end
  while seen>0 do n=n+(seen&1) seen=seen>>1 end return 200*n end''')
  if key=='harpie_nest':return stat('EFFECT_UPDATE_ATTACK',800,'c:IsSetCard(0x64)')+'''

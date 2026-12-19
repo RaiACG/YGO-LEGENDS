@@ -50,11 +50,14 @@ export function activationBlock(info){
  const sanctuary=spell&&(info.modifiers?.activeRelics?.[0]||[]).includes('cursed_spell_sanctuary'),sanctuaryName=()=>info.relicName?.('cursed_spell_sanctuary')||'Spell Sanctuary';
  if(sanctuary&&loc===L.HAND)return SANCTUARY.hand.replace('{0}',sanctuaryName());
  if(sanctuary&&(Number(info.status)&STATUS_SET_TURN))return SANCTUARY.setTurn.replace('{0}',sanctuaryName());
- const quick=spell&&(!!(T&TYPE_QUICKPLAY)||sanctuary),R=ACTIVATION_REASONS;
+ // Spell Ambush (relics_dec10_a.py): Set Spells have Quick-Play speed in the opponent's turn, the turn they were Set too
+ // (Discord Dec 19 #8: a Set Cold Wave read "It's your opponent's turn ... only in your Main Phase" under it).
+ const ambush=spell&&set&&info.turnPlayer!==0&&(info.modifiers?.activeRelics?.[0]||[]).includes('spell_ambush');
+ const quick=spell&&(!!(T&TYPE_QUICKPLAY)||sanctuary||ambush),R=ACTIVATION_REASONS;
  // Card rules first: they hold whatever the timing. A card whose own text makes an exception falls through.
  if(trap&&loc===L.HAND&&!/activate (this card )?(from|in) (your|the) hand/i.test(text))return R.trapInHand;
  // setTurnException: a face-up card of yours lets cards be activated the turn they are Set (Temple of the Kings).
- if(set&&(trap||quick)&&(Number(info.status)&STATUS_SET_TURN)&&!info.setTurnException&&!SET_TURN_TEXT.test(text))return trap?R.trapSetTurn:R.quickSetTurn;
+ if(set&&(trap||quick)&&(Number(info.status)&STATUS_SET_TURN)&&!info.setTurnException&&!ambush&&!SET_TURN_TEXT.test(text))return trap?R.trapSetTurn:R.quickSetTurn;
  const myTurn=info.turnPlayer===0,main=info.phase===PHASE_MAIN1||info.phase===PHASE_MAIN2;
  if(spell&&!quick){
   if(!myTurn)return R.spellOpponentTurn;

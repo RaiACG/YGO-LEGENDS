@@ -25,6 +25,21 @@ e:SetOperation(function(e,tp) done=true {operation} end) Duel.RegisterEffect(e,0
 # GetPlayersCount is 1: only the first Standby Phase counts, as before. Twin Eyes, Dark Lotus and Mulligan's Offer.
 TEAM_ONCE='local seen,done=0,false'
 
+# Discord Dec 19 #8 (TricMagic: a Set Cold Wave could not be activated at the start of the opponent's Main Phase 1 under
+# Spell Ambush; user: "will fix"). With Spell Sanctuary or Spell Ambush a Set Spell has Quick-Play speed in the opponent's
+# turn, but the core gives the non-turn player no chance to act when Main Phase 1 starts (processor.cpp Turn step 7), so a
+# Spell that can only be activated "at the start of Main Phase 1" (Cold Wave, the only one in the game: CheckPhaseActivity)
+# could never be. At that moment the relic offers it, and Duel.Activate opens a normal chain (Processors::ActivateEffect
+# checks the card can be activated, then the turn player may respond).
+START_OF_MAIN1_SPELLS='60682203'
+START_OF_MAIN1_WINDOW=f'''do local w=Effect.GlobalEffect() w:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) w:SetCode(EVENT_PHASE_START|PHASE_MAIN1)
+w:SetCondition(function(e,tp) return Duel.GetTurnPlayer()==1 end)
+w:SetOperation(function(e,tp) local g=Duel.GetMatchingGroup(function(c) local te=c:GetActivateEffect() return c:IsFacedown() and c:IsOriginalCode({START_OF_MAIN1_SPELLS}) and te~=nil and te:IsActivatable(tp) end,0,LOCATION_SZONE,0,nil)
+ local c=g:GetFirst() if not c then return end
+ --[[relic-ask]] if not Duel.SelectEffectYesNo(0,c) then return end
+ Duel.Activate(c:GetActivateEffect()) end)
+Duel.RegisterEffect(w,0) end'''
+
 def each_card(var,group):
  """The opening and closing Lua around a per-card loop that registers effects on the player's cards. In a Tag Duel the core
  keeps the partner's Deck, hand and Extra Deck aside until their turn, so a loop run once when the script loads never reaches
@@ -501,6 +516,7 @@ if not RogueAlmighty then for c in Duel.GetMatchingGroup(Card.IsFaceup,0,LOCATIO
   # field otherwise (effect::is_target). Ignition effects of face-up Spells are not card activations and keep their speed.
   out.append('do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_BECOME_QUICK) e:SetProperty(EFFECT_FLAG_SET_AVAILABLE) e:SetTargetRange(LOCATION_HAND|LOCATION_SZONE,0) e:SetTarget(function(e,c) return c:IsSpell() end) Duel.RegisterEffect(e,0) end')
   out.append(player_rule('EFFECT_CANNOT_ACTIVATE','function(e,re,tp) return re:IsHasType(EFFECT_TYPE_ACTIVATE) and re:IsActiveType(TYPE_SPELL) and re:GetHandler():IsLocation(LOCATION_HAND) end'))
+  out.append(START_OF_MAIN1_WINDOW)  # Discord Dec 19 #8: Cold Wave at the start of the opponent's Main Phase 1
  elif key=='scorching_strikes':
   # 10K survey shadow relic (user, 2026-11-25). The opponent's battle damage is halved and dealt at the end of the Damage
   # Step as effect damage, where Burn Proficiency, Damage Echo and Scorched Hourglass apply. Damage already prevented (0)

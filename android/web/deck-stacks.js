@@ -16,6 +16,9 @@ const browserValue=()=>{try{return localStorage.getItem(ON_KEY)}catch{return nul
 export function stacksOn(){const s=settingsOf();if(typeof s?.deckStacks==='boolean')return s.deckStacks;const old=browserValue();if(s&&typeof s==='object'&&old==='1'){s.deckStacks=true;saveSettings()}return old!=='0'}
 export function setStacks(on){try{localStorage.setItem(ON_KEY,on?'1':'0')}catch{}const s=settingsOf();if(s&&typeof s==='object'){s.deckStacks=!!on;saveSettings()}}
 
+// Most copies a stack shows as dots; more show as a count (Discord Dec 19 #12, stackButton).
+export const STACK_PIP_MAX=5;
+
 const keyOf=(run,i)=>run.card_mods&&run.card_mods[i]!==undefined?`${run.pool[i]}#${i}`:String(run.pool[i]);
 
 // `order` is the editor's visible order; returns the first index of each stack in that order, plus its copies.
@@ -49,9 +52,14 @@ export function stackButton(html,g,{attr,extra='',pane='',locked=false}){
  html=html.replace('<button ',`<button data-stack="${total}"${clear} `).replace('class="cardbtn','class="cardbtn stacked');
  if(single)html=html.replace(/class="cardbtn([^"]*) selected/,'class="cardbtn$1').replace('class="cardbtn',`class="cardbtn ${inDeck?'selected':''}`).replace(/aria-pressed="\w+"/,`aria-pressed="${inDeck>0}"`);
  const minus=single&&inDeck&&!locked?`<span class="stack-minus" role="button" aria-label="Take one copy out of the Deck" ${attr}="${g.in[g.in.length-1]}" data-stack-op="remove" ${extra}>−</span>`:'';
- const pips=(single?[...g.in.map(()=>1),...g.out.map(()=>0)]:g.all.map(()=>pane==='deck'?1:0)).slice(0,10);
  const label=single?`${inDeck} of ${total} copies in the Deck`:`${total} copies`;
- return html.replace(/<\/button>\s*$/,`<span class="stack-pips" aria-label="${label}">${pips.map(on=>`<i class="${on?'on':''}"></i>`).join('')}${total>10?`<b>+${total-10}</b>`:''}</span>${minus}</button>`);
+ // Discord Dec 19 #12 (Broken Limiter, 30 Pots of Greed): past STACK_PIP_MAX copies the dots ran off the tile. The
+ // user's pick (Dec 19): from 6 copies the stack shows ONE dot with the number in it: "4/9" (in the Deck / owned) in the
+ // single grid, filled while a copy is in the Deck; the copy count in a split-view pane. Up to 5 copies keep their dots.
+ if(total>STACK_PIP_MAX){const on=single?inDeck>0:pane==='deck';
+  return html.replace(/<\/button>\s*$/,`<span class="stack-pips counted" aria-label="${label}"><i class="stack-count${on?' on':''}">${single?`${inDeck}/${total}`:total}</i></span>${minus}</button>`)}
+ const pips=single?[...g.in.map(()=>1),...g.out.map(()=>0)]:g.all.map(()=>pane==='deck'?1:0);
+ return html.replace(/<\/button>\s*$/,`<span class="stack-pips" aria-label="${label}">${pips.map(on=>`<i class="${on?'on':''}"></i>`).join('')}</span>${minus}</button>`);
 }
 
 // Quick taps (Nori, Discord 2026-11-20): the grid is redrawn after each tap, and a tap made before the redraw used to

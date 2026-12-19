@@ -90,10 +90,29 @@ public final class MainActivity extends Activity {
     private static boolean bundled(Uri uri) {
         return "https".equals(uri.getScheme()) && HOST.equals(uri.getHost()) && uri.getUserInfo()==null && (uri.getPort()==-1 || uri.getPort()==443);
     }
+    /** Discord Dec 19 #34 (Jitna, Galaxy Note 10+ on Android 12; the same grey bars in GreatBabySas's Retroid photos):
+        on Android 14 and older the game left grey or black bars where the status bar, the navigation bar and the camera
+        cutout were. LAYOUT_STABLE alone keeps room for the hidden bars, and the default cutout mode keeps the game out of
+        the cutout's strip. Android 15 draws edge to edge for this targetSdk anyway, which is why it looked right there.
+        Now every version lays the game out over the whole screen, short-edge cutouts included; Settings › Display › Notch
+        Space (env(safe-area-inset-*)) still keeps the buttons clear of the cutout. Applied again when the window gets
+        focus back, because a dialog, the file picker or the share sheet can bring the bars back. */
+    private void edgeToEdge() {
+        final android.view.Window window=getWindow();
+        if(android.os.Build.VERSION.SDK_INT>=30)window.setDecorFitsSystemWindows(false);
+        final android.view.WindowManager.LayoutParams params=window.getAttributes();
+        if(params.layoutInDisplayCutoutMode!=android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES){
+            params.layoutInDisplayCutoutMode=android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            window.setAttributes(params);
+        }
+        window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+    @Override public void onWindowFocusChanged(boolean hasFocus) { super.onWindowFocusChanged(hasFocus); if(hasFocus)edgeToEdge(); }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         UpdateCleanupReceiver.clearInstalled(this);
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        edgeToEdge();
         web = new WebView(this); setContentView(web);
         // A controller's D-pad focusing the view before any touch made Android draw its grey focus highlight over the
         // whole game (Discord, 2026-11-15). The game draws its own controller cursor.

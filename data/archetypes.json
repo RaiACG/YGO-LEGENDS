@@ -82,7 +82,7 @@
    "setcode": 12450,
    "name": "Dark Magician Girl",
    "monsters": 2,
-   "name_changer": true
+   "name_changer": false
   },
   {
    "setcode": 94,

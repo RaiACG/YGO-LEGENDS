@@ -202,7 +202,13 @@ export function procedureChoices(options,ctx){
  const spellTrap=false,units=splitEffects(ctx.text(code),{spellTrap}),local=localParts(units,ctx.localText?.(code),spellTrap);
  const rule=units.map((u,i)=>({u,i})).filter(({u})=>/summon/i.test(u.text)&&(RULE.test(u.text)||/special summon (this card|it)\b|can be special summoned|must (first )?be special summoned/i.test(u.text)));
  const ownText=rule.map(({i})=>show(units,local,i)).join(' ');
- const usedRelics=new Set();let ownTaken=false;
+ // Discord Dec 19 #29 (GreenZanbato): a relic with several summoning sentences (Oblivion Fusion Destruction: from the Deck,
+ // then from the GY) gives one procedure per sentence, in its text's order; each was shown once, so its second procedure
+ // borrowed another relic's name and the first sentence's text.
+ const usedRelics=new Set(),relicUses=new Map();let ownTaken=false;
+ const summonParts=r=>{const units=splitEffects(r.text,{spellTrap:true});return {units,parts:units.map((u,i)=>/\byou can\b/i.test(u.text)&&/\b(?:special|fusion|ritual) summon/i.test(u.text)?i:-1).filter(i=>i>=0)}};
+ const take=r=>{const n=relicUses.get(r.name)||0,{units,parts}=summonParts(r);relicUses.set(r.name,n+1);if(n+1>=Math.max(1,parts.length))usedRelics.add(r.name);
+  if(parts.length<2)return relicPart(r,'Special Summon',ctx);return show(units,localParts(units,ctx.localRelic?.(r.text),true),parts[Math.min(n,parts.length-1)])};
  return options.map(desc=>{
   // A system-string procedure (Dragon Lord's Decree's 1104) is one of the relics that register it (passives.py grant
   // marks), when those are known: a relic whose text only fits the card did not give it (user, 2026-12-14).
@@ -212,13 +218,15 @@ export function procedureChoices(options,ctx){
   if(!ownTaken&&(where.none&&(ownText||!fits().length)||where.owner&&(where.owner===code||ctx.name(where.owner)===cardName||ctx.randomized?.(code)))){ownTaken=true;return {own:true,source:'',text:ownText}}
   if(scriptKnown&&where.owner&&ctx.hasCard(where.owner)&&ctx.name(where.owner)!==cardName&&!script.includes(String(where.owner)))return {own:false,source:ctx.name(where.owner),text:cardPart(where.owner,'Special Summon',ctx)};
   const relic=fits()[0];
-  if(relic){usedRelics.add(relic.r.name);return {own:false,source:relic.r.name,text:relicPart(relic.r,'Special Summon',ctx)}}
+  if(relic)return {own:false,source:relic.r.name,text:take(relic.r)};
   if(!ownTaken){ownTaken=true;return {own:true,source:'',text:ownText}}
   return {own:false,source:'',text:''};
  });
 }
 export function relicFit(text,name,{race='',attribute='',level=0,type=''}={}){
- if(!/special summon/i.test(text||''))return 0;
+ // Discord Dec 19 #29 (GreenZanbato): a relic that only Special Summons Tokens (Machine Duplication's Clone Token) never
+ // summons this card; it was named on XYZ-Dragon Cannon's Extra Deck summon for its Machine Type.
+ if(!/special summon/i.test(String(text||'').replace(/Special Summon (?:\d+|an?|one|two|three|as many)\b[^.;:]*?Tokens?\b/gi,'')))return 0;
  let s=0;
  if(name&&text.includes(`"${name}"`))s+=5;
  for(const word of String(race).split(/\s*\/\s*/).filter(Boolean))if(new RegExp(`\\b${word}\\b`,'i').test(text))s+=2;

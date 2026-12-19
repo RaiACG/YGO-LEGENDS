@@ -19,17 +19,34 @@ const boardCard=b=>String(b.text||'').includes('{board}');
 const oneCard=b=>(String(b.text||'').includes('{name}')||boardCard(b))&&!/\{names(_or)?\}/.test(String(b.text||''));
 function cardLookup(){
  const byName=new Map(),byId=new Map();
- for(const c of game.cards||[]){byName.set(String(c[1]).toLowerCase(),[c[0],c[1]]);byId.set(c[0],c[1])}
- for(const c of project.files['cards/cards.json']?.add||[])if(c.id&&c.name){byName.set(String(c.name).toLowerCase(),[Number(c.id),c.name]);byId.set(Number(c.id),c.name)}
+ const key=n=>String(n).trim().toLowerCase();
+ for(const c of game.cards||[]){byName.set(key(c[1]),[c[0],c[1]]);byId.set(c[0],c[1])}
+ // Discord Dec 19 #48: a game card this mod renames ("Changed game cards") is named as the mod names it; its old name
+ // still finds it.
+ for(const [id,c] of Object.entries(project.files['cards/cards.json']?.change||{}))if(c&&typeof c.name==='string'&&c.name.trim()&&byId.has(Number(id))){byName.set(key(c.name),[Number(id),c.name.trim()]);byId.set(Number(id),c.name.trim())}
+ for(const c of project.files['cards/cards.json']?.add||[])if(c.id&&c.name){byName.set(key(c.name),[Number(c.id),String(c.name).trim()]);byId.set(Number(c.id),String(c.name).trim())}
  return {byName,byId};
 }
-function readCards(text,key){
+// Discord Dec 19 #48 (魔王, Dec 18): an ID typed in the box came back as the card's name, and names with a comma
+// ("Makiu, the Magical Mist", "30,000-Year White Turtle", "Begone, Knave!") were then cut at the comma: "no card is named
+// "Makiu"". Pieces are joined back while they make a card's name (the longest first), and a name that would not read
+// back as the same card (a comma, or a mod card sharing a game card's name) stays its ID in the box (cardsBoxText).
+export function readCards(text,key){
  const {byName,byId}=cardLookup(),codes=[],names=[];
- for(const raw of String(text||'').split(/[,;\n]+/)){const t=raw.trim().replace(/^"|"$/g,'');if(!t)continue;
-  const hit=/^\d+$/.test(t)&&byId.has(Number(t))?[Number(t),byId.get(Number(t))]:byName.get(t.toLowerCase());
+ const parts=String(text||'').split(/([,;\n]+)/),find=t=>/^\d+$/.test(t)&&byId.has(Number(t))?[Number(t),byId.get(Number(t))]:byName.get(t.toLowerCase());
+ const clean=s=>s.trim().replace(/^"|"$/g,'').trim();
+ for(let i=0;i<parts.length;i+=2){
+  let hit=null,end=i;
+  for(let j=Math.min(parts.length-1,i+12);j>i&&!hit;j-=2){const t=clean(parts.slice(i,j+1).join(''));if(t&&!/^\d+$/.test(t)){hit=byName.get(t.toLowerCase())||null;if(hit)end=j}}
+  const t=clean(parts[i]);if(!hit){if(!t)continue;hit=find(t)}
   if(!hit)throw Error(`${key}: no card is named "${t}" (use the card's exact name or its ID).`);
-  codes.push(hit[0]);names.push(hit[1])}
+  codes.push(hit[0]);names.push(hit[1]);i=end}
  return {codes,names};
+}
+// The cards box's text for saved codes and names: each card by name, or by ID when its name would not read back as it.
+export function cardsBoxText(codes,names){
+ const {byName}=cardLookup();
+ return names.map((n,i)=>{const code=Number(codes?.[i]);return Number.isFinite(code)&&code>0&&(/[,;\n]/.test(n)||byName.get(String(n).trim().toLowerCase())?.[0]!==code)?String(code):n}).join(', ');
 }
 const B=()=>globalThis.Blockly;
 const CATS=[['conds','Conditions',200],['costs','Costs',20],['acts','Actions',120],['limits','Limits',290],['others','Others',60]];
@@ -217,8 +234,11 @@ function defineRelicBlocks(){
   args0:[relicField('card',{kind:'card'}),relicField('from',{kind:'from'}),{type:'field_dropdown',name:'RULE',options:[['by this rule','summon_procedure'],['ignoring its Summoning conditions','summon_procedure_ignoring']]}],
   message1:'cost / if %1',args1:[{type:'input_statement',name:'if',check:RELIC_LINK.if}],message2:'then %1',args2:[{type:'input_statement',name:'do',check:RELIC_LINK.do}],colour:260,
   tooltip:'A rule the relic gives a card: while you own the relic, you may Special Summon it this way, like Blue-Eyes Radiance. Costs ("send … to the GY", "pay … LP") and "once per turn" go in "cost / if"; "it" blocks in "then" act on the summoned monster.'});
- defs.push({type:'ygo_relic_effect',message0:'Effect',message1:'when %1',args1:[{type:'input_statement',name:'when',check:'relic_when'}],
-  message2:'if %1',args2:[{type:'input_statement',name:'if',check:RELIC_LINK.if}],message3:'do %1',args3:[{type:'input_statement',name:'do',check:RELIC_LINK.do}],colour:230,tooltip:'One effect. Leave "when" empty for an effect that is always active during duels. "When" also holds a summon rule (the "Summon rules" category).'});
+ // Discord Dec 19 #50 (Lunabell, Dec 15: "there's nothing to click on, on that block"): like a card's Effect block, a relic's
+ // says at the top whether it is always on. "Always on" is the effect with no "when" block (it applies while you own the
+ // relic); "when ..." waits for its moment. Saved as before: an always-on effect simply has no "when".
+ defs.push({type:'ygo_relic_effect',message0:'Effect %1',args0:[{type:'field_dropdown',name:'KIND',options:[['when … (a moment)','moment'],['always on','always']]}],message1:'when %1',args1:[{type:'input_statement',name:'when',check:'relic_when'}],
+  message2:'if %1',args2:[{type:'input_statement',name:'if',check:RELIC_LINK.if}],message3:'do %1',args3:[{type:'input_statement',name:'do',check:RELIC_LINK.do}],colour:230,tooltip:'One effect. "Always on": no "when" block, the effect is active during duels while you own it (an extra Normal Summon, piercing, ATK boosts...). "When …": it happens at the moment its "when" block names.'});
  B().defineBlocksWithJsonArray(defs);
  // Blocks that make a token get a token picker (tokens.js): the mod's Token cards, then the game's.
  const options=()=>[['— its own token','']].concat(tokenList().map(t=>[`${t.name}${t.mod?' (this mod)':''} · ${[t.race,t.attr].filter(Boolean).join('/')} ${t.atk}/${t.defense}`,String(t.id)]));
@@ -269,7 +289,7 @@ const NESTED=['tails_acts','bands'];
 function cardFields(item,type){
  const fields={},known=new Set(),tok=tokenOf(item),picked=new Set(tok?tokenKeys(item.k):[]);
  if(tok){fields.TOKEN=String(tok.id);picked.forEach(k=>known.add(k))}
- if(blockArgs(type).includes('CARDS')){const board=item.board_name||(item.board!=null&&item.board!==''?String(item.board):'');const names=item.names||(item.name?[item.name]:board?[board]:[]);if(names.length)fields.CARDS=names.join(', ');['names','codes','name','code','board','board_name'].forEach(k=>known.add(k))}
+ if(blockArgs(type).includes('CARDS')){const board=item.board_name||(item.board!=null&&item.board!==''?String(item.board):'');const names=item.names||(item.name?[item.name]:board?[board]:[]),codes=item.names?item.codes:item.name?[item.code]:[item.board];if(names.length)fields.CARDS=cardsBoxText(codes,names);['names','codes','name','code','board','board_name'].forEach(k=>known.add(k))}
  for(const input of B().Blocks[type]&&blockArgs(type))if(input.startsWith('P_')){
   const k=input.slice(2),v=item[k],options=dropdowns.get(type)?.get(input);
   if(picked.has(k))continue;
@@ -348,7 +368,7 @@ function buildState(kind,owner){
   const fieldsOf=(x,type)=>isCard(x)?cardFields({...x,k:x.k.slice(2)},type):rf(x);
   const rule=PROCEDURES.includes(e.when?.k);
   const w=rule?null:chain(e.when?[e.when]:[],x=>`ygo_relic_when__${x.k}`,rf),c=chain(e.if||[],typeOf('if'),fieldsOf),d=chain(e.do||[],typeOf('do'),fieldsOf);if(w)inputs.when=w;if(c)inputs.if=c;if(d)inputs.do=d;
-  if(rule){state.blocks.blocks.push({type:'ygo_relic_rule',x:20,y,fields:{P_card:e.when.card||'Blue-Eyes White Dragon',P_from:e.when.from||'hand',RULE:e.when.k},inputs});y+=50+26*(Math.max(1,(e.if||[]).length)+Math.max(1,(e.do||[]).length));return}state.blocks.blocks.push({type:'ygo_relic_effect',x:20,y,inputs});
+  if(rule){state.blocks.blocks.push({type:'ygo_relic_rule',x:20,y,fields:{P_card:e.when.card||'Blue-Eyes White Dragon',P_from:e.when.from||'hand',RULE:e.when.k},inputs});y+=50+26*(Math.max(1,(e.if||[]).length)+Math.max(1,(e.do||[]).length));return}state.blocks.blocks.push({type:'ygo_relic_effect',x:20,y,fields:{KIND:!e.when||e.when.k==='always'?'always':'moment'},inputs});
   // The next effect goes below this one (each block row is about 26 px): long effects no longer overlap the next.
   y+=70+26*(Math.max(1,e.when?1:0)+Math.max(1,(e.if||[]).length)+Math.max(1,(e.do||[]).length))})}
  return state;
@@ -359,12 +379,14 @@ function readWorkspace(kind,ws){
  if(kind==='card')return tops.filter(b=>b.type==='ygo_effect').map(b=>{const e={kind:b.getFieldValue('KIND')};for(const [cat] of CATS)e[cat]=readChain(b.getInputTargetBlock(cat),cat);return e});
  return tops.filter(b=>b.type==='ygo_relic_effect'||b.type==='ygo_relic_rule').map(b=>{
   const when=b.type==='ygo_relic_rule'?{k:b.getFieldValue('RULE'),card:b.getFieldValue('P_card'),from:b.getFieldValue('P_from')}:readChain(b.getInputTargetBlock('when'))[0];
+  // Discord Dec 19 #50: "always on" and a moment do not go together.
+  if(b.type==='ygo_relic_effect'&&b.getFieldValue('KIND')==='always'&&when&&when.k!=='always')throw Error('An effect set to "always on" has no "when" block: take the "when" block away, or set the effect to "when …".');
   return {when,if:readChain(b.getInputTargetBlock('if'),undefined,true),do:readChain(b.getInputTargetBlock('do'),undefined,true)}});
 }
 // For tests: load a value into a workspace without a window, and read it back.
-export function roundTrip(kind,owner){
+export function roundTrip(kind,owner,state=null){
  ensureDefined();const ws=new (B().Workspace)();
- try{B().serialization.workspaces.load(buildState(kind,owner),ws);return readWorkspace(kind,ws)}finally{ws.dispose()}
+ try{B().serialization.workspaces.load(state||buildState(kind,owner),ws);return readWorkspace(kind,ws)}finally{ws.dispose()}
 }
 
 // ---- The editor window -----------------------------------------------------------------------------------------------
@@ -427,7 +449,7 @@ export function openBlockEditor(kind,owner,onSave){
  // The other way round (Discord Dec 15, Lunabell's "Ancient Gears" relic): an always-on block (an extra Normal Summon,
  // piercing...) after a "when" moment saved fine here, then the game refused the relic (mod_relic_blocks.check).
  const stuck=kind==='card'?null:alwaysOnAfterMoment(v,game.relicBlocks.continuousOnly)[0];
- if(stuck){toast(`"${String(RB('do').find(b=>b.key===stuck.k)?.text||stuck.k).replace(/\{(\w+)\}/g,'…')}" is always active, so it cannot follow a "when" block: take the "when" block away (the effect then applies while you own the ${kind}), or write this effect in Lua.`,{level:'error',seconds:10});return}
+ if(stuck){toast(`"${String(RB('do').find(b=>b.key===stuck.k)?.text||stuck.k).replace(/\{(\w+)\}/g,'…')}" is always active, so it cannot follow a "when" block: take the "when" block away and set the effect to "always on" (it then applies while you own the ${kind}), or write this effect in Lua.`,{level:'error',seconds:10});return}
  if(kind==='curse'&&v.some(e=>curseOnly('when',e.when?.k)||(e.do||[]).some(b=>curseOnly('do',b.k)))){toast('A curse lasts one duel: take out the shop and after-duel blocks.',{level:'error'});return}onSave(v);close()};
 }
 

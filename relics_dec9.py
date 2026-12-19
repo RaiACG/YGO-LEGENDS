@@ -25,7 +25,8 @@ FUSED=[
  ('dimensional_sovereign','Dimensional Sovereign','Monsters you control gain 100 ATK for each banished card. Once per turn, during your Standby Phase: You can banish 1 card from your Deck. Each time a monster you control inflicts battle damage to your opponent: You can target 1 card in either GY; banish it. Once per turn, during your End Phase: You can target 1 of your banished monsters; Special Summon it.','Dimension Fusion',('exile_standard','omni_banishment','ghost_destruction')),
  ('inferno_crown','Inferno Crown',"FIRE monsters you control gain 400 ATK/DEF. Each time a FIRE monster you control is destroyed and sent to your GY: Inflict 1,000 damage to your opponent. Once per turn, if a FIRE monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to half that monster's original ATK.",'Infernal Flame Emperor',('ember','funeral_pyre')),
  ('maelstrom','Maelstrom','WATER monsters you control gain 400 ATK/DEF. Each time a WATER monster you control is destroyed by battle, return the monster that destroyed it to the hand. WATER monsters you control gain this effect.\n● Once per turn, during your Main Phase, if you control 3 or more face-up WATER monsters: You can target 1 card your opponent controls; return it to the hand.','Tornado Wall',('tide','riptide')),
- ('cyclone_crown','Cyclone Crown',"WIND monsters you control gain 400 ATK. Each time you Normal or Flip Summon a WIND monster: You can target 1 card your opponent controls; return it to the hand. When an opponent's monster declares an attack on a WIND monster you control, while it is the only monster you control: You can make that attack a direct attack.",'Raiza the Storm Monarch',('gale','tailwind')),
+ # Discord Dec 19 #2 (Staruniva): ATK/DEF like the other Orb-built crowns (Inferno Crown, Maelstrom, Gaia's Bulwark).
+ ('cyclone_crown','Cyclone Crown',"WIND monsters you control gain 400 ATK/DEF. Each time you Normal or Flip Summon a WIND monster: You can target 1 card your opponent controls; return it to the hand. When an opponent's monster declares an attack on a WIND monster you control, while it is the only monster you control: You can make that attack a direct attack.",'Raiza the Storm Monarch',('gale','tailwind')),
  ('gaias_bulwark',"Gaia's Bulwark","EARTH monsters you control gain 400 ATK/DEF. Any battle damage your opponent takes from battles involving a Defense Position EARTH monster you control is doubled. Attack Position monsters your opponent controls must attack, if able. Once per turn, at the start of your opponent's Battle Phase: You can change 1 Defense Position monster your opponent controls to face-up Attack Position.",'Granmarg the Rock Monarch',('earth','bedrock','cursed_barbarians_rage')),
  ('wildfire','Wildfire',"Pyro monsters you control gain 600 ATK. FIRE monsters you control gain 200 ATK/DEF. Each time a Pyro monster you control destroys an opponent's monster by battle: Inflict 1,000 damage to your opponent.",'Spirit of Flames',('storm_core','ember')),
 ]
@@ -91,14 +92,21 @@ def warrior_call(level4,position):
  if #s==0 then return end used=Duel.GetTurnCount() --[[relic-hint]] Duel.SpecialSummon(s,0,0,0,false,false,{position})''',
   f'used~=Duel.GetTurnCount() and {warrior} and Duel.GetLocationCount(0,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard({can},0,LOCATION_HAND,0,1,nil,e)')+' end'
 
+# Equip Spells whose equip effect only exists through their activation (its choice or cost is made then): 7 Completed
+# (ATK or DEF), Sword of the Soul-Eater (Tributes), Scroll of Bewitchment (Attribute), Psychic Blade (LP paid).
+ACTIVATION_ONLY_EQUIPS='86198326,5371656,10352095,75539614'
+
 def equip_carry(destroyed_only,once_per_turn):
  """Inherited Blade / Legacy of the Sword. Before a face-up monster you control leaves the field (destroyed only, for
  Inherited Blade), its Equip Spells are noted; the core then destroys them for having no target (REASON_LOST_TARGET)
  and they reach the GY. Outside any chain the player can equip each of them from the GY to another face-up monster they
  control that it can equip (its own equip limit, e.g. Warrior-only Equips). Inherited Blade is spent only when it does."""
  why=' and c:IsReason(REASON_DESTROY)' if destroyed_only else ''
+ # Discord Dec 19 #39 (李一依, 7 Completed came back with no ATK/DEF; user: excluded by the official rules): an Equip Spell
+ # whose bonus is chosen or paid for when it is activated has nothing to give when equipped without being activated, so
+ # it is never noted (ACTIVATION_ONLY_EQUIPS).
  return f'''do local used,marked,waiting=-1,{{}},{{}}
-local function equipspell(q) return q:IsType(TYPE_SPELL) and q:IsType(TYPE_EQUIP) end
+local function equipspell(q) return q:IsType(TYPE_SPELL) and q:IsType(TYPE_EQUIP) and not q:IsOriginalCode({ACTIVATION_ONLY_EQUIPS}) end
 local p=Effect.GlobalEffect() p:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) p:SetCode(EVENT_LEAVE_FIELD_P)
 p:SetOperation(function(e,tp,eg) for c in eg:Iter() do if c:IsControler(0) and c:IsLocation(LOCATION_MZONE) and c:IsFaceup(){why} then
  for q in c:GetEquipGroup():Iter() do if equipspell(q) then marked[q]=true end end end end end) Duel.RegisterEffect(p,0)
@@ -234,7 +242,7 @@ e:SetOperation(function(e) e:Reset() local g=Duel.GetMatchingGroup(function(c) r
 e:SetCondition(function() local a,t=Duel.GetAttacker(),Duel.GetAttackTarget()
  return a and a:IsControler(1) and t and t:IsControler(0) and t:IsFaceup() and t:IsAttribute(ATTRIBUTE_WIND) and Duel.GetFieldGroupCount(0,LOCATION_MZONE,0)==1 end)
 e:SetOperation(function() --[[relic-ask]] if not Duel.SelectYesNo(0,94) then return end --[[relic-hint]] Duel.ChangeAttackTarget(nil) end) Duel.RegisterEffect(e,0) end'''
-  return '\n'.join((stat('EFFECT_UPDATE_ATTACK',400,'c:IsAttribute(ATTRIBUTE_WIND)'),wind_bounce(True,False),direct))
+  return '\n'.join((both(400,'c:IsAttribute(ATTRIBUTE_WIND)'),wind_bounce(True,False),direct))  # Discord Dec 19 #2: ATK/DEF
  if key=='gaias_bulwark':
   # Discord, Dec 10 (Raka): "forcing the opponent to attack on a two augment fusion of really common peices is borked".
   # The user added the shadow relic Barbarian's Rage to the recipe and took the effect closer to it: only the opponent's

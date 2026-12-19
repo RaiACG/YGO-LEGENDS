@@ -22,7 +22,10 @@ import campaign as g
 FUSION=0x46  # The Polymerization/Fusion set names spells, not a monster family.
 # Kept off Name Changer's list (user, 2026-12-12): Horus the Black Flame Dragon. Since the card scripts come from one
 # EDOPro version (tools/card_scripts.py), Horus' Servant's script counts as support for it; the list stays as it was.
-NOT_FOR_NAME_CHANGER={0x1003}
+# Discord Dec 19 #14 (TricMagic, GNiko; user: "i missed the DMG one"): "Dark Magician Girl" (0x30a2) was offered only
+# because the "Dark Magician" checks (0x10a2) see their sub-archetypes, so it did nothing that "Dark Magician" doesn't;
+# nothing in the game checks "Dark Magician Girl" or "Magician Girl" itself.
+NOT_FOR_NAME_CHANGER={0x1003,0x30a2}
 # Game modules that build relic, loadout and fused-relic Lua (scanned for IsSetCard checks).
 # relics_dec9b (Discord, Dave, 2026-12-12: "Is it intended for the name changer to not consider the Agents an archetype?"):
 # the Dec 9 batch's Ninja, Knight and Agent relics check their archetypes there, so it is scanned too.

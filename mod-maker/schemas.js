@@ -381,15 +381,19 @@ export const CARD_FIELDS=({renamed,retitled=()=>{}})=>({
 // onArt). A changed card uses one or the other: each field hides while the other one holds a picture.
 const artOnly=id=>project.assets[`cards/art/${id}.jpg`]?.artOnly;
 const cardArtOnly=(id,onArt)=>({key:'_artonly',label:'Only the artwork',type:'asset',kind:'image',own:true,fixed:()=>artSourcePath(id)||ART_SOURCE(id)[0],
- show:()=>!!artSourcePath(id)||!['jpg','png'].some(x=>project.assets[`cards/art/${id}.${x}`]),
+ // Discord Dec 19 #52 (Yoshi, Dec 17: "is it possible to just change a card image and leave the rest untouched? ... i dont
+ // find it"): a card picture made from art whose art file was then deleted (Pictures & sounds) hid both picture fields.
+ // This one now also shows then, and the whole-card one shows whenever no art file is there.
+ show:()=>!!artSourcePath(id)||artOnly(id)||!['jpg','png'].some(x=>project.assets[`cards/art/${id}.${x}`]),
  suggest:(o,f,ext)=>`cards/art-source/${id}.${ext==='png'?'png':'jpg'}`,uploaded:(o,path)=>{for(const p of ART_SOURCE(id))if(p!==path)delete project.assets[p];onArt?.()},removed:()=>onArt?.(true),
  hint:'Art for the art box: the card keeps its own name, frame, stars and text, and only its artwork changes.'});
+// The pictures come first (Discord Dec 19 #52): changing only a card's picture is the most common change.
 export const CHANGE_FIELDS=(base,id,{onArt}={})=>[
+ cardArtOnly(id,onArt),
+ {...cardArt(id),show:()=>!artSourcePath(id)},
  {key:'name',label:'Name',type:'text',placeholder:base.name||''},
  {key:'atk',label:'ATK (text)',type:'number',placeholder:base.atk??'',show:()=>MONSTER_TYPES.includes(base.type)},
  {key:'defense',label:'DEF (text)',type:'number',placeholder:base.defense??'',show:()=>MONSTER_TYPES.includes(base.type)},
- {...cardArt(id),show:()=>!artSourcePath(id)&&!artOnly(id)},
- cardArtOnly(id,onArt),
  {key:'desc',label:'Card text',type:'textarea',rows:6,base:base.desc||'',placeholder:base.desc||'',hint:'Starts as the game\'s text: edit it here. Empty it to go back to the game\'s text.'},
  {key:'data',label:'What duels use (EDOPro data)',type:'json',hint:'Change it with the text and stats, e.g. {"attack": 500, "defense": 400, "level": 4}.'}];
 export function nextCardId(){const used=new Set((mine('cards/cards.json').add||[]).map(c=>Number(c.id)));let id=201000001;while(used.has(id))id++;return id}

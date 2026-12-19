@@ -28,6 +28,19 @@ const gapMarkup=(id,h)=>h>0?`<div class="deck-gap" data-deck-gap="${id}" aria-hi
 // Big grids always end with the marker (hidden once the last tile is drawn), so the pass can find the grid.
 const marker=(id,rest)=>`<div class="deck-more" data-deck-more="${id}" aria-hidden="true"${rest>0?'':' hidden'}>+${Math.max(0,rest)}</div>`;
 
+// Discord Dec 19 #17 (Commander C, iPhone): with stacks or split panes every tap redraws the grid, and the new lazy
+// pictures came up blank for a moment, so the whole editor flashed on each card added. A picture that is already shown
+// and unchanged is moved into the new markup instead of being loaded again. One pass over the grid's pictures.
+export function redrawKeepingImages(el,html){
+ const kept=new Map();
+ for(const img of el.querySelectorAll('img')){
+  if(!img.complete||!img.naturalWidth)continue;
+  const key=img.outerHTML,list=kept.get(key);if(list)list.push(img);else kept.set(key,[img]);
+ }
+ el.innerHTML=html;
+ if(kept.size)for(const img of el.querySelectorAll('img')){const old=kept.get(img.outerHTML)?.pop();if(old)img.replaceWith(old)}
+}
+
 function scroller(el){for(let p=el.parentElement;p;p=p.parentElement){const y=getComputedStyle(p).overflowY;if((y==='auto'||y==='scroll')&&p.scrollHeight>p.clientHeight)return p}return null}
 const make=html=>{const tmp=document.createElement('template');tmp.innerHTML=html;return tmp.content};
 const top=el=>el.getBoundingClientRect().top;

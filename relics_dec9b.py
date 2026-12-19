@@ -355,7 +355,9 @@ Duel.RegisterEffect(e,0) end'''
  return None
 
 def fusion_banish(where):
- """Soul Fusion's procedure with the materials banished from the Deck or the GY, each once per Duel."""
+ """Soul Fusion's procedure with the materials banished from the Deck or the GY, each once per Duel.
+ Discord Dec 19 #29 (GreenZanbato): only a monster that can be Fusion Summoned (official rulings): XYZ-Dragon Cannon and
+ other "must first be Special Summoned by banishing" monsters are not, like with Fusion Gate."""
  from approved_relic_effects import each_card
  start,finish=each_card('fc','Duel.GetMatchingGroup(Card.IsType,0,LOCATION_EXTRA,0,nil,TYPE_FUSION)')
  return f'''do local used=false
@@ -363,7 +365,7 @@ local function mats(tp) return Duel.GetMatchingGroup(function(c) return c:IsMons
 {start}
  local e=Effect.CreateEffect(fc) e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_SPSUMMON_PROC) e:SetProperty(EFFECT_FLAG_UNCOPYABLE) e:SetRange(LOCATION_EXTRA) e:SetValue(SUMMON_TYPE_FUSION)
  e:SetCondition(function(e,c) if c==nil then return true end if used then return false end local tp=c:GetControler()
-  return Duel.GetLocationCountFromEx(tp,tp,nil,c)>0 and c:CheckFusionMaterial(mats(tp),nil,tp) end)
+  return Duel.GetLocationCountFromEx(tp,tp,nil,c)>0 and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false) and c:CheckFusionMaterial(mats(tp),nil,tp) end)
  e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,c)
   if chk==0 then return c:CheckFusionMaterial(mats(tp),nil,tp) end
   local sg=Duel.SelectFusionMaterial(tp,c,mats(tp),nil,tp)
@@ -389,12 +391,14 @@ a:SetOperation(function(e) local list=waiting waiting={} local g=Group.CreateGro
  --[[relic-hint]] Duel.SpecialSummon(g,0,0,0,false,false,POS_FACEUP) end) Duel.RegisterEffect(a,0) end'''
 
 def overwhelming_power():
- from approved_relic_effects import event,phase
+ from approved_relic_effects import event,phase,TEAM_ONCE
  big='function(c,e) return c:IsMonster() and c:IsLevelAbove(7) and c:IsCanBeSpecialSummoned(e,0,0,false,false) end'
- # The first Standby Phase of yours, whether or not anything could be summoned then.
- first=f'''do local seen=false local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY)
-e:SetCondition(function() return not seen and Duel.GetTurnPlayer()==0 end)
-e:SetOperation(function(e) seen=true if Duel.GetLocationCount(0,LOCATION_MZONE)<=0 then return end local g=Duel.GetMatchingGroup({big},0,LOCATION_DECK,0,nil,e) if #g==0 then return end
+ # The first Standby Phase of yours, whether or not anything could be summoned then. In a Tag Duel each member's first
+ # one, once per team (TEAM_ONCE): it resolves for the first member with a free zone and a Level 7+ in their Deck (Discord
+ # Dec 19 #18, Unlucky_Alby: it summoned only when the first duelist's Deck had one).
+ first=f'''do {TEAM_ONCE} local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY)
+e:SetCondition(function() return not done and seen<Duel.GetPlayersCount(0) and Duel.GetTurnPlayer()==0 end)
+e:SetOperation(function(e) seen=seen+1 if Duel.GetLocationCount(0,LOCATION_MZONE)<=0 then return end local g=Duel.GetMatchingGroup({big},0,LOCATION_DECK,0,nil,e) if #g==0 then return end done=true
  --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_SPSUMMON) local s=g:Select(0,1,1,nil) --[[relic-hint]] Duel.SpecialSummon(s,0,0,0,false,false,POS_FACEUP) end)
 Duel.RegisterEffect(e,0) end'''
  # Boss Monster's negation, once per turn, then the targeted monsters gain 500 ATK.

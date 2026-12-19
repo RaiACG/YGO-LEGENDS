@@ -186,7 +186,12 @@ const optionalActivation=c=>c?.location===SZONE&&!(Number(c.position)&5)&&String
 // and nothing to tell apart, so there is no order for the player to pick; the first one goes.
 const OFF_BOARD=0x10|0x20;
 const interchangeable=m=>{const s=m.selects||[];return s.length>1&&s.every(c=>c&&Number(c.code)&&c.code===s[0].code&&String(c.description??'')===String(s[0].description??'')&&Number(c.controller)===Number(s[0].controller)&&(Number(c.location)&OFF_BOARD)&&!(Number(c.location)&~OFF_BOARD))};
-function soleMandatory(m){if(m.forced&&interchangeable(m))return 0;const left=(m.selects||[]).map((c,i)=>({c,i})).filter(x=>!optionalActivation(x.c));return left.length===1&&m.selects.length>1?left[0].i:null}
+// Discord Dec 19 #20 (real birb, Dec 16): Infernalqueen Archfiend asked "Gain ATK" or "Effect 2" (its 500 LP Standby payment,
+// a continuous effect with no text of its own) every Standby Phase. One card in one zone with one described mandatory trigger
+// and the rest text-less continuous effects of the same phase: the trigger goes first. That is never worse for its
+// controller (paying first could destroy the card before its trigger), and the payment follows on its own.
+const ownPhaseOrder=m=>{const s=m.selects||[],first=s[0];if(s.length<2||Number(m.spe_count)||!s.every(c=>c&&Number(c.code)&&c.code===first.code&&Number(c.controller)===Number(first.controller)&&Number(c.location)===Number(first.location)&&Number(c.sequence)===Number(first.sequence)&&(Number(c.location)&0x0c)))return null;const described=s.map((c,i)=>String(c.description??'0')!=='0'?i:-1).filter(i=>i>=0);return described.length===1?described[0]:null};
+function soleMandatory(m){if(m.forced&&interchangeable(m))return 0;if(m.forced){const own=ownPhaseOrder(m);if(own!==null)return own}const left=(m.selects||[]).map((c,i)=>({c,i})).filter(x=>!optionalActivation(x.c));return left.length===1&&m.selects.length>1?left[0].i:null}
 
 // Relic triggers (user, 2026-11-17) are run effects registered with the duel, with no card behind them (code 0,
 // location 0). They have no place on the board to tap, so they always activate first; the player's own cards
@@ -223,11 +228,16 @@ export function automaticChainResponse(m,skipOptional,M,R){
  return null;
 }
 
+// The core's Type bits in order (RACE_WARRIOR = 1 ... RACE_ILLUSION), as feedback-ui.js monsterTypes.
+const LIVE_TYPES=['Warrior','Spellcaster','Fairy','Fiend','Zombie','Machine','Aqua','Pyro','Rock','Winged Beast','Plant','Insect','Thunder','Dragon','Beast','Beast-Warrior','Dinosaur','Fish','Sea Serpent','Reptile','Psychic','Divine-Beast','Creator God','Wyrm','Cyberse','Illusion'];
 export function liveCardFacts(base,live,cards){
  const attributes={1:'EARTH',2:'WATER',4:'FIRE',8:'WIND',16:'LIGHT',32:'DARK',64:'DIVINE'};
  const attribute=typeof live.attribute==='number'?Object.entries(attributes).filter(([bit])=>live.attribute&Number(bit)).map(([,name])=>name).join(' / ')||base.attribute:live.attribute||base.attribute;
  // Only monsters have a live Type. Spells and Traps keep their own subtype (race 0 would match the first such card).
- const race=base.data?.type&1?cards.find(c=>c.data?.type&1&&c.race&&String(c.data?.race)===String(live.race))?.race||base.race:base.race;
+ let race=base.data?.type&1?cards.find(c=>c.data?.type&1&&c.race&&String(c.data?.race)===String(live.race))?.race||base.race:base.race;
+ // Discord Dec 19 #49 (Deds): a monster with several Types (Genetic Override gives every one) showed only its printed Type.
+ // They are listed like several Attributes ("Warrior / Spellcaster / ...").
+ if(base.data?.type&1){let bits=0n;try{bits=BigInt(live.race??0)}catch{}if(bits&(bits-1n))race=LIVE_TYPES.filter((_,i)=>bits&(1n<<BigInt(i))).join(' / ')||race}
  return {...base,attribute,race,atk:live.attack??base.atk,defense:live.defense??base.defense,level:live.level??base.level,data:{...base.data,race:live.race??base.data.race,attribute:live.attribute??base.data.attribute}};
 }
 

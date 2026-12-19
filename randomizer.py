@@ -4032,9 +4032,23 @@ def _lua(value):
  if isinstance(value,list):return '{'+','.join(_lua(v) for v in value)+'}'
  return '{'+','.join(f'{k}={_lua(v)}' for k,v in value.items())+'}'
 
+def named_code(card):
+ """Discord Dec 19 #23 (ripidion, Dec 17): a randomized card that has a real card's name is a card with that name (official
+ rulings), so effects that name it find it: King of the Swamp adds a randomized "Polymerization". EDOPro scripts check
+ passcodes, so the card also carries the real card's code (EFFECT_ADD_CODE). Win pieces never keep their names
+ (WIN_PIECE_NAMES) and a bootleg name is no real card's. 0 when the name is not that real card's."""
+ real=_POOL_BY_ID.get(card.get('name_from'))
+ if not real or real.get('name')!=card.get('name') or real['id']==card.get('id') or card.get('name') in WIN_PIECE_NAMES:return 0
+ return int(real['id'])
+
 def card_script(card):
- if card.get('effects') is not None:return _deal_script(card)
- return _roll_script(card)
+ script=_deal_script(card) if card.get('effects') is not None else _roll_script(card)
+ named=named_code(card)
+ if named:script=script.replace('function s.initial_effect(c) ',
+  'function s.initial_effect(c) local named=Effect.CreateEffect(c) named:SetType(EFFECT_TYPE_SINGLE) '
+  'named:SetProperty(EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE) named:SetCode(EFFECT_ADD_CODE) '
+  f'named:SetValue({named}) c:RegisterEffect(named) ',1)
+ return script
 
 def _deal_script(card):
  rand={'slot':card['slot'],'frame':card.get('frame',''),'effects':[]}

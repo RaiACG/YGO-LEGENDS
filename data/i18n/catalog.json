@@ -36703,6 +36703,24 @@
  },
  {
   "group": "relic",
+  "en": "LIGHT and DARK monsters you control gain 400 ATK/DEF.",
+  "kind": "exact",
+  "ctx": "relic effect (chaos_orb)"
+ },
+ {
+  "group": "relic",
+  "en": "Monsters you control gain 200 ATK/DEF for each different Attribute among monsters you control.",
+  "kind": "exact",
+  "ctx": "relic effect (four_elements)"
+ },
+ {
+  "group": "relic",
+  "en": "WIND monsters you control gain 400 ATK/DEF. Each time you Normal or Flip Summon a WIND monster: You can target 1 card your opponent controls; return it to the hand. When an opponent's monster declares an attack on a WIND monster you control, while it is the only monster you control: You can make that attack a direct attack.",
+  "kind": "exact",
+  "ctx": "relic effect (cyclone_crown)"
+ },
+ {
+  "group": "relic",
   "en": "Once per Duel, during either player's Standby Phase, if you have \"Toon World\" in your Deck: Place it face-up in your Spell & Trap Zone.",
   "kind": "exact",
   "ctx": "relic effect (toon_premiere)"
@@ -36760,6 +36778,24 @@
   "en": "Ritual Monsters in your Main Deck are placed in your Extra Deck instead. Once per Duel, during either player's Standby Phase, if you have a Ritual Monster in your Extra Deck: Special Summon 1 of them at random, ignoring its Summoning conditions. You can Ritual Summon Ritual Monsters from your Extra Deck with Ritual Spell Cards in your hand, by banishing monsters from your hand or GY whose total Levels equal or exceed its Level instead of Tributing. Each time a Ritual Monster is Special Summoned to your field: Draw 2 cards.",
   "kind": "exact",
   "ctx": "relic effect (thousand_hand_rite)"
+ },
+ {
+  "group": "ui",
+  "en": "Drew {0} (revealed)",
+  "kind": "pattern",
+  "ctx": "Dec 19 (Discord #7): duel log lines for cards that reach a hand in the open (duel.js logOpenHand)"
+ },
+ {
+  "group": "ui",
+  "en": "Added {0} to the hand (revealed)",
+  "kind": "pattern",
+  "ctx": "Dec 19 (Discord #7): duel log lines for cards that reach a hand in the open (duel.js logOpenHand)"
+ },
+ {
+  "group": "ui",
+  "en": "Revealed {0}",
+  "kind": "pattern",
+  "ctx": "Dec 19 (Discord #7): duel log lines for cards that reach a hand in the open (duel.js logOpenHand)"
  },
  {
   "group": "relic",

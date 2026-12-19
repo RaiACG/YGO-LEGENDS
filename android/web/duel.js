@@ -212,6 +212,30 @@ export class MobileDuel extends DuelEngine {
   hash=Math.imul(hash^(hash>>>16),0x7feb352d);hash=(hash^(hash>>>15))>>>0;
   return allowed.get(Number(pool[hash%pool.length][0]));
  }
+ // Discord Dec 19 #7 (TricMagic, Dec 17): the duel log names cards that reach a hand in the open: a draw or an add while that
+ // hand is kept revealed (Ceremonial Bell, Eye of Truth) or the drawn card was face-up on the Deck, and a hand card revealed
+ // to the other player (a searched card). Only public cards: both human seats read this log (tag-duel.js seatLogs).
+ logOpenHand(m){
+  const who=p=>p===0?'You · ':'Opponent · ',open=c=>!!(c&&(c.isPublic||c.is_public));
+  const list=codes=>codes.map(code=>this.name(code)).join(', ');
+  if(m.type===M.DRAW){
+   const hand=this.query(m.player,L.HAND).filter(Boolean);
+   const shown=(m.drawn||[]).filter(d=>Number(d.code)&&((d.position&5)||hand.some(c=>c.code===Number(d.code)&&open(c)))).map(d=>Number(d.code));
+   if(shown.length)this.logs.unshift(who(m.player)+'Drew '+list(shown)+' (revealed)');
+  }
+  if(m.type===M.MOVE&&m.to?.location===L.HAND&&m.from?.location!==L.HAND&&Number(m.card)){
+   const hand=this.query(m.to.controller,L.HAND),at=hand[m.to.sequence],code=Number(m.card);
+   if(at?.code===code?open(at):hand.some(c=>c?.code===code&&open(c)))this.logs.unshift(who(m.to.controller)+'Added '+this.name(code)+' to the hand (revealed)');
+  }
+  if(m.type===M.CONFIRM_CARDS&&this.name(this.effect?.code)!=='Ordeal of a Traveler'){
+   // A card already kept revealed was logged when it arrived.
+   for(const side of [0,1]){
+    if(side===m.player)continue;
+    const hand=this.query(side,L.HAND),shown=(m.cards||[]).filter(c=>c.location===L.HAND&&c.controller===side&&c.code&&!open(hand[c.sequence])).map(c=>c.code);
+    if(shown.length)this.logs.unshift(who(side)+'Revealed '+list(shown));
+   }
+  }
+ }
  handRevealed(viewer,c){return !!c?.code&&(!!c.isPublic||!!c.is_public||this.revealedHands?.[viewer]?.[c.controller+':'+c.sequence]===c.code);}
  // A relic's prompt names its relic, whatever the motion settings (Discord, Deds, 2026-11-21: several relics asked at
  // the start of a duel and the art cue alone was skipped). passives.py sends a relic hint just before each relic prompt:
@@ -358,6 +382,7 @@ export class MobileDuel extends DuelEngine {
   }
   this.ordealMemory(m);
   this.handMemory(m);
+  this.logOpenHand(m);
   if(m.type===M.SHUFFLE_HAND||m.type===M.TAG_SWAP||m.type===M.MOVE&&[m.from?.location,m.to?.location].includes(L.HAND)){
    const sides=[M.SHUFFLE_HAND,M.TAG_SWAP].includes(m.type)?[m.player]:[m.from?.controller,m.to?.controller];
    for(const known of this.revealedHands)for(const key of Object.keys(known))if(sides.includes(Number(key.split(':')[0])))delete known[key];
@@ -1186,6 +1211,10 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
     else if((hostileEquip||/destroy|banish|return.*hand|take control/.test(text))&&[L.MZONE,L.SZONE].includes(c.location))x.score=(c.controller!==p?10000:-10000)+(field&&visible(field)?atk(field):800)+(c.controller!==p&&field&&visible(field)&&!hostileEquip&&!/take control/.test(text)?smart.targetValue(field)/1000-(smart.battleFodder(field)?2000:0):0); // flag Dec 7 (89f178004a, 30e268f94c): ties go to the bigger threat; battle fodder last
     else x.score=(unseenFoe(field)?1000:atk(c))+(c.controller===p?200:0);
    }
+   // Discord Dec 19 #45 (real birb): a monster of theirs our effect cannot touch (Normal Barrier...) goes below every one of
+   // theirs it can, but stays above our own cards.
+   if(m.type===M.SELECT_CARD&&!targetAttack&&smart.unaffectedTarget){const foes=candidates.filter(x=>x.c.controller!==p),wasted=foes.filter(x=>smart.unaffectedTarget(fxN,x.c)),hit=foes.filter(x=>!wasted.includes(x)&&Number.isFinite(x.score));
+    if(wasted.length&&hit.length){const floor=Math.min(...hit.map(x=>x.score));for(const x of wasted)x.score=Math.min(x.score,floor-1);}}
    candidates.sort(rank);if(targetAttack&&m.can_cancel&&this.attacker.canStop!==false&&candidates.every(x=>x.score===-Infinity))return {type:R.SELECT_CARD,indicies:null};
    // flag Dec 11 (556a5b17): a forced attack (Barbarian's Rage, Gaia's Bulwark) where every target wins went into the 2150 ATK
    // Crass Clown, not the 1600 ATK Mystic Tomato: the cheapest loss then, a Defense Position target first (our monster lives).

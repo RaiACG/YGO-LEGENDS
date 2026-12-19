@@ -1301,7 +1301,11 @@ body:has(.tag-room-code){--screen-top:max(18px,calc(var(--safe-top) + 18px))}
 
 .collector-surrender-actions,.relic-skip-actions{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:12px}
 .relic-skip-actions>.duel-confirm,.relic-skip-actions>.duel-cancel{flex:none;margin:0}
-.collector-content>.collector-introduction:has(~.collector-roster)>.collector-guide-panel{flex-shrink:0}.collector-surrender-actions>.duel-confirm,.collector-surrender-actions>.duel-cancel{flex:none;margin:0}
+.collector-content>.collector-introduction:has(~.collector-roster)>.collector-guide-panel{flex-shrink:0}
+/* Discord Dec 19 #21: beside the roster the introduction has a fixed height, and its grid rows shrank the open panel
+   (overflow:hidden) instead of scrolling, so the rest of its text was cut off. Rows keep their full height now. */
+.collector-introduction{grid-auto-rows:max-content}
+.collector-surrender-actions>.duel-confirm,.collector-surrender-actions>.duel-cancel{flex:none;margin:0}
 .collector-prize-confirm{width:78px!important;height:78px!important;min-width:78px!important;min-height:78px!important}.collector-prize-confirm .duel-decision-icon{font-size:48px!important}.collector-prize-confirm:not(:disabled){box-shadow:none!important}.collector-prize-confirm:disabled{opacity:.45!important;filter:grayscale(1);box-shadow:none!important}
 .collector-prize-confirm{border-radius:50%!important}.collector-prize-confirm .duel-decision-icon{width:74px!important;height:74px!important}.collector-prize-confirm:not(:disabled) .duel-decision-icon{box-shadow:none}.collector-prize-confirm:disabled .duel-decision-icon{box-shadow:none}
 
@@ -2166,6 +2170,23 @@ button.navigation-icon-button>.navigation-icon{display:block;width:25px;height:2
 @media(hover:hover) and (pointer:fine) and (min-width:1024px){.inspection .card-text{font-size:17px}.inspection .badges{font-size:13px}.inspect-effect{font-size:17px;line-height:1.5}}
 /* Level 6: a rainbow that rolls across the roster. The portrait layer slides on the compositor (no repaints);
    each column is out of phase so neighbours differ. One period spans two portrait widths. */
+/* Discord Dec 19 #26 (GreatBabySas, Retroid Pocket 4 Pro): an Android System WebView older than Chrome 105 has no :has(),
+   so the duel never got its relic column (landscape) or relic row (portrait) from the rules above: the relic rail took
+   the whole right side and the field dropped under the card preview in a 22% strip; in portrait the field and the rail
+   shared one row. Without :has(), landscape places each part in its own column (the auto track is 0 wide in a duel
+   without the rail), and portrait gets the four rows of the "duel sits lower" :has() rule further down, whose
+   grid-row placements already apply (100dvh read as the app's height). Newer browsers skip this. */
+@supports not selector(:has(*)){
+ @media(orientation:landscape){
+  .duel{grid-template-columns:22% auto minmax(0,1fr)}
+  .duel>.inspection{grid-column:1}.duel>.portrait-relics{grid-column:2;width:40px;box-sizing:border-box}.duel>.duel-main{grid-column:3}
+ }
+ @media(orientation:portrait){
+  .duel{grid-template-rows:minmax(84px,1fr) 34px auto minmax(min(calc(60vw + 239px),calc(var(--app-viewport-height,100vh) - 165px)),1.75fr)!important}
+ }
+}
+/* The same WebViews have no dvh (Chrome 108), which dropped the duel's height:100dvh; #app follows the window instead. */
+@supports not (height:1dvh){.duel{height:100%}}
 .character-select-page .portrait[data-completed-level="6"]{background:#0a1a20;border-color:#fff;box-shadow:0 0 10px #ff8fd6aa,0 0 4px #9fe8ff,inset 0 0 12px 3px #ffffffaa}
 .character-select-page .portrait[data-completed-level="6"]::before{content:"";position:absolute;pointer-events:none;inset:0 auto 0 0;width:400%;z-index:-1;border-radius:0;box-shadow:none;opacity:1;background:linear-gradient(90deg,#ff4f8b,#ff9f43,#ffe45c,#5cf08f,#45c8ff,#8f6bff,#ff5fd2,#ff4f8b) 0 0/50% 100% repeat-x;will-change:transform;animation:roster-rainbow 6s linear infinite}
 .character-select-page .portrait[data-completed-level="6"]::after{background:linear-gradient(110deg,transparent 42%,#ffffff2e 47%,#ffffffaa 50%,#ffffff2e 53%,transparent 58%)}
@@ -2196,6 +2217,9 @@ button.navigation-icon-button>.navigation-icon{display:block;width:25px;height:2
 .draft-scroll .cardgrid{padding-top:9px;row-gap:14px}
 /* Phones fit more of the deck on screen, in solo, Tag and Collector decks alike. */
 @media(orientation:landscape) and (max-height:500px){:is(.draft-scroll,.collector-deck-editor) .cardgrid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));column-gap:6px}}
+/* Discord Dec 19 #16: "NOUVEAU" ran across the next card. Every language has a word of 4 letters at most now, and the
+   badge never grows past its own card. */
+.new-card-marker,.draft-scroll .cardbtn .new-card-marker{white-space:nowrap;overflow:hidden;max-width:calc(100% - 6px)}
 @media(orientation:portrait) and (max-width:480px){:is(.draft-scroll,.collector-deck-editor) .cardgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .draft-scroll .cardbtn{overflow:visible}
 /* Curses and relics share one rail; only the rail scrolls, without visible chrome. */
@@ -2521,6 +2545,10 @@ body.toss-animating :is(.selection-dialog,.field-selection,.return-prompt,.react
 
 /* Scaled effects (juice.js). Only opacity and transforms animate; loops are few and stop under reduced
    motion and Performance Mode, which keep the information (colours, badges, still flames). */
+/* Discord Dec 19 #31 (Lunabell, phone): the Card Picker's list filled the window and its Confirm button sat below it, out
+   of sight; swiping scrolled the list, not the window. Confirm stays pinned to the bottom of the window. */
+.name-pick{background:inherit}
+.name-pick>.pick-confirm{position:sticky;bottom:-20px;z-index:3;margin-bottom:-20px;padding:8px 0 28px;background:inherit}
 :root{--fx-pop:cubic-bezier(.2,1.5,.4,1)}
 /* LP danger: one static gradient per side whose opacity and height change only when LP does. It sits over
    the field and under the hand and LP bar. Under 1000 LP it beats like a heart. */
@@ -2725,7 +2753,11 @@ html.performance-mode .zone.pile>.fx-pile-glow{animation:none;opacity:.6}
 .duel-log .log-thumbs{display:flex;flex:0 0 auto;gap:3px}.duel-log .log-thumbs img{width:30px;height:44px;object-fit:cover;border-radius:3px}
 .duel-log .log-turn{position:sticky;top:0;z-index:1;margin:12px 0 5px;padding:5px 12px;border-radius:5px;background:#16323d;color:#ffffff;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .duel-log .log-you{border-left:3px solid #6fb7e0}.duel-log .log-opponent{border-left:3px solid #d9727a}
-body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+body{-webkit-user-select:none;user-select:none}
+/* Discord Dec 19 #9: a modal dialog sits in the top layer and the browser made its text selectable again, so holding a
+   card, relic or pack (the window opens under the finger) painted blue text selection. Fields and codes stay selectable. */
+dialog,[popover]{-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 #modal.card-inspect-modal .collection-card-sources:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .zone.pile.summon-ready{border:2px solid var(--ui-accent);box-shadow:0 0 12px var(--ui-accent),inset 0 0 10px rgba(var(--ui-accent-rgb),0.53);cursor:pointer}
 .start-swords{display:none}
@@ -3941,6 +3973,8 @@ dialog:has(.lesson-done){overflow:hidden}
 /* Open all (2026-11-14): the button under OPEN PACK when more packs wait, and the one-grid summary of every remaining
    pack. Static: no flips, foil or loops, so a big batch costs only its (lazy) images. */
 .pack-stage:has(>.pack-open-all){align-content:center;row-gap:14px}
+/* Discord Dec 19 #12 (user's pick): from 6 copies a stack shows one dot with the count in it ("4/9"; deck-stacks.js STACK_PIP_MAX). */
+.cardbtn.stacked .stack-pips.counted{padding:2px}.stack-pips i.stack-count{width:auto;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:999px;font-style:normal;font-size:11px;line-height:16px;text-align:center;color:#ffffff;font-variant-numeric:tabular-nums;white-space:nowrap}.stack-pips i.stack-count.on{color:#06121a}
 .pack-open-all{position:relative;z-index:1;min-width:min(240px,70vw);padding:9px 22px;border:1px solid transparent;border-radius:6px;background:#1a1c36cc;color:#ffffff;font-weight:700;letter-spacing:1px}
 .opening .pack-open-all{display:none}
 .pack-stage.pack-summary{display:block;place-items:initial;padding:10px 14px 16px}

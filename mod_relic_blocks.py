@@ -998,6 +998,23 @@ def _random(where_from, who, flt, then):
             f'if #g>0 then local sel=g:RandomSelect({who},1) {then} end')
 
 
+def _ask_possible(block, me, op):
+    """Discord Dec 19 #13 (Pure Chaos): a Lua test for whether an "if you choose to" action could do anything now, so the
+    relic does not ask (and show its picture) for nothing: "add 1 random Spell from your GY" with no Spell in the GY.
+    None = always ask."""
+    k = block['k']
+    flt = _monster_filter(block.get('monster'))
+    if k == 'recover_spell':
+        return f'Duel.IsExistingMatchingCard(function(c) return c:IsType(TYPE_SPELL) and c:IsAbleToHand() end,{me},LOCATION_GRAVE,0,1,nil)'
+    if k == 'summon_from_deck':
+        return (f'Duel.GetLocationCount({me},LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(function(c) return c:IsType(TYPE_MONSTER) '
+                f'and c:IsLevelBelow(4) and {flt} and c:IsCanBeSpecialSummoned(e,0,{me},false,false) end,{me},LOCATION_DECK,0,1,nil)')
+    if k == 'revive_choose':
+        return (f'Duel.GetLocationCount({me},LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(function(c) return c:IsType(TYPE_MONSTER) '
+                f'and {flt} and c:IsCanBeSpecialSummoned(e,0,{me},false,false) and not c:IsHasEffect(EFFECT_NECRO_VALLEY) end,{me},LOCATION_GRAVE,0,1,nil)')
+    return None
+
+
 def _action(block, me, op):
     k, n = block['k'], block.get('n')
     flt = _monster_filter(block.get('monster'))
@@ -1423,16 +1440,24 @@ def lua(effects, owner=0):
         # relic_block gives it; a Challenge Level or a curse made of these blocks has none). "If you choose to" asks
         # its owner after the picture; a "no" does not count as a use.
         show = 'if Relic then Relic.Show() Relic.Flash() end '
-        ask = (f'if not Duel.SelectYesNo({me},94) then return end '
-               if any(b['k'] == 'you_choose' for b in e.get('if', [])) else '')
+        # Discord Dec 19 #13 (Pure Chaos): a "no" returned before last_turn was set, and the Standby and End Phase moments
+        # come again and again while the phase lasts (EVENT_PHASE), so the question came back until the player said yes.
+        # A "no" (or nothing the action could do, _ask_possible) now ends that moment for the turn (declined); it is still
+        # not a use, so "once per Duel" asks again next turn, as the official "You can" rules allow.
+        asks = any(b['k'] == 'you_choose' for b in e.get('if', []))
+        possible = [p for p in (_ask_possible(b, me, op) for b in e['do']) if p] if asks else []
+        skip = f'if not ({" and ".join(possible)}) then declined=Duel.GetTurnCount() return end ' if possible else ''
+        ask = (f'if not Duel.SelectYesNo({me},94) then declined=Duel.GetTurnCount() return end ' if asks else '')
+        if asks and e['when']['k'] in ('standby', 'end_phase'):
+            cond = f'declined~=Duel.GetTurnCount() and {cond}'
         # At most USES_PER_TURN times a turn: "When you draw: draw 1" or "When a card is sent to the GY: mill 1" would
         # otherwise feed itself until the duel runs out of memory.
         # "busy": an effect never triggers itself from inside its own action ("When your opponent draws: they draw 1"
         # made the duel engine stop with a recursive event).
-        body = (f'local used,started,last_turn,uses,use_turn,busy=false,false,-1,0,-1,false '
+        body = (f'local used,started,last_turn,uses,use_turn,busy,declined=false,false,-1,0,-1,false,-1 '
                 f'local function cond(e,tp,eg,ep,ev,re,r,rp) if busy or (use_turn==Duel.GetTurnCount() and uses>={USES_PER_TURN}) then return false end return {cond} end '
                 f'local function op(e,tp,eg,ep,ev,re,r,rp) started=true '
-                + (f'{roll}{show}{ask}' if ask else '')
+                + (f'{skip}{roll}{show}{ask}' if ask else '')
                 + f'used=true last_turn=Duel.GetTurnCount() '
                 f'if use_turn~=last_turn then use_turn,uses=last_turn,0 end uses=uses+1 {"" if ask else roll + show}{toss}busy=true {acts} busy=false end ')
         regs = ' '.join(f'local e{i}=Effect.GlobalEffect() e{i}:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS) '

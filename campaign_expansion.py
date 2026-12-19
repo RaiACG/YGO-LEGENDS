@@ -1111,6 +1111,9 @@ def install(g):
   elif run.get('history_mode')=='tag' and len(run.get('tag_shop_rewards',[]))==2:
    offered=themed+[removal]
    # Broad Tag categories follow both Decks too (shop_rewards.deck_weighted_slots, user 2026-11-26).
+  # Discord Dec 19 #24: the shop heading reads "General stock" only when this restock really is general stock (a reroll
+  # with Resupply keeps the boosted category and its name). mobile.js / tag-ui.js shop headings.
+  run['shop_general']=bool(general_stock)
    deck_boost=archetype_relics.fused_stock_boost(relic_affinity.card_multipliers(offered,run),offered,run) if any(shop_rewards.deck_weighted_slots(r['key']) for r in run['tag_shop_rewards']) else None
    top=shop_rewards.tag_featured(offered,run['tag_shop_rewards'],rng,deck_boost)
   else:

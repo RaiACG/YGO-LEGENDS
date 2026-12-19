@@ -28,7 +28,7 @@ const fill=(...names)=>Array.from({length:40},(_,i)=>id(names[i%names.length])),
 
 duel('chaos_orb',fill('Mystical Elf'),WALL);
 assert.equal(named('Mystical Elf')?.attack,1200,'Chaos Orb: a LIGHT monster gains 400 ATK');
-assert.equal(named('Mystical Elf')?.defense,2000,'Chaos Orb: no DEF bonus');
+assert.equal(named('Mystical Elf')?.defense,2400,'Chaos Orb: and 400 DEF (Discord Dec 19 #2)');
 
 duel('attribute_mutation',fill('Mystical Elf'),WALL);
 assert.equal(named('Mystical Elf')?.attribute,0x7f,'Attribute Mutation: the monster has every Attribute');

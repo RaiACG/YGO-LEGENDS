@@ -291,7 +291,7 @@ class TagCampaign:
 
   with self.scope(0):price=game.reroll_shop(run,self.rng)
 
-  for key in ('gold','shop','shop_rerolls','jar_shop_used','relic_locks','relic_skips','relic_banishes'):self.shared[key]=deepcopy(run.get(key))
+  for key in ('gold','shop','shop_rerolls','shop_general','jar_shop_used','relic_locks','relic_skips','relic_banishes'):self.shared[key]=deepcopy(run.get(key))
 
   self.sync()
 
@@ -1218,7 +1218,7 @@ class TagCampaign:
   self.sync()
   host=self.players[0]
   with self.scope(0):game.restock(host,self.rng)
-  for key in ('shop','shop_rerolls','relic_locks','relic_skips','relic_banishes'):self.shared[key]=deepcopy(host.get(key))
+  for key in ('shop','shop_rerolls','shop_general','relic_locks','relic_skips','relic_banishes'):self.shared[key]=deepcopy(host.get(key))
   self.sync();self.routes()
   self.phase='shop';self.shop_seat=0;self.shopping=self.new_shopping();self.ready=[False,False];self.duel=None
   self.finale={'votes':[False,False],'status':'available','winner':None};self.loop_votes=[False,False]
@@ -1358,7 +1358,7 @@ class TagCampaign:
 
   # One team reward and healing, not a duplicate payout per connected player.
 
-  for key in ('gold','lp','artifacts','shop','round','curses','cursed_offer','cursed_artifacts','shop_rerolls','relic_locks','relic_skips','relic_banishes'):self.shared[key]=deepcopy(host.get(key))
+  for key in ('gold','lp','artifacts','shop','round','curses','cursed_offer','cursed_artifacts','shop_rerolls','shop_general','relic_locks','relic_skips','relic_banishes'):self.shared[key]=deepcopy(host.get(key))
 
   defeated=sorted(set(x for r in self.players for x in r.get('defeated_opponents',[])))
 
