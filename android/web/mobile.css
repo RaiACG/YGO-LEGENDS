@@ -5874,3 +5874,54 @@ button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px 
 .performance-mode .shiny-foil>b::after{display:none}
 @media(prefers-reduced-motion:reduce){.shiny-foil>b::after{display:none}}
 .reward-card img[style*="visibility: hidden"]+.shiny-foil{visibility:hidden}
+
+/* Card lookup (user, Dec 19; card-lookup.js): a side panel in landscape, a sheet from the bottom in portrait.
+   Pastel blue accents, never gold (basic UI rule). Rows are plain flex boxes; pack thumbnails are small lazy images. */
+dialog.card-lookup{position:fixed;inset:0 0 0 auto;margin:0;width:min(470px,46vw);max-width:none;height:100dvh;max-height:none;padding:0;box-sizing:border-box;display:flex;flex-direction:column;background:#122b35;color:#e5f0f4;border:0;border-left:1px solid #8dc4cf;box-shadow:-8px 0 24px #0009;overflow:hidden}
+dialog.card-lookup:not([open]){display:none}
+dialog.card-lookup::backdrop{background:#0006}
+.card-lookup .lookup-head{display:flex;align-items:center;gap:8px;padding:10px 12px 4px;flex:none}
+.card-lookup .lookup-head h2{margin:0;font-size:18px;color:#bcdff6;flex:1;min-width:0}
+.card-lookup .lookup-count{opacity:.8;white-space:nowrap}
+.card-lookup .lookup-close{min-height:32px;padding:4px 12px}
+.card-lookup .lookup-filters{flex:none;padding:0 10px}
+.card-lookup .deck-bar-row{flex-wrap:wrap;gap:6px;margin:4px 0}
+.card-lookup .deck-bar-search{flex:1 1 140px;min-width:0}
+.card-lookup .lookup-filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px}
+.card-lookup .lookup-filter-row .deck-quick-types{margin:0}
+.card-lookup .lookup-filter-row select{min-height:32px;max-width:9.5em}
+.card-lookup .lookup-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 10px}
+.card-lookup .lookup-list{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.card-lookup .lookup-row{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;text-align:start;background:#183f507d;border:1px solid #537e8b;border-radius:10px;color:inherit;min-height:0}
+.card-lookup .lookup-row:hover,.card-lookup .lookup-row:focus-visible,.card-lookup .lookup-row[data-pad-focus]{border-color:#bcdff6;background:#1e4d61}
+.card-lookup .lookup-row.not-owned .lookup-art{filter:saturate(.55) brightness(.85)}
+.card-lookup .lookup-art{width:52px;aspect-ratio:59/86;object-fit:cover;border-radius:3px;flex:none}
+.card-lookup .lookup-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.card-lookup .lookup-name{font-weight:700;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-lookup .lookup-owned{font-size:12px;opacity:.85}
+.card-lookup .lookup-packs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.card-lookup .lookup-pack{width:24px;height:36px;object-fit:cover;border-radius:2px;border:1px solid #0008}
+.card-lookup .lookup-pack.in-shop{border:2px solid #bcdff6;box-shadow:0 0 6px #bcdff6aa}
+.card-lookup .lookup-more,.card-lookup .lookup-none{font-size:12px;opacity:.75}
+.card-lookup .lookup-shop{font-size:12px;color:#bcdff6;margin-inline-start:4px}
+.card-lookup .lookup-empty{padding:16px;text-align:center}
+.card-lookup-button{display:inline-flex;align-items:center;justify-content:center;padding:4px}
+.card-lookup-button svg{width:24px;height:24px}
+/* Portrait: a sheet over the lower part of the screen, the shop's top still in view. */
+@media(orientation:portrait){
+ dialog.card-lookup{inset:auto 0 0 0;width:100vw;height:min(82dvh,760px);border-left:0;border-top:1px solid #8dc4cf;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px #0009}
+ .card-lookup .lookup-head::before{content:'';position:absolute;left:50%;top:5px;width:44px;height:4px;margin-left:-22px;border-radius:2px;background:#8dc4cf88}
+ .card-lookup .lookup-head{position:relative;padding-top:14px}
+ /* The shop's lookup button sits beside BUY; the header one is hidden there to keep the top row on one line. */
+ .shop-compact .header-lookup{display:none!important}
+}
+/* The shop counter button: hidden in landscape (the header has one), next to BUY in portrait. */
+.shop-counter .shop-lookup{display:none}
+@media(orientation:portrait){
+ /* Portrait shops put BUY at left 8px, 58px wide, bottom 6px (the .shop-compact portrait block): centred beside it. */
+ .shop-counter .shop-lookup{display:flex;position:absolute;bottom:13px;left:74px;width:44px;height:44px;border-radius:12px;background:#16323f;border:1px solid #537e8b;box-shadow:0 3px 8px #0008}
+ .shop-counter .shop-lookup svg{width:28px;height:28px}
+}
+:root[data-duel-theme="paper"] dialog.card-lookup{background:var(--paper);color:var(--paper-text,#111);border-color:var(--ink,#111)}
+:root[data-duel-theme="paper"] .card-lookup .lookup-head h2,:root[data-duel-theme="paper"] .card-lookup .lookup-shop{color:var(--ink,#111)}
+:root[data-duel-theme="paper"] .card-lookup .lookup-row{background:#fff6;border-color:#0005}

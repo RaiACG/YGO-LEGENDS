@@ -6958,5 +6958,14 @@
  "Win 1 duel against Amazoness Paladin.": "Amazoness Paladin'e karşı 1 düello kazan.",
  "Win 3 duels against Amazoness Paladin.": "Amazoness Paladin'e karşı 3 düello kazan.",
  "Win 5 duels against Amazoness Paladin.": "Amazoness Paladin'e karşı 5 düello kazan.",
- "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "Aynı düelloda 3.000'den fazla CP kazan ve 3.000'den fazla efekt hasarı ver."
+ "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "Aynı düelloda 3.000'den fazla CP kazan ve 3.000'den fazla efekt hasarı ver.",
+ "Card lookup": "Kart arama",
+ "Card lookup (every card and its packs)": "Kart arama (tüm kartlar ve paketleri)",
+ "owned": "sahip olunan",
+ "in deck": "destede",
+ "in this shop": "bu dükkânda",
+ "cards": "kart",
+ "No pack": "Paket yok",
+ "No cards match these filters.": "Bu filtrelere uyan kart yok.",
+ "Owned cards": "Sahip olunan kartlar"
 }

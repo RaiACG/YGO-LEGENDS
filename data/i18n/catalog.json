@@ -36850,5 +36850,59 @@
   "en": "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.",
   "kind": "exact",
   "ctx": "Deds' card sleeve unlock condition (Cosmetics, Achievements), 2026-12-19"
+ },
+ {
+  "group": "ui",
+  "en": "Card lookup",
+  "kind": "exact",
+  "ctx": "Dec 19 (user, card lookup option D): the Card lookup panel (card-lookup.js) and its hotkey"
+ },
+ {
+  "group": "ui",
+  "en": "Card lookup (every card and its packs)",
+  "kind": "exact",
+  "ctx": "Dec 19 (user, card lookup option D): the Card lookup panel (card-lookup.js) and its hotkey"
+ },
+ {
+  "group": "ui",
+  "en": "owned",
+  "kind": "exact",
+  "ctx": "Dec 19 (user, card lookup option D): the Card lookup panel (card-lookup.js) and its hotkey"
+ },
+ {
+  "group": "ui",
+  "en": "in deck",
+  "kind": "exact",
+  "ctx": "Dec 19 (user, card lookup option D): the Card lookup panel (card-lookup.js) and its hotkey"
+ },
+ {
+  "group": "ui",
+  "en": "in this shop",
+  "kind": "exact",
+  "ctx": "Dec 19 (user, card lookup option D): the Card lookup panel (card-lookup.js) and its hotkey"
+ },
+ {
+  "group": "ui",
+  "en": "cards",
+  "kind": "exact",
+  "ctx": "Dec 19 (user, card lookup option D): the Card lookup panel (card-lookup.js) and its hotkey"
+ },
+ {
+  "group": "ui",
+  "en": "No pack",
+  "kind": "exact",
+  "ctx": "Dec 19 (user, card lookup option D): the Card lookup panel (card-lookup.js) and its hotkey"
+ },
+ {
+  "group": "ui",
+  "en": "No cards match these filters.",
+  "kind": "exact",
+  "ctx": "Dec 19 (user, card lookup option D): the Card lookup panel (card-lookup.js) and its hotkey"
+ },
+ {
+  "group": "ui",
+  "en": "Owned cards",
+  "kind": "exact",
+  "ctx": "Dec 19 (user, card lookup option D): the Card lookup panel (card-lookup.js) and its hotkey"
  }
 ]

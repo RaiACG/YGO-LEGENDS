@@ -6467,5 +6467,14 @@
  "Win 1 duel against Amazoness Paladin.": "فز بمبارزة واحدة ضد Amazoness Paladin.",
  "Win 3 duels against Amazoness Paladin.": "فز بـ 3 مبارزات ضد Amazoness Paladin.",
  "Win 5 duels against Amazoness Paladin.": "فز بـ 5 مبارزات ضد Amazoness Paladin.",
- "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "اكسب أكثر من 3000 نقطة حياة وألحق أكثر من 3000 ضرر تأثير في المبارزة نفسها."
+ "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "اكسب أكثر من 3000 نقطة حياة وألحق أكثر من 3000 ضرر تأثير في المبارزة نفسها.",
+ "Card lookup": "البحث عن بطاقة",
+ "Card lookup (every card and its packs)": "البحث عن بطاقة (كل البطاقات وحزمها)",
+ "owned": "مملوكة",
+ "in deck": "في المجموعة",
+ "in this shop": "في هذا المتجر",
+ "cards": "بطاقة",
+ "No pack": "لا توجد حزمة",
+ "No cards match these filters.": "لا توجد بطاقات تطابق هذه المرشحات.",
+ "Owned cards": "البطاقات المملوكة"
 }
