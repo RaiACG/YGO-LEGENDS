@@ -36828,6 +36828,12 @@
   "ctx": "Deds' card sleeve unlock condition (Cosmetics, Achievements), 2026-12-19"
  },
  {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"The Sanctuary in the Sky\" in your Deck: Activate it from your Deck. Each time you gain LP: Inflict damage to your opponent equal to the LP you gained, and Fairy monsters you control gain ATK equal to the LP you gained until the end of this turn. Once per turn, while \"The Sanctuary in the Sky\" is face-up on the field: You can Tribute 1 Fairy monster; Special Summon 1 Level 7 or higher Fairy monster from your hand or Deck, ignoring its Summoning conditions.",
+  "kind": "exact",
+  "ctx": "relic effect (heavenly_court)"
+ },
+ {
   "group": "ui",
   "en": "Win 1 duel against Amazoness Paladin.",
   "kind": "exact",

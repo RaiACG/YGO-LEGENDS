@@ -4,6 +4,7 @@
 // #18 Overwhelming Power in a Tag Duel: once per team, for the first member whose first Standby Phase can use it.
 // #28 Overwhelming Power never negates Mystic Tomato (no target); what shows on its battle destruction is the damage effect.
 // #39 Inherited Blade / Legacy of the Sword never re-equip 7 Completed (its ATK or DEF is chosen when it is activated).
+// #40 Heavenly Court activates The Sanctuary in the Sky from the Deck, so Agents of Heaven triggers from it.
 import fs from 'node:fs';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';import {fileURLToPath} from 'node:url';
 import {MobileDuel,M,L} from './web/duel.js';
 import {deckStats} from './web/feedback-ui.js';
@@ -90,5 +91,28 @@ k:SetOperation(function() local a=Duel.GetFieldCard(0,LOCATION_MZONE,0) if a the
  const info=relics=>({type:2,desc:'This card can only be activated at the start of Main Phase 1.',loc:L.SZONE,seq:1,faceDown:true,status:0x10,pending:{player:1,type:M.SELECT_IDLECMD},turnPlayer:1,phase:4,modifiers:{activeRelics:[relics]},M,L});
  ok(activationBlock(info(['spell_ambush']))===ACTIVATION_REASONS.wait,'#8 Spell Ambush: their turn, Set this turn: wait for your move');
  ok(activationBlock(info([]))===ACTIVATION_REASONS.spellOpponentTurn,'#8 without it: the opponent-turn reason stays');
+}
+// #40: Heavenly Court activates The Sanctuary in the Sky from the Deck (a chain link), so Agents of Heaven triggers.
+// Yami holds the Field Zone in turn 1, so the activation waits for the opponent's Standby Phase (turn 2). Each activation
+// of the Sanctuary costs the opponent 100 LP here (a counter); the Sanctuary is destroyed in turn 2's End Phase and the
+// second copy in the Deck never comes: once per Duel.
+{
+ const lua=passive(['heavenly_court','agents_of_heaven'])+`
+do local c=Effect.GlobalEffect() c:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) c:SetCode(EVENT_CHAINING)
+c:SetCondition(function(e,tp,eg,ep,ev,re) return re:IsHasType(EFFECT_TYPE_ACTIVATE) and re:GetHandler():IsCode(${id('The Sanctuary in the Sky')}) end)
+c:SetOperation(function() Duel.SetLP(1,Duel.GetLP(1)-100) end) Duel.RegisterEffect(c,0) end
+do local k=Effect.GlobalEffect() k:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) k:SetCode(EVENT_PHASE+PHASE_END) k:SetCondition(function() return Duel.GetTurnCount()<=2 and Duel.GetFieldCard(0,LOCATION_FZONE,0)~=nil end)
+k:SetOperation(function() local f=Duel.GetFieldCard(0,LOCATION_FZONE,0) if f then Duel.Destroy(f,REASON_EFFECT) end end) Duel.RegisterEffect(k,0) end
+`;
+ const deck=['The Sanctuary in the Sky','The Sanctuary in the Sky','The Agent of Creation - Venus','The Agent of Force - Mars'].map(n=>add(n,0,'DECK','FACEDOWN')).join('');
+ start(add('Yami',0,'SZONE','FACEUP',5)+deck,lua);
+ let first=0,agents=0;
+ runTo(m=>{if(!first&&names(0,L.SZONE).includes('The Sanctuary in the Sky'))first=duel.turn;return duel.turn>=4&&m.player===1&&m.type===M.SELECT_IDLECMD},
+  m=>m.player===0&&m.type===M.SELECT_CARD?(agents++,{type:5,indicies:[0]}):m.player===0&&m.type===M.SELECT_EFFECTYN?pick(m,/^Yes/):null);
+ ok(first===2,`#40 the Sanctuary comes in the opponent's Standby Phase once the Field Zone is free (turn ${first})`);
+ ok(duel.lp[1]===7900,`#40 a real activation (one chain link) of The Sanctuary in the Sky (${duel.lp[1]})`);
+ ok(agents>0&&names(0,L.MZONE).some(n=>n.startsWith('The Agent')),`#40 Agents of Heaven triggers from it (${names(0,L.MZONE)})`);
+ ok(!names(0,L.SZONE).includes('The Sanctuary in the Sky')&&names(0,L.DECK).includes('The Sanctuary in the Sky'),`#40 once per Duel: the second copy stays in the Deck (${names(0,L.SZONE)})`);
+ assert.deepEqual(duel.errors||[],[],'#40 no script errors');
 }
 console.log(`promises dec19 relics: ${checks} checks passed`);
