@@ -36,20 +36,32 @@ export function cardTextHtml(text,content,linked){
  const shown=t(text);
  if(!linked||!content?.cards)return esc(shown);
  const {terms,names,re,quotes}=build(content);
- let out='',last=0;
+ const found=[];
  for(const m of shown.matchAll(re)){
   let kind,value,label=m[0];
   if(m[1]!==undefined){const name=m.slice(2,2+quotes).find(x=>x!==undefined);kind='name';value=names.get(name)??name}
   else if(m[2+quotes]!==undefined){kind='level';value=m[2+quotes]}
   else{[kind,value]=terms.get(m[3+quotes])||[];if(!kind)continue}
-  out+=esc(shown.slice(last,m.index))+`<a href="#" class="card-link" data-card-link="${kind}" data-value="${esc(value)}">${esc(label)}</a>`;
-  last=m.index+label.length;
+  let at=m.index,end=at+label.length,prev=found.at(-1);
+  // "Level 4 or lower" / "or higher" filters the whole range (English card text).
+  if(kind==='level'){const more=/^ or (lower|less|higher|more)\b/.exec(shown.slice(end));if(more){value=/lower|less/.test(more[1])?`1-${value}`:`${value}-12`;end+=more[0].length}}
+  // A condition made of several parts ("EARTH Warrior", "Level 4 DARK Spellcaster") is one link that filters for
+  // every part (Tex on Discord, Dec 18; user, Dec 19). Parts touch or sit one space apart, each kind once.
+  if(prev&&COMBINE.has(kind)&&prev.parts.every(([k])=>COMBINE.has(k)&&k!==kind)&&/^\s?$/.test(shown.slice(prev.end,at))){prev.parts.push([kind,value]);prev.end=end;continue}
+  found.push({at,end,parts:[[kind,value]]});
+ }
+ let out='',last=0;
+ for(const {at,end,parts} of found){
+  const [kind,value]=parts.length>1?['combo',parts.map(([k,v])=>`${k}=${v}`).join(';')]:parts[0];
+  out+=esc(shown.slice(last,at))+`<a href="#" class="card-link" data-card-link="${kind}" data-value="${esc(value)}">${esc(shown.slice(at,end))}</a>`;
+  last=end;
  }
  return out+esc(shown.slice(last));
 }
+const COMBINE=new Set(['attribute','race','level']);
 
-// The search a link sets: only that filter, replacing any other.
-export const linkSearch=({cardLink,value})=>({effects:[],...(cardLink==='name'?{q:value}:{[cardLink]:value})});
+// The search a link sets: only that filter (or, for a combined condition, each of its parts), replacing any other.
+export const linkSearch=({cardLink,value})=>({effects:[],...(cardLink==='name'?{q:value}:cardLink==='combo'?Object.fromEntries(String(value).split(';').map(p=>p.split('=')).filter(([k,v])=>COMBINE.has(k)&&v)):{[cardLink]:value})});
 
 // Pack details window (CITYDRIVER on Discord, 2026-11-19): the summary (experience-ui.js packSummary, from
 // pack-summary.js parts) with each Type, Attribute, archetype and Support theme a link. A link carries the English
