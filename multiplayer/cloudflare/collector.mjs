@@ -1,4 +1,4 @@
-import {draftPool,draftOffer,openBooster,minDeckFor,RANDOM_PACK,randomSeed,DRAFT_RELICS,randomizedLoadout,loadout} from './draft-pool.mjs';
+import {draftPool,draftOffer,openBooster,minDeckFor,RANDOM_PACK,randomSeed,DRAFT_RELICS,randomizedLoadout,loadout,fuseDraftRelics} from './draft-pool.mjs';
 import {draftStarter,loadoutStarter,dealStarter} from '../../android/web/draft-starters.js';
 import {validateDeck,validateDraftDeck,deckCards,rankFor,randomAllowance,roomSize,teamOf,teamSeats,duelOrder,teamsFromSlots,moveSlot,tournamentRules,hasTournamentRules,autoDraftDeck,DECK_TIME_GRACE} from '../../android/web/collector-rules.js';
 import cards from './collector-cards.json' with {type:'json'};
@@ -242,7 +242,11 @@ export class DraftRegistry extends CollectorRegistry {
  dealStarters(room,random=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296){
   room.starters=room.players.map(id=>{const x=this.data.players[id];if(!x)return null;let c;try{c=loadout(x.character,x.variant===1?1:0);}catch{return null;}const key=draftStarter(x.character,x.variant===1?1:0,loadoutStarter(c,0));return key?dealStarter(key,random):null;});
   room.starters.forEach((key,seat)=>{if(key)room.relics[seat].push(key);});
+  this.fuseRelics(room);
  }
+ // Relic fusion (2026-12-19, draft-pool.mjs fuseDraftRelics): a player holding every piece of a set gets its fused relic,
+ // as in solo runs. room.fusions lists each fusion once, so that player's client can show the reveal.
+ fuseRelics(room){room.relics?.forEach((list,seat)=>{for(const m of fuseDraftRelics(list,room.version))(room.fusions??=[]).push({...m,seat,round:room.round??0});});}
  // Everyone is ready: the duel starts with the decks as they are now.
  beginDuel(room){const n=roomSize(room);room.startDecks=room.players.map(id=>structuredClone(this.data.players[id].deck));room.decks=room.startDecks.map(deck=>shuffleCollectorDeck(deck));room.first=room.loop&&room.nextFirst!=null?room.nextFirst:crypto.getRandomValues(new Uint8Array(1))[0]%2;room.nextFirst=null;room.seed=crypto.getRandomValues(new Uint32Array(1))[0];room.phase='duel';room.game=(room.game||0)+1;room.events=[];room.votes={};room.turnLeft=Array(n).fill(180000);room.actor=room.size===4?duelOrder(room)[0][0]:room.first;room.turn=1;room.clockAt=Date.now();room.clockVotes={};delete room.draftUntil;}
  // Deck-building time (tournament rule deckTime, 2026-12-19). Each deck-building phase ends at room.draftUntil. At 0:00
@@ -288,6 +292,7 @@ export class DraftRegistry extends CollectorRegistry {
      // three seeds; the clients build the cards (empty booster lists here).
      if(id===RANDOM_PACK){x.randomBoosters=[...(x.randomBoosters||[]),randomSeed(),randomSeed(),randomSeed()];x.packs=[[],[],[]];x.packIds=[id,id,id];}
      else{const boosters=[openBooster(id),openBooster(id),openBooster(id)];x.packs=boosters;x.packIds=[id,id,id];x.pool.push(...boosters.flat());}if(!room.noRelics)room.relics[s].push(room.offer.relics[room.picks[s].relic]);}
+    if(!room.noRelics)this.fuseRelics(room);
     Object.assign(room,{phase:'drafting',minDeck:minDeckFor(room.round),ready:Array(roomSize(room)).fill(false)});this.deckClock(room);
    }
    return;

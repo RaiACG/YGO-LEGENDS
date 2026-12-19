@@ -49,6 +49,20 @@ def generate_draft_relics():
   after=old.get(row['key']) if row['key'] in old or not old else released
   rows.append(dict(row,after=after) if after else row)
  path.write_text(json.dumps(rows),encoding='utf-8')
+ generate_draft_fusions(released)
+def generate_draft_fusions(released):
+ """Relic sets that fuse in Draft Duels (draft_relics.fusions, 2026-12-19); the Worker reads this list. The same after
+ rule as the relics: a set new since the last release (all of them when the file is first made) fuses only in rooms
+ on a newer version, whose clients know the rule."""
+ import draft_relics
+ path=ROOT/'multiplayer/cloudflare/draft-fusions.json'
+ try:old={r['key']:r.get('after') for r in json.loads(path.read_text(encoding='utf-8'))}
+ except (OSError,ValueError):old=None
+ rows=[]
+ for row in draft_relics.fusions():
+  after=old.get(row['key']) if old is not None and row['key'] in old else released
+  rows.append(dict(row,after=after) if after else row)
+ path.write_text(json.dumps(rows),encoding='utf-8')
 if __name__=='__main__':
  if '--draft-relics' in sys.argv:generate_draft_relics()
  else:generate()

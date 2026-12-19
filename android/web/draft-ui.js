@@ -21,6 +21,8 @@ import {listingBody,listingFields,RoomBrowser} from './room-list.js';
 import {syncOnlineChat,chatSlot} from './online-chat.js';
 import {draftStarter,loadoutStarter,STARTER_RANDOM,STARTER_RANDOM_POOL} from './draft-starters.js';
 import {QuickMatch} from './quick-match.js';
+import {playRelicFusion} from './relic-fusion-fx.js';
+import {playUISound} from './ui-sounds.js';
 // The deck editor works like solo and Tag (Discord 2026-11-13): same sorts, Deck status, split view and ATK/DEF.
 const DRAFT_DECK_SORTS=['Newest','Default','Name','Type','Attribute','ATK','DEF','Level','Oldest'],DECK_SEARCH='online-draft-deck';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -153,7 +155,7 @@ export class DraftUI extends CollectorUI {
   if(phase==='siding'&&!this.paired(result.room,result.now)){await this.sync(result);this.room=result.room;this.seat=result.seat;this.connectHub();this.closePacks?.();this.closePacks=null;this.shown=-1;this.mode='paused';this.view={phase:'paused'};this.onView(this.view);this.updateReconnectTimer();this.render();return;}
   if(phase==='picking'||phase==='decided'){await this.sync(result);const round=result.room.round;this.room=result.room;this.seat=result.seat;this.closePacks?.();this.closePacks=null;this.game?.destroy();this.game=null;this.connectHub();this.session.code=this.room.code;this.updateReconnectTimer();if(phase==='picking'&&this.pickRound!==round){this.pickRound=round;this.choice={};}this.mode=phase;this.view={phase};this.onView(this.view);this.render();return;}
   if(phase==='drafting'&&this.mode==='editor'){await this.sync(result);this.room=result.room;this.seat=result.seat;this.connectHub();return;}
-  if(phase==='drafting'){await this.sync(result);this.room=result.room;this.seat=result.seat;this.game?.destroy();this.game=null;this.connectHub();this.serverOffset=result.now-Date.now();this.session.connected=true;this.session.code=this.room.code;this.updateReconnectTimer();this.mode='waiting';this.view={phase:'drafting'};this.onView(this.view);this.render();if(!this.room.ready?.[this.seat]&&!this.closePacks){if(this.duelist.packsFinishedRoom===this.packsKey())await this.action('edit');else await this.action('packs');}return;}
+  if(phase==='drafting'){await this.sync(result);this.room=result.room;this.seat=result.seat;this.game?.destroy();this.game=null;this.connectHub();this.serverOffset=result.now-Date.now();this.session.connected=true;this.session.code=this.room.code;this.updateReconnectTimer();this.mode='waiting';this.view={phase:'drafting'};this.onView(this.view);this.render();await this.showFusions();if(!this.room.ready?.[this.seat]&&!this.closePacks){if(this.duelist.packsFinishedRoom===this.packsKey())await this.action('edit');else await this.action('packs');}return;}
   if(phase==='complete'){await this.sync(result);this.room=result.room;this.seat=result.seat;this.closeHub();this.game?.destroy();this.game=null;this.mode='result';this.view={phase:'complete'};this.onView(this.view);this.onResult?.(this.room.winner===this.myTeam());this.render();return;}
   await super.accept(result);}
  page(body){this.root.innerHTML=`<div class="collector-page draft-pvp"><header><h1>Draft Duels</h1>${chatSlot()}${button('Back','back')}</header><div class="collector-content">${this.status?`<p role="status">${esc(this.status)}</p>`:''}${body}</div></div>`;}
@@ -169,6 +171,13 @@ export class DraftUI extends CollectorUI {
   for(const type of ['pointerup','pointercancel','scroll'])root.addEventListener(type,cancel,{capture:true,passive:true});
   root.addEventListener('contextmenu',e=>{const el=target(e);if(!el)return;e.preventDefault();cancel();const ui=owner();ui.heldAt=Date.now();ui.inspectOffer(el.dataset.kind,el.dataset.draftInspect);});}
  relicIcon(k){const a=this.content.artifacts[k],info=this.content.artifactInfo[k];return a?`<button class="draft-owned-relic" data-collector="inspect-relic" data-relic="${esc(k)}" title="${esc(this.relicTip(k))}" aria-label="${esc(a[0])}">${relicArtwork(relicImage(info?.art))}</button>`:'';}
+ // Relic fusion (2026-12-19): the rooms Worker fuses a player's complete sets (room.fusions); that player sees the same
+ // reveal as in solo runs, once per fusion (remembered across reloads).
+ async showFusions(){const r=this.room;let seen;try{seen=new Set(JSON.parse(localStorage.getItem('ygo-draft-fusions-seen')||'[]'))}catch{seen=new Set()}
+  const fresh=(r?.fusions||[]).map((f,i)=>({...f,id:[r.code,i,f.relic].join(':')})).filter(f=>f.seat===this.seat&&!seen.has(f.id)&&this.content.artifacts[f.relic]);if(!fresh.length)return;
+  for(const f of fresh)seen.add(f.id);try{localStorage.setItem('ygo-draft-fusions-seen',JSON.stringify([...seen].slice(-40)))}catch{}
+  const relic=k=>({name:this.content.artifacts[k][0],img:relicImage(this.content.artifactInfo[k]?.art),text:this.content.artifacts[k][2]});
+  for(const f of fresh)await playRelicFusion({pieces:f.pieces.filter(p=>this.content.artifacts[p]).map(relic),result:relic(f.relic),sound:playUISound});}
  relicIcons(seat){return (this.room.relics?.[seat]||[]).map(k=>this.relicIcon(k)).join('');}
  // Starter relics rooms (2026-12-01): the relic a loadout brings (draft-starters.js), shown before the draft starts; then
  // the Worker's room.starters (Ryou Bakura's random one is drawn there). A random starter shows as "?".

@@ -50,6 +50,23 @@ def eligible():
   if key in OPENING or info.get('effect')=='opening' or strip(passives.multiplayer_script(dict(base,artifacts=[key]),1))!=plain:keys.append(key)
  return keys
 
+def fusions():
+ """Relic sets that fuse in Draft Duels (2026-12-19), for the Worker's draft-fusions.json. Fused relics are still never
+ offered (eligible), but a player who drafts every piece of a set gets its fused relic, as relic_fusions.fuse does in
+ solo runs. Only sets whose fused relic changes the duel; relic_fusions.ORDER, NEEDED and REQUIRED come along so the
+ Worker fuses in the same order with the same counts."""
+ import re
+ strip=lambda s:re.sub(r'-- SHADOW_RUN_AI .*','',s)
+ base=_base(0);plain=strip(passives.multiplayer_script(base,1));rows=[]
+ for key in relic_fusions.ORDER:
+  if key not in content.ART_INFO or key in ar.REMOVED or key in NOT_IN_DUEL:continue
+  if content.ART_INFO[key].get('effect')!='opening' and strip(passives.multiplayer_script(dict(base,artifacts=[key]),1))==plain:continue
+  row={'key':key,'pieces':list(relic_fusions.RECIPES[key])}
+  if key in relic_fusions.NEEDED:row['needed']=relic_fusions.NEEDED[key]
+  if key in relic_fusions.REQUIRED:row['required']=list(relic_fusions.REQUIRED[key])
+  rows.append(row)
+ return rows
+
 # Rarity (user, 2026-11-15): offers stay random, but stronger relics come up less often. The tier follows the shop
 # price; shadow relics cost nothing in the shop and count as Uncommon. archetype_relics.RARITY (relics rare by design)
 # multiplies on top. No rarity label is shown to players.
