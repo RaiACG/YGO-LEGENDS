@@ -184,9 +184,17 @@ def _subjects(where=lambda c: True, most=1.0, exclude=()):
     return needs
 
 
+def _nameable(c):
+    """A card an effect may name: a real card whose name the relic blocks know. A randomized card (random_cards.py) is never
+    one: its name is a bootleg one no card has, or a real card's borrowed name, so a "card" block either refused it ("no card
+    is named ...", which stopped finish_duel and froze the won duel; flag a50caf76, 0.2.63) or meant the real card."""
+    import mod_relic_blocks as mrb
+    return c.get('randomized') is None and bool(mrb.card_codes().get(c.get('name') or ''))
+
+
 def _named(where):
     def needs(deck, subs):
-        return [cid for cid in dict.fromkeys(deck) if where(_card(cid))]
+        return [cid for cid in dict.fromkeys(deck) if _nameable(_card(cid)) and where(_card(cid))]
     return needs
 
 
@@ -495,10 +503,30 @@ def roll(run, rng=random):
     return effect
 
 
+def _names(blocks):
+    """The card names an effect's blocks name ("card" parameters)."""
+    out = []
+    for effect in blocks or ():
+        for part in ('if', 'do'):
+            out += [b['card'] for b in effect.get(part) or () if isinstance(b, dict) and 'card' in b]
+        when = effect.get('when')
+        if isinstance(when, dict) and 'card' in when:
+            out.append(when['card'])
+    return out
+
+
+def _broken(effect):
+    """A kept effect that names a card it must not: a randomized card's name (rolled before _nameable, flag a50caf76)."""
+    import campaign as g
+    names = _names(effect.get('blocks'))
+    return bool(names) and not all(c in g.BY_ID and _nameable(g.BY_ID[c]) for c in effect.get('touches') or ())
+
+
 def _stale(run):
-    """No effect yet, or the kept one no longer touches any card of the run's Deck (a Deck edit in the shop)."""
+    """No effect yet, the kept one no longer touches any card of the run's Deck (a Deck edit in the shop), or it names a card
+    no effect may name (_broken)."""
     kept = current(run)
-    return kept is None or not touches(kept, deck_ids(run))
+    return kept is None or not touches(kept, deck_ids(run)) or _broken(kept)
 
 
 def ensure(run):
