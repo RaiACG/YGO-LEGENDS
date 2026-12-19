@@ -1111,14 +1111,14 @@ def install(g):
    return sorted(cards,key=lambda c:rng.random()**(1/((4 if c['id'] in like else 1)*card_rarity.weight(c['id'])*boost.get(c['id'],1.0)*modded.get(c['id'],1.0)*poly.get(c['id'],1.0)*(backrow_boost if c['id'] in backrow_ids else 1)*shop_rewards.focus_weight(c,focus))),reverse=True)[:count]
   themed=[c for c in eligible if c['id'] not in custom_cards.IDS]
   pool=preferred or themed
-  # Discord Dec 19 #24: the shop heading reads "General stock" only when this restock really is general stock (a reroll
-  # with Resupply keeps the boosted category and its name). mobile.js / tag-ui.js shop headings.
-  run['shop_general']=bool(general_stock)
   if general_stock:
    top=stock_sample(eligible,5,affinity=True)
   elif run.get('history_mode')=='tag' and len(run.get('tag_shop_rewards',[]))==2:
    offered=themed+[removal]
    # Broad Tag categories follow both Decks too (shop_rewards.deck_weighted_slots, user 2026-11-26).
+  # Discord Dec 19 #24: the shop heading reads "General stock" only when this restock really is general stock (a reroll
+  # with Resupply keeps the boosted category and its name). mobile.js / tag-ui.js shop headings.
+  run['shop_general']=bool(general_stock)
    deck_boost=archetype_relics.fused_stock_boost(relic_affinity.card_multipliers(offered,run),offered,run) if any(shop_rewards.deck_weighted_slots(r['key']) for r in run['tag_shop_rewards']) else None
    top=shop_rewards.tag_featured(offered,run['tag_shop_rewards'],rng,deck_boost)
   else:

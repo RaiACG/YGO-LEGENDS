@@ -25405,13 +25405,13 @@
  },
  {
   "group": "relic",
-  "en": "Your \"Sanga of the Thunder\", \"Kazejin\", and \"Suijin\" gain these effects, depending on how many of them you control. ● 1 or more: When this card attacks an opponent's monster, that monster's ATK becomes 0 in the Damage Step, until the End Phase. ● 2 or more: Once per turn, during your opponent's turn, when your opponent activates a monster effect or a Spell Card: You can negate that effect, then return that card to the hand. ● 3: Once per turn, you can Special Summon \"Gate Guardian\" from your Deck, ignoring its Summoning conditions.",
+  "en": "Your \"Sanga of the Thunder\", \"Kazejin\", and \"Suijin\" gain these effects, depending on how many of them you control. ● 1 or more: When this card attacks an opponent's monster, that monster's ATK becomes 0 in the Damage Step, until the End Phase. ● 2 or more: Once per turn, during your opponent's turn, when your opponent activates a Trap Card or monster effect: You can negate the activation, and if you do, destroy that card. ● 3: Once per turn, you can Special Summon \"Gate Guardian\" from your Deck, ignoring its Summoning conditions.",
   "kind": "exact",
   "ctx": "text added 2026-11-18 (Jin Trio, Ultimate Gate Combination)"
  },
  {
   "group": "relic",
-  "en": "At the start of each Duel, add 1 \"Sanga of the Thunder\", 1 \"Kazejin\", and 1 \"Suijin\" from your Deck to your hand, except any already in your hand. Your \"Gate Guardian\", \"Sanga of the Thunder\", \"Kazejin\", and \"Suijin\" gain these effects, whatever else you control. ● When this card attacks an opponent's monster, that monster's ATK becomes 0 in the Damage Step, until the End Phase. ● Once per turn, during your opponent's turn, when your opponent activates a monster effect or a Spell Card: You can negate that effect, then return that card to the hand. ● Once per turn, you can Special Summon \"Gate Guardian\" from your Deck, ignoring its Summoning conditions.",
+  "en": "At the start of each Duel, add 1 \"Sanga of the Thunder\", 1 \"Kazejin\", and 1 \"Suijin\" from your Deck to your hand, except any already in your hand. Your \"Gate Guardian\", \"Sanga of the Thunder\", \"Kazejin\", and \"Suijin\" gain these effects, whatever else you control. ● When this card attacks an opponent's monster, that monster's ATK becomes 0 in the Damage Step, until the End Phase. ● Once per turn, during your opponent's turn, when your opponent activates a Trap Card or monster effect: You can negate the activation, and if you do, destroy that card. ● Once per turn, you can Special Summon \"Gate Guardian\" from your Deck, ignoring its Summoning conditions.",
   "kind": "exact",
   "ctx": "text added 2026-11-18 (Jin Trio, Ultimate Gate Combination)"
  },

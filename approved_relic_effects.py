@@ -560,10 +560,11 @@ def jin_trio(fused=False):
  you control (different names, face-up). Ultimate Gate Combination (fused=True) gives all three to them and to Gate
  Guardian (and Gate Guardian-F) whatever you control. The effects are the cards' own, so the core asks the player at the
  usual times: 1. at the start of the Damage Step of its attack, the attacked monster's ATK becomes 0 until the End Phase;
- 2. a Quick Effect once per turn for each card, in the opponent's turn: negate a monster effect or Spell they activate,
- then return that card to the hand if it is on the field (it targets that card; CancelToGrave keeps an activated Spell from going to the GY at the end of the chain); 3. once per turn (shared): Special Summon Gate Guardian from
+ 2. a Quick Effect once per turn for each card, in the opponent's turn: negate the activation of a Trap Card or monster effect
+ they activate, and if it is, destroy that card (Paradox Brothers on Discord, Dec 16; user, Dec 19: "Change the relic to negate a
+ trap or monster effect and destroy that card"; it returned Spells to the hand, so the CPU just cast them again); 3. once per turn (shared): Special Summon Gate Guardian from
  the Deck, ignoring its Summoning conditions.
- D.NegateEffect / D.SendtoHand keep passives' automatic relic hint out of the `if` (one hint, from the marker)."""
+ D.NegateActivation / D.Destroy keep passives' automatic relic hint out of the `if` (one hint, from the marker)."""
  holders=GATE_TRIO+((GATE_GUARDIAN,GATE_GUARDIAN_F) if fused else ())
  holder=','.join(f'[{c}]=true' for c in holders)
  tier='3' if fused else 'n'
@@ -577,14 +578,14 @@ local function gate(e,tp) return function(x) return x:IsCode({GATE_GUARDIAN}) an
  a:SetOperation(function(e) local t=Duel.GetAttackTarget() if not t or not t:IsRelateToBattle() then return end --[[relic-hint]]
   local x=Effect.CreateEffect(e:GetHandler()) x:SetType(EFFECT_TYPE_SINGLE) x:SetCode(EFFECT_SET_ATTACK_FINAL) x:SetValue(0) x:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END) t:RegisterEffect(x) end)
  c:RegisterEffect(a)
- local q=Effect.CreateEffect(c) q:SetDescription(1117) q:SetCategory(CATEGORY_DISABLE|CATEGORY_TOHAND) q:SetType(EFFECT_TYPE_QUICK_O) q:SetCode(EVENT_CHAINING)
+ local q=Effect.CreateEffect(c) q:SetDescription(1117) q:SetCategory(CATEGORY_NEGATE|CATEGORY_DESTROY) q:SetType(EFFECT_TYPE_QUICK_O) q:SetCode(EVENT_CHAINING)
  q:SetProperty(EFFECT_FLAG_UNCOPYABLE|EFFECT_FLAG_DAMAGE_STEP|EFFECT_FLAG_DAMAGE_CAL) q:SetRange(LOCATION_MZONE) q:SetCountLimit(1)
  q:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) local h=e:GetHandler()
-  return rp==1-tp and Duel.GetTurnPlayer()==1-tp and h:IsFaceup() and not h:IsStatus(STATUS_BATTLE_DESTROYED) and (re:IsActiveType(TYPE_MONSTER) or re:IsActiveType(TYPE_SPELL)) and Duel.IsChainDisablable(ev) and tier(tp)>=2 end)
- q:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return true end Duel.SetOperationInfo(0,CATEGORY_DISABLE,eg,1,0,0)
-  local rc=re:GetHandler() if rc:IsOnField() and rc:IsRelateToEffect(re) then Duel.SetTargetCard(rc) Duel.SetOperationInfo(0,CATEGORY_TOHAND,rc,1,0,0) end end)
+  return rp==1-tp and Duel.GetTurnPlayer()==1-tp and h:IsFaceup() and not h:IsStatus(STATUS_BATTLE_DESTROYED) and (re:IsActiveType(TYPE_MONSTER) or re:IsActiveType(TYPE_TRAP)) and Duel.IsChainNegatable(ev) and tier(tp)>=2 end)
+ q:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return true end Duel.SetOperationInfo(0,CATEGORY_NEGATE,eg,1,0,0)
+  local rc=re:GetHandler() if rc:IsDestructable() and rc:IsRelateToEffect(re) then Duel.SetOperationInfo(0,CATEGORY_DESTROY,eg,1,0,0) end end)
  q:SetOperation(function(e,tp,eg,ep,ev,re,r,rp) local rc=re:GetHandler() --[[relic-hint]]
-  if D.NegateEffect(ev) and rc:IsRelateToEffect(e) and rc:IsOnField() then rc:CancelToGrave() D.SendtoHand(rc,nil,REASON_EFFECT) end end)
+  if D.NegateActivation(ev) and rc:IsRelateToEffect(re) then D.Destroy(rc,REASON_EFFECT) end end)
  c:RegisterEffect(q)
  local s=Effect.CreateEffect(c) s:SetDescription(1120) s:SetCategory(CATEGORY_SPECIAL_SUMMON) s:SetType(EFFECT_TYPE_IGNITION) s:SetProperty(EFFECT_FLAG_UNCOPYABLE) s:SetRange(LOCATION_MZONE)
  s:SetCondition(function(e,tp) return summoned~=Duel.GetTurnCount() and tier(tp)>=3 end)

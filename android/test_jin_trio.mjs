@@ -1,7 +1,7 @@
 // Jin Trio and its fusion Ultimate Gate Combination (the user's design, 2026-11-18), in real-core duels.
 // Jin Trio: Sanga of the Thunder, Kazejin and Suijin get one effect per trio card you control:
-//  1: the monster they attack has 0 ATK in the Damage Step; 2: a Quick Effect in the opponent's turn negates a monster
-//  effect or Spell and returns that card to the hand; 3: Special Summon Gate Guardian from the Deck.
+//  1: the monster they attack has 0 ATK in the Damage Step; 2: a Quick Effect in the opponent's turn negates the
+//  activation of a Trap Card or monster effect and destroys that card (user, Dec 19); 3: Special Summon Gate Guardian from the Deck.
 // Ultimate Gate Combination: all three always (Gate Guardian too), and the trio starts in the hand.
 import fs from 'node:fs';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';import {fileURLToPath} from 'node:url';
 const {MobileDuel,M,R,I,B,L}=await import('./web/duel.js');
@@ -54,24 +54,28 @@ same([plain.kazejin,plain.bewd],[0,1],'without the relic Kazejin loses to Blue-E
 const guardian=await attack(['ultimate_gate_combination'],GATE);console.log('Ultimate Gate Combination, Gate Guardian attacks',guardian);
 same([guardian.opponentLP,guardian.bewd],[8000-3750,0],'the fusion: Gate Guardian also makes the attacked monster 0 ATK');
 
-// 2: with two of the trio, each negates one Spell (Pot of Greed) in the opponent's turn and returns it to the hand.
-async function negate(artifacts,mine){
- let used=0,returned=0;
- const e=await duel({onMessage(m){if(m.type===M.MOVE&&m.card===POT&&m.from?.location===L.SZONE&&m.to?.location===L.HAND)returned++},script:field(mine)+'\n'+runScript(artifacts),deck:[...mine,...fill(OX).slice(mine.length)],enemy:fill(POT),turns:2,drive(e,m){
+// 2: with two of the trio, each negates the activation of one monster effect in the opponent's turn and destroys that
+// card (user, Dec 19). Thunder Dragon's discard-to-search is negated, so no Thunder Dragon is added. Spells are no longer
+// negated: Pot of Greed is never offered.
+const THUNDER=id('Thunder Dragon');
+async function negate(artifacts,mine,enemy=THUNDER){
+ let used=0;
+ const e=await duel({script:field(mine)+'\n'+runScript(artifacts),deck:[...mine,...fill(OX).slice(mine.length)],enemy:fill(enemy),turns:2,drive(e,m){
   if(m.player!==0)return null;
   if(m.type===M.SELECT_CHAIN){const k=(m.selects||[]).findIndex(c=>mine.includes(c.code));if(k>=0){used++;return {type:R.SELECT_CHAIN,index:k}}return {type:R.SELECT_CHAIN,index:null}}
   if(m.type===M.SELECT_IDLECMD)return {type:R.SELECT_IDLECMD,action:I.TO_EP,index:null};
   if([M.SELECT_YESNO,M.SELECT_EFFECTYN].includes(m.type))return {type:m.type===M.SELECT_YESNO?R.SELECT_YESNO:R.SELECT_EFFECTYN,yes:true};
   return null}});
- const out={used,returned};e.destroy();return out;
+ const out={used,hand:count(e,1,L.HAND,enemy),grave:count(e,1,L.GRAVE,enemy)};e.destroy();return out;
 }
 const two=await negate(['jin_trio'],[KAZEJIN,SUIJIN]);console.log('Jin Trio 2',two);
 same(two.used,2,'two trio cards: one negation each in the opponent turn');
 const one=await negate(['jin_trio'],[KAZEJIN]);console.log('Jin Trio, one card',one);
 same(one.used,0,'one trio card: no negation');
 const none=await negate([],[KAZEJIN,SUIJIN]);console.log('no relic',none);
-same(two.returned,2,'each negated Pot of Greed goes back to the hand');
-same(none.returned,0,'without the relic no Pot of Greed returns to the hand');
+ok(none.hand>two.hand,'negated: Thunder Dragon added no Thunder Dragons to the hand');
+const spell=await negate(['jin_trio'],[KAZEJIN,SUIJIN],POT);console.log('Jin Trio 2, Pot of Greed',spell);
+same(spell.used,0,'Spells are no longer negated');
 
 // 3: with all three, Special Summon Gate Guardian from the Deck once per turn. The fusion does it with Kazejin alone.
 async function gate(artifacts,mine){
