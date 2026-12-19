@@ -18,8 +18,9 @@ FUSED=[
  # Necrovalley Throne adds Necrovalley to the starting hand (user, 2026-12-13), as Machine King's Coating's Metalmorph.
  ('necrovalley_throne','Necrovalley Throne','Add 1 "Necrovalley" to your starting hand. Your Gravekeeper\'s monsters gain 800 ATK/DEF. Your Field Spell cannot be destroyed.','Necrovalley',('necrovalley_tablet','gravekeepers_union')),
  # Fusion Gate (user, 2026-12-13): +500 ATK and any monster as any Fusion Material; Fusion Weapon (fusion_insignia) left the
- # game and its recipe the same day.
- ('fusion_gate','Fusion Gate','Fusion Monsters you control gain 500 ATK. Any monster can be used as any Fusion Material for your Fusion Summons. During your Standby Phase, if you control no monsters, Special Summon 1 monster from your Fusion Deck.','Fusion Gate',('fusion_chamber','fusion_time','machine_foundry')),
+ # game and its recipe the same day. Its pieces (user, 2026-12-19): Fusion Chamber, Tainted Goddess Blessing (in place of
+ # Fusion Time) and Machine Foundry.
+ ('fusion_gate','Fusion Gate','Fusion Monsters you control gain 500 ATK. Any monster can be used as any Fusion Material for your Fusion Summons. During your Standby Phase, if you control no monsters, Special Summon 1 monster from your Fusion Deck.','Fusion Gate',('fusion_chamber','tainted_goddess_blessing','machine_foundry')),
  ('jar_of_greed','Jar of Greed','Gain 1 free reroll in each shop and 1 additional reroll for each shadow relic choice. Gain 1 free opponent reveal per encounter and 1 free boss reroll per boss encounter. Shop rerolls restock your character booster pack. Draw 1 additional card during your first turn. 1 relic in each shop costs 0 coins.','Jar Robber',('dice_jar','cyber_jar','morphing_jar_2')),
  ('second_coin_toss','Divine Gambler','You choose the results of all your coin tosses and dice rolls.','Lucky Chance',('lets_go_gambling','weighted_coins','weighted_dice','cursed_jesters_coin')),
  # Divine Gambler: Jester's Coin added as a 4th piece (Thronior, Discord 2026-11-21: built by Duel 2 too easily).

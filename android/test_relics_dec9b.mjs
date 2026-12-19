@@ -8,7 +8,7 @@ const meta=json('android/web/content.json'),data=json('android/web/engine-data.j
 const python=fs.existsSync(root+'python/python.exe')?root+'python/python.exe':'python';
 const KEYS=['substitution_jutsu','feral_instinct','territory','court_audience','crump_card','tainted_goddess_blessing','silent_rite','ritual_archive',
  'divine_knowledge','blessing_of_mars','cursed_sands_of_time','cursed_barbarians_rage','cursed_heartstrings',
- 'apex_predator','oblivion_fusion_destruction','unbound_rite','overwhelming_power','agents_of_heaven'];
+ 'apex_predator','oblivion_fusion_destruction','unbound_rite','overwhelming_power','agents_of_heaven','fusion_rescue'];
 const BEWD=id('Blue-Eyes White Dragon');
 const scripts=JSON.parse(execFileSync(python,['-B','-c',`import sys,json;sys.path.insert(0,'.');import passives
 base={'curses':[],'challenge_level':0,'character':0}
@@ -161,6 +161,14 @@ try{
   plan:specialOn(1,'Flame Swordsman'),main:`if t==3 then Duel.Destroy(Duel.GetMatchingGroup(Card.IsCode,0,LOCATION_MZONE,0,nil,${id('Flame Swordsman')}),REASON_EFFECT) end`,
   look:t=>{seen[t]={fs:named('Flame Swordsman').length,banished:mine(0,L.REMOVED).length,mats:named('Flame Manipulator').length+named('Masaki the Legendary Swordsman').length}}});
  assert.deepEqual(seen[3],{fs:0,banished:0,mats:2},'Oblivion Fusion Destruction: Fusion Summoned turn 1, materials back when it left');
+
+ // Fusion Rescue (user, 2026-12-19): Flame Swordsman Fusion Summoned with Polymerization turn 1, destroyed turn 3: both
+ // materials go from the GY to the hand.
+ seen={};
+ play('fusion_rescue',{deck:fill('Kuriboh'),setup:[toHand(id('Polymerization')),toHand(id('Flame Manipulator')),toHand(id('Masaki the Legendary Swordsman')),toExtra(id('Flame Swordsman'))].join(' '),
+  plan:activateOn(1,c=>c.code===id('Polymerization')),main:`if t==3 then Duel.Destroy(Duel.GetMatchingGroup(Card.IsCode,0,LOCATION_MZONE,0,nil,${id('Flame Swordsman')}),REASON_EFFECT) end`,
+  look:t=>{seen[t]={fs:named('Flame Swordsman').length,hand:named('Flame Manipulator',0,L.HAND).length+named('Masaki the Legendary Swordsman',0,L.HAND).length,grave:named('Flame Manipulator',0,L.GRAVE).length+named('Masaki the Legendary Swordsman',0,L.GRAVE).length}}});
+ assert.deepEqual([seen[1].hand,seen[3]],[2,{fs:0,hand:2,grave:0}],'Fusion Rescue: materials to the hand when the Fusion Monster was destroyed');
 
  // Sands of Time: 2 cards from each Deck at the start of each End Phase.
  const decks={};

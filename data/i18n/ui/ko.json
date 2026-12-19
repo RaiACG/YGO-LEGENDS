@@ -6357,6 +6357,8 @@
  "Crump Card": "크럼프의 비장의 카드",
  "Each time a monster on the field is returned to its owner's hand, monsters you control gain 500 ATK/DEF.": "필드의 몬스터가 주인의 패로 되돌아갈 때마다, 자신 필드의 몬스터의 공격력 / 수비력은 500 올린다.",
  "Tainted Goddess Blessing": "더럽혀진 여신의 축복",
+ "Fusion Rescue": "융합 구출",
+ "Once per turn, when a Fusion Monster you control is destroyed and sent to the GY: Target the monsters in your GY and/or banishment that were used as Fusion Material for its Fusion Summon; add them to your hand.": "1턴에 1번, 자신 필드의 융합 몬스터가 파괴되어 묘지로 보내졌을 때: 그 융합 소환에 사용한 융합 소재 몬스터 중 자신의 묘지 / 제외 상태인 것을 대상으로 하고, 그것들을 패에 넣는다.",
  "Once per turn, during your Main Phase: You can reveal 1 Fusion Monster in your Extra Deck, then target 2 monsters you control; until the end of this turn, they are treated as the Fusion Materials listed on the revealed monster.": "1턴에 1번, 자신 메인 페이즈에, 엑스트라 덱의 융합 몬스터 1장을 상대에게 보여주고, 자신 필드의 몬스터 2장을 대상으로 하고 발동할 수 있다. 이 턴 종료시까지, 그 몬스터는 보여준 몬스터에 쓰여진 융합 소재 몬스터로서 취급한다.",
  "Resupply": "재보급",
  "Your shop's boosted single-card category stays when you reroll the shop, instead of becoming general stock.": "상점을 리롤해도, 상점의 강화된 싱글 카드 카테고리는 일반 상품이 되지 않고 그대로 유지된다.",

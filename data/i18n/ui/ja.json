@@ -6355,6 +6355,8 @@
  "Crump Card": "クランプの切り札",
  "Each time a monster on the field is returned to its owner's hand, monsters you control gain 500 ATK/DEF.": "フィールドのモンスターが持ち主の手札に戻る度に、自分フィールドのモンスターの攻撃力・守備力は500アップする。",
  "Tainted Goddess Blessing": "穢れし女神の祝福",
+ "Fusion Rescue": "融合救出",
+ "Once per turn, when a Fusion Monster you control is destroyed and sent to the GY: Target the monsters in your GY and/or banishment that were used as Fusion Material for its Fusion Summon; add them to your hand.": "1ターンに1度、自分フィールドの融合モンスターが破壊され墓地へ送られた時：その融合召喚に使用した融合素材モンスターの内、自分の墓地・除外状態のものを対象とし、それらを手札に加える。",
  "Once per turn, during your Main Phase: You can reveal 1 Fusion Monster in your Extra Deck, then target 2 monsters you control; until the end of this turn, they are treated as the Fusion Materials listed on the revealed monster.": "1ターンに1度、自分メインフェイズに、エクストラデッキの融合モンスター1体を相手に見せ、自分フィールドのモンスター2体を対象として発動できる。このターン終了時まで、そのモンスターは見せたモンスターに記された融合素材モンスターとして扱う。",
  "Resupply": "補給",
  "Your shop's boosted single-card category stays when you reroll the shop, instead of becoming general stock.": "ショップをリロールしても、ショップの強化されたシングルカードのカテゴリーは通常の品にならずにそのまま残る。",

@@ -11,9 +11,9 @@ import approved_relics as ar,draft_relics
 from content import ARTIFACTS,ART_INFO,PLAYABLE_IDS
 
 RELICS={'substitution_jutsu':95,'feral_instinct':90,'territory':90,'court_audience':90,'crump_card':120,'tainted_goddess_blessing':120,
- 'resupply':110,'structured_approach':90,'silent_rite':100,'ritual_archive':90,'divine_knowledge':150,'blessing_of_mars':100}
+ 'resupply':110,'structured_approach':90,'silent_rite':100,'ritual_archive':90,'divine_knowledge':150,'blessing_of_mars':100,'fusion_rescue':90}  # Fusion Rescue: user, 2026-12-19
 SHADOW=['cursed_sands_of_time','cursed_barbarians_rage','cursed_heartstrings','cursed_set_it_up','cursed_speed_duelist']
-NEW={'apex_predator':('fang','territory'),'oblivion_fusion_destruction':('soul_fusion','fusion_chamber','fusion_time'),
+NEW={'apex_predator':('fang','territory'),'oblivion_fusion_destruction':('soul_fusion','fusion_chamber','fusion_rescue'),
  'unbound_rite':('silent_rite','ritual_archive'),'overwhelming_power':('titans_charge','boss_monster','dragon_lords_decree'),
  'lucky_loot':('satchel','cursed_collectors_burden','carbon_copy'),'agents_of_heaven':('divine_knowledge','blessing_of_mars')}
 NO_SCRIPT={'resupply','structured_approach','cursed_speed_duelist','lucky_loot'}

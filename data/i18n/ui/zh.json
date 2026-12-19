@@ -6357,6 +6357,8 @@
  "Crump Card": "克伦普的王牌",
  "Each time a monster on the field is returned to its owner's hand, monsters you control gain 500 ATK/DEF.": "每次场上的怪兽回到持有者手卡，自己场上的怪兽的攻击力·守备力上升500。",
  "Tainted Goddess Blessing": "污秽女神的祝福",
+ "Fusion Rescue": "融合救援",
+ "Once per turn, when a Fusion Monster you control is destroyed and sent to the GY: Target the monsters in your GY and/or banishment that were used as Fusion Material for its Fusion Summon; add them to your hand.": "1回合1次，自己场上的融合怪兽被破坏送去墓地时：以那次融合召唤使用的融合素材怪兽中在自己墓地以及除外状态的怪兽为对象，把那些加入手卡。",
  "Once per turn, during your Main Phase: You can reveal 1 Fusion Monster in your Extra Deck, then target 2 monsters you control; until the end of this turn, they are treated as the Fusion Materials listed on the revealed monster.": "1回合1次，自己主要阶段，给对方观看额外卡组1只融合怪兽，以自己场上2只怪兽为对象才能发动。直到这个回合结束时，那些怪兽当作给人观看的怪兽记述的融合素材怪兽使用。",
  "Resupply": "补给",
  "Your shop's boosted single-card category stays when you reroll the shop, instead of becoming general stock.": "刷新商店时，自己商店中被强化的单卡类别会保留，不会变成常规商品。",

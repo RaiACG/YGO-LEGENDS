@@ -16,6 +16,8 @@ ROWS=[
  ('territory','Territory',90,'While you control 2 or more face-up Beast monsters, each monster your opponent Normal or Special Summons loses 500 ATK/DEF.','Sogen','Beast','defense'),
  ('court_audience','Court Audience',90,'During your Main Phase, you can Normal Summon 1 "Queen\'s Knight", "King\'s Knight" or "Jack\'s Knight" in addition to your Normal Summon or Set. (You can only gain this effect once per turn.) Once per turn, "Jack\'s Knight" can be Normal Summoned without Tributing.',"King's Knight",'','offense'),
  ('crump_card','Crump Card',120,"Each time a monster on the field is returned to its owner's hand, monsters you control gain 500 ATK/DEF.",'Compulsory Evacuation Device','','offense'),
+ # Fusion Rescue (user, 2026-12-19): takes Fusion Time's place in Oblivion Fusion Destruction's recipe.
+ ('fusion_rescue','Fusion Rescue',90,'Once per turn, when a Fusion Monster you control is destroyed and sent to the GY: Target the monsters in your GY and/or banishment that were used as Fusion Material for its Fusion Summon; add them to your hand.','De-Fusion','','summoning'),
  ('tainted_goddess_blessing','Tainted Goddess Blessing',120,'Monsters you control gain this effect.\n● Once per turn, during your Main Phase: You can reveal 1 Fusion Monster in your Extra Deck, then target 2 monsters you control; until the end of this turn, they are treated as the Fusion Materials listed on the revealed monster.','Goddess with the Third Eye','','summon'),
  ('resupply','Resupply',110,"Your shop's boosted single-card category stays when you reroll the shop, instead of becoming general stock.",'Exchange','','economy'),
  ('structured_approach','Structured Approach',90,'Each shop has at least a 20% chance to offer a Starter or Structure Deck.','Card of Sanctity','','economy'),
@@ -39,7 +41,7 @@ CURSED_PARTS={
 # key, name, rules text, illustration, pieces (relic_fusions.FUSED rows; the price is the sum of the pieces)
 FUSED=[
  ('apex_predator','Apex Predator','Beast and Beast-Warrior monsters you control gain 500 ATK. While you control a face-up Beast monster, each monster your opponent Normal or Special Summons loses 800 ATK/DEF. Once per turn, if a Beast monster you control destroys one of those monsters by battle: Gain LP equal to its original ATK.','Behemoth the King of All Animals',('fang','territory')),
- ('oblivion_fusion_destruction','Oblivion Fusion Destruction','Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your Deck. Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your GY. Each time a Fusion Monster you control leaves the field: Special Summon the Fusion Materials used for its Fusion Summon from your GY or banishment, if possible. Every shop and reroll offers one additional random card from this pool: Fusion support cards, and Fusion Monsters you own at least one Fusion Material for.','Re-Fusion',('soul_fusion','fusion_chamber','fusion_time')),
+ ('oblivion_fusion_destruction','Oblivion Fusion Destruction','Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your Deck. Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your GY. Each time a Fusion Monster you control leaves the field: Special Summon the Fusion Materials used for its Fusion Summon from your GY or banishment, if possible. Every shop and reroll offers one additional random card from this pool: Fusion support cards, and Fusion Monsters you own at least one Fusion Material for.','Re-Fusion',('soul_fusion','fusion_chamber','fusion_rescue')),
  ('unbound_rite','Unbound Rite','You can Ritual Summon 1 Ritual Monster from your hand or Extra Deck without a Ritual Spell Card, by Tributing monsters from your hand or field whose total Levels equal or exceed its Level. Ritual Spell Cards you activate can Ritual Summon any Ritual Monster from your hand, Deck or Extra Deck, without Tributing.','Contract with the Abyss',('silent_rite','ritual_archive')),
  ('overwhelming_power','Overwhelming Power',"Once per Duel, during your first Standby Phase: Special Summon 1 Level 7 or higher monster from your Deck. Once per turn, when your opponent activates a card or effect that targets 1 or more Level 7 or higher monsters you control: Negate that effect, and if you do, destroy that card, then the targeted monster(s) gain 500 ATK. Each time a Level 7 or higher monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to the destroyed monster's original ATK, then Level 7 or higher monsters you control gain 500 ATK.",'Ultimate Obedient Fiend',('titans_charge','boss_monster','dragon_lords_decree')),
  ('lucky_loot','Lucky Loot',"After each victory, choose 1 card from your opponent's Deck; add 3 copies of it to your card pool. Does not apply to Copycat or Dueling Engine.",'Secret Pass to the Treasures',('satchel','cursed_collectors_burden','carbon_copy')),
@@ -132,6 +134,23 @@ def crump_card():
  from approved_relic_effects import event
  back='eg:IsExists(function(c) return c:IsMonster() and c:IsPreviousLocation(LOCATION_MZONE) and c:IsLocation(LOCATION_HAND) end,1,nil)'
  return event('EVENT_TO_HAND','--[[relic-hint]] '+_boost(MINE,500),f'{back} and Duel.IsExistingMatchingCard(Card.IsFaceup,0,LOCATION_MZONE,0,1,nil)')
+
+def fusion_rescue():
+ """Fusion Rescue: once per turn, a Fusion Summoned monster of yours destroyed and sent to the GY returns its Fusion
+ Materials from the GY and face-up banishment to the hand. The materials are noted as it leaves the field (Oblivion Fusion
+ Destruction's way); they go to the hand once the chain is over."""
+ return '''do local used=-1 local fused={} local waiting=nil
+local p=Effect.GlobalEffect() p:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) p:SetCode(EVENT_LEAVE_FIELD_P)
+p:SetOperation(function(e,tp,eg) for c in eg:Iter() do if c:IsControler(0) and c:IsLocation(LOCATION_MZONE) and c:IsSummonType(SUMMON_TYPE_FUSION) then
+ local m=c:GetMaterial() if m and #m>0 then local list={} for x in m:Iter() do table.insert(list,x) end fused[c]=list end end end end) Duel.RegisterEffect(p,0)
+local g=Effect.GlobalEffect() g:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) g:SetCode(EVENT_TO_GRAVE)
+g:SetOperation(function(e,tp,eg) for c in eg:Iter() do local list=fused[c] fused[c]=nil
+ if list and not waiting and used~=Duel.GetTurnCount() and c:IsReason(REASON_DESTROY) and c:IsPreviousControler(0) and c:IsPreviousLocation(LOCATION_MZONE) then waiting=list end end end) Duel.RegisterEffect(g,0)
+local a=Effect.GlobalEffect() a:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) a:SetCode(EVENT_ADJUST)
+a:SetCondition(function() return waiting~=nil and Duel.GetCurrentChain()==0 end)
+a:SetOperation(function(e) local list=waiting waiting=nil local back=Group.CreateGroup()
+ for _,x in ipairs(list) do if (x:IsLocation(LOCATION_GRAVE) or (x:IsLocation(LOCATION_REMOVED) and x:IsFaceup())) and x:IsControler(0) and x:IsAbleToHand() then back:AddCard(x) end end
+ if #back==0 then return end used=Duel.GetTurnCount() --[[relic-hint]] Duel.SendtoHand(back,0,REASON_EFFECT) Duel.ConfirmCards(1,back) end) Duel.RegisterEffect(a,0) end'''
 
 def tainted_goddess():
  """An Ignition Effect on each face-up monster you control (Maelstrom's way), so it is offered with your other actions.
@@ -298,6 +317,7 @@ def effect(kind):
  if key=='court_audience':return court_audience()
  if key=='crump_card':return crump_card()
  if key=='tainted_goddess_blessing':return tainted_goddess()
+ if key=='fusion_rescue':return fusion_rescue()
  if key=='silent_rite':return silent_rite()
  if key=='ritual_archive':return ritual_archive(False)
  if key=='divine_knowledge':return agent_search()

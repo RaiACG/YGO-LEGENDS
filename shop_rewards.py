@@ -597,7 +597,7 @@ CATEGORY_TIERS={
  'toon':(('toon_world','toon_premiere'),('this_life_mine',),()),
  'spirit':(('good_spirits','spiritual_retribution'),('deep_pockets',),()),
  'union':(('union_dock','union_hangar','unionize'),('gear',),('armory_crest',)),
- 'fusion':(('fusion_chamber','fusion_time','machine_foundry','soul_fusion','tainted_goddess_blessing'),('dragon_blood_fusion','dark_lotus'),()),
+ 'fusion':(('fusion_chamber','fusion_time','machine_foundry','soul_fusion','tainted_goddess_blessing','fusion_rescue'),('dragon_blood_fusion','dark_lotus'),()),
  'ritual':(('ritual_dagger','ritual_vestment','ritual_incense','ten_thousand_hands','corpse_ritual','silent_rite','ritual_archive'),(),()),
  'flip':(('jar_of_echoes','disturbed_sleep'),('buckler',),('substitution_jutsu',)),
  'normal':(('normal','epitaph','normal_barrier','tenacity_of_the_weak'),('ojama_gang',),()),
