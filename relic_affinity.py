@@ -141,7 +141,8 @@ RULES={
  'herald_of_heaven':(_races('Fairy'),COMMON),'patient_guardian':(('wall',),COMMON),'anime_rule':(('wall',),COMMON),
 }
 # Further weight groups for relics that suit more than one kind of deck (user, 2026-11-14). Each group is weighed on its own
-# and the relic takes the strongest one: a relic in two groups is never boosted by both at once.
+# and the relic takes the strongest one: a relic in two groups is never boosted by both at once (theme rolls: since
+# 2026-12-19 only the theme the Deck fits best may offer it, archetype_relics.theme_owners).
 # DEF relics also follow the Deck's high-DEF monsters (user, 2026-12-01), counted like the other card-count themes.
 HIGH_DEF_RELICS=('cursed_shield_bash','buckler','gaia_plate','labyrinth_bastion','cursed_brittle_armor','cursed_nocturnal_guard',
  'anime_rule','sword_and_shield','patient_guardian','cursed_defense_proficiency')

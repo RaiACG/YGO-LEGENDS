@@ -19,14 +19,15 @@ matches=lambda key,pool:ra.details([key],run(pool))[key][1]
 assert ra.details(['urn'],run([ZOMBIE]*40))['urn']==(False,0),'a relic without a card rule'
 assert matches('bone',[VORSE]*40)==0 and matches('bone',[ZOMBIE]*6+[VORSE]*34)==6
 assert all(key in c.ARTIFACTS for key in ra.RULES)
-# Family relics (user, 2026-11-18): FAMILY_BASE with no Deck cards, FAMILY_PER_CARD more for every matching one, capped.
+# Family relics (user, 2026-11-18): FAMILY_BASE with no Deck cards, FAMILY_PER_CARD more for every matching one, capped
+# (since 2026-12-19 at x1: the first card reaches it).
 AMAZONESS=[x['id'] for x in g.CARDS if x['name'].startswith('Amazoness') and x['data']['type']&1][:4]
 fam=lambda pool:a.offer_weights(['amazoness_standard'],run(pool))['amazoness_standard'][0]
-assert fam([VORSE]*30)==a.FAMILY_BASE and fam(AMAZONESS[:1]+[VORSE]*29)==a.FAMILY_BASE+a.FAMILY_PER_CARD
+assert fam([VORSE]*30)==a.FAMILY_BASE and fam(AMAZONESS[:1]+[VORSE]*29)==min(a.FAMILY_CAP,a.FAMILY_BASE+a.FAMILY_PER_CARD)==1.0
 assert fam(AMAZONESS*10)==a.FAMILY_CAP,'capped'
 # A Yes mark on an owned card outside the Deck counts as MARK_YES_COPIES; marks on cards you do not own count nothing.
 marked=dict(run([VORSE]*30),pool=[VORSE]*30+AMAZONESS[:1],card_marks={str(AMAZONESS[0]):1})
-assert a.offer_weights(['amazoness_standard'],marked)['amazoness_standard'][0]==a.FAMILY_BASE+a.FAMILY_PER_CARD*ra.MARK_YES_COPIES
+assert a.offer_weights(['amazoness_standard'],marked)['amazoness_standard'][0]==min(a.FAMILY_CAP,a.FAMILY_BASE+a.FAMILY_PER_CARD*ra.MARK_YES_COPIES)
 unowned=dict(run([VORSE]*30),card_marks={str(AMAZONESS[0]):1})
 assert a.offer_weights(['amazoness_standard'],unowned)['amazoness_standard'][0]==a.FAMILY_BASE
 # No more Attribute hold-back: owning one Attribute relic leaves the others at 1.

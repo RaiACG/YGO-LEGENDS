@@ -6,6 +6,9 @@ ROOT=Path(__file__).resolve().parents[1]
 # 2026-11-18: v0.2.38's relic and pack sections were pulled into the shop's grid classes).
 subprocess.run([sys.executable,'-B',str(ROOT/'tools/patch_notes.py'),'check'],cwd=ROOT,check=True)
 subprocess.run([sys.executable,'-B',str(ROOT/'tools/refresh_fallen_collectors.py')],cwd=ROOT,check=True)
+# Relic weight document (user, 2026-12-19: "a comprehensive document ... that i'll autoupdate with every game update"):
+# docs/RELIC-WEIGHTS.md from the live weight code; commit it with the release source.
+subprocess.run([sys.executable,'-B',str(ROOT/'tools/relic_weights_doc.py')],cwd=ROOT,check=True)
 subprocess.run([sys.executable,'-B',str(ROOT/'tools/build_android.py')],cwd=ROOT,check=True)
 version=(ROOT/'VERSION').read_text().strip()
 subprocess.run([sys.executable,'-B',str(ROOT/'tools/build_pwa.py'),'--output',str(ROOT/'releases'/('web-'+version))],cwd=ROOT,check=True)

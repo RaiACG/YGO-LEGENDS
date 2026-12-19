@@ -36,7 +36,10 @@ def install(artifact):
 # Family relics (user, 2026-11-18): never offered before the card pool holds one of their cards (has_member, in
 # campaign_expansion.shop_relic_eligible); after that FAMILY_BASE plus FAMILY_PER_CARD for every matching Deck card (a Yes
 # mark on an owned card outside the Deck counts as relic_affinity.MARK_YES_COPIES cards), up to FAMILY_CAP.
-FAMILY_BASE,FAMILY_PER_CARD,FAMILY_CAP=.25,1.0,10.0
+# Weight cleanup (user, 2026-12-19): the per-card climb (up to x10) counted the Deck's archetype cards a second time, on top
+# of the archetype's theme roll, which already grows with every card. Now x0.25 with none of their cards in the Deck and x1
+# from the first one; the theme roll alone follows how many you play. Mods can still tune all three.
+FAMILY_BASE,FAMILY_PER_CARD,FAMILY_CAP=.25,.75,1.0
 # Fused relics that took in a bonus-stock relic (Eriko and Lexi, Discord 2026-11-22; user's call): no extra slot, but their
 # pool's cards weigh FUSED_STOCK_BOOST times more in general stock, multiplied on top of the deck weighting
 # (relic_affinity.card_multipliers), the product capped at FUSED_STOCK_CAP.
@@ -304,6 +307,17 @@ def team_theme_chances(run):
  if other is None:return chances
  theirs=ra.theme_chances(other)
  return {gid:(.5*chances.get(gid,(0,))[0]+.5*theirs.get(gid,(0,))[0],(chances.get(gid) or theirs[gid])[1],max(chances.get(gid,(0,0,0))[2],theirs.get(gid,(0,0,0))[2]),(chances.get(gid) or theirs[gid])[3]) for gid in set(chances)|set(theirs)}
+# A relic in two or more Deck themes (Sword and Shield: walls and high DEF; Ritual Dagger: the Ritual tag and the Ritual card
+# list) used to roll in each of them. Since 2026-12-19 (user, weight cleanup after GNiko on Discord) it belongs to the theme
+# with the highest chance for this Deck (ties: the more specific theme, the order themed_picks rolls in); the themes
+# themselves stay apart (relic-categories-overlap rule: never merge themes).
+def theme_owners(order):
+ """{relic key: the theme id that may offer it} for themed_picks' sorted (theme id, chance tuple) list."""
+ owner,best={},{}
+ for gid,(p,members,x,rank) in order:
+  for k in members:
+   if k not in owner or p>best[k]:owner[k],best[k]=gid,p
+ return owner
 def themed_picks(remaining,count,run,rng,w,favored=()):
  """Theme chances (relic_affinity.theme_chances): each group the Deck fits rolls its chance that one of its relics is
  offered; the chance a stock already gives a group without help is taken off, so the total stays on target. A group sharing
@@ -313,9 +327,13 @@ def themed_picks(remaining,count,run,rng,w,favored=()):
  chances=team_theme_chances(run)
  tiers=favor_tiers(favored);lifts={'strong':ra.THEME_CATEGORY,'medium':ra.THEME_CATEGORY_MEDIUM}
  picks=[];total=len(remaining);n=min(count,total)
+ order=sorted(chances.items(),key=lambda item:(item[1][3],-item[1][0],str(item[0])))
+ owner=theme_owners(order)
  # Most specific themes roll first (archetypes, then gambling/burn-style themes, then Levels, then Attributes and Types).
- for gid,(p,members,x,rank) in sorted(chances.items(),key=lambda item:(item[1][3],-item[1][0],str(item[0]))):
+ for gid,(p,members,x,rank) in order:
   if len(picks)>=n:break
+  # A relic in several themes rolls only in the one the Deck fits best (user, 2026-12-19, weight cleanup).
+  members=[k for k in members if owner[k]==gid]
   candidates=[k for k in members if k in remaining]
   if not candidates:continue
   if tiers:

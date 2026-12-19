@@ -14,6 +14,9 @@ subprocess.run([sys.executable,'-B',str(root/'tools/patch_notes.py'),'check'],cw
 for sheet in (root/'android/web/patch-notes').rglob('*.html'):
  shipped=root/'releases'/('web-'+version)/sheet.relative_to(root/'android/web')
  assert shipped.exists() and shipped.read_bytes()==sheet.read_bytes(),f'{shipped} differs from the checked patch notes: rebuild the release'
+# The public relic weight document (docs/RELIC-WEIGHTS.md, user 2026-12-19) must match this release's code; build_release.py
+# writes it, so a stale one means the source changed after the build.
+subprocess.run([sys.executable,'-B',str(root/'tools/relic_weights_doc.py'),'--check'],cwd=root,check=True)
 # The official servers only serve signed builds (multiplayer/shared/official-build.mjs, 2026-11-24): an unsigned or stale
 # build would be locked out of online play, so it is never published. The web release must carry the same signature.
 node=root/'runtime/ai/node.exe'
