@@ -2748,6 +2748,8 @@ async function playDuelCues(playerAction=false,answered=false){
   await waitForInspection();if(engine!==presentationOwner||screen!=='duel'||document.querySelector('.exodia-finale'))break;
   const field=document.querySelector('.field-wrap');if(!field)break;
   if(document.hidden&&!tagUI&&state.settings.pauseWhenHidden===false&&!['reveal','coin','dice'].includes(cue.kind))continue;
+  // Discord Dec 16 (yoyoXD), user Dec 19: a card the opponent summons or activates shows in the inspection area by itself.
+  if(cue.card?.controller===1&&Number(cue.code)&&(cue.kind==='summon'||cue.kind==='fusion-summon'||cue.kind==='chain'&&cue.stage==='activate'))setPreview(cue.code,{dataset:{zone:[1,cue.card.location,cue.card.sequence].join(',')}});
   if(!await playDuelCue(cue,{field,playerAction,quick,owner:presentationOwner,legendaryShown,next:cues.slice(index+1),merged}))break;
  }
  if(engine!==presentationOwner||screen!=='duel'){retireChainPanel();return}
@@ -3412,6 +3414,9 @@ async function completeDuel(winner){if(duelEnding)return;duelEnding=true;setLive
 if(shopSecret){go('shop');toast('Angry Grandpa is beaten! Your run continues with your relics.');await notices();return}
  // Losing an Opening Duel unlocks Shadow Betting (user, 2026-11-29): the meerkats first, then the end screen lists it.
  if(state.run?.content_unlocks_earned?.includes('feature:shadow-betting')&&!secretPlaying){secretPlaying=true;try{await meerkatSecretAnimation()}finally{secretPlaying=false}}
+ // Endless Mode (user, Dec 19): beating the loop challenger goes straight to the next loop's shop, not the end screen
+ // (the end screen stays for the final loop, and still offers "Next Endless loop" if this step fails).
+ const r=state.run;if(winner===0&&r?.stage==='complete'&&r.encore_won&&!r.final_loop&&!r.secret_challenge&&endlessAllowed(r,content)){try{await command('next-loop')}catch(error){console.error('Next Endless loop failed:',error)}}
  go(state.run.stage==='shop'?'shop':'ending');if(winner===0&&!modal.querySelector('.reward-screen,.reward-tally'))showVictoryReceipt();await notices()}
 
 let rewardPresentation=null;
@@ -3805,7 +3810,7 @@ if(a==='difficulty-mode'){confirmModeRun(content,el.dataset.mode,{dialog,btn});r
 
  if(a==='launcher-later'){launcherNoticeClosed=true;app.querySelector('.launcher-notice')?.remove();return}
  if(a==='launcher-copy'){const box=app.querySelector('.launcher-notice'),status=box?.querySelector('.launcher-status'),link=box?.querySelector('.launcher-link');let copied=false;try{await navigator.clipboard.writeText(WINDOWS_SETUP_URL);copied=true}catch{}if(!copied&&link){link.focus();link.select()}if(status)status.textContent=copied?tr("Link copied. Paste it into your browser's address bar."):tr('Press Ctrl+C to copy the selected link.');return}
- if(a==='close-game'){closeGame();return}if(a==='patch-notes'){void openPatchNotes(dialog);return}if(a==='mods'){void openModManager({dialog,toast,close:()=>modal.close()});return}if(typeof a==='string'&&a.startsWith('mod-page:')){const [,m,...p]=a.split(':');try{openPage(m,p.join(':'));go('mod-page')}catch(error){toast(error.message)}return}if(isModMenuAction(a)){openModMenu(a.slice(9));return}if(a==='champion'){await command('champion');return startDuel(false,0)}if(a==='next-loop'){if(el.disabled)return;el.disabled=true;try{await command('next-loop')}finally{el.disabled=false;if(state.run?.stage==='shop')go('shop')}return}
+ if(a==='close-game'){closeGame();return}if(a==='patch-notes'){void openPatchNotes(dialog);return}if(a==='mods'){void openModManager({dialog,toast,close:()=>modal.close()});return}if(typeof a==='string'&&a.startsWith('mod-page:')){const [,m,...p]=a.split(':');try{openPage(m,p.join(':'));go('mod-page')}catch(error){toast(error.message)}return}if(isModMenuAction(a)){openModMenu(a.slice(9));return}if(a==='champion'){await command('champion');if(fixedDeck(state.run,character()))return startDuel(false,state.run.routes?.[0]??0);go('draft');return}if(a==='next-loop'){if(el.disabled)return;el.disabled=true;try{await command('next-loop')}finally{el.disabled=false;if(state.run?.stage==='shop')go('shop')}return}
 
  if(a==='watch-replay'){if(el.dataset.replay)await watchReplay(el.dataset.replay);return}if(a==='history-view'){historyView=el.dataset.view==='records'?'records':'runs';renderRunHistory();return}if(a==='relic-tab'){relicTab=el.dataset.tab;collectionPage=0;renderCollection();return}if(a==='collection-kind'){collectionKind=el.dataset.kind;collectionPage=0;renderCollection();return}if(a==='stats-kind'){statsKind=el.dataset.kind;cpuStatsOpponent=characterStatsCpu=characterStatsPick=null;renderStats();return}if(a==='collection-search'){collectionQuery=document.querySelector('#collection-search').value;collectionPage=0;renderCollection();return}if(a==='collection-prev'||a==='collection-next'){collectionPage+=a==='collection-next'?1:-1;renderCollection();return}if(a==='collection-item'){const id=el.dataset.id;if(id.startsWith('deck:')){const d=content.preconstructedDecks.find(x=>x.id===id.slice(5));dialog(d.name,`<p>${d.cards.length} cards · Released ${esc(d.date)}</p><div class="cardgrid">${d.cards.map(cid=>cardButton(cid,`data-inspect="${cid}"`)).join('')}</div>`)}else if(collectionKind==='packs'){inspectPack(id,collectionPackCards)}else dialog('',relicInfoMarkup(id));return}if(a==='stats-relic'){const id=el.dataset.relic;if(content.artifacts[id])dialog('',relicInfoMarkup(id));return}
 
@@ -3987,6 +3992,8 @@ if(a==='difficulty-mode'){confirmModeRun(content,el.dataset.mode,{dialog,btn});r
  if(a==='relic-ledger'){if(modal.open&&modal.querySelector('.reward-screen'))showRewardOverlay('Run relics',relicLedgerMarkup(null,false,true));else dialog('Run relics',relicLedgerMarkup());return}
 
  if(a==='online'){menuPage='online';menuPageEntry='tag';menuIndex=0;render();return;}if(a==='main-menu'){menuPage='main';menuPageEntry='continue';menuIndex=baseMenu.findIndex(m=>m[4]==='continue');render();return;}
+ // Endless Mode (user, Dec 19): its challenger is the only opponent, so the deck editor's arrow starts that duel.
+ if(a==='routes'&&screen==='draft'&&state.run?.encore_active&&state.run.stage==='draft'&&!busy)return startDuel(false,state.run.routes?.[0]??0);
  if(['title','characters','routes','draft','shop','achievements','relics','collection','stats','cosmetics'].includes(a))go(a);
 
 }
