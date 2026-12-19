@@ -530,11 +530,13 @@ function effectBox(card,rerender){
    // Blocks become the Lua script that does the same (user, Dec 12: "allow players to edit the lua of a card's
    // effect even if that effect was built with blocks"). The card keeps the text the blocks wrote, since the game
    // only writes text for cards that still have blocks.
-   if(card.effects?.length){const ok=await ask({title:'Edit the effect as Lua?',icon:'code',text:'The blocks become a Lua script that does exactly the same, which you can then change or add to. The card keeps its text (you can undo).',buttons:[{label:'Turn the blocks into Lua',value:true,kind:'primary'},{label:'Keep the blocks',value:false}]});if(!ok)return;
+   // No question first (Farn Magi on Discord, Dec 19 #55; user: "auto convert when there are blocks present and you
+   // press on lua"): the toast's Undo gives the blocks back.
+   if(card.effects?.length){
     const old={effects:card.effects,desc:card.desc,script:project.text[script]};
     if(!card.desc?.trim())card.desc=cardText(card);
     project.text[script]=editableBlockScript(card);delete card.effects;
-    toast('The blocks are now a Lua script.',{level:'ok',action:{label:'Undo',icon:'undo',run:()=>{card.effects=old.effects;if(old.desc===undefined)delete card.desc;else card.desc=old.desc;
+    toast('The blocks are now a Lua script that does the same.',{level:'ok',seconds:10,action:{label:'Undo',icon:'undo',run:()=>{card.effects=old.effects;if(old.desc===undefined)delete card.desc;else card.desc=old.desc;
      if(old.script===undefined)delete project.text[script];else project.text[script]=old.script;luaChosen.delete(card);changed();rerender()}}})}
    // An imported real card starts from its official script, not the example: the example (draw 1 card when Normal
    // Summoned) replaced the card's own effect, so imported Ritual Monsters became "bricks with no effect" (Kageaki on
@@ -556,6 +558,9 @@ function effectBox(card,rerender){
   el('button',{type:'button',role:'radio','aria-checked':String(mode==='blocks'),class:mode==='blocks'?'on':'',onclick:()=>choose('blocks')},icon('blocks'),el('span',{text:'Blocks (no code)'})),
   el('button',{type:'button',role:'radio','aria-checked':String(mode==='lua'),class:mode==='lua'?'on':'',onclick:()=>choose('lua')},icon('code'),el('span',{text:'One Lua script'})));
  const box=el('section',{class:'panel'},el('h4',{class:'section'},icon('event'),el('span',{text:'Effect'})),seg);
+ // An existing card whose effect was changed here (blocks, or a Lua script that is not its official one) can go back to
+ // its own effect (Discord Dec 19 #55; user: "add a reset button if it's an edited existing card").
+ if(isRealCard(id)&&(card.effects?.length||hasScript))box.append(resetEffect(card,rerender));
  if(card.type==='Normal Monster'){box.append(el('p',{class:'hint',text:'A Normal Monster has no effect: its text is flavour text.'}));return box}
  if(mode==='blocks'){
   const text=effectText(card.effects,card);
@@ -570,6 +575,18 @@ function effectBox(card,rerender){
    el('small',{class:'hint',text:'Leave the card text empty and the game writes it from the blocks, in every language.'}));
  }else box.append(luaHelp(script,id,card.name,rerender,'An EDOPro card script: the whole effect is this one file; paste it or open a .lua file.'),codeEditor(script,{template:LUA_TEMPLATE(id,card.name)}),effectNames(card,script));
  return box;
+}
+// "Reset its effect": the blocks and the mod's script go, so the card runs its official EDOPro script again, as it did when
+// it was imported. Undo puts them back.
+function resetEffect(card,rerender){
+ const script=scriptPath(card.id);
+ const run=()=>{
+  const old={effects:card.effects,script:project.text[script],lua:luaChosen.has(card)};
+  delete card.effects;delete project.text[script];luaChosen.delete(card);changed();rerender();
+  toast(`${card.name||'The card'} has its official effect again.`,{level:'ok',seconds:10,action:{label:'Undo',icon:'undo',run:()=>{
+   if(old.effects)card.effects=old.effects;if(old.script!==undefined)project.text[script]=old.script;if(old.lua)luaChosen.add(card);changed();rerender()}}});
+ };
+ return el('div',{class:'row wrap'},el('button',{type:'button',title:'Remove this mod\'s blocks and script from the card: it runs its official EDOPro script again',onclick:run},icon('undo'),el('span',{text:'Reset to its official effect'})));
 }
 // An imported real card's official script copied into the mod, to edit it in the Lua box (user, Dec 12: "if players
 // import cards with lua script allow them to directly edit the lua of the imported cards in the editor").
@@ -683,7 +700,10 @@ function editChange(id,c,rerender){
   el('p',{class:'hint',text:'Only what you fill in changes; empty fields keep the game\'s value (shown in grey).'}),
   form(CHANGE_FIELDS(base,id,{onArt:removed=>storeChangedArt(id,removed).then(()=>{changed();rerender()},e=>toast(e.message,{level:'error'}))}),c,rerender),
   el('details',{class:'code-field',open:!!project.text[script]},el('summary',{},icon('code'),el('span',{text:'Replace its effect with a Lua script'}),el('span',{class:'muted',text:'optional'})),
-   luaHelp(script,id,base.name,rerender,'One EDOPro script replaces the card\'s whole effect.'),codeEditor(script,{template:LUA_TEMPLATE(id,base.name)})),
+   luaHelp(script,id,base.name,rerender,'One EDOPro script replaces the card\'s whole effect.'),codeEditor(script,{template:LUA_TEMPLATE(id,base.name)}),
+   // Discord Dec 19 #55: back to the game's own effect.
+   project.text[script]!==undefined?el('div',{class:'row wrap'},el('button',{type:'button',title:'Delete this script: the card has the game\'s own effect again',onclick:()=>{const old=project.text[script];delete project.text[script];changed();rerender();
+    toast(`${base.name||'The card'} has the game's own effect again.`,{level:'ok',seconds:10,action:{label:'Undo',icon:'undo',run:()=>{project.text[script]=old;changed();rerender()}}})}},icon('undo'),el('span',{text:'Reset to the game\'s effect'}))):null),
   cpuSection(id,rerender));
  body.addEventListener('input',live);body.addEventListener('change',live);
  return [body,preview(merged(),own,merged().desc,whole(),true)];
