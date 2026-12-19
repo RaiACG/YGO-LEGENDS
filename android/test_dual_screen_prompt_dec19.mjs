@@ -43,6 +43,6 @@ ok(/data-dual-ask\]'\)\?\.dataset\.dualAsk;if\(!choice\)return;\s*e\.preventDefa
 for(const lang of ['de','es','fr','it','pt','ja','ko','zh','zh-tw','ar','tr']){
  const t=JSON.parse(read(`data/i18n/ui/${lang}.json`));
  for(const k of ['This device has a second screen. Turn on dual screens to see card details, your run and the duel on it?',
-  'You can change this any time in Settings › Gameplay.','Dual screens on.','Not now','Turn on','Dual screens'])ok(t[k],`${lang}: ${k}`);
+  'You can change this any time in Settings › Display.','Dual screens on.','Not now','Turn on','Dual screens'])ok(t[k],`${lang}: ${k}`);
 }
 console.log(`PASS ${checks} checks: dual screens start off, one main-menu question on built-in dual-screen devices, 11 languages.`);

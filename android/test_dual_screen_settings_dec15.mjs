@@ -1,7 +1,7 @@
 // Dual screens (Dec 15): the game-side wiring of SoulSuma's second-screen companion.
 // 1. Android Back closes the Copy snapshot window and stays put (it went to the main menu and left the window open);
 //    a controller's B and Escape close it like any other window.
-// 2. Settings › Gameplay › Dual screens shows only while there is a second screen (Android: DualScreenCompanion's
+// 2. Settings › Display › Dual screens shows only while there is a second screen (Android: DualScreenCompanion's
 //    supported(); desktop browsers: two monitors), with Open second screen when the web window was closed.
 // 3. One screen: no bridge is made on the web, and the game adds no listeners or timers.
 // 4. Every new text has a translation in the 10 languages (tables, catalog and bundles).
@@ -74,7 +74,7 @@ const dialog=(name,open=true)=>{const d={name,open,closed:0,classList:{contains:
  ok(/data-dual-screen-open/.test(show(web(true,true,false)))&&/The second-screen window is closed\./.test(show(web(true,true,false))),'web, on, window closed: Open second screen');
  ok(!/data-dual-screen-open/.test(show(web(true,true,true))),'web, on, window open: no extra button');
  ok(!/data-dual-screen-open/.test(show(web(true,false,false))),'web, off: no extra button');
- ok(/function gameplaySettings\(\)\{return dualScreenSetting\(\)\+/.test(mobile),'Settings › Gameplay starts with the switch');
+ ok(/display:`<h2>Display<\/h2>[^\n]*<\/button><\/div>\$\{dualScreenSetting\(\)\}/.test(mobile)&&!/function gameplaySettings\(\)\{[^\n]*dualScreenSetting/.test(mobile),'Settings › Display has the switch after Language (Dec 19), Gameplay no longer');
  ok(/<b>\$\{title\}<\/b>/.test(line('const settingToggle=')),'settingToggle shows the title as given (the test stub matches it)');
  // The real web bridge on one monitor says unsupported, so the switch stays hidden.
  const {createWebBridge,webScreensSupported}=await import('./web/dual-screen-web.js');

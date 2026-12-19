@@ -25,7 +25,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Optional read-only second screen (Settings › Gameplay › Dual screens); the existing Activity keeps the sole engine
+ * Optional read-only second screen (Settings › Display › Dual screens); the existing Activity keeps the sole engine
  * and save store. Contributed by SoulSuma for the AYN Thor (GitHub issue #12); since Dec 15 2026 it works on any
  * Android device with a second screen. A device with a built-in second panel (a dual-screen handheld) turns it on by
  * itself; on HDMI, cast, overlay or virtual displays the switch appears but starts off. The player's choice is kept.

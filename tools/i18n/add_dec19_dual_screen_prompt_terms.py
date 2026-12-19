@@ -1,6 +1,6 @@
 """Dec 19: Dual screens start off everywhere (user). A device with a built-in second panel asks once on the main menu
 whether to turn them on (android/web/mobile.js askDualScreens); "Not now", "Turn on" and "Dual screens" are already
-translated. Settings and Gameplay follow each language's own tab names.
+translated. Settings and Display follow each language's own tab names.
 
 After this, run tools/i18n/build_bundles.py (the release build does). Existing translations are never overwritten.
 Re-running changes nothing.
@@ -27,18 +27,18 @@ TERMS = {
         '此裝置有第二個螢幕。要啟用雙螢幕，在上面顯示卡片詳情、你的冒險和決鬥嗎？',
         'لهذا الجهاز شاشة ثانية. هل تريد تشغيل شاشتين لعرض تفاصيل البطاقات وجولتك والمبارزة عليها؟',
         'Bu cihazın ikinci bir ekranı var. Kart ayrıntılarını, serüvenini ve düelloyu orada görmek için Çift ekranı açmak ister misin?'),
-    'You can change this any time in Settings › Gameplay.': (
-        'Du kannst das jederzeit unter Einstellungen › Gameplay ändern.',
-        'Puedes cambiarlo cuando quieras en Ajustes › Jugabilidad.',
-        'Vous pouvez le modifier à tout moment dans Paramètres › Gameplay.',
-        'Puoi cambiarlo in qualsiasi momento in Impostazioni › Gameplay.',
-        'Você pode mudar isso a qualquer momento em Configurações › Jogabilidade.',
-        'これはいつでも 設定 › ゲームプレイ で変更できます。',
-        '설정 › 게임플레이에서 언제든지 바꿀 수 있습니다.',
-        '你可以随时在 设置 › 玩法 中更改。',
-        '你可以隨時在 設定 › 玩法 中變更。',
-        'يمكنك تغيير ذلك في أي وقت من الإعدادات › طريقة اللعب.',
-        'Bunu istediğin zaman Ayarlar › Oynanış bölümünden değiştirebilirsin.'),
+    'You can change this any time in Settings › Display.': (
+        'Du kannst das jederzeit unter Einstellungen › Anzeige ändern.',
+        'Puedes cambiarlo cuando quieras en Ajustes › Pantalla.',
+        'Vous pouvez le modifier à tout moment dans Paramètres › Affichage.',
+        'Puoi cambiarlo in qualsiasi momento in Impostazioni › Schermo.',
+        'Você pode mudar isso a qualquer momento em Configurações › Tela.',
+        'これはいつでも 設定 › 表示 で変更できます。',
+        '설정 › 화면에서 언제든지 바꿀 수 있습니다.',
+        '你可以随时在 设置 › 显示 中更改。',
+        '你可以隨時在 設定 › 顯示 中變更。',
+        'يمكنك تغيير ذلك في أي وقت من الإعدادات › عرض.',
+        'Bunu istediğin zaman Ayarlar › Görünüm bölümünden değiştirebilirsin.'),
     'Dual screens on.': ('Zwei Bildschirme eingeschaltet.', 'Dos pantallas activadas.', 'Deux écrans activés.',
                          'Due schermi attivati.', 'Duas telas ativadas.', 'デュアルスクリーンをオンにしました。',
                          '듀얼 스크린을 켰습니다.', '已开启双屏。', '已啟用雙螢幕。', 'تم تشغيل الشاشتين.', 'Çift ekran açıldı.'),

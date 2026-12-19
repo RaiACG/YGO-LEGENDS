@@ -36691,7 +36691,7 @@
  },
  {
   "group": "ui",
-  "en": "You can change this any time in Settings › Gameplay.",
+  "en": "You can change this any time in Settings › Display.",
   "kind": "exact",
   "ctx": "Dec 19 (dual screens start off): one-time main menu question on devices with a built-in second screen"
  },
