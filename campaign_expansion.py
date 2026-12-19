@@ -905,7 +905,7 @@ def install(g):
   run['last_boss_heal']=0
   if 'bounty_list' in run.get('artifacts',[]):ensure_bounty(run,rng)
   active_bounty=dict(run.get('bounty_objective') or {}) if 'bounty_list' in run.get('artifacts',[]) else None
-  run['shop_rerolls']=0
+  run['shop_rerolls']=0;run['shop_visit_rerolls']=0
   # Curses end with this encounter, including defeats and the final boss.
   run['curses']=run.get('persistent_curses',[])[:] if run.get('challenge_level',0)>=6 else [];run['boss_curse']=None
   if not won:
@@ -1098,12 +1098,17 @@ def install(g):
   affinity_memo={}
   # 50K survey, Dec 10: Polymerization x3 in every single slot for a fusion-heavy Deck (shop_rewards.polymerization_boost).
   poly=shop_rewards.polymerization_boost(run)
+  # User, Dec 20: each shop reroll in this visit (free ones too) raises the weight of singles that remove Spells/Traps
+  # (shop_rewards.removes_backrow) by one step: x2 after the first reroll, x3 after the second, and so on.
+  # shop_visit_rerolls counts the rerolls and resets after every duel (finish).
+  backrow_boost=1+max(0,int(run.get('shop_visit_rerolls',0) or 0))+(1 if reroll else 0)
+  backrow_ids={c['id'] for c in removal_pool if shop_rewards.removes_backrow(c)} if backrow_boost>1 else set()
   def stock_sample(cards,count,affinity=None,focus=''):
    # General stock uses the run's deck weighting (relic_affinity.card_multipliers, 2026-11-13); featured stock keeps its theme.
    boost=archetype_relics.fused_stock_boost(relic_affinity.card_multipliers(cards,run,affinity_memo),cards,run) if affinity else {}
    # Mods' card rules (weights.json "card_category" / "single", mod_hooks.card_factors); {} without mods.
    modded=mod_hooks.card_factors(cards,run)
-   return sorted(cards,key=lambda c:rng.random()**(1/((4 if c['id'] in like else 1)*card_rarity.weight(c['id'])*boost.get(c['id'],1.0)*modded.get(c['id'],1.0)*poly.get(c['id'],1.0)*shop_rewards.focus_weight(c,focus))),reverse=True)[:count]
+   return sorted(cards,key=lambda c:rng.random()**(1/((4 if c['id'] in like else 1)*card_rarity.weight(c['id'])*boost.get(c['id'],1.0)*modded.get(c['id'],1.0)*poly.get(c['id'],1.0)*(backrow_boost if c['id'] in backrow_ids else 1)*shop_rewards.focus_weight(c,focus))),reverse=True)[:count]
   themed=[c for c in eligible if c['id'] not in custom_cards.IDS]
   pool=preferred or themed
   if general_stock:
@@ -1340,6 +1345,7 @@ def install(g):
   payment.pay(run,price,'a reroll')
   mod_hooks.relic_moment(run,'shop_rerolled',rng)
   run['sleeve_rerolls']=int(run.get('sleeve_rerolls',0) or 0)+1  # Morphing Jar sleeve (sleeve_progress.py)
+  run['shop_visit_rerolls']=int(run.get('shop_visit_rerolls',0) or 0)+1  # every reroll, free or paid (restock's backrow_boost)
   if price==0 and ar.free_use(run,'dice_jar','shop'):ar.use_free(run,'shop')
   elif price==0:ar.use_restock_free(run)
   else:run['shop_rerolls']=int(run.get('shop_rerolls',0) or 0)+1
