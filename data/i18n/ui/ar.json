@@ -1,4 +1,6 @@
 {
+ "Double-Click to Play": "النقر المزدوج للعب",
+ "Double-click a card of yours to Summon, Set or attack with it.": "انقر نقرًا مزدوجًا على إحدى بطاقاتك لاستدعائها أو تعيينها أو الهجوم بها.",
  "\"Destiny Board\" and \"Spirit Message\" cards you control cannot be targeted by card effects.": "لا يمكن استهداف بطاقات \"لوحة القدر\" و\"رسالة الروح\" التي تتحكم فيها من خلال تأثيرات البطاقة.",
  "\"Gadget\" monsters you control gain 500 ATK. Each time you Normal Summon a \"Gadget\" monster, Special Summon 2 \"Gadget\" monsters with different names from your Deck, then add 1 \"Stronghold the Moving Fortress\" from your Deck to your hand.": "وحوش \"الأداة\" التي تتحكم فيها تكسب 500 هجوم. في كل مرة تقوم فيها باستدعاء وحش \"أداة\" بشكل عادي، تستدعي بشكل خاص 2 من وحوش \"الأداة\" بأسماء مختلفة من مجموعتك، ثم قم بإضافة 1 \"معقل القلعة المتحركة\" من مجموعتك إلى يدك.",
  "\"Sanga of the Thunder\" + \"Kazejin\" + \"Suijin\"": "\"سانغا الرعد\" + \"كازيجين\" + \"سويجين\"",
@@ -6467,14 +6469,5 @@
  "Win 1 duel against Amazoness Paladin.": "فز بمبارزة واحدة ضد Amazoness Paladin.",
  "Win 3 duels against Amazoness Paladin.": "فز بـ 3 مبارزات ضد Amazoness Paladin.",
  "Win 5 duels against Amazoness Paladin.": "فز بـ 5 مبارزات ضد Amazoness Paladin.",
- "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "اكسب أكثر من 3000 نقطة حياة وألحق أكثر من 3000 ضرر تأثير في المبارزة نفسها.",
- "Card lookup": "البحث عن بطاقة",
- "Card lookup (every card and its packs)": "البحث عن بطاقة (كل البطاقات وحزمها)",
- "owned": "مملوكة",
- "in deck": "في المجموعة",
- "in this shop": "في هذا المتجر",
- "cards": "بطاقة",
- "No pack": "لا توجد حزمة",
- "No cards match these filters.": "لا توجد بطاقات تطابق هذه المرشحات.",
- "Owned cards": "البطاقات المملوكة"
+ "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "اكسب أكثر من 3000 نقطة حياة وألحق أكثر من 3000 ضرر تأثير في المبارزة نفسها."
 }

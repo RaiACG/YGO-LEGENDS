@@ -1,4 +1,6 @@
 {
+ "Double-Click to Play": "ダブルクリックでプレイ",
+ "Double-click a card of yours to Summon, Set or attack with it.": "自分のカードをダブルクリックすると、召喚・セット・攻撃ができます。",
  "\"Sanga of the Thunder\" + \"Kazejin\" + \"Suijin\"": "「雷魔神－サンガ」＋「風魔神－ヒューガ」＋「水魔神－スーガ」",
  "${esc(loadingTip())}": "${esc(loadingTip())}",
  "(N/A)": "―",
@@ -7036,14 +7038,5 @@
  "Win 1 duel against Amazoness Paladin.": "Amazoness Paladinとのデュエルに1回勝利する。",
  "Win 3 duels against Amazoness Paladin.": "Amazoness Paladinとのデュエルに3回勝利する。",
  "Win 5 duels against Amazoness Paladin.": "Amazoness Paladinとのデュエルに5回勝利する。",
- "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "1回のデュエルでLPを3000より多く回復し、同じデュエルで3000より多くの効果ダメージを与える。",
- "Card lookup": "カード検索",
- "Card lookup (every card and its packs)": "カード検索（全カードと収録パック）",
- "owned": "所持",
- "in deck": "デッキ内",
- "in this shop": "この店に",
- "cards": "枚",
- "No pack": "パックなし",
- "No cards match these filters.": "この条件に合うカードはありません。",
- "Owned cards": "所持カード"
+ "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "1回のデュエルでLPを3000より多く回復し、同じデュエルで3000より多くの効果ダメージを与える。"
 }

@@ -1,4 +1,6 @@
 {
+ "Double-Click to Play": "Doppio clic per giocare",
+ "Double-click a card of yours to Summon, Set or attack with it.": "Fai doppio clic su una tua carta per Evocarla, Posizionarla o attaccare con essa.",
  "\"Sanga of the Thunder\" + \"Kazejin\" + \"Suijin\"": "\"Sanga del Tuono\" + \"Kazejin\" + \"Suijin\"",
  "${esc(loadingTip())}": "${esc(loadingTip())}",
  "(N/A)": "(N/D)",
@@ -6981,14 +6983,5 @@
  "Win 1 duel against Amazoness Paladin.": "Vinci 1 Duello contro Amazoness Paladin.",
  "Win 3 duels against Amazoness Paladin.": "Vinci 3 Duelli contro Amazoness Paladin.",
  "Win 5 duels against Amazoness Paladin.": "Vinci 5 Duelli contro Amazoness Paladin.",
- "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "Guadagna più di 3.000 LP e infliggi più di 3.000 danni da effetto nello stesso Duello.",
- "Card lookup": "Cerca carta",
- "Card lookup (every card and its packs)": "Cerca carta (tutte le carte e le loro buste)",
- "owned": "possedute",
- "in deck": "nel mazzo",
- "in this shop": "in questo negozio",
- "cards": "carte",
- "No pack": "Nessuna busta",
- "No cards match these filters.": "Nessuna carta corrisponde a questi filtri.",
- "Owned cards": "Carte possedute"
+ "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "Guadagna più di 3.000 LP e infliggi più di 3.000 danni da effetto nello stesso Duello."
 }

@@ -1,4 +1,6 @@
 {
+ "Double-Click to Play": "雙擊出牌",
+ "Double-click a card of yours to Summon, Set or attack with it.": "雙擊自己的卡即可召喚、覆蓋或用它攻擊。",
  "\"Sanga of the Thunder\" + \"Kazejin\" + \"Suijin\"": "「雷魔神－桑卡」＋「風魔神－胡卡」＋「水魔神－斯卡」",
  "${esc(loadingTip())}": "${esc(loadingTip())}",
  "(N/A)": "(N/A)",
@@ -7153,14 +7155,5 @@
  "Win 1 duel against Amazoness Paladin.": "在與Amazoness Paladin的決鬥中獲勝1次。",
  "Win 3 duels against Amazoness Paladin.": "在與Amazoness Paladin的決鬥中獲勝3次。",
  "Win 5 duels against Amazoness Paladin.": "在與Amazoness Paladin的決鬥中獲勝5次。",
- "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "在同1場決鬥中回復超過3000的LP，並給予超過3000的效果傷害。",
- "Card lookup": "卡片查詢",
- "Card lookup (every card and its packs)": "卡片查詢（所有卡片及其卡包）",
- "owned": "已擁有",
- "in deck": "在牌組中",
- "in this shop": "在此商店",
- "cards": "張",
- "No pack": "無卡包",
- "No cards match these filters.": "沒有符合這些篩選條件的卡片。",
- "Owned cards": "已擁有的卡片"
+ "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "在同1場決鬥中回復超過3000的LP，並給予超過3000的效果傷害。"
 }
