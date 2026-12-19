@@ -537,6 +537,29 @@ def relic_families():
  """{relic key: the archetype relics it shares its card list with, itself included}."""
  theme_card_lists()
  return _families
+# Randomized cards (user, 2026-12-19: "automatically add them to the correct weight categories when they are generated"):
+# the archetype lists above are built from the real cards, so a randomized "Harpie" or "Archfiend" card (its name and set
+# codes, randomizer._archetype_name) never counted for its archetype's relics. random_cards registers each dealt card here:
+# a card any relic of an archetype family accepts joins that family's list. Types, Attributes, Levels, effect tags and the
+# shop categories already read the card itself.
+RANDOM_LIST_EXTRA={}
+def add_random_members(cards):
+ """Put randomized game cards into the archetype relic lists they belong to (in_list)."""
+ import archetype_relics
+ lists=theme_card_lists();fams=relic_families() or {};empty={'artifacts':[],'pool':[]}
+ tests=[(k,archetype_relics.member_test(k,empty)) for k in lists]
+ tests=[(k,t) for k,t in tests if t is not None and t is not True]
+ for c in cards:
+  for k,t in tests:
+   try:hit=t(c)
+   except (KeyError,TypeError,ValueError):hit=False
+   if hit:
+    for m in fams.get(k,(k,)):
+     if m in lists:RANDOM_LIST_EXTRA.setdefault(lists[m],set()).add(c['id'])
+def clear_random_members():RANDOM_LIST_EXTRA.clear()
+def in_list(cid,ids):
+ """Whether a card is in an archetype relic list, randomized members included."""
+ return cid in ids or (bool(RANDOM_LIST_EXTRA) and cid in RANDOM_LIST_EXTRA.get(ids,()))
 def mod_theme_test(key):
  """The card test of a relic whose themes or list a mod changed (None: no list), or False when no mod touched it."""
  if not _mods or not (_mod_weights.has_relic_theme(key) or 'relic:'+key in _mod_weights.card_category_specs()):return False
@@ -559,7 +582,7 @@ def theme_chances(run):
  out={}
  def strength(kind,spec):
   if kind=='set':
-   count=sum(n for c,n in cards if c['id'] in spec);mons=sum(n for c,n in cards if c['id'] in spec and c['data']['type']&1)
+   count=sum(n for c,n in cards if in_list(c['id'],spec));mons=sum(n for c,n in cards if in_list(c['id'],spec) and c['data']['type']&1)
    return max(mons/(monsters*.5) if monsters else 0,count/(minimum/4))
   else:
    wanted=set(spec);mon=all(w.startswith(MONSTER_TAGS) for w in wanted)

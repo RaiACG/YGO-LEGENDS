@@ -60,7 +60,11 @@ The shared shop weighs both players: family weight, card pool factors, boosts an
 
 ### 6. Dueling Engine and Copycat
 
-Both duel with a fixed Deck: relics that change card stock never come up for them (Needs column), and every weight above applies as for any other duelist.
+Copycat's first loadout and the Dueling Engine's first loadout play a Deck they cannot edit, so none of the Deck-based weighting applies to them. Every relic weighs 1, except: the "appears less often" rarity above; relics for one archetype or for named cards x0.4 (still offered, just rare); the shop category picked after a Duel; and the fused relic set boosts (fusion piece x2, last shadow piece x10). No Deck themes, loadout lists, shop relic x2, economy, low LP, skipped, pricey or card pool factors. In Tag their half of the shared weights is flat the same way.
+
+The Dueling Engine's first loadout swaps his whole Deck after every Duel, so relics that edit the Deck or need a set number of cards in it are never offered to him: Broken Limiter, Final Hour, Razor Ledger, Set It Up, Singleton Pact, Structured Approach. Relics that change card stock never come up for either of them.
+
+Deck Assembler and Copycat's Randomizer build their own Decks and use the normal weights. Randomized cards join the archetype lists of the relics they fit (their names and archetype codes), like real cards.
 
 ## Shop relics
 
@@ -92,7 +96,7 @@ Base: base factors. Needs: when it can be offered and card pool factors. Themes:
 | Bottomless Draw | 1 | - | - | Discard cards (strong x5) | 2 |
 | Bounty List | economy: x3 in the first 3 shops | - | - | - | 2 |
 | Broke Man's Rulebook | 1 | - | - | - | - |
-| Broken Limiter | x(copies - 2) once your pool holds 4+ copies of one card, up to x10 | - | - | - | - |
+| Broken Limiter | x(copies - 2) once your pool holds 4+ copies of one card, up to x10 | never for the Dueling Engine's first loadout | - | - | - |
 | Broken Seal | 1 | - | - | Piercing and direct attacks (strong x5) | - |
 | Burn Proficiency | 1 | x0.4 while the Deck has none of its theme cards | T27 | Burn damage (strong x5), Pyro cards (light x2) | 2 |
 | Carbon Copy | shop relic: always x2, nothing else changes it | never for fixed-Deck duelists (Copycat, Dueling Engine) | - | - | 1 |
@@ -143,7 +147,7 @@ Base: base factors. Needs: when it can be offered and card pool factors. Themes:
 | Field Amplifier | 1 | x0.4 while the Deck has none of its theme cards | T36 | Field Spells and Support (strong x5), Gravekeeper cards (medium x3), Aqua cards (light x2), Fish cards (light x2), Sea Serpent cards (light x2) | 7 |
 | Field of Attraction | 1 | offered once your card pool holds one of its 4 cards; x0.4 while the Deck has none of its theme cards | T11 | Rock cards (medium x3) | 1 |
 | Fiend Horn | 1 | x0.4 while the Deck has none of its theme cards | T69 | Fiend cards (strong x5), Archfiend cards (medium x3), DARK cards (light x2) | 9 |
-| Final Hour | 1 | - | - | Spells (strong x5), Staple Spells (strong x5) | 2 |
+| Final Hour | 1 | never for the Dueling Engine's first loadout | - | Spells (strong x5), Staple Spells (strong x5) | 2 |
 | Fire Extinguisher | 1 | - | - | - | - |
 | Fire Transplant | 1 | x0.4 while the Deck has none of its theme cards | T67 | FIRE cards (strong x5), Pyro cards (medium x3) | 3 |
 | Funeral Pyre | 1 | x0.4 while the Deck has none of its theme cards | T67 | FIRE cards (strong x5), Pyro cards (medium x3) | 3 |
@@ -231,7 +235,7 @@ Base: base factors. Needs: when it can be offered and card pool factors. Themes:
 | Pure Chaos | 1 | - | - | - | 1 |
 | Pyramid of Lightning | 1 | offered once your card pool holds one of its 8 cards; x0.3 until your card pool holds 1 of: Andro Sphinx, Sphinx Teleia; x0.4 while the Deck has none of its theme cards | T6 | Beast cards (medium x3), Rock cards (medium x3) | 2 |
 | Quiet Library | low LP: x1 at full LP up to x3 at 0 | - | - | Defensive stalls (strong x5), Life point recovery (strong x5) | 2 |
-| Razor Ledger | economy: x3 in the first 3 shops | - | - | - | 1 |
+| Razor Ledger | economy: x3 in the first 3 shops | never for the Dueling Engine's first loadout | - | - | 1 |
 | Red Medicine | low LP: x1 at full LP up to x3 at 0 | - | - | - | - |
 | Relic Picker | shop relic: always x2, nothing else changes it | never in Tag | - | - | - |
 | Restless Dead | 1 | x0.4 while the Deck has none of its theme cards | T79 | Zombie cards (strong x5) | 3 |
@@ -266,7 +270,7 @@ Base: base factors. Needs: when it can be offered and card pool factors. Themes:
 | Stand Tall | 1 | - | - | - | - |
 | Stars Aligned | 1 | x0.4 while the Deck has none of its theme cards | T86 | Level 3-4 monsters (strong x5) | 1 |
 | Straw Doll | 1 | - | - | Defensive stalls (strong x5) | - |
-| Structured Approach | 1 | - | - | - | 2 |
+| Structured Approach | 1 | never for the Dueling Engine's first loadout | - | - | 2 |
 | Substitution Jutsu | 1 | offered once your card pool holds one of its 5 cards; x0.4 while the Deck has none of its theme cards | T18, T33 | Ninja cards (strong x5), Flip Effect Monsters (light x2) | 1 |
 | Sun and Moon Dial | 1 | - | - | - | - |
 | Sun's Judgment | 1 | x0.4 while the Deck has none of its theme cards | T43 | Archfiend cards (light x2), DIVINE cards (light x2) | - |
@@ -369,9 +373,9 @@ Offered only in the shadow relic offers after bosses; the shop category never ap
 | Sands of Time | 1 | - | - | - | 1 |
 | Scorched Clock | 1 | x0.4 while the Deck has none of its theme cards | T27 | - | - |
 | Scorching Strikes | 1 | x0.4 while the Deck has none of its theme cards | T27 | - | - |
-| Set It Up | 1 | - | - | - | - |
+| Set It Up | 1 | never for the Dueling Engine's first loadout | - | - | - |
 | Shield Bash | 1 | x0.4 while the Deck has none of its theme cards | T24, T51 | - | - |
-| Singleton Pact | 1 | - | - | - | - |
+| Singleton Pact | 1 | never for the Dueling Engine's first loadout | - | - | - |
 | Solitary Tyrant | 1 | x0.4 while the Deck has none of its theme cards | T64 | - | - |
 | Speed Duelist | 1 | - | - | - | - |
 | Spell Sanctuary | 1 | - | - | - | - |

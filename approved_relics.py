@@ -307,6 +307,8 @@ def eligible(run,key):
  from content import CHARACTERS, fixed_deck, copies_deck
  fixed=CHARACTERS[run.get('character',0)]
  if (copies_deck(run) or fixed.get('engine_deck')) and key in {'cursed_cursed_refund','cursed_black_market_seal'}:return False
+ # Shadow relics the Dueling Engine's first loadout cannot use (user, 2026-12-19; archetype_relics.ENGINE_UNUSABLE).
+ if __import__('archetype_relics').engine_unusable(run,key):return False
  if key=='cursed_collectors_burden':
   if __import__('run_timeline').tier_round(run)<6 or has(run,'cursed_singleton_pact'):return False
   # Never impose an impossible minimum on the two characters with fixed decks.

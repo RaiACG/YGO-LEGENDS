@@ -59,11 +59,18 @@ def _register(cards):
  global _client
  randomizer.add_missing_upkeep(cards)   # older dealt cards: the upkeep their script charges (Discord, Dennis, 2026-11-29)
  randomizer.say_no_attack(cards)   # older cards: "but it cannot declare an attack" their script applies (Discord, Dec 16)
+ randomizer.say_spell_trap(cards)   # older cards: "When a Spell/Trap Card is activated", what their timing answers (Discord, Dec 17)
  for card in cards:
   card.setdefault('strings',randomizer._strings(card))
   _cards[card['id']]=card
   g.BY_ID[card['id']]=randomizer.as_game_card(card)['card']
  _client=None
+ _weigh([g.BY_ID[card['id']] for card in cards])
+
+def _weigh(game_cards):
+ """Randomized cards join the archetype relic lists they fit (relic_affinity.add_random_members, user 2026-12-19)."""
+ import relic_affinity
+ relic_affinity.add_random_members(game_cards)
 
 def uninstall():
  global _key,_client
@@ -75,6 +82,7 @@ def uninstall():
   if g.BY_ID.get(cid,{}).get('randomized') is not None:g.BY_ID.pop(cid,None)
   if affinity:
    affinity._tags.pop(cid,None);affinity._wtags.pop((cid,False),None);affinity._wtags.pop((cid,True),None)
+ if affinity:affinity.clear_random_members()
  _cards.clear();_key=None;_client=None
 
 def install(run):
@@ -222,6 +230,7 @@ def draft_cards(value):
 # from the seeds whenever a Tag campaign is restored (install_tag).
 def _register_shared(cards):
  for card in cards:g.BY_ID[card['id']]=randomizer.as_game_card(card)['card']
+ _weigh([g.BY_ID[card['id']] for card in cards])
 
 def tag_pack(run,rng=random):
  seeds=run.setdefault('random_boosters',[]);seat=int(run.get('tag_seat',0));k=len(seeds)

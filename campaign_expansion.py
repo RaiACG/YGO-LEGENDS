@@ -110,6 +110,8 @@ def _deck_eligible(run,key):
  # Deck Assembler still cannot buy cards, but he edits his deck, so a lower minimum helps him.
  if (copies_deck(run) or character.get('engine_deck')) and effect in FIXED_DECK_UNUSED_SHOP_EFFECTS and (fixed_deck(run) or effect!='approved_deck_thinning'):return False
  if not archetype_relics.has_member(key,run):return False
+ # Relics the Dueling Engine's first loadout cannot use (Deck editing, Deck size; user 2026-12-19).
+ if archetype_relics.engine_unusable(run,key):return False
  # Gate Calling only shows up while the current Deck holds Sanga of the Thunder, Kazejin or Suijin (user, 2026-11-14).
  if key in ('gate_calling','jin_trio') and not {run['pool'][i] for i in run.get('selected',[]) if i<len(run.get('pool',[]))}.intersection(GATE_TRIO):return False
  # Likewise Magician's Bond needs a "Dark Magician" monster in the Deck, Blue-Eyes Radiance a Blue-Eyes White Dragon (user, 2026-11-15).

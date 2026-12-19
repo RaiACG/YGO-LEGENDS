@@ -251,17 +251,61 @@ def offer_weights(options,run,favored=(),favor=1,prices=None,shop=False):
  family=[k for k in mine if k in FAMILY]
  if family:
   m,t=relic_affinity.details(family,run),relic_affinity.details(family,other)
-  share={k:(.5*family_weight(m[k][1])+.5*family_weight(t[k][1]))/family_weight(m[k][1]) for k in family}
+  # A fixed-Deck player (flat_weights) adds no family weight of its own: x1 for its half.
+  fw=lambda r,d,k:1.0 if flat_weights(r) else family_weight(d[k][1])
+  share={k:(.5*fw(run,m,k)+.5*fw(other,t,k))/fw(run,m,k) for k in family}
  # The card pool's factors (named cards missing, Broken Limiter's copies) likewise take half from each player (DwayneHardt on
  # itch, user 2026-12-07: they were the host's alone).
- pool={k:(.5*pool_factor(k,run)+.5*pool_factor(k,other))/pool_factor(k,run) for k in mine if k not in SHOP_RELICS}
+ pf=lambda k,r:1.0 if flat_weights(r) else pool_factor(k,r)
+ pool={k:(.5*pf(k,run)+.5*pf(k,other))/pf(k,run) for k in mine if k not in SHOP_RELICS}
  return mod_hooks.relic_weights({k:(mine[k][0]*(share[k] if k in FAMILY else 1)*pool.get(k,1),1+.5*(mine[k][1]-1)+.5*(theirs[k][1]-1),mine[k][2] or theirs[k][2]) for k in mine},run)
 def pool_factor(key,run):
  """The weight factors that follow one player's card pool: NOT_OWNED for missing named cards, and copies_factor."""
  return (1.0 if owns_named_cards(key,run) else NOT_OWNED)*copies_factor(key,run)
 
+# Fixed-Deck loadouts (user, 2026-12-19, Nazz on Discord): Copycat and the Dueling Engine's first loadout play a Deck they
+# cannot edit, so the Deck-based weighting only pushed relics for a Deck they are about to lose. For them every relic weighs 1
+# except: the "appears less often" RARITY (kept, user's call), archetype and named-card relics x FLAT_ARCHETYPE (rare, not
+# gone), the shop category picked after a Duel, and the fused relic set boosts (FUSION_PIECE_BOOST, LAST_PIECE_BOOST). No
+# Deck themes, loadout lists, shop relic x2, economy, low LP, skips, prices or card pool factors. Deck Assembler and Copycat's
+# Randomizer build their Decks and keep the normal weights.
+FLAT_ARCHETYPE=.4
+FLAT_NAMED_TAGS=frozenset({'gate_trio','guardian','chaos','gadget','toon','destiny'})
+def flat_weights(run):
+ """True for a fixed-Deck run (content.fixed_deck): Copycat and the Dueling Engine's first loadout."""
+ try:
+  from content import fixed_deck
+  return 'character' in run and fixed_deck(run)
+ except (IndexError,KeyError,TypeError,ValueError):return False
+def archetype_relic(key,run):
+ """Whether a relic is for one archetype or named cards: an archetype list, named cards, or a rule on named cards."""
+ test=member_test(key,run)
+ if test is True:return False
+ if test is not None or key in SPECIFIC_CARDS:return True
+ import relic_affinity
+ rule=relic_affinity.RULES.get(key)
+ return bool(rule and set(rule[0])&FLAT_NAMED_TAGS)
+# The Dueling Engine's first loadout swaps his whole Deck after every Duel and never edits it (user, 2026-12-19: "take out
+# any relic that can't be used effectively since it in some way involves editing your deck or having a specific number of
+# cards in your deck"; Nazz named Final Hour). campaign_expansion.shop_relic_eligible and approved_relics.eligible skip them.
+ENGINE_UNUSABLE=frozenset({'final_hour','broken_limiter','structured_approach','razor','cursed_set_it_up','cursed_singleton_pact'})
+def engine_unusable(run,key):
+ """True for a relic the Dueling Engine's first loadout cannot use (ENGINE_UNUSABLE)."""
+ if key not in ENGINE_UNUSABLE:return False
+ from content import CHARACTERS
+ return bool(CHARACTERS[run.get('character',0)].get('engine_deck')) and not run.get('variant')
+def _flat_weights_one(options,run,favored,favor):
+ tiers=favor_tiers(favored);wanted=wanted_pieces(run);out={}
+ for key in options:
+  base=RARITY.get(key,1.0)*(FLAT_ARCHETYPE if archetype_relic(key,run) else 1.0)
+  boost=min(BOOST_CAP,tier_boost(tiers[key],favor)) if key in tiers else 1.0
+  if last_piece(key,run):base*=LAST_PIECE_BOOST
+  if key in wanted and boost<=1:base*=FUSION_PIECE_BOOST
+  out[key]=(base,boost,key in tiers)
+ return out
 def _offer_weights_one(options,run,favored=(),favor=1,prices=None,shop=False):
  """{key:(base,boost,giver)}: base is rarity, hold-backs and shop modifiers; boost is the capped weight-giver multiplier."""
+ if flat_weights(run):return _flat_weights_one(list(options),run,favored,favor)
  import relic_affinity,shop_rewards
  options=list(options);detail=relic_affinity.details(options,run)
  mapped=set().union(*shop_rewards.CATEGORY_RELICS.values())
@@ -303,9 +347,10 @@ def _offer_weights_one(options,run,favored=(),favor=1,prices=None,shop=False):
 def team_theme_chances(run):
  """relic_affinity.theme_chances for the run; in Tag each Deck adds half of its chance."""
  import relic_affinity as ra
- chances=ra.theme_chances(run);other=ra.tag_partner(run)
+ # Fixed-Deck players roll no Deck themes (flat_weights); in Tag their half is empty.
+ chances={} if flat_weights(run) else ra.theme_chances(run);other=ra.tag_partner(run)
  if other is None:return chances
- theirs=ra.theme_chances(other)
+ theirs={} if flat_weights(other) else ra.theme_chances(other)
  return {gid:(.5*chances.get(gid,(0,))[0]+.5*theirs.get(gid,(0,))[0],(chances.get(gid) or theirs[gid])[1],max(chances.get(gid,(0,0,0))[2],theirs.get(gid,(0,0,0))[2]),(chances.get(gid) or theirs[gid])[3]) for gid in set(chances)|set(theirs)}
 # A relic in two or more Deck themes (Sword and Shield: walls and high DEF; Ritual Dagger: the Ritual tag and the Ritual card
 # list) used to roll in each of them. Since 2026-12-19 (user, weight cleanup after GNiko on Discord) it belongs to the theme
@@ -485,7 +530,7 @@ def weight_test(key,run):
  if test is None or test is True:return test
  import relic_affinity
  ids=relic_affinity.theme_card_lists().get(key)
- return (lambda c:c['id'] in ids) if ids else test
+ return (lambda c:relic_affinity.in_list(c['id'],ids)) if ids else test
 def has_member(key,run):
  """False for an archetype relic whose cards are missing from the run's pool; True for every other relic."""
  test=member_test(key,run)

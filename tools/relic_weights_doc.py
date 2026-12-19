@@ -101,6 +101,7 @@ def build():
    if k not in A.FAMILY and k not in A.SHOP_RELICS and k not in gate_needs:out.append(f'x{fmt(A.DEAD_RELIC)} while the Deck has none of its theme cards')
   if ART_INFO.get(k,{}).get('effect') in CE.FIXED_DECK_UNUSED_SHOP_EFFECTS:out.append('never for fixed-Deck duelists (Copycat, Dueling Engine)')
   if k in approved_relics.CHOICE_RELICS:out.append('never in Tag')
+  if k in A.ENGINE_UNUSABLE:out.append("never for the Dueling Engine's first loadout")
   return out
  def base(k):
   out=[]
@@ -224,9 +225,17 @@ def build():
 
 def engine_copycat_lines(A,fmt):
  """The Dueling Engine and Copycat paths, as archetype_relics defines them (another session owns them)."""
- rule=getattr(A,'ENGINE_COPYCAT_DOC',None)
- if rule:return [rule() if callable(rule) else str(rule)]
- return ['Both duel with a fixed Deck: relics that change card stock never come up for them (Needs column), and every weight above applies as for any other duelist.']
+ from content import ARTIFACTS
+ name=lambda k:ARTIFACTS[k][0] if k in ARTIFACTS else k
+ return [f'Copycat\'s first loadout and the Dueling Engine\'s first loadout play a Deck they cannot edit, so none of the Deck-based weighting applies to them. '
+  f'Every relic weighs 1, except: the "appears less often" rarity above; relics for one archetype or for named cards x{fmt(A.FLAT_ARCHETYPE)} (still offered, just rare); '
+  f'the shop category picked after a Duel; and the fused relic set boosts (fusion piece x{fmt(A.FUSION_PIECE_BOOST)}, last shadow piece x{fmt(A.LAST_PIECE_BOOST)}). '
+  'No Deck themes, loadout lists, shop relic x2, economy, low LP, skipped, pricey or card pool factors. In Tag their half of the shared weights is flat the same way.',
+  '',
+  'The Dueling Engine\'s first loadout swaps his whole Deck after every Duel, so relics that edit the Deck or need a set number of cards in it are never offered to him: '
+  +', '.join(sorted(name(k) for k in A.ENGINE_UNUSABLE))+'. Relics that change card stock never come up for either of them.',
+  '',
+  'Deck Assembler and Copycat\'s Randomizer build their own Decks and use the normal weights. Randomized cards join the archetype lists of the relics they fit (their names and archetype codes), like real cards.']
 
 def main():
  text=build()
