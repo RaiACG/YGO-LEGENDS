@@ -564,7 +564,9 @@ dialog:has(.relic-ledger){width:min(920px,94vw);max-width:94vw;max-height:90dvh}
 .tag-choose-opponent>span>strong{font-size:19px;line-height:1.1}
 @media(max-height:500px){.tag-choose-opponent{width:82px}.tag-choose-opponent>span{padding-right:20px}.tag-choose-opponent>span>small{font-size:11px}.tag-choose-opponent>span>strong{font-size:16px}}
 /* Long presses inspect cards; they must not select text or open image callouts. */
-dialog:has(.inspect),dialog:has(.inspect) *,.inspection,.inspection *,.cpu-inspect-card,.cpu-inspect-card *{
+/* No "dialog:has(.inspect) *" (perf, Dec 19): user-select is inherited, and a :has() followed by * made every node the
+   duel adds anywhere restyle the whole page. */
+dialog:has(.inspect),.inspection,.inspection *,.cpu-inspect-card,.cpu-inspect-card *{
  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
 }
 dialog .inspect img,.inspection img,.cpu-inspect-card img{-webkit-user-drag:none}
@@ -2634,7 +2636,9 @@ body:has(#modal[open] .settings-dialog) .floating-chain-control{display:none!imp
 @media(orientation:landscape) and (max-height:440px){.duel-main{grid-template-rows:27px 1fr 23%}}
 /* Coin tally: a window whose effects all stay inside it (it clips its overflow). The shop stays hidden behind
    it, and the gradient backdrop (below) covers the rest, as for the card reward. */
-body:has(#modal[open] .reward-tally) .page.shop>*{visibility:hidden}
+/* body.reward-tally-open is set by dialog() while the tally shows (perf, Dec 19): "body:has(#modal[open] .reward-tally)"
+   restyled the whole page for every effect a duel added to <body>, about a quarter of the duel's main-thread time. */
+body.reward-tally-open .page.shop>*{visibility:hidden}
 .reward-tally{position:relative}
 .reward-tally-total{position:relative;display:block;transform-origin:center}
 .reward-tally-total.fx-gold{color:#ffd54d}
