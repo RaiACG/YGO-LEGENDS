@@ -3,7 +3,7 @@ import random
 import approved_relics as ar
 from copy import deepcopy
 
-def reveal_price(run):return 0 if ar.free_use(run,'cyber_jar','reveal') else 15
+def reveal_price(run):return 0 if ar.free_use(run,'cyber_jar','reveal') else 10
 
 def price(run):
  if ar.free_use(run,'cyber_jar','boss'):return 0
