@@ -176,6 +176,14 @@ if(typeof document!=='undefined'&&document.addEventListener){
   const el=e.target;if(!el?.matches?.('[data-deck-bar-search]')||e.isComposing)return;
   const key=el.dataset.deckBarSearch;clearTimeout(timer);timer=setTimeout(()=>applySearch(key,el.value),DECK_BAR_SEARCH_MS);
  };
+ // Right-click (or a long press) on a filter box resets that filter only (Discord Dec 17; user, Dec 19: "yes").
+ document.addEventListener('contextmenu',e=>{
+  const b=e.target?.closest?.('[data-deck-bar]');if(!b)return;
+  const kind=b.dataset.deckBar,key=b.dataset.deckBarKey;
+  if(BOXES.includes(kind)){e.preventDefault();if(isOn(kind,key))pick(kind,key,'');return}
+  if(kind==='quick-frame'){e.preventDefault();pick('frame',key,'');return}
+  if(kind==='clear-q'){e.preventDefault();b.click()}
+ });
  document.addEventListener('input',typed);
  // Japanese, Chinese and Korean keyboards: filter once the word is chosen, never mid-composition.
  document.addEventListener('compositionend',typed);
