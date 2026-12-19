@@ -1018,6 +1018,16 @@ dialog:has(.coin-bonuses)::backdrop{background:#020910d9;backdrop-filter:blur(3p
  .tag-trade .trade-send,.tag-trade .trade-cancel{min-width:100px!important;font-size:15px!important}
  .tag-trade .tag-lock-in{flex:none;flex-wrap:wrap;gap:6px}
 }
+/* Landscape phones (VibesBasedGaming, Discord Dec 17: "we cant trade"): the heading, tabs, filters and footer took the whole
+   height, so the card grid between them was 0px tall. One heading line and slimmer rows leave the cards room to scroll. */
+@media(orientation:landscape) and (max-height:500px){
+ .tag-trade .trade-heading{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 10px;padding:2px 10px}
+ .tag-trade .trade-heading h1{margin:0;font-size:18px}.tag-trade .trade-heading :is(p,b){margin:0;font-size:12px}
+ .tag-trade .trade-sides{padding:0 10px 2px}.tag-trade .trade-sides button,.tag-trade .draft-tabs>button{min-height:30px;padding:0 10px}
+ .tag-trade .draft-tabs{margin:2px 10px;gap:4px}
+ .page.tag-trade>.draft-scroll{padding:4px 10px}
+ .tag-trade .tag-lock-in>button{min-height:34px}
+}
 @media(orientation:landscape){
  .duel>.inspection{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
  .duel>.inspection>*{flex:none}

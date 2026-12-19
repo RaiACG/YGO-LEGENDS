@@ -108,7 +108,9 @@ export class TagUI {
   root.addEventListener('pointerup',this.cancelTradeHold);root.addEventListener('pointercancel',this.cancelTradeHold);root.addEventListener('scroll',this.cancelTradeHold,true);
 
   // UI Scale zooms the page, so the visible height is divided by --ui-scale like sizeModalViewport in mobile.js (2026-11-20).
-  this.viewport=()=>{const z=parseFloat(document.documentElement?.style?.getPropertyValue('--ui-scale'))||1;root.style.setProperty('--tag-visible-height',(window.visualViewport?.height||innerHeight)/z+'px')};this.viewport();window.visualViewport?.addEventListener('resize',this.viewport);window.addEventListener('ygo-ui-scale',this.viewport);
+  // A pinch or browser zoom shrinks visualViewport.height by its scale; times the scale it stays the unzoomed visible height
+  // (still less the on-screen keyboard), so a zoomed phone no longer squeezes the Tag page (Discord Dec 17, mobile Tag trades).
+  this.viewport=()=>{const z=parseFloat(document.documentElement?.style?.getPropertyValue('--ui-scale'))||1,v=window.visualViewport;root.style.setProperty('--tag-visible-height',(v?v.height*(v.scale||1):innerHeight)/z+'px')};this.viewport();window.visualViewport?.addEventListener('resize',this.viewport);window.addEventListener('ygo-ui-scale',this.viewport);
 
   this.context=e=>{const el=e.target.closest('[data-tag="trade-card"], [data-tag="card"], [data-tag="pack"]');if(!el||!this.alive)return;e.preventDefault();if(e.button!==2||e.pointerType==='touch'||el.disabled)return;this.cancelTradeHold();if(el.dataset.tag==='pack')this.action('pack',el).catch(error=>this.error(error));else this.inspect(Number(el.dataset.id),el.dataset.tag==='card'?Number(el.dataset.index):null)};root.addEventListener('contextmenu',this.context);
 
