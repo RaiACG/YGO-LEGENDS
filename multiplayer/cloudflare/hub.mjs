@@ -1,3 +1,4 @@
+import {ALLOWANCES} from '../../android/web/collector-rules.js';
 // Per-room WebSocket hubs. One socket per player replaces signalling polls and Draft/Collector polls: a connect is
 // one Worker request, idle sockets hibernate, and the runtime answers "ping" without waking the object.
 const reply=(status,data)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json'}});
@@ -244,7 +245,9 @@ export class MatchHub extends Hub {
  async apply(s){
   const now=Date.now();
   if(s.phase==='complete'){this.broadcast({t:'room',phase:s.phase,game:s.game});await this.ctx.storage.deleteAlarm();await this.ctx.storage.deleteAll();this.meta=null;this.chatLog=null;this.chatRates=null;return}
-  const n=s.size===4?4:2,teams=n===4&&validTeams(s.teams)?[...s.teams]:null,m=this.meta??={kind:s.kind,code:s.code,phase:s.phase,game:0,players:s.players,...(n===4?{size:4}:{}),...(teams?{teams}:{}),actor:null,turn:1,turnLeft:Array(n).fill(TURN_TIME),clockAt:now,count:0,votes:{},clockVotes:{},disconnectLeft:Array(n).fill(DISCONNECT_ALLOWANCE),offlineAt:Array(n).fill(null),chargedAt:Array(n).fill(null),alarmAt:null,open:[],openFrom:0,openBytes:0};
+  const n=s.size===4?4:2,teams=n===4&&validTeams(s.teams)?[...s.teams]:null,m=this.meta??={kind:s.kind,code:s.code,phase:s.phase,game:0,players:s.players,...(n===4?{size:4}:{}),...(teams?{teams}:{}),actor:null,turn:1,turnLeft:Array(n).fill(TURN_TIME),clockAt:now,count:0,votes:{},clockVotes:{},disconnectLeft:Array(n).fill(ALLOWANCES.includes(s.allowance)?s.allowance:DISCONNECT_ALLOWANCE),offlineAt:Array(n).fill(null),chargedAt:Array(n).fill(null),alarmAt:null,open:[],openFrom:0,openBytes:0};
+  // Draft tournament rules (2026-12-19) ride in every summary; kept in memory, and saved with the next change of meta.
+  m.turnLimit=Number.isInteger(s.turnLimit)&&s.turnLimit>0?s.turnLimit:undefined;m.timeoutDuel=s.timeoutDuel===true||undefined;
   // New teams (a lobby move) cost one row, so team lines never follow an old lineup after the hub sleeps.
   const newTeams=m.size===4&&teams&&JSON.stringify(teams)!==JSON.stringify(m.teams);if(newTeams)m.teams=teams;
   const changed=m.phase!==s.phase||m.game!==s.game||m.players!==s.players;
@@ -294,7 +297,7 @@ export class MatchHub extends Hub {
   const m=this.meta;if(!m||m.players<this.size())return;const free=Math.min(now,m.pause?.until||0);
   for(let seat=0;seat<this.size();seat++){const since=m.offlineAt[seat];if(since===null)continue;let from=Math.max(since+DROP_GRACE,m.chargedAt[seat]??0);if(free>from){m.chargedAt[seat]=free;from=free}if(now>from){m.disconnectLeft[seat]-=now-from;m.chargedAt[seat]=now}}
   const waiting=m.offlineAt.some(t=>t!==null);
-  if(m.phase==='duel'&&m.actor!==null&&!waiting&&now>m.clockAt)m.turnLeft[m.actor]-=now-m.clockAt;
+  if(m.phase==='duel'&&m.actor!==null&&!waiting&&!this.overLimit()&&now>m.clockAt)m.turnLeft[m.actor]-=now-m.clockAt;
   m.clockAt=Math.max(m.clockAt,now);
  }
  // A sent report waits for the registry only while the room is still where it was sent from. A duel result leaves
@@ -307,8 +310,9 @@ export class MatchHub extends Hub {
   const out=m.disconnectLeft.map(t=>t<=0);let report=null;
   if(out.every(Boolean))report={type:'both'};
   else if(out.some(Boolean))report={type:'forfeit',seat:out.indexOf(true),reason:'Disconnect allowance exhausted'};
-  // Collector: the duel is lost, the match goes on (registry hubReport 'timeout'). Draft keeps the forfeit.
-  else if(m.phase==='duel'&&m.turnLeft.some(t=>t<=0))report={type:m.kind==='collector'?'timeout':'forfeit',seat:m.turnLeft.findIndex(t=>t<=0),reason:'Turn timer expired'};
+  // Collector, and Draft rooms with the tournament rule timeoutDuel: the duel is lost, the match goes on (registry
+  // hubReport 'timeout'). Other Draft rooms keep the forfeit.
+  else if(m.phase==='duel'&&!this.overLimit()&&m.turnLeft.some(t=>t<=0))report={type:m.kind==='collector'||m.timeoutDuel?'timeout':'forfeit',seat:m.turnLeft.findIndex(t=>t<=0),reason:'Turn timer expired'};
   if(report)await this.report(report);
  }
  async report(data){
@@ -321,7 +325,7 @@ export class MatchHub extends Hub {
  deadline(now=Date.now()){
   const m=this.meta;if(!m||m.players<this.size()||this.sent())return null;const times=[];
   for(let seat=0;seat<this.size();seat++)if(m.offlineAt[seat]!==null)times.push(Math.max(now,m.offlineAt[seat]+DROP_GRACE,m.pause?.until||0)+Math.max(0,m.disconnectLeft[seat]));
-  if(m.phase==='duel'&&m.actor!==null&&m.offlineAt.every(t=>t===null))times.push(m.clockAt+Math.max(0,m.turnLeft[m.actor]));
+  if(m.phase==='duel'&&m.actor!==null&&!this.overLimit()&&m.offlineAt.every(t=>t===null))times.push(m.clockAt+Math.max(0,m.turnLeft[m.actor]));
   return times.length?Math.min(...times)+50:null;
  }
  async arm(){const m=this.meta,at=this.deadline();if(at===null||m.alarmAt!==null&&m.alarmAt<=at)return;m.alarmAt=at;await this.ctx.storage.setAlarm(at)}
@@ -447,7 +451,10 @@ export class MatchHub extends Hub {
   await this.save(chunks);this.broadcast({t:'ev',game:m.game,n,...event,...this.clock()});
   return reply(200,{ok:true,n,online});
  }
- accepts(seat,v){const m=this.meta;return v.n===m.count&&m.actor===seat&&this.validActor(v.nextActor)&&Number.isInteger(v.turn)&&v.turn>=m.turn&&v.turn<=m.turn+1&&!!v.response&&JSON.stringify(v.response).length<=16384}
+ // Turn limit (Draft tournament rule, 2026-12-19): once turn turnLimit + 1 has begun, the duel is over. Both clients
+ // vote the LP result (draft-ui.js); the hub takes no more answers and stops the turn clock while they do.
+ overLimit(){const m=this.meta;return !!m?.turnLimit&&m.phase==='duel'&&m.turn>m.turnLimit}
+ accepts(seat,v){const m=this.meta;return !this.overLimit()&&v.n===m.count&&m.actor===seat&&this.validActor(v.nextActor)&&Number.isInteger(v.turn)&&v.turn>=m.turn&&v.turn<=m.turn+1&&!!v.response&&JSON.stringify(v.response).length<=16384}
  // Applies one accepted answer in memory; the caller stores it (and any closed chunk) with one save.
  record(seat,v,chunks){
   const m=this.meta,now=Date.now();this.settle(now);

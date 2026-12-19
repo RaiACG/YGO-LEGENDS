@@ -9,7 +9,7 @@ import {validEmote,showDuelEmote,clearDuelEmotes} from './duel-emotes.js';
 import {lastPlayed} from './experience-ui.js';
 import {collectorIntroductionMarkup,collectorLanding} from './collector-introduction.js';
 import {collectorRosterMarkup} from './collector-roster.js';
-import {validateDeck,deckCards,rankFor,LIMITS,roomSize,teamOf,teamSeats,duelMap} from './collector-rules.js';
+import {validateDeck,deckCards,rankFor,LIMITS,roomSize,teamOf,teamSeats,duelMap,turnLimitWinner} from './collector-rules.js';
 import {decode} from './tag-session.js';
 import {showAdminText} from './room-admin.js';
 import {TagDuel} from './tag-duel.js';
@@ -209,7 +209,7 @@ export class CollectorUI {
   const seconds=Math.max(0,Math.ceil(((r.disconnectLeft?.[away]??300000)-awayCharged(now,last+(r.charged?.[away]||0),pause))/1000));
   const who=r.size===4?(teamOf(r,away)===teamOf(r,this.seat)?'Your partner':r.players[away]?.name||'An opponent'):'Opponent';
   el.textContent=`${who} disconnected · Reconnect time remaining ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
- };const update=()=>{draw();this.drawTurnTimer();this.drawPause();};update();this.countdown=setInterval(update,1000);
+ };const update=()=>{draw();this.drawTurnTimer();this.drawPause();this.drawDeckClock?.();};update();this.countdown=setInterval(update,1000);
  }
  drawTurnTimer(){
  document.getElementById('collector-turn-timer')?.remove();
@@ -246,6 +246,9 @@ export class CollectorUI {
  // A room tool change (hub.mjs MatchHub.admin) takes a step of its own, so the engine's answer count moves with it.
  if(event.admin){try{this.game.adminApply({...event.admin,side:teamOf(r,event.admin.side)^r.first});}catch(error){console.warn('Room tool change refused:',error.message);}this.game.responseNumber++;this.applied++;continue;}
  try{this.game.respondFor(map.slot(event.seat),this.applied,decode(structuredClone(event.response)));}catch(error){console.warn('Duel step refused:',error.message);if(this.applied<this.duelLog.confirmed){this.status=error.message;return;}this.rebuild();return;}this.applied++;if(event.h!==undefined&&event.h!==this.game.checksum()&&!this.splitSeen?.has(key+':'+this.applied)){(this.splitSeen??=new Set()).add(key+':'+this.applied);console.warn('Duel state split at step',this.applied);this.rebuild();return;}}
+ // Turn limit (Draft tournament rule room.turnLimit, 2026-12-19): once turn turnLimit + 1 begins the duel is over; more LP
+ // wins and equal LP is a draw. Both clients reach it at the same answer, vote that result, and the hub takes no more.
+ if(r.turnLimit&&!this.game.finished&&(this.game.turn||0)>r.turnLimit)this.game.finished={player:turnLimitWinner(this.game.lp||[0,0]),turnLimit:true};
  if(fresh||this.shown!==this.applied){const visuals=this.game.visuals.splice(0),cues=(this.restoring||fresh&&this.applied)?[]:this.game.cuesFor(engineSeat,visuals);const snap=this.game.snapshotFor(engineSeat);await this.onDuel(snap,cues);if(!this.alive)return;this.shown=this.applied;}
  if(!this.alive||this.gameKey!==key||!this.game)return;
  // Responses already carry the next actor, so the timer needs a vote only when the two disagree.
@@ -255,7 +258,7 @@ export class CollectorUI {
  }
  async request(action,value){if(action==='emote'){if(this.room?.phase!=='duel'||!validEmote(value))return;if(Date.now()-(this.lastEmote||0)<1500)return;this.lastEmote=Date.now();this.hubSend({t:'emote',emoji:value,game:this.room.game});}else if(action==='duel-response'){
  // A repeated tap lands here after the prompt was answered, so it is ignored rather than reported.
- const r=this.room,log=this.duelLog,number=this.applied,map=duelMap(r),slot=map.slot(this.seat);if(!this.game||this.game.respondingSeat!==slot||value.number!==number)return;
+ const r=this.room,log=this.duelLog,number=this.applied,map=duelMap(r),slot=map.slot(this.seat);if(!this.game||this.game.finished||this.game.respondingSeat!==slot||value.number!==number)return;
  // Discord Dec 9 (Dare Destroyer, Draft): a start-of-Duel relic prompt (Pyramid of Lightning's zone) can belong to the
  // player going second while the hub still holds the first player as the actor. Sending it then was refused, the duel
  // was rebuilt and the same prompt came back, again and again. While the hub has every answer and names someone else,

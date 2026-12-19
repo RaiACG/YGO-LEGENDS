@@ -14,7 +14,7 @@ async function open(browser,search=''){
  page.on('request',r=>{if(r.url().startsWith(endpoint)&&r.method()!=='OPTIONS')page.requests.http++});page.on('websocket',()=>page.requests.ws++);
  await page.addInitScript(()=>{localStorage.setItem('ygo-preload-visuals','sounds');HTMLMediaElement.prototype.play=function(){this.muted=true;return Promise.resolve()}});
  await page.route('**/multiplayer-config.json',r=>r.fulfill({json:{signalingUrl:endpoint}}));
- await page.route('**/card-assets.js',r=>r.fulfill({contentType:'text/javascript',body:'export const cardImages=new Map();export async function preloadCards(){}'}));
+ await page.route('**/card-assets.js',r=>r.fulfill({contentType:'text/javascript',body:'export const cardImages=new Map();export const artCacheRules={modsOn:false,modPath:()=>false};export async function completeImage(){}export async function preloadCards(){}'}));
  await page.goto(web+'/'+search);await page.waitForFunction(()=>window.shadowTest,null,{timeout:120000});
  // The first-visit cloud save offer arrives a moment after loading and would cover the room.
  await page.waitForTimeout(2500);await page.evaluate(()=>{const dialog=document.querySelector('#modal');if(dialog?.open)dialog.close()});
@@ -32,7 +32,7 @@ async function until(check,ms,label){const end=Date.now()+ms;let last;while(Date
 async function draft(browser){
  const pages=[await open(browser),await open(browser)],[a,b]=pages;
  for(const p of pages){await p.evaluate(()=>{const b=document.createElement('button');b.dataset.do='draft-pvp';document.body.append(b);b.click();b.remove()});await until(()=>p.evaluate(()=>!!shadowTest.collector()),20000,'draft screen')}
- await a.evaluate(()=>shadowTest.collector().action('draft-host'));await until(()=>a.evaluate(()=>shadowTest.collector().room?.code),10000,'room created');
+ await a.evaluate(()=>shadowTest.collector().action('host-confirm'));await until(()=>a.evaluate(()=>shadowTest.collector().room?.code),10000,'room created');
  const code=(await state(a)).code;
  await b.evaluate(()=>shadowTest.collector().action('draft-join'));await b.waitForSelector('#collector-code');await b.evaluate(code=>{document.getElementById('collector-code').value=code;return shadowTest.collector().action('join-room')},code);
  await until(async()=>(await state(a)).hub&&(await state(b)).hub,10000,'both hubs open');

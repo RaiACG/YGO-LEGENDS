@@ -12,7 +12,7 @@ async function open(browser,i){
  page.on('pageerror',e=>{page.errors.push(e.message);console.log(`PAGE ERROR [${i}]`,e.message)});
  await page.addInitScript(()=>{localStorage.setItem('ygo-preload-visuals','sounds');HTMLMediaElement.prototype.play=function(){this.muted=true;return Promise.resolve()}});
  await page.route('**/multiplayer-config.json',r=>r.fulfill({json:{signalingUrl:endpoint}}));
- await page.route('**/card-assets.js',r=>r.fulfill({contentType:'text/javascript',body:'export const cardImages=new Map();export async function preloadCards(){}'}));
+ await page.route('**/card-assets.js',r=>r.fulfill({contentType:'text/javascript',body:'export const cardImages=new Map();export const artCacheRules={modsOn:false,modPath:()=>false};export async function completeImage(){}export async function preloadCards(){}'}));
  await page.goto(web+'/');await page.waitForFunction(()=>window.shadowTest,null,{timeout:180000});
  await page.waitForTimeout(2500);await page.evaluate(()=>{const dialog=document.querySelector('#modal');if(dialog?.open)dialog.close()});
  return page;
@@ -31,9 +31,11 @@ const shot=async(page,name)=>{if(shots)await page.screenshot({path:path.join(sho
  try{
   const pages=pagesForDump;for(let i=0;i<4;i++)pages.push(await open(browser,i));const [host]=pages;
   for(const p of pages){await p.evaluate(()=>{const b=document.createElement('button');b.dataset.do='draft-pvp';document.body.append(b);b.click();b.remove()});await until(()=>p.evaluate(()=>!!shadowTest.collector()),30000,'draft screen')}
-  assert(await host.evaluate(()=>!!document.querySelector('[data-collector="team-room"]')),'the 2v2 option shows for everyone');
+  // Host opens the room window (user, 2026-12-19); 2v2 is one of its choices.
+  await host.evaluate(()=>shadowTest.collector().action('draft-host'));await until(()=>host.evaluate(()=>!!document.querySelector('[data-collector="host-set"][data-key="size"][data-value="4"]')),5000,'the Host window offers 2v2');
   await shot(host,'1-host-option');
-  await host.evaluate(()=>{const u=shadowTest.collector();u.teamRoom=true;return u.action('draft-host')});
+  await host.evaluate(()=>document.querySelector('[data-collector="host-set"][data-key="size"][data-value="4"]').click());await until(()=>host.evaluate(()=>shadowTest.collector().hostSettings.size===4),5000,'2v2 chosen');
+  await host.evaluate(()=>shadowTest.collector().action('host-confirm'));
   await until(()=>host.evaluate(()=>shadowTest.collector().room?.code),15000,'room created');
   const code=(await state(host)).code;assert.equal((await host.evaluate(()=>shadowTest.collector().room.size)),4,'a 2v2 room');
   for(const p of pages.slice(1)){await p.evaluate(()=>shadowTest.collector().action('draft-join'));await p.waitForSelector('#collector-code');await p.evaluate(code=>{document.getElementById('collector-code').value=code;return shadowTest.collector().action('join-room')},code);}

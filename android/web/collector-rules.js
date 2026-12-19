@@ -78,3 +78,39 @@ export function moveSideCard(deck,from,id,cards){
 
 // Draft loop rooms raise the minimum from 20 to 30 to 40 (draft-pool.mjs minDeckFor).
 export const validateDraftDeck=(deck,pool,cards,minimum=40,randomOk=null)=>validateDeck(deck,pool,cards,null,true,minimum,randomOk);
+
+// Draft tournament rules (Nori, Discord 2026-12-17; user 2026-12-19). The host's window sets them; room fields the rooms
+// Worker keeps only for clients with draft protocol 7 (draft-ui.js DRAFT_PROTOCOL). A room without them plays as before.
+// deckTime: ms each deck-building phase may take (0 = no limit). turnLimit: total duel turns (0 = none); when turn
+// turnLimit + 1 would start, the duel ends: more LP wins, equal LP is a draw. allowance: reconnect time per player and
+// match, ms. timeoutDuel: running out of turn time loses that duel only, not the match.
+export const DECK_TIMES=[0,300000,600000,900000],TURN_LIMITS=[0,20,30,40],ALLOWANCES=[300000,600000,900000];
+export const DECK_TIME_GRACE=30000;
+export function tournamentRules(v){
+ const r={};if(!v||typeof v!=='object')return r;
+ if(DECK_TIMES.includes(v.deckTime)&&v.deckTime>0)r.deckTime=v.deckTime;
+ if(TURN_LIMITS.includes(v.turnLimit)&&v.turnLimit>0)r.turnLimit=v.turnLimit;
+ if(ALLOWANCES.includes(v.allowance)&&v.allowance!==ALLOWANCES[0])r.allowance=v.allowance;
+ if(v.timeoutDuel===true)r.timeoutDuel=true;
+ return r;
+}
+export const hasTournamentRules=room=>!!(room?.deckTime||room?.turnLimit||room?.allowance||room?.timeoutDuel);
+// The turn-limit result: engine LP of the two sides -> winner side (0 or 1), or 2 for a draw.
+export const turnLimitWinner=lp=>lp[0]>lp[1]?0:lp[1]>lp[0]?1:2;
+// When deck-building time runs out: the player's deck as far as it is legal, then filled from the pool in pool order up to
+// `minimum`. One copy each of a randomized card; no Side Deck. Used by the client (auto-ready) and the Worker (backstop).
+export function autoDraftDeck(deck,pool,cards,minimum=40,randomOk=null){
+ const catalog=new Map(cards.map(c=>[c.id,c])),left=counts(pool),names={},out={main:[],side:[],extra:[]},usedRandom=new Set();
+ const take=(id,where)=>{
+  if(!Number.isInteger(id))return false;
+  if(randomOk&&isRandomId(id)){if(!randomOk(id)||usedRandom.has(id))return false;const known=catalog.get(id),extra=where==='extra';if(known&&isExtraDeckCard(known)!==extra)return false;if(extra?out.extra.length>=15:out.main.length>=60)return false;usedRandom.add(id);out[where].push(id);return true;}
+  const card=catalog.get(id);if(!card||!(left[id]>0)||(names[card.name]||0)>=3)return false;
+  const extra=isExtraDeckCard(card);if(extra!==(where==='extra'))return false;if(extra?out.extra.length>=15:out.main.length>=60)return false;
+  left[id]--;names[card.name]=(names[card.name]||0)+1;out[where].push(id);return true;
+ };
+ for(const id of deck?.main||[])take(id,'main');
+ for(const id of deck?.extra||[])take(id,'extra');
+ // A randomized card fills in only where `cards` knows it (the client); the Worker has no data for them.
+ for(const id of pool){if(out.main.length>=minimum)break;const card=catalog.get(id);if(card&&!isExtraDeckCard(card))take(id,'main');}
+ return out;
+}

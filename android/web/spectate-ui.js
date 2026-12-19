@@ -21,7 +21,7 @@ import {decode,TAG_PROTOCOL,tagContentHash} from './tag-session.js';
 import {replayVersion} from './replay-version.js';
 import {roomVersion,modsInfo} from './mod-loader.js';
 import {parseRemote} from './safe-json.js';
-import {duelMap,duelOrder,roomSize,teamOf,teamSeats} from './collector-rules.js';
+import {duelMap,duelOrder,roomSize,teamOf,teamSeats,turnLimitWinner} from './collector-rules.js';
 import {showDuelEmote,clearDuelEmotes} from './duel-emotes.js';
 import {showAdminText} from './room-admin.js';
 import {explainOnlineError} from './online-status.js';
@@ -227,6 +227,8 @@ export class SpectateUI {
  schedulePresent(){if(this.presentDue)return;this.presentDue=true;this.enqueue(()=>{this.presentDue=false;this.present()})}
  present(){
   const e=this.engine;if(!e||!this.inDuel())return;
+  // A Draft room's turn limit (tournament rule) ends the duel on LP for spectators too (collector-ui.js updateDuel).
+  const limit=this.kind==='draft'?this.room?.turnLimit:0;if(limit&&!e.finished&&(e.turn||0)>limit)e.finished={player:turnLimitWinner(e.lp||[0,0]),turnLimit:true};
   const visuals=e.visuals.splice(0),cues=this.fresh?[]:e.spectatorCues(visuals);this.fresh=false;
   this.presented=Promise.resolve(this.onDuel(e.spectatorSnapshot({hands:this.kind==='tag'}),cues)).catch(error=>console.warn('Spectated duel:',error.message));
  }
