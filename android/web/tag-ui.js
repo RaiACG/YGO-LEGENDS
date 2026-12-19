@@ -186,9 +186,9 @@ export class TagUI {
 
  updateRoomBadge(){
 
-  const code=this.session?.code;if(!code){this.roomBadge?.remove();this.roomBadge=null;return;}
+  const code=this.session?.code;if(!code){this.roomBadge?.remove();this.roomBadge=null;document.body.classList.remove('room-code-shown');return;}
 
-  if(!this.roomBadge){this.roomBadge=document.createElement('div');this.roomBadge.className='tag-room-code';document.body.append(this.roomBadge);}
+  if(!this.roomBadge){this.roomBadge=document.createElement('div');this.roomBadge.className='tag-room-code';document.body.append(this.roomBadge);document.body.classList.add('room-code-shown');}
 
   this.roomBadge.textContent='ROOM '+code;this.roomBadge.setAttribute('aria-label','Room code '+code);
 
@@ -969,7 +969,7 @@ export class TagUI {
 
  }
 
- destroy(){this.quick?.cancel();setChatPlace(null);clearTimeout(this.cartTimer);cancelCharacterEntrance();this.closeStartingPacks?.();this.closeStartingPacks=null;this.root.removeEventListener('contextmenu',this.context);this.roomBadge?.remove();clearTimeout(this.finaleRollTimer);this.cancelTradeHold();this.root.removeEventListener('pointerup',this.cancelTradeHold);this.root.removeEventListener('pointercancel',this.cancelTradeHold);this.root.removeEventListener('scroll',this.cancelTradeHold,true);window.visualViewport?.removeEventListener('resize',this.viewport);window.removeEventListener('ygo-ui-scale',this.viewport);this.root.style.removeProperty('--tag-visible-height');this.alive=false;clearTimeout(this.tap?.timer);document.removeEventListener('click',this.click,true);this.root.removeEventListener('pointerdown',this.down);this.root.removeEventListener('pointermove',this.move)}
+ destroy(){this.quick?.cancel();setChatPlace(null);clearTimeout(this.cartTimer);cancelCharacterEntrance();this.closeStartingPacks?.();this.closeStartingPacks=null;this.root.removeEventListener('contextmenu',this.context);this.roomBadge?.remove();document.body.classList.remove('room-code-shown');clearTimeout(this.finaleRollTimer);this.cancelTradeHold();this.root.removeEventListener('pointerup',this.cancelTradeHold);this.root.removeEventListener('pointercancel',this.cancelTradeHold);this.root.removeEventListener('scroll',this.cancelTradeHold,true);window.visualViewport?.removeEventListener('resize',this.viewport);window.removeEventListener('ygo-ui-scale',this.viewport);this.root.style.removeProperty('--tag-visible-height');this.alive=false;clearTimeout(this.tap?.timer);document.removeEventListener('click',this.click,true);this.root.removeEventListener('pointerdown',this.down);this.root.removeEventListener('pointermove',this.move)}
 
 }
 

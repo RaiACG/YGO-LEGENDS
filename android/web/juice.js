@@ -265,8 +265,8 @@ export function rewardText(box,rewards,onPop=()=>{}){
  const rows=Object.entries(rewards||{}).filter(([,value])=>value>0).sort((a,b)=>b[1]-a[1]).slice(0,lite?10:30).reverse();
  if(!rows.length)return;
  const layer=temp('div','reward-text-layer'),timers=[],top=rows.at(-1)[1],step=clamp(3600/rows.length,130,420);
- box.classList.add('reward-text-stage');
- stopText=()=>{timers.forEach(clearTimeout);layer.remove();box.classList.remove('reward-text-stage')};
+ box.classList.add('reward-text-stage');if(box.id==='modal')document.body.classList.add('reward-text-stage-on');
+ stopText=()=>{timers.forEach(clearTimeout);layer.remove();box.classList.remove('reward-text-stage');if(box.id==='modal')document.body.classList.remove('reward-text-stage-on')};
  const width=pageWidth(),height=pageHeight(),frame=pageRect(box),tight=frame.width*frame.height/(width*height)>.4,largest=clamp(Math.min(width,height)*(tight?.065:.1),22,64);let taken=[];
  rows.forEach(([label,value],i)=>{timers.push(setTimeout(()=>{
   const tier=rewardTier(value),weight=rewardWeight(value,top,tier),el=temp('div','reward-text '+tier,layer),duration=wall((1300+3200*weight)*(tight?.7:1)),now=performance.now();
