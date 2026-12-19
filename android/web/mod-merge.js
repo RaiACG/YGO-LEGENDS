@@ -23,6 +23,8 @@ const TRAP_KINDS={Normal:0,Continuous:0x20000,Counter:0x100000};
 // Keys that only say where a card goes; they are not stored with the card.
 const PLACEMENT=['packs','decks'];
 
+// Whether a stored type number is the same kind of card as the one the fields make (Spell/Trap kind, monster frame).
+const sameCardType=(kept,made)=>typeof kept==='number'&&(kept&0x7)===(made&0x7)&&(kept&0x40c0)===(made&0x40c0);
 export function typeBits(card){
  if(card.type==='Spell Card')return 0x2|(SPELL_KINDS[card.race]??0);
  if(card.type==='Trap Card')return 0x4|(TRAP_KINDS[card.race]??0);
@@ -139,6 +141,9 @@ export function normalizeCard(input,own=[]){
  }else{card.attribute='';card.level=0;card.atk=0;card.defense=0;card.race=card.race||'Normal'}
  const made={code:id,alias:0,setcodes:[],type:typeBits(card),level:card.level,attribute:monster?ATTRIBUTES[card.attribute]||0:0,race:String(monster?RACES[card.race]||0:0),attack:card.atk,defense:card.defense,lscale:0,rscale:0,link_marker:0};
  card.data={...made,...(card.data||{}),code:id};
+ // A Spell's or Trap's kind comes from the card's own fields: a type number kept from an import or an older
+ // version (2 = Normal Spell) must not turn a Field Spell set in the Mod Maker back into a Normal one (Discord, Dec 19).
+ if(!monster||!sameCardType(card.data.type,made.type))card.data.type=made.type;
  // Its archetypes: listed ones and those its name says (cardSetcodes above).
  card.data.setcodes=cardSetcodes(card,own);
  // An archetype Fusion Material ("1 'Elemental HERO' monster") carries its set code for the Fusion procedure.

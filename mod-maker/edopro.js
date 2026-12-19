@@ -448,7 +448,8 @@ function blockRand(card){
 // A mod card's EDOPro row (the same numbers the game gives it, mod-merge.js normalizeCard).
 function cdbRow(c){
  const monster=!['Spell Card','Trap Card'].includes(c.type),d=c.data||{};
- let type=d.type;if(type==null){type=c.type==='Spell Card'?0x2|(SPELL_KINDS[c.race]??0):c.type==='Trap Card'?0x4|(TRAP_KINDS[c.race]??0):(MONSTER_TYPES[c.type]??0x21);
+ // A kept type number counts only when it is still the card's kind (a Field Spell set in the form after an import).
+ let type=d.type;if(type!=null&&!monster)type=null;if(type==null){type=c.type==='Spell Card'?0x2|(SPELL_KINDS[c.race]??0):c.type==='Trap Card'?0x4|(TRAP_KINDS[c.race]??0):(MONSTER_TYPES[c.type]??0x21);
   if(c.type==='Fusion Monster'&&(c.effects?.length||project.text[`cards/scripts/c${c.id}.lua`]))type|=0x20}
  // Its archetypes as the game gives them: picked, and those its name says (archetypes.js).
  let setcode=0n;cardSetcodes(c).forEach((s,i)=>{setcode|=BigInt(Number(s)&0xffff)<<BigInt(16*i)});

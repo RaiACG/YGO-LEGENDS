@@ -27,7 +27,8 @@ export function typeLine(c){
  if(c.type==='Fusion Monster'&&c.effects?.length)kind.push('Effect');
  return `[${[c.race||'Warrior',...kind].join('/')}]`;
 }
-const TYPE_BITS=c=>c.type==='Spell Card'?2:c.type==='Trap Card'?4:c.type==='Token'?0x4011:1|(c.type!=='Normal Monster'?0x20:0)|(/Fusion/.test(c.type)?0x40:0)|(/Ritual/.test(c.type)?0x80:0);
+const SPELL_BITS={'Quick-Play':0x10000,Continuous:0x20000,Equip:0x40000,Field:0x80000,Ritual:0x80},TRAP_BITS={Continuous:0x20000,Counter:0x100000};
+const TYPE_BITS=c=>c.type==='Spell Card'?2|(SPELL_BITS[c.race]||0):c.type==='Trap Card'?4|(TRAP_BITS[c.race]||0):c.type==='Token'?0x4011:1|(c.type!=='Normal Monster'?0x20:0)|(/Fusion/.test(c.type)?0x40:0)|(/Ritual/.test(c.type)?0x80:0);
 
 const ART_BOX=[0.1148,0.1822,0.8803,0.707];   // the art box of a card scan, as parts of its width and height
 // The art: the uploaded picture drawn into the art box of a canvas the size of a scan (the renderer cuts the box out
