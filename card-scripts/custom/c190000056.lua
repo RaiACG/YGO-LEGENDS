@@ -1,8 +1,9 @@
 -- Cocoon of Evolution - S (user design, 2026-11-23): Normal Spell.
 -- Tribute 1 "Moth" monster; Special Summon 1 Insect monster from your hand, ignoring its Summoning conditions.
 -- A "Moth" monster is any monster with the word Moth in its name (user): every one in the card pool is listed here.
+-- Mammoth Graveyard and Cocoon of Evolution count too, "for the funsies" (user, 2026-12-19; GNiko on Discord).
 local s,id=GetID()
-local MOTHS={58192742,87756343,14141448,48579379,73648243,190000052,190000053,190000054,190000055,190000057}
+local MOTHS={58192742,87756343,14141448,48579379,73648243,190000052,190000053,190000054,190000055,190000057,40374923,40240595}
 function s.initial_effect(c)
 	local e1=Effect.CreateEffect(c)
 	e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
