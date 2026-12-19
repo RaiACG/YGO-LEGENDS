@@ -429,7 +429,10 @@ AURAS['spell_economics']=dict(fits={'s_cont'},text='You do not pay LP to activat
 AURAS['opp_attack_target_named']=dict(fits={'s_cont'},text='While face-up {name} is in your Monster Zone, your opponent can only attack it',real_only=True)
 AURAS['heart_of_underdog']=dict(fits={'s_cont'},text='During your Draw Phase, when you draw a Normal Monster, you can reveal it to draw 1 more card',real_only=True)
 CONDS['tribute_summon_2plus']=dict(kind='event',fits={'s_cont'},text='When you Tribute Summon using 2 or more monsters',real_only=True)
-CONDS['activate_any']=dict(kind='event',fits={'t_counter'},text='When a card is activated',real_only=True)
+# Its Lua answers the activation of a Spell/Trap Card only (EFFECT_TYPE_ACTIVATE), as the official "a card is activated"
+# does; players read "card" as "card or effect" too (Discord #bugs, Sigma, Dec 17: a randomized Counter Trap that never
+# answered a flip effect), so it says which cards (Solemn Judgment's wording). Saved cards: randomizer.say_spell_trap.
+CONDS['activate_any']=dict(kind='event',fits={'t_counter'},text='When a Spell/Trap Card is activated',real_only=True)
 CONDS['summon_try_any']=dict(kind='event',fits={'t_counter'},text='When a monster would be Summoned',real_only=True)
 CONDS['spell_targets_one_monster']=dict(kind='event',fits={'t_counter'},text='When a Spell effect targets exactly 1 monster on the field',real_only=True)
 CONDS['monster_effect_any']=dict(kind='event',fits={'t_counter'},text='When a monster effect is activated',real_only=True)
@@ -3509,6 +3512,16 @@ def say_no_attack(cards):
     if a in desc and b not in desc:desc=desc.replace(a,b,1);break
   if desc!=(card.get('desc') or ''):card['desc']=desc
 
+def say_spell_trap(cards):
+ """Randomized cards saved before 2026-12-19 with the activate_any timing read "When a card is activated", which players
+ took to include monster effects; their Lua answers Spell/Trap Card activations only. Their text says so, as new cards."""
+ for card in cards:
+  effects=list(card.get('effects') or [])+([card['parts']] if isinstance(card.get('parts'),dict) else [])
+  if not any(isinstance(c,dict) and c.get('k')=='activate_any' for e in effects for c in e.get('conds',[])):continue
+  desc=card.get('desc') or ''
+  new=desc.replace('When a card is activated','When a Spell/Trap Card is activated')
+  if new!=desc:card['desc']=new
+
 def _act_text(p,card,mult=False,no_attack_clause=True):
  meta={**ACTS,**AURAS}[p['k']];text=meta.get('field_text') if card['slot']=='s_field' and 'field_text' in meta else meta.get('gen_text',meta['text'])
  out=_move_select_text(p) if p['k']=='move_select' else _fmt(text,p,card)
@@ -3628,6 +3641,8 @@ def _tidy(text):
  # a semicolon only follows a cost or a target (official wording): "Special Summon 1 Level 7 monster from your hand; it
  # cannot attack this turn" read the Summon as a cost (second 500-card audit, Dec 14)
  text=re.sub(r'(Special Summon[^;.:]*); (it|they) cannot attack this turn\b',lambda m:m.group(1)+'. '+m.group(2).capitalize()+' cannot attack this turn',text)
+ # Mystik Wok's cost and its own action both said the LP (Discord, Dec 17): the action says it once
+ text=re.sub(r"(Tribute \d+ monster you control) to gain LP based on its ATK or DEF(; gain LP equal to the Tributed monster's ATK or DEF)",r'\1\2',text)
  text=re.sub(r'\b(\d+) \1 ',r'\1 ',text)                 # "target 1 1 monster" -> "target 1 monster"
  text=re.sub(r'\b(all|All|the|The) (all|the) ',r'\1 ',text)  # "return all all Set cards" -> "return all Set cards"
  text=re.sub(r'\bSummons monster\b','Summons a monster',text)       # a summon timing with no filter
@@ -4671,6 +4686,10 @@ def _deal_ok(parts,slot,kind):
   for c in parts['conds']:
    if TURN_LOCK.search(_fmt(CONDS[c['k']].get('text',''),c,{'slot':slot,'name':'X'})):return False
  if kind=='activated' and _ignition_locked(parts,slot):DEAL_WHY['ignition effect with a turn or phase it can never have']+=1;return False
+ # Mystik Wok's "gain LP equal to the Tributed monster's ATK or DEF" reads the LP its own Tribute cost chose (randomizer.lua
+ # tribute_recover_stat): without that cost it gained 0 (Discord #bugs, Sigma, Dec 17, the same pair dealt apart)
+ if any(p['k']=='recover_tribute_stat' for p in acts) and not any(c['k']=='tribute_recover_stat' for c in parts['costs']):
+  DEAL_WHY['an LP gain without the Tribute that sets it']+=1;return False
  # a cost that sends this card away beside an action on this card ("You can discard this card from your hand; Special
  # Summon this card from your hand", audit of 500 cards, Dec 13): the action finds nothing
  if any(c['k'] in SELF_GONE_COSTS for c in parts['costs']) and any(SELF_REF.search(_piece_text('acts',p,slot)) for p in acts):

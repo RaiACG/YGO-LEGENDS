@@ -884,6 +884,9 @@ R.Event={
 }
 
 ---------------------------------------------------------------- costs
+--The LP a "Tribute 1 monster you control to gain LP based on its ATK or DEF" cost was paid for, per activated effect
+--(operation() gains it when the effect has no recover_tribute_stat action; that action reads the label).
+R.TributeLP=setmetatable({},{__mode='k'})
 R.Cost={
 	discard={check=function(e,tp,p) return Duel.IsExistingMatchingCard(Card.IsDiscardable,tp,LOCATION_HAND,0,p.n,e:GetHandler()) end,
 		pay=function(e,tp,p) Duel.DiscardHand(tp,Card.IsDiscardable,p.n,p.n,REASON_COST+REASON_DISCARD,e:GetHandler()) end},
@@ -1041,6 +1044,7 @@ R.Cost={
 				local n=c:GetTextAttack()
 				if n<0 then n=0 end
 				e:SetLabel(n)
+				R.TributeLP[e]=n
 				Duel.SendtoGrave(c,REASON_COST)
 			else
 				c=Duel.SelectReleaseGroupCost(tp,function(tc) return tc:GetAttack()>0 or tc:GetDefense()>0 end,1,1,false,nil,nil):GetFirst()
@@ -1048,6 +1052,7 @@ R.Cost={
 				local useatk=atk>0
 				if atk>0 and def>0 then useatk=Duel.SelectOption(tp,R.Text.lp_atk,R.Text.lp_def)==0 end
 				e:SetLabel(useatk and atk or def)
+				R.TributeLP[e]=useatk and atk or def
 				Duel.Release(c,REASON_COST)
 			end
 		end},
@@ -13927,7 +13932,18 @@ end
 
 local function operation(rand)
 	local w=wrapper(rand)
+	--"Tribute 1 monster you control to gain LP based on its ATK or DEF" (Mystik Wok's cost) promises the LP itself, but the
+	--gain was Mystik Wok's own action (recover_tribute_stat): dealt beside any other action, nothing gained LP (Discord
+	--#bugs, Sigma, Dec 17: a randomized Unity "gave a DEF choice but no LP"). Without that action the LP is gained first.
+	local cost_lp=false
+	for _,p in ipairs(rand.costs or {}) do if p.k=='tribute_recover_stat' then cost_lp=true end end
+	for _,p in ipairs(rand.acts) do if p.k=='recover_tribute_stat' then cost_lp=false end end
 	return function(e,tp,eg,ep,ev,re,r,rp)
+		if cost_lp then
+			local n=R.TributeLP[e] or 0
+			R.TributeLP[e]=nil
+			if n>0 and Duel.Recover(tp,n,REASON_EFFECT)>0 then Duel.BreakEffect() end
+		end
 		local function run(list,m)
 			local last
 			for i,p in ipairs(list) do
@@ -13983,6 +13999,7 @@ local function activated(c,id,rand)
 	e:SetDescription(aux.Stringid(id,rand.desc or 0))
 	local cat=0
 	for _,p in ipairs(rand.acts) do cat=cat|(R.Act[p.k].catf and R.Act[p.k].catf(p) or R.Act[p.k].cat) end
+	for _,p in ipairs(rand.costs or {}) do if p.k=='tribute_recover_stat' then cat=cat|CATEGORY_RECOVER end end
 	local w=wrapper(rand)
 	if w and (w.k=='coin' or w.k=='call') then cat=cat|CATEGORY_COIN end
 	if w and (w.k=='dice_mult' or w.k=='dice_branch') then cat=cat|CATEGORY_DICE end
@@ -14024,6 +14041,11 @@ local function activated(c,id,rand)
 	if evt and evt.delay then prop=prop|EFFECT_FLAG_DELAY end
 	if evt and evt.damage_step then prop=prop|EFFECT_FLAG_DAMAGE_STEP end
 	for _,p in ipairs(rand.acts) do if R.Act[p.k].damage_step then prop=prop|EFFECT_FLAG_DAMAGE_STEP end end
+	--Official rule: an effect that negates the activation of a card or effect can be activated in the Damage Step and
+	--during damage calculation (real scripts set both flags, as Herald of Orange Light; Counter Traps get it from the core).
+	--Randomized monster Quick Effects and Normal/Continuous Traps that negate an activation could not (Discord #bugs, Sigma,
+	--Dec 17: a randomized negate could not answer a flip in the Damage Step).
+	if evt and evt.code==EVENT_CHAINING and (cat&CATEGORY_NEGATE)~=0 then prop=prop|EFFECT_FLAG_DAMAGE_STEP|EFFECT_FLAG_DAMAGE_CAL end
 	if evt and evt.no_turn_reset then prop=prop|EFFECT_FLAG_NO_TURN_RESET end
 	if limit(rand,'unnegatable') then prop=prop|EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_CANNOT_NEGATE|EFFECT_FLAG_CANNOT_INACTIVATE end
 	if e:IsHasType(EFFECT_TYPE_QUICK_O) or slot=='s_quick' or (ONE_SHOT[slot] and slot:sub(1,1)=='t') then

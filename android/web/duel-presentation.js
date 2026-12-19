@@ -130,6 +130,19 @@ export function chainWindowAllowed(m,mode,activeChain=[],context={}){
  // timing; no text rule below matched it, so Chain sometimes passed it (flag c707fc59, Dec 16: Pyramid Turtle went to
  // Defense Position next to 3 Set monsters and Tragedy never asked).
  if(mode==='sometimes'&&((Number(m?.hint_timing||0)|Number(m?.hint_timing_other||0))&Timing.POS_CHANGE)&&selects.some(choice=>CHANGED_POSITION.test(context.card?.(choice.code)?.desc||'')))return true;
+ // A face-up Continuous Trap whose effect starts in a phase ("During your Standby Phase: You can ...") is listed in that
+ // phase's window as an optional trigger: not taken there, it is gone for the turn. The Continuous Trap rule below passed
+ // it, so it only ever asked on Always chain (Discord #bugs, smloader, Dec 17: a randomized "Frozen Soul").
+ if(mode==='sometimes'&&selects.length){
+  const timing=Number(m?.hint_timing||0)|Number(m?.hint_timing_other||0),phase=Number(context.phase||0);
+  const now={draw:!!(timing&Timing.DRAW_PHASE)||phase===1,standby:!!(timing&Timing.STANDBY_PHASE)||phase===2,end:!!(timing&Timing.END_PHASE)||phase===0x200};
+  if(selects.some(choice=>{
+   const c=context.card?.(choice.code),type=Number(c?.data?.type||0);
+   if(!(type&4)||!(type&0x20000)||!(Number(choice.position)&5))return false;
+   const at=/\bduring (?:the |your |your opponent[’']s |either player[’']s |each )?(draw|standby|end) phase\b/i.exec(c?.desc||'');
+   return !!at&&now[at[1].toLowerCase()];
+  }))return true;
+ }
  // The core supplies only legal activations, including the final response window
  // before a phase closes. Continuous Traps retain the existing Sometimes policy:
  // their text often describes a later effect, not a restriction on setting up the Trap.
