@@ -42,7 +42,7 @@ translated(OJAMA_AMP,'During each of your Standby Phases: Special Summon 3 "Ojam
 
 // 2. Court Audience.
 const COURT_OLD='During your Main Phase, you can Normal Summon 1 "Queen\'s Knight", "King\'s Knight" or "Jack\'s Knight" in addition to your Normal Summon or Set. (You can only gain this effect once per turn.) "Jack\'s Knight" can be Normal Summoned this way without Tributing.';
-const COURT='During your Main Phase, you can Normal Summon 1 "Queen\'s Knight", "King\'s Knight" or "Jack\'s Knight" in addition to your Normal Summon or Set. (You can only gain this effect once per turn.) Once per turn, "Jack\'s Knight" can be Normal Summoned without Tributing.';
+const COURT='During your Main Phase, you can Normal Summon 1 "Queen\'s Knight", "King\'s Knight", or "Jack\'s Knight" in addition to your Normal Summon or Set. (You can only gain this effect once per turn.) Once per turn, "Jack\'s Knight" can be Normal Summoned without Tributing.';
 same(out.court,[COURT],'Court Audience: Jack\'s Knight without Tributing once per turn, no "this way"');
 const meta=json('android/web/content.json');
 ok(JSON.stringify(meta.artifacts.court_audience).includes('Once per turn, \\"Jack\'s Knight\\" can be Normal Summoned without Tributing.'),'the built game data (content.json) has the new text');

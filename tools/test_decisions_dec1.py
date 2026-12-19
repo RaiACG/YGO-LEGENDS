@@ -50,7 +50,7 @@ ok(relic_fusions.fuse(run)==[] and 'harpie_nest' not in run['artifacts'],'two pi
 run['artifacts'].append('harpies_call');made=relic_fusions.fuse(run)
 ok([m['relic'] for m in made]==['harpie_nest'] and run['artifacts']==['harpie_nest'],'all three fuse and are used up')
 nest=content.ARTIFACTS['harpie_nest']
-ok(nest[2].startswith('Add up to 3 random "Harpie Lady" from your Deck to your starting hand. At the start of the Duel: Special Summon 1 "Harpie\'s Pet Dragon" from your Deck in Attack Position. Your Harpie monsters gain 800 ATK.'),nest[2])
+ok(nest[2].startswith('Add up to 3 random "Harpie Lady" from your Deck to your starting hand. At the start of the Duel: Special Summon 1 "Harpie\'s Pet Dragon" from your Deck in Attack Position. Your "Harpie" monsters gain 800 ATK.'),nest[2])
 ok(nest[1]==sum(content.ARTIFACTS[p][1] for p in relic_fusions.RECIPES['harpie_nest']),'its value is its three pieces')
 ok(not any(w in nest[2] for w in ('Feather','Call',"Harpies of a")),'the Nest text names none of its pieces')
 lua=relic_fusions.effect('fused_harpie_nest')

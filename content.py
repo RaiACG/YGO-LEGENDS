@@ -171,7 +171,7 @@ artifact('razor','Razor Ledger',85,'Win a Duel with a Main Deck at this run’s 
 artifact('phoenix_debt','Phoenix IOU',90,'After a victory below 2,000 LP, gain 40 coins before healing.','Spirit of the Breeze','clutch_bonus',40)
 artifact('stamp',"Collector's Stamp",80,'Every single you buy includes a free random unlocked card.','Gift of The Mystical Elf','single_stamp',1,'draw')
 
-artifact('archfiend_contract','Archfiend Contract',85,'Adds one extra random Archfiend card to every shop and reroll.','Pandemonium','like_archfiend',1,'draw')
+artifact('archfiend_contract','Archfiend Contract',85,'Adds 1 extra random "Archfiend" card to every shop and reroll.','Pandemonium','like_archfiend',1,'draw')
 
 CURSES={
  'relic_seal':('Relic Seal','Negate the effects of half of your relics (rounded up) during this Duel, including their benefits and drawbacks. Shop and post-duel effects are unaffected.'),

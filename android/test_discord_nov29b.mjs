@@ -64,7 +64,7 @@ const transplant={de:'transplantat',es:'Transplante',fr:'Transplantation',it:'Tr
 for(const [lang,word] of Object.entries(transplant)){
  const ui=JSON.parse(read(`./web/i18n/${lang}.json`)).ui;
  for(const attr of ['Light','Dark','Fire','Water','Wind','Earth'])ok(ui[`${attr} Transplant`]?.includes(word),`${lang} ${attr}: ${ui[`${attr} Transplant`]}`);
- ok(ui['Your monsters in your hand, Deck, GY and on the field become WIND. With other Transplant relics, they have all of those Attributes.'],lang);
+ ok(ui['Your monsters in your hand, Deck, GY, and on the field become WIND. With other Transplant relics, they have all of those Attributes.'],lang);
  ok(ui['Hold or right-click a relic to read its full effect.']&&ui['Next bosses'],lang);
 }
 console.log(`PASS test_discord_nov29b.mjs (${checks} checks): Free Duels relic details, escaped relic art URLs, both Tag bosses, whole meerkat, Transplant names`);

@@ -20,7 +20,7 @@ def install(artifact):
  artifact('lets_go_gambling',"Let's Go Gambling",85,'Once per turn, retry a coin toss or dice roll.','Roulette Barrel','retry_toss',0,'other')
  artifact('weighted_coins','Weighted Coins',100,'When acquired, choose heads or tails. Your coins are twice as likely to land on the chosen face.','Second Coin Toss','weighted_coins',0,'other')
  artifact('weighted_dice','Weighted Dice',100,'When acquired, choose a number from 1 to 6. Your dice are three times as likely to land on the chosen number.','Dice Re-Roll','weighted_dice',0,'other')
- artifact('terraforming_relic','Terraforming',90,'Add a random Field Spell from your Deck to your starting hand.','Terraforming','starting_field_spell',0,'draw')
+ artifact('terraforming_relic','Terraforming',90,'Add 1 random Field Spell from your Deck to your starting hand.','Terraforming','starting_field_spell',0,'draw')
  # Toon Premiere (user, 2026-11-23, from a Discord suggestion for Pegasus' Toons): Toon World without its 1000 LP.
  artifact('toon_premiere','Toon Premiere',90,'Once per Duel, during either player\'s Standby Phase, if you have "Toon World" in your Deck: Place it face-up in your Spell & Trap Zone.','Comic Hand','starting_toon_world',0,'draw')
  # Sealed Fate (user, 2026-11-23, after Twist and Lexi on Discord asked for Destiny Board support): no card can target the
@@ -30,11 +30,11 @@ def install(artifact):
  artifact('token_regiment','Token Regiment',90,'Tokens you control gain 750 ATK.',73915052,'token_atk',750,'offense')
  artifact('token_resonance','Token Resonance',100,'Tokens you control gain double the ATK and DEF from any card or relic.',73915053,'token_double',0,'offense')
  artifact('token_martyrs','Token Martyrs',90,'Each time a Token you control is destroyed, inflict 500 damage to your opponent.',60764582,'token_burn',500,'offense')
- artifact('protection_charm','Protection Charm',120,'If curses are active, 1 random curse is disabled until the end of the Duel. Relic Seal stops this.','Hallowed Life Barrier','protection_charm',0,'defense')
+ artifact('protection_charm','Protection Charm',120,'If curses are active, 1 random curse is disabled until the end of the Duel. "Relic Seal" stops this.','Hallowed Life Barrier','protection_charm',0,'defense')
  artifact('fire_extinguisher','Fire Extinguisher',110,'Once per turn, negate the first effect damage you would take from a card. LP costs and relics are not affected.','Damage Condenser','first_effect_damage',0,'defense')
  artifact('hot_deck','Hot Deck',100,'Each time your opponent draws 1 or more cards, they also send that many cards from the top of their Deck to the GY.','Needle Worm','hot_deck',0,'offense')
  artifact('no_pain_no_gain','No Pain No Gain',70,'Earn 5 coins every time you lose LP, paid after each victory.','Attack and Receive','lp_loss_coins',5,'other')
- artifact('token_defender','Token Defender',90,'During your End Phase, if you control no monsters, Special Summon a Lamb Token (Beast/EARTH/Level 1/ATK 0/DEF 0) in Defense Position.','Stray Lambs','token_defender',0,'defense')
+ artifact('token_defender','Token Defender',90,'During your End Phase, if you control no monsters, Special Summon 1 "Lamb Token" (Beast/EARTH/Level 1/ATK 0/DEF 0) in Defense Position.','Stray Lambs','token_defender',0,'defense')
  artifact('the_creator','The Creator',300,'Once per turn, during your Standby Phase, Special Summon 1 monster from your GY. This relic appears less often than other relics.','The Creator','standby_revive',0,'other')
  artifact('normal_barrier','Normal Barrier',150,"Normal Monsters you control are unaffected by your opponent's Spell Cards.",'Spell Shield Type-8','normal_spell_immune',0,'defense')
  artifact('stand_tall','Stand Tall',90,'Stat reductions on monsters you control are halved.','Ceasefire','halve_debuffs',0,'defense')
@@ -49,21 +49,22 @@ def install(artifact):
   ('amazoness_hunters','Amazoness Hunters','Amazoness Archers','0x4','Amazoness'),
   ('harpies_of_a_feather','Harpies of a Feather','Harpie Lady Sisters','0x64','Harpie')]:
   # Dark Scorpion Squad also counts your GY (2026-11-16 balance picks; artifact_effects.py).
-  artifact(key,name,90,f'Your {series_name} monsters{" and Don Zaloog" if series=="0x1a" else ""} gain 200 ATK for each face-up matching monster on the field{" and each matching monster in your GY" if series=="0x1a" else ""}.',art,'archetype_atk',200,'offense',series)
- artifact('demonic_pact','Demonic Pact',90,"Recover half the LP cost whenever you pay it for an Archfiend card. If Pandemonium prevents an Archfiend monster’s Standby Phase cost, recover half of the prevented amount.","Archfiend's Oath",'archfiend_cost',0,'healing')
- artifact('all_for_one_terrorking','All for One Terrorking',100,'Terrorking Archfiend gains 500 ATK for each other Archfiend on the field.','Checkmate','terrorking_atk',500,'offense','35975813')
- artifact('ojama_gang','Ojama Gang',60,'Ojama monsters gain 1,000 ATK for each face-up Ojama on the field.','Ojama Delta Hurricane!!','archetype_atk',1000,'offense','0xf')
+  zaloog=' and "Don Zaloog"' if series=='0x1a' else ''
+  artifact(key,name,90,f'Your "{series_name}" monsters{zaloog} gain 200 ATK for each face-up matching monster on the field{" and each matching monster in your GY" if series=="0x1a" else ""}.',art,'archetype_atk',200,'offense',series)
+ artifact('demonic_pact','Demonic Pact',90,"Recover half the LP cost each time you pay it for an \"Archfiend\" card. If \"Pandemonium\" prevents an \"Archfiend\" monster's Standby Phase cost, recover half of the prevented amount.","Archfiend's Oath",'archfiend_cost',0,'healing')
+ artifact('all_for_one_terrorking','All for One Terrorking',100,'"Terrorking Archfiend" gains 500 ATK for each other "Archfiend" monster on the field.','Checkmate','terrorking_atk',500,'offense','35975813')
+ artifact('ojama_gang','Ojama Gang',60,'"Ojama" monsters gain 1,000 ATK for each face-up "Ojama" monster on the field.','Ojama Delta Hurricane!!','archetype_atk',1000,'offense','0xf')
  artifact('tribute_free','Tribute Free',110,'Level 7 or higher monsters you Tribute Summon require 1 less Tribute.','Ante','tribute_free',0,'other')
- artifact('fusion_time','Fusion Time',120,'Fusion Summon Fusion Monsters from your Extra Deck using materials from your field, without Polymerization.','Metamorphosis','fusion_time',0,'summoning')
- artifact('level_one','Level One',90,'Add a random Level 1–4 LV monster from your Deck to your starting hand.','Ultimate Insect LV1','starting_low_level',0,'draw')
+ artifact('fusion_time','Fusion Time',120,'Fusion Summon Fusion Monsters from your Extra Deck using Fusion Materials from your field, without "Polymerization".','Metamorphosis','fusion_time',0,'summoning')
+ artifact('level_one','Level One',90,'Add 1 random Level 1–4 "LV" monster from your Deck to your starting hand.','Ultimate Insect LV1','starting_low_level',0,'draw')
  artifact('level_up_relic','LEVEL UP',90,'Add 1 "Level Up!" to your starting hand.','Level Up!','starting_level_up',0,'draw')
  artifact('overcharge','Overcharge',95,'Thunder monsters you control gain 200 ATK for each other face-up Thunder monster you control.','Battery Charger','overcharge',200,'offense')
  artifact('kindred_bond','Kindred Bond',95,'Monsters you control gain 100 ATK/DEF for each other face-up monster you control with the same Type.','Mystical Shine Ball','kindred_bond',100,'offense')
  artifact('restless_dead','Restless Dead',100,"Once per turn, at the start of your opponent's Standby Phase, if you control no monsters, Special Summon 1 random Zombie monster from your GY in Defense Position.",'Call of the Mummy','standby_zombie_revive',0,'summoning')
- artifact('union_hangar','Union Hangar',90,'Add a random Union monster from your Deck to your starting hand.','Formation Union','starting_union',0,'draw')
+ artifact('union_hangar','Union Hangar',90,'Add 1 random Union monster from your Deck to your starting hand.','Formation Union','starting_union',0,'draw')
  # User request 2026-11-09; with Union Dock and Union Hangar it fuses into Union Buster (relic_fusions.py).
  artifact('unionize','Unionize',80,'Monsters you control gain 300 ATK for each Union monster equipped to them.','Union Attack','union_equip_atk',300,'offense')
- artifact('ten_thousand_hands','Ten-thousand Hands',90,'Add a random Ritual Monster or Ritual Spell from your Deck to your starting hand.','Manju of the Ten Thousand Hands','starting_ritual',0,'draw')
+ artifact('ten_thousand_hands','Ten-thousand Hands',90,'Add 1 random Ritual Monster or Ritual Spell from your Deck to your starting hand.','Manju of the Ten Thousand Hands','starting_ritual',0,'draw')
  artifact('bounty_list','Bounty List',50,'Each Duel, receive a random bounty objective in the deck editor. Complete it to earn a random 50–120 coins.','WANTED: Seeker of Sinful Spoils','bounty_list',0,'economy')
  artifact('loyalty','Loyalty',100,'Your opponent cannot take control of monsters you control.','Blindly Loyal Goblin','loyalty',0,'defense')
  # Sphinx relics (user, 2026-11-23, for Anubis' Pyramid of Light Sphinxes); with all three they fuse into Chimera Sphinx.

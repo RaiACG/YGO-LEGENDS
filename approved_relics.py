@@ -1,7 +1,7 @@
 """Approved September relics. Cursed IDs are never stocked as regular artifacts."""
 # id, name, price, rules text, illustration
 REGULAR=[
-('solemn_relic','Solemn Relic',150,"Once per duel, negate your opponent's first Spell, Trap, or monster effect activation that can be negated.",'Solemn Judgment'),
+('solemn_relic','Solemn Relic',150,"Once per Duel, negate your opponent's first Spell, Trap, or monster effect activation that can be negated.",'Solemn Judgment'),
 ('dice_jar','Dice Jar',100,'Gain 1 free reroll in each shop and 1 additional reroll for each shadow relic choice.','Dice Jar'),
 ('morphing_jar_2','Morphing Jar #2',100,'Shop rerolls restock your character booster pack, allowing you to buy it again.','Morphing Jar #2'),
 ('cyber_jar','Cyber Jar',100,'Gain 1 free opponent reveal per encounter and 1 free boss reroll per boss encounter.','Cyber Jar'),
@@ -13,7 +13,7 @@ REGULAR=[
 ('fusion_insignia','Fusion Weapon',85,'Fusion Monsters you control gain 300 ATK/DEF.','Polymerization'),
 ('tribute_dividend','Tribute Dividend',75,'Earn 15 additional coins for each successful Tribute Summon if you win the Duel.','Soul Exchange'),
 ('patient_guardian','Patient Guardian',90,'Once per turn, at the start of your Standby Phase, if you control no Attack Position monsters, gain 300 LP.','Waboku'),
-('healing_echo','Healing Echo',100,'Each time you gain LP by an effect other than Healing Echo, gain 200 additional LP.','Dian Keto the Cure Master'),
+('healing_echo','Healing Echo',100,'Each time you gain LP by an effect other than "Healing Echo", gain 200 additional LP.','Dian Keto the Cure Master'),
 ('trap_weaver','Trap Weaver',80,'Trap Monsters you control gain 400 ATK/DEF.','Embodiment of Apophis'),
 ('twin_banner','Twin Banner',85,'While you control exactly 2 face-up monsters with different Types and no other monsters, they gain 200 ATK/DEF.','United We Stand'),
 ('quiet_library','Quiet Library',80,'Once per turn, at the start of your End Phase, if you did not declare an attack this turn, gain 250 LP.','Solemn Wishes'),
@@ -26,14 +26,14 @@ REGULAR=[
 ('deck_thinning','Deck Thinning',100,'Your Main Deck minimum is 10 cards lower (min. 20).','Magical Mallet'),
 ('relic_picker','Relic Picker',100,'When acquired, choose 1 of 3 random regular relics you do not own and gain it (1 reroll). This relic is then consumed.','Magical Merchant'),
 ('card_picker','Card Picker',200,'When acquired, choose any card in the game and add it to your card pool. This relic is then consumed.','Witch of the Black Forest'),
-('name_changer','Name Changer',150,'When acquired, choose an archetype. Monsters in your hand, Deck, GY and on the field are also treated as that archetype. Choosing Toon also makes them Toon monsters.','Shapesnatch'),
+('name_changer','Name Changer',150,'When acquired, choose an archetype. Monsters in your hand, Deck, GY, and on the field are also treated as that archetype. Choosing Toon also makes them Toon monsters.','Shapesnatch'),
 ('anime_rule','Anime Rule #1',55,'You can Normal Summon monsters in face-up Defense Position.','Light of Intervention'),
 ('mind_reader','Mind Reader',80,'Once per turn, at the start of your Standby Phase, look at 1 Set card your opponent controls. It stays Set.','Mind Haxorz'),
 # Discord relic suggestions (Dragunfire, M) with Thronior's edits, added on the user's request on 2026-11-11.
 # Names and art for Overkill Bounty, Parting Gift and Tactical Espionage are mine; their authors gave none.
 ('illusionary_tribute','Illusionary Tribute',150,'Once per Duel, you can Tribute Spells and Traps you control for a Tribute Summon in place of monsters.','Thousand-Eyes Idol'),
-('overkill_bounty','Overkill Bounty',90,"If you win the Duel, earn 20 additional coins for each 1000 damage the final blow dealt beyond your opponent's remaining LP.",'Meteor of Destruction'),
-('parting_gift','Parting Gift',80,"Once per turn, when a monster you own is sent to your GY by an opponent's card effect: draw 1 card.",'Precious Cards from Beyond'),  # was Last Will, the same scroll as Last Word (Ricape, 2026-11-26)
+('overkill_bounty','Overkill Bounty',90,"If you win the Duel, earn 20 additional coins for each 1,000 damage the final blow dealt beyond your opponent's remaining LP.",'Meteor of Destruction'),
+('parting_gift','Parting Gift',80,"Once per turn, when a monster you own is sent to your GY by an opponent's card effect: Draw 1 card.",'Precious Cards from Beyond'),  # was Last Will, the same scroll as Last Word (Ricape, 2026-11-26)
 ('tactical_espionage','Tactical Espionage',100,'When you Normal Summon a monster, no Trap Cards can be activated.','Tactical Espionage Expert'),
 ('stars_aligned','Stars Aligned',100,'Once per turn, during your End Phase, if you have at least 1 monster in your GY and all monsters in your GY and on your field have the same Level: Special Summon 1 monster of that Level from your hand.','Hoshiningen'),
 # Requested by the user on 2026-11-04.
@@ -42,12 +42,12 @@ REGULAR=[
 ('corpse_ritual','Corpse Ritual',80,'When you Ritual Summon, you can banish monsters from your GY as material instead of Tributing them from your hand or field.','Revival of Dokurorider'),
 # Discord relic suggestions (Dragunfire), with the user's edits of 2026-11-12. Double Cyclone is not in the card pool,
 # so Typhoon shows Mystical Space Typhoon. Dimensional Rift's name and Spell Provider's art are mine; none was given.
-('typhoon','Typhoon',135,"Once per turn, during your opponent's End Phase, you can destroy 1 Spell or Trap Card on your side of the field. If you do, destroy 1 Spell or Trap Card your opponent controls.",'Mystical Space Typhoon'),
-('machine_duplication','Machine Duplication',110,"Once per turn, during your End Phase, you can target 1 Machine monster you control: Special Summon 1 Clone Token in Attack Position with half that monster's ATK and DEF (rounded down).",'Machine Duplication'),
+('typhoon','Typhoon',135,"Once per turn, during your opponent's End Phase: You can destroy 1 Spell/Trap you control, and if you do, destroy 1 Spell/Trap your opponent controls.",'Mystical Space Typhoon'),
+('machine_duplication','Machine Duplication',110,"Once per turn, during your End Phase: You can target 1 Machine monster you control; Special Summon 1 \"Clone Token\" in Attack Position with half that monster's ATK and DEF (rounded down).",'Machine Duplication'),
 ('ghost_destruction','Ghost Destruction',80,"If a monster you control inflicts battle damage to your opponent: You can target 1 monster in your or your opponent's GY; banish it.",'Kycoo the Ghost Destroyer'),
-('omni_banishment','Omni Banishment',80,'Once per turn, during your Standby Phase, you can banish 1 card from your Deck.','Return from the Different Dimension'),
+('omni_banishment','Omni Banishment',80,'Once per turn, during your Standby Phase: You can banish 1 card from your Deck.','Return from the Different Dimension'),
 ('dimensional_rift','Dimensional Rift',300,'All cards that would be sent to the GY are banished instead. This relic appears less often than other relics.','Banisher of the Light'),
-('spell_provider','Spell Provider',60,'Once per turn, during your Standby Phase, you can place 1 Spell Counter on a card you control that can hold a Spell Counter.','Magical Plant Mandragola'),
+('spell_provider','Spell Provider',60,'Once per turn, during your Standby Phase: You can place 1 Spell Counter on a card you control that can hold a Spell Counter.','Magical Plant Mandragola'),
 # Deds's "Disturbed Sleep" as the user reworded it, and the user's three Gadget relics in place of Prunk44's Gadget Pack
 # (Discord review, 2026-11-13). Gadget Call's art is mine; none was given. Gadget Gadget is their fusion (relic_fusions).
 ('disturbed_sleep','Disturbed Sleep',80,"During each player's End Phase, flip all face-down Defense Position monsters to face-up Attack Position.",'Shifting Shadows'),
@@ -62,11 +62,11 @@ REGULAR=[
 # Union Cannon Activation), Gate Calling (Dragunfire), Dark Lotus (Kzulu) and Ring of Defense (TRUANT's "Roused from
 # Self Destruction"). Soul Fusion, Dark Lotus and Ring of Defense use custom art (data/relic-custom-art.json).
 ('guardians_call',"Guardian's Call",70,'Once per turn, you can Special Summon a "Guardian" monster from your hand while you control a face-up Equip Spell that lists its name.','Guardian Ceal'),
-('soul_fusion','Soul Fusion',120,'Once per Duel, you can Fusion Summon a monster from your Extra Deck by banishing its materials from your GY. It cannot attack the turn it is Summoned.','Miracle Fusion'),
-('gate_calling','Gate Calling',80,'Once per turn, when you Tribute Summon or Special Summon "Sanga of the Thunder", "Kazejin" or "Suijin", you can Special Summon one of the other two from your hand.','Suijin'),
+('soul_fusion','Soul Fusion',120,'Once per Duel, you can Fusion Summon a monster from your Extra Deck by banishing its Fusion Materials from your GY. It cannot attack the turn it is Summoned.','Miracle Fusion'),
+('gate_calling','Gate Calling',80,'Once per turn, when you Tribute Summon or Special Summon "Sanga of the Thunder", "Kazejin", or "Suijin": You can Special Summon 1 of the other 2 from your hand.','Suijin'),
 # The user's design, 2026-11-18. Its effects are tiered by how many of the three you control (approved_relic_effects.jin_trio).
-('jin_trio','Jin Trio',60,'Your "Sanga of the Thunder", "Kazejin" and "Suijin" gain these effects, depending on how many of them you control.\n● 1 or more: When this card attacks an opponent\'s monster, that monster\'s ATK becomes 0 in the Damage Step, until the End Phase.\n● 2 or more: Once per turn, during your opponent\'s turn, when your opponent activates a monster effect or a Spell, you can negate that effect, then return that card to the hand.\n● 3: Once per turn, you can Special Summon "Gate Guardian" from your Deck, ignoring its Summoning conditions.','Kazejin'),
-('dark_lotus','Dark Lotus',500,'Once per Duel, at the start of your first Standby Phase, you can Special Summon 1 monster from your Deck or Extra Deck, ignoring its Summoning conditions.','Samsara Lotus'),
+('jin_trio','Jin Trio',60,'Your "Sanga of the Thunder", "Kazejin", and "Suijin" gain these effects, depending on how many of them you control.\n● 1 or more: When this card attacks an opponent\'s monster, that monster\'s ATK becomes 0 in the Damage Step, until the End Phase.\n● 2 or more: Once per turn, during your opponent\'s turn, when your opponent activates a monster effect or a Spell Card: You can negate that effect, then return that card to the hand.\n● 3: Once per turn, you can Special Summon "Gate Guardian" from your Deck, ignoring its Summoning conditions.','Kazejin'),
+('dark_lotus','Dark Lotus',500,'Once per Duel, at the start of your first Standby Phase: You can Special Summon 1 monster from your Deck or Extra Deck, ignoring its Summoning conditions.','Samsara Lotus'),
 ('ring_of_defense','Ring of Defense',110,'After each Duel, recover the LP you lost to your own card effects and costs during it (up to your LP limit).','Ring of Defense'),
 # The user's own relic, 2026-11-14.
 ('ultimate_armory','Ultimate Armory',130,'While a monster you control is equipped with 3 or more Equip Spells, it cannot be destroyed by card effects.','Gearfried the Swordmaster'),
@@ -86,9 +86,9 @@ REGULAR=[
 CURSED=[
 (1,'blood_crown','Blood Crown','Monsters you control gain 500 ATK. Once per turn, at the start of your End Phase, take 300 damage.','Axe of Despair'),
 (2,'hollow_chalice','Hollow Chalice','Once per turn, at the start of your Standby Phase, gain 600 LP. Increase all damage you receive by 50% (rounded down).','Dian Keto the Cure Master'),
-(3,'loaded_purse','Loaded Purse','Earn 60 additional coins after each victory. Your opponent starts each Duel with 4000 additional LP.','Jar of Greed'),
+(3,'loaded_purse','Loaded Purse','Earn 60 additional coins after each victory. Your opponent starts each Duel with 4,000 additional LP.','Jar of Greed'),
 (4,'brittle_armor','Brittle Armor','Monsters you control gain 900 DEF, but lose 300 ATK.','Silver Bow and Arrow'),
-(5,'cracked_sword','Cracked Sword','Monsters you control gain 300 ATK, but lose 1000 DEF.','Sword of Deep-Seated'),
+(5,'cracked_sword','Cracked Sword','Monsters you control gain 300 ATK, but lose 1,000 DEF.','Sword of Deep-Seated'),
 (7,'starving_library','Starving Library','Draw 1 additional card for your normal draw during your Draw Phase. Your hand size limit is 3.','Pot of Greed'),
 (8,'ashen_nursery','Ashen Nursery','Level 3 or lower monsters you control gain 700 ATK. Level 5 or higher monsters you control lose 700 ATK.','Baby Dragon'),
 (9,'giants_oath',"Giant's Oath",'Level 5 or higher monsters you control gain 800 ATK. Level 4 or lower monsters you control lose 300 ATK.','Summoned Skull'),
@@ -96,12 +96,12 @@ CURSED=[
 (14,'zombies_bargain',"Zombie's Bargain",'Monsters you control gain 800 ATK. You cannot gain LP.','Vampire Lord'),
 (16,'warriors_vow',"Warrior's Vow",'Monsters you control gain 200 ATK. You cannot manually change your monsters from Attack Position to Defense Position.','Axe Raider'),
 (17,'ritual_scar','Ritual Scar','Monsters you control lose 300 ATK. They gain 100 ATK for each time you Ritual Summon a monster after getting this relic, across all Duels.','Relinquished'),
-(18,'fusion_fever','Fusion Fever','Fusion Monsters you control gain 1000 ATK and inflict piercing battle damage. You cannot Tribute Summon or Tribute Set monsters.','Polymerization'),
-(19,'empty_hand_pact','Empty-Hand Pact','While your hand is empty, monsters you control gain 1000 ATK. Your hand size limit is reduced by 2 (min. 0).','Card Destruction'),
+(18,'fusion_fever','Fusion Fever','Fusion Monsters you control gain 1,000 ATK and inflict piercing battle damage. You cannot Tribute Summon or Tribute Set monsters.','Polymerization'),
+(19,'empty_hand_pact','Empty-Hand Pact','While your hand is empty, monsters you control gain 1,000 ATK. Your hand size limit is reduced by 2 (min. 0).','Card Destruction'),
 (20,'solitary_tyrant','Solitary Tyrant','While you control exactly 1 monster, it gains 600 ATK. While you control 2 or more monsters, they lose 400 ATK.','Dark Ruler Ha Des'),
 (21,'crowded_crypt','Crowded Crypt','Monsters you control gain 75 ATK for each monster in your GY (max. 750). Your hand size limit is reduced by 4 (min. 0).','Call of the Haunted'),
 (23,'glass_treasury','Glass Treasury','Earn 25% more victory coins (rounded down). You cannot recover LP between Duels.','Gamble'),
-(24,'wounded_merchant','Wounded Merchant','Shop prices are reduced by 50%. You start each Duel with 1000 fewer LP (min. 1).','Goblin of Greed'),
+(24,'wounded_merchant','Wounded Merchant','Shop prices are reduced by 50%. You start each Duel with 1,000 fewer LP (min. 1).','Goblin of Greed'),
 (25,'rusted_compass','Rusted Compass','Each shop offers 2 additional regular relics. All shop prices are increased by 15%.','Different Dimension Capsule'),
 (26,'cursed_refund','Cursed Refund','After buying a booster pack, receive a refund of 20 coins (up to its price minus 1). Single-card prices are increased by 50%.','Jar of Greed'),
 (28,'collectors_burden',"Collector's Burden",'After each victory, add 2 additional random cards from the defeated opponent\'s Deck to your card pool. Your Main Deck minimum is 10 cards higher.','Card Destruction'),
@@ -118,7 +118,7 @@ CURSED=[
 (49,'black_market_seal','Black Market Seal','Single-card prices are reduced by 40%. Booster-pack prices are increased by 40%.','Goblin of Greed'),
 (52,'defense_proficiency','Defense Proficiency','Halve all damage you take (rounded down). Halve all battle damage your opponent takes (rounded down).','Spirit Barrier'),
 (53,'singleton_pact','Singleton Pact','Your Main Deck minimum is always 20 cards. Your Deck can contain only 1 copy of each card.','Prohibition'),
-(51,'jesters_coin',"Jester's Coin",'At the start of your Standby Phase, toss a coin. Heads: monsters you control gain 300 ATK/DEF until your next Standby Phase. Tails: they lose 300 ATK/DEF until then.','Fairy Box'),
+(51,'jesters_coin',"Jester's Coin",'At the start of your Standby Phase, toss a coin. Heads: Monsters you control gain 300 ATK/DEF until your next Standby Phase. Tails: They lose 300 ATK/DEF until then.','Fairy Box'),
 (54,'blood_toll','Blood Toll','You pay with LP instead of coins: 10 LP for every coin a purchase or reroll costs, after discounts and refunds. You cannot pay if it would leave you below 1 LP.','Toll'),
 # Thronior's picks from the 2026-10-29 shadow relic ideas.
 # The must-attack and Battle Phase clauses are the user's (2026-12-08).
@@ -128,10 +128,10 @@ CURSED=[
 (61,'conscription_drum','Conscription Drum','You can Normal Summon or Set 1 additional monster each turn. Monsters you control cannot attack the turn they are Normal Summoned.','Ultimate Offering'),
 # Eriko's suggestion (Discord, 2026-11-11), name and art as posted.
 (63,'anime_rule_2','Anime Rule #2',"Each time you destroy an opponent's monster by card effect, inflict damage to your opponent equal to half its ATK. Monsters you control cannot attack directly.",'Mirror Force'),
-(62,'ominous_clock','Ominous Clock',"At the start of your opponent's Standby Phase, inflict 600 damage to them. Every 10 turns, across all your duels, this drops by 100. Below 0, it heals them instead.",'Ominous Fortunetelling'),
+(62,'ominous_clock','Ominous Clock',"At the start of your opponent's Standby Phase, inflict 600 damage to them. Every 10 turns, across all your Duels, this drops by 100. Below 0, it heals them instead.",'Ominous Fortunetelling'),
 # Iceman's "Duelist Kingdom Format" with the user's downside, and Kzulu's cursed reroll relic as the user reworded it
 # (Discord, 2026-11-12). Anime Rule #3's art is mine; none was given.
-(64,'anime_rule_3','Anime Rule #3','You can Normal Summon or Set Level 5 or higher monsters without Tributing. Monsters you control lose 1000 ATK and DEF unless you control a face-up Field Spell.','Mountain'),
+(64,'anime_rule_3','Anime Rule #3','You can Normal Summon or Set Level 5 or higher monsters without Tributing. Monsters you control lose 1,000 ATK and DEF unless you control a face-up Field Spell.','Mountain'),
 (65,'cursed_restock','Cursed Restock','You get 2 free rerolls per shop. You can only buy 1 item from each shop stock: the first stock, and each new stock after a reroll.','Card Shuffle'),
 # TRUANT's shadow relic (Discord, 2026-11-13), added as posted.
 (66,'vampiric_contact','Vampiric Contact','Each time you destroy a monster by battle, gain 500 LP. Each time a monster you control is destroyed by battle, you lose LP equal to its ATK.',"Vampire's Domain"),
@@ -139,8 +139,8 @@ CURSED=[
 (67,'poison_of_the_old_man','Poison of the Old Man','Once per turn, during your End Phase: Toss a coin. Heads: Gain 500 LP. Tails: Lose 500 LP.','Poison of the Old Man'),
 # Discord suggestions the user approved (2026-11-17): Eriko's Mulligan's Offer with the user's drawback (art: Reload,
 # as Card Trader is not in the game), and M's dice curse as the user reworded it.
-(68,'mulligans_offer',"Mulligan's Offer","Once per Duel, at the start of your first Standby Phase: you can return any number of cards from your hand to the Deck, shuffle it, then draw that many cards. You cannot add cards from your Deck to your hand except by drawing them.",'Reload'),
-(69,'graceful_skull_dice','Graceful & Skull Dice',"The first time you roll a die each turn: gain LP equal to the result x100. Your face-up monsters lose ATK equal to the result x100 until the end of this turn.",'Graceful Dice'),
+(68,'mulligans_offer',"Mulligan's Offer","Once per Duel, at the start of your first Standby Phase: You can return any number of cards from your hand to the Deck, shuffle it, then draw that many cards. You cannot add cards from your Deck to your hand except by drawing them.",'Reload'),
+(69,'graceful_skull_dice','Graceful & Skull Dice',"The first time you roll a die each turn: Gain LP equal to the result x100. Your face-up monsters lose ATK equal to the result x100 until the end of this turn.",'Graceful Dice'),
 # The user's shadow relic (2026-11-19), text as the user wrote it in card templating. Art: The Sanctuary in the Sky.
 (70,'spell_sanctuary','Spell Sanctuary',"You can activate Spell Cards during your opponent's turn. You cannot activate Spell Cards unless they are Set first. You cannot activate a Set Spell Card the turn it was Set.",'The Sanctuary in the Sky'),
 # 10K survey (row 209, "a relic that makes battle damage effect damage") as the user changed it (2026-11-25): a shadow
@@ -154,20 +154,20 @@ CURSED_IDS=tuple('cursed_'+r[1] for r in CURSED)
 # split cleanly. Other relics split at ", but" or after their first sentence (experience-ui.js cursedParts).
 CURSED_PARTS={
  'cursed_trapbound_idol':('Your Trap Monsters cannot be destroyed by battle.','You pay 300 LP to activate each Spell Card.'),
- 'cursed_jesters_coin':('At the start of your Standby Phase, toss a coin. Heads: monsters you control gain 300 ATK/DEF until your next Standby Phase.','Tails: they lose 300 ATK/DEF until then.'),
- 'glass_shard':('Coin rewards are tripled.','You start every duel with 2000 LP.'),
+ 'cursed_jesters_coin':('At the start of your Standby Phase, toss a coin. Heads: Monsters you control gain 300 ATK/DEF until your next Standby Phase.','Tails: They lose 300 ATK/DEF until then.'),
+ 'glass_shard':('Coin rewards are tripled.','You start every Duel with 2,000 LP.'),
  'cursed_duelists_wager':('Battle damage you inflict is increased by 50%.','Battle damage you take is increased by 50%.'),
- 'cursed_ominous_clock':("At the start of your opponent's Standby Phase, inflict 600 damage to them.",'Every 10 turns, across all your duels, this drops by 100. Below 0, it heals them instead.'),
+ 'cursed_ominous_clock':("At the start of your opponent's Standby Phase, inflict 600 damage to them.",'Every 10 turns, across all your Duels, this drops by 100. Below 0, it heals them instead.'),
  'cursed_narrow_gate':('Your opponent has only 3 Main Monster Zones and 3 Spell & Trap Zones.','You also have only 3 of each. Field Zones are unaffected.'),
  # The automatic split would leave "lose 300 ATK." or "They ..." on its own, or put Ritual Scar's drawback first.
  'cursed_brittle_armor':('Monsters you control gain 900 DEF.','Monsters you control lose 300 ATK.'),
- 'cursed_cracked_sword':('Monsters you control gain 300 ATK.','Monsters you control lose 1000 DEF.'),
+ 'cursed_cracked_sword':('Monsters you control gain 300 ATK.','Monsters you control lose 1,000 DEF.'),
  'cursed_iron_silence':('Monsters you control gain 600 ATK/DEF.',"Their effects are negated. Negate all your monsters' activated effects everywhere."),
  'cursed_reckless_spear':('Monsters you control can attack directly.','Monsters you control lose 700 ATK.'),
  'cursed_ritual_scar':('Monsters you control gain 100 ATK for each time you Ritual Summon a monster after getting this relic, across all Duels.','Monsters you control lose 300 ATK.'),
  'cursed_poison_of_the_old_man':('Once per turn, during your End Phase: Toss a coin. Heads: Gain 500 LP.','Tails: Lose 500 LP.'),
- 'cursed_mulligans_offer':("Once per Duel, at the start of your first Standby Phase: you can return any number of cards from your hand to the Deck, shuffle it, then draw that many cards.","You cannot add cards from your Deck to your hand except by drawing them."),
- 'cursed_graceful_skull_dice':("The first time you roll a die each turn: gain LP equal to the result x100.","Your face-up monsters lose ATK equal to the result x100 until the end of this turn."),
+ 'cursed_mulligans_offer':("Once per Duel, at the start of your first Standby Phase: You can return any number of cards from your hand to the Deck, shuffle it, then draw that many cards.","You cannot add cards from your Deck to your hand except by drawing them."),
+ 'cursed_graceful_skull_dice':("The first time you roll a die each turn: Gain LP equal to the result x100.","Your face-up monsters lose ATK equal to the result x100 until the end of this turn."),
  'cursed_spell_sanctuary':("You can activate Spell Cards during your opponent's turn.","You cannot activate Spell Cards unless they are Set first. You cannot activate a Set Spell Card the turn it was Set."),
  # "One item per reroll" read as "only after you reroll" (crimsonvarkid on itch, 2026-12-07): the first stock counts too.
  **_DEC9B_PARTS,

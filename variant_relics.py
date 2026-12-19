@@ -13,8 +13,8 @@ ROWS=[
  # Serenity's Zera's Sanctuary loadout (user, 2026-11-26, from MonkehestMan's loadout list): the Tribute must be a Fairy.
  ('herald_of_heaven','Herald of Heaven',100,'Once per Duel, while "The Sanctuary in the Sky" is face-up on the field: You can Tribute 1 Fairy monster; Special Summon 1 Level 7 or higher Fairy monster from your hand or Deck, ignoring its Summoning conditions.','Archlord Zerato','Fairy'),
  ('parasite_infestation','Parasite Infestation',80,'At the start of each Duel, shuffle 1 "Parasite Paracide" from outside the Duel into your opponent\'s Deck face-up.','Parasite Paracide','Insect'),
- ('machine_foundry','Fusion Dividend',90,'Earn 30 coins each time you Fusion Summon. Coins are collected after the duel.','Fusion Sage',''),
- ('swordsman_oath','Level Bonus',85,'Your LV monsters gain 400 ATK.','Silent Swordsman LV5','LV'),
+ ('machine_foundry','Fusion Dividend',90,'Earn 30 coins each time you Fusion Summon. Coins are collected after the Duel.','Fusion Sage',''),
+ ('swordsman_oath','Level Bonus',85,'Your "LV" monsters gain 400 ATK.','Silent Swordsman LV5','LV'),
  ('static_coil','Damage Echo',90,'Each time you deal effect damage to your opponent, inflict 200 additional effect damage. This cannot trigger itself.','Wave-Motion Cannon',''),
  ('counterweight','Counterweight',90,'Monsters you control gain 100 ATK for each Spell Counter on your field.','Pitch-Black Power Stone','Spellcaster'),
  ('jar_of_echoes','Jar of Echoes',90,'Once per turn, during your Standby Phase, change 1 face-up monster you control to face-down Defense Position.','Morphing Jar',''),

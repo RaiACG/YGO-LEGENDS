@@ -1,18 +1,18 @@
 """Curated bonus-stock relics; weights are relative to an ordinary relic."""
 import re
 DEFINITIONS=[
- ('fusion_chamber','Fusion Chamber','Fusion support cards, and Fusion Monsters you own at least one Fusion Material for','Polymerization'),
- ('amazoness_standard','Amazoness Standard','Amazoness cards and support','Amazoness Archers'),
- ('necrovalley_tablet','Necrovalley Tablet',"Gravekeeper’s cards and Necrovalley support",'Necrovalley'),
- ('harpie_feather','Harpie Feather','Harpie cards and support',"Harpie's Feather Duster"),
- ('scorpion_emblem','Scorpion Emblem','Dark Scorpion cards and Don Zaloog','Mustering of the Dark Scorpions'),
- ('ninja_scroll','Ninja Scroll','Ninja monsters and Ninjitsu support','Ninjitsu Art of Transformation'),
- ('guardian_arsenal','Guardian Arsenal','Guardian monsters and their dedicated equipment','Arsenal Summoner'),
+ ('fusion_chamber','Fusion Chamber','Fusion support cards, and Fusion Monsters you own at least 1 Fusion Material for','Polymerization'),
+ ('amazoness_standard','Amazoness Standard','"Amazoness" cards and support','Amazoness Archers'),
+ ('necrovalley_tablet','Necrovalley Tablet','"Gravekeeper\'s" cards and "Necrovalley" support','Necrovalley'),
+ ('harpie_feather','Harpie Feather','"Harpie" cards and support',"Harpie's Feather Duster"),
+ ('scorpion_emblem','Scorpion Emblem','"Dark Scorpion" cards and "Don Zaloog"','Mustering of the Dark Scorpions'),
+ ('ninja_scroll','Ninja Scroll','"Ninja" monsters and "Ninjitsu Art" support','Ninjitsu Art of Transformation'),
+ ('guardian_arsenal','Guardian Arsenal','"Guardian" monsters and their dedicated equipment','Arsenal Summoner'),
  ('union_dock','Union Dock','Union monsters, Union support, and XYZ Fusion Monsters','Union Rider'),
- ('ocean_relic','Ocean Relic','Umi cards and dedicated support','A Legendary Ocean'),
- ('evolution_tablet','Evolution Tablet','LV monsters and dedicated support','Level Up!'),
- ('destiny_hourglass','Destiny Hourglass','Destiny Board, Spirit Messages, or Final Countdown','Final Countdown'),
- ('ritual_dagger','Ritual Dagger','Ritual monsters and Ritual Spells','Curse of the Masked Beast'),
+ ('ocean_relic','Ocean Relic','"Umi" cards and dedicated support','A Legendary Ocean'),
+ ('evolution_tablet','Evolution Tablet','"LV" monsters and dedicated support','Level Up!'),
+ ('destiny_hourglass','Destiny Hourglass','"Destiny Board", "Spirit Message" cards, or "Final Countdown"','Final Countdown'),
+ ('ritual_dagger','Ritual Dagger','Ritual Monsters and Ritual Spells','Curse of the Masked Beast'),
 ]
 NEW_IDS={x[0] for x in DEFINITIONS}
 # The six Guardians' dedicated Equip Spells, shared with the Guardian shop category (shop_rewards.py).
@@ -29,7 +29,7 @@ STARTER_CARD={'ninja_scroll','destiny_hourglass','guardian_arsenal','scorpion_em
 PRICES={'fusion_chamber':80,'ritual_dagger':80}|{key:60 for key in STARTER_CARD}
 def install(artifact):
  for key,name,label,art in DEFINITIONS:
-  text=f'Every shop and reroll offers one additional random card from this pool: {label}.'
+  text=f'Every shop and reroll offers 1 additional random card from this pool: {label}.'
   if key in STARTER_CARD:text+=' When acquired, add 1 random card from this pool to your card pool.'
   if key=='destiny_hourglass':text+=' "Destiny Board" and "Spirit Message" cards your card pool is missing come first.'
   artifact(key,name,PRICES.get(key,85),text,art,'archetype_stock',1,'economy')

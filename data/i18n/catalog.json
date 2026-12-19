@@ -13099,7 +13099,7 @@
  },
  {
   "group": "relic",
-  "en": "When acquired, gain 2000 LP. Increase your between-duel healing limit by 2000 LP, including challenge-level and boss-victory healing limits.",
+  "en": "When acquired, gain 2,000 LP. Increase your between-duel healing limit by 2,000 LP, including challenge-level and boss-victory healing limits.",
   "kind": "exact",
   "ctx": "relic effect (ankh)"
  },
@@ -13525,7 +13525,7 @@
  },
  {
   "group": "relic",
-  "en": "After each victory, add 1 additional random card from your opponent's duel decklist to your card pool. Dueling Engine gains 1 additional deck choice instead. Does not apply to Copycat.",
+  "en": "After each victory, add 1 additional random card from your opponent's Duel decklist to your card pool. Dueling Engine gains 1 additional Deck choice instead. Does not apply to Copycat.",
   "kind": "exact",
   "ctx": "relic effect (satchel)"
  },
@@ -13687,13 +13687,13 @@
  },
  {
   "group": "relic",
-  "en": "If you win a Duel while your Main Deck has exactly this run’s current minimum number of cards, earn 30 additional coins.",
+  "en": "If you win a Duel while your Main Deck has exactly this run's current minimum number of cards, earn 30 additional coins.",
   "kind": "exact",
   "ctx": "relic effect (razor)"
  },
  {
   "group": "relic",
-  "en": "If you win a Duel with less than 2000 LP, earn 40 additional coins. Check your LP before post-duel healing.",
+  "en": "If you win a Duel with less than 2,000 LP, earn 40 additional coins. Check your LP before post-duel healing.",
   "kind": "exact",
   "ctx": "relic effect (phoenix_debt)"
  },
@@ -13717,7 +13717,7 @@
  },
  {
   "group": "relic",
-  "en": "Adds one extra random Archfiend card to every shop and reroll.",
+  "en": "Adds 1 extra random \"Archfiend\" card to every shop and reroll.",
   "kind": "exact",
   "ctx": "relic effect (archfiend_contract)"
  },
@@ -13831,7 +13831,7 @@
  },
  {
   "group": "relic",
-  "en": "Adds one extra random card with \"Toon\" in its name to every shop and reroll.",
+  "en": "Adds 1 extra random card with \"Toon\" in its name to every shop and reroll.",
   "kind": "exact",
   "ctx": "relic effect (toon_world)"
  },
@@ -13873,7 +13873,7 @@
  },
  {
   "group": "relic",
-  "en": "You start every duel with 2000 LP.",
+  "en": "You start every Duel with 2,000 LP.",
   "kind": "exact",
   "ctx": "relic effect part (glass_shard)"
  },
@@ -13885,7 +13885,7 @@
  },
  {
   "group": "relic",
-  "en": "Reveals opponent portraits and lets you view their decks on the opponent-selection screen.",
+  "en": "Reveals opponent portraits and lets you view their Decks on the opponent-selection screen.",
   "kind": "exact",
   "ctx": "relic effect (deck_spyglass)"
  },
@@ -13909,7 +13909,7 @@
  },
  {
   "group": "relic",
-  "en": "After your next Duel, this relic becomes an Attribute Orb matching the most common Attribute among monsters in your Main and Extra Decks. If there are no monsters, or the most common Attribute has no matching Orb, it becomes Earth Orb.",
+  "en": "After your next Duel, this relic becomes an Attribute Orb matching the most common Attribute among monsters in your Main and Extra Decks. If there are no monsters, or the most common Attribute has no matching Orb, it becomes \"Earth Orb\".",
   "kind": "exact",
   "ctx": "relic effect (blank_relic)"
  },
@@ -13927,7 +13927,7 @@
  },
  {
   "group": "relic",
-  "en": "Earn 30 coins each time you Fusion Summon. Coins are collected after the duel.",
+  "en": "Earn 30 coins each time you Fusion Summon. Coins are collected after the Duel.",
   "kind": "exact",
   "ctx": "relic effect (machine_foundry)"
  },
@@ -13939,7 +13939,7 @@
  },
  {
   "group": "relic",
-  "en": "Your LV monsters gain 400 ATK.",
+  "en": "Your \"LV\" monsters gain 400 ATK.",
   "kind": "exact",
   "ctx": "relic effect (swordsman_oath)"
  },
@@ -14059,7 +14059,7 @@
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers one additional random card from this pool: Amazoness cards and support.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Amazoness\" cards and support.",
   "kind": "exact",
   "ctx": "relic effect (amazoness_standard)"
  },
@@ -14071,7 +14071,7 @@
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers one additional random card from this pool: Gravekeeper’s cards and Necrovalley support.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Gravekeeper's\" cards and \"Necrovalley\" support.",
   "kind": "exact",
   "ctx": "relic effect (necrovalley_tablet)"
  },
@@ -14083,7 +14083,7 @@
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers one additional random card from this pool: Harpie cards and support.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Harpie\" cards and support.",
   "kind": "exact",
   "ctx": "relic effect (harpie_feather)"
  },
@@ -14131,7 +14131,7 @@
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers one additional random card from this pool: Union monsters, Union support, and XYZ Fusion Monsters.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: Union monsters, Union support, and XYZ Fusion Monsters.",
   "kind": "exact",
   "ctx": "relic effect (union_dock)"
  },
@@ -14143,7 +14143,7 @@
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers one additional random card from this pool: Umi cards and dedicated support.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Umi\" cards and dedicated support.",
   "kind": "exact",
   "ctx": "relic effect (ocean_relic)"
  },
@@ -14155,7 +14155,7 @@
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers one additional random card from this pool: LV monsters and dedicated support.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: \"LV\" monsters and dedicated support.",
   "kind": "exact",
   "ctx": "relic effect (evolution_tablet)"
  },
@@ -14179,7 +14179,7 @@
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers one additional random card from this pool: Ritual monsters and Ritual Spells.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: Ritual Monsters and Ritual Spells.",
   "kind": "exact",
   "ctx": "relic effect (ritual_dagger)"
  },
@@ -14191,7 +14191,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per duel, negate your opponent's first Spell, Trap, or monster effect activation that can be negated.",
+  "en": "Once per Duel, negate your opponent's first Spell, Trap, or monster effect activation that can be negated.",
   "kind": "exact",
   "ctx": "relic effect (solemn_relic)"
  },
@@ -14335,7 +14335,7 @@
  },
  {
   "group": "relic",
-  "en": "Each time you gain LP by an effect other than Healing Echo, gain 200 additional LP.",
+  "en": "Each time you gain LP by an effect other than \"Healing Echo\", gain 200 additional LP.",
   "kind": "exact",
   "ctx": "relic effect (healing_echo)"
  },
@@ -14545,7 +14545,7 @@
  },
  {
   "group": "relic",
-  "en": "Earn 60 additional coins after each victory. Your opponent starts each Duel with 4000 additional LP.",
+  "en": "Earn 60 additional coins after each victory. Your opponent starts each Duel with 4,000 additional LP.",
   "kind": "exact",
   "ctx": "relic effect (cursed_loaded_purse)"
  },
@@ -14569,7 +14569,7 @@
  },
  {
   "group": "relic",
-  "en": "Monsters you control gain 300 ATK, but lose 1000 DEF.",
+  "en": "Monsters you control gain 300 ATK, but lose 1,000 DEF.",
   "kind": "exact",
   "ctx": "relic effect (cursed_cracked_sword)"
  },
@@ -14665,7 +14665,7 @@
  },
  {
   "group": "relic",
-  "en": "Fusion Monsters you control gain 1000 ATK and inflict piercing battle damage. You cannot Tribute Summon or Tribute Set monsters.",
+  "en": "Fusion Monsters you control gain 1,000 ATK and inflict piercing battle damage. You cannot Tribute Summon or Tribute Set monsters.",
   "kind": "exact",
   "ctx": "relic effect (cursed_fusion_fever)"
  },
@@ -14719,7 +14719,7 @@
  },
  {
   "group": "relic",
-  "en": "Shop prices are reduced by 50%. You start each Duel with 1000 fewer LP (min. 1).",
+  "en": "Shop prices are reduced by 50%. You start each Duel with 1,000 fewer LP (min. 1).",
   "kind": "exact",
   "ctx": "relic effect (cursed_wounded_merchant)"
  },
@@ -14959,19 +14959,19 @@
  },
  {
   "group": "relic",
-  "en": "At the start of your Standby Phase, toss a coin. Heads: monsters you control gain 300 ATK/DEF until your next Standby Phase. Tails: they lose 300 ATK/DEF until then.",
+  "en": "At the start of your Standby Phase, toss a coin. Heads: Monsters you control gain 300 ATK/DEF until your next Standby Phase. Tails: They lose 300 ATK/DEF until then.",
   "kind": "exact",
   "ctx": "relic effect (cursed_jesters_coin)"
  },
  {
   "group": "relic",
-  "en": "At the start of your Standby Phase, toss a coin. Heads: monsters you control gain 300 ATK/DEF until your next Standby Phase.",
+  "en": "At the start of your Standby Phase, toss a coin. Heads: Monsters you control gain 300 ATK/DEF until your next Standby Phase.",
   "kind": "exact",
   "ctx": "relic effect part (cursed_jesters_coin)"
  },
  {
   "group": "relic",
-  "en": "Tails: they lose 300 ATK/DEF until then.",
+  "en": "Tails: They lose 300 ATK/DEF until then.",
   "kind": "exact",
   "ctx": "relic effect part (cursed_jesters_coin)"
  },
@@ -15043,7 +15043,7 @@
  },
  {
   "group": "relic",
-  "en": "At the start of your opponent's Standby Phase, inflict 600 damage to them. Every 10 turns, across all your duels, this drops by 100. Below 0, it heals them instead.",
+  "en": "At the start of your opponent's Standby Phase, inflict 600 damage to them. Every 10 turns, across all your Duels, this drops by 100. Below 0, it heals them instead.",
   "kind": "exact",
   "ctx": "relic effect (cursed_ominous_clock)"
  },
@@ -15055,7 +15055,7 @@
  },
  {
   "group": "relic",
-  "en": "Every 10 turns, across all your duels, this drops by 100. Below 0, it heals them instead.",
+  "en": "Every 10 turns, across all your Duels, this drops by 100. Below 0, it heals them instead.",
   "kind": "exact",
   "ctx": "relic effect part (cursed_ominous_clock)"
  },
@@ -15307,7 +15307,7 @@
  },
  {
   "group": "relic",
-  "en": "Add a random Field Spell from your Deck to your starting hand.",
+  "en": "Add 1 random Field Spell from your Deck to your starting hand.",
   "kind": "exact",
   "ctx": "relic effect (terraforming_relic)"
  },
@@ -15451,7 +15451,7 @@
  },
  {
   "group": "relic",
-  "en": "If curses are active, 1 random curse is disabled until the end of the Duel. Relic Seal stops this.",
+  "en": "If curses are active, 1 random curse is disabled until the end of the Duel. \"Relic Seal\" stops this.",
   "kind": "exact",
   "ctx": "relic effect (protection_charm)"
  },
@@ -15493,7 +15493,7 @@
  },
  {
   "group": "relic",
-  "en": "During your End Phase, if you control no monsters, Special Summon a Lamb Token (Beast/EARTH/Level 1/ATK 0/DEF 0) in Defense Position.",
+  "en": "During your End Phase, if you control no monsters, Special Summon 1 \"Lamb Token\" (Beast/EARTH/Level 1/ATK 0/DEF 0) in Defense Position.",
   "kind": "exact",
   "ctx": "relic effect (token_defender)"
  },
@@ -15601,7 +15601,7 @@
  },
  {
   "group": "relic",
-  "en": "Your Gravekeeper's monsters gain 200 ATK for each face-up matching monster on the field.",
+  "en": "Your \"Gravekeeper's\" monsters gain 200 ATK for each face-up matching monster on the field.",
   "kind": "exact",
   "ctx": "relic effect (gravekeepers_union)"
  },
@@ -15613,7 +15613,7 @@
  },
  {
   "group": "relic",
-  "en": "Your Amazoness monsters gain 200 ATK for each face-up matching monster on the field.",
+  "en": "Your \"Amazoness\" monsters gain 200 ATK for each face-up matching monster on the field.",
   "kind": "exact",
   "ctx": "relic effect (amazoness_hunters)"
  },
@@ -15625,7 +15625,7 @@
  },
  {
   "group": "relic",
-  "en": "Your Harpie monsters gain 200 ATK for each face-up matching monster on the field.",
+  "en": "Your \"Harpie\" monsters gain 200 ATK for each face-up matching monster on the field.",
   "kind": "exact",
   "ctx": "relic effect (harpies_of_a_feather)"
  },
@@ -15637,7 +15637,7 @@
  },
  {
   "group": "relic",
-  "en": "Recover half the LP cost whenever you pay it for an Archfiend card. If Pandemonium prevents an Archfiend monster’s Standby Phase cost, recover half of the prevented amount.",
+  "en": "Recover half the LP cost each time you pay it for an \"Archfiend\" card. If \"Pandemonium\" prevents an \"Archfiend\" monster's Standby Phase cost, recover half of the prevented amount.",
   "kind": "exact",
   "ctx": "relic effect (demonic_pact)"
  },
@@ -15649,7 +15649,7 @@
  },
  {
   "group": "relic",
-  "en": "Terrorking Archfiend gains 500 ATK for each other Archfiend on the field.",
+  "en": "\"Terrorking Archfiend\" gains 500 ATK for each other \"Archfiend\" monster on the field.",
   "kind": "exact",
   "ctx": "relic effect (all_for_one_terrorking)"
  },
@@ -15661,7 +15661,7 @@
  },
  {
   "group": "relic",
-  "en": "Ojama monsters gain 1,000 ATK for each face-up Ojama on the field.",
+  "en": "\"Ojama\" monsters gain 1,000 ATK for each face-up \"Ojama\" monster on the field.",
   "kind": "exact",
   "ctx": "relic effect (ojama_gang)"
  },
@@ -15685,7 +15685,7 @@
  },
  {
   "group": "relic",
-  "en": "Fusion Summon Fusion Monsters from your Extra Deck using materials from your field, without Polymerization.",
+  "en": "Fusion Summon Fusion Monsters from your Extra Deck using Fusion Materials from your field, without \"Polymerization\".",
   "kind": "exact",
   "ctx": "relic effect (fusion_time)"
  },
@@ -15697,7 +15697,7 @@
  },
  {
   "group": "relic",
-  "en": "Add a random Level 1–4 LV monster from your Deck to your starting hand.",
+  "en": "Add 1 random Level 1–4 \"LV\" monster from your Deck to your starting hand.",
   "kind": "exact",
   "ctx": "relic effect (level_one)"
  },
@@ -15757,7 +15757,7 @@
  },
  {
   "group": "relic",
-  "en": "Add a random Union monster from your Deck to your starting hand.",
+  "en": "Add 1 random Union monster from your Deck to your starting hand.",
   "kind": "exact",
   "ctx": "relic effect (union_hangar)"
  },
@@ -15769,7 +15769,7 @@
  },
  {
   "group": "relic",
-  "en": "Add a random Ritual Monster or Ritual Spell from your Deck to your starting hand.",
+  "en": "Add 1 random Ritual Monster or Ritual Spell from your Deck to your starting hand.",
   "kind": "exact",
   "ctx": "relic effect (ten_thousand_hands)"
  },
@@ -15835,7 +15835,7 @@
  },
  {
   "group": "relic",
-  "en": "Your Dark Scorpion monsters and Don Zaloog gain 800 ATK and can attack your opponent directly.",
+  "en": "Your \"Dark Scorpion\" monsters and \"Don Zaloog\" gain 800 ATK and can attack your opponent directly.",
   "kind": "exact",
   "ctx": "relic effect (zaloog_hideout)"
  },
@@ -15847,7 +15847,7 @@
  },
  {
   "group": "relic",
-  "en": "Your Amazoness monsters gain 800 ATK and inflict piercing battle damage.",
+  "en": "Your \"Amazoness\" monsters gain 800 ATK and inflict piercing battle damage.",
   "kind": "exact",
   "ctx": "relic effect (amazoness_village)"
  },
@@ -15907,7 +15907,7 @@
  },
  {
   "group": "relic",
-  "en": "During your opponent's Standby Phase, Special Summon 1 Sheep Token in Defense Position. Once per turn, during your Standby Phase, select 1 face-up monster on either side of the field. All Tokens you control receive the same Type, Level, Attribute, name, and original ATK and DEF as that monster until the End Phase.",
+  "en": "During your opponent's Standby Phase, Special Summon 1 \"Sheep Token\" in Defense Position. Once per turn, during your Standby Phase, select 1 face-up monster on either side of the field. All Tokens you control receive the same Type, Level, Attribute, name, and original ATK and DEF as that monster until the End Phase.",
   "kind": "exact",
   "ctx": "relic effect (scapegoat_pasture)"
  },
@@ -20695,7 +20695,7 @@
  },
  {
   "group": "relic",
-  "en": "Monsters you control lose 1000 DEF.",
+  "en": "Monsters you control lose 1,000 DEF.",
   "kind": "exact",
   "ctx": "relic effect part (cursed_cracked_sword)"
  },
@@ -21079,7 +21079,7 @@
  },
  {
   "group": "relic",
-  "en": "If you win the Duel, earn 20 additional coins for each 1000 damage the final blow dealt beyond your opponent's remaining LP.",
+  "en": "If you win the Duel, earn 20 additional coins for each 1,000 damage the final blow dealt beyond your opponent's remaining LP.",
   "kind": "exact",
   "ctx": "relic or curse text added 2026-11-11"
  },
@@ -21109,7 +21109,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, when a monster you own is sent to your GY by an opponent's card effect: draw 1 card.",
+  "en": "Once per turn, when a monster you own is sent to your GY by an opponent's card effect: Draw 1 card.",
   "kind": "exact",
   "ctx": "relic or curse text added 2026-11-11"
  },
@@ -21157,7 +21157,7 @@
  },
  {
   "group": "relic",
-  "en": "While your hand is empty, monsters you control gain 1000 ATK. Your hand size limit is reduced by 2 (min. 0).",
+  "en": "While your hand is empty, monsters you control gain 1,000 ATK. Your hand size limit is reduced by 2 (min. 0).",
   "kind": "exact",
   "ctx": "relic or curse text added 2026-11-11"
  },
@@ -21823,25 +21823,25 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, during your opponent's End Phase, you can destroy 1 Spell or Trap Card on your side of the field. If you do, destroy 1 Spell or Trap Card your opponent controls.",
+  "en": "Once per turn, during your opponent's End Phase: You can destroy 1 Spell/Trap you control, and if you do, destroy 1 Spell/Trap your opponent controls.",
   "kind": "exact",
   "ctx": "text added 2026-11-12"
  },
  {
   "group": "relic",
-  "en": "Once per turn, during your End Phase, you can target 1 Machine monster you control: Special Summon 1 Clone Token in Attack Position with half that monster's ATK and DEF (rounded down).",
+  "en": "Once per turn, during your End Phase: You can target 1 Machine monster you control; Special Summon 1 \"Clone Token\" in Attack Position with half that monster's ATK and DEF (rounded down).",
   "kind": "exact",
   "ctx": "text added 2026-11-12"
  },
  {
   "group": "relic",
-  "en": "Once per turn, during your Standby Phase, you can banish 1 card from your Deck.",
+  "en": "Once per turn, during your Standby Phase: You can banish 1 card from your Deck.",
   "kind": "exact",
   "ctx": "text added 2026-11-12"
  },
  {
   "group": "relic",
-  "en": "Once per turn, during your Standby Phase, you can place 1 Spell Counter on a card you control that can hold a Spell Counter.",
+  "en": "Once per turn, during your Standby Phase: You can place 1 Spell Counter on a card you control that can hold a Spell Counter.",
   "kind": "exact",
   "ctx": "text added 2026-11-12"
  },
@@ -21871,7 +21871,7 @@
  },
  {
   "group": "relic",
-  "en": "You can Normal Summon or Set Level 5 or higher monsters without Tributing. Monsters you control lose 1000 ATK and DEF unless you control a face-up Field Spell.",
+  "en": "You can Normal Summon or Set Level 5 or higher monsters without Tributing. Monsters you control lose 1,000 ATK and DEF unless you control a face-up Field Spell.",
   "kind": "exact",
   "ctx": "text added 2026-11-12"
  },
@@ -22465,7 +22465,7 @@
  },
  {
   "group": "relic",
-  "en": "Start each Duel with a random Guardian monster and its corresponding Equip Spell in your hand. Equipped monsters you control gain 500 ATK. A Guardian monster you control cannot be targeted or destroyed by your opponent's card effects while its corresponding Equip Spell is face-up on the field.",
+  "en": "Start each Duel with 1 random \"Guardian\" monster and its corresponding Equip Spell in your hand. Equipped monsters you control gain 500 ATK. A \"Guardian\" monster you control cannot be targeted or destroyed by your opponent's card effects while its corresponding Equip Spell is face-up on the field.",
   "kind": "exact",
   "ctx": "text added 2026-11-14"
  },
@@ -22591,7 +22591,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per Duel, you can Fusion Summon a monster from your Extra Deck by banishing its materials from your GY. It cannot attack the turn it is Summoned.",
+  "en": "Once per Duel, you can Fusion Summon a monster from your Extra Deck by banishing its Fusion Materials from your GY. It cannot attack the turn it is Summoned.",
   "kind": "exact",
   "ctx": "text added 2026-11-14 (Discord relic suggestions)"
  },
@@ -22615,7 +22615,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per Duel, at the start of your first Standby Phase, you can Special Summon 1 monster from your Deck or Extra Deck, ignoring its Summoning conditions.",
+  "en": "Once per Duel, at the start of your first Standby Phase: You can Special Summon 1 monster from your Deck or Extra Deck, ignoring its Summoning conditions.",
   "kind": "exact",
   "ctx": "text added 2026-11-14 (Discord relic suggestions)"
  },
@@ -23455,13 +23455,13 @@
  },
  {
   "group": "relic",
-  "en": "Adds one extra random Exodia piece you do not own yet to every shop and reroll. Once you own all five, it adds a random Exodia support card instead.",
+  "en": "Adds 1 extra random Exodia piece you do not own yet to every shop and reroll. Once you own all five, it adds a random Exodia support card instead.",
   "kind": "exact",
   "ctx": "Balance picks (2026-11-16)"
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers one additional random card from this pool: Fusion support cards, and Fusion Monsters you own at least one Fusion Material for.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: Fusion support cards, and Fusion Monsters you own at least 1 Fusion Material for.",
   "kind": "exact",
   "ctx": "Balance picks (2026-11-16)"
  },
@@ -23479,7 +23479,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, when you Tribute Summon or Special Summon \"Sanga of the Thunder\", \"Kazejin\" or \"Suijin\", you can Special Summon one of the other two from your hand.",
+  "en": "Once per turn, when you Tribute Summon or Special Summon \"Sanga of the Thunder\", \"Kazejin\", or \"Suijin\": You can Special Summon 1 of the other 2 from your hand.",
   "kind": "exact",
   "ctx": "Balance picks (2026-11-16)"
  },
@@ -23551,25 +23551,25 @@
  },
  {
   "group": "relic",
-  "en": "Your Dark Scorpion monsters and Don Zaloog gain 200 ATK for each face-up matching monster on the field and each matching monster in your GY.",
+  "en": "Your \"Dark Scorpion\" monsters and \"Don Zaloog\" gain 200 ATK for each face-up matching monster on the field and each matching monster in your GY.",
   "kind": "exact",
   "ctx": "Balance picks (2026-11-16)"
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers one additional random card from this pool: Dark Scorpion cards and Don Zaloog. When acquired, add 1 random card from this pool to your card pool.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Dark Scorpion\" cards and \"Don Zaloog\". When acquired, add 1 random card from this pool to your card pool.",
   "kind": "exact",
   "ctx": "Balance picks (2026-11-16)"
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers one additional random card from this pool: Ninja monsters and Ninjitsu support. When acquired, add 1 random card from this pool to your card pool.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Ninja\" monsters and \"Ninjitsu Art\" support. When acquired, add 1 random card from this pool to your card pool.",
   "kind": "exact",
   "ctx": "Balance picks (2026-11-16)"
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers one additional random card from this pool: Guardian monsters and their dedicated equipment. When acquired, add 1 random card from this pool to your card pool.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Guardian\" monsters and their dedicated equipment. When acquired, add 1 random card from this pool to your card pool.",
   "kind": "exact",
   "ctx": "Balance picks (2026-11-16)"
  },
@@ -23617,7 +23617,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per Duel, at the start of your first Standby Phase: you can return any number of cards from your hand to the Deck, shuffle it, then draw that many cards.",
+  "en": "Once per Duel, at the start of your first Standby Phase: You can return any number of cards from your hand to the Deck, shuffle it, then draw that many cards.",
   "kind": "exact",
   "ctx": "Cursed relics approved on Discord (2026-11-17)"
  },
@@ -23629,7 +23629,7 @@
  },
  {
   "group": "relic",
-  "en": "The first time you roll a die each turn: gain LP equal to the result x100.",
+  "en": "The first time you roll a die each turn: Gain LP equal to the result x100.",
   "kind": "exact",
   "ctx": "Cursed relics approved on Discord (2026-11-17)"
  },
@@ -23641,13 +23641,13 @@
  },
  {
   "group": "relic",
-  "en": "Once per Duel, at the start of your first Standby Phase: you can return any number of cards from your hand to the Deck, shuffle it, then draw that many cards. You cannot add cards from your Deck to your hand except by drawing them.",
+  "en": "Once per Duel, at the start of your first Standby Phase: You can return any number of cards from your hand to the Deck, shuffle it, then draw that many cards. You cannot add cards from your Deck to your hand except by drawing them.",
   "kind": "exact",
   "ctx": "Cursed relics approved on Discord (2026-11-17)"
  },
  {
   "group": "relic",
-  "en": "The first time you roll a die each turn: gain LP equal to the result x100. Your face-up monsters lose ATK equal to the result x100 until the end of this turn.",
+  "en": "The first time you roll a die each turn: Gain LP equal to the result x100. Your face-up monsters lose ATK equal to the result x100 until the end of this turn.",
   "kind": "exact",
   "ctx": "Cursed relics approved on Discord (2026-11-17)"
  },
@@ -24709,7 +24709,7 @@
  },
  {
   "group": "relic",
-  "en": "Spirit monsters you control gain 500 ATK and may stay on the field during the End Phase. You can Tribute Summon Spirit monsters by banishing monsters from your GY in place of Tributes. Whenever a monster returns from the field to your hand, gain 500 LP.",
+  "en": "Spirit monsters you control gain 500 ATK and may stay on the field during the End Phase. You can Tribute Summon Spirit monsters by banishing monsters from your GY in place of Tributes. Each time a monster returns from the field to your hand, gain 500 LP.",
   "kind": "exact",
   "ctx": "relic added after the Nov 17 translation pass (prompt audit 2026-11-18)"
  },
@@ -24727,7 +24727,7 @@
  },
  {
   "group": "relic",
-  "en": "At the start of your Standby Phase, inflict 500 damage to your opponent. Whenever you inflict effect damage to your opponent from another source, inflict 500 additional damage. This bonus applies once per originating damage event. Damage caused by this relic cannot trigger the bonus.",
+  "en": "At the start of your Standby Phase, inflict 500 damage to your opponent. Each time you inflict effect damage to your opponent from another source, inflict 500 additional damage. This bonus applies once per originating damage event. Damage caused by this relic cannot trigger the bonus.",
   "kind": "exact",
   "ctx": "relic added after the Nov 17 translation pass (prompt audit 2026-11-18)"
  },
@@ -25405,13 +25405,13 @@
  },
  {
   "group": "relic",
-  "en": "Your \"Sanga of the Thunder\", \"Kazejin\" and \"Suijin\" gain these effects, depending on how many of them you control. ● 1 or more: When this card attacks an opponent's monster, that monster's ATK becomes 0 in the Damage Step, until the End Phase. ● 2 or more: Once per turn, during your opponent's turn, when your opponent activates a monster effect or a Spell, you can negate that effect, then return that card to the hand. ● 3: Once per turn, you can Special Summon \"Gate Guardian\" from your Deck, ignoring its Summoning conditions.",
+  "en": "Your \"Sanga of the Thunder\", \"Kazejin\", and \"Suijin\" gain these effects, depending on how many of them you control. ● 1 or more: When this card attacks an opponent's monster, that monster's ATK becomes 0 in the Damage Step, until the End Phase. ● 2 or more: Once per turn, during your opponent's turn, when your opponent activates a monster effect or a Spell Card: You can negate that effect, then return that card to the hand. ● 3: Once per turn, you can Special Summon \"Gate Guardian\" from your Deck, ignoring its Summoning conditions.",
   "kind": "exact",
   "ctx": "text added 2026-11-18 (Jin Trio, Ultimate Gate Combination)"
  },
  {
   "group": "relic",
-  "en": "At the start of each Duel, add 1 \"Sanga of the Thunder\", 1 \"Kazejin\" and 1 \"Suijin\" from your Deck to your hand, except any already in your hand. Your \"Gate Guardian\", \"Sanga of the Thunder\", \"Kazejin\" and \"Suijin\" gain these effects, whatever else you control. ● When this card attacks an opponent's monster, that monster's ATK becomes 0 in the Damage Step, until the End Phase. ● Once per turn, during your opponent's turn, when your opponent activates a monster effect or a Spell, you can negate that effect, then return that card to the hand. ● Once per turn, you can Special Summon \"Gate Guardian\" from your Deck, ignoring its Summoning conditions.",
+  "en": "At the start of each Duel, add 1 \"Sanga of the Thunder\", 1 \"Kazejin\", and 1 \"Suijin\" from your Deck to your hand, except any already in your hand. Your \"Gate Guardian\", \"Sanga of the Thunder\", \"Kazejin\", and \"Suijin\" gain these effects, whatever else you control. ● When this card attacks an opponent's monster, that monster's ATK becomes 0 in the Damage Step, until the End Phase. ● Once per turn, during your opponent's turn, when your opponent activates a monster effect or a Spell Card: You can negate that effect, then return that card to the hand. ● Once per turn, you can Special Summon \"Gate Guardian\" from your Deck, ignoring its Summoning conditions.",
   "kind": "exact",
   "ctx": "text added 2026-11-18 (Jin Trio, Ultimate Gate Combination)"
  },
@@ -26233,7 +26233,7 @@
  },
  {
   "group": "ui",
-  "en": "At the start of each Duel, select one Type and one Attribute. All of both players' monsters everywhere become the selected Type and Attribute. Monsters you control gain 100 ATK for every face-up monster on the field with the selected Type and Attribute.",
+  "en": "At the start of each Duel, select 1 Type and 1 Attribute. All of both players' monsters everywhere become the selected Type and Attribute. Monsters you control gain 100 ATK for every face-up monster on the field with the selected Type and Attribute.",
   "kind": "exact",
   "ctx": "relic_fusions.py"
  },
@@ -26251,7 +26251,7 @@
  },
  {
   "group": "relic",
-  "en": "Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. At the start of the Duel: Special Summon 1 \"Blue-Eyes\" monster from your Deck in Attack Position, then add 1 card that mentions \"Blue-Eyes White Dragon\" from your Deck to your hand. Once per turn, when a \"Blue-Eyes\" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck or Extra Deck, ignoring its Summoning conditions.",
+  "en": "Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. At the start of the Duel: Special Summon 1 \"Blue-Eyes\" monster from your Deck in Attack Position, then add 1 card that mentions \"Blue-Eyes White Dragon\" from your Deck to your hand. Once per turn, when a \"Blue-Eyes\" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck, or Extra Deck, ignoring its Summoning conditions.",
   "kind": "exact",
   "ctx": "text added 2026-11-21 (My Pride and Soul)"
  },
@@ -26377,7 +26377,7 @@
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers one additional random card from this pool: Destiny Board, Spirit Messages, or Final Countdown. When acquired, add 1 random card from this pool to your card pool. \"Destiny Board\" and \"Spirit Message\" cards your card pool is missing come first.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Destiny Board\", \"Spirit Message\" cards, or \"Final Countdown\". When acquired, add 1 random card from this pool to your card pool. \"Destiny Board\" and \"Spirit Message\" cards your card pool is missing come first.",
   "kind": "exact",
   "ctx": "relic effect (destiny_hourglass)"
  },
@@ -29155,7 +29155,7 @@
  },
  {
   "group": "ui",
-  "en": "Your monsters in your hand, Deck, GY and on the field become LIGHT. With other Transplant relics, they have all of those Attributes.",
+  "en": "Your monsters in your hand, Deck, GY, and on the field become LIGHT. With other Transplant relics, they have all of those Attributes.",
   "kind": "exact",
   "ctx": "Discord fixes, 2026-11-29 (b)"
  },
@@ -29167,7 +29167,7 @@
  },
  {
   "group": "ui",
-  "en": "Your monsters in your hand, Deck, GY and on the field become DARK. With other Transplant relics, they have all of those Attributes.",
+  "en": "Your monsters in your hand, Deck, GY, and on the field become DARK. With other Transplant relics, they have all of those Attributes.",
   "kind": "exact",
   "ctx": "Discord fixes, 2026-11-29 (b)"
  },
@@ -29179,7 +29179,7 @@
  },
  {
   "group": "ui",
-  "en": "Your monsters in your hand, Deck, GY and on the field become FIRE. With other Transplant relics, they have all of those Attributes.",
+  "en": "Your monsters in your hand, Deck, GY, and on the field become FIRE. With other Transplant relics, they have all of those Attributes.",
   "kind": "exact",
   "ctx": "Discord fixes, 2026-11-29 (b)"
  },
@@ -29191,7 +29191,7 @@
  },
  {
   "group": "ui",
-  "en": "Your monsters in your hand, Deck, GY and on the field become WATER. With other Transplant relics, they have all of those Attributes.",
+  "en": "Your monsters in your hand, Deck, GY, and on the field become WATER. With other Transplant relics, they have all of those Attributes.",
   "kind": "exact",
   "ctx": "Discord fixes, 2026-11-29 (b)"
  },
@@ -29203,7 +29203,7 @@
  },
  {
   "group": "ui",
-  "en": "Your monsters in your hand, Deck, GY and on the field become WIND. With other Transplant relics, they have all of those Attributes.",
+  "en": "Your monsters in your hand, Deck, GY, and on the field become WIND. With other Transplant relics, they have all of those Attributes.",
   "kind": "exact",
   "ctx": "Discord fixes, 2026-11-29 (b)"
  },
@@ -29215,7 +29215,7 @@
  },
  {
   "group": "ui",
-  "en": "Your monsters in your hand, Deck, GY and on the field become EARTH. With other Transplant relics, they have all of those Attributes.",
+  "en": "Your monsters in your hand, Deck, GY, and on the field become EARTH. With other Transplant relics, they have all of those Attributes.",
   "kind": "exact",
   "ctx": "Discord fixes, 2026-11-29 (b)"
  },
@@ -29653,7 +29653,7 @@
  },
  {
   "group": "relic",
-  "en": "At the start of each Duel, place 1 \"Umi\" or \"A Legendary Ocean\" from your Deck face-up in your Field Zone. Field Spells you control cannot be destroyed by card effects. Aqua, Fish and Sea Serpent monsters you control gain 600 ATK.",
+  "en": "At the start of each Duel, place 1 \"Umi\" or \"A Legendary Ocean\" from your Deck face-up in your Field Zone. Field Spells you control cannot be destroyed by card effects. Aqua, Fish, and Sea Serpent monsters you control gain 600 ATK.",
   "kind": "exact",
   "ctx": "relic effect (ocean_dominion)"
  },
@@ -30475,7 +30475,7 @@
  },
  {
   "group": "relic",
-  "en": "Your Harpie monsters gain 800 ATK. The first time each turn that one or more of your Harpie monsters would be destroyed by battle or card effect, they are not destroyed.",
+  "en": "Your \"Harpie\" monsters gain 800 ATK. The first time each turn that one or more of your \"Harpie\" monsters would be destroyed by battle or card effect, they are not destroyed.",
   "kind": "exact",
   "ctx": "relic_fusions.py Harpie Lady Sisters' Nest text (buffed 2026-12-01)"
  },
@@ -30631,7 +30631,7 @@
  },
  {
   "group": "relic",
-  "en": "Add up to 3 random \"Harpie Lady\" from your Deck to your starting hand. At the start of the Duel: Special Summon 1 \"Harpie's Pet Dragon\" from your Deck in Attack Position. Your Harpie monsters gain 800 ATK. The first time each turn that one or more of your Harpie monsters would be destroyed by battle or card effect, they are not destroyed.",
+  "en": "Add up to 3 random \"Harpie Lady\" from your Deck to your starting hand. At the start of the Duel: Special Summon 1 \"Harpie's Pet Dragon\" from your Deck in Attack Position. Your \"Harpie\" monsters gain 800 ATK. The first time each turn that one or more of your \"Harpie\" monsters would be destroyed by battle or card effect, they are not destroyed.",
   "kind": "exact",
   "ctx": "relic_fusions.py Harpie Lady Sisters' Nest text (Harpie's Call joined, 2026-12-01)"
  },
@@ -30913,7 +30913,7 @@
  },
  {
   "group": "relic",
-  "en": "Whenever you pay LP for an Archfiend card, recover twice the amount paid. If \"Pandemonium\" prevents an Archfiend monster’s Standby Phase cost, recover twice the prevented amount. Each Archfiend monster you control gains 400 ATK for each Archfiend monster you control, including itself.",
+  "en": "Each time you pay LP for an \"Archfiend\" card, recover twice the amount paid. If \"Pandemonium\" prevents an \"Archfiend\" monster's Standby Phase cost, recover twice the prevented amount. Each \"Archfiend\" monster you control gains 400 ATK for each \"Archfiend\" monster you control, including itself.",
   "kind": "exact",
   "ctx": "fused relic effect (terrorking_magnus), Pandemonium refund 2026-12-07"
  },
@@ -32287,7 +32287,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per Duel, if a Fiend monster you control is destroyed and sent to your GY: You can add 1 Fiend monster with 1500 or less ATK from your Deck to your hand.",
+  "en": "Once per Duel, if a Fiend monster you control is destroyed and sent to your GY: You can add 1 Fiend monster with 1,500 or less ATK from your Deck to your hand.",
   "kind": "exact",
   "ctx": "relic effect (infernal_recruiter)"
  },
@@ -32371,7 +32371,7 @@
  },
  {
   "group": "relic",
-  "en": "Fiend monsters you control gain 600 ATK. Each time you pay LP or take effect damage, Fiend monsters you control gain 300 ATK. Once per turn, if a Fiend monster is sent to your GY: You can Special Summon 1 Fiend monster with 1500 or less ATK from your Deck.",
+  "en": "Fiend monsters you control gain 600 ATK. Each time you pay LP or take effect damage, Fiend monsters you control gain 300 ATK. Once per turn, if a Fiend monster is sent to your GY: You can Special Summon 1 Fiend monster with 1,500 or less ATK from your Deck.",
   "kind": "exact",
   "ctx": "relic effect (dark_rulers_court)"
  },
@@ -32431,7 +32431,7 @@
  },
  {
   "group": "relic",
-  "en": "FIRE monsters you control gain 400 ATK/DEF. Each time a FIRE monster you control is destroyed and sent to your GY: Inflict 1000 damage to your opponent. Once per turn, if a FIRE monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to half that monster's original ATK.",
+  "en": "FIRE monsters you control gain 400 ATK/DEF. Each time a FIRE monster you control is destroyed and sent to your GY: Inflict 1,000 damage to your opponent. Once per turn, if a FIRE monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to half that monster's original ATK.",
   "kind": "exact",
   "ctx": "relic effect (inferno_crown)"
  },
@@ -32479,7 +32479,7 @@
  },
  {
   "group": "relic",
-  "en": "Pyro monsters you control gain 600 ATK. FIRE monsters you control gain 200 ATK/DEF. Each time a Pyro monster you control destroys an opponent's monster by battle: Inflict 1000 damage to your opponent.",
+  "en": "Pyro monsters you control gain 600 ATK. FIRE monsters you control gain 200 ATK/DEF. Each time a Pyro monster you control destroys an opponent's monster by battle: Inflict 1,000 damage to your opponent.",
   "kind": "exact",
   "ctx": "relic effect (wildfire)"
  },
@@ -32719,7 +32719,7 @@
  },
  {
   "group": "relic",
-  "en": "If a Beast, Beast-Warrior or Winged Beast monster you control attacks a Defense Position monster, inflict piercing battle damage to your opponent. Those monsters gain 300 ATK during your Battle Phase only.",
+  "en": "If a Beast, Beast-Warrior, or Winged Beast monster you control attacks a Defense Position monster, inflict piercing battle damage to your opponent. Those monsters gain 300 ATK during your Battle Phase only.",
   "kind": "exact",
   "ctx": "relic effect (feral_instinct)"
  },
@@ -32827,7 +32827,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, when you Normal or Special Summon an \"Agent\" monster: You can add 1 \"The Sanctuary in the Sky\", or 1 \"Agent\" monster with a different name, from your Deck to your hand.",
+  "en": "Once per turn, when you Normal or Special Summon a \"The Agent\" monster: You can add 1 \"The Sanctuary in the Sky\", or 1 \"The Agent\" monster with a different name, from your Deck to your hand.",
   "kind": "exact",
   "ctx": "relic effect (divine_knowledge)"
  },
@@ -32839,7 +32839,7 @@
  },
  {
   "group": "relic",
-  "en": "While \"The Sanctuary in the Sky\" is face-up on the field, \"Agent\" monsters you control are unaffected by Spell and Trap Cards other than \"The Sanctuary in the Sky\".",
+  "en": "While \"The Sanctuary in the Sky\" is face-up on the field, \"The Agent\" monsters you control are unaffected by Spell and Trap Cards other than \"The Sanctuary in the Sky\".",
   "kind": "exact",
   "ctx": "relic effect (blessing_of_mars)"
  },
@@ -32923,7 +32923,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your Deck. Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your GY. Each time a Fusion Monster you control leaves the field: Special Summon the Fusion Materials used for its Fusion Summon from your GY or banishment, if possible. Every shop and reroll offers one additional random card from this pool: Fusion support cards, and Fusion Monsters you own at least one Fusion Material for.",
+  "en": "Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your Deck. Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your GY. Each time a Fusion Monster you control leaves the field: Special Summon the Fusion Materials used for its Fusion Summon from your GY or banishment, if possible. Every shop and reroll offers 1 additional random card from this pool: Fusion support cards, and Fusion Monsters you own at least 1 Fusion Material for.",
   "kind": "exact",
   "ctx": "relic effect (oblivion_fusion_destruction)"
  },
@@ -32935,7 +32935,7 @@
  },
  {
   "group": "relic",
-  "en": "You can Ritual Summon 1 Ritual Monster from your hand or Extra Deck without a Ritual Spell Card, by Tributing monsters from your hand or field whose total Levels equal or exceed its Level. Ritual Spell Cards you activate can Ritual Summon any Ritual Monster from your hand, Deck or Extra Deck, without Tributing.",
+  "en": "You can Ritual Summon 1 Ritual Monster from your hand or Extra Deck without a Ritual Spell Card, by Tributing monsters from your hand or field whose total Levels equal or exceed its Level. Ritual Spell Cards you activate can Ritual Summon any Ritual Monster from your hand, Deck, or Extra Deck, without Tributing.",
   "kind": "exact",
   "ctx": "relic effect (unbound_rite)"
  },
@@ -32971,7 +32971,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, when you activate a Field Spell Card: You can Special Summon up to 3 \"Agent\" monsters from your Deck. Each time you Normal Summon an \"Agent\" monster: Add 1 \"The Sanctuary in the Sky\" from your Deck to your hand. While \"The Sanctuary in the Sky\" is face-up on the field, \"Agent\" monsters you control are unaffected by your opponent's Spell and Trap effects.",
+  "en": "Once per turn, when you activate a Field Spell Card: You can Special Summon up to 3 \"The Agent\" monsters from your Deck. Each time you Normal Summon a \"The Agent\" monster: Add 1 \"The Sanctuary in the Sky\" from your Deck to your hand. While \"The Sanctuary in the Sky\" is face-up on the field, \"The Agent\" monsters you control are unaffected by your opponent's Spell and Trap effects.",
   "kind": "exact",
   "ctx": "relic effect (agents_of_heaven)"
  },
@@ -33043,7 +33043,7 @@
  },
  {
   "group": "relic",
-  "en": "During your Main Phase, you can Normal Summon 1 \"Queen's Knight\", \"King's Knight\" or \"Jack's Knight\" in addition to your Normal Summon or Set. (You can only gain this effect once per turn.) Once per turn, \"Jack's Knight\" can be Normal Summoned without Tributing.",
+  "en": "During your Main Phase, you can Normal Summon 1 \"Queen's Knight\", \"King's Knight\", or \"Jack's Knight\" in addition to your Normal Summon or Set. (You can only gain this effect once per turn.) Once per turn, \"Jack's Knight\" can be Normal Summoned without Tributing.",
   "kind": "exact",
   "ctx": "relic effect (court_audience), Dec 10: once per turn Jack's Knight without Tributing"
  },
@@ -33619,7 +33619,7 @@
  },
  {
   "group": "relic",
-  "en": "EARTH monsters you control gain 400 ATK/DEF. Any battle damage your opponent takes from battles involving a Defense Position EARTH monster you control is doubled. Attack Position monsters your opponent controls must attack, if able. Once per turn, at the start of your opponent's Battle Phase, you can change 1 Defense Position monster your opponent controls to face-up Attack Position.",
+  "en": "EARTH monsters you control gain 400 ATK/DEF. Any battle damage your opponent takes from battles involving a Defense Position EARTH monster you control is doubled. Attack Position monsters your opponent controls must attack, if able. Once per turn, at the start of your opponent's Battle Phase: You can change 1 Defense Position monster your opponent controls to face-up Attack Position.",
   "kind": "exact",
   "ctx": "fused relic effect (gaias_bulwark), Dec 10: Barbarian's Rage joins the recipe"
  },
@@ -33655,7 +33655,7 @@
  },
  {
   "group": "relic",
-  "en": "Your opponent cannot take control of monsters you control. Once per Duel, negate your opponent's first Spell, Trap or monster effect activation that can be negated; for the rest of the Duel, your opponent cannot activate cards or effects with that card's name. If curses are active, 2 random curses are disabled until the end of the Duel.",
+  "en": "Your opponent cannot take control of monsters you control. Once per Duel, negate your opponent's first Spell, Trap, or monster effect activation that can be negated; for the rest of the Duel, your opponent cannot activate cards or effects with that card's name. If curses are active, 2 random curses are disabled until the end of the Duel.",
   "kind": "exact",
   "ctx": "relic effect (royal_guard)"
  },
@@ -34765,7 +34765,7 @@
  },
  {
   "group": "relic",
-  "en": "Add 1 \"Necrovalley\" to your starting hand. Your Gravekeeper's monsters gain 800 ATK/DEF. Your Field Spell cannot be destroyed.",
+  "en": "Add 1 \"Necrovalley\" to your starting hand. Your \"Gravekeeper's\" monsters gain 800 ATK/DEF. Your Field Spell cannot be destroyed.",
   "kind": "exact",
   "ctx": "relic effect (necrovalley_throne)"
  },
@@ -36715,7 +36715,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per Duel, during either player's Standby Phase, if you have \"Umi\" or \"A Legendary Ocean\" in your Deck: Place 1 of them face-up in your Field Zone. Field Spells you control cannot be destroyed by card effects. Aqua, Fish and Sea Serpent monsters you control gain 600 ATK.",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"Umi\" or \"A Legendary Ocean\" in your Deck: Place 1 of them face-up in your Field Zone. Field Spells you control cannot be destroyed by card effects. Aqua, Fish, and Sea Serpent monsters you control gain 600 ATK.",
   "kind": "exact",
   "ctx": "relic effect (ocean_dominion)"
  },
@@ -36733,7 +36733,7 @@
  },
  {
   "group": "relic",
-  "en": "Add up to 3 random \"Harpie Lady\" from your Deck to your starting hand. Once per Duel, during either player's Standby Phase, if you have \"Harpie's Pet Dragon\" in your Deck: Special Summon it in Attack Position. Your Harpie monsters gain 800 ATK. The first time each turn that one or more of your Harpie monsters would be destroyed by battle or card effect, they are not destroyed.",
+  "en": "Add up to 3 random \"Harpie Lady\" from your Deck to your starting hand. Once per Duel, during either player's Standby Phase, if you have \"Harpie's Pet Dragon\" in your Deck: Special Summon it in Attack Position. Your \"Harpie\" monsters gain 800 ATK. The first time each turn that one or more of your \"Harpie\" monsters would be destroyed by battle or card effect, they are not destroyed.",
   "kind": "exact",
   "ctx": "relic effect (harpie_nest)"
  },
@@ -36745,7 +36745,7 @@
  },
  {
   "group": "relic",
-  "en": "Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. Once per Duel, during either player's Standby Phase, if you have a \"Blue-Eyes\" monster in your Deck: Special Summon 1 in Attack Position, then add 1 card that mentions \"Blue-Eyes White Dragon\" from your Deck to your hand. Once per turn, when a \"Blue-Eyes\" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck or Extra Deck, ignoring its Summoning conditions.",
+  "en": "Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. Once per Duel, during either player's Standby Phase, if you have a \"Blue-Eyes\" monster in your Deck: Special Summon 1 in Attack Position, then add 1 card that mentions \"Blue-Eyes White Dragon\" from your Deck to your hand. Once per turn, when a \"Blue-Eyes\" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck, or Extra Deck, ignoring its Summoning conditions.",
   "kind": "exact",
   "ctx": "relic effect (my_pride_and_soul)"
  },

@@ -15,7 +15,7 @@
     "ankh": {
       "name": "Diamond Ankh",
       "price": 75,
-      "description": "When acquired, gain 2000 LP. Increase your between-duel healing limit by 2000 LP, including challenge-level and boss-victory healing limits.",
+      "description": "When acquired, gain 2,000 LP. Increase your between-duel healing limit by 2,000 LP, including challenge-level and boss-victory healing limits.",
       "art": "Monster Reborn",
       "effect": "",
       "amount": 0,
@@ -391,7 +391,7 @@
     "satchel": {
       "name": "Travel Satchel",
       "price": 70,
-      "description": "After each victory, add 1 additional random card from your opponent's duel decklist to your card pool. Dueling Engine gains 1 additional deck choice instead. Does not apply to Copycat.",
+      "description": "After each victory, add 1 additional random card from your opponent's Duel decklist to your card pool. Dueling Engine gains 1 additional Deck choice instead. Does not apply to Copycat.",
       "art": "Reload",
       "effect": "reward_card",
       "amount": 1,
@@ -562,7 +562,7 @@
     "phoenix_debt": {
       "name": "Phoenix IOU",
       "price": 90,
-      "description": "If you win a Duel with less than 2000 LP, earn 40 additional coins. Check your LP before post-duel healing.",
+      "description": "If you win a Duel with less than 2,000 LP, earn 40 additional coins. Check your LP before post-duel healing.",
       "art": "Spirit of the Breeze",
       "effect": "clutch_bonus",
       "amount": 40,
@@ -650,7 +650,7 @@
     "legendary_shackles": {
       "name": "Legendary Shackles",
       "price": 85,
-      "description": "Adds one extra random Exodia piece you do not own yet to every shop and reroll. Once you own all five, it adds a random Exodia support card instead.",
+      "description": "Adds 1 extra random Exodia piece you do not own yet to every shop and reroll. Once you own all five, it adds a random Exodia support card instead.",
       "art": "Kunai with Chain",
       "effect": "like_exodia",
       "amount": 0,
@@ -661,7 +661,7 @@
     "toon_world": {
       "name": "Toon World",
       "price": 85,
-      "description": "Adds one extra random card with \"Toon\" in its name to every shop and reroll.",
+      "description": "Adds 1 extra random card with \"Toon\" in its name to every shop and reroll.",
       "art": "Toon World",
       "effect": "like_toon",
       "amount": 0,
@@ -672,7 +672,7 @@
     "ritual_dagger": {
       "name": "Ritual Dagger",
       "price": 80,
-      "description": "Every shop and reroll offers one additional random card from this pool: Ritual monsters and Ritual Spells.",
+      "description": "Every shop and reroll offers 1 additional random card from this pool: Ritual Monsters and Ritual Spells.",
       "art": "Curse of the Masked Beast",
       "effect": "archetype_stock",
       "amount": 1,
@@ -683,7 +683,7 @@
     "fusion_chamber": {
       "name": "Fusion Chamber",
       "price": 80,
-      "description": "Every shop and reroll offers one additional random card from this pool: Fusion support cards, and Fusion Monsters you own at least one Fusion Material for.",
+      "description": "Every shop and reroll offers 1 additional random card from this pool: Fusion support cards, and Fusion Monsters you own at least 1 Fusion Material for.",
       "art": "Polymerization",
       "effect": "archetype_stock",
       "amount": 1,
@@ -729,7 +729,7 @@
     "deck_spyglass": {
       "name": "Deck Spyglass",
       "price": 85,
-      "description": "Reveals opponent portraits and lets you view their decks on the opponent-selection screen.",
+      "description": "Reveals opponent portraits and lets you view their Decks on the opponent-selection screen.",
       "art": "The Eye of Truth",
       "effect": "spyglass",
       "amount": 0,
@@ -751,7 +751,7 @@
     "blank_relic": {
       "name": "Blank Relic",
       "price": 50,
-      "description": "After your next Duel, this relic becomes an Attribute Orb matching the most common Attribute among monsters in your Main and Extra Decks. If there are no monsters, or the most common Attribute has no matching Orb, it becomes Earth Orb.",
+      "description": "After your next Duel, this relic becomes an Attribute Orb matching the most common Attribute among monsters in your Main and Extra Decks. If there are no monsters, or the most common Attribute has no matching Orb, it becomes \"Earth Orb\".",
       "art": "Fiber Jar",
       "effect": "",
       "amount": 0,
@@ -773,7 +773,7 @@
     "attribute_light": {
       "name": "Light Transplant",
       "price": 90,
-      "description": "Your monsters in your hand, Deck, GY and on the field become LIGHT. With other Transplant relics, they have all of those Attributes.",
+      "description": "Your monsters in your hand, Deck, GY, and on the field become LIGHT. With other Transplant relics, they have all of those Attributes.",
       "art": "Luminous Spark",
       "effect": "attribute",
       "amount": 0,
@@ -783,7 +783,7 @@
     "attribute_dark": {
       "name": "Dark Transplant",
       "price": 90,
-      "description": "Your monsters in your hand, Deck, GY and on the field become DARK. With other Transplant relics, they have all of those Attributes.",
+      "description": "Your monsters in your hand, Deck, GY, and on the field become DARK. With other Transplant relics, they have all of those Attributes.",
       "art": "Mystic Plasma Zone",
       "effect": "attribute",
       "amount": 0,
@@ -793,7 +793,7 @@
     "attribute_fire": {
       "name": "Fire Transplant",
       "price": 90,
-      "description": "Your monsters in your hand, Deck, GY and on the field become FIRE. With other Transplant relics, they have all of those Attributes.",
+      "description": "Your monsters in your hand, Deck, GY, and on the field become FIRE. With other Transplant relics, they have all of those Attributes.",
       "art": "Molten Destruction",
       "effect": "attribute",
       "amount": 0,
@@ -803,7 +803,7 @@
     "attribute_water": {
       "name": "Water Transplant",
       "price": 90,
-      "description": "Your monsters in your hand, Deck, GY and on the field become WATER. With other Transplant relics, they have all of those Attributes.",
+      "description": "Your monsters in your hand, Deck, GY, and on the field become WATER. With other Transplant relics, they have all of those Attributes.",
       "art": "Umi",
       "effect": "attribute",
       "amount": 0,
@@ -813,7 +813,7 @@
     "attribute_wind": {
       "name": "Wind Transplant",
       "price": 90,
-      "description": "Your monsters in your hand, Deck, GY and on the field become WIND. With other Transplant relics, they have all of those Attributes.",
+      "description": "Your monsters in your hand, Deck, GY, and on the field become WIND. With other Transplant relics, they have all of those Attributes.",
       "art": "Rising Air Current",
       "effect": "attribute",
       "amount": 0,
@@ -823,7 +823,7 @@
     "attribute_earth": {
       "name": "Earth Transplant",
       "price": 90,
-      "description": "Your monsters in your hand, Deck, GY and on the field become EARTH. With other Transplant relics, they have all of those Attributes.",
+      "description": "Your monsters in your hand, Deck, GY, and on the field become EARTH. With other Transplant relics, they have all of those Attributes.",
       "art": "Gaia Power",
       "effect": "attribute",
       "amount": 0,
@@ -903,7 +903,7 @@
     "archfiend_contract": {
       "name": "Archfiend Contract",
       "price": 85,
-      "description": "Adds one extra random Archfiend card to every shop and reroll.",
+      "description": "Adds 1 extra random \"Archfiend\" card to every shop and reroll.",
       "art": "Pandemonium",
       "effect": "like_archfiend",
       "amount": 1,
