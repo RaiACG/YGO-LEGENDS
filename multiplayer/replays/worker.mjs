@@ -20,10 +20,30 @@ export async function validate(bytes){
  if(r.format!=='ygo-replay'||r.version!==1||r.core!=='ocgcore-wasm-0.1.2'||!Array.isArray(r.start)||![11,12].includes(r.start.length)||!Array.isArray(r.responses)||r.responses.length>25000||typeof r.start[8]!=='string'||r.start[8].length>MAX_SCRIPT_CHARS||typeof r.ended!=='boolean')throw Error('Invalid replay.');
  if(r.start.length===12&&r.start[11]!==null&&r.start[11]!==2)throw Error('Invalid duel rules.');
  for(const deck of [r.start[0],r.start[1],r.start[6],r.start[7]])if(!Array.isArray(deck)||deck.length>200||deck.some(x=>!Number.isInteger(x)||x<1||x>0x7fffffff))throw Error('Invalid deck.');
- return {build:String(r.build).slice(0,32),steps:r.responses.length,ended:r.ended};
+ const meta={build:String(r.build).slice(0,32),steps:r.responses.length,ended:r.ended};
+ const report=r.behaviourReport;
+ if(report&&typeof report==='object')meta.flag={description:String(report.description??'').slice(0,FLAG_TEXT),at:Number(report.at)||null,step:Number.isInteger(report.step)?report.step:null};
+ return meta;
 }
+// Behaviour flags (user, Dec 20): a flagged replay is also listed in one small "flags" object, so reviewing flags reads
+// that list (GET /v1/flags?after=ms) and downloads only those replays, not every replay since the last review.
+// Only flags pay the extra write; ordinary replays are stored exactly as before. The list is written before the replay,
+// and a failed list write fails the upload, so the client's flag outbox retries until both are saved.
+export const FLAG_TEXT=600,FLAG_INDEX='flags';
+const flagIndex=env=>env.REPLAYS.get(env.REPLAYS.idFromName(FLAG_INDEX));
+async function indexFlag(env,id,meta){
+ if(!meta.flag)return null;
+ const response=await storageRequest(flagIndex(env),new Request('https://bucket/flag/'+id,{method:'POST',body:JSON.stringify({build:meta.build,steps:meta.steps,ended:meta.ended,...meta.flag})}));
+ return response.ok?null:response;
+}
+// What a replay bucket keeps: the flag already has its own row in the flags list.
+const bucketMeta=({flag,...meta})=>flag?{...meta,flagged:true}:meta;
 async function readLimited(req,limit){const reader=req.body?.getReader();if(!reader)throw Error('Missing upload body.');let size=0,chunks=[];for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit){await reader.cancel();throw Error('Upload body is too large.')}chunks.push(value)}return new Uint8Array(await new Blob(chunks).arrayBuffer());}
-async function storeValidated(bytes,env){const meta=await validate(bytes),id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');const bucket=env.REPLAYS.get(env.REPLAYS.idFromName(id.slice(0,2)));const response=await storageRequest(bucket,new Request('https://bucket/'+id,{method:'POST',headers:{'X-Replay-Meta':JSON.stringify(meta)},body:bytes}));return {status:response.status,...await response.json()};}
+async function storeReplay(bytes,meta,env){const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+ const failed=await indexFlag(env,id,meta);if(failed)return failed;
+ const bucket=env.REPLAYS.get(env.REPLAYS.idFromName(id.slice(0,2)));
+ return storageRequest(bucket,new Request('https://bucket/'+id,{method:'POST',headers:{'X-Replay-Meta':JSON.stringify(bucketMeta(meta))},body:bytes}));}
+async function storeValidated(bytes,env){const response=await storeReplay(bytes,await validate(bytes),env);return {status:response.status,...await response.json()};}
 // The bundle body stays capped at 280 kB: clients split bundles by size (replayBundles), so a large replay travels alone.
 export async function uploadBatch(req,env){
  let body;try{body=JSON.parse(new TextDecoder().decode(await readLimited(req,280000)));}catch{return reply({error:'Invalid or oversized replay bundle.'},400)}
@@ -73,9 +93,14 @@ export default {async fetch(req,env,ctx){
  if(req.method==='POST'&&url.pathname==='/v1/replays/batch')return uploadBatch(req,env);
  if(req.method==='POST'&&url.pathname==='/v1/replays'){
   if(Number(req.headers.get('content-length'))>=MAX_REPLAY_BYTES)return reply({error:'Replay too large'},413);
-  try{const reader=req.body.getReader();let size=0,chunks=[];for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>=MAX_REPLAY_BYTES){await reader.cancel();return reply({error:'Replay too large'},413)}chunks.push(value)}const bytes=await new Blob(chunks).arrayBuffer(),meta=await validate(bytes),id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');const bucket=env.REPLAYS.get(env.REPLAYS.idFromName(id.slice(0,2)));return storageRequest(bucket,new Request('https://bucket/'+id,{method:'POST',headers:{'X-Replay-Meta':JSON.stringify(meta)},body:bytes}));}catch(error){return reply({error:[TOO_LARGE,'Replay expands beyond the limit.','Invalid replay.','Invalid duel rules.','Invalid deck.'].includes(error.message)?error.message:'Invalid compressed replay'},400)}
+  try{const reader=req.body.getReader();let size=0,chunks=[];for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>=MAX_REPLAY_BYTES){await reader.cancel();return reply({error:'Replay too large'},413)}chunks.push(value)}const bytes=await new Blob(chunks).arrayBuffer(),meta=await validate(bytes);return storeReplay(bytes,meta,env);}catch(error){return reply({error:[TOO_LARGE,'Replay expands beyond the limit.','Invalid replay.','Invalid duel rules.','Invalid deck.'].includes(error.message)?error.message:'Invalid compressed replay'},400)}
  }
  // Replay downloads and listings are private to the game's maintainer.
+ if(req.method==='GET'&&url.pathname==='/v1/flags'){
+  if(!admin)return reply({error:'Unauthorized'},401);
+  const after=Number(url.searchParams.get('after')||0);if(!Number.isSafeInteger(after)||after<0)return reply({error:'Invalid after'},400);
+  return storageRequest(flagIndex(env),new Request('https://bucket/?flags=1&after='+after));
+ }
  if(req.method==='GET'&&url.pathname.startsWith('/v1/replays')){
   if(!env.REPLAY_ADMIN_TOKEN||req.headers.get('Authorization')!=='Bearer '+env.REPLAY_ADMIN_TOKEN)return reply({error:'Unauthorized'},401);
   if(url.pathname==='/v1/replays/export'){const after=Number(url.searchParams.get('after')||0);if(!Number.isSafeInteger(after)||after<0)return reply({error:'Invalid after'},400);return exportReplays(env,after,ctx);}
@@ -107,6 +132,19 @@ export class ReplayBucket {
   await this.ctx.storage.put(id,next);return next;
  }
  async handle(req){const u=new URL(req.url),id=u.pathname.slice(1),storage=this.ctx.storage;
+  // The "flags" object: one row per flagged replay, keyed by replay id (a retry rewrites the same row).
+  if(req.method==='POST'&&id.startsWith('flag/')){
+   const replay=id.slice(5);if(!/^[a-f0-9]{64}$/.test(replay))return reply({error:'Invalid identifier'},400);
+   const old=await storage.get('flag:'+replay);if(old)return reply({ok:true,duplicate:true});
+   await storage.put('flag:'+replay,{...JSON.parse(await req.text()),received:Date.now()});return reply({ok:true});
+  }
+  if(req.method==='GET'&&!id&&u.searchParams.get('flags')){
+   const after=Number(u.searchParams.get('after'))||0,flags=[];let cursor=null;
+   for(;;){const rows=await storage.list({prefix:'flag:',limit:500,...(cursor?{startAfter:cursor}:{})});
+    for(const [key,row] of rows)if((Number(row?.received)||0)>after)flags.push({id:key.slice(5),...row});
+    if(rows.size<500)break;cursor=[...rows.keys()].at(-1);}
+   flags.sort((a,b)=>a.received-b.received);return reply({flags});
+  }
   if(req.method==='GET'&&!id&&u.searchParams.get('export')){try{return await this.exportSince(Number(u.searchParams.get('after'))||0);}catch(error){return reply({error:String(error?.message||error)},503);}}
   if(req.method==='POST'){
    const existing=await storage.get(id);if(existing)return reply({ok:true,id,duplicate:true});
