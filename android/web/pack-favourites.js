@@ -11,3 +11,6 @@ export const favouritesFirst=(list,idOf=x=>x)=>list.map((x,i)=>({x,i,f:favourite
 export function packStar(id,name,cls=''){const on=favourites.has(id);return `<button type="button" class="pack-fav ${cls}" data-do="pack-favourite" data-pack="${attr(id)}" aria-pressed="${on}" aria-label="${on?'Remove from favourites':'Add to favourites'}: ${attr(name)}" title="${on?'Favourite pack':'Add to favourites'}"><span aria-hidden="true">${on?'★':'☆'}</span></button>`}
 export function packFavouriteToggle(id){const on=favourites.has(id);return `<button type="button" class="pack-fav-toggle" data-do="pack-favourite" data-pack="${attr(id)}" aria-pressed="${on}"><span aria-hidden="true">${on?'★':'☆'}</span> <span>${on?'Favourite pack':'Add to favourites'}</span></button>`}
 export const favouritesInStock=n=>n?`<span class="fav-instock"><span aria-hidden="true">★</span> <span>Favourites in stock: ${n}</span></span>`:'';
+// One tap clears this duelist's starred packs from the shop shelf (Colonelwheel on Discord, Dec 16; user, Dec 19). The same
+// Clear sits in Character settings, which players did not find.
+export const favouritesClear=()=>favourites.size?`<button type="button" class="fav-clear" data-do="shop-favs-clear" title="Remove every favourite pack of this duelist"><span aria-hidden="true">★</span> Clear favourites</button>`:'';
