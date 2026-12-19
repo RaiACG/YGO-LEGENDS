@@ -29,6 +29,7 @@ export const ACTIONS=[
  {id:'shop.next',group:'Shop and deck',label:'Next duel',keys:['n'],scopes:['shop','draft']},
  {id:'shop.deck',group:'Shop and deck',label:'Edit deck / Back to shop',keys:['d'],scopes:['shop','routes','draft']},
  {id:'deck.search',group:'Shop and deck',label:'Search cards',keys:['f'],scopes:['draft','menu']},
+ {id:'card.lookup',group:'Shop and deck',label:'Card lookup (every card and its packs)',keys:['k'],scopes:['shop','draft','routes']},
  {id:'tab.prev',group:'Menus',label:'Previous tab',keys:['q'],scopes:['draft','menu','dialog']},
  {id:'tab.next',group:'Menus',label:'Next tab',keys:['e'],scopes:['draft','menu','dialog']},
  {id:'title.prev',group:'Menus',label:'Main menu: previous',keys:['ArrowLeft','ArrowUp'],scopes:['title']},

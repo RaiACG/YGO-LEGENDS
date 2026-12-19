@@ -7038,5 +7038,14 @@
  "Win 1 duel against Amazoness Paladin.": "Amazoness Paladin과(와)의 듀얼에서 1번 승리한다.",
  "Win 3 duels against Amazoness Paladin.": "Amazoness Paladin과(와)의 듀얼에서 3번 승리한다.",
  "Win 5 duels against Amazoness Paladin.": "Amazoness Paladin과(와)의 듀얼에서 5번 승리한다.",
- "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "1번의 듀얼에서 LP를 3000 초과 회복하고, 같은 듀얼에서 3000 초과의 효과 데미지를 준다."
+ "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "1번의 듀얼에서 LP를 3000 초과 회복하고, 같은 듀얼에서 3000 초과의 효과 데미지를 준다.",
+ "Card lookup": "카드 찾기",
+ "Card lookup (every card and its packs)": "카드 찾기 (모든 카드와 수록 팩)",
+ "owned": "보유",
+ "in deck": "덱 안",
+ "in this shop": "이 상점에",
+ "cards": "장",
+ "No pack": "팩 없음",
+ "No cards match these filters.": "이 필터에 맞는 카드가 없습니다.",
+ "Owned cards": "보유 카드"
 }

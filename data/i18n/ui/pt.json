@@ -6980,5 +6980,14 @@
  "Win 1 duel against Amazoness Paladin.": "Vença 1 Duelo contra Amazoness Paladin.",
  "Win 3 duels against Amazoness Paladin.": "Vença 3 Duelos contra Amazoness Paladin.",
  "Win 5 duels against Amazoness Paladin.": "Vença 5 Duelos contra Amazoness Paladin.",
- "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "Ganhe mais de 3.000 LP e cause mais de 3.000 de dano por efeito no mesmo Duelo."
+ "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.": "Ganhe mais de 3.000 LP e cause mais de 3.000 de dano por efeito no mesmo Duelo.",
+ "Card lookup": "Procurar carta",
+ "Card lookup (every card and its packs)": "Procurar carta (todas as cartas e os seus pacotes)",
+ "owned": "na coleção",
+ "in deck": "no deck",
+ "in this shop": "nesta loja",
+ "cards": "cartas",
+ "No pack": "Nenhum pacote",
+ "No cards match these filters.": "Nenhuma carta corresponde a estes filtros.",
+ "Owned cards": "Cartas na coleção"
 }
