@@ -99,6 +99,8 @@ def duel(run, result, won, metrics, cards=(), boss=False, opponent=None):
     values['zeroAtk'] = int(bool(m.get('zeroAtk')))
     values['dmgFinish'] = int(bool(m.get('dmgFinish')))
     values['fusionDuel'] = int(metrics.get('fusion', 0) or 0)
+    # Fire Princess (Deds, user 2026-12-19): more than 3,000 LP gained and 3,000 effect damage dealt in the same duel.
+    values['healAndBurn'] = min(int(m.get('lpGained', 0) or 0), int(m.get('effectDamage', 0) or 0))
     values['normalDeck'] = int(bool(monsters) and all(c['data']['type'] & 0x10 for c in monsters))
     run['sleeve_no_damage_streak'] = run.get('sleeve_no_damage_streak', 0) + 1 if won and not m.get('damageTaken') else 0
     feats = set(run.get('sleeve_feats', []))

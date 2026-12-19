@@ -894,6 +894,17 @@
    "card": 99030164
   },
   {
+   "id": "fire-princess",
+   "art": "Fire Princess",
+   "text": "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.",
+   "rule": {
+    "kind": "duel",
+    "key": "healAndBurn",
+    "min": 3001
+   },
+   "card": 64752646
+  },
+  {
    "id": "petit-dragon",
    "art": "Petit Dragon",
    "text": "Win a duel with no cards in your hand.",
@@ -1951,6 +1962,39 @@
    "card": 14898066
   },
   {
+   "id": "amazoness-tiger",
+   "art": "Amazoness Tiger",
+   "text": "Win 1 duel against Amazoness Paladin.",
+   "rule": {
+    "kind": "lifetime",
+    "key": "oppWin:Amazoness Paladin",
+    "min": 1
+   },
+   "card": 10979723
+  },
+  {
+   "id": "amazoness-swords-woman",
+   "art": "Amazoness Swords Woman",
+   "text": "Win 3 duels against Amazoness Paladin.",
+   "rule": {
+    "kind": "lifetime",
+    "key": "oppWin:Amazoness Paladin",
+    "min": 3
+   },
+   "card": 94004268
+  },
+  {
+   "id": "amazoness-paladin",
+   "art": "Amazoness Paladin",
+   "text": "Win 5 duels against Amazoness Paladin.",
+   "rule": {
+    "kind": "lifetime",
+    "key": "oppWin:Amazoness Paladin",
+    "min": 5
+   },
+   "card": 47480070
+  },
+  {
    "id": "stray-lambs",
    "art": "Stray Lambs",
    "text": "Win 1 duel against Animal March.",
@@ -2886,6 +2930,17 @@
    "card": null
   },
   {
+   "id": "silent-magician-lv4",
+   "art": "Silent Magician LV4",
+   "text": "Win 1 run with Yugi Muto.",
+   "rule": {
+    "kind": "lifetime",
+    "key": "runsWonWith:13",
+    "min": 1
+   },
+   "card": 73665146
+  },
+  {
    "id": "mystic-swordsman-lv2",
    "art": "Mystic Swordsman LV2",
    "text": "Win 2 duels against Yugi Muto.",
@@ -2928,6 +2983,28 @@
     "min": 10
    },
    "card": 74388798
+  },
+  {
+   "id": "silent-magician-lv8",
+   "art": "Silent Magician LV8",
+   "text": "Win 3 runs with Yugi Muto.",
+   "rule": {
+    "kind": "lifetime",
+    "key": "runsWonWith:13",
+    "min": 3
+   },
+   "card": 72443568
+  },
+  {
+   "id": "silent-magician-the-silent-fighter",
+   "art": "Silent Magician the Silent Fighter",
+   "text": "Win 5 runs with Yugi Muto.",
+   "rule": {
+    "kind": "lifetime",
+    "key": "runsWonWith:13",
+    "min": 5
+   },
+   "card": null
   },
   {
    "id": "reshef-the-dark-being",

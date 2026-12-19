@@ -36772,5 +36772,47 @@
   "en": "Once per Duel, during either player's Standby Phase, if you have \"Pyramid of Light\" in your Deck: Place it face-up in your Spell & Trap Zone. \"Pyramid of Light\" you control cannot be destroyed by card effects. If you Normal or Tribute Summon a \"Sphinx\" monster: Special Summon 1 \"Sphinx\" monster, or 1 monster that mentions \"Sphinx\" in its text, from your Deck, ignoring its Summoning conditions. \"Sphinx\" monsters in your hand become Level 4.",
   "kind": "exact",
   "ctx": "relic effect (chimera_sphinx)"
+ },
+ {
+  "group": "ui",
+  "en": "Win 1 run with Yugi Muto.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve unlock condition (Cosmetics, Achievements), 2026-12-19"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 runs with Yugi Muto.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve unlock condition (Cosmetics, Achievements), 2026-12-19"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 runs with Yugi Muto.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve unlock condition (Cosmetics, Achievements), 2026-12-19"
+ },
+ {
+  "group": "ui",
+  "en": "Win 1 duel against Amazoness Paladin.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve unlock condition (Cosmetics, Achievements), 2026-12-19"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Amazoness Paladin.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve unlock condition (Cosmetics, Achievements), 2026-12-19"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Amazoness Paladin.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve unlock condition (Cosmetics, Achievements), 2026-12-19"
+ },
+ {
+  "group": "ui",
+  "en": "Gain more than 3,000 LP and deal more than 3,000 effect damage in the same duel.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve unlock condition (Cosmetics, Achievements), 2026-12-19"
  }
 ]

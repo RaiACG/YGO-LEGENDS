@@ -4,12 +4,15 @@ import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'tools'))
 import sleeve_progress as sp
 
 ids = [s['id'] for s in sp.SLEEVES]
 # 146 card sleeves plus the Rogue Duelist and Millennium Trials sleeves everyone starts with (2026-11-30) and Solid Gold
-# (100T earned in Shadow Betting, 2026-12-01).
-assert len(ids) == len(set(ids)) == 270 and ids[:2] == ['rogue-duelist', 'millennium-trials'] and ids[-2:] == ['solid-gold', 'rainbow']
+# (100T earned in Shadow Betting, 2026-12-01), and Deds' Dec 19 batches (tools/add_dec19_deds_sleeves.py).
+from add_dec19_deds_sleeves import BATCHES
+DEC19 = sum(1 for rows in BATCHES.values() for r in rows if r[0] in {s['id'] for s in sp.SLEEVES})
+assert len(ids) == len(set(ids)) == 270 + DEC19 and ids[:2] == ['rogue-duelist', 'millennium-trials'] and ids[-2:] == ['solid-gold', 'rainbow']
 for s in sp.SLEEVES:
     assert (ROOT / f"assets/sleeves/cards/{s['id']}.jpg").exists(), s['id']
     assert (ROOT / f"android/web/assets/sleeves/cards/{s['id']}.jpg").exists(), s['id']
