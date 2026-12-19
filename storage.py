@@ -49,7 +49,7 @@ def profile():
  for k,v in {'unlocked':[0,1],'wins':0,'runs':0,'victories':0,'won_as':[],'max_gold':0,'max_bought':0,'max_artifacts':0,'decks_bought':0}.items():p.setdefault(k,v)
  # A part of the profile that is missing, null or of the wrong kind starts from its default instead of stopping every
  # start (itch.io, 2026-12-13: a save damaged by a power cut). Readable parts are never touched.
- for k,v in {'unlocked':[0,1],'won_as':[],'run_history':[],'sleeves_earned':[],'achievement_notices':[],'character_levels':{},'character_last_levels':{},'sleeve_stats':{}}.items():
+ for k,v in {'unlocked':[0,1],'won_as':[],'run_history':[],'sleeves_earned':[],'shiny_cards':[],'achievement_notices':[],'character_levels':{},'character_last_levels':{},'sleeve_stats':{}}.items():
   if k in p and not isinstance(p[k],type(v)):p[k]=type(v)(v)
  for k in ('wins','runs','victories','max_gold','max_bought','max_artifacts','decks_bought'):
   if p[k] is None:p[k]=0
@@ -316,6 +316,19 @@ def merge_online_records(a, b):
  return out
 
 
+# Shiny cards (user, 2026-12-19): each solo duel has a 1 in 100 chance that one card of the player's deck turns shiny for
+# good. profile['shiny_cards'] keeps their passcodes; the client draws the foil (android/web/shiny-cards.js) wherever
+# that card is shown as the player's own, and online opponents see it too. SystemRandom leaves the run's own random
+# sequence untouched.
+SHINY_CHANCE=0.01
+def roll_shiny(p,codes,rng=None):
+ import random
+ rng=rng or random.SystemRandom()
+ owned=set(p.get('shiny_cards') or [])
+ pool=sorted({int(c) for c in codes if str(c).isdigit() and int(c)>0 and int(c) not in owned})
+ if not pool or rng.random()>=SHINY_CHANCE:return None
+ code=rng.choice(pool);p.setdefault('shiny_cards',[]).append(code);return code
+
 def merge_room_profile(incoming, current=None):
  """A Tag/Draft room hands back the profile it snapshotted when the room was made, plus that room's progress. A resumed
  old room must not roll newer progress back: unlocks, clears and counters only ever grow, and anything the room's copy
@@ -329,7 +342,7 @@ def merge_room_profile(incoming, current=None):
   try:levels[key]=max(int(levels.get(key,-1)),int(value))
   except (TypeError,ValueError):pass
  if levels:merged['character_levels']=levels
- for key in ('unlocked','won_as','sleeves_earned','achievements','loadouts_unlocked'):
+ for key in ('unlocked','won_as','sleeves_earned','achievements','loadouts_unlocked','shiny_cards'):
   a,b=incoming.get(key),current.get(key)
   if isinstance(a,list) and isinstance(b,list):merged[key]=a+[x for x in b if x not in a]
  for key in ('gallery_unlocked','relicless_unlocked','cpu_viewer_unlocked','shadow_betting_unlocked','variants_unlocked','unlock_all'):

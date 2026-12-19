@@ -3,6 +3,7 @@
 // wide-screen Deck + Collection split. The editor object holds its state in deckFilter, deckSort, deckStatus,
 // deckSplit, deckOrder and deckOrderKey; Sort and Deck status are remembered per device (deck-sort-preference.js).
 import {frameLevelName,deckCardMarkup,deckStats,attributeOrder,statOrder,deckStatsKey} from './feedback-ui.js';
+import {shinyFoil} from './shiny-cards.js';
 import {searches,matchesSearch,openSearch,clearSearch,DECK_STATUS_OPTIONS,deselectIcon,deckSearchButtons,splitDeckMarkup,splitStyle,deckSplitColumns,isExtraDeckCard,splitCounts} from './card-search.js';
 import {DEFAULT_DECK_SORT,DEFAULT_DECK_STATUS,rememberDeckSort} from './deck-sort-preference.js';
 import {stacksOn,groupStacks,stackButton} from './deck-stacks.js';
@@ -79,7 +80,7 @@ export function deckCardsArea(ed,order,selected,cardMarkup,stack=null){
 
 // One card button with its ATK/DEF (relic-aware, like solo) and NEW marker. `attrs` carries the host's tap action.
 export function deckCardButton({id,index,card,run,info,image,selected,attrs,extra=''}){
- return deckCardMarkup(`<button class="cardbtn ${selected?'selected':''}" ${attrs} data-index="${index}" data-id="${id}" aria-pressed="${selected}"><img src="${image(id)}" draggable="false" loading="lazy" alt=""><span>${esc(card?.name||'')}</span>${extra}</button>`,card,run,index,info);
+ return deckCardMarkup(`<button class="cardbtn ${selected?'selected':''}" ${attrs} data-index="${index}" data-id="${id}" aria-pressed="${selected}"><img src="${image(id)}" draggable="false" loading="lazy" alt="">${shinyFoil(id)}<span>${esc(card?.name||'')}</span>${extra}</button>`,card,run,index,info);
 }
 
 // Search, reset and the two menus; render() redraws the editor.

@@ -158,6 +158,8 @@ export class TagSession {
   if(message.kind==='hello'){
    // The partner's card sleeve (sleeves.js), checked against the profile they sent; a cosmetic, never stored.
    this.partnerSleeve=partnerSleeve(this.content,message);
+   // Their shiny cards (shiny-cards.js) from the same profile; shiny-cards.js cleans the list before use.
+   this.partnerShiny=Array.isArray(message?.profile?.shiny_cards)?message.profile.shiny_cards:null;
    if(message.version===PROTOCOL&&String(message.modHash||'')!==modsInfo().hash)throw Error(modMismatchMessage(Array.isArray(message.mods)?message.mods.map(String).slice(0,20):[]));
    if(message.version!==PROTOCOL||message.contentHash!==await this.contentHash)throw Error(mismatchMessage(message.build));
    // A socket can die without the hub or the partner noticing, so only the returning side says hello. The answer goes

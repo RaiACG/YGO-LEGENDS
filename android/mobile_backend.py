@@ -310,6 +310,9 @@ def dispatch(raw):
   # A mod's duel rules may pick Master Rule 2 (mod_hooks.master_rule); the client passes it to the engine.
   import mod_hooks
   if mod_hooks.master_rule(run):run['mobile_duel']['rules']=mod_hooks.master_rule(run)
+  # Shiny cards (user, 2026-12-19): 1 in 100 per duel, one card of the player's deck turns shiny for good.
+  p=storage.profile();shiny=storage.roll_shiny(p,run['mobile_duel']['deck']+run['mobile_duel']['extra'])
+  if shiny:storage.write(storage.ROOT/'profile.json',p);run['mobile_duel']['new_shiny']=shiny
  elif action=='response':
   wrapped=isinstance(value,dict) and 'response' in value
   response=value['response'] if wrapped else value

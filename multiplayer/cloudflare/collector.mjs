@@ -31,6 +31,9 @@ export function shuffleCollectorDeck(deck,randomWord=()=>crypto.getRandomValues(
 // Card sleeve (android/web/sleeves.js, 2026-11-12): a cosmetic the opponent's client draws on this player's face-down
 // cards. Kept to its key and the one unlock that proves it (the client checks it like a Tag partner's); never trusted
 // for anything else. Older clients send none and keep the standard back.
+// Shiny cards (android/web/shiny-cards.js, 2026-12-19): the passcodes the opponent's client draws with a foil. Only
+// positive whole numbers, at most 300.
+export function shinyOf(list){if(!Array.isArray(list))return [];const out=[];for(const v of list){if(Number.isInteger(v)&&v>0&&v<1e10&&!out.includes(v))out.push(v);if(out.length>=300)break}return out}
 export function sleeveOf(s){
  if(!s||typeof s!=='object')return null;const key=s.key;
  if(Number.isInteger(key)&&key>=0&&key<1000)return Number(s.proof?.character_levels?.[key])>=6?{key,proof:{character_levels:{[key]:6}}}:null;
@@ -168,6 +171,7 @@ export class CollectorRegistry {
  if(!p){let q=v.duelist;if(this.draftMode){const modern=draftProtocol(v)>=4,generated=draftPool(q?.character,undefined,draftProtocol(v)>=2,modern&&q?.variant===1?1:0);q={...q,...generated};v.duelist=q;}if(!q||typeof v.id!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(v.id)||(!this.draftMode&&[37].includes(q.character))||q.id!==v.id||!Array.isArray(q.pool)||q.pool.length>30000||q.pool.some(id=>!cards.some(c=>c.id===id))||typeof q.name!=='string'||!q.name.trim()||q.name.length>32||typeof v.token!=='string'||v.token.length<40)throw Error('Invalid Collector.');p=this.data.players[v.id]={id:v.id,token:v.token,name:q.name,character:q.character,pool:q.pool,deck:{main:[],side:[],extra:[]},wins:0,status:'alive',history:[],room:null,...(this.draftMode?{created:Date.now(),packs:q.packs,packIds:q.packIds,...(draftProtocol(v)>=2?{loop:true}:{}),...(q.randomBoosters?.length?{randomBoosters:q.randomBoosters}:{}),...(q.variant===1?{variant:1}:{})}: {})};}
  }
  if(!p||p.token!==v.token)throw Error('Invalid Collector credentials.');
+ if('shiny' in v){const s=shinyOf(v.shiny);if(JSON.stringify(s)!==JSON.stringify(p.shiny??[])){if(s.length)p.shiny=s;else delete p.shiny}}
  if('sleeve' in v){const s=sleeveOf(v.sleeve);if(JSON.stringify(s)!==JSON.stringify(p.sleeve??null)){if(s)p.sleeve=s;else delete p.sleeve}}
  let room=p.room?this.data.rooms[p.room]:null,seat=room?.players.indexOf(p.id);const hubBefore=this.hubState(room);
  if(op==='join'&&v.watch===true&&!(room&&room.phase!=='complete')){const target=this.data.rooms[String(v.code||'').toUpperCase()];if(watchable(target)&&!target.players.includes(p.id)&&(target.phase!=='waiting'||target.players.length>=roomSize(target)))return this.reply(await this.watchTicket(target,v));}
@@ -208,12 +212,12 @@ export class CollectorRegistry {
  }
  if(op==='prizes'){if(!room||room.phase!=='complete'||room.winner!==seat)throw Error('No prizes available.');if(!room.claimed){if(!Array.isArray(v.indices)||v.indices.length!==Math.min(5,room.prizes.length)||new Set(v.indices).size!==v.indices.length||v.indices.some(i=>!Number.isInteger(i)||i<0||i>=room.prizes.length))throw Error('Choose five prize copies.');const earned=v.indices.map(i=>room.prizes[i]);p.pool.push(...earned);p.history.find(h=>h.room===room.code).cards=earned;room.claimed=true;}}
  }
- await this.persist();if(room?.hub&&this.hubState(room)!==hubBefore)this.notifyHub(room);const {token,...record}=p;return this.reply({record,seat,room:room?{...room,players:room.players.map(id=>{const x=this.data.players[id];return {id:x.id,name:x.name,character:x.character,...(x.sleeve?{sleeve:x.sleeve}:{}),...(x.variant?{variant:x.variant}:{}),...(x.randomBoosters?.length?{random:x.randomBoosters}:{})}})}:null,now:Date.now()});
+ await this.persist();if(room?.hub&&this.hubState(room)!==hubBefore)this.notifyHub(room);const {token,...record}=p;return this.reply({record,seat,room:room?{...room,players:room.players.map(id=>{const x=this.data.players[id];return {id:x.id,name:x.name,character:x.character,...(x.sleeve?{sleeve:x.sleeve}:{}),...(x.shiny?{shiny:x.shiny}:{}),...(x.variant?{variant:x.variant}:{}),...(x.randomBoosters?.length?{random:x.randomBoosters}:{})}})}:null,now:Date.now()});
  }catch(e){await this.persist();return this.reply({error:e.message},400);}}
  reply(data,status=200){return new Response(JSON.stringify(data),{status,headers})}
  // What a spectator's client needs to replay the duel as the players' clients do: the room's public fields, each player's
  // name, duelist, sleeve and Random Pack seeds, and during a duel the decks the room shuffled. Never a token or a pool.
- watchRoom(room){const out=Object.fromEntries(WATCH_FIELDS.filter(k=>room[k]!==undefined).map(k=>[k,structuredClone(room[k])]));out.hub=true;out.players=room.players.map(id=>{const x=this.data.players[id];return x?{name:x.name,character:x.character,...(x.sleeve?{sleeve:x.sleeve}:{}),...(x.variant?{variant:x.variant}:{}),...(x.randomBoosters?.length?{random:x.randomBoosters}:{})}:{name:'',character:null}});if(room.phase==='duel'&&room.decks)out.decks=structuredClone(room.decks);return out;}
+ watchRoom(room){const out=Object.fromEntries(WATCH_FIELDS.filter(k=>room[k]!==undefined).map(k=>[k,structuredClone(room[k])]));out.hub=true;out.players=room.players.map(id=>{const x=this.data.players[id];return x?{name:x.name,character:x.character,...(x.sleeve?{sleeve:x.sleeve}:{}),...(x.shiny?{shiny:x.shiny}:{}),...(x.variant?{variant:x.variant}:{}),...(x.randomBoosters?.length?{random:x.randomBoosters}:{})}:{name:'',character:null}});if(room.phase==='duel'&&room.decks)out.decks=structuredClone(room.decks);return out;}
  async watchTicket(room,v){
  if(!watchable(room))throw Error(room?.phase==='complete'||room?.cancelled?'This match has ended.':room?'This match started on an older version and cannot be watched.':'Room unavailable.');
  if((room.version??null)!==gameVersion(v)||v.net!==3)throw Error(`This room is on ${room.version?'version '+room.version:'an older version'} of the game. Spectators need the same version: update or refresh the game.`);

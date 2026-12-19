@@ -74,8 +74,10 @@ export class CollectorUI {
  }
 
  // text/plain keeps this a CORS simple request (no OPTIONS preflight); the service parses the raw body.
- async api(op,body={},d=this.duelist){const response=await fetch(`${this.endpoint}/v2/collector/${op}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:d.id,token:d.token,version:roomVersion(replayVersion),net:3,...(this.sleeve?{sleeve:this.sleeve()}:{}),...body},(_,v)=>typeof v==='bigint'?{__bigint:String(v)}:v),signal:AbortSignal.timeout(15000)});const result=await response.json();if(!response.ok){const error=Error(result.error||'Collector service unavailable.');error.status=response.status;throw error;}return result;}
+ async api(op,body={},d=this.duelist){const response=await fetch(`${this.endpoint}/v2/collector/${op}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:d.id,token:d.token,version:roomVersion(replayVersion),net:3,...(this.sleeve?{sleeve:this.sleeve()}:{}),...(this.shiny?{shiny:this.shiny()}:{}),...body},(_,v)=>typeof v==='bigint'?{__bigint:String(v)}:v),signal:AbortSignal.timeout(15000)});const result=await response.json();if(!response.ok){const error=Error(result.error||'Collector service unavailable.');error.status=response.status;throw error;}return result;}
  // The opponent's card sleeve from the room (rooms Worker, collector.mjs sleeveOf), checked like a Tag partner's.
+ // The opponent's shiny cards (shiny-cards.js, user 2026-12-19), kept by the rooms Worker like the sleeve; cleaned on use.
+ opponentShiny(){if(this.room?.size===4)return null;return this.room?.players?.[1-this.seat]?.shiny||null}
  opponentSleeve(){if(this.room?.size===4)return null;const other=this.room?.players?.[1-this.seat]?.sleeve;return other?partnerSleeve(this.content,{sleeve:other.key,profile:other.proof}):null}
  // Open listed rooms for the Join screen (room-list.js); only the list is redrawn, so a half-typed code stays.
  redrawRooms(){const list=this.root.querySelector('.room-list');if(list&&this.roomBrowser)list.outerHTML=this.roomBrowser.markup(this.content,'data-collector');}
