@@ -1,4 +1,6 @@
 {
+ "Double-Click to Play": "ダブルクリックでプレイ",
+ "Double-click a card of yours to Summon, Set or attack with it.": "自分のカードをダブルクリックすると、召喚・セット・攻撃ができます。",
  "\"Sanga of the Thunder\" + \"Kazejin\" + \"Suijin\"": "「雷魔神－サンガ」＋「風魔神－ヒューガ」＋「水魔神－スーガ」",
  "${esc(loadingTip())}": "${esc(loadingTip())}",
  "(N/A)": "―",

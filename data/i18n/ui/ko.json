@@ -1,4 +1,6 @@
 {
+ "Double-Click to Play": "더블 클릭으로 플레이",
+ "Double-click a card of yours to Summon, Set or attack with it.": "자신의 카드를 더블 클릭하면 소환, 세트 또는 공격합니다.",
  "\"Sanga of the Thunder\" + \"Kazejin\" + \"Suijin\"": "「번개 마신－썬가」 ＋ 「풍 마신－휴가」 ＋ 「수 마신－스가」",
  "${esc(loadingTip())}": "${esc(loadingTip())}",
  "(N/A)": "(N/A)",

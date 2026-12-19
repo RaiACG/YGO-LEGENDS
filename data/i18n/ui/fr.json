@@ -1,4 +1,6 @@
 {
+ "Double-Click to Play": "Double-clic pour jouer",
+ "Double-click a card of yours to Summon, Set or attack with it.": "Double-cliquez sur une de vos cartes pour l'Invoquer, la Poser ou attaquer avec.",
  "\"Sanga of the Thunder\" + \"Kazejin\" + \"Suijin\"": "\"Sanga du Tonnerre\" + \"Kazejin\" + \"Suijin\"",
  "${esc(loadingTip())}": "${esc(loadingTip())}",
  "(N/A)": "(N/A)",
