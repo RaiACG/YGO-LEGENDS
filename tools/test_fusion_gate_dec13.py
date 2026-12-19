@@ -11,7 +11,7 @@ from content import ARTIFACTS,RETIRED_ARTIFACTS,PLAYABLE_IDS
 checks=0
 def ok(value,why):
  global checks;assert value,why;checks+=1
-PIECES=('fusion_chamber','fusion_time','machine_foundry')
+PIECES=('fusion_chamber','tainted_goddess_blessing','machine_foundry')  # Tainted Goddess Blessing in place of Fusion Time (user, 2026-12-19)
 ok(rf.RECIPES['fusion_gate']==PIECES,rf.RECIPES['fusion_gate'])
 ok(ARTIFACTS['fusion_gate'][1]==sum(ARTIFACTS[p][1] for p in PIECES)==290,ARTIFACTS['fusion_gate'])
 text=ARTIFACTS['fusion_gate'][2]
