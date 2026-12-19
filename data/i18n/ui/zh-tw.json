@@ -1,6 +1,4 @@
 {
- "Double-Click to Play": "雙擊出牌",
- "Double-click a card of yours to Summon, Set or attack with it.": "雙擊自己的卡即可召喚、覆蓋或用它攻擊。",
  "\"Sanga of the Thunder\" + \"Kazejin\" + \"Suijin\"": "「雷魔神－桑卡」＋「風魔神－胡卡」＋「水魔神－斯卡」",
  "${esc(loadingTip())}": "${esc(loadingTip())}",
  "(N/A)": "(N/A)",

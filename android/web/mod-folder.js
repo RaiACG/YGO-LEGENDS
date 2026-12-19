@@ -39,6 +39,19 @@ export function keepRemoved(mod){
  if(changed)writeMarks(REMOVED,removed);
 }
 
+// "Remove all mods" (mod-recovery.js, Discord Dec 19 #49): every ZIP in the mods folder stays out, as if its mod had been
+// removed in the Mods window, until a changed ZIP (a new version) is put there. Never throws.
+export async function keepFolderRemoved(){
+ const b=bridge();if(!b)return;
+ let folder;try{folder=await b.list()}catch{return}
+ const removed=readMarks(REMOVED),seen=readMarks(SEEN);
+ for(const f of Array.isArray(folder?.files)?folder.files:[]){
+  const name=String(f?.name||'');if(!/\.(zip|ygomod)$/i.test(name))continue;
+  const mark=`${Number(f.size)||0}:${Number(f.modified)||0}`;removed[name]=mark;seen[name]=mark;
+ }
+ writeMarks(REMOVED,removed);writeMarks(SEEN,seen);
+}
+
 // Android's picker answers later, through this callback (MainActivity onActivityResult): {path} or null.
 let androidPick=null;
 globalThis.__modsFolderPicked=value=>{const done=androidPick;androidPick=null;done?.(value&&typeof value==='object'?value:null)};

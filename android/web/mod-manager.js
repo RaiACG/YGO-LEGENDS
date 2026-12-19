@@ -10,6 +10,7 @@ import {canOpenModsFolder,openModsFolder,canChooseModsFolder,chooseModsFolder,re
 import {updateRowMarkup,updateNotesMarkup,downloadUpdate,checkModUpdates,setAutoUpdate,updateInstalled} from './mod-updates.js';
 import {listBackups,requestRestore,backupsMarkup} from './mod-save-backup.js';
 import {downloadFromLink,checkLink,linkRowMarkup} from './mod-link.js';
+import {queueRemoval,removalDone,askRecovery,removeAllMods} from './mod-recovery.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // "Make a mod" opens the Mod Maker outside the game (user 2026-12-09: "a 'make a mod' button that sends to the mod maker
@@ -52,6 +53,8 @@ export async function turnOnRequired(mod,{info=getModInfo,update=updateMod,toast
  return {turned,missing,untrusted};
 }
 
+// Whether a mod is loaded in this start (its files and code in use).
+const loadedNow=id=>modsInfo().mods.some(m=>String(m.id)===String(id));
 // game: {dialog(title, html), toast(text), close()}
 export async function openModManager(game){ui=game;await render()}
 
@@ -80,7 +83,7 @@ async function render(){
  }).join('');
  ui.dialog('Mods',`<div class="mod-manager">${notes.join('')}
   <p class="muted">Select a mod's .zip file to install it.</p>
-  <div class="actions">${button('Install a mod…','import','','primary')}${button('Save copies…','backups')}${canOpenModsFolder()?button('Open mods folder','folder'):''}${canChooseModsFolder()?button('Change mods folder…','folder-choose'):''}${folderInfo?.custom?button('Default mods folder','folder-reset'):''}${mods.some(m=>m.manifest.updateUrl)?button('Check for updates','check-updates'):''}${button('Make a mod','maker')}${button('Restart game','restart')}</div>
+  <div class="actions">${button('Install a mod…','import','','primary')}${button('Save copies…','backups')}${canOpenModsFolder()?button('Open mods folder','folder'):''}${canChooseModsFolder()?button('Change mods folder…','folder-choose'):''}${folderInfo?.custom?button('Default mods folder','folder-reset'):''}${mods.some(m=>m.manifest.updateUrl)?button('Check for updates','check-updates'):''}${button('Make a mod','maker')}${mods.length?button('Remove all mods…','remove-all'):''}${button('Restart game','restart')}</div>
   ${linkRowMarkup(button)}
   <input id="mod-file" type="file" accept=".zip,.ygomod,application/zip" hidden>
   ${mods.length?`<ol class="mod-list">${rows}</ol>`:'<p class="muted">No mods installed yet.</p>'}</div>`);
@@ -199,10 +202,18 @@ document.addEventListener('click',async e=>{
   // Mods that need it are named (Dec 13): they stay installed, and the start says they miss it (mod-format.js loadOrder).
   if(act==='remove'){const mod=await getModInfo(id);if(!mod){ui.toast('This mod is no longer installed.');await render();return}
    const needers=(await listMods().catch(()=>[])).filter(m=>m.id!==mod.id&&(m.manifest.requires||[]).includes(String(mod.id))).map(m=>m.manifest.name);
-   freeIcons();ui.dialog('Remove mod',`<div class="mod-manager"><p class="mod-head">${icon(null,mod.manifest,mod.icon)}<span>Remove <b>${esc(mod.manifest.name)}</b> v${esc(mod.manifest.version)}?</span></p>${needers.length?`<p class="muted">${esc(needers.join(', '))} ${needers.length>1?'need':'needs'} it and will not load without it.</p>`:''}${mod.from?`<p class="muted">It came from ${esc(mod.from)} in the mods folder. It stays removed while that ZIP is unchanged; delete the ZIP there too if you no longer want it.</p>`:''}<div class="actions">${button('Remove','remove-confirm',mod.id,'danger')}${button('Cancel','back')}</div></div>`);return}
+   freeIcons();ui.dialog('Remove mod',`<div class="mod-manager"><p class="mod-head">${icon(null,mod.manifest,mod.icon)}<span>Remove <b>${esc(mod.manifest.name)}</b> v${esc(mod.manifest.version)}?</span></p>${needers.length?`<p class="muted">${esc(needers.join(', '))} ${needers.length>1?'need':'needs'} it and will not load without it.</p>`:''}${loadedNow(mod.id)?'<p class="muted">It is on right now, so the game restarts and removes it before it loads.</p>':''}${mod.from?`<p class="muted">It came from ${esc(mod.from)} in the mods folder. It stays removed while that ZIP is unchanged; delete the ZIP there too if you no longer want it.</p>`:''}<div class="actions">${button('Remove','remove-confirm',mod.id,'danger')}${button('Cancel','back')}</div></div>`);return}
+  // Every mod at once (Discord Dec 19 #49, mod-recovery.js): asked in its own window, then the game restarts without mods.
+  if(act==='remove-all'){if(await askRecovery('menu')!=='rebuild')return;busy('Remove all mods','Removing every mod…');
+   const result=await removeAllMods();if(!result.ok){ui.toast(result.problem);await render();return}location.reload();return}
   // The mod's ZIP in the mods folder stays out while unchanged (mod-folder.js keepRemoved), and the removal is checked:
   // a mod still listed afterwards says so instead of looking removed (Discord, Dec 13).
-  if(act==='remove-confirm'){const mod=await getModInfo(id);if(mod?.size>LARGE)busy('Remove mod',`Removing ${mod.manifest.name}…`);if(mod)keepRemoved(mod);await deleteMod(mod?.id??id);changed=true;
+  if(act==='remove-confirm'){const mod=await getModInfo(id);if(mod?.size>LARGE)busy('Remove mod',`Removing ${mod.manifest.name}…`);if(mod)keepRemoved(mod);
+   // Discord Dec 19 #49: marked first, so a removal that stops the game is finished at the next start (mod-recovery.js).
+   // A mod that is loaded right now (its files and code in use) is removed at the next start, before it loads.
+   const key=mod?.id??id;queueRemoval(key,mod?.manifest?.name);
+   if(loadedNow(key)){busy('Remove mod',`The game restarts to remove ${mod?.manifest?.name||'the mod'}…`);setTimeout(()=>location.reload(),400);return}
+   await deleteMod(key);removalDone(key);changed=true;
    if(await getModInfo(id).catch(()=>null))ui.toast('The mod could not be removed. Restart the game and try again.');else if(mod)ui.toast(`${mod.manifest.name} removed.`);
    await render();return}
  }catch(error){console.error(error);ui.toast(error.message||String(error));if(document.getElementById('mod-progress'))await render().catch(()=>{})}

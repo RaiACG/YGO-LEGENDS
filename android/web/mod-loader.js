@@ -20,6 +20,7 @@ import {keepEnglish,addLanguage,isModLanguage} from './i18n.js';
 import {levelText} from './challenge-level.js';
 import {optionValues} from './mod-options.js';
 import {testRequested,currentTest,waitForTest,watchTest,reportTest,testSave} from './mod-test.js';
+import {finishRemovals,retryRemovals,askRecovery,removeAllMods} from './mod-recovery.js';
 
 // Players get the Mods button, the mods folder and installed mods only while this is true (user, 2026-12-07: hidden in
 // 0.2.54; user, 2026-12-09: released with the Mod Maker). The mod-game test site (mod-maker-sites) always has them.
@@ -87,6 +88,14 @@ async function loadMods(){
   await activate([...needed.filter(Boolean),test.record]);
   return;
  }
+ // Discord Dec 19 #49 (mod-recovery.js): mods marked for removal go first, before anything reads them. A removal that
+ // stopped the game twice offers to remove every mod; continuing plays this start without mods and tries once more next time.
+ const removals=await finishRemovals();
+ for(const name of removals.removed)state.problems.push(`${name} was removed.`);
+ if(removals.stuck.length){
+  if(await askRecovery('removal',removals.stuck)==='rebuild'){await removeAll();return}
+  retryRemovals();state.skipped=removals.stuck;return;
+ }
  // A start that did not finish with mods on skips them once (DESIGN.md: a broken mod does not break the game).
  let crashed=false;try{crashed=!!localStorage.getItem(BOOTING)}catch{}
  // The installed apps' mods folder (mod-folder.js): new ZIPs there are installed first, so they load on this start.
@@ -106,9 +115,13 @@ async function loadMods(){
  const listed=installed.filter(m=>m.enabled&&(!m.code.length||m.trusted));
  if(!listed.length)return;
  if(!crashed)crashed=await startMarked();
- if(crashed){state.skipped=listed.map(m=>m.manifest.name);marked=true;await clearStart();return}
+ // ...and offers to remove every mod (Discord Dec 19 #49), for a mod that stops the game at each start.
+ if(crashed){state.skipped=listed.map(m=>m.manifest.name);marked=true;await clearStart();if(await askRecovery('crash',state.skipped)==='rebuild')await removeAll();return}
  // Start modded or vanilla (below): vanilla plays this start without mods and leaves them as they are in Mods.
- if(!await askStart(listed)){state.vanilla=true;state.problems.push('This start is vanilla: your mods are off until you restart the game.');return}
+ // "Remove all mods…" there asks once more before it removes them (Discord Dec 19 #49); Back returns to the choice.
+ let start;while((start=await askStart(listed))==='remove'&&await askRecovery('menu')!=='rebuild');
+ if(start==='remove'){await removeAll();return}
+ if(!start){state.vanilla=true;state.problems.push('This start is vanilla: your mods are off until you restart the game.');return}
  // Marked before the mods' files are read (Dec 14). Before, the mark was set only once they were read and merged, so a
  // start that stopped while reading or merging a large mod was not seen, and every start after it stopped the same way.
  await markStart();
@@ -123,6 +136,12 @@ async function loadMods(){
  if(!enabled.length){await clearStart();return}
  await activate(enabled);
  if(!state.active)await clearStart();
+}
+// Every mod gone (mod-recovery.js removeAllMods): this start goes on as the plain game.
+async function removeAll(){
+ const result=await removeAllMods({clearMark:()=>{marked=true;return clearStart()}});
+ state.skipped=null;installedMods=[];
+ state.problems.push(result.ok?'All mods were removed: the game is as it came. Your saves stayed.':result.problem);
 }
 // A large mod's pictures and sounds are Blobs the browser keeps in files of its own (mod-zip.js readZipBlob). If the
 // device removed those files (storage cleanup, a full disk), every picture of the mod fails to load with nothing said
@@ -166,10 +185,11 @@ export function askStart(mods){
    box.innerHTML=`<div style="width:min(92vw,440px);padding:22px 24px;border:1px solid #bcdff6;border-radius:12px;background:#0f2133;text-align:center;box-sizing:border-box">
 <h2 id="mod-start-title" style="margin:0 0 8px;font-size:21px;color:#bcdff6">Start with mods?</h2><p style="margin:0 0 18px;line-height:1.45;color:#dfeaf3"></p>
 <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button type="button" data-start="modded" style="${button};background:#bcdff6;color:#0f2133">Start modded</button>
-<button type="button" data-start="vanilla" style="${button};background:transparent;color:#bcdff6">Start vanilla</button></div></div>`;
+<button type="button" data-start="vanilla" style="${button};background:transparent;color:#bcdff6">Start vanilla</button>
+<button type="button" data-start="remove" style="${button};background:transparent;color:#bcdff6;border-style:dashed">Remove all mods…</button></div></div>`;
    const names=mods.map(m=>m.manifest.name),shown=names.slice(0,5).join(', ')+(names.length>5?` and ${names.length-5} more`:'');
    box.querySelector('p').textContent=`On: ${shown}. Start vanilla plays this start without mods; they stay on in Mods for the next start.`;
-   box.addEventListener('click',event=>{const choice=event.target.closest?.('[data-start]')?.dataset.start;if(choice)done(choice==='modded')});
+   box.addEventListener('click',event=>{const choice=event.target.closest?.('[data-start]')?.dataset.start;if(choice)done(choice==='remove'?'remove':choice==='modded')});
    doc.addEventListener('keydown',onKey,true);
    doc.body.append(box);box.querySelector('[data-start="modded"]').focus();
    frame=requestAnimationFrame(poll);

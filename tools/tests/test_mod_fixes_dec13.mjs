@@ -209,7 +209,8 @@ beforeFetch=null;
 // The Mods window: Remove of a mod with a number id goes through, and says so.
 {
  const src=fs.readFileSync(path.join(ROOT,'android/web/mod-manager.js'),'utf8');
- assert.match(src,/if\(mod\)keepRemoved\(mod\);await deleteMod\(mod\?\.id\?\?id\)/,'Remove keeps the folder ZIP out and deletes the stored key');
+ // Discord Dec 19 #49: marked for removal first (mod-recovery.js), then deleted (or at the next start when it is loaded).
+ assert.match(src,/if\(mod\)keepRemoved\(mod\);[\s\S]{0,400}const key=mod\?\.id\?\?id;queueRemoval\(key[\s\S]{0,300}await deleteMod\(key\)/,'Remove keeps the folder ZIP out and deletes the stored key');
  assert.match(src,/The mod could not be removed/,'a removal that did not happen says so');
  assert.match(src,/listMods\(\{repair:true\}\)/,'the Mods window lists mods without a meta record');
 }
