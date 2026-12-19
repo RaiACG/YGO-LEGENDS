@@ -3688,7 +3688,7 @@ async function action(a,el={dataset:{}},silent=false){
 
  if(!silent&&['settings','duel-settings'].includes(a)){playUISound('inspect-open');silent=true;}else if(!silent&&['title','pause-title','pause'].includes(a)){menuSelectionSound();silent=true;}
 
- if(a==='log'){dialog('Duel log',duelLogMarkup(engine?.logs||[],content.cards,image));return}
+ if(a==='log'){/* The song that is playing, at the top of the log (Colonelwheel on Discord, Dec 17; user, Dec 19) */const song=state.settings?.music&&!music.paused&&currentPick?soundtrackById(currentPick):null,songLine=currentPick&&state.settings?.music&&!music.paused?`<p class="log-song"><span aria-hidden="true">♪</span> ${esc(song?.title||currentPick)}${song?.game?` <small>${esc(song.game)}</small>`:''}</p>`:'';dialog('Duel log',songLine+duelLogMarkup(engine?.logs||[],content.cards,image));return}
 
  if(a==='log-action'){
 
