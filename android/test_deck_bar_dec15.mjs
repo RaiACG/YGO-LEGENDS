@@ -116,13 +116,13 @@ for(const f of ['paper/board.webp','paper/paper.webp','duel-looks/paper.webp']){
  const size=fs.statSync(new URL('../assets/ui/'+f,import.meta.url)).size;
  assert.ok(size>500&&size<20000,`${f} stays small (${size} bytes)`);
 }
-// The Next duel arrow is never pinned (user, Dec 15): it moves up with the cards, cut off at its own top edge, and comes
-// back with them. In the split view it follows the Collection.
-{const arrow={offsetHeight:58,dataset:{},style:{}},list={scrollTop:20,matches:s=>s.split(',').length===2&&s.includes('.collection-pane>.deck-split-scroll'),closest:()=>({querySelector:()=>arrow})};
- bar.scrollDeckArrow(list);assert.equal(arrow.style.transform,'translateY(-20px)');assert.match(arrow.style.clipPath,/^inset\(20px /);assert.equal(arrow.style.visibility,'');
- list.scrollTop=900;bar.scrollDeckArrow(list);assert.equal(arrow.style.visibility,'hidden','gone once its height has scrolled by');
- list.scrollTop=0;bar.scrollDeckArrow(list);assert.deepEqual([arrow.style.transform,arrow.style.clipPath,arrow.style.visibility],['','',''],'back at the top');
- bar.scrollDeckArrow({scrollTop:40,matches:()=>false});assert.equal(arrow.style.transform,'','other lists leave it alone')}
+// The Next duel arrow is pinned (user, Dec 19): scrolling the cards leaves it where it is, nothing listens to scrolling,
+// and an arrow the old scroll-away code had moved is put back.
+{const arrow={offsetHeight:58,dataset:{},style:{}},list={scrollTop:900,closest:()=>({querySelector:()=>arrow})};
+ bar.scrollDeckArrow(list);assert.deepEqual([arrow.style.transform,arrow.style.clipPath,arrow.style.visibility],[undefined,undefined,undefined],'scrolling leaves the arrow alone');
+ arrow.dataset.scrolled='58';Object.assign(arrow.style,{transform:'translateY(-58px)',clipPath:'inset(58px -6px -6px -6px)',visibility:'hidden'});
+ bar.scrollDeckArrow(list);assert.deepEqual([arrow.style.transform,arrow.style.clipPath,arrow.style.visibility,arrow.dataset.scrolled],['','','',undefined],'an arrow moved away comes back');
+ const src=fs.readFileSync(new URL('./web/deck-bar.js',import.meta.url),'utf8');assert.doesNotMatch(src,/addEventListener\('scroll'/,'no scroll listener moves the arrow')}
 assert.match(read('./web/card-search.js'),/kind==='deck-pane'&&page\?\.deckTools/,'only the Deck pane has the clear deck button');
 const tagUi=read('./web/tag-ui.js');
 assert.match(tagUi,/<\/div>\$\{ready\}<\/div>\$\{bountyBanner\(r\)\}\$\{deckToolbar/,"Tag's arrow is in the editor, not on the page");

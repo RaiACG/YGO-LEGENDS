@@ -150,22 +150,15 @@ function applySearch(key,value){
  if(next&&next!==document.activeElement){next.focus({preventScroll:true});try{next.setSelectionRange(at[0],at[1])}catch{}}
 }
 // ---- the Next duel arrow ----
-// Never pinned (user, Dec 15: "never pin the arrow ever in general, it should always scroll with the screen"): the arrow
-// keeps its place beside the filter rows, but moves up with the cards and is cut off at its own top edge, so it leaves
-// like the first row does and comes back at the top of the list. In the split view it follows the Collection, the pane
-// under it. One transform on one element per scroll event; nothing here is measured again once it is out of sight.
+// Pinned (user, Dec 19: "pin the arrow for next duel to the top of the screen so it stays constantly and doesn't
+// disappear when you scroll down"; this replaces the Dec 15 "never pin" call). The arrow sits in the editor's header,
+// which stays put while only the cards scroll, so it needs nothing on scroll. This clears what the old scroll-away code
+// left on an arrow; nothing listens to scrolling any more.
 export function scrollDeckArrow(list){
- if(!list?.matches?.('.draft-card-scroll:not(.deck-split),.collection-pane>.deck-split-scroll'))return;
- const arrow=list.closest('.page')?.querySelector('.deck-count-arrow');if(!arrow)return;
- const height=arrow.offsetHeight||60,by=Math.max(0,Math.min(Math.round(list.scrollTop),height));
- if((+arrow.dataset.scrolled||0)===by)return;
- arrow.dataset.scrolled=by;
- arrow.style.transform=by?`translateY(${-by}px)`:'';
- arrow.style.clipPath=by?`inset(${by}px -6px -6px -6px)`:'';
- arrow.style.visibility=by>=height?'hidden':'';
+ const arrow=list?.closest?.('.page')?.querySelector('.deck-count-arrow');if(!arrow||!arrow.dataset.scrolled)return;
+ delete arrow.dataset.scrolled;arrow.style.transform=arrow.style.clipPath=arrow.style.visibility='';
 }
 if(typeof document!=='undefined'&&document.addEventListener){
- document.addEventListener('scroll',e=>scrollDeckArrow(e.target),{capture:true,passive:true});
  document.addEventListener('click',e=>{
   const b=e.target?.closest?.('[data-deck-bar]');if(!b)return;
   const kind=b.dataset.deckBar,key=b.dataset.deckBarKey;

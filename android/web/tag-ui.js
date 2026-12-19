@@ -285,7 +285,7 @@ export class TagUI {
   const tradeVote=this.tab==='deck'&&r.round>0&&v.trade?.available!==false?button(v.trade?.status==='received'?'Cards received':`Trade ${v.trade?.votes.filter(Boolean).length||0}/2${v.trade?.votes[v.seat]?' ✓':''}`,v.trade?.status==='received'?'trade-receipt':'trade-vote',`class="tag-trade-vote" ${waiting||this.working?'disabled':''}`):'';
   const tradeTool=(inShop?button('Back to shop','shop-back','class="tag-back-shop"'):'')+tradeVote;
 
-  // The deck tab's arrow sits in the editor, beside the filter rows (user, Dec 15: never pinned; deck-bar.js scrolls it).
+  // The deck tab's arrow sits in the editor, beside the filter rows (pinned with the header: user, Dec 19).
   this.root.innerHTML=this.header(body+(this.tab==='deck'&&!c.copycat?'':ready),tools+tradeTool+(this.tab==='deck'&&!fixed&&!this.isCollector?button(`<svg class="navigation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${floppyIcon}</svg>`,'deck-slots','class="navigation-icon-button" aria-label="Saved decks" title="Saved decks"'):'')+(this.tab==='deck'?button(relicEyeIcon,'relics','class="navigation-icon-button" aria-label="Relics" title="Relics"'):''),'tag-offline-draft'+(boss&&this.tab!=='deck'?' boss':''));if(this.tab!=='deck')mountRunProgress(this.root.querySelector('.tag-page'),r,{content:this.content,dialog:(t,h)=>this.dialog(t,h)});
 
   // Both bosses spin together; after a reroll only the new boss spins.

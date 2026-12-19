@@ -5552,7 +5552,7 @@ button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px 
    it does on the desktop deck editor just without being split (unless the settings are set to split view)"): the page's
    own buttons float at the top right, the filter bar takes the row beside them, the count sits under the search box
    and the arrow hangs under the buttons, as in solo. --deck-tools is the buttons' width (deck-editor-view.js measures it).
-   Only the card area scrolls, and the arrow moves up with it (scrollDeckArrow in deck-bar.js). */
+   Only the card area scrolls; the arrow stays pinned in the header (user, Dec 19). */
 @media(min-width:701px),(orientation:landscape){
  .draft-deck-page{position:relative}
  #app .draft-deck-page>header{position:absolute;top:max(6px,var(--safe-top,0px));right:max(12px,var(--safe-right,0px));left:auto;z-index:8;width:auto;min-height:0;padding:0;margin:0;gap:5px;flex-wrap:nowrap;background:none;border:0;box-shadow:none}
