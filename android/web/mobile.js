@@ -1483,14 +1483,16 @@ function checkDraftSplit(){
  if(total!==draftSplit){draftSplit=total;renderDraft()}
 }
 let draftSplitTimer=0;window.addEventListener('resize',()=>{clearTimeout(draftSplitTimer);draftSplitTimer=setTimeout(()=>{if(screen==='draft')checkDraftSplit()},200)},{passive:true});
-function updateSplitPanes(r){
+// scrolls: positions read by updateDraft before it wrote anything (perf, Dec 19): read after the counts and marks
+// change, scrollTop restyled the whole editor once more on every tap.
+function updateSplitPanes(r,scrolls){
  const area=app.querySelector('.deck-split');if(!area)return;
- const scrolls=saveDeckScroll(area);area.innerHTML=splitDeckPanes(r);restoreDeckScroll(area,scrolls);markGoldenCards(app,r);
+ scrolls||=saveDeckScroll(area);area.innerHTML=splitDeckPanes(r);restoreDeckScroll(area,scrolls);markGoldenCards(app,r);
 }
 
 // Stacks (deck-stacks.js) change shape on every tap, so the grid is rebuilt; every scroll position is put back.
 function updateStackedGrid(r){const grid=app.querySelector('.draft-card-scroll .cardgrid'),scrollers=[...app.querySelectorAll('.draft-card-scroll,.draft-scroll')],tops=scrollers.map(s=>s.scrollTop);if(!grid)return;grid.innerHTML=draftGridCards(r,true);scrollers.forEach((s,n)=>s.scrollTop=tops[n]);markGoldenCards(app,r)}
-function updateDraft(){if(screen!=='draft')return;const r=state.run,main=r.selected.filter(i=>!isExtraDeckCard(card(r.pool[i]))).length;const minimum=deckMinimum(r,content.characters[r.character]),arrow=document.querySelector('.deck-count-arrow');if(arrow){const fixed=fixedDeck(r,character()),short=!fixed&&main<minimum;arrow.disabled=!fixed&&main>deckMaximum(r,content.characters[r.character]);arrow.classList.toggle('needs-fill',short);arrow.dataset.do=short?'deck-fill':'routes';arrow.querySelector('strong').textContent=`${main}/${minimum}+`;arrow.setAttribute('aria-label',`${main}/${minimum}+ main deck cards — Next duel`);markGoldenCards(app,r);deckReadyFeedback(app,main,minimum);}paintDraftCounts(r,main);drawModDeckSections(app);if(draftSplit)return updateSplitPanes(r);if(stacksOn())return updateStackedGrid(r);document.querySelectorAll('[data-pick]').forEach(el=>{const active=r.selected.includes(+el.dataset.pick);el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))})}
+function updateDraft(){if(screen!=='draft')return;const scrolls=draftSplit?saveDeckScroll(app.querySelector('.deck-split')):null;const r=state.run,main=r.selected.filter(i=>!isExtraDeckCard(card(r.pool[i]))).length;const minimum=deckMinimum(r,content.characters[r.character]),arrow=document.querySelector('.deck-count-arrow');if(arrow){const fixed=fixedDeck(r,character()),short=!fixed&&main<minimum;arrow.disabled=!fixed&&main>deckMaximum(r,content.characters[r.character]);arrow.classList.toggle('needs-fill',short);arrow.dataset.do=short?'deck-fill':'routes';arrow.querySelector('strong').textContent=`${main}/${minimum}+`;arrow.setAttribute('aria-label',`${main}/${minimum}+ main deck cards — Next duel`);markGoldenCards(app,r);deckReadyFeedback(app,main,minimum);}paintDraftCounts(r,main);drawModDeckSections(app);if(draftSplit)return updateSplitPanes(r,scrolls);if(stacksOn())return updateStackedGrid(r);document.querySelectorAll('[data-pick]').forEach(el=>{const active=r.selected.includes(+el.dataset.pick);el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))})}
 
 let draftTap=null,draftPointer=null;
 
