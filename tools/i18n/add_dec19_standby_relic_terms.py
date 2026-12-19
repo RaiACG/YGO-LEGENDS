@@ -11,7 +11,8 @@ runpy.run_path(str(ROOT / 'tools/safe_write.py'))['install']()
 LANGS = ['de', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'zh', 'zh-tw', 'ar', 'tr']
 SOURCES = {'toon_premiere': 'artifact_expansion.py', 'toon_kingdom': 'relic_fusions.py', 'ocean_dominion': 'relic_fusions.py',
            'heavenly_court': 'relics_dec9.py', 'harpie_nest': 'relic_fusions.py', 'my_pride_and_soul': 'relic_fusions.py',
-           'thousand_hand_rite': 'relics_dec10.py'}
+           'thousand_hand_rite': 'relics_dec10.py', 'pyramid_of_lightning': 'artifact_expansion.py',
+           'chimera_sphinx': 'relic_fusions.py'}
 E = "Once per Duel, during either player's Standby Phase, if you have "
 TOON_OLD = 'At the start of each Duel, place 1 "Toon World" from your Deck face-up in your Spell & Trap Zone.'
 TOON_NEW = E + '"Toon World" in your Deck: Place it face-up in your Spell & Trap Zone.'
@@ -39,7 +40,35 @@ TOON = {
  'tr': ('Her Düellonun başında Destenizden 1 "Toon Dünyası" kartını Büyü ve Tuzak Bölgenize açık olarak yerleştirin.',
         'Düello başına bir kez, herhangi bir oyuncunun Bekleme Aşaması sırasında, Destende "Toon Dünyası" varsa: Onu Büyü ve Tuzak Bölgene açık olarak yerleştir.'),
 }
+PYRAMID_OLD = 'At the start of each Duel, place 1 "Pyramid of Light" face-up in your Spell & Trap Zone.'
+PYRAMID_NEW = E + '"Pyramid of Light" in your Deck: Place it face-up in your Spell & Trap Zone.'
+PYRAMID = {
+ 'de': ('Lege zu Beginn jedes Duells 1 „Lichtpyramide“ offen in deine Zauber- & Fallenzone.',
+        'Einmal pro Duell, während der Standby Phase eines beliebigen Spielers, falls sich „Lichtpyramide“ in deinem Deck befindet: Lege sie offen in deine Zauber- & Fallenzone.'),
+ 'es': ('Al inicio de cada Duelo, coloca boca arriba en tu Zona de Mágicas y Trampas 1 "Pirámide de Luz".',
+        'Una vez por Duelo, durante la Standby Phase de cualquier jugador, si tienes "Pirámide de Luz" en tu Deck: colócala boca arriba en tu Zona de Mágicas y Trampas.'),
+ 'fr': ('Au début de chaque Duel, placez face recto 1 « Pyramide de Lumière » dans votre Zone Magie & Piège.',
+        'Une fois par Duel, durant la Standby Phase de n\'importe quel joueur, si vous avez « Pyramide de Lumière » dans votre Deck : placez-la face recto dans votre Zone Magie & Piège.'),
+ 'it': ('All\'inizio di ogni Duello, posiziona scoperta 1 "Piramide di Luce" nella tua Zona Magie & Trappole.',
+        'Una volta per Duello, durante la Standby Phase di qualsiasi giocatore, se hai "Piramide di Luce" nel tuo Deck: posizionala scoperta nella tua Zona Magie & Trappole.'),
+ 'ja': ('デュエル開始時、「光のピラミッド」1枚を自分の魔法＆罠ゾーンに表側表示で置く。',
+        'デュエル中に1度、お互いのスタンバイフェイズに、自分のデッキに「光のピラミッド」がある場合、それを自分の魔法＆罠ゾーンに表側表示で置く。'),
+ 'ko': ('듀얼 개시시, "빛의 피라미드" 1장을 자신의 마법 & 함정 존에 앞면 표시로 놓는다.',
+        '듀얼 중에 1번, 서로의 스탠바이 페이즈에, 자신의 덱에 "빛의 피라미드"가 있을 경우, 그것을 자신의 마법 & 함정 존에 앞면 표시로 놓는다.'),
+ 'pt': ('No início de cada Duelo, coloque 1 "Pirâmide de Luz" em sua Zona de Magias & Armadilhas em posição de face para cima.',
+        'Uma vez por Duelo, durante a Fase de Apoio de qualquer jogador, se você tiver "Pirâmide de Luz" no seu Deck: coloque-a em sua Zona de Magias & Armadilhas com a face para cima.'),
+ 'zh': ('每场决斗开始时，把1张「光之金字塔」表侧表示放置在自己的魔法与陷阱区域。',
+        '每场决斗1次，双方的准备阶段，自己卡组有「光之金字塔」的场合，把那张表侧表示放置在自己的魔法与陷阱区域。'),
+ 'zh-tw': ('每場決鬥開始時，把1張「光之金字塔」正面表示放置在自己的魔法與陷阱區域。',
+           '每場決鬥1次，雙方的準備階段，自己牌組有「光之金字塔」的場合，把那張正面表示放置在自己的魔法與陷阱區域。'),
+ 'ar': ('في بداية كل مبارزة، ضع "هرمًا ضوئيًا" واحدًا مكشوفًا في منطقة السحر والفخاخ الخاصة بك.',
+        'مرة واحدة في كل مبارزة، أثناء مرحلة الاستعداد لأي لاعب، إذا كان لديك "هرم الضوء" في مجموعتك: ضعه مكشوفًا في منطقة السحر والفخاخ الخاصة بك.'),
+ 'tr': ('Her Düellonun başında Büyü ve Tuzak Bölgenize açık olarak 1 "Işık Piramidi" yerleştirin.',
+        'Düello başına bir kez, herhangi bir oyuncunun Bekleme Aşaması sırasında, Destende "Işık Piramidi" varsa: Onu Büyü ve Tuzak Bölgene açık olarak yerleştir.'),
+}
 CHANGES = {
+ 'pyramid_of_lightning': (PYRAMID_OLD, PYRAMID_NEW, PYRAMID),
+ 'chimera_sphinx': (PYRAMID_OLD, PYRAMID_NEW, PYRAMID),
  'toon_premiere': (TOON_OLD, TOON_NEW, TOON),
  'toon_kingdom': (TOON_OLD, TOON_NEW, TOON),
  'ocean_dominion': ('At the start of each Duel, place 1 "Umi" or "A Legendary Ocean" from your Deck face-up in your Field Zone.',
@@ -173,8 +202,8 @@ CHANGES = {
 def source_text(key):
     import relic_fusions, relics_dec9, relics_dec10, artifact_expansion  # noqa: F401
     from content import ARTIFACTS
-    if key == 'toon_premiere':
-        return ARTIFACTS['toon_premiere'][2]
+    if SOURCES[key] == 'artifact_expansion.py':
+        return ARTIFACTS[key][2]
     for mod in (relic_fusions, relics_dec9, relics_dec10):
         for k, _, t, *_ in mod.FUSED:
             if k == key:

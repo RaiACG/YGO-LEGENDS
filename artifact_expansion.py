@@ -68,8 +68,8 @@ def install(artifact):
  artifact('bounty_list','Bounty List',50,'Each Duel, receive a random bounty objective in the deck editor. Complete it to earn a random 50–120 coins.','WANTED: Seeker of Sinful Spoils','bounty_list',0,'economy')
  artifact('loyalty','Loyalty',100,'Your opponent cannot take control of monsters you control.','Blindly Loyal Goblin','loyalty',0,'defense')
  # Sphinx relics (user, 2026-11-23, for Anubis' Pyramid of Light Sphinxes); with all three they fuse into Chimera Sphinx.
- # Pyramid of Lightning's Pyramid comes from outside the Duel, as Final Hour's Final Countdown does (artifact_effects.py).
- artifact('pyramid_of_lightning','Pyramid of Lightning',60,'At the start of each Duel, place 1 "Pyramid of Light" face-up in your Spell & Trap Zone.','Pyramid of Light','starting_pyramid',0,'draw')
+ # Pyramid of Lightning's Pyramid comes from your Deck during either player's Standby Phase (Discord Dec 19 #11; artifact_effects.py).
+ artifact('pyramid_of_lightning','Pyramid of Lightning',60,'Once per Duel, during either player\'s Standby Phase, if you have "Pyramid of Light" in your Deck: Place it face-up in your Spell & Trap Zone.','Pyramid of Light','starting_pyramid',0,'draw')
  artifact('bond_of_egypt','Bond of Egypt',80,'If you Normal or Tribute Summon a "Sphinx" monster: Add 1 "Sphinx" card, or 1 card that mentions "Sphinx" in its text, from your Deck to your hand.','Sphinx Teleia','sphinx_search',0,'draw')
  # Ra support (user, 2026-11-25, after Thronior's "one standard relic and one fused relic" for The Winged Dragon of Ra).
  # Sun's Judgment counts every LP payment, not only Ra's, so other LP-cost decks can use it (user).

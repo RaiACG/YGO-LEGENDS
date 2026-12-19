@@ -36760,5 +36760,17 @@
   "en": "Ritual Monsters in your Main Deck are placed in your Extra Deck instead. Once per Duel, during either player's Standby Phase, if you have a Ritual Monster in your Extra Deck: Special Summon 1 of them at random, ignoring its Summoning conditions. You can Ritual Summon Ritual Monsters from your Extra Deck with Ritual Spell Cards in your hand, by banishing monsters from your hand or GY whose total Levels equal or exceed its Level instead of Tributing. Each time a Ritual Monster is Special Summoned to your field: Draw 2 cards.",
   "kind": "exact",
   "ctx": "relic effect (thousand_hand_rite)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"Pyramid of Light\" in your Deck: Place it face-up in your Spell & Trap Zone.",
+  "kind": "exact",
+  "ctx": "relic effect (pyramid_of_lightning)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"Pyramid of Light\" in your Deck: Place it face-up in your Spell & Trap Zone. \"Pyramid of Light\" you control cannot be destroyed by card effects. If you Normal or Tribute Summon a \"Sphinx\" monster: Special Summon 1 \"Sphinx\" monster, or 1 monster that mentions \"Sphinx\" in its text, from your Deck, ignoring its Summoning conditions. \"Sphinx\" monsters in your hand become Level 4.",
+  "kind": "exact",
+  "ctx": "relic effect (chimera_sphinx)"
  }
 ]

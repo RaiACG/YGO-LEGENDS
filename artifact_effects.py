@@ -211,10 +211,15 @@ end'''
   end)
   fc:RegisterEffect(e)'''+finish+'''
 end'''
- # Sphinx relics (user, 2026-11-23). Pyramid of Lightning: a new "Pyramid of Light" from outside the Duel (not the Deck's,
- # as Final Hour's Final Countdown) goes face-up into the Spell & Trap Zone. Chimera Sphinx shares it (relic_fusions.py).
- if kind=='starting_pyramid':return f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() if Duel.GetLocationCount(0,LOCATION_SZONE)>0 then local tc=Duel.CreateToken(0,{PYRAMID_OF_LIGHT}) --[[relic-hint]] Duel.MoveToField(tc,0,0,LOCATION_SZONE,POS_FACEUP,true) end end) Duel.RegisterEffect(e,0) end'''
+ # Sphinx relics (user, 2026-11-23). Pyramid of Lightning: "Pyramid of Light" goes face-up into the Spell & Trap Zone.
+ # Discord Dec 19 #11 (user: "from your deck", "trigger during the standby phase so there are no issues in tag duels"):
+ # once per Duel, during either player's Standby Phase with a Pyramid in the Deck and a free zone (user, Dec 19, as the other
+ # start-of-Duel relics: approved_relic_effects.standby_once), the Deck's own Pyramid is placed (it used to be a new one from
+ # outside the Duel at the start of the Duel). Chimera Sphinx shares it (relic_fusions.py).
+ if kind=='starting_pyramid':
+  from approved_relic_effects import standby_once
+  return standby_once(f'Duel.GetLocationCount(0,LOCATION_SZONE)>0 and Duel.IsExistingMatchingCard(Card.IsCode,0,LOCATION_DECK,0,1,nil,{PYRAMID_OF_LIGHT})',
+   f'local tc=Duel.GetFirstMatchingCard(Card.IsCode,0,LOCATION_DECK,0,nil,{PYRAMID_OF_LIGHT}) --[[relic-hint]] Duel.MoveToField(tc,0,0,LOCATION_SZONE,POS_FACEUP,true)')
  # Bond of Egypt: a Normal or Tribute Summon of a "Sphinx" monster (set code 0x5c) adds 1 "Sphinx" card, or a card whose text
  # mentions one (SPHINX_MENTIONS), from the Deck. Tribute Sets are not Summons and do not count.
  if kind=='sphinx_search':return f'''do local function search(c) return (c:IsSetCard({SET_SPHINX}) or c:IsCode({SPHINX_MENTIONS})) and c:IsAbleToHand() end

@@ -1,4 +1,5 @@
-// Sphinx relics (user, 2026-11-23): Pyramid of Lightning places a "Pyramid of Light" from outside the Duel; Shadow of Anubis
+// Sphinx relics (user, 2026-11-23): Pyramid of Lightning places the Deck's "Pyramid of Light" during either player's Standby Phase
+// (Discord Dec 19 #11; it was a new one from outside the Duel at the start of the Duel); Shadow of Anubis
 // makes "Sphinx" monsters in the hand Level 4 while you control Andro Sphinx or Sphinx Teleia; Bond of Egypt searches a
 // Sphinx card on a Normal Summon of a Sphinx; Chimera Sphinx (all three fused) keeps the Pyramid from card effects, makes
 // hand Sphinxes Level 4 always and Special Summons a Sphinx from the Deck, ignoring its Summoning conditions.
@@ -25,16 +26,18 @@ async function duel(artifacts,hand,deck,plan,extra=''){
 const summon=(m,code)=>{const at=m.summons.findIndex(c=>c.code===code);return at>=0&&{type:R.SELECT_IDLECMD,action:I.SELECT_SUMMON,index:at}};
 const special=(m,code)=>{const at=m.special_summons.findIndex(c=>c.code===code);return at>=0&&{type:R.SELECT_IDLECMD,action:I.SELECT_SPECIAL_SUMMON,index:at}};
 
-// Pyramid of Lightning: a new Pyramid face-up from the start, none taken from the Deck, so Andro Sphinx can come out.
+// Pyramid of Lightning: the Deck's Pyramid goes face-up during the Standby Phase, so Andro Sphinx can come out.
 let e=await duel(['pyramid_of_lightning'],[ANDRO],[PYRAMID],()=>null);
-assert.equal(own(e,L.SZONE,PYRAMID).filter(c=>c.position&5).length,1,'Pyramid of Light starts face-up');
-assert.equal(own(e,L.DECK,PYRAMID).length,1,'the Deck\'s Pyramid stays in the Deck');
+assert.equal(own(e,L.SZONE,PYRAMID).filter(c=>c.position&5).length,1,'Pyramid of Light is placed face-up');
+assert.equal(own(e,L.DECK,PYRAMID).length,0,'it is the Deck\'s Pyramid (Discord Dec 19 #11)');
 assert(e.pending.special_summons.some(c=>c.code===ANDRO),'Andro Sphinx can be Special Summoned');checks+=3;e.destroy();
+e=await duel(['pyramid_of_lightning'],[ANDRO],[],()=>null);
+assert.equal(own(e,L.SZONE,PYRAMID).length,0,'no Pyramid in the Deck: none from outside the Duel (Discord Dec 19 #11)');checks++;e.destroy();
 e=await duel([],[ANDRO],[],()=>null);
 assert.equal(own(e,L.SZONE,PYRAMID).length,0,'no relic, no Pyramid');assert(!e.pending.special_summons.some(c=>c.code===ANDRO));checks+=2;e.destroy();
 
 // Shadow of Anubis: with Andro Sphinx out, Sphinx Teleia in the hand is Level 4 and Normal Summons without Tributes.
-const level=artifacts=>duel(artifacts,[ANDRO,TELEIA],[],(e,m)=>own(e,L.MZONE,ANDRO).length?null:special(m,ANDRO));
+const level=artifacts=>duel(artifacts,[ANDRO,TELEIA],[PYRAMID],(e,m)=>own(e,L.MZONE,ANDRO).length?null:special(m,ANDRO));
 e=await level(['pyramid_of_lightning']);
 assert.equal(own(e,L.HAND,TELEIA)[0].level,10,'Teleia is Level 10 without Shadow of Anubis');assert(!e.pending.summons.some(c=>c.code===TELEIA));checks+=2;e.destroy();
 e=await level(['pyramid_of_lightning','shadow_of_anubis']);
@@ -44,18 +47,18 @@ assert.equal(own(e,L.HAND,TELEIA)[0].level,10,'no Andro Sphinx or Sphinx Teleia 
 
 // Bond of Egypt: Normal Summoning Teleia adds a Sphinx card (Theinen, the only one in the Deck) to the hand.
 let done=false;
-e=await duel(['pyramid_of_lightning','shadow_of_anubis','bond_of_egypt'],[ANDRO,TELEIA],[THEINEN],(e,m)=>{
+e=await duel(['pyramid_of_lightning','shadow_of_anubis','bond_of_egypt'],[ANDRO,TELEIA],[THEINEN,PYRAMID],(e,m)=>{
  if(!own(e,L.MZONE,ANDRO).length)return special(m,ANDRO);if(!done){done=true;return summon(m,TELEIA)}return null});
 assert.equal(own(e,L.MZONE,TELEIA).length,1,'Teleia was Normal Summoned');assert.equal(own(e,L.HAND,THEINEN).length,1,'Theinen was added from the Deck');assert.equal(own(e,L.DECK,THEINEN).length,0);checks+=3;e.destroy();
 
 // Chimera Sphinx: Teleia is Level 4 with nothing on the field; its Normal Summon brings Theinen out of the Deck.
 done=false;
-e=await duel(['chimera_sphinx'],[TELEIA],[THEINEN],(e,m)=>{if(!done){done=true;return summon(m,TELEIA)}return null});
+e=await duel(['chimera_sphinx'],[TELEIA],[THEINEN,PYRAMID],(e,m)=>{if(!done){done=true;return summon(m,TELEIA)}return null});
 assert.equal(own(e,L.SZONE,PYRAMID).filter(c=>c.position&5).length,1,'Chimera Sphinx places the Pyramid');
 assert.equal(own(e,L.MZONE,TELEIA).length,1,'Teleia was Normal Summoned without Tributes');
 assert.equal(own(e,L.MZONE,THEINEN).length,1,'Theinen was Special Summoned from the Deck, ignoring its Summoning conditions');checks+=3;e.destroy();
 // The Pyramid cannot be destroyed by card effects.
-const kill=`do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY) e:SetOperation(function(e) e:Reset() Duel.Destroy(Duel.GetMatchingGroup(Card.IsCode,0,LOCATION_SZONE,0,nil,${PYRAMID}),REASON_EFFECT) end) Duel.RegisterEffect(e,0) end`;
-e=await duel(['chimera_sphinx'],[],[],()=>null,kill);assert.equal(own(e,L.SZONE,PYRAMID).length,1,'Chimera Sphinx keeps the Pyramid');checks++;e.destroy();
-e=await duel(['pyramid_of_lightning'],[],[],()=>null,kill);assert.equal(own(e,L.SZONE,PYRAMID).length,0,'Pyramid of Lightning alone does not protect it');checks++;e.destroy();
+const kill=`do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_MAIN1) e:SetOperation(function(e) e:Reset() Duel.Destroy(Duel.GetMatchingGroup(Card.IsCode,0,LOCATION_SZONE,0,nil,${PYRAMID}),REASON_EFFECT) end) Duel.RegisterEffect(e,0) end`;
+e=await duel(['chimera_sphinx'],[],[PYRAMID],()=>null,kill);assert.equal(own(e,L.SZONE,PYRAMID).length,1,'Chimera Sphinx keeps the Pyramid');checks++;e.destroy();
+e=await duel(['pyramid_of_lightning'],[],[PYRAMID],()=>null,kill);assert.equal(own(e,L.SZONE,PYRAMID).length,0,'Pyramid of Lightning alone does not protect it');checks++;e.destroy();
 console.log(`PASS Sphinx relics: Pyramid of Lightning, Shadow of Anubis, Bond of Egypt and Chimera Sphinx (${checks} checks)`);

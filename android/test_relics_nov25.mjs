@@ -41,13 +41,14 @@ for(const spell of ['Snatch Steal','Change of Heart']){
  ok(used,spell+' was activated');
  ok(e.query(0,L.MZONE).some(c=>c&&e.name(c.code)==='Blue-Eyes White Dragon')&&e.query(1,L.GRAVE).some(c=>c&&e.name(c.code)===spell),'Boss Monster: '+spell+' is negated and Blue-Eyes stays');
 }
-// Draft: the second seat's starting Pyramid of Light and Toon World go to its own Spell & Trap Zone.
+// Draft: the second seat's Pyramid of Light and starting Toon World go to its own Spell & Trap Zone. Pyramid of Lightning
+// places the Deck's Pyramid during either player's Standby Phase since Discord Dec 19 #11 (user, Dec 19); checked at seat 1's first Main Phase.
 {
  const seat1=relic=>py(`import draft_relics as d,passives;print(passives.multiplayer_script(dict(d._base(0),artifacts=['${relic}']),1))`);
- const deck=Array(40).fill(id('Battle Ox')),toon=[id('Toon World'),...Array(39).fill(id('Battle Ox'))];
- for(const [relic,card,enemy] of [['pyramid_of_lightning','Pyramid of Light',deck],['toon_premiere','Toon World',toon]]){
+ const deck=Array(40).fill(id('Battle Ox')),toon=[id('Toon World'),...Array(39).fill(id('Battle Ox'))],pyramid=[id('Pyramid of Light'),...Array(39).fill(id('Battle Ox'))];
+ for(const [relic,card,enemy,seat] of [['pyramid_of_lightning','Pyramid of Light',pyramid,1],['toon_premiere','Toon World',toon,0]]){
   e.start(deck,enemy,8000,8000,5,7,[],[],seat1(relic),5);
-  for(let i=0;i<50&&e.pending&&!(e.pending.player===0&&e.pending.type===M.SELECT_IDLECMD);i++)e.respond(e.auto());
+  for(let i=0;i<200&&e.pending&&!(e.pending.player===seat&&e.pending.type===M.SELECT_IDLECMD);i++)e.respond(e.auto());
   ok(e.query(1,L.SZONE).some(c=>c&&e.name(c.code)===card)&&!e.query(0,L.SZONE).some(c=>c&&e.name(c.code)===card),`Draft seat 1 (${relic}): ${card} is on seat 1's field`);
  }
 }

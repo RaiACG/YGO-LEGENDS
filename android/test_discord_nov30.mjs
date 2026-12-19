@@ -57,7 +57,8 @@ assert.ok(repos,'DNA Rewrite Rock + Restless Stone: the Battle Ox Summoned this 
 
 const TW=id('Toon World');
 for(const key of ['premiere','kingdom']){
- turnOne(sc[key],[...Array(39).fill(id('Battle Ox')),TW],()=>null);
+ // Dec 19: placed in the first Standby Phase (not before the opening hand), so Toon World waits at the bottom of the Deck.
+ turnOne(sc[key],[TW,...Array(39).fill(id('Battle Ox'))],()=>null);
  assert.ok(field(0,L.SZONE).some(c=>c.code===TW),key+': Toon World is on the field');
 }
 
