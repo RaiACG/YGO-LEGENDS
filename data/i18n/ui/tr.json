@@ -6933,5 +6933,8 @@
  "★ {0} added to favourites": "★ {0} favorilere eklendi",
  "⛓ Chain {0}": "⛓ Zincir {0}",
  "✓ Earned": "✓ Kazanıldı",
- "✕ only": "Yalnızca ✕"
+ "✕ only": "Yalnızca ✕",
+ "This device has a second screen. Turn on dual screens to see card details, your run and the duel on it?": "Bu cihazın ikinci bir ekranı var. Kart ayrıntılarını, serüvenini ve düelloyu orada görmek için Çift ekranı açmak ister misin?",
+ "You can change this any time in Settings › Gameplay.": "Bunu istediğin zaman Ayarlar › Oynanış bölümünden değiştirebilirsin.",
+ "Dual screens on.": "Çift ekran açıldı."
 }

@@ -36682,5 +36682,23 @@
   "en": "Kind",
   "kind": "exact",
   "ctx": "Run relics window: sort option, by relic kind (relic, fused relic, shadow relic)"
+ },
+ {
+  "group": "ui",
+  "en": "This device has a second screen. Turn on dual screens to see card details, your run and the duel on it?",
+  "kind": "exact",
+  "ctx": "Dec 19 (dual screens start off): one-time main menu question on devices with a built-in second screen"
+ },
+ {
+  "group": "ui",
+  "en": "You can change this any time in Settings › Gameplay.",
+  "kind": "exact",
+  "ctx": "Dec 19 (dual screens start off): one-time main menu question on devices with a built-in second screen"
+ },
+ {
+  "group": "ui",
+  "en": "Dual screens on.",
+  "kind": "exact",
+  "ctx": "Dec 19 (dual screens start off): one-time main menu question on devices with a built-in second screen"
  }
 ]

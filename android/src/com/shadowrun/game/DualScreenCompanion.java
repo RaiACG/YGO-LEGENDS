@@ -143,8 +143,9 @@ public final class DualScreenCompanion implements DisplayManager.DisplayListener
         boolean changed = hasSecond != !found.isEmpty() || hasBuiltIn != builtIn;
         hasSecond = !found.isEmpty();
         hasBuiltIn = builtIn;
-        // Unset: on by itself on a dual-screen device, off for monitors and casts. Set: the player's last choice.
-        enabled = prefs.contains("enabled") ? prefs.getBoolean("enabled", false) : builtIn;
+        // Off until the player turns it on (user, Dec 19): a dual-screen device gets a one-time question on the main menu
+        // (mobile.js askDualScreens), monitors and casts only the Settings switch. Set: the player's last choice.
+        enabled = prefs.getBoolean("enabled", false);
         if (changed) game.evaluateJavascript("window.RogueDualScreen&&window.RogueDualScreen.displaysChanged()", null);
         Display d = enabled ? pick(found) : null;
         if (panel != null && d != null && panel.isShowing() &&

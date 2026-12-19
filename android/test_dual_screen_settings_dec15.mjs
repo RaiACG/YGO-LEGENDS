@@ -5,7 +5,7 @@
 //    supported(); desktop browsers: two monitors), with Open second screen when the web window was closed.
 // 3. One screen: no bridge is made on the web, and the game adds no listeners or timers.
 // 4. Every new text has a translation in the 10 languages (tables, catalog and bundles).
-// 5. DualScreenCompanion.java: which displays count as built in (auto on) or external (switch starts off), compiled and
+// 5. DualScreenCompanion.java: which displays count as built in (asked once on the main menu, Dec 19) or external, compiled and
 //    run with the bundled JDK when it is there.
 //   runtime/ai/node.exe android/test_dual_screen_settings_dec15.mjs
 import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {fileURLToPath} from 'node:url';
