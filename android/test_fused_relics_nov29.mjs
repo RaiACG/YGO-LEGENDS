@@ -113,14 +113,27 @@ try{
  assert.deepEqual(seen[3].ox,[[2210,1300]],'30% of the original ATK/DEF with a face-up Field Spell');
  assert.ok(seen[1].blue,'Level 8 Normal Summon without Tributes');
 
- // Ocean Dominion: Umi from the Deck starts face-up in the Field Zone and survives a destroying effect. Great White
+ // Ocean Dominion: Umi from the bottom of the Deck goes face-up in the Field Zone in the first Standby Phase (Dec 19) and survives a destroying effect. Great White
  // 1600 -> 1600 + 200 (Umi) + 600.
  seen={};
- play('ocean_dominion',{deck:[...fill('Blue-Eyes White Dragon').slice(0,39),id('Umi')],setup:at(id('Great White')),turns:1,
+ play('ocean_dominion',{deck:[id('Umi'),...fill('Blue-Eyes White Dragon').slice(0,39)],setup:at(id('Great White')),turns:1,
   main:`if t==1 then Duel.Destroy(Duel.GetFieldCard(0,LOCATION_FZONE,0),REASON_EFFECT) end`,
   look:()=>{seen.umi=mine(0,L.SZONE).filter(c=>c.code===id('Umi')).length;seen.fish=named('Great White').map(c=>c.attack)}});
- assert.equal(seen.umi,1,'Umi placed at the start of the Duel and not destroyed by the effect');
+ assert.equal(seen.umi,1,'Umi placed in the first Standby Phase and not destroyed by the effect');
  assert.deepEqual(seen.fish,[2400],'Fish +600 ATK');
+
+ // Dec 19 (user): once per Duel, during either player's Standby Phase, retried until it can. The Field Zone is taken in
+ // your first Standby Phase, so nothing happens; Yami sent to the GY in your Main Phase (the relic keeps Field Spells from being destroyed), Umi comes in your opponent's Standby
+ // Phase (turn 2). The turn it arrives is written into your opponent's LP (1000 + turn).
+ seen={};
+ play('ocean_dominion',{deck:[id('Umi'),...fill('Blue-Eyes White Dragon').slice(0,39)],turns:2,
+  setup:`Duel.MoveToField(Duel.CreateToken(0,${id('Yami')}),0,0,LOCATION_FZONE,POS_FACEUP,true)
+local w=Effect.GlobalEffect() w:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) w:SetCode(EVENT_MOVE)
+w:SetOperation(function(e,tp,eg) local f=Duel.GetFieldCard(0,LOCATION_FZONE,0) if f and f:IsCode(${id('Umi')}) and eg:IsContains(f) then Duel.SetLP(1,1000+Duel.GetTurnCount()) end end) Duel.RegisterEffect(w,0)`,
+  main:`if t==1 then Duel.SendtoGrave(Duel.GetFieldCard(0,LOCATION_FZONE,0),REASON_RULE) end`,
+  look:t=>{seen[t]=mine(0,L.SZONE).filter(c=>c.code===id('Umi')).length}});
+ assert.equal(seen[1],0,'Field Zone taken in the first Standby Phase: no Umi yet');
+ assert.equal(e.lp[1],1002,'Umi placed in your opponent\'s Standby Phase (turn 2), once the Field Zone is free');
 
  // Labyrinth Bastion: a face-up Defense Position Giant Soldier of Stone (2000+600 DEF) attacks Kuriboh (300) on turn 3:
  // 2300 battle damage, and half of it (1150) back as LP in your End Phase.

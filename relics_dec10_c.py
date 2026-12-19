@@ -30,7 +30,7 @@ def thousand_hand_rite():
  screen (RITE_HINT) after each change, so the Extra Deck pile shows them.
  Unbound Rite's Extra Deck summon (relics_dec9b.rite_vault_summon) reads the vault through RITE_VAULTS and is told of each
  card put aside through RITE_ON_STORE; both are empty without it, and nothing here changes because of them."""
- from approved_relic_effects import event
+ from approved_relic_effects import event,standby_once
  ritual='c:IsType(TYPE_RITUAL) and c:IsMonster()'
  procedure='''do local G=(_G and _G.Duel) or Duel
 local vault=Group.CreateGroup() vault:KeepAlive()
@@ -71,10 +71,12 @@ G.ReleaseRitualMaterial=function(g,...) local sc=last last=nil
  local n=0 if #ban>0 then --[[relic-hint]] n=G.Remove(ban,POS_FACEUP,REASON_EFFECT|REASON_MATERIAL|REASON_RITUAL) end
  if #rest>0 then n=n+(rel(rest,...) or 0) end return n end
 local s=Effect.GlobalEffect() s:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) s:SetCode(EVENT_STARTUP)
-s:SetOperation(function(e) e:Reset() store() local g=waiting():Filter(function(c) return c:IsCanBeSpecialSummoned(e,0,0,true,false) end,nil)
- if #g>0 and Duel.GetLocationCount(0,LOCATION_MZONE)>0 then local n,i,sg=Duel.GetRandomNumber(1,#g),0,Group.CreateGroup()
+s:SetOperation(function(e) e:Reset() store() end) Duel.RegisterEffect(s,0)
+-- The random Ritual Monster: once per Duel, during either player's Standby Phase (user, 2026-12-19), when one can come out.
+local function summonable(e) return waiting():Filter(function(c) return c:IsCanBeSpecialSummoned(e,0,0,true,false) end,nil) end
+'''+standby_once('Duel.GetLocationCount(0,LOCATION_MZONE)>0 and #summonable(e)>0','''local g=summonable(e) local n,i,sg=Duel.GetRandomNumber(1,#g),0,Group.CreateGroup()
  for c in g:Iter() do i=i+1 if i==n then sg:AddCard(c) end end
- Duel.SpecialSummon(sg,0,0,0,true,false,POS_FACEUP) sync() end end) Duel.RegisterEffect(s,0)
+ --[[relic-hint]] Duel.SpecialSummon(sg,0,0,0,true,false,POS_FACEUP) sync()''')+'''
 local w=Effect.GlobalEffect() w:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) w:SetCode(EVENT_SPSUMMON_SUCCESS)
 w:SetOperation(function() sync() end) Duel.RegisterEffect(w,0)
 '''+event('EVENT_PHASE_START|PHASE_DRAW','store()')+' end'

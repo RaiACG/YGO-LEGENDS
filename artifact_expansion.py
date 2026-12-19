@@ -22,7 +22,7 @@ def install(artifact):
  artifact('weighted_dice','Weighted Dice',100,'When acquired, choose a number from 1 to 6. Your dice are three times as likely to land on the chosen number.','Dice Re-Roll','weighted_dice',0,'other')
  artifact('terraforming_relic','Terraforming',90,'Add a random Field Spell from your Deck to your starting hand.','Terraforming','starting_field_spell',0,'draw')
  # Toon Premiere (user, 2026-11-23, from a Discord suggestion for Pegasus' Toons): Toon World without its 1000 LP.
- artifact('toon_premiere','Toon Premiere',90,'At the start of each Duel, place 1 "Toon World" from your Deck face-up in your Spell & Trap Zone.','Comic Hand','starting_toon_world',0,'draw')
+ artifact('toon_premiere','Toon Premiere',90,'Once per Duel, during either player\'s Standby Phase, if you have "Toon World" in your Deck: Place it face-up in your Spell & Trap Zone.','Comic Hand','starting_toon_world',0,'draw')
  # Sealed Fate (user, 2026-11-23, after Twist and Lexi on Discord asked for Destiny Board support): no card can target the
  # board or its messages; destroying them without a target (Heavy Storm, Harpie's Feather Duster) still works.
  artifact('sealed_fate','Sealed Fate',80,'"Destiny Board" and "Spirit Message" cards you control cannot be targeted by card effects.','Destiny Board','destiny_untargetable',0,'defense')

@@ -69,7 +69,8 @@ same({bewd:plain.bewd,position:plain.position},{bewd:0,position:null},'without t
 const opened=await opening([RELIC],[BEWD,BURST,KAIBAMAN],[BEWD,BURST]);console.log('My Pride and Soul, start of the Duel',opened);
 same(opened,{bewd:1,position:1,hand:drawn+1,added:1,atk:3800},'Blue-Eyes White Dragon in face-up Attack Position (3000 + 800) and Burst Stream of Destruction to the hand');
 same(await opening([RELIC],[BEWD,BURST,KAIBAMAN],[BEWD,KAIBAMAN]),{bewd:1,position:1,hand:drawn+1,added:1,atk:3800},'the player picks the card to add (Kaibaman)');
-same(await opening([RELIC],[BURST,KAIBAMAN],[KAIBAMAN]),{bewd:0,position:null,hand:drawn+1,added:1,atk:null},'with no "Blue-Eyes" monster in the Deck, only the search happens');
+// Dec 19 (user): the effect waits for a Standby Phase with a "Blue-Eyes" monster to Summon, so with none nothing happens, search included.
+same(await opening([RELIC],[BURST,KAIBAMAN],[KAIBAMAN]),{bewd:0,position:null,hand:drawn,added:0,atk:null},'with no "Blue-Eyes" monster in the Deck, nothing happens yet');
 {
  const RED=await opening([RELIC],[REDEYES,BURST],[REDEYES,BURST]);
  same(RED.bewd+(RED.position===null?0:1),0,'a Red-Eyes monster is not a "Blue-Eyes" monster: nothing is summoned');
@@ -122,11 +123,12 @@ same(twice,{ultimate:0,hyozanryu:0,asked:1,holes:2},'once per turn: the second B
  same(out,{bewd:2,hyozanryu:1,asked:2},'after a no, the next Blue-Eyes destroyed that turn may still summon');
 }
 
-// 5. A copy for player 1 (Relic Mirror; the seat translation Tag's 1v1 finals use too): the CPU's opening Blue-Eyes White
+// 5. (Dec 19: the summon waits for a Standby Phase, so its cards stay at the bottom of the Deck, not in the opening hand.)
+// A copy for player 1 (Relic Mirror; the seat translation Tag's 1v1 finals use too): the CPU's opening Blue-Eyes White
 // Dragon and search, its 800 ATK, and its own choice to summon when you destroy that Blue-Eyes with Dark Hole.
 {
  let opened=null;
- const e=await duel({script:runScript([RELIC],1)+'\n'+setup([[HOLE,'hand']]),deck:deckOf([HOLE]),enemy:deckOf([BEWD,BURST,HYOZANRYU]),drive(e,m){
+ const e=await duel({script:runScript([RELIC],1)+'\n'+setup([[HOLE,'hand']]),deck:deckOf([HOLE]),enemy:[BEWD,BURST,HYOZANRYU,...fill(WABOKU).slice(3)],drive(e,m){
   if(m.player===0&&m.type===M.SELECT_IDLECMD&&!opened)opened={field:cards(e,1,L.MZONE).map(c=>c.code),atk:cards(e,1,L.MZONE,BEWD)[0]?.attack,burst:count(e,1,L.HAND,BURST)};
   return steps([[I.SELECT_ACTIVATE,HOLE,'activates']])(e,m)}});
  const after={bewd:count(e,1,L.GRAVE,BEWD),hyozanryu:count(e,1,L.MZONE,HYOZANRYU)};e.destroy();console.log('CPU My Pride and Soul',opened,after);
@@ -153,5 +155,5 @@ ok(facts.info.art==='Burst Stream of Destruction'&&facts.info.effect==='fused_my
 same(facts.arts,['my_pride_and_soul'],'no other relic uses the Burst Stream of Destruction art');
 ok(!/Dragon Crest|Blue-Eyes Radiance|Twin Eyes|Dragon's Claws/.test(facts.relic[2]),'the text never names its pieces');
 ok(facts.blue&&facts.mentions,'"Blue-Eyes" monsters and cards that mention "Blue-Eyes White Dragon" match the card list');
-ok(!facts.script.includes('EVENT_BATTLE_DESTROYING')&&!facts.script.includes('EFFECT_SPSUMMON_PROC')&&!facts.script.includes('PHASE_STANDBY'),'no Dragon\'s Claws burn, Radiance summon or Twin Eyes Standby summon');
+ok(!facts.script.includes('EVENT_BATTLE_DESTROYING')&&!facts.script.includes('EFFECT_SPSUMMON_PROC')&&facts.script.split('PHASE_STANDBY').length===2,'no Dragon\'s Claws burn, Radiance summon or Twin Eyes Standby summon (the one Standby Phase effect is its own Blue-Eyes, Dec 19)');
 console.log(`PASS My Pride and Soul (${checks} checks)`);

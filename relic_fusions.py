@@ -12,7 +12,7 @@ FUSED=[
  ('chaos_orb','Chaos Orb','LIGHT and DARK monsters you control gain 400 ATK.','Black Luster Soldier - Envoy of the Beginning',('light','dark')),
  ('four_elements','Four Elements','Monsters you control gain 200 ATK for each different Attribute among monsters you control.','Doriado',('ember','tide','gale','earth')),
  # Harpie's Call joined the set (user, 2026-12-01): its starting-hand Harpie Ladies plus a Harpie's Pet Dragon from the Deck.
- ('harpie_nest',"Harpie Lady Sisters' Nest",'Add up to 3 random "Harpie Lady" from your Deck to your starting hand. At the start of the Duel: Special Summon 1 "Harpie\'s Pet Dragon" from your Deck in Attack Position. Your Harpie monsters gain 800 ATK. The first time each turn that one or more of your Harpie monsters would be destroyed by battle or card effect, they are not destroyed.','Harpie Girl',('harpie_feather','harpies_of_a_feather','harpies_call')),
+ ('harpie_nest',"Harpie Lady Sisters' Nest",'Add up to 3 random "Harpie Lady" from your Deck to your starting hand. Once per Duel, during either player\'s Standby Phase, if you have "Harpie\'s Pet Dragon" in your Deck: Special Summon it in Attack Position. Your Harpie monsters gain 800 ATK. The first time each turn that one or more of your Harpie monsters would be destroyed by battle or card effect, they are not destroyed.','Harpie Girl',('harpie_feather','harpies_of_a_feather','harpies_call')),
  ('zaloog_hideout',"Don Zaloog's Hideout",'Your Dark Scorpion monsters and Don Zaloog gain 800 ATK and can attack your opponent directly.','Don Zaloog',('scorpion_emblem','dark_scorpion_squad')),
  ('amazoness_village','Amazoness Village','Your Amazoness monsters gain 800 ATK and inflict piercing battle damage.','Amazoness Village',('amazoness_standard','amazoness_hunters')),
  # Necrovalley Throne adds Necrovalley to the starting hand (user, 2026-12-13), as Machine King's Coating's Metalmorph.
@@ -66,9 +66,9 @@ FUSED=[
  ('immortal_dark_magic','Immortal Dark Magic','Spellcaster and "Dark Magician" monsters you control gain 600 ATK. When you Normal Summon a Spellcaster monster: You can Special Summon 1 "Dark Magician" monster from your Deck, and add 1 card that mentions "Dark Magician" from your Deck to your hand. When a "Dark Magician" monster you control is destroyed and sent to the GY: Special Summon 1 monster that mentions "Dark Magician" from your Deck or Extra Deck, ignoring its Summoning conditions.','Dark Magic Attack',('mage','magicians_bond','master_and_apprentice','black_chaos_rite')),
  # The user's design, 2026-11-21: the four Blue-Eyes relics (Dragon Crest, Blue-Eyes Radiance, Twin Eyes, Dragon's Claws).
  # Burst Stream of Destruction art is mine (Blue-Eyes White Dragon, Ultimate and Shining are the pieces' and Dragon Blood Fusion's).
- ('my_pride_and_soul','My Pride and Soul','Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. At the start of the Duel: Special Summon 1 "Blue-Eyes" monster from your Deck in Attack Position, then add 1 card that mentions "Blue-Eyes White Dragon" from your Deck to your hand. Once per turn, when a "Blue-Eyes" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck or Extra Deck, ignoring its Summoning conditions.','Burst Stream of Destruction',('dragon','blue_eyes_radiance','twin_eyes','dragon_triumph')),
+ ('my_pride_and_soul','My Pride and Soul','Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. Once per Duel, during either player\'s Standby Phase, if you have a "Blue-Eyes" monster in your Deck: Special Summon 1 in Attack Position, then add 1 card that mentions "Blue-Eyes White Dragon" from your Deck to your hand. Once per turn, when a "Blue-Eyes" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck or Extra Deck, ignoring its Summoning conditions.','Burst Stream of Destruction',('dragon','blue_eyes_radiance','twin_eyes','dragon_triumph')),
  # The user's pick, 2026-11-23 (Discord suggestion for Pegasus' Toons): Toon World with Toon Premiere. Toon Dark Magician art is mine.
- ('toon_kingdom','Toon Kingdom','At the start of each Duel, place 1 "Toon World" from your Deck face-up in your Spell & Trap Zone. "Toon World" you control cannot be destroyed by card effects. Toon monsters you control gain 500 ATK and can attack the turn they are Summoned.','Toon Dark Magician',('toon_world','toon_premiere')),
+ ('toon_kingdom','Toon Kingdom','Once per Duel, during either player\'s Standby Phase, if you have "Toon World" in your Deck: Place it face-up in your Spell & Trap Zone. "Toon World" you control cannot be destroyed by card effects. Toon monsters you control gain 500 ATK and can attack the turn they are Summoned.','Toon Dark Magician',('toon_world','toon_premiere')),
  # The user's design (2026-11-23): all three Sphinx relics. Its Summon replaces Bond of Egypt's search.
  ('chimera_sphinx','Chimera Sphinx','At the start of each Duel, place 1 "Pyramid of Light" face-up in your Spell & Trap Zone. "Pyramid of Light" you control cannot be destroyed by card effects. If you Normal or Tribute Summon a "Sphinx" monster: Special Summon 1 "Sphinx" monster, or 1 monster that mentions "Sphinx" in its text, from your Deck, ignoring its Summoning conditions. "Sphinx" monsters in your hand become Level 4.','Theinen the Great Sphinx',('pyramid_of_lightning','bond_of_egypt','shadow_of_anubis')),
  # The user's design (2026-11-24, after CITYDRIVER on Discord): both Destiny Board relics. When made, it adds the
@@ -97,7 +97,7 @@ FUSED=[
  ('overkill_streak','XxOverkillstreak420xX',"If you win the Duel, earn a random 20–100 additional coins for each 1,000 damage the final blow dealt beyond your opponent's remaining LP.",'Goblin Thief',('bounty_list','overkill_bounty')),
  ('duelist_kingdom_rules','Duelist Kingdom Rules','Add 1 random Field Spell from your Deck to your starting hand. While you control a face-up Field Spell, monsters you control gain ATK/DEF equal to 30% of their original ATK/DEF. You can Normal Summon or Set Level 5 or higher monsters without Tributing.','Wasteland',('cursed_anime_rule_3','terraforming_relic','field_amplifier')),
  # Also keeps Ocean Relic's Umi cards weighted in the shop, unannounced (FUSED_STOCK in archetype_relics.py; user's ask).
- ('ocean_dominion','Ocean Dominion','At the start of each Duel, place 1 "Umi" or "A Legendary Ocean" from your Deck face-up in your Field Zone. Field Spells you control cannot be destroyed by card effects. Aqua, Fish and Sea Serpent monsters you control gain 600 ATK.','The Legendary Fisherman',('shell','ocean_relic')),
+ ('ocean_dominion','Ocean Dominion','Once per Duel, during either player\'s Standby Phase, if you have "Umi" or "A Legendary Ocean" in your Deck: Place 1 of them face-up in your Field Zone. Field Spells you control cannot be destroyed by card effects. Aqua, Fish and Sea Serpent monsters you control gain 600 ATK.','The Legendary Fisherman',('shell','ocean_relic')),
  ('labyrinth_bastion','Labyrinth Bastion','Defense Position monsters you control can attack, using their DEF for damage calculation. You can Normal Summon monsters in face-up Defense Position. Monsters you control gain 600 DEF. During your End Phase, gain LP equal to half the battle damage you inflicted to your opponent this turn.','Labyrinth Wall',('cursed_shield_bash','patient_guardian','anime_rule')),
  ('vampires_feast',"Vampire's Feast",'Each time a monster you control destroys an opponent\'s monster by battle, gain LP equal to half the destroyed monster\'s original ATK. Each time you gain LP by an effect other than "Vampire\'s Feast", gain 200 additional LP.','Vampire Genesis',('healing_echo','cursed_vampiric_contact','scarab')),
  # Rex Raptor's rework (user, 2026-12-08): one fused relic for Dinosaurs and one for Reptiles. Recipes are secret.
@@ -618,14 +618,12 @@ def _harpie_call_and_dragon():
  Special Summon by effect in face-up Attack Position that the card's own rules allow (it has no Summoning condition, so it
  counts as properly summoned); with none in the Deck, or no free zone, nothing is summoned. EVENT_STARTUP happens once, and
  the effect is not reset before it summons (My Pride and Soul, Dark Lotus: a reset effect cannot summon)."""
- from approved_relic_effects import effect as approved,HARPIES_PET_DRAGON
+ # The Pet Dragon: once per Duel, during either player's Standby Phase (user, 2026-12-19; Discord Dec 18, a Tag partner's Deck).
+ from approved_relic_effects import effect as approved,HARPIES_PET_DRAGON,standby_once
  return '\n'+approved('approved_harpies_call')+f'''
-do local s=Effect.GlobalEffect() s:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) s:SetCode(EVENT_STARTUP)
-s:SetOperation(function(e,tp)
- local tc=Duel.GetMatchingGroup(function(c) return c:IsCode({HARPIES_PET_DRAGON}) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK) end,0,LOCATION_DECK,0,nil):GetFirst()
- if not tc or Duel.GetLocationCount(0,LOCATION_MZONE)<=0 then return end
- --[[relic-hint]] Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP_ATTACK) Duel.ShuffleDeck(0) end)
-Duel.RegisterEffect(s,0) end'''
+do local function pet(c,e,tp) return c:IsCode({HARPIES_PET_DRAGON}) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK) end
+'''+standby_once('Duel.GetLocationCount(0,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(pet,0,LOCATION_DECK,0,1,nil,e,tp)',
+ 'local tc=Duel.GetFirstMatchingCard(pet,0,LOCATION_DECK,0,nil,e,tp) --[[relic-hint]] Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP_ATTACK) Duel.ShuffleDeck(0)')+' end'
 
 def _metalmorph_monsters():
  """Monsters whose text mentions "Metalmorph" (Machine King's Coating): Zoa, Metalzoa, Red-Eyes Black Metal Dragon."""
@@ -712,10 +710,10 @@ a:SetOperation(function(e) pending=false if used==Duel.GetTurnCount() or Duel.Ge
     stat('EFFECT_UPDATE_DEFENSE','function(e,c) return math.floor(math.max(0,c:GetBaseDefense())*3/10) end',field)))
  if key=='ocean_dominion':
   # The Field Zone must be empty and the Deck must hold one of them; with both in the Deck, one at random.
-  return f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() if Duel.GetFieldCard(0,LOCATION_FZONE,0) then return end
- local g=Duel.GetMatchingGroup(Card.IsCode,0,LOCATION_DECK,0,nil,{UMI},{LEGENDARY_OCEAN}) if #g==0 then return end
- --[[relic-hint]] Duel.MoveToField(g:RandomSelect(0,1):GetFirst(),0,0,LOCATION_FZONE,POS_FACEUP,true) end) Duel.RegisterEffect(e,0) end
+  # Once per Duel, during either player's Standby Phase, when both hold (user, 2026-12-19).
+  from approved_relic_effects import standby_once
+  return standby_once(f'not Duel.GetFieldCard(0,LOCATION_FZONE,0) and Duel.IsExistingMatchingCard(Card.IsCode,0,LOCATION_DECK,0,1,nil,{UMI},{LEGENDARY_OCEAN})',
+   f'local g=Duel.GetMatchingGroup(Card.IsCode,0,LOCATION_DECK,0,nil,{UMI},{LEGENDARY_OCEAN}) --[[relic-hint]] Duel.MoveToField(g:RandomSelect(0,1):GetFirst(),0,0,LOCATION_FZONE,POS_FACEUP,true)')+f'''
 do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) e:SetTargetRange(LOCATION_SZONE,0)
 e:SetTarget(function(e,c) return c:IsFaceup() and c:IsType(TYPE_FIELD) end) e:SetValue(1) Duel.RegisterEffect(e,0) end
 '''+stat('EFFECT_UPDATE_ATTACK',600,'c:IsRace(RACE_AQUA|RACE_FISH|RACE_SEASERPENT)')

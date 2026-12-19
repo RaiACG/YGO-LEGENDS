@@ -8,6 +8,16 @@ def event(code,operation,condition='true',phase=False):
 def phase(which,op,condition='true'):
  return event('EVENT_PHASE_START|PHASE_'+which,op,'Duel.GetTurnPlayer()==0 and ('+condition+')',True)
 
+# Relics that used to put a card on the field "at the start of the Duel" (user, 2026-12-19): once per Duel, during either
+# player's Standby Phase, when there is something for them to place or Summon. With nothing yet (the card is not in the
+# Deck, no free zone), every later Standby Phase tries again until it can. A Tag partner's Deck is only reachable on
+# their own turns, so a relic waits for the duelist who has the card (Harpie Lady Sisters' Nest, Discord Dec 18). The
+# effect is never reset before it summons (My Pride and Soul, Dark Lotus: a reset effect cannot summon).
+def standby_once(condition,operation):
+ return f'''do local done=false local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY)
+e:SetCondition(function(e,tp) return not done and ({condition}) end)
+e:SetOperation(function(e,tp) done=true {operation} end) Duel.RegisterEffect(e,0) end'''
+
 # "Once per Duel, (at the start of) your first Standby Phase" relics in a Tag Duel (user, 2026-12-08: once per team, not
 # once per member). The team shares its relics, members alternate the team's turns and each has their own hand, Deck and
 # Extra Deck, so the first GetPlayersCount(0) team Standby Phases (`seen`) are each member's first one. The relic resolves
@@ -624,9 +634,9 @@ BLUE_EYES_MENTIONS=(17655904,23995346,34627841,73398797)
 def my_pride_and_soul():
  """My Pride and Soul (relic_fusions.py, user's text 2026-11-21): the four Blue-Eyes relics fused; their own effects are gone.
  1. Dragons +800 ATK/DEF. 2. The opponent cannot activate Trap Cards (card activations) from the start to the end of your
- Battle Phase, Damage Step included. 3. EVENT_STARTUP, as the other "at the start of the Duel" relics: a "Blue-Eyes" monster
- from the Deck that can be Special Summoned normally (its own conditions apply), in Attack Position; with none, or no free
- zone, only the search happens. 4. Once per turn, a "Blue-Eyes" monster you control destroyed (battle or effect): you are
+ Battle Phase, Damage Step included. 3. Once per Duel, during either player's Standby Phase (standby_once, user 2026-12-19):
+ a "Blue-Eyes" monster from the Deck that can be Special Summoned normally (its own conditions apply), in Attack Position,
+ then the search; it waits for a Standby Phase with one in the Deck and a free zone. 4. Once per turn, a "Blue-Eyes" monster you control destroyed (battle or effect): you are
  asked, then any LIGHT Dragon from the hand, Deck or Extra Deck, ignoring its Summoning conditions (Dark Magic's method).
  The turn's use is spent only on a yes. The global effect is not reset before it summons (Dark Lotus: a reset effect cannot)."""
  blue,mentions=codes(BLUE_EYES),codes(BLUE_EYES_MENTIONS)
@@ -637,16 +647,12 @@ e:SetValue(function(e,re,tp) return re:IsHasType(EFFECT_TYPE_ACTIVATE) and re:Is
 do local used=-1
 local function eyes(c,e,tp) return c:IsMonster() and (c:IsSetCard({BLUE_EYES_SET}) or c:IsCode({blue})) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK) end
 local function search(c) return (c:IsCode({mentions}) or c:ListsCode({BEWD})) and c:IsAbleToHand() end
-local s=Effect.GlobalEffect() s:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) s:SetCode(EVENT_STARTUP)
-s:SetOperation(function(e,tp)
- local g=Duel.GetMatchingGroup(eyes,0,LOCATION_DECK,0,nil,e,tp) local can=#g>0 and Duel.GetLocationCount(0,LOCATION_MZONE)>0
- if can or Duel.IsExistingMatchingCard(search,0,LOCATION_DECK,0,1,nil) then --[[relic-ask]] end
- if can then Duel.Hint(HINT_SELECTMSG,0,HINTMSG_SPSUMMON) local tc=g:Select(0,1,1,nil):GetFirst()
-  Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP_ATTACK) end
+'''+standby_once('Duel.GetLocationCount(0,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(eyes,0,LOCATION_DECK,0,1,nil,e,tp)',
+ '''--[[relic-ask]] local g=Duel.GetMatchingGroup(eyes,0,LOCATION_DECK,0,nil,e,tp)
+ Duel.Hint(HINT_SELECTMSG,0,HINTMSG_SPSUMMON) local tc=g:Select(0,1,1,nil):GetFirst() Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP_ATTACK)
  local h=Duel.GetMatchingGroup(search,0,LOCATION_DECK,0,nil)
  if #h>0 then Duel.Hint(HINT_SELECTMSG,0,HINTMSG_ATOHAND) local sg=h:Select(0,1,1,nil) Duel.SendtoHand(sg,0,REASON_EFFECT) Duel.ConfirmCards(1,sg) end
- Duel.ShuffleDeck(0) end)
-Duel.RegisterEffect(s,0)
+ Duel.ShuffleDeck(0)''')+f'''
 local function lost(c) return c:IsPreviousControler(0) and c:IsPreviousLocation(LOCATION_MZONE) and (c:IsPreviousSetCard({BLUE_EYES_SET}) or c:IsCode({blue}) or c:IsPreviousCodeOnField({blue})) end
 local function dragon(c,e,tp) return c:IsMonster() and c:IsAttribute(ATTRIBUTE_LIGHT) and c:IsRace(RACE_DRAGON) and c:IsCanBeSpecialSummoned(e,0,tp,true,true)
  and (c:IsLocation(LOCATION_EXTRA) and Duel.GetLocationCountFromEx(tp,tp,nil,c)>0 or not c:IsLocation(LOCATION_EXTRA) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0) end

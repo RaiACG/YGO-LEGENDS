@@ -36700,5 +36700,65 @@
   "en": "Dual screens on.",
   "kind": "exact",
   "ctx": "Dec 19 (dual screens start off): one-time main menu question on devices with a built-in second screen"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"Toon World\" in your Deck: Place it face-up in your Spell & Trap Zone.",
+  "kind": "exact",
+  "ctx": "relic effect (toon_premiere)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"Toon World\" in your Deck: Place it face-up in your Spell & Trap Zone. \"Toon World\" you control cannot be destroyed by card effects. Toon monsters you control gain 500 ATK and can attack the turn they are Summoned.",
+  "kind": "exact",
+  "ctx": "relic effect (toon_kingdom)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"Umi\" or \"A Legendary Ocean\" in your Deck: Place 1 of them face-up in your Field Zone. Field Spells you control cannot be destroyed by card effects. Aqua, Fish and Sea Serpent monsters you control gain 600 ATK.",
+  "kind": "exact",
+  "ctx": "relic effect (ocean_dominion)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"Umi\" or \"A Legendary Ocean\" in your Deck: Place 1 of them face-up in your Field Zone. Field Spells you control cannot be destroyed by card effects. Aqua, Fish, and Sea Serpent monsters you control gain 600 ATK.",
+  "kind": "exact",
+  "ctx": "relic effect (ocean_dominion)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"The Sanctuary in the Sky\" in your Deck: Place it face-up in your Field Zone. Each time you gain LP: Inflict damage to your opponent equal to the LP you gained, and Fairy monsters you control gain ATK equal to the LP you gained until the end of this turn. Once per turn, while \"The Sanctuary in the Sky\" is face-up on the field: You can Tribute 1 Fairy monster; Special Summon 1 Level 7 or higher Fairy monster from your hand or Deck, ignoring its Summoning conditions.",
+  "kind": "exact",
+  "ctx": "relic effect (heavenly_court)"
+ },
+ {
+  "group": "relic",
+  "en": "Add up to 3 random \"Harpie Lady\" from your Deck to your starting hand. Once per Duel, during either player's Standby Phase, if you have \"Harpie's Pet Dragon\" in your Deck: Special Summon it in Attack Position. Your Harpie monsters gain 800 ATK. The first time each turn that one or more of your Harpie monsters would be destroyed by battle or card effect, they are not destroyed.",
+  "kind": "exact",
+  "ctx": "relic effect (harpie_nest)"
+ },
+ {
+  "group": "relic",
+  "en": "Add up to 3 random \"Harpie Lady\" from your Deck to your starting hand. Once per Duel, during either player's Standby Phase, if you have \"Harpie's Pet Dragon\" in your Deck: Special Summon it in Attack Position. Your \"Harpie\" monsters gain 800 ATK. The first time each turn that one or more of your \"Harpie\" monsters would be destroyed by battle or card effect, they are not destroyed.",
+  "kind": "exact",
+  "ctx": "relic effect (harpie_nest)"
+ },
+ {
+  "group": "relic",
+  "en": "Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. Once per Duel, during either player's Standby Phase, if you have a \"Blue-Eyes\" monster in your Deck: Special Summon 1 in Attack Position, then add 1 card that mentions \"Blue-Eyes White Dragon\" from your Deck to your hand. Once per turn, when a \"Blue-Eyes\" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck or Extra Deck, ignoring its Summoning conditions.",
+  "kind": "exact",
+  "ctx": "relic effect (my_pride_and_soul)"
+ },
+ {
+  "group": "relic",
+  "en": "Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. Once per Duel, during either player's Standby Phase, if you have a \"Blue-Eyes\" monster in your Deck: Special Summon 1 in Attack Position, then add 1 card that mentions \"Blue-Eyes White Dragon\" from your Deck to your hand. Once per turn, when a \"Blue-Eyes\" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck, or Extra Deck, ignoring its Summoning conditions.",
+  "kind": "exact",
+  "ctx": "relic effect (my_pride_and_soul)"
+ },
+ {
+  "group": "relic",
+  "en": "Ritual Monsters in your Main Deck are placed in your Extra Deck instead. Once per Duel, during either player's Standby Phase, if you have a Ritual Monster in your Extra Deck: Special Summon 1 of them at random, ignoring its Summoning conditions. You can Ritual Summon Ritual Monsters from your Extra Deck with Ritual Spell Cards in your hand, by banishing monsters from your hand or GY whose total Levels equal or exceed its Level instead of Tributing. Each time a Ritual Monster is Special Summoned to your field: Draw 2 cards.",
+  "kind": "exact",
+  "ctx": "relic effect (thousand_hand_rite)"
  }
 ]
