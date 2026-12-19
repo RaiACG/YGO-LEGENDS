@@ -24,7 +24,7 @@ export function cloudCodeMarkup(code,intro,btn,esc){
 }
 
 export function cloudRestoreMarkup(btn,message=''){
- return `<p>Type your cloud save code to bring your progress to this device.</p><label class="cloud-restore-field">Cloud save code <input id="cloud-restore-code" maxlength="13" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="K7QXM-4TB9R"></label><p class="cloud-restore-status ${message?'':'muted'}" role="status">${message}</p><div class="settings-actions">${btn('Find my save','cloud-restore-find')}</div>`;
+ return `<p>Type your cloud save code to bring your progress to this device.</p><label class="cloud-restore-field">Cloud save code <input id="cloud-restore-code" maxlength="80" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="K7QXM-4TB9R"></label><p class="cloud-restore-status ${message?'':'muted'}" role="status">${message}</p><div class="settings-actions">${btn('Find my save','cloud-restore-find')}</div>`;
 }
 
 export function cloudFoundMarkup(found,btn,esc){

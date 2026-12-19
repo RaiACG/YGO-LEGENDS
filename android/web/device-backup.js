@@ -60,7 +60,15 @@ const ALPHABET='ABCDEFGHJKMNPQRSTUVWXYZ23456789',SALT='ygo-rogue-cloud-save-v1',
 // the server sees one more unrelated save, and a modded save can never overwrite or be read as the normal cloud save.
 // The normal save has no slot ('') and the same keys as before.
 export function newCloudCode(random=n=>crypto.getRandomValues(new Uint8Array(n))){let out='';while(out.length<10)for(const b of random(16))if(b<248&&out.length<10)out+=ALPHABET[b%31];return out.slice(0,5)+'-'+out.slice(5)}
-export function normalizeCloudCode(text){const raw=String(text??'').toUpperCase().replace(/[^A-Z0-9]/g,'');return raw.length===10&&[...raw].every(c=>ALPHABET.includes(c))?raw.slice(0,5)+'-'+raw.slice(5):null}
+// Typed or pasted codes (Discord Dec 17-19, iPhone players): full-width letters from Asian keyboards (NFKC), any dash or
+// space, and a whole pasted line from the saved text file ("...cloud save code: K7QXM-4TB9R") all find the code.
+const validCode=raw=>raw.length===10&&[...raw].every(c=>ALPHABET.includes(c))?raw.slice(0,5)+'-'+raw.slice(5):null;
+export function normalizeCloudCode(text){
+ const up=String(text??'').normalize('NFKC').toUpperCase(),whole=validCode(up.replace(/[^A-Z0-9]/g,''));if(whole)return whole;
+ const parts=up.match(/[A-Z0-9]+/g)||[];
+ for(let i=parts.length-1;i>=0;i--){const one=validCode(parts[i]);if(one)return one;if(i>0&&parts[i].length===5&&parts[i-1].length===5){const two=validCode(parts[i-1]+parts[i]);if(two)return two}}
+ return null;
+}
 const hexOf=bytes=>[...bytes].map(b=>b.toString(16).padStart(2,'0')).join('');
 const toBase64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(s)};
 const fromBase64=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0));
@@ -100,6 +108,10 @@ export function syncSummary(backup){
  const p=unwrap(backup?.files?.['profile.json']),a=p.achievements;let bets=null;try{bets=JSON.parse(backup?.extras?.[DUEL_BETS_SAVE]||'null')}catch{}
  return {...saveSummary(backup),achievements:Array.isArray(a)?a.length:a&&typeof a==='object'?Object.keys(a).length:0,coins:Number.isFinite(Number(bets?.coins))?Number(bets.coins):null,platform:String(backup?.platform||'')};
 }
+// Wins and runs only ever go up in play; fewer than the cloud save means a reset or wiped save (Discord Dec 17-19: a fresh
+// save went up over a full cloud save). Such a save never replaces the cloud save without asking the player.
+const progressOf=backup=>{const s=saveSummary(backup);return {wins:s.wins,runs:s.runs}};
+const behindCloud=(local,cloud)=>!!cloud&&(local.wins<(Number(cloud.wins)||0)||local.runs<(Number(cloud.runs)||0));
 // Anything a player would miss: an unlock, a finished run or a run in progress.
 const worthSaving=files=>!!files['profile.json']&&('run.json' in files||hasEarnedUnlock(unwrap(files['profile.json']))||Number(unwrap(files['profile.json']).runs)>0);
 
@@ -153,7 +165,8 @@ export function createBackupClient({storage=localStorage,online=()=>navigator.on
   if(info)backup.modded={save:info.own?'own':'normal',mods:(info.mods||[]).map(m=>({name:String(m?.name||''),version:String(m?.version||'')}))};
   return backup;
  }
- function markSynced(current,hash,savedAt){storage.setItem(own(SENT),JSON.stringify({code:current,hash}));storage.removeItem(own(PENDING));if(savedAt)storage.setItem(own(STATE),JSON.stringify({updatedAt:savedAt}))}
+ // progress: the agreed save's wins and runs, so a later upload that has fewer checks with the cloud first (upload).
+ function markSynced(current,hash,savedAt,progress=null){storage.setItem(own(SENT),JSON.stringify({code:current,hash,...(progress?{progress:{wins:Number(progress.wins)||0,runs:Number(progress.runs)||0}}:{})}));storage.removeItem(own(PENDING));if(savedAt)storage.setItem(own(STATE),JSON.stringify({updatedAt:savedAt}))}
  // Out of sync (2026-12-01): one load at the start compares this device's save with the cloud save by content (the same
  // fingerprint uploads use). SENT is the save both last agreed on. Same content: nothing to do. Only this device changed
  // since: upload as before. Only the cloud changed (another device saved): download. Both changed, or no common point:
@@ -175,8 +188,10 @@ export function createBackupClient({storage=localStorage,online=()=>navigator.on
   const local=collect(text),localHash=await digest(backupFingerprint(local)),cloudHash=await digest(backupFingerprint(cloud));
   if(code()!==current||!optedIn())return {action:'offline'};
   const base=sent(),synced=base?.code===current?base.hash:null,pending=readJSON(own(PENDING)),at=Number(savedAt)||0;
-  if(localHash===cloudHash){markSynced(current,cloudHash,at);checked=true;return {action:'same'}}
-  if(cloudHash===synced||pending?.code===current&&pending.hash===cloudHash){markSynced(current,cloudHash,at);checked=true;return {action:'upload'}}
+  const cloudProgress=progressOf(cloud);
+  if(localHash===cloudHash){markSynced(current,cloudHash,at,cloudProgress);checked=true;return {action:'same'}}
+  // Only this device changed: upload, unless this save has fewer wins or runs than the cloud save (then the player picks).
+  if(!behindCloud(progressOf(local),cloudProgress)&&(cloudHash===synced||pending?.code===current&&pending.hash===cloudHash)){markSynced(current,cloudHash,at,cloudProgress);checked=true;return {action:'upload'}}
   return {action:localHash===synced?'download':'ask',code:current,slot:slot(),savedAt:at,blob,cloudHash,local,recovery:recoveryOf(cloud),
    cloud:{...syncSummary(cloud),savedAt:at},device:{...syncSummary(local),savedAt:Number(storage.getItem(LOCAL_AT))||0}};
  }
@@ -202,6 +217,9 @@ export function createBackupClient({storage=localStorage,online=()=>navigator.on
  async function flush(hidden=false){if(busy)return uploading;if(!enabled||!optedIn()||closed||!latest||decision)return;const paused=quotaPausedUntil('backup',{storage,now:now()});if(paused){schedule(Math.min(paused-now(),3600000));return}if(!online()||!hidden&&!visible()||!uploadGuard()){schedule(30000);return;}const elapsed=now()-last;if(last&&elapsed<GAP){schedule(GAP-elapsed);return}busy=true;return uploading=upload();}
  async function upload(){const queued=latest;try{
   const backup=collect();if(!worthSaving(backup.files))return;
+  // A save with fewer wins or runs than the last one both sides agreed on (Reset Progress, or the save was wiped while the
+  // code stayed) compares with the cloud save again first, which asks the player instead of overwriting it.
+  {const agreed=sent();if(checked&&agreed?.code===code()&&behindCloud(progressOf(backup),agreed.progress))checked=false}
   if(!checked){await syncCheck();if(!checked)return}
   const text=JSON.stringify(backup),current=migrate(),hash=await digest(backupFingerprint(backup)),previous=sent();if(previous?.code===current&&previous.hash===hash){if(latest===queued)latest=null;return;}if(new TextEncoder().encode(text).length>15*1024*1024)throw Error('Backup too large');
   const {id,auth}=await cloudKeys(current,slot()),blob=await sealSave(current,backup,slot());
@@ -209,7 +227,7 @@ export function createBackupClient({storage=localStorage,online=()=>navigator.on
   // Another save already uses this code (about a one-in-a-quadrillion chance): pick a new one and show it.
   if(r.status===409){assignCode('changed');throw Error('Code in use')}
   if(!r.ok){const detail=await r.json().catch(()=>null);if(retryLater(r.status,detail)){rateLimited=true;return}if(quotaExhausted(r.status,detail?.error,detail))pauseForQuota('backup',{storage,now:now()});throw Error('Backup unavailable')}const result=await r.json();clearQuotaPause('backup',{storage});
-  storage.setItem(own(SENT),JSON.stringify({code:current,hash}));storage.removeItem(own(PENDING));if(latest===queued)latest=null;failures=0;lastError='';storage.setItem(own(STATE),JSON.stringify({updatedAt:result.updatedAt}));
+  storage.setItem(own(SENT),JSON.stringify({code:current,hash,progress:progressOf(backup)}));storage.removeItem(own(PENDING));if(latest===queued)latest=null;failures=0;lastError='';storage.setItem(own(STATE),JSON.stringify({updatedAt:result.updatedAt}));
   await forgetLegacy().catch(()=>{});
  }catch(error){failures++;lastError=error.message}finally{busy=false;if(!closed)schedule(rateLimited?SERVER_GAP:failures?Math.min(300000,30000*2**Math.min(failures,4)):60000);rateLimited=false}}
  const state=()=>{try{return JSON.parse(storage.getItem(own(STATE))||'{}')}catch{return {}}};
@@ -227,7 +245,7 @@ export function createBackupClient({storage=localStorage,online=()=>navigator.on
    const found=decision;if(!found||(choice!=='cloud'&&choice!=='device'))return false;
    await keepReplaced(choice==='cloud'?'device':'cloud',found);
    // The save queued before the choice is the replaced one: it must never go up after the download.
-   if(choice==='cloud'){if(apply)await apply(found);markSynced(found.code,found.cloudHash,found.savedAt);latest=null;clearTimer(timer);timer=null;decision=null;checked=true;return true}
+   if(choice==='cloud'){if(apply)await apply(found);markSynced(found.code,found.cloudHash,found.savedAt,found.cloud);latest=null;clearTimer(timer);timer=null;decision=null;checked=true;return true}
    storage.removeItem(own(PENDING));forgetSent();decision=null;checked=true;clearTimer(timer);timer=null;last=0;schedule(1000);return true;
   },
   syncPending(){return decision},
@@ -281,7 +299,7 @@ export function createBackupClient({storage=localStorage,online=()=>navigator.on
   },
   // After a restore this device keeps backing up to the same code. found (fetchSave's result): the restored save is the
   // point both sides agree on, so the next start does not ask which save to keep.
-  adopt(text,found){const normal=normalizeCloudCode(text);if(!normal)throw Error('Invalid cloud save code.');storage.setItem(CODE,normal);storage.setItem(OPT_IN,'true');storage.removeItem(NOTICE);storage.removeItem(own(STATE));forgetSent();if(found?.hash)markSynced(normal,found.hash,Number(found.savedAt)||0)},
+  adopt(text,found){const normal=normalizeCloudCode(text);if(!normal)throw Error('Invalid cloud save code.');storage.setItem(CODE,normal);storage.setItem(OPT_IN,'true');storage.removeItem(NOTICE);storage.removeItem(own(STATE));forgetSent();if(found?.hash)markSynced(normal,found.hash,Number(found.savedAt)||0,found.summary)},
   async deleteCloud(){
    // Deleting removes the normal cloud save and, while mods are on, this mods' cloud copy too.
    const current=code();if(!current)return false;
