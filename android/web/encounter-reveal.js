@@ -57,8 +57,12 @@ export function bossDeckName(content,r,i){
 // lists whichever exist.
 export function bossVoice(content,r,i,collector=false){
  if(!r||!isBossRound(r))return null;
- const name=collector||content.ultimateCollectors?.includes(i)?'ultimate-collector.':`boss-${i}.`;
- return (content.bossVoices||[]).find(f=>f.startsWith(name))||null;
+ const name=collector||content.ultimateCollectors?.includes(i)?'ultimate-collector.':`boss-${i}.`,voices=content.bossVoices||[];
+ const own=voices.find(f=>f.startsWith(name));if(own||name.startsWith('ultimate'))return own||null;
+ // A duelist listed twice (Shadi, Anubis, Duke Devlin, Rebecca, Ryou...) says the line recorded for its other entry.
+ const said=content.characters?.[i]?.name;if(!said)return null;
+ for(const f of voices){const j=+(/^boss-(\d+)\./.exec(f)?.[1]??-1);if(j>=0&&j!==i&&content.characters[j]?.name===said)return f}
+ return null;
 }
 export function bossBanner(r){return `<div class="boss-banner"><h2>Boss Duel</h2></div>`}
 export function bossControls(r,{tag=false,disabled=false,action='boss-reroll'}={}){const cost=bossRerollPrice(r);return `<div class="boss-economy"><div class="boss-wallet" aria-label="${coinLabel(r.gold)} coins"><img src="assets/ui/coins.png" alt=""><div><small>YOUR COINS</small><strong>${coinLabel(r.gold)}</strong></div></div><button class="boss-reroll-shop" ${tag?'data-tag':'data-do'}="${action}" ${disabled||r.gold<cost?'disabled':''} aria-label="Reroll ${tag?'bosses':'boss'} for ${cost} coins"><span class="boss-reroll-label"><span aria-hidden="true">↻</span> REROLL</span><span class="boss-reroll-price"><img src="assets/ui/coins.png" alt="Coins"><strong>${cost}</strong></span></button></div>`}

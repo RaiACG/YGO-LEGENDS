@@ -56,7 +56,23 @@ export const legendarySummons={
  55737443:{"name": "Exxod, Master of The Guard", "color": "#d9a441"},
  // Every Fusion Monster with 3000 or more ATK has one (user, 2026-11-23); these two were the ones missing.
  6150044:{"name": "Arcana Knight Joker", "color": "#e8c46a"},
- 190000051:{"name": "Gate Guardian-F", "color": "#6feda7"}
+ 190000051:{"name": "Gate Guardian-F", "color": "#6feda7"},
+ // Recorded Dec 17 (the user's "monster names" take); The Creator asked for by masterkast39 (Discord, Dec 17).
+ 61505339:{"name": "The Creator", "color": "#fff1c4"},
+ 21208154:{"name": "The Wicked Avatar", "color": "#9c7bff"},
+ 57793869:{"name": "The Wicked Eraser", "color": "#c35cff"},
+ 62180201:{"name": "The Wicked Dreadroot", "color": "#ff5a6e"},
+ 32240937:{"name": "Ultimate Obedient Fiend", "color": "#ff7a45"},
+ 190000055:{"name": "Moth LV8", "color": "#b5ed77"},
+ 86327225:{"name": "Shinato, King of a Higher Plane", "color": "#f4e7b0"},
+ 5405694:{"name": "Black Luster Soldier", "color": "#8fc8ff"},
+ 102380:{"name": "Lava Golem", "color": "#ff6a3d"},
+ 50705071:{"name": "Metalzoa", "color": "#a9bfd6"},
+ 22056710:{"name": "Vampire Genesis", "color": "#c04bff"},
+ 54752875:{"name": "Twin-Headed Thunder Dragon", "color": "#ffd65b"},
+ 2504891:{"name": "Skull Knight", "color": "#b07aff"},
+ 99551425:{"name": "Labyrinth Tank", "color": "#7fa6d0"},
+ 41462083:{"name": "Thousand Dragon", "color": "#e5aa65"}
 };
 // Each monster's name is spoken as its art fades in. Long names and their echo may outlast the window.
 const VOICE_AT=500;
