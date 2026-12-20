@@ -4653,7 +4653,7 @@ async function inspectPack(pid,filter=''){
  const summary=modal.querySelector('.pack-summary');let termFilter=null,applyTerm=()=>{};
  const markTerms=()=>{for(const x of summary.querySelectorAll('[data-pack-term]')){const on=!!termFilter&&x.dataset.packTerm===termFilter.kind&&x.dataset.value===termFilter.value;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on))}};
  // The window keeps its height while filtered (mobile.css), so the links don't jump under the finger as the list shrinks.
- const setTerm=a=>{if(a&&!termFilter)modal.style.setProperty('--pack-term-height',Math.round(pageRect(modal).height)+'px');termFilter=!a||termFilter&&termFilter.kind===a.dataset.packTerm&&termFilter.value===a.dataset.value?null:{kind:a.dataset.packTerm,value:a.dataset.value,label:a.textContent,match:packTermMatcher(content,a.dataset.packTerm,a.dataset.value)};markTerms();applyTerm()};
+ const setTerm=a=>{if(a&&!termFilter)modal.style.setProperty('--pack-term-height',Math.round(pageRect(modal).height)+'px');termFilter=!a||termFilter&&termFilter.kind===a.dataset.packTerm&&termFilter.value===a.dataset.value?null:{kind:a.dataset.packTerm,value:a.dataset.value,label:a.getAttribute("aria-label")||a.textContent,match:packTermMatcher(content,a.dataset.packTerm,a.dataset.value)};markTerms();applyTerm()};
  summary.addEventListener('click',e=>{const a=e.target.closest('[data-pack-term]');if(!a)return;e.preventDefault();setTerm(a)});
  const start=parsePackFilter(filter);if(start){termFilter={...start,label:tr(PACK_FILTER_LABELS[start.value]||start.value),match:packTermMatcher(content,start.kind,start.value)};markTerms()}
 

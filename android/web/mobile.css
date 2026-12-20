@@ -4227,6 +4227,11 @@ html.performance-mode .shop-product.shop-deck::before,html.compatibility-mode .s
 .pack-summary .card-link{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;border-radius:3px}
 .pack-summary .card-link:hover,.pack-summary .card-link:focus-visible{text-decoration-style:solid}
 .pack-summary .card-link.active{color:var(--ui-accent);font-weight:700;text-decoration-style:solid}
+/* Type and Attribute icons in the pack window's summary (Discord Dec 20): still the filter links, by picture. */
+.pack-summary .pack-term-icon{display:inline-block;margin:1px 1px;padding:1px;line-height:0;vertical-align:middle;text-decoration:none;border:1px solid transparent}
+.pack-summary .pack-term-icon img{display:block;width:30px;height:30px;object-fit:contain}
+.pack-summary .pack-term-icon:hover,.pack-summary .pack-term-icon:focus-visible{border-color:rgba(var(--ui-accent-rgb),.5)}
+.pack-summary .pack-term-icon.active{border-color:var(--ui-accent);background:rgba(var(--ui-accent-rgb),.2)}
 @media (pointer:coarse){.pack-summary{line-height:2}}
 .pack-term-filter{display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:fit-content;max-width:100%;margin:0 0 12px;padding:4px 4px 4px 12px;border:1px solid transparent;border-radius:999px;background:#2b2410d9}
 .pack-term-filter[hidden]{display:none}
