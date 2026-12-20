@@ -89,7 +89,12 @@ const chainPrompt=selects=>({type:M.SELECT_CHAIN,player:1,selects,spe_count:sele
  e=duel({theirBack:[ordeal()],theirHand:['Battle Ox','Pot of Greed']});reveal(e,'Battle Ox');reveal(e,'Pot of Greed');
  e.ordealMemory({type:M.MOVE,card:id('Pot of Greed'),from:{controller:0,location:L.HAND,sequence:1},to:{controller:0,location:L.SZONE,sequence:0,position:8}});
  e.zones[0][L.HAND].pop();
- assert.equal(e.ordealHand(0),null,'a Set card leaves unseen and clears what was known');
+ // flag Dec 20b (342e60a4): a card Set in the Spell & Trap Zone is no Monster, so the known Monster stays known.
+ assert.deepEqual(e.ordealHand(0),[id('Battle Ox')],'a card Set in the S/T Zone keeps the known Monster');
+ e=duel({theirBack:[ordeal()],theirHand:['Battle Ox','Pot of Greed']});reveal(e,'Battle Ox');reveal(e,'Pot of Greed');
+ e.ordealMemory({type:M.MOVE,card:0,from:{controller:0,location:L.HAND,sequence:0},to:{controller:0,location:L.DECK,sequence:0,position:10}});
+ e.zones[0][L.HAND].shift();
+ assert.equal(e.ordealHand(0),null,'a card that goes back to the Deck unseen clears what was known');
  e=duel({theirBack:[ordeal()],theirHand:['Battle Ox','Pot of Greed']});reveal(e,'Battle Ox');reveal(e,'Pot of Greed');
  e.ordealMemory({type:M.MOVE,card:id('Pot of Greed'),from:{controller:0,location:L.HAND,sequence:1},to:{controller:0,location:L.GRAVE,sequence:0,position:1}});
  e.zones[0][L.HAND].pop();
