@@ -2303,7 +2303,8 @@ function decorateEquipTarget(){
 
  document.querySelectorAll('.equip-target-marker').forEach(el=>el.remove());
 
- const target=equippedTarget(snapshot,equipSelection);if(!target)return;
+ // Call of the Haunted and other card-target links (Discord Dec 19): one core query for the tapped Spell/Trap only.
+ const target=equippedTarget(snapshot,equipSelection,c=>engine?.queriedTargets?.(c));if(!target)return;
 
  const zone=document.querySelector(`[data-zone="${target.controller},${target.location},${target.sequence}"]`);if(!zone)return;
 
