@@ -5929,3 +5929,17 @@ dialog.card-lookup::backdrop{background:#0006}
 :root[data-duel-theme="paper"] dialog.card-lookup{background:var(--paper);color:var(--paper-text,#111);border-color:var(--ink,#111)}
 :root[data-duel-theme="paper"] .card-lookup .lookup-head h2,:root[data-duel-theme="paper"] .card-lookup .lookup-shop{color:var(--ink,#111)}
 :root[data-duel-theme="paper"] .card-lookup .lookup-row{background:#fff6;border-color:#0005}
+/* Activation glow, option A (user, Dec 20: "go with option A", in "more white-ish yellow" light; Discord item 35, KidCas):
+   a near-white rim with a wider two-layer white-yellow glow on everything that can be used or activated now.
+   Same cost as before: box-shadow only, the same 2-step blink, no extra elements. Compatibility Mode and iOS web keep it still. */
+:root{--act-glow:#fff0b8;--act-glow-rgb:255,240,184;--act-rim:#fffbea}
+:root:not(#_) .duel .zone.selectable,:root:not(#_) .duel .zone.reaction-available,:root:not(#_) .duel .reaction-orb.reaction-available{border:3px solid var(--act-rim)!important;box-shadow:0 0 0 1px var(--act-glow),0 0 18px 4px var(--act-glow),0 0 38px 10px rgba(var(--act-glow-rgb),.55),inset 0 0 16px rgba(var(--act-glow-rgb),.7)!important;animation:act-rim 1s steps(2) infinite alternate!important}
+:root:not(#_) .duel .hand button.selectable,:root:not(#_) .hand button.reaction-available{outline:3px solid var(--act-rim)!important;outline-offset:-3px;box-shadow:0 0 0 1px var(--act-glow),0 0 18px 4px var(--act-glow),0 0 38px 10px rgba(var(--act-glow-rgb),.55),inset 0 0 16px rgba(var(--act-glow-rgb),.7)!important;animation:act-rim 1s steps(2) infinite alternate}
+@keyframes act-rim{to{box-shadow:0 0 0 1px var(--act-glow),0 0 12px 2px var(--act-glow),0 0 26px 6px rgba(var(--act-glow-rgb),.4),inset 0 0 10px rgba(var(--act-glow-rgb),.55)}}
+:root:not(#_) .active-relic-strip button.usable::after{box-shadow:inset 0 0 0 2px var(--act-rim),inset 0 0 8px 3px rgba(var(--act-glow-rgb),.8),0 0 14px 3px rgba(var(--act-glow-rgb),.6)}
+:root:not(#_).compatibility-mode .duel :is(.zone.selectable,.zone.reaction-available,.reaction-orb.reaction-available,.hand button.selectable,.hand button.reaction-available),:root:not(#_).ios-web .duel :is(.zone.selectable,.zone.reaction-available,.hand button.selectable,.hand button.reaction-available){animation:none!important;box-shadow:0 0 0 1px var(--act-glow),0 0 12px 3px var(--act-glow),inset 0 0 10px rgba(var(--act-glow-rgb),.55)!important}
+:root:not(#_).compatibility-mode .active-relic-strip button.usable::after{box-shadow:inset 0 0 0 2px var(--act-rim)}
+/* More than 4 signature cards: two rows instead of one row of tiny cards (user, Dec 20). */
+.signature-cards.two-rows{display:grid;grid-template-columns:repeat(var(--sig-cols,3),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px;align-items:center}
+.signature-cards.two-rows button{min-width:0;min-height:0;height:100%}
+.signature-cards.two-rows img,.character-select-page:not(.draft-character-select):not(.tag-offline-select) .signature-cards.two-rows img{height:100%;max-height:100%;width:100%}
