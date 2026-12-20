@@ -1459,7 +1459,7 @@ function paintDraftCounts(r,main){const count=document.querySelector('.draft-cou
 deckBarHost('draft',{cards:()=>state.run?state.run.pool.map(card):[],render:()=>{if(screen==='draft')renderDraft()},tab:()=>draftTab,setTab:t=>{draftTab=t},tabs:modDeckTabList});
 const desktopDeckToolbar=matchMedia('(min-width: 1000px) and (orientation: landscape)');
 desktopDeckToolbar.addEventListener('change',()=>{if(screen==='draft')renderDraft()});
-function renderDraft(){const r=state.run,copy=fixedDeck(r,character()),main=r.selected.filter(i=>!isExtraDeckCard(card(r.pool[i]))).length,minimum=deckMinimum(r,content.characters[r.character]),short=!copy&&main<minimum;
+function renderDraft(){guessDraftSplit();const r=state.run,copy=fixedDeck(r,character()),main=r.selected.filter(i=>!isExtraDeckCard(card(r.pool[i]))).length,minimum=deckMinimum(r,content.characters[r.character]),short=!copy&&main<minimum;
  const quickTypes=deckQuickTypes('draft'),inlineQuickTypes=desktopDeckToolbar.matches;
  const readOnly=copy?(character().copycat?'Copycat’s borrowed deck is read-only.':r.round||r.loop?'Fixed deck is read-only.':'Dueling Engine’s fixed starter deck is read-only.'):'',notes=(readOnly?`<p class="deck-read-only">${readOnly}</p>`:'')+bossCurseNote(r,curseIconFile);
  const extraView=draftTab==='Extra'||deckSearches.draft?.frame==='fusion';
@@ -1495,6 +1495,12 @@ document.addEventListener('click',e=>{
 // Wide screens (2026-11-06): when Auto would fit 18+ cards per row, the editor splits into a Deck pane (8 per row) and a
 // Collection pane with everything else. A tap moves the card across; each pane keeps its own scroll.
 let draftSplit=0;
+// Perf (Dec 20): every session's first deck editor drew twice, once unsplit and again split after checkDraftSplit
+// measured. The last measured split is kept with the screen size and deck size settings it was measured under and used
+// for the first draw when they match; checkDraftSplit still measures every time and redraws if the guess was wrong.
+const DRAFT_SPLIT_GUESS='ygo-draft-split-guess';let draftSplitGuessed=false,draftSplitSaved='';
+const draftSplitKey=()=>{const h=document.documentElement;return [innerWidth,innerHeight,devicePixelRatio,h.getAttribute('data-deck-columns'),h.getAttribute('data-deck-split'),h.style.cssText].join('|')};
+function guessDraftSplit(){if(draftSplitGuessed)return;draftSplitGuessed=true;try{const g=JSON.parse(localStorage.getItem(DRAFT_SPLIT_GUESS)||'null');if(g?.k===draftSplitKey())draftSplit=+g.v||0}catch{}}
 function splitDeckPanes(r){
  const inDeck=new Set(r.selected),order=draftSorted(r.pool,r.selected,true);
  const deckSide=order.filter(i=>inDeck.has(i)),rest=order.filter(i=>!inDeck.has(i));
@@ -1508,6 +1514,7 @@ function checkDraftSplit(){
  const host=app.querySelector('.draft-scroll'),area=app.querySelector('.draft-card-scroll');
  if(!state.settings.deckColumns)autoDeckColumns=autoColumnsAcross(host,area);
  const total=deckSplitColumns(host,area,autoDeckColumns);
+ const guess=JSON.stringify({k:draftSplitKey(),v:total});if(guess!==draftSplitSaved){draftSplitSaved=guess;try{localStorage.setItem(DRAFT_SPLIT_GUESS,guess)}catch{}}
  if(total!==draftSplit){draftSplit=total;renderDraft()}
 }
 let draftSplitTimer=0;window.addEventListener('resize',()=>{clearTimeout(draftSplitTimer);draftSplitTimer=setTimeout(()=>{if(screen==='draft')checkDraftSplit()},200)},{passive:true});
