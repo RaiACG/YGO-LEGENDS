@@ -36988,5 +36988,17 @@
   "en": "Could not move the game data. Try again later.",
   "kind": "exact",
   "ctx": "Dec 20 (Windows app, launcher build 12): Settings > Devices & App > Game data folder"
+ },
+ {
+  "group": "relic",
+  "en": "Earn 80 additional coins after each victory, and 80 more after each boss victory. You can select up to 3 shadow relics after each boss fight.",
+  "kind": "exact",
+  "ctx": "Bottomless Purse shadow relic picks, added 2026-12-21"
+ },
+ {
+  "group": "relic",
+  "en": "Bottomless Purse: choose 1 more, or skip it.",
+  "kind": "exact",
+  "ctx": "Bottomless Purse shadow relic picks, added 2026-12-21"
  }
 ]

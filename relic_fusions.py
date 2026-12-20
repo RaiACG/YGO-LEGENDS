@@ -38,9 +38,10 @@ FUSED=[
  # The user's design (2026-11-24): the first fusion of two fused relics. It fuses once both are made (ORDER keeps it after
  # them), and while it is owned they count as owned, so their pieces are not offered again (have()).
  ('genetic_override','Genetic Override',"All your monsters are treated as having every Type and Attribute. Monsters you control gain 300 ATK for each monster on the field. At the start of each Duel, select 1 Type and 1 Attribute. All of your opponent's monsters everywhere become the selected Type and Attribute.",'DNA Surgery',('attribute_mutation','unstable_dna')),
+ # Bottomless Purse also keeps Champion Trophy's shadow relic picks, up to 3 per boss (user, 2026-12-21; cursed_relics.choose).
  # Cursed fusions (2026-11-04): one shadow relic and its regular partners. A relic may belong to several sets;
  # the set completed first uses it up, and the shop keeps offering it while another set still needs it.
- ('bottomless_purse','Bottomless Purse','Earn 80 additional coins after each victory, and 80 more after each boss victory.','Gold Sarcophagus',('cursed_loaded_purse','champion_trophy','urn')),
+ ('bottomless_purse','Bottomless Purse','Earn 80 additional coins after each victory, and 80 more after each boss victory. You can select up to 3 shadow relics after each boss fight.','Gold Sarcophagus',('cursed_loaded_purse','champion_trophy','urn')),
  ('gaia_plate','Gaia Plate','Monsters you control gain 1,500 DEF. Once per turn, a Defense Position monster you control cannot be destroyed by battle.','Big Shield Gardna',('cursed_brittle_armor','buckler')),
  ('masterwork_blade','Masterwork Blade','Monsters you control gain 800 ATK.','Legendary Sword',('cursed_cracked_sword','blade','sword')),
  ('endless_archive','Divine Archive','Draw 1 additional card for your normal draw during your Draw Phase. Your hand size limit is 8.','Graceful Charity',('cursed_starving_library','deep_pockets','inkwell')),

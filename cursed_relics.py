@@ -53,7 +53,9 @@ def choose(run,key,rng=random):
  if key in run['artifacts']:raise ValueError('You already own that relic.')
  # Champion Trophy: each copy owned when the first pick is made (before that pick can fuse one away) allows one
  # more pick from the same offer. offer['picked'] lists the picks so far; offer['extra_picks'] counts those left.
- if not offer.get('picked'):offer['extra_picks']=max(ar.copies(run,'champion_trophy'),int(ar.has(run,'champion_trophy')))
+ # Bottomless Purse, the trophy's fusion, keeps the picks: up to 3 shadow relics per boss, so 2 more (user, 2026-12-21,
+ # after Deity of the 「 」 on Discord: fusing the trophy away slowed Endless fusion collecting).
+ if not offer.get('picked'):offer['extra_picks']=max(ar.copies(run,'champion_trophy'),int(ar.has(run,'champion_trophy')))+2*max(ar.copies(run,'bottomless_purse'),int(ar.has(run,'bottomless_purse')))
  else:offer['extra_picks']-=1
  run['artifacts'].append(key);run.setdefault('cursed_artifacts',[]).append(key)
  # Singleton Pact takes effect at once: extra copies leave the Deck (they stay owned).
