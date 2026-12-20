@@ -28,5 +28,35 @@ def sample(pool,count,rng):
  for _ in range(min(count,len(remaining))):
   cid=choose(remaining,rng);out.append(cid);remaining.remove(cid)
  return out
+# Real pull rates (Malchior on Discord; user, Dec 19: "look up real pull rates for the real packs ... and incorporate them 1 to 1").
+# A real set's pack has pull_rates, e.g. {"Super Rare": 4, "Ultra Rare": 12, "Secret Rare": 24}: its rare slot is a
+# Super Rare in 1 of 4 packs and so on, and a Rare in the rest. The rarity comes first, from the set's own printings
+# (pack["rarities"]), then a card of that rarity with the usual card weights. A card printed at several rarities (Rare and
+# Ultimate Rare) can come from each; a card of the rare list with none of them (a Common the game moved up) counts as a
+# Rare. A rarity with no card left (locked cards) passes its share to the others. Sources: docs/PULL-RATES.md.
+def premium_weights(pack,pool,overrides=None):
+ """{cid: chance} for the rare slot of a pack with real pull rates, or None for the game's own packs."""
+ rates=pack.get('pull_rates')
+ if not rates or not pool:return None
+ overrides=overrides or {}
+ rarities=pack.get('rarities') or {}
+ printed=lambda cid:rarities.get(str(cid)) or ()
+ w=lambda cid:weight(cid)*float(overrides.get(str(cid),overrides.get(cid,1)))
+ higher=[t for t in rates if t!='Rare']
+ tiers={t:[cid for cid in pool if t in printed(cid)] for t in higher}
+ tiers['Rare']=[cid for cid in pool if 'Rare' in printed(cid) or not any(t in printed(cid) for t in higher)]
+ chance={t:1/float(rates[t]) for t in higher if tiers[t]}
+ chance['Rare']=max(0.0,1-sum(chance.values()))
+ out={cid:0.0 for cid in pool}
+ for t,p in chance.items():
+  total=sum(w(cid) for cid in tiers[t])
+  for cid in tiers[t]:
+   if total>0:out[cid]+=p*w(cid)/total
+ return out if sum(out.values())>0 else None
+def choose_premium(pool,rng,pack):
+ """The rare slot: real pull rates when the pack has them, else card weights as before."""
+ chances=premium_weights(pack,pool,pack.get('rarity_weights'))
+ if chances is None:return choose(pool,rng,pack.get('rarity_weights'))
+ return rng.choices(pool,weights=[chances[cid] for cid in pool],k=1)[0]
 import mod_weights as _mod_weights
 _mod_weights.install_rarity(__import__(__name__))

@@ -323,7 +323,8 @@ def install(g):
   common,rare,basic=unique(common),unique(rare),unique(basic)
   all_cards=unique(common+rare+basic)
   if len(all_cards)<9:raise ValueError('Booster needs at least nine different cards.')
-  premium=card_rarity.choose(rare or common,rng,p.get('rarity_weights'));used={g.print_identity(premium)}
+  # A real set's rare slot follows its real pull rates (card_rarity.premium_weights, docs/PULL-RATES.md).
+  premium=(card_rarity.choose_premium(rare,rng,p) if rare else card_rarity.choose(common,rng,p.get('rarity_weights')));used={g.print_identity(premium)}
   starters=[cid for cid in basic if g.print_identity(cid) not in used]
   count=max(0,min(3,len(basic))-int(g.normal_starter(premium)))
   pulls=card_rarity.sample(starters,min(count,len(starters)),rng)

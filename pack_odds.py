@@ -49,6 +49,8 @@ def inspect_pack(pid,profile):
  common=unique(p['common']);rare=unique(p['rare']);basic=unique([cid for cid in (p['common'] if p.get('draft_only') else p['common']+p['rare']+p.get('starter_support',[])) if cid in g.BY_ID and g.normal_starter(cid)])
  all_cards={**basic,**rare,**common};buckets={}
  premium=rare or common
+ # A real set's rare slot follows its real pull rates (card_rarity.premium_weights).
+ real=card_rarity.premium_weights(p,list(rare.values()),overrides) if rare else None
  def effective_weight(pool,identity,apply_override=False):
   cid=pool[identity]
   weight=card_rarity.weight(cid)
@@ -56,7 +58,7 @@ def inspect_pack(pid,profile):
   return weight
  for identity,cid in all_cards.items():
   key=(effective_weight(common,identity,True) if identity in common else 0,
-       effective_weight(premium,identity,True) if identity in premium else 0,
+       (real[premium[identity]] if real else effective_weight(premium,identity,True)) if identity in premium else 0,
        effective_weight(basic,identity) if identity in basic else 0,
        int(g.normal_starter(premium.get(identity,cid))))
   buckets.setdefault(key,[]).append(cid)

@@ -562,7 +562,13 @@
       91152256,
       95952802
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-MRD",
@@ -1205,7 +1211,13 @@
       98434877,
       190000051
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-MRL",
@@ -1678,7 +1690,13 @@
       95956346,
       97017120
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-PSV",
@@ -2155,7 +2173,13 @@
       97687912,
       98139712
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-LON",
@@ -2632,7 +2656,13 @@
       94772232,
       95286165
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-LOD",
@@ -3093,7 +3123,13 @@
       95281259,
       98239899
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-PGD",
@@ -3582,7 +3618,13 @@
       93382620,
       98745000
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-MFC",
@@ -4071,7 +4113,13 @@
       98502113,
       99724761
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-DCR",
@@ -4564,7 +4612,13 @@
       89041555,
       97642679
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-IOC",
@@ -5069,7 +5123,13 @@
       95472621,
       99050989
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-TP4",
@@ -34994,7 +35054,12 @@
       55256016
     ],
     "rarity_source": "Original set printings; YGOJSON",
-    "source_set": "803064a6-5420-4fb6-bc27-9ad50f8a7eed"
+    "source_set": "803064a6-5420-4fb6-bc27-9ad50f8a7eed",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 8
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: not published for this set; taken from its Japanese twin series Beginner's / Expert Edition (Super Rare 1:4, Ultra Rare 1:8)"
   },
   {
     "id": "EN-DB1",
@@ -36078,7 +36143,12 @@
       83746708
     ],
     "rarity_source": "Original set printings; YGOJSON",
-    "source_set": "1cfd0a12-ab9b-4872-aca9-92e2eff2fc68"
+    "source_set": "1cfd0a12-ab9b-4872-aca9-92e2eff2fc68",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 8
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: not published for this set; taken from its Japanese twin series Beginner's / Expert Edition (Super Rare 1:4, Ultra Rare 1:8)"
   },
   {
     "id": "EN-FET",
@@ -36387,7 +36457,13 @@
       97806240
     ],
     "rarity_source": "Original set printings; YGOJSON",
-    "source_set": "a5cc866a-c006-47a0-bf36-4c06d1e7d71f"
+    "source_set": "a5cc866a-c006-47a0-bf36-4c06d1e7d71f",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 24,
+      "Ultimate Rare": 12
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 1 Rare-or-better per pack; Super Rare 1:4 (Core Booster table), Ultra Rare 1:24 (Yugipedia, Ultra Rare), Ultimate Rare about 1:12 (player box reports, not official)"
   },
   {
     "id": "EN-RDS",
@@ -36696,7 +36772,13 @@
       74458486
     ],
     "rarity_source": "Original set printings; YGOJSON",
-    "source_set": "bb2a585a-a3ab-4bf9-b8e4-7aa61e9b643f"
+    "source_set": "bb2a585a-a3ab-4bf9-b8e4-7aa61e9b643f",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 24,
+      "Ultimate Rare": 12
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 1 Rare-or-better per pack; Super Rare 1:4 (Core Booster table), Ultra Rare 1:24 (Yugipedia, Ultra Rare), Ultimate Rare about 1:12 (player box reports, not official)"
   },
   {
     "id": "EN-SOD",
@@ -37005,7 +37087,13 @@
       88789641
     ],
     "rarity_source": "Original set printings; YGOJSON",
-    "source_set": "b1a60552-e024-4348-99ea-1a1dd5454d1d"
+    "source_set": "b1a60552-e024-4348-99ea-1a1dd5454d1d",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 24,
+      "Ultimate Rare": 12
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 1 Rare-or-better per pack; Super Rare 1:4 (Core Booster table), Ultra Rare 1:24 (Yugipedia, Ultra Rare), Ultimate Rare about 1:12 (player box reports, not official)"
   },
   {
     "id": "EN-AST",
@@ -37514,7 +37602,13 @@
     "source_set": "cbc0889a-3443-4230-bac2-950cea6d6f79",
     "rarity_weights": {
       "56433456": 3
-    }
+    },
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "JP-BE2",
@@ -38598,7 +38692,12 @@
       48579379
     ],
     "rarity_source": "Original set printings; YGOJSON",
-    "source_set": "000f0093-1847-4db7-a315-5bd07f055c7a"
+    "source_set": "000f0093-1847-4db7-a315-5bd07f055c7a",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 8
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: Super Rare 1:4, Ultra Rare 1:8, Rare otherwise (2005 Japanese box analysis, protan.michikusa.jp; not official)"
   },
   {
     "id": "JP-EE2",
@@ -39581,7 +39680,12 @@
     "source_set": "09c0ba40-bd01-4556-ada4-b599917b2557",
     "rarity_weights": {
       "56433456": 3
-    }
+    },
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 8
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: Super Rare 1:4, Ultra Rare 1:8, Rare otherwise (2005 Japanese box analysis, protan.michikusa.jp; not official)"
   },
   {
     "id": "JP-LEC",

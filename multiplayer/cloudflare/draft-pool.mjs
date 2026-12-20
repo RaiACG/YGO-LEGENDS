@@ -43,12 +43,24 @@ export function fuseDraftRelics(relics,version){
  }
  return made;
 }
+// Real pull rates (user, Dec 19; card_rarity.premium_weights on the clients): a real set's rare slot picks the rarity
+// first (pack.pull_rates: 1 in N packs; Rare the rest), then a card printed at it with the usual weights.
+function premiumOver(pack){
+ const rates=pack.pull_rates,over=pack.rarity_weights||{};if(!rates)return over;
+ const pool=pack.rare.filter(id=>byId.has(id)),printed=id=>pack.rarities?.[id]||[],higher=Object.keys(rates).filter(t=>t!=='Rare');
+ const tiers=Object.fromEntries(higher.map(t=>[t,pool.filter(id=>printed(id).includes(t))]));
+ tiers.Rare=pool.filter(id=>printed(id).includes('Rare')||!higher.some(t=>printed(id).includes(t)));
+ const chance=Object.fromEntries(higher.filter(t=>tiers[t].length).map(t=>[t,1/rates[t]]));chance.Rare=Math.max(0,1-Object.values(chance).reduce((a,b)=>a+b,0));
+ const out=Object.fromEntries(pool.map(id=>[id,0]));for(const [t,p] of Object.entries(chance)){const total=tiers[t].reduce((n,id)=>n+weightOf(id,over),0);if(total>0)for(const id of tiers[t])out[id]=(out[id]||0)+p*Number(over[id]??1)/total;}
+ // weightOf multiplies the card's own weight back in: chance = p * weight / total.
+ return out;
+}
 // One 9-card booster: a rare-slot card, three Normal Monsters, then commons; never two cards of one name.
 export function openBooster(id,random=secureRandom){
  const pack=catalog.packs.find(p=>p.id===id);if(!pack)throw Error('Character booster unavailable.');const used=new Set(),out=[];
  const draw=(pool,over)=>{const available=pool.filter(id=>byId.has(id)&&!used.has(byId.get(id).name));if(!available.length)return false;const id=weighted(available,random,over);out.push(id);used.add(byId.get(id).name);return true;};
  // The pack's rarity_weights tune the rare slot and the commons, not the three Normal Monsters (campaign_expansion).
- const over=pack.rarity_weights;draw(pack.rare?.length?pack.rare:pack.common,over);
+ const over=pack.rarity_weights;draw(pack.rare?.length?pack.rare:pack.common,pack.rare?.length?premiumOver(pack):over);
  const basics=[...pack.common,...(pack.rare||[])].filter(id=>byId.get(id)?.data.type&16);for(let i=0;i<3;i++)draw(basics);
  while(out.length<9)if(!draw(pack.common,over)&&!draw([...pack.common,...(pack.rare||[])],over))throw Error('Booster has too few unique cards.');return out;
 }
