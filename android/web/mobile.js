@@ -356,7 +356,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details
  box.innerHTML=grid(main)+(extra.length?`<h4>Extra Deck</h4>${grid(extra)}`:'')},true);
 // The deck editor's way back to the shop (Discord UI notes, Dec 20: "very easy to miss"): the shop icon with the word
 // Shop, in the accent colour of the shop's own Edit deck button, so the two read as one pair.
-const deckShopButton=()=>`<button class="deck-shop-button" data-do="shop" aria-label="Back to shop" title="Back to shop"><svg class="navigation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${navigationIcons.shop}</svg><span>Shop</span></button>`;
+const deckShopButton=()=>`<button class="navigation-icon-button deck-shop-button" data-do="shop" aria-label="Back to shop" title="Back to shop"><svg class="navigation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${navigationIcons.shop}</svg><span>Shop</span></button>`;
 const deckIconButton=r=>{const label=deckButtonLabel(r);return label?`<button class="navigation-icon-button" data-do="draft" aria-label="${label}" title="${label}">${deckEditIcon}</button>`:''};
 
 const navigationIcons={
