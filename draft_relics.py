@@ -38,6 +38,10 @@ NOT_IN_DUEL=frozenset({
  'cursed_speed_duelist',           # victory coins
 })
 
+# Relics left out of online PvP on purpose. Zombie's Bargain (+800 ATK, you cannot gain LP) made Draft matches
+# unwinnable for the player facing it (Virus, Discord 2026-12-20; user: "will ban from that pool"). Solo runs keep it.
+PVP_BANNED=frozenset({'cursed_zombies_bargain'})
+
 def eligible():
  """Every relic that changes a duel: no shop/coin relics, removed relics or relics that ask for a campaign choice.
  Shadow relics are included (the user's choice, 2026-11-13); fused relics are not (user, 2026-11-15: they made
@@ -46,7 +50,7 @@ def eligible():
  strip=lambda s:re.sub(r'-- SHADOW_RUN_AI .*','',s)
  base=_base(0);plain=strip(passives.multiplayer_script(base,1));keys=[]
  for key,info in content.ART_INFO.items():
-  if key in ar.REMOVED or key in ar.CHOICE_RELICS or key in relic_fusions.KEYS or key in NOT_IN_DUEL or info.get('tag')=='economy':continue
+  if key in ar.REMOVED or key in ar.CHOICE_RELICS or key in relic_fusions.KEYS or key in NOT_IN_DUEL or key in PVP_BANNED or info.get('tag')=='economy':continue
   if key in OPENING or info.get('effect')=='opening' or strip(passives.multiplayer_script(dict(base,artifacts=[key]),1))!=plain:keys.append(key)
  return keys
 
