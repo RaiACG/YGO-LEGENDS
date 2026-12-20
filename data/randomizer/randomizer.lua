@@ -24783,7 +24783,9 @@ R.Rule.equip_destroy_after_turns={reg=function(c,rand,p,range,cond)
 		if h:GetFlagEffect(191999240)>0 and h:GetFlagEffectLabel(191999240)~=fid then h:ResetFlagEffect(191999240) end
 		h:RegisterFlagEffect(191999240,RESET_EVENT|RESETS_STANDARD,0,1,fid)
 		if h:GetFlagEffect(191999240)<(p.n or 2) then return end
-		if Duel.Destroy(tc,REASON_EFFECT)>0 and h:IsOnField() then
+		--the equip card loses its target with the monster and is sent to the GY in the same destruction, so it returns
+		--from there, as Ekibyo Drakmord does (flag Dec 20, 7c009a1d: a randomized "Dark Energy" stayed in the GY)
+		if Duel.Destroy(tc,REASON_EFFECT)>0 and (h:IsOnField() or h:IsLocation(LOCATION_GRAVE) and h:IsReason(REASON_LOST_TARGET)) then
 			Duel.SendtoHand(h,nil,REASON_EFFECT)
 			Duel.ConfirmCards(1-tp,h)
 		end

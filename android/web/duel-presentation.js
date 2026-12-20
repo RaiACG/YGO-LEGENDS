@@ -149,6 +149,11 @@ export function chainWindowAllowed(m,mode,activeChain=[],context={}){
  if((m?.selects||[]).some(choice=>{
   const c=context.card?.(choice.code),type=Number(c?.data?.type||0);
   // "When a monster(s) is Set" (Shadow of Eyes) is offered only right after a Set (Discord 2026-11-09: it never asked).
+  // Any card whose script has an optional trigger for this phase (EVENT_PHASE|PHASE_STANDBY with TRIGGER_O) is listed
+  // here as that trigger, whatever its text says (flag Dec 20, 6bd84fa5: Silent Swordsman LV5's "During your next
+  // Standby Phase after ..." matched no text rule, so beside Set cards Chain sometimes passed it and LV7 never came).
+  const phases=['DRAW','STANDBY','END'].filter(p=>now[p.toLowerCase()]);
+  if(phases.length&&selects.some(choice=>{const s=context.script?.(choice.code)||'';return s.includes('TRIGGER_O')&&phases.some(p=>new RegExp(`EVENT_PHASE\\s*[|+]\\s*PHASE_${p}\\b`).test(s))}))return true;
   // Metalmorph follows general response windows rather than text-specific timing.
   if(c?.name==='Metalmorph')return false;
   if((type&4)&&(type&0x20000))return false;
