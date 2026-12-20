@@ -85,10 +85,14 @@ export function deckQuickTypes(key){
  return `<div class="deck-quick-types" role="group" aria-label="Card type">${[['','All'],['monster','Monster'],['spell','Spell'],['trap','Trap']].map(([value,label])=>`<button type="button" class="${frame===value?'active':''}" data-deck-bar="quick-frame" data-deck-bar-key="${esc(key)}" data-frame="${value}" aria-pressed="${frame===value}">${label}</button>`).join('')}</div>`;
 }
 // X clears the search box; CA resets every filter through the editors' own [data-effect-search-clear] handlers.
+export const deckBarClearSearch=key=>`<button type="button" class="deck-bar-mini${stateOf(key).q?' on':''}" data-deck-bar="clear-q" data-deck-bar-key="${esc(key)}" title="Clear search" aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="4.200"/></svg></button>`;
+export const deckBarClearAll=(key,filtered=deckBarFiltered(key))=>`<button type="button" class="deck-bar-mini deck-bar-clear-all${filtered?' on':''}" data-effect-search-clear="${esc(key)}" title="Clear all filters" aria-label="Clear all filters"><b data-no-i18n>CA</b></button>`;
 export function deckBarClear(key,filtered=deckBarFiltered(key)){
- const q=!!stateOf(key).q;
- return `<div class="deck-bar-clear"><button type="button" class="deck-bar-mini${q?' on':''}" data-deck-bar="clear-q" data-deck-bar-key="${esc(key)}" title="Clear search" aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="4.200"/></svg></button><button type="button" class="deck-bar-mini${filtered?' on':''}" data-effect-search-clear="${esc(key)}" title="Clear all filters" aria-label="Clear all filters"><b data-no-i18n>CA</b></button></div>`;
+ return `<div class="deck-bar-clear">${deckBarClearSearch(key)}${deckBarClearAll(key,filtered)}</div>`;
 }
+// Solo deck editor on desktop (Discord UI notes, Dec 20): the seven boxes and Clear all sit in the Collection's own row
+// beside All/Monster/Spell/Trap, where a new player already looks for filters; the top bar keeps the search box.
+export const deckBarInRow=(key,filtered)=>`<div class="deck-bar-group">${deckBarBoxes(key)}${deckBarClearAll(key,filtered)}</div>`;
 export const deckBarSearch=key=>`<input type="search" class="deck-bar-search" data-deck-bar-search="${esc(key)}" placeholder="Search" aria-label="Search names and effect text" value="${esc(stateOf(key).q)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">`;
 // Boxes, clear buttons and search box in one row, for editors that keep their own header (Tag, Draft Duels, Collector).
 export const deckBarRow=(key,filtered)=>`<div class="deck-bar-row">${deckBarBoxes(key)}${deckBarClear(key,filtered)}${deckBarSearch(key)}</div>`;

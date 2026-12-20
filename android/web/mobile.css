@@ -5535,6 +5535,16 @@ button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px 
 .deck-rework .deck-quick-types{padding-inline-end:92px}
 .deck-rework .deck-sort-row>.deck-quick-types{flex-wrap:nowrap;margin:0;padding:0}
 .deck-sort-row>.deck-quick-types>button{height:var(--deck-row);min-height:var(--deck-row)}
+/* Discord UI notes (Dec 20), solo editor on desktop: the seven boxes and Clear all sit in the Collection's row after
+   All/Monster/Spell/Trap, at the row's height; the top bar keeps clear search and the search box. The split row may wrap
+   to two lines; checkDraftSplit writes its height to --sort-row-h so the Collection pane starts under it. */
+#app .page.deck-rework.deck-bar-in-row>header{grid-template-columns:auto minmax(90px,1fr) auto;grid-template-areas:"clear search tools" "clear count arrow"}
+#app .deck-rework.deck-bar-in-row>header .draft-count{grid-area:2/2/3/4}
+.deck-bar-group{display:flex;flex:none;align-items:center;gap:4px;margin-left:6px;--deck-box:38px;--deck-box-gap:4px}
+#app .deck-bar-group :is(.deck-bar-box,.deck-bar-mini){flex:none;padding:0}
+.deck-bar-group>.deck-bar-mini{width:var(--deck-box);height:var(--deck-box)}
+#app .deck-rework.deck-bar-in-row .deck-sort-row.split{flex-wrap:wrap;height:auto;row-gap:6px;margin-bottom:calc(-1*var(--sort-row-h,var(--deck-row)))}
+#app .deck-rework.deck-bar-in-row .deck-split>.collection-pane{margin-top:calc(var(--sort-row-h,var(--deck-row)) + 6px)}
 .deck-bar-row{display:flex;flex:none;align-items:center;gap:8px;margin:4px 0 6px;min-width:0}
 .deck-bar-row>.deck-bar-search{flex:1 1 120px;width:auto;height:30px}
 :where(.deck-bar-row)+.deck-filter-row>.deck-filter-break{display:none}
