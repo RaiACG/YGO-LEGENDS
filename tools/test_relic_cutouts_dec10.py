@@ -41,7 +41,8 @@ for key,name in DEDS.items():
 # Tide Orb: Umi, ...). His screenshots mark those relics as done, so their own art stays (user, Dec 10: "make sure the icons are correct").
 OWN={'cursed_collectors_burden':"Collector's Burden.png",'attribute_dark':'Dark Surgery.svg','halo':'Silver Halo.png','tide':'Tide Orb.png',
  'dragon':'Dragon Crest.png','token_defender':'Token Defender.png','traps_no_more':'Traps No More.png',
- 'scorpion_emblem':'archetype-scorpion_emblem.png',
+ # Scorpion Emblem kept Don Zaloog until the user picked Deds' emblem on skin (Dec 20, tools/test_relic_cutouts_dec20.py).
+ 'scorpion_emblem':'Scorpion Emblem.png',
  # Pictures that moved: the old Ancient Gear to Gadget Call, the old Underdog's Banner to the Rallying Banner fused relic.
  'gadget_call':'Gadget Call.png','rallying_banner':'Rallying Banner.png'}
 for key,name in OWN.items():

@@ -139,7 +139,7 @@
   "ninja_scroll": "archetype-ninja_scroll.png",
   "necrovalley_tablet": "archetype-necrovalley_tablet.png",
   "amazoness_standard": "archetype-amazoness_standard.png",
-  "scorpion_emblem": "archetype-scorpion_emblem.png",
+  "scorpion_emblem": "Scorpion Emblem.png",
   "ocean_relic": "archetype-ocean_relic.png",
   "guardian_arsenal": "archetype-guardian_arsenal.png",
   "destiny_hourglass": "archetype-destiny_hourglass.png",
@@ -340,5 +340,15 @@
   "unionize": "Unionize.png",
   "union_buster": "Union Buster.png",
   "union_hangar": "Union Hangar.png",
-  "sudden_death": "Sudden Death.png"
+  "sudden_death": "Sudden Death.png",
+  "tenacity_of_the_weak": "Tenacity of the Weak.png",
+  "cursed_reversed_remedy": "Reversed Remedy.png",
+  "photosynthesis": "Photosynthesis.png",
+  "copycat_mirror": "Copycat Mirror.png",
+  "crump_card": "Crump Card.png",
+  "dark_rulers_court": "Dark Ruler's Court.png",
+  "gaias_bulwark": "Gaia's Bulwark.png",
+  "destiny_draw": "Destiny Draw.png",
+  "dimensional_sovereign": "Dimensional Sovereign.png",
+  "eternal_garden": "Eternal Garden.png"
 }

@@ -11,7 +11,7 @@ from add_dec15_relic_picks import PICKS
 custom=json.loads((ROOT/'data/relic-custom-art.json').read_text(encoding='utf8'))
 notes=[p.read_text(encoding='utf8') for f in ('data/patch-notes','android/web/patch-notes') for p in (ROOT/f).rglob('*.html')]
 checks=0
-assert custom['scorpion_emblem']=='archetype-scorpion_emblem.png' and (ROOT/'assets/relics/archetype-scorpion_emblem.png').is_file()
+# Scorpion Emblem kept Don Zaloog here; on Dec 20 the user picked Deds' emblem on skin (tools/test_relic_cutouts_dec20.py).
 for key in PICKS:
     name=content.ARTIFACTS[key][0]+'.png'
     assert custom.get(key)==name,f'{key}: custom art {custom.get(key)!r}, want {name!r}'
@@ -28,4 +28,4 @@ assert not any('relics/83555666.jpg' in s or 'archetype-harpie_feather' in s for
 # Harpie Feather no longer shows the same picture as Harpie's Call.
 assert custom['harpie_feather']!=custom['harpies_call']
 checks+=3
-print(f'PASS relic cutouts Dec 15 picks: {len(PICKS)} relics, Scorpion Emblem kept, {checks} checks')
+print(f'PASS relic cutouts Dec 15 picks: {len(PICKS)} relics, {checks} checks')
