@@ -1,4 +1,6 @@
 {
+ "Separate marks per loadout": "每套配置分开标记",
+ "Each loadout keeps its own saved card marks.": "每套配置各自保存自己的卡片标记。",
  "Restart the run?": "重新开始这局？",
  "Start this run again from the beginning with the same duelist, variant and level? This run's progress is lost.": "以相同的决斗者、变体和等级从头重新开始这局？这局的进度将会丢失。",
  "Restart the run (hold 3 seconds or press 3 times; asks first after the first duel)": "重新开始这局（按住3秒或连按3次；第一场决斗后会先确认）",

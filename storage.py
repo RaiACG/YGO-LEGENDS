@@ -77,19 +77,26 @@ def character_settings(raw):
  out={}
  if not isinstance(raw,dict):return out
  for key,row in list(raw.items())[:200]:
-  try:index=int(key)
+  # "<character>@<loadout>": that loadout's own saved marks, when the character keeps marks per loadout (perLoadout;
+  # Dean, Discord Dec 18; user, Dec 19: "make the separate card markings optional with a toggle").
+  base,_,loadout=str(key).partition('@')
+  try:index=int(base);loadout=int(loadout) if loadout else 0
   except (TypeError,ValueError):continue
-  if not isinstance(row,dict) or not 0<=index<1000:continue
+  if not isinstance(row,dict) or not 0<=index<1000 or not 0<=loadout<10:continue
   marks={}
   for cid,mark in list((row.get('marks') if isinstance(row.get('marks'),dict) else {}).items())[:5000]:
    try:cid=int(cid);mark=int(mark)
    except (TypeError,ValueError):continue
    if 0<cid<2**31 and mark in (-1,1):marks[str(cid)]=mark
+  if loadout:
+   if marks:out[f'{index}@{loadout}']={'marks':marks}
+   continue
   entry={'marks':marks,'keepRunMarks':bool(row.get('keepRunMarks',False))}
+  if row.get('perLoadout'):entry['perLoadout']=True
   # Favourite packs per character (magna98, user 2026-11-21).
   packs=list(dict.fromkeys(k for k in (row.get('packs') if isinstance(row.get('packs'),list) else []) if isinstance(k,str) and 0<len(k)<=64))[:300]
   if packs:entry['packs']=packs
-  if marks or entry['keepRunMarks'] or packs:out[str(index)]=entry
+  if marks or entry['keepRunMarks'] or packs or entry.get('perLoadout'):out[str(index)]=entry
  return out
 # Rebound keyboard hotkeys (Settings > Hotkeys, user 2026-11-24): {action id: [key, key]}, only the actions the player
 # changed. android/web/hotkeys.js owns the action list and drops unknown ids and reserved keys itself; this keeps the
@@ -103,8 +110,10 @@ def hotkeys_setting(raw):
   row=[k if isinstance(k,str) and (k=='' or re.fullmatch(r'[^\s\x00-\x1f\x7f]{1,24}',k)) else '' for k in keys[:2]]
   out[action]=row+['']*(2-len(row))
  return out
-def saved_marks(character):
- return dict(settings().get('characterSettings',{}).get(str(character),{}).get('marks') or {})
+def saved_marks(character,variant=0):
+ rows=settings().get('characterSettings',{});row=rows.get(str(character),{})
+ if row.get('perLoadout') and variant:return dict(rows.get(f'{character}@{int(variant)}',{}).get('marks') or {})
+ return dict(row.get('marks') or {})
 # Auto-Placement is on until the player turns it off (user, 2026-11-23): saved settings carry autoPlacement=False for
 # everyone who never touched it, so only autoPlacementSet (written by the toggle) makes the saved value count.
 # Split Deck Editor is on until the player turns it off (user, 2026-11-25): it only splits an editor showing 10 or

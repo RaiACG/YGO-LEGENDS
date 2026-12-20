@@ -228,7 +228,7 @@ def dispatch(raw):
   # A mod mode (modes.json, mod_modes.py): value['mode'] is its id ("easy" is Easy).
   candidate=g.new_run(int(value['character']),level=int(value.get('level',0)),variant=int(value.get('variant',0)),easy=easy,mode=value.get('mode') or None);candidate['_save_slot']=slot
   # The character's saved card marks (Character settings) start every new run.
-  if storage.saved_marks(candidate['character']):candidate['card_marks']=storage.saved_marks(candidate['character'])
+  if storage.saved_marks(candidate['character'],candidate.get('variant',0)):candidate['card_marks']=storage.saved_marks(candidate['character'],candidate.get('variant',0))
   g.save(candidate);storage.record_run_start(candidate);storage.select_slot(slot);run=candidate
   # An easy run keeps the duelist's remembered Challenge Level.
   if not candidate.get('easy') and not candidate.get('mode'):profile=storage.profile();profile.setdefault('character_last_levels',{})[str(candidate['character'])]=candidate.get('challenge_level',0);storage.write(storage.ROOT/'profile.json',profile)
@@ -241,7 +241,7 @@ def dispatch(raw):
   slot=storage.active_slot()
   candidate=g.new_run(int(run['character']),level=int(run.get('challenge_level',0)),variant=int(run.get('variant',0)),easy=bool(run.get('easy')),mode=run.get('mode'));candidate['_save_slot']=slot
   # The character's saved card marks (Character settings) start every new run.
-  if storage.saved_marks(candidate['character']):candidate['card_marks']=storage.saved_marks(candidate['character'])
+  if storage.saved_marks(candidate['character'],candidate.get('variant',0)):candidate['card_marks']=storage.saved_marks(candidate['character'],candidate.get('variant',0))
   g.save(candidate);storage.record_run_start(candidate);storage.select_slot(slot);run=candidate
  elif action=='secret-champion':
   import secret_challenge

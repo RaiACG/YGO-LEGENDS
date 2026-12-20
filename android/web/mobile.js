@@ -174,7 +174,7 @@ import {cardTextHtml,linkSearch,packSummaryHtml,translateWith} from './card-link
 import {packSummaryParts,packTermMatcher,packFilterOptions,packFilterCount,parsePackFilter} from './pack-summary.js';
 import {pagedGrid,redrawKeepingImages} from './deck-paging.js';
 import {MARKS,cardMark,nextMark,cardMarkVersion,markTile,paintMarks,onMarkTap,yesMarksFirst} from './card-marks.js';
-import {characterSettings,setSavedMark,setKeepRunMarks,clearSavedMarks,characterPane,editorCards,editorGrid,editorMarkup,packSources,packCards,packsFor,setPackFavourite,clearPackFavourites,allFavouritePacks,favouriteCharacters,migrateFavouritePacks} from './character-settings.js';
+import {characterSettings,setSavedMark,setKeepRunMarks,setPerLoadout,marksKey,marksBar,MARKS_KEY,clearSavedMarks,characterPane,editorCards,editorGrid,editorMarkup,packSources,packCards,packsFor,setPackFavourite,clearPackFavourites,allFavouritePacks,favouriteCharacters,migrateFavouritePacks} from './character-settings.js';
 import {openPatchNotes,maybeShowNewPatchNotes} from './patch-notes.js';import {initSurvey50k} from './survey-50k.js';
 import {savedDeckSort,savedDeckStatus,rememberDeckSort,DEFAULT_DECK_SORT,DEFAULT_DECK_STATUS} from './deck-sort-preference.js';
 
@@ -1917,10 +1917,10 @@ function finalCountdownChipList(list,turn){
   return `<span class="final-countdown ${mine?'own':'enemy'} ${left<=3?'urgent':''}" title="Final Countdown (${mine?'yours':'opponent'}): ${left} turns left" aria-label="Final Countdown (${mine?'yours':'opponent'}): ${left} turns left"><i aria-hidden="true">⌛</i>${left}</span>`}).join('');
 }
 const duelCharacter=()=>{const r=snapshot?.tag?tagUI?.view?.run:state.run;return Number.isInteger(r?.character)?r.character:null};
-function duelCharacterPane(){const i=duelCharacter();return i===null?'<p class="muted">No character in this duel.</p>':characterPane(state.settings,i,content.characters[i]?.name||'',packName,id=>soundtrackById(id)?.title||id)}
+function duelCharacterPane(){const i=duelCharacter();return i===null?'<p class="muted">No character in this duel.</p>':characterPane(state.settings,i,content.characters[i]?.name||'',packName,id=>soundtrackById(id)?.title||id,paneLoadouts(i))}
 async function saveCharacterSettings(){try{await command('settings',state.settings)}catch(error){toast(error.message)}}
 // A mark set during a run, saved for the character too when its "Save marks from runs" switch is on.
-function keepRunMark(index,id,mark){if(!Number.isInteger(index)||!characterSettings(state.settings,index).keepRunMarks)return;setSavedMark(state.settings,index,id,mark);void saveCharacterSettings()}
+function keepRunMark(index,id,mark){if(!Number.isInteger(index)||!characterSettings(state.settings,index).keepRunMarks)return;setSavedMark(state.settings,marksKey(state.settings,index,state.run?.variant||0),id,mark);void saveCharacterSettings()}
 // A Tag run starts with this player's saved Character settings marks: sent once per room, on the first round only, so a
 // mark removed later is not added back.
 const tagMarksSent=new Set();
@@ -1930,18 +1930,23 @@ function sendSavedTagMarks(view){
  tagMarksSent.add(key);void tagUI.session.request('marks',marks).catch(error=>{tagMarksSent.delete(key);console.warn('Saved marks:',error.message)});
 }
 let charEditor=null;
-function openCharacterSettings(index,from='select'){charEditor=null;dialog(`${content.characters[index]?.name||'Character'} · Settings`,characterPane(state.settings,index,content.characters[index]?.name||'',packName,id=>soundtrackById(id)?.title||id));modal.dataset.characterFrom=from}
-function refreshCharacterPanes(index){for(const box of modal.querySelectorAll(`.character-settings[data-char-index="${index}"]`))box.outerHTML=characterPane(state.settings,index,content.characters[index]?.name||'',packName,id=>soundtrackById(id)?.title||id)}
+const paneLoadouts=index=>{const c=content.characters[index];return c?.alternate&&!c.copycat?[c.loadout_name||'Loadout 1',c.alternate.name||'Loadout 2']:null};
+function openCharacterSettings(index,from='select'){charEditor=null;dialog(`${content.characters[index]?.name||'Character'} · Settings`,characterPane(state.settings,index,content.characters[index]?.name||'',packName,id=>soundtrackById(id)?.title||id,paneLoadouts(index)));modal.dataset.characterFrom=from}
+function refreshCharacterPanes(index){for(const box of modal.querySelectorAll(`.character-settings[data-char-index="${index}"]`))box.outerHTML=characterPane(state.settings,index,content.characters[index]?.name||'',packName,id=>soundtrackById(id)?.title||id,paneLoadouts(index))}
 let marksCardIndex=null;const marksCardsById=()=>{if(marksCardIndex?.all!==content.cards)marksCardIndex={all:content.cards,map:new Map(collectionCards().map(c=>[c.id,c]))};return marksCardIndex.map};
 // Cards from the whole collection or one pack (user, 2026-11-18).
 const marksSourceCards=source=>{if(!source||source==='all')return collectionCards();const pack=content.packs.find(p=>p.id===source);return pack?packCards(pack,marksCardsById()):collectionCards()};
 function fillMarksEditor(){const body=modal.querySelector('.char-marks-body');if(!body||!charEditor)return;const list=editorCards(marksSourceCards(charEditor.source),state.settings,charEditor.index,charEditor),grid=editorGrid(list,state.settings,charEditor.index,charEditor.page,image);charEditor.page=grid.page;body.innerHTML=grid.html}
-function openMarksEditor(index){const from=modal.dataset.characterFrom||(screen==='duel'?'duel':'select');charEditor={index,query:'',filter:'all',source:'all',page:0,from};dialog(`${content.characters[index]?.name||'Character'} · Card marks`,editorMarkup(index,charEditor,packSources(content.characters[index],content.packs)));fillMarksEditor()}
+// index: a character, or "<character>@<loadout>" for a loadout's own marks (setPerLoadout).
+function openMarksEditor(index){const from=modal.dataset.characterFrom||(screen==='duel'?'duel':'select'),base=Number(String(index).split('@')[0]),loadout=Number(String(index).split('@')[1]||0),c=content.characters[base];charEditor={index,query:'',filter:'all',source:'all',page:0,from};
+ deckBarHost(MARKS_KEY,{cards:()=>marksSourceCards(charEditor?.source),render:()=>{const bar=modal.querySelector('.char-marks-bar');if(bar)bar.innerHTML=marksBar();if(charEditor)charEditor.page=0;fillMarksEditor()}});
+ dialog(`${c?.name||'Character'}${loadout&&c?.alternate?` · ${c.alternate.name}`:''} · Card marks`,editorMarkup(index,charEditor,packSources(c,content.packs)));fillMarksEditor()}
 document.addEventListener('input',e=>{const q=e.target.closest?.('[data-char-marks-search]');if(!q||!charEditor)return;charEditor.query=q.value;charEditor.page=0;fillMarksEditor()});
 document.addEventListener('change',e=>{
  const s=e.target.closest?.('[data-char-marks-source]');if(s&&charEditor){charEditor.source=s.value;charEditor.page=0;fillMarksEditor();modal.querySelector('.char-marks-body')?.scrollIntoView({block:'start'});return}
  const f=e.target.closest?.('[data-char-marks-filter]');if(f&&charEditor){charEditor.filter=f.value;charEditor.page=0;fillMarksEditor();return}
  const k=e.target.closest?.('[data-char-keep-marks]');if(k){setKeepRunMarks(state.settings,+k.dataset.charKeepMarks,k.checked);void saveCharacterSettings()}
+ const pl=e.target.closest?.('[data-char-per-loadout]');if(pl){const i=+pl.dataset.charPerLoadout;setPerLoadout(state.settings,i,pl.checked);void saveCharacterSettings();refreshCharacterPanes(i)}
 });
 document.addEventListener('click',e=>{
  const tile=e.target.closest?.('[data-char-mark]');if(!tile||!charEditor)return;e.preventDefault();
@@ -3814,11 +3819,11 @@ async function action(a,el={dataset:{}},silent=false){
  // Random: a duelist, one of its unlocked loadouts and its highest open Challenge Level (loadouts.js randomDuelist).
  if(a==='random-character'){const pick=randomDuelist(state.profile,content,selected);if(!pick)return;selected=pick.character;selectedVariants[selected]=pick.variant;copycatTaps=0;effect();if(rememberedLevel(state.profile,selected)!==pick.level)await command('remember-level',{character:selected,level:pick.level});renderCharacters();app.querySelector(`.character-select-page .roster .portrait[data-character="${selected}"]`)?.scrollIntoView({block:'nearest'});return}
  if(a==='character-settings'){openCharacterSettings(selected);return}
- if(a==='char-marks-edit'){openMarksEditor(+el.dataset.charIndex);return}
+ if(a==='char-marks-edit'){const k=el.dataset.charIndex;openMarksEditor(k.includes('@')?k:+k);return}
  if(a==='char-marks-clear'){const i=+el.dataset.charIndex;clearSavedMarks(state.settings,i);refreshCharacterPanes(i);void saveCharacterSettings();return}
  if(a==='char-packs-clear'){const i=+el.dataset.charIndex;clearPackFavourites(state.settings,i);loadActiveFavourites();refreshCharacterPanes(i);void saveCharacterSettings();return}
  if(a==='char-marks-page'){if(charEditor){charEditor.page+=+el.dataset.step;fillMarksEditor();modal.querySelector('.char-marks-body')?.scrollIntoView({block:'start'})}return}
- if(a==='char-marks-back'){const i=+el.dataset.charIndex,from=charEditor?.from;charEditor=null;if(from==='duel'){duelSettingsTab='character';dialog('Settings',duelSettingsMarkup())}else openCharacterSettings(i);return}
+ if(a==='char-marks-back'){const i=Number(String(el.dataset.charIndex).split('@')[0]),from=charEditor?.from;charEditor=null;if(from==='duel'){duelSettingsTab='character';dialog('Settings',duelSettingsMarkup())}else openCharacterSettings(i);return}
  if(a==='duel-settings-tab'){duelSettingsTab=el.dataset.tab;const box=el.closest('.duel-settings');box.querySelectorAll('[data-do="duel-settings-tab"]').forEach(b=>{const on=b===el;b.classList.toggle('active',on);b.setAttribute('aria-selected',on)});box.querySelectorAll('.duel-set-pane').forEach(p=>p.hidden=p.dataset.pane!==duelSettingsTab);return}
 
 if(a==='defeated-collector-deck'){showDefeatedCollector(+el.dataset.index);return;}if(a==='collection-collector-back'){collectionKind='cards';renderCollection();return;}if(a==='collector-decklist'){const d=collectorLeaders[+el.dataset.index];if(d)dialog(d.name,Object.entries(d.deck).map(([zone,ids])=>`<h3>${esc(zone==='extra'?'Fusion':zone)}</h3><div class="cardgrid collector-decklist-grid">${ids.map(id=>`<button data-inspect="${id}"><img src="${image(id)}" alt="${esc(card(id)?.name)}"></button>`).join('')}</div>`).join(''));return;}if(a==='coin-bonuses'){await showCoinBonuses();return}if(a==='curse-info'){dialog(content.curses[el.dataset.curse]?.[0]||'Curse',curseInfoMarkup(content,el.dataset.curse,state.run?.challenge_level,+el.dataset.count||1));return}if(a==='cpu'){await openCPU();return}if(a==='duel-bets'){if(state.profile.shadow_betting_unlocked)await openDuelBets();return}if(a==='sandbox'){if(sandboxUnlocked())await openSandbox();return}if(a==='tag'){await openTag();return}if(a==='draft-pvp'){await openCollector(true);return}if(a==='collector'){await openCollector();return}if(tagUI){if(a==='active-curses'){dialog(tagUI.isCollector?'Opponent relics':'Curses & LVL modifiers',modifierRowsMarkup(tagUI.view.modifiers));return}if(a==='pause'||a==='pause-title'||a==='title'){await tagUI.action('exit',{dataset:{}});return}if(a==='surrender'){dialog(tagUI.isCollector?'Surrender this duel?':'Surrender the team’s run?',tagUI.isCollector?`<p>This concedes the current duel. Your opponent gains one win in the best-of-three match.</p><div class="collector-surrender-actions">${duelConfirm('Confirm surrender','confirm-surrender')}${duelDecision('Cancel surrender','close','',true)}</div>`:duelConfirm('Confirm surrender','confirm-surrender'));return}if(a==='confirm-surrender'){modal.close();await tagUI.session.request('surrender');return}}if(busy&&!['close','toggle-chain','choose-monster-type','golden-card','relic-pick','relic-pick-reroll','weight-pick','card-pick-type','card-pick-select','card-pick-confirm','name-pick-select','name-pick-confirm','relic-ledger','relic-detail','fusion-info','active-curses','curse-info','surrender','confirm-surrender','resume-duel'].includes(a))return;if(!silent&&!['buy','close','select-purchase','shop-reroll','sell-relic'].includes(a)){if((screen==='shop'&&a==='draft')||(screen==='draft'&&a==='shop'))playUISound('window-close');else effect(['start','new','confirm-new'].includes(a));}

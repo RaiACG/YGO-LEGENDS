@@ -6,18 +6,23 @@
 import {MARKS} from './card-marks.js';
 import {markAllMarkup} from './mark-all.js';
 import {cardMatchesQuery} from './i18n.js';
+import {matchesSearch} from './card-search.js';
+import {deckBarRow,deckQuickTypes,deckBarFiltered} from './deck-bar.js';
+// The marks editor's filter row is the deck editor's own (Dean, Discord Dec 18; user, Dec 19: "add the same filter options
+// as in the deck builder to the markings thing"); its state lives under this card-search key.
+export const MARKS_KEY='char-marks';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const PAGE=48;
 
 export function characterSettings(settings,index){
  const row=settings?.characterSettings?.[String(index)];
- return {marks:{...(row?.marks||{})},keepRunMarks:!!row?.keepRunMarks,packs:Array.isArray(row?.packs)?row.packs.filter(id=>typeof id==='string'):[]};
+ return {marks:{...(row?.marks||{})},keepRunMarks:!!row?.keepRunMarks,perLoadout:!!row?.perLoadout,packs:Array.isArray(row?.packs)?row.packs.filter(id=>typeof id==='string'):[]};
 }
 function store(settings,index,row){
  const all={...(settings.characterSettings||{})};
- if(!row.packs?.length)delete row.packs;
- if(Object.keys(row.marks).length||row.keepRunMarks||row.packs)all[String(index)]=row;else delete all[String(index)];
+ if(!row.packs?.length)delete row.packs;if(!row.perLoadout)delete row.perLoadout;
+ if(Object.keys(row.marks).length||row.keepRunMarks||row.packs||row.perLoadout)all[String(index)]=row;else delete all[String(index)];
  settings.characterSettings=all;
 }
 export function setSavedMark(settings,index,id,mark){
@@ -25,6 +30,11 @@ export function setSavedMark(settings,index,id,mark){
  if(mark)row.marks[String(id)]=mark;else delete row.marks[String(id)];
  store(settings,index,row);
 }
+// Separate marks per loadout (Dean, Discord Dec 18; user, Dec 19: "with starter deck they mean loadout ... make the separate
+// card markings optional with a toggle"): off, both loadouts share the character's marks; on, the second loadout keeps
+// its own under "<character>@1" (storage.saved_marks), and the first keeps the character's.
+export function setPerLoadout(settings,index,on){const row=characterSettings(settings,index);row.perLoadout=!!on;store(settings,index,row)}
+export const marksKey=(settings,index,variant)=>characterSettings(settings,index).perLoadout&&Number(variant)>0?`${index}@${Number(variant)}`:index;
 export function setKeepRunMarks(settings,index,on){const row=characterSettings(settings,index);row.keepRunMarks=!!on;store(settings,index,row)}
 export function clearSavedMarks(settings,index){const row=characterSettings(settings,index);row.marks={};store(settings,index,row)}
 export const savedMark=(settings,index,id)=>Number(characterSettings(settings,index).marks[String(id)]||0);
@@ -51,12 +61,16 @@ export function migrateFavouritePacks(settings,characters){
 
 // The pane shown in the character's settings window and in the duel's Character tab.
 // trackTitle (2026-11-27): the name of this duelist's chosen track (settings.characterMusic), shown on its music row.
-export function characterPane(settings,index,name,packName=id=>id,trackTitle=id=>id){
- const {marks,keepRunMarks,packs}=characterSettings(settings,index),values=Object.values(marks);
+// loadouts: the names of the character's two loadouts, when it has a second one (the per-loadout switch shows then).
+export function characterPane(settings,index,name,packName=id=>id,trackTitle=id=>id,loadouts=null){
+ const {marks,keepRunMarks,packs,perLoadout}=characterSettings(settings,index),values=Object.values(marks);
+ const split=!!loadouts&&perLoadout,count=key=>{const v=Object.values(characterSettings(settings,key).marks);return `<span class="char-mark-sample yes">★</span> ${v.filter(x=>x===1).length} <span class="char-mark-sample no">✕</span> ${v.filter(x=>x===-1).length}`};
+ const perRow=loadouts?`<label class="set-row"><span class="set-text"><b>Separate marks per loadout</b><small>Each loadout keeps its own saved card marks.</small></span><input type="checkbox" class="switch" data-char-per-loadout="${index}" ${perLoadout?'checked':''}></label>`:'';
+ const loadoutRows=split?loadouts.map((label,v)=>`<div class="set-row char-marks-row"><span class="set-text"><b>${esc(label)}</b><small class="char-marks-count">${count(v?`${index}@${v}`:index)}</small></span><span class="char-marks-actions"><button type="button" data-do="char-marks-edit" data-char-index="${v?`${index}@${v}`:index}">Edit card marks</button></span></div>`).join(''):'';
  const yes=values.filter(v=>v===1).length,no=values.filter(v=>v===-1).length;
  return `<div class="character-settings" data-char-index="${index}"><h3>${esc(name)}</h3>
-<label class="set-row"><span class="set-text"><b>Save marks from runs</b><small>★ and ✕ you set during a run are also saved for this character's next runs.</small></span><input type="checkbox" class="switch" data-char-keep-marks="${index}" ${keepRunMarks?'checked':''}></label>
-<div class="set-row char-marks-row"><span class="set-text"><b>Saved card marks</b><small>Every new run with this character starts with these marks. You can still change them during the run.</small><small class="char-marks-count"><span class="char-mark-sample yes">★</span> ${yes} <span class="char-mark-sample no">✕</span> ${no}</small></span><span class="char-marks-actions"><button type="button" data-do="char-marks-edit" data-char-index="${index}">Edit card marks</button>${yes||no?`<button type="button" data-do="char-marks-clear" data-char-index="${index}">Clear</button>`:''}</span></div>
+<label class="set-row"><span class="set-text"><b>Save marks from runs</b><small>★ and ✕ you set during a run are also saved for this character's next runs.</small></span><input type="checkbox" class="switch" data-char-keep-marks="${index}" ${keepRunMarks?'checked':''}></label>${perRow}${loadoutRows}
+${split?'':`<div class="set-row char-marks-row"><span class="set-text"><b>Saved card marks</b><small>Every new run with this character starts with these marks. You can still change them during the run.</small><small class="char-marks-count"><span class="char-mark-sample yes">★</span> ${yes} <span class="char-mark-sample no">✕</span> ${no}</small></span><span class="char-marks-actions"><button type="button" data-do="char-marks-edit" data-char-index="${index}">Edit card marks</button>${yes||no?`<button type="button" data-do="char-marks-clear" data-char-index="${index}">Clear</button>`:''}</span></div>`}
 <div class="set-row char-music-row"><span class="set-text"><b>Your music</b><small>One track that plays in every duel with this duelist, except boss duels.</small><small class="char-music-now">${settings?.characterMusic?.[String(index)]?esc(trackTitle(settings.characterMusic[String(index)])):'None'}</small></span><button type="button" data-do="character-music" data-char-index="${index}">Choose track</button></div>
 <div class="set-row char-packs-row"><span class="set-text"><b>Favourite packs</b><small>Packs starred for this character go first on its shop shelf. Star them in the shop or in Collection.</small></span>${packs.length?`<span class="char-marks-actions char-packs-actions"><span class="char-fav-packs">${packs.map(id=>`<img class="char-fav-pack" loading="lazy" src="assets/packs/${esc(id)}.jpg" alt="${esc(packName(id))}" title="${esc(packName(id))}">`).join('')}</span><button type="button" data-do="char-packs-clear" data-char-index="${index}">Clear</button></span>`:'<small class="muted">None yet.</small>'}</div></div>`;
 }
@@ -67,7 +81,7 @@ export function editorCards(cards,settings,index,{query='',filter='all'}={}){
  return cards.filter(c=>{
   const m=Number(marks[String(c.id)]||0);
   if(filter==='yes'&&m!==1||filter==='no'&&m!==-1||filter==='marked'&&!m)return false;
-  return !q||cardMatchesQuery(c,q);
+  return (!q||cardMatchesQuery(c,q))&&matchesSearch(c,MARKS_KEY);
  });
 }
 export function editorGrid(list,settings,index,page,image){
@@ -88,9 +102,10 @@ export function packSources(character,packs){
 export function packCards(pack,cardsById){
  return [...new Set([...(pack?.rare||[]),...(pack?.common||[])])].map(id=>cardsById.get(Number(id))).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
 }
+export const marksBar=()=>deckBarRow(MARKS_KEY,deckBarFiltered(MARKS_KEY))+deckQuickTypes(MARKS_KEY);
 export function editorMarkup(index,{query='',filter='all',source='all'}={},sources={start:[],rest:[]}){
  const opt=(v,label)=>`<option value="${v}" ${filter===v?'selected':''}>${label}</option>`;
  const pack=p=>`<option value="${esc(p.id)}" ${source===p.id?'selected':''}>${esc(p.name)}</option>`;
  const from=`<select data-char-marks-source aria-label="Cards from"><option value="all" ${source==='all'?'selected':''}>Entire collection</option>${sources.start.length?`<optgroup label="Starting packs">${sources.start.map(pack).join('')}</optgroup>`:''}${sources.rest.length?`<optgroup label="Packs">${sources.rest.map(pack).join('')}</optgroup>`:''}</select>`;
- return `<div class="char-marks-editor" data-char-index="${index}"><p class="muted">Tap a card to cycle ☆ → ★ → ✕.</p><div class="char-marks-tools">${from}<input type="search" data-char-marks-search value="${esc(query)}" placeholder="Search cards" aria-label="Search cards"><select data-char-marks-filter aria-label="Show">${opt('all','All cards')}${opt('marked','Marked')}${opt('yes','★ only')}${opt('no','✕ only')}</select>${markAllMarkup()}</div><div class="char-marks-body"></div><div class="char-marks-back"><button type="button" data-do="char-marks-back" data-char-index="${index}">Back</button></div></div>`;
+ return `<div class="char-marks-editor" data-char-index="${index}"><p class="muted">Tap a card to cycle ☆ → ★ → ✕.</p><div class="char-marks-tools">${from}<div class="char-marks-bar">${marksBar()}</div><select data-char-marks-filter aria-label="Show">${opt('all','All cards')}${opt('marked','Marked')}${opt('yes','★ only')}${opt('no','✕ only')}</select>${markAllMarkup()}</div><div class="char-marks-body"></div><div class="char-marks-back"><button type="button" data-do="char-marks-back" data-char-index="${index}">Back</button></div></div>`;
 }

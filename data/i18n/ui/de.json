@@ -1,4 +1,6 @@
 {
+ "Separate marks per loadout": "Markierungen je Ausrüstung",
+ "Each loadout keeps its own saved card marks.": "Jede Ausrüstung behält ihre eigenen gespeicherten Kartenmarkierungen.",
  "Restart the run?": "Run neu starten?",
  "Start this run again from the beginning with the same duelist, variant and level? This run's progress is lost.": "Diesen Run mit demselben Duellanten, derselben Variante und Stufe von vorn beginnen? Der Fortschritt dieses Runs geht verloren.",
  "Restart the run (hold 3 seconds or press 3 times; asks first after the first duel)": "Run neu starten (3 Sekunden halten oder 3-mal drücken; fragt nach dem ersten Duell erst nach)",

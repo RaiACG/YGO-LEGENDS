@@ -1,6 +1,18 @@
 [
  {
   "group": "ui",
+  "en": "Separate marks per loadout",
+  "kind": "exact",
+  "ctx": "Dec 20, Character settings: separate marks per loadout"
+ },
+ {
+  "group": "ui",
+  "en": "Each loadout keeps its own saved card marks.",
+  "kind": "exact",
+  "ctx": "Dec 20, Character settings: separate marks per loadout"
+ },
+ {
+  "group": "ui",
   "en": "Restart the run?",
   "kind": "exact",
   "ctx": "Dec 20, R restarts the run, with a confirmation after the first duel"

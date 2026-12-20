@@ -1,4 +1,6 @@
 {
+ "Separate marks per loadout": "علامات منفصلة لكل تجهيزة",
+ "Each loadout keeps its own saved card marks.": "تحتفظ كل تجهيزة بعلامات البطاقات المحفوظة الخاصة بها.",
  "Restart the run?": "إعادة بدء الجولة؟",
  "Start this run again from the beginning with the same duelist, variant and level? This run's progress is lost.": "هل تريد بدء هذه الجولة من جديد بنفس المبارز والنسخة والمستوى؟ سيضيع تقدّم هذه الجولة.",
  "Restart the run (hold 3 seconds or press 3 times; asks first after the first duel)": "إعادة بدء الجولة (اضغط مطولًا 3 ثوانٍ أو 3 مرات؛ يطلب التأكيد بعد المبارزة الأولى)",

@@ -17,9 +17,18 @@ storage.write(base/'settings.json',{'characterSettings':{'0':{'marks':{str(dm):1
 assert storage.settings()['characterSettings']=={'0':{'marks':{str(dm):1,str(kuri):-1},'keepRunMarks':False}}
 assert storage.saved_marks(0)=={str(dm):1,str(kuri):-1} and storage.saved_marks(1)=={}
 
+# Separate marks per loadout (Dean, Discord Dec 18; user, Dec 19): "<character>@<loadout>" rows, used only while the
+# character's perLoadout switch is on; loadout 0 keeps the character's own marks.
+storage.write(base/'settings.json',{'characterSettings':{'0':{'marks':{str(dm):1},'perLoadout':True},'0@1':{'marks':{str(kuri):-1},'keepRunMarks':1},'0@x':{'marks':{str(dm):1}},'0@12':{'marks':{str(dm):1}}}})
+assert storage.settings()['characterSettings']=={'0':{'marks':{str(dm):1},'keepRunMarks':False,'perLoadout':True},'0@1':{'marks':{str(kuri):-1}}},storage.settings()['characterSettings']
+assert storage.saved_marks(0)=={str(dm):1} and storage.saved_marks(0,0)=={str(dm):1} and storage.saved_marks(0,1)=={str(kuri):-1}
+storage.write(base/'settings.json',{'characterSettings':{'0':{'marks':{str(dm):1}},'0@1':{'marks':{str(kuri):-1}}}})
+assert storage.saved_marks(0,1)=={str(dm):1},'switch off: both loadouts share the character marks'
+storage.write(base/'settings.json',{'characterSettings':{'0':{'marks':{str(dm):1,str(kuri):-1}}}})
+
 # Backend: both 'new' and 'restart-run' copy the character's saved marks into the run.
 src=(ROOT/'android/mobile_backend.py').read_text(encoding='utf8')
-assert src.count("candidate['card_marks']=storage.saved_marks(candidate['character'])")==2,'new run and restart'
+assert src.count("candidate['card_marks']=storage.saved_marks(candidate['character'],candidate.get('variant',0))")==2,'new run and restart, with the loadout'
 run=g.new_run(0)
 if storage.saved_marks(run['character']):run['card_marks']=storage.saved_marks(run['character'])
 assert run['card_marks']=={str(dm):1,str(kuri):-1}
