@@ -20,7 +20,11 @@ function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_HAND,0,1,e:GetHandler()) end
 	Duel.DiscardHand(tp,s.cfilter,1,1,REASON_COST|REASON_DISCARD)
 end
+-- flag Dec 20 (1447b3cb): checking a Double Spell in their GY asks its own CheckActivateEffect from inside this one, and the
+-- nested check crashed the duel engine (memory access out of bounds) the moment a Double Spell in hand met one in their GY.
+-- A copied Double Spell could only discard another Spell to copy another card of the same GY, so it is never a target.
 function s.filter1(c,e,tp,eg,ep,ev,re,r,rp)
+	if c:IsCode(id) then return false end
 	local te=c:CheckActivateEffect(false,false,false)
 	if c:IsSpell() and te then
 		if c:IsSetCard(SET_RANK_UP_MAGIC) then
@@ -33,6 +37,7 @@ function s.filter1(c,e,tp,eg,ep,ev,re,r,rp)
 	return false
 end
 function s.filter2(c,e,tp,eg,ep,ev,re,r,rp)
+	if c:IsCode(id) then return false end
 	local te=c:CheckActivateEffect(false,false,false)
 	if c:IsSpell() and not c:IsType(TYPE_EQUIP|TYPE_CONTINUOUS) and te then
 		if c:IsSetCard(SET_RANK_UP_MAGIC) then

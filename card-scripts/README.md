@@ -25,7 +25,7 @@ here or moving the submodule.
 | File | Card | Change |
 |---|---|---|
 | `official/c17078030.lua` | Wall of Revealing Light | Large LP amounts are picked in two steps: the core's number prompt holds at most 255 choices, so 999 wrapped and huge LP left no choice (2026-11-17). |
-| `official/c24096228.lua` | Double Spell | Curtain, Scapegoat, Stray Lambs and Fires of Doomsday keep their own "except by this effect" lock when copied, so the tokens still come (Discord 2026-11-26). |
+| `official/c24096228.lua` | Double Spell | Curtain, Scapegoat, Stray Lambs and Fires of Doomsday keep their own "except by this effect" lock when copied, so the tokens still come (Discord 2026-11-26). A Double Spell in the opponent's GY is not a target: checking it ran its CheckActivateEffect inside this one and crashed the duel engine (flag 1447b3cb, 2026-12-20). |
 | `official/c29389368.lua` | Nutrient Z | Its 2000 damage check uses the battle damage after relics and curses scale it (`SR_BATTLE_SCALE`). |
 | `official/c49511705.lua` | Proton Blast | A re-tossed coin no longer reports twice. |
 | `official/c53119267.lua` | Magical Thorn | Only triggers when a card it counts was discarded, and deals no 0 damage. |

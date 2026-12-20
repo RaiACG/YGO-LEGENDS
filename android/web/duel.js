@@ -668,6 +668,14 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
    // 1100 LP beside Destiny Board, then pierced). It still comes out with Multiply ready.
    if(m?.type===M.SELECT_IDLECMD&&[I.SELECT_SUMMON,I.SELECT_MONSTER_SET].includes(r?.action)&&this.keptInHand(r.action===I.SELECT_SUMMON?m.summons[r.index]:m.monster_sets[r.index],m.player)){
     const summons=m.summons.filter(c=>!this.keptInHand(c,m.player)),sets=m.monster_sets.filter(c=>!this.keptInHand(c,m.player));
+   // flag Dec 20 (0a3733cb): Asura Priest attacked a Set Spear Cretin 36 times in one Battle Phase: each Cretin destroyed came
+   // back face-down by its own effect, a new monster it could attack again. No attacker battles more than 5 monsters a turn by
+   // right, so one that has attacked 6 times stops when the turn can move on; the others still attack.
+   if(m?.type===M.SELECT_BATTLECMD&&r?.action===B.SELECT_BATTLE&&(m.to_m2||m.to_ep)&&this.attackLooping(m.player,m.attacks[r.index])){
+    const keep=m.attacks.map((_,i)=>i).filter(i=>!this.attackLooping(m.player,m.attacks[i]));
+    const next=keep.length?this.chooseDecision({...m,attacks:keep.map(i=>m.attacks[i])}):null;
+    r=next?.action===B.SELECT_BATTLE?{...next,index:keep[next.index]}:next||{type:R.SELECT_BATTLECMD,action:m.to_m2?B.TO_M2:B.TO_EP,index:null};
+   }
     const next=this.chooseDecision({...m,summons,monster_sets:sets});
     r=next?.action===I.SELECT_SUMMON?{...next,index:m.summons.indexOf(summons[next.index])}:next?.action===I.SELECT_MONSTER_SET?{...next,index:m.monster_sets.indexOf(sets[next.index])}:next;
    }
@@ -758,6 +766,7 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
  chooseDecision(m){
   if(m.type===M.SELECT_PLACE){
    // Prefer the center of each row without changing controller/row priority or legal zones.
+ attackLooping(p,c){return !!c&&(this.attacksThisTurn?.get(`${p}:${c.sequence}`)||0)>=6}
    const places=this.choices(m).map(c=>c.response.places[0]);
    const destiny=[L.DECK,L.HAND,L.SZONE,L.GRAVE,L.REMOVED].some(loc=>this.query(m.player,loc).some(c=>c&&this.name(c.code)==='Destiny Board'));
    const boardCard=this.name(this.placementCode)==='Destiny Board'||this.name(this.resolvingChain)==='Destiny Board';
