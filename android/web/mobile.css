@@ -2195,7 +2195,9 @@ button.navigation-icon-button>.navigation-icon{display:block;width:25px;height:2
 .character-select-page .portrait[data-completed-level="6"]::after{background:linear-gradient(110deg,transparent 42%,#ffffff2e 47%,#ffffffaa 50%,#ffffff2e 53%,transparent 58%)}
 .character-select-page .portrait[data-completed-level="6"]:nth-child(6n+2)::before{animation-delay:-1s}.character-select-page .portrait[data-completed-level="6"]:nth-child(6n+3)::before{animation-delay:-2s}.character-select-page .portrait[data-completed-level="6"]:nth-child(6n+4)::before{animation-delay:-3s}.character-select-page .portrait[data-completed-level="6"]:nth-child(6n+5)::before{animation-delay:-4s}.character-select-page .portrait[data-completed-level="6"]:nth-child(6n)::before{animation-delay:-5s}
 @keyframes roster-rainbow{to{transform:translateX(-50%)}}
-.level-badge[data-challenge-level="6"]{background:linear-gradient(100deg,#ff4f8b,#ff9f43,#ffe45c,#5cf08f,#45c8ff,#8f6bff,#ff5fd2,#ff4f8b) 0 50%/200% 100%;border-color:#fff;color:#fff;text-shadow:0 1px 2px #000d,0 0 5px #000a;box-shadow:0 0 10px #ff8fd6,0 0 4px #9fe8ff;animation:badge-rainbow 6s linear infinite}
+.level-badge[data-challenge-level="6"]{background:linear-gradient(100deg,#ff4f8b,#ff9f43,#ffe45c,#5cf08f,#45c8ff,#8f6bff,#ff5fd2,#ff4f8b) 0 50%/200% 100%;border-color:#fff;color:#fff;text-shadow:0 1px 2px #000d,0 0 5px #000a;box-shadow:0 0 10px #ff8fd6,0 0 4px #9fe8ff;animation:badge-rainbow 6s steps(120) infinite}
+/* Perf (Dec 20): stepped at 20 pictures a second like the rainbow sleeve; a linear background-position loop repainted
+   every badge on every frame. */
 @keyframes badge-rainbow{to{background-position:-200% 50%}}
 @media(prefers-reduced-motion:reduce){.character-select-page .portrait[data-completed-level="6"]::before,.level-badge[data-challenge-level="6"]{animation:none}}
 .performance-mode .character-select-page .portrait[data-completed-level="6"]::before,.performance-mode .level-badge[data-challenge-level="6"]{animation:none!important}

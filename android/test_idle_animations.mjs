@@ -13,7 +13,8 @@ const COMPOSITED=new Set(['transform','translate','rotate','scale','opacity']);
 // Fast movers on the clock's half-ticks: at 20 Hz they would jump 3-9 px per tick.
 const HALF_TICK=new Set(['pack-spark','pack-dust','pack-foil-loop','tag-arrow-shine']);
 // Endless loops still smooth, on screens a player rarely sees. Do not add idle-screen loops here.
-const KNOWN_SMOOTH={'badge-rainbow':'challenge level 6 badge'};
+// badge-rainbow (challenge level 6 badge) is stepped at 20 Hz since Dec 20 and checked like the rest.
+const KNOWN_SMOOTH={};
 const limit=name=>(HALF_TICK.has(name)?2*HZ:HZ)*1.001;
 // The game's global presentation slowdown (animation-speed.js), which stretches element animations on screen.
 const SCALE=Number(read('animation-speed.js').match(/const scale=([\d.]+)/)[1]);
