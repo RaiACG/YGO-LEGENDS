@@ -60,6 +60,7 @@ def _register(cards):
  randomizer.add_missing_upkeep(cards)   # older dealt cards: the upkeep their script charges (Discord, Dennis, 2026-11-29)
  randomizer.say_no_attack(cards)   # older cards: "but it cannot declare an attack" their script applies (Discord, Dec 16)
  randomizer.say_spell_trap(cards)   # older cards: "When a Spell/Trap Card is activated", what their timing answers (Discord, Dec 17)
+ randomizer.fill_missing_amounts(cards)   # older cards: "gains 500 ATK", the amount their script used, not "gains 1 ATK" (Discord, Dec 20)
  for card in cards:
   card.setdefault('strings',randomizer._strings(card))
   _cards[card['id']]=card

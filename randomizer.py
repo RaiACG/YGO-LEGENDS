@@ -2681,6 +2681,60 @@ def _orphan(t):
   if m and not re.search(before,t[:m.start()],re.I):return 'refers to something it does not have: '+m.group(0)
  return None
 
+# Impossible effects (Discord #bugs, Dec 20: UsagiNezumi's Ritual Monster read "When this card is Normal Summoned, Trap
+# Cards cannot be activated in response"; real birb's "When this card is Special Summoned by its own effect: Draw 1 card"
+# had no effect that Special Summons it). What can never happen to the card an effect lands on is never dealt or rolled:
+# Only what can never happen (user, Dec 20: block nothing that is merely weak):
+#   a Fusion or Ritual Monster is never Normal or Tribute Summoned; a Fusion Monster is never in the hand or the Deck
+#   a Ritual Monster in the hand is never Special Summoned by an effect that keeps its Summoning conditions
+#     (RITUAL_NEVER: its Lua's IsCanBeSpecialSummoned(e,0,tp,false,false) refuses it until it was Ritual Summoned)
+#   a card that "Cannot be Normal Summoned/Set" is never Normal or Tribute Summoned (a Flip Summon after an effect turned
+#     it face-down can still happen, so Flip timings stay)
+#   "Special Summoned by its own effect" ("Must first be ...") with no effect of this card that could Special Summon it:
+#     none says "Special Summon this card" and none Special Summons from the GY or banished cards, where it could be
+NORMAL_SELF=re.compile(r'(?i)\bthis (?:face-up )?card (?:is|was) (?:Normal|Tribute) Summoned\b|\bNormal Summon(?:/Set)? this card\b|'
+ r'\bthis card can (?:only )?be (?:Normal|Tribute) Summoned\b|\bTribute Summon this card\b')
+RITUAL_NEVER={'ss_self_from_hand'}
+FUSION_AWAY=re.compile(r'(?i)\bthis card (?:is )?(?:in|from) your (?:hand|Deck)\b|\bthis card in your hand\b|\b(?:discard|reveal) this card\b|'
+ r'\bthis card is (?:discarded|added)\b|\bthis card is sent from your (?:hand|Deck)\b')
+OWN_EFFECT_SS=re.compile(r'(?i)\bSpecial Summoned (?:\(?from your hand\)? )?by its (?:own effect|hand procedure)')
+SELF_SS_ANY=re.compile(r'(?i)\bSpecial Summon this card\b|\bSpecial Summon\b[^.;:]*\b(?:from|in) (?:your |either |both |the )?(?:hand, Deck, or |Deck or |hand or )?(?:GYs?|banish)')
+SELF_SS_HAND=re.compile(r'(?i)\bSpecial Summon this card \(?from (?:your )?hand')
+def frame_problem(text,slot):
+ """Why an effect text can never be used on a monster of this frame, or None."""
+ if slot not in ('m_fusion','m_ritual') or not text:return None
+ if NORMAL_SELF.search(text):return 'a Fusion or Ritual Monster is never Normal or Tribute Summoned'
+ if slot=='m_fusion' and FUSION_AWAY.search(text):return 'a Fusion Monster is never in the hand or the Deck'
+ return None
+
+def impossible_effect(effects,slot):
+ """The first effect of a card that can never be used on it (see frame_problem), as (index, reason), or None. Effects
+ are checked together: "Cannot be Normal Summoned/Set." and "Special Summon this card" may each be in another effect."""
+ base={'slot':slot,'name':'X'}
+ texts=[]
+ for e in effects:
+  try:texts.append(_one_effect_text(e,base) or '')
+  except Exception:texts.append('')
+ whole=' '.join(texts)
+ no_normal=any(p.get('k')=='cannot_normal' for e in effects for p in e.get('limits',[])) or 'Cannot be Normal Summoned/Set' in whole
+ for i,t in enumerate(texts):
+  why=frame_problem(t,slot)
+  if why:return i,why
+  if slot=='m_ritual' and any(p.get('k') in RITUAL_NEVER for p in effects[i].get('acts',[])):
+   return i,'a Ritual Monster in the hand is only Special Summoned by its Ritual Summon'
+  if no_normal and NORMAL_SELF.search(t):return i,'a card that cannot be Normal Summoned is never Normal or Tribute Summoned'
+  m=OWN_EFFECT_SS.search(t)
+  if m and not (SELF_SS_HAND if re.search(r'(?i)hand',m.group(0)) else SELF_SS_ANY).search(whole):
+   return i,'no effect of this card Special Summons it'
+ return None
+
+def _drop_impossible(effects,slot,log):
+ for _ in range(len(effects)):
+  bad=impossible_effect(effects,slot)
+  if not bad:break
+  log.append(f'dropped an effect that can never be used: {bad[1]}');effects=effects[:bad[0]]+effects[bad[0]+1:]
+ return effects
+
 def _text_problem(parts,slot):
  """A dealt effect whose text would not make sense to a player (see ORPHANS), as a reason, or None."""
  if slot in ('m_fusion','m_ritual') and _event(parts) in ('flip','flip_summoned','flip_summon'):return 'a Fusion or Ritual Monster is never Flip Summoned'
@@ -2694,6 +2748,8 @@ def _text_problem(parts,slot):
  # 500 cards, Dec 13): the Lua only waits for the action's own
  try:t=effect_text({'slot':slot,'name':'X','parts':parts})
  except Exception:return None
+ why=frame_problem(t,slot)
+ if why:return why
  if _event(parts) and any(OWN_TRIGGER.match({**ACTS,**AURAS}.get(p['k'],{}).get('text','')) for p in parts.get('acts',[])) \
     and re.search(r'(?i):\s*(?:You can )?(?:when|if|after|once|while)\b[^.:;]*,',t):
   return 'two timings: the action has its own'
@@ -4240,6 +4296,7 @@ def _rolled_ok(cards):
   if card.get('kind')=='monster' and (card.get('level') or 0)<_level_needed([parts]):return False
   own=next((OWN_ATTRIBUTE[k] for k in keys if k in OWN_ATTRIBUTE),None)
   if own and card.get('attribute')!=own:return False
+  if parts.get('acts') and impossible_effect([parts],card['slot']):return False   # (Discord Dec 20)
   if parts.get('acts'):
    # an action that needs a timing has it ("Heads: Banish the Summoned monster(s) ..." with no Summon timing, Nov 24)
    need=_event_need(parts['acts']);ev=_event(parts)
@@ -4266,6 +4323,7 @@ def _roll_card(rng,next_id,used,kind=None,frame=None,sub=None,log=None):
   card['parts']={c:[] for c in CATEGORIES}
   if frame!='normal':
    card['parts']=settle(rng,_roll_parts(rng,slot,card),slot,log)
+   _one_atk(rng,[card['parts']],log)
    if frame=='effect' and not card['parts']['acts']:
     # A Normal Monster keeps no pieces at all (an upkeep with no effect left once stayed in its data, seed 77).
     frame='normal';card.update(frame='normal',slot='m_none');card['parts']={c:[] for c in CATEGORIES}
@@ -4323,6 +4381,7 @@ def _roll_card(rng,next_id,used,kind=None,frame=None,sub=None,log=None):
         'trap':{'Normal':'t_normal','Continuous':'t_cont','Counter':'t_counter'}}[kind][sub]
   card.update(slot=slot,sub=sub,name=name['name'],name_from=name['id'],art_from=art['id'],level=0)
   card['parts']=settle(rng,_roll_parts(rng,slot,card),slot,log)
+  _one_atk(rng,[card['parts']],log)
   card['data_type']=(TYPE_SPELL if kind=='spell' else TYPE_TRAP)|(SPELL_TYPES if kind=='spell' else TRAP_TYPES)[sub]
   card['type']='Spell Card' if kind=='spell' else 'Trap Card'
   card['type_line']=f"[{'Spell' if kind=='spell' else 'Trap'} Card{'' if sub=='Normal' else ' / '+sub}]"
@@ -4457,6 +4516,65 @@ for _k,_facts in REAL.get('lua',{}).items():
 # Union procedure; Spirit and Toon pieces and summoning rules stay with their shell.
 DECK=REAL.get('deck')
 DEAL_MODE=bool(DECK)
+
+# Amounts (Discord #randomized-card-gallery, Dec 20, Charlie and GNiko: "This card gains 1 ATK for each Machine monster
+# on the field"). A real piece the recreation left without its amount read 1, a count's default (_fmt_base), while its
+# Lua used its own default (500, Perfect Machine King's): it gets its script's amount (REAL_AMOUNTS; the test checks no
+# other real piece that prints an amount lacks one). The lowest
+# amount any ladder or real card rolls is 50 (Thronior: "the lowest roll should be 100 or 50"); ONE_ATK is the rare
+# joke he allowed (GNiko: "a low chance for it to be +1"; Thronior: "Why not, but very low chance").
+REAL_AMOUNTS={'self_atk_per_field_race':500}   # the Lua default of each block (randomizer.lua: p.n or 500)
+AMOUNT_TEXT=re.compile(r'\{n\} (?:ATK|DEF|LP|damage)\b|\b(?:inflict|gain|gains|pay|lose|loses) \{n\}|\{n\} more LP')
+def _amount_missing(cat,q):
+ meta=CATEGORIES.get(cat,{}).get(q.get('k'))
+ return bool(meta) and q.get('n') is None and bool(AMOUNT_TEXT.search(meta.get('tclause','')+' '+meta.get('gen_text',meta.get('text',''))))
+def _fill_amount(cat,q):
+ if not _amount_missing(cat,q):return False
+ if q['k'] not in REAL_AMOUNTS:return False
+ q['n']=REAL_AMOUNTS[q['k']]
+ return True
+def _fill_real_amounts():
+ for key,bag in (DECK or {}).get('bags',{}).items():
+  for q in bag:_fill_amount(key.split('|')[1],q)
+ for sh in (DECK or {}).get('shells',[]):
+  for e in sh['an']:
+   for cat in CATEGORIES:
+    for q in e.get(cat,[]):_fill_amount(cat,q)
+ for cat,blocks in CATEGORIES.items():
+  for k,meta in blocks.items():
+   for use in meta.get('templates') or []:
+    q={'k':k,**use[1]}
+    if _fill_amount(cat,q):use[1]['n']=q['n']
+_fill_real_amounts()
+
+ONE_ATK=.004   # about 1 stat-gain piece in 250 gains 1
+GAINS_TEXT=re.compile(r'\bgains? \{n\} (?:ATK|DEF)\b')
+def _one_atk(rng,effects,log):
+ """Now and then a piece that gains ATK or DEF gains exactly 1 (its script reads the same n)."""
+ for e in effects:
+  for p in e.get('acts',[]):
+   meta={**ACTS,**AURAS}.get(p.get('k'),{})
+   if isinstance(p.get('n'),int) and p['n']>=50 and GAINS_TEXT.search(meta.get('gen_text',meta.get('text',''))) and rng.random()<ONE_ATK:
+    p['n']=1;p.pop('def_n',None);log.append("the rare 'gains 1' amount")
+
+def fill_missing_amounts(cards):
+ """Randomized cards saved before 2026-12-20 with a piece that had no amount read "gains 1 ATK" while their script used
+ its default (REAL_AMOUNTS): the piece gets that amount, and their text says it, as new cards (the script is unchanged)."""
+ for card in cards:
+  effects=list(card.get('effects') or [])+([card['parts']] if isinstance(card.get('parts'),dict) else [])
+  desc=card.get('desc') or ''
+  for e in effects:
+   for p in e.get('acts',[]):
+    if not isinstance(p,dict) or p.get('k') not in REAL_AMOUNTS or p.get('n') is not None:continue
+    try:old=_act_text(p,card)
+    except Exception:old=None
+    p['n']=REAL_AMOUNTS[p['k']]
+    try:new=_act_text(p,card)
+    except Exception:continue
+    if old and old!=new:
+     for a,b in ((old,new),(old[:1].upper()+old[1:],new[:1].upper()+new[1:])):
+      if a.rstrip('.') in desc:desc=desc.replace(a.rstrip('.'),b.rstrip('.'),1);break
+  if desc!=(card.get('desc') or ''):card['desc']=desc
 
 # Whimsy (user, Nov 24: "they have become a bit stale ... a lot of the effects are just fully copied blocks from other
 # cards"). Every dealt card still passes every rule and text check; these only add variety:
@@ -5247,6 +5365,9 @@ def _deal_card(d,rng,next_id,used,kind=None,frame=None,sub=None,log=None):
  # A Destiny Board letter ("This card can only be placed on the field by its board effect") dealt on its own could
  # never be played: a board names any dealt card (Nov 20)
  effects=[e for e in effects if not any(p['k']=='real_set_piece' for p in e.get('acts',[]))]
+ # effects that can never be used on this card (Discord Dec 20, impossible_effect): before the summoning fix below, so
+ # "Must first be Special Summoned by its own effect" with nothing that Summons it is gone and the card is playable
+ effects=_drop_impossible(effects,slot,log)
  # "Cannot be Normal Summoned/Set." whose Special Summon named a real card (left out) could never be played (Nov 20,
  # 10 per deal): it is Special Summoned from the hand with a condition or a cost, like the hand self-summons
  if any(p['k']=='cannot_normal' for e in effects for p in e.get('limits',[])) and not any(p['k']=='summon_by' for e in effects for p in e.get('limits',[])) \
@@ -5262,13 +5383,16 @@ def _deal_card(d,rng,next_id,used,kind=None,frame=None,sub=None,log=None):
  if not any(_places(e) for e in effects):
   dropped=[e for e in effects if any(p['k'] in SELF_COUNTER_COST for p in e.get('costs',[]))]
   if dropped:effects=[e for e in effects if e not in dropped];log.append('dropped an effect that removes Spell Counters this card never gets')
+ effects=_drop_impossible(effects,slot,log)   # again: the summoning fix may have dropped "Cannot be Normal Summoned/Set."
  # An Effect Monster, Spell or Trap whose real effects could not be used, or could not be dealt, takes the layout of
  # another real card of its kind, so card frames keep their real counts.
  if not effects and slot!='m_none' and 'union' not in sh['t']:
   for _ in range(6):
    other=d.rng.choice(_SKELETONS.get(slot) or [None])
    e=other and _deal_effect(d,slot,other,card['id'],no_ss,(),have)
+   if e and impossible_effect([e],slot):continue   # (Discord Dec 20)
    if e:added=True;effects.append(e);log.append('took the layout of another real card');break
+ _one_atk(rng,effects,log)
  if slot[0]=='m':
   fr={'m_none':'normal','m_main':'effect','m_fusion':'fusion','m_ritual':'ritual'}[slot]
   if fr=='effect' and not effects and 'union' not in sh['t']:fr='normal';slot=card['slot']='m_none';log.append('no effect could be dealt: Normal Monster')
