@@ -5827,6 +5827,9 @@ button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px 
 :root[data-duel-theme="paper"] :is(#modal,dialog.window,.modal-box){background:var(--paper)!important;border:var(--paper-line)!important;border-radius:0!important;box-shadow:6px 6px 0 #000a!important;color:var(--paper-text)}
 :root[data-duel-theme="paper"] #modal :is(.modal-head,.modal-foot){background:transparent!important;border-color:var(--ink)!important;box-shadow:none!important}
 :root[data-duel-theme="paper"] #modal :is(h1,h2,h3,h4,h5,p,li,dt,dd,th,td,legend,label,summary,figcaption,.muted,small:not(.cardbtn *)){color:var(--paper-text)!important;text-shadow:none!important}
+/* The pack window's card tiles keep their dark face, so the odds under each card stay white instead of taking the paper
+   window's black ink (Discord Dec 19, UsagiNezumi: the shop odds could not be read). */
+:root[data-duel-theme="paper"] [data-pack-inspection] .cardbtn{color:#ffffff}
 :root[data-duel-theme="paper"] #modal :is(small,.muted,.hint){color:var(--paper-soft)!important}
 :root[data-duel-theme="paper"] #modal hr{border-color:var(--ink)}
 /* Inside windows: every box is paper (no dark fill), the bigger ones get the black line, all text is ink.
