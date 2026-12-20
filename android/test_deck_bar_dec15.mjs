@@ -101,7 +101,7 @@ assert.match(bar.deckPaneClear,/data-deck-bar="clear-deck"/);
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
 const mobile=read('./web/mobile.js'),view=read('./web/deck-editor-view.js'),cde=read('./web/cpu-deck-editor.js'),css=read('./web/mobile.css');
 assert.match(mobile,/deckBarHost\('draft'/);
-assert.match(mobile,/shell\('Build your deck',[^\n]*'deck-rework'\)/);
+assert.match(mobile,/shell\('Build your deck',[^\n]*'deck-rework'(\+\(inlineQuickTypes\?' deck-bar-in-row':''\))?\)/);
 assert.match(view,/deckBarRow\(searchKey/);
 assert.match(cde,/deckBarBoxes\('cpu-editor'\)\}\$\{deckBarClear\('cpu-editor'\)\}\$\{deckBarSearch\('cpu-editor'\)/);
 assert.match(cde,/matchesSearch\(c,'cpu-editor'\)/);
