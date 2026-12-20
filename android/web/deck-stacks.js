@@ -34,6 +34,18 @@ export function groupStacks(order,run,selected,limit=3){
  return {order:reps,stack:i=>byRep.get(i)};
 }
 
+// Discord Dec 20 (Nori in Draft, Rhythm in solo runs): in the Deck + Collection split each pane grouped only its own
+// copies, so a stack sat where its first copy still in that pane was. Sorted by Newest, adding one copy moved the newest
+// copy into the Deck and the rest of the stack jumped down to the next copy's place. Each pane now keeps a stack where the
+// card's first copy is in the whole order (`order`), wherever that copy is now. `pane` holds some of `order`'s indices;
+// the result has the same indices, copies of one card together, in one pass.
+export function steadyStackOrder(pane,order,run){
+ const groups=new Map();for(const i of pane){const k=keyOf(run,i),g=groups.get(k);if(g)g.push(i);else groups.set(k,[i])}
+ const out=[];for(const i of order){const k=keyOf(run,i),g=groups.get(k);if(g){for(const j of g)out.push(j);groups.delete(k)}}
+ for(const g of groups.values())for(const j of g)out.push(j);
+ return out;
+}
+
 // Rewrites one card button for its stack. `attr` is the host's toggle attribute name ('data-pick' or 'data-index'),
 // `extra` the other attributes the host's tap handler needs on the − (e.g. data-tag="card"). `pane` is 'deck',
 // 'collection' or '' for the single grid.

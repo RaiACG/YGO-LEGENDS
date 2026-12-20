@@ -272,7 +272,7 @@ let banishArmed=null;
 import {relatedIndex,relatedCards,relatedCount,mountRelated} from './related-cards.js';
 import {Lesson,startLessonDuel,LESSON_PLAYER,LESSON_OPPONENT,LESSON_POOL,LESSON_LP,FINISH} from './tutorial-duel.js';
 import {LessonCoach} from './tutorial-coach.js';
-import {stacksOn,setStacks,bindStackSettings,groupStacks,stackButton,tapIntent,applyTaps,steadyTap} from './deck-stacks.js';
+import {stacksOn,setStacks,bindStackSettings,groupStacks,stackButton,tapIntent,applyTaps,steadyTap,steadyStackOrder} from './deck-stacks.js';
 bindStackSettings(()=>state?.settings,()=>{if(state?.settings)command('settings',state.settings)});
 import {installAttackDrag} from './attack-drag.js';
 import {shopTourAfterRender,startShopTour,closeShopTour} from './shop-tour.js';
@@ -1511,7 +1511,8 @@ function splitDeckPanes(r){
  const deckSide=order.filter(i=>inDeck.has(i)),rest=order.filter(i=>!inDeck.has(i));
  const isExtra=i=>isExtraDeckCard(card(r.pool[i]));
  if(!stacksOn())return splitDeckMarkup(deckSide,rest,i=>draftCard(r,i),draftTab==='Extra'||deckSearches.draft?.frame==='fusion',draftPage(r),null,isExtra);
- const a=groupStacks(deckSide,r,r.selected,stackLimit(r,card)),b=groupStacks(rest,r,r.selected,stackLimit(r,card));
+ // A stack keeps its place in each pane when one copy moves across (Discord Dec 20, Nori and Rhythm; steadyStackOrder).
+ const a=groupStacks(steadyStackOrder(deckSide,order,r),r,r.selected,stackLimit(r,card)),b=groupStacks(steadyStackOrder(rest,order,r),r,r.selected,stackLimit(r,card));
  return splitDeckMarkup(a.order,b.order,i=>stackButton(draftCard(r,i),a.stack(i)||b.stack(i),{attr:'data-pick',pane:inDeck.has(i)?'deck':'collection'}),draftTab==='Extra'||deckSearches.draft?.frame==='fusion',draftPage(r),splitCounts(deckSide,rest,isExtra),isExtra);
 }
 function checkDraftSplit(){

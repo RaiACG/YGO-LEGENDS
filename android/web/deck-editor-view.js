@@ -6,7 +6,7 @@ import {frameLevelName,deckCardMarkup,deckStats,attributeOrder,statOrder,deckSta
 import {shinyFoil} from './shiny-cards.js';
 import {searches,matchesSearch,openSearch,clearSearch,DECK_STATUS_OPTIONS,deselectIcon,deckSearchButtons,splitDeckMarkup,splitStyle,deckSplitColumns,isExtraDeckCard,splitCounts} from './card-search.js';
 import {DEFAULT_DECK_SORT,DEFAULT_DECK_STATUS,rememberDeckSort} from './deck-sort-preference.js';
-import {stacksOn,groupStacks,stackButton} from './deck-stacks.js';
+import {stacksOn,groupStacks,stackButton,steadyStackOrder} from './deck-stacks.js';
 import {pagedGrid} from './deck-paging.js';
 import {cardMarkVersion,noMarksLast,yesMarksFirst} from './card-marks.js';
 import {deckBarRow,deckBarFiltered,deckBarHost,deckPaneClear,deckQuickTypes} from './deck-bar.js';
@@ -72,7 +72,8 @@ export function deckCardsArea(ed,order,selected,cardMarkup,stack=null){
  // Big collections draw in pages (deck-paging.js); the page count holds while the order does.
  const inDeck=new Set(selected),on=stack&&stacksOn(),page={id:'shared-editor',key:`${ed.deckPageKey??ed.deckOrderKey}|${!!on}`,deckTools:deckPaneClear};
  if(ed.deckSplit){let deckSide=order.filter(i=>inDeck.has(i)),rest=order.filter(i=>!inDeck.has(i)),markup=cardMarkup;const isExtra=ed.deckIsExtra||null,counts=isExtra?splitCounts(deckSide,rest,isExtra):{'deck-pane':deckSide.length,'collection-pane':rest.length};
-  if(on){const a=groupStacks(deckSide,stack.run,selected,stack.limit),b=groupStacks(rest,stack.run,selected,stack.limit);deckSide=a.order;rest=b.order;markup=i=>stackButton(cardMarkup(i),a.stack(i)||b.stack(i),{...stack,pane:inDeck.has(i)?'deck':'collection'})}
+  // A stack keeps its place in each pane when one copy moves across (Discord Dec 20, steadyStackOrder).
+  if(on){const a=groupStacks(steadyStackOrder(deckSide,order,stack.run),stack.run,selected,stack.limit),b=groupStacks(steadyStackOrder(rest,order,stack.run),stack.run,selected,stack.limit);deckSide=a.order;rest=b.order;markup=i=>stackButton(cardMarkup(i),a.stack(i)||b.stack(i),{...stack,pane:inDeck.has(i)?'deck':'collection'})}
   return `<div class="draft-card-scroll deck-split" ${splitStyle(ed.deckSplit)}>${splitDeckMarkup(deckSide,rest,markup,ed.deckFilter==='Extra'||!!ed.deckExtraView,page,counts,isExtra)}</div>`}
  let cards;if(on){const s=groupStacks(order,stack.run,selected,stack.limit);cards=pagedGrid(page.id,page.key,s.order,i=>stackButton(cardMarkup(i),s.stack(i),stack))}else cards=pagedGrid(page.id,page.key,order,cardMarkup);
  return `<div class="draft-card-scroll"><div class="cardgrid">${cards||(ed.deckFilter==='Extra'||ed.deckExtraView?'<p class="muted">No Extra Deck cards yet. Fusion Monsters you get will appear here.</p>':'')}</div></div>`;
