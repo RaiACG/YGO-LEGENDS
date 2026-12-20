@@ -148,11 +148,26 @@ def _from_pool(run,count_cards,rng):
  # Whole bundles from the run's pool, no bundle twice in one pack; the same card can turn up again in later packs,
  # like a real booster.
  bundles=list(run['random_cards']['bundles']);rng.shuffle(bundles)
- out=[]
+ out=[];chosen=[]
  for bundle in bundles:
-  if len(out)+len(bundle)<=count_cards:out+=bundle
+  if len(out)+len(bundle)<=count_cards:out+=bundle;chosen.append(bundle)
   if len(out)==count_cards:break
+ # A pack with a Fusion Monster gets a card that can Fusion Summon 1 time in 3 (Sigma, Discord Dec 16: Fusion Monsters
+ # "sadly neglected" with no way to summon them; user, Dec 19: yes). It takes the place of a one-card bundle that is
+ # not a Fusion Monster; nothing changes when the pack already has one, or the pool has none.
+ if count_cards==PACK_SIZE and any(_is_fusion(c) for c in out) and not any(_fusion_enabler(c) for c in out) and rng.random()<1/3:
+  enablers=[b for b in run['random_cards']['bundles'] if len(b)==1 and _fusion_enabler(b[0])]
+  spots=[i for i,b in enumerate(chosen) if len(b)==1 and not _is_fusion(b[0])]
+  if enablers and spots:chosen[rng.choice(spots)]=rng.choice(enablers);out=sum(chosen,[])
  return out
+
+import re
+_FUSION_SUMMONS=re.compile(r'(?:^|[.:;] |You can |, then )Fusion Summon 1 ')
+def _is_fusion(cid):
+ c=_cards.get(cid);return bool(c) and bool(int(c.get('data_type') or 0)&0x40)
+def _fusion_enabler(cid):
+ """A randomized card whose effect Fusion Summons (Polymerization-like), not a Fusion Monster's own condition."""
+ c=_cards.get(cid);return bool(c) and not _is_fusion(cid) and bool(_FUSION_SUMMONS.search(c.get('desc') or ''))
 
 def open_pack(run,rng=random):
  """The 9 card ids of a Random Pack."""
