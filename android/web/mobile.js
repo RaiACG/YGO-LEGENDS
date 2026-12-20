@@ -904,7 +904,9 @@ async function offerGoldenCards(){
   if(modal.open){await new Promise(resolve=>modal.addEventListener('close',resolve,{once:true}));return offerGoldenCards();}
   const key=cardChoice.kind==='set_it_up'?'cursed_set_it_up':'lucky_loot',info=content.artifactInfo[key],name=content.artifacts?.[key]?.[0]||key;
   const ask=cardChoice.kind==='set_it_up'?'Choose 1 card in your Deck. At the start of each Duel, it is added from your Deck to your hand.':"Choose 1 card from your opponent's Deck. 3 copies of it are added to your card pool.";
-  dialog(name,`<img style="height:140px" src="${relicImage(info.art)}"><p>${esc(ask)}</p><div class="cardgrid">${cardChoice.cards.map(id=>cardButton(id,`data-do="relic-card" data-kind="${cardChoice.kind}" data-code="${id}"`).replace(/data-preview="[^"]*"/,'')).join('')}</div>`);
+  // Discord Dec 20 (Colonelwheel; user: "yes do that"): a tap selects the card and shows its text, like Card Picker;
+  // the button below makes the choice, so a misclick on a small picture no longer picks it.
+  dialog(name,`<img style="height:140px" src="${relicImage(info.art)}"><p>${esc(ask)}</p><div class="cardgrid relic-card-choices">${cardChoice.cards.map(id=>cardButton(id,`data-do="relic-card-select" data-code="${id}"`).replace(/data-preview="[^"]*"/,'')).join('')}</div><div class="card-pick-text" aria-live="polite"></div><div class="pick-confirm">${btn('Choose a card','relic-card',`data-kind="${cardChoice.kind}" disabled`,'primary')}</div>`);
   modal.dataset.goldenRequired='true';modal.querySelector('[data-do=close]')?.remove();
   await new Promise(resolve=>modal.addEventListener('close',resolve,{once:true}));return offerGoldenCards();
  }
@@ -3996,7 +3998,8 @@ if(a==='difficulty-mode'){confirmModeRun(content,el.dataset.mode,{dialog,btn});r
  if(a==='name-pick-confirm'){if(namePick.selected==null)return;await choiceCommand('name-change',namePick.selected);namePick.q='';finishRelicChoice();return}
 
  if(a==='copycat-pick'){const value={kind:'copycat_mirror',relic:el.dataset.relic};if(tagUI)await tagUI.session.request('relic-card',value);else await command('relic-card',value);delete modal.dataset.goldenRequired;modal.close();render();return}
- if(a==='relic-card'){const value={kind:el.dataset.kind,card:+el.dataset.code};if(tagUI)await tagUI.session.request('relic-card',value);else await command('relic-card',value);delete modal.dataset.goldenRequired;modal.close();render();return}
+ if(a==='relic-card-select'){const c=card(+el.dataset.code),b=modal.querySelector('[data-do="relic-card"]'),text=modal.querySelector('.card-pick-text');if(!c||!b)return;for(const x of modal.querySelectorAll('[data-do="relic-card-select"]'))x.classList.toggle('selected',x===el);b.dataset.code=c.id;b.disabled=false;b.textContent=`Choose ${c.name}`;if(text)text.innerHTML=`${cardFacts(c)}<p class="card-text">${esc(displayCardText(c.desc))}</p>`;return}
+ if(a==='relic-card'){if(!el.dataset.code)return;const value={kind:el.dataset.kind,card:+el.dataset.code};if(tagUI)await tagUI.session.request('relic-card',value);else await command('relic-card',value);delete modal.dataset.goldenRequired;modal.close();render();return}
  if(a==='golden-card'){if(tagUI)await tagUI.session.request('golden-card',+el.dataset.code);else await command('golden-card',+el.dataset.code);delete modal.dataset.goldenRequired;modal.classList.remove('golden-choice-modal');modal.close();return}
 
  if(a==='upload-replays'){const button=document.querySelector('[data-do="upload-replays"]'),status=document.querySelector('#replay-status');button.disabled=true;try{if(engine)await saveRecording(engine);await uploadReplays(text=>{status.textContent=text})}catch(e){status.textContent=e.message}finally{button.disabled=false}return}
