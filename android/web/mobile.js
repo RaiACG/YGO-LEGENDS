@@ -345,6 +345,15 @@ const deckListIconButton=r=>deckButtonLabel(r)?`<button class="navigation-icon-b
 function showRunDeckList(r){const cards=(r?.selected||[]).map(i=>card(r.pool?.[i])).filter(Boolean).sort(frameLevelName),main=cards.filter(c=>!isExtraDeckCard(c)),extra=cards.filter(c=>isExtraDeckCard(c));
  const grid=list=>`<div class="cardgrid pile-inspection">${list.map(c=>`<div>${cardButton(c.id,`data-inspect="${c.id}"`)}</div>`).join('')}</div>`;
  dialog('Your deck',grid(main)+(extra.length?`<h3>Extra Deck</h3>${grid(extra)}`:''))}
+// View deck inside a required choice (codey, Discord Dec 16; user, Dec 19: "only weighted dice, coin, name picker, and the
+// type surgery relic"): Weighted Dice/Coins, the Name Changer and a Type/Attribute declaration in a duel (Genetic
+// Override's DNA Surgery choice) fold out the run's deck in place, so the choice window stays open. The cards are drawn
+// only when it is opened, and are not buttons (an inspect would replace the choice window).
+const deckPeek=r=>r?.selected?.length?`<details class="deck-peek"><summary>View deck <small>${r.selected.length}</small></summary><div class="deck-peek-cards"></div></details>`:'';
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.deck-peek')||!d.open)return;const box=d.querySelector('.deck-peek-cards');if(!box||box.childElementCount)return;
+ const r=state?.run,cards=(r?.selected||[]).map(i=>card(r.pool?.[i])).filter(Boolean).sort(frameLevelName),main=cards.filter(c=>!isExtraDeckCard(c)),extra=cards.filter(c=>isExtraDeckCard(c));
+ const grid=list=>`<div class="cardgrid pile-inspection">${list.map(c=>`<div>${pickCardButton(c.id,'',false)}</div>`).join('')}</div>`;
+ box.innerHTML=grid(main)+(extra.length?`<h4>Extra Deck</h4>${grid(extra)}`:'')},true);
 const deckIconButton=r=>{const label=deckButtonLabel(r);return label?`<button class="navigation-icon-button" data-do="draft" aria-label="${label}" title="${label}">${deckEditIcon}</button>`:''};
 
 const navigationIcons={
@@ -861,8 +870,8 @@ function paidSafely(...steps){for(const step of steps)try{step()}catch(error){co
 function showRelicChoice(r){
  if(r.relic_offer?.options?.length)dialog(r.relic_offer.title||'Relic Picker',relicOfferMarkup(content,r.relic_offer,{relicImage,relicArtwork,btn}),false);
  else if(r.card_picks>0){cardPick.selected=null;dialog('Card Picker',cardPickMarkup(btn),false);refreshCardPick()}
- else if(r.weight_picks?.length)dialog(content.artifacts[r.weight_picks[0]][0],weightPickMarkup(r.weight_picks[0],btn),false);
- else{namePick.selected=null;dialog('Name Changer',namePickMarkup(btn),false);refreshNamePick()}
+ else if(r.weight_picks?.length)dialog(content.artifacts[r.weight_picks[0]][0],weightPickMarkup(r.weight_picks[0],btn)+deckPeek(r),false);
+ else{namePick.selected=null;dialog('Name Changer',namePickMarkup(btn)+deckPeek(r),false);refreshNamePick()}
  modal.dataset.goldenRequired='true';modal.classList.add('relic-choice-modal');
 }
 const pickCardButton=(id,extra,active)=>cardButton(id,extra,active).replace(/data-preview="[^"]*"/,'');
@@ -3245,7 +3254,7 @@ function promptMarkup(m){if(promptHidden&&hiddenPrompt!==m){promptHidden=false;h
 
  else if([M.SORT_CARD,M.SORT_CHAIN].includes(m.type)){if(sortPrompt!==m){sortPrompt=m;sortOrder=m.cards.map((_,i)=>i)}body=`<p>Top card first. Use the arrows to change the order, then press ✓.</p><div class="sort-cards">${sortOrder.map((i,pos)=>`<div><button data-inspect="${m.cards[i].code}"><img src="${image(m.cards[i].code)}" alt="${esc(engine.name(m.cards[i].code))}"></button><span>${pos+1}. ${esc(engine.name(m.cards[i].code))}</span>${btn('↑','sort-up',`data-index="${pos}" ${pos?'':'disabled'} aria-label="Move up"`)}${btn('↓','sort-down',`data-index="${pos}" ${pos<sortOrder.length-1?'':'disabled'} aria-label="Move down"`)}</div>`).join('')}</div>`;controls=duelConfirm('Confirm order','sort-confirm');}
 
- else if([M.ANNOUNCE_RACE,M.ANNOUNCE_ATTRIB,M.SELECT_COUNTER].includes(m.type)){body=`<p>${m.type===M.SELECT_COUNTER?'Select a legal response.':`Choose ${m.count} ${m.type===M.ANNOUNCE_RACE?'Type':'Attribute'}${m.count>1?'s':''}.`}</p>${advancedMarkup(m)}`;controls=m.type===M.SELECT_COUNTER?duelConfirm('Confirm counters','counters'):duelConfirm('Confirm announcement','announce');}
+ else if([M.ANNOUNCE_RACE,M.ANNOUNCE_ATTRIB,M.SELECT_COUNTER].includes(m.type)){body=`<p>${m.type===M.SELECT_COUNTER?'Select a legal response.':`Choose ${m.count} ${m.type===M.ANNOUNCE_RACE?'Type':'Attribute'}${m.count>1?'s':''}.`}</p>${advancedMarkup(m)}${m.type===M.SELECT_COUNTER||sandbox||tagUI?'':deckPeek(state.run)}`;controls=m.type===M.SELECT_COUNTER?duelConfirm('Confirm counters','counters'):duelConfirm('Confirm announcement','announce');}
 
  // Summoning procedures name their source and conditions (procedureOptions, 2026-11-29).
  else{const procs=procedureOptions(m),opts=procs?null:optionInfo(m);body=`${m.type===M.ANNOUNCE_CARD?'<input id="announce-search" placeholder="Search card name">':''}${opts?.context?`<p class="option-context">${esc(opts.context)}</p>`:''}<div class="choices${coinCall?' coin-call':''}${wizardCall?' tw-calls':''}${procs?' effect-chooser procedure-choices':''}${opts?' effect-chooser option-choices':''}">${engine.choices(m).map((a,i)=>confirmation&&typeof a.response.yes==='boolean'?duelDecision(a.label,'response',`data-response="${i}"`,!a.response.yes):btn(wizardCall?coinCallLabel(engine.description(m.options[i])):(a.code&&!confirmation?`<img class="choice-art" src="${image(a.code)}" alt="" loading="lazy" decoding="async">`:'')+(procs?.[i]?procedureLabel(procs[i]):opts?.items[i]?optionLabel(opts.items[i],i):esc(summonWayChoice(m)?summonWayLabel(m.options[i]):a.label)),'response',`data-response="${i}" aria-pressed="${!!(stagedChoice&&a.response.index===stagedChoice.response.index)}"`,(stagedChoice&&a.response.index===stagedChoice.response.index?'selected':'')+(procs||opts?' effect-choice':''))).join('')}</div>`}
