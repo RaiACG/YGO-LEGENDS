@@ -3397,7 +3397,20 @@ def _token_text(out,p):
 def _fmt(text,p,card):
  return _token_text(_fmt_base(text,p,card),p)
 
+# Where a chosen card comes from (Discord Dec 19 #56/57): the block's own count, "up to" and zone say it, so a
+# filter that repeats them ("1 \"Dark Magician\" from your hand or Deck") read "Special Summon 1 1 \"Dark Magician\"
+# from your hand or Deck from your hand or Deck" and kept its old words when a mod changed the zone or the count.
+_ZONE_WORDS=r'(?:hand|Deck|GY|Graveyard|banished cards)'
+_FILTER_COUNT=re.compile(r'(?i)^(?:up to \d+|any number of|\d+)\s+(?=\S)')
+_FILTER_ZONE=re.compile(r'\s+(?:from|in) (?:your|the) '+_ZONE_WORDS+r'(?:,? (?:or|and/or|and)? ?(?:your )?'+_ZONE_WORDS+r')*$')
+def _bare_filter(f):
+ return _FILTER_ZONE.sub('',_FILTER_COUNT.sub('',str(f or '').strip()))
+
 def _fmt_base(text,p,card):
+ if '{filter} from your {zone}' in text:
+  f=_bare_filter(p.get('filter') or _type_filter(p))
+  if f:p={**p,'filter':f}
+ if p.get('up_to') and '} from your {zone}' in text and 'up to {n}' not in text:text=re.sub(r'\{n\} (?=\{(?:filter|names_or)\})','up to {n} ',text,count=1)
  n=p.get('n');how={'m_fusion':'Fusion','m_ritual':'Ritual'}.get(card['slot'],'')
  if n is None and '{n}' in text:n=1   # real blocks leave a count of 1 out ("by banishing 1 WIND monster")
  names=_join([f'"{x}"' for x in p['names']]) if p.get('names') else ''
@@ -3410,7 +3423,7 @@ def _fmt_base(text,p,card):
  else:
   hand_condition=(f"you have at least {p.get('n')} cards in your hand" if hand_mode=='min' else ('you have no cards in your hand' if p.get('n')==0 else f"you have {p.get('n')} or fewer cards in your hand"))
  return text.format(**_fmt_extra(p),n=n,def_n=p.get('def_n',n),s='' if n==1 else 's',race=p.get('race',''),attr=p.get('attr',''),how=how,level=p.get('level',2),l=p.get('l'),d=p.get('d'),
-  six=(n or 0)*12,nth=_ordinal(n),name=p.get('name',''),names=names,side={'opp':'monsters your opponent controls','you':'monsters you control','all':'monsters on the field'}.get(p.get('side'),'monsters your opponent controls'),deck_owner={'opp':"your opponent's",'you':'your'}.get(p.get('side'),"your opponent's"),summon_side={'opp':'your opponent','any':'either player'}.get(p.get('side'),'your opponent'),methods=methods,stats=stats,change_verb={'minus':'decrease','plus':'increase'}.get(p.get('sign'),'change'),attr_change_verb={'minus':'lose','plus':'gain'}.get(p.get('sign'),'change'),skip_phrase=({'battle':'skip your opponent\'s next Battle Phase','standby':'skip your next Standby Phase'}.get(p.get('phase'),'skip the next phase')),hand_condition_text=hand_condition,damage_turn_text=({'battle':'you take no battle damage this turn','all':'you take no damage from your opponent\'s cards this turn'}.get(p.get('kind'),'you take no damage this turn')),attacker_recover_text=('negate that attack, and if you do, gain LP equal to the attacking monster\'s ATK' if p.get('negate') else 'gain LP equal to the attacking monster\'s ATK'),extreme={'high':'highest','low':'lowest'}.get(p.get('extreme'),'highest'),stat=p.get('stat','ATK'),duration_text=STAT_DURATIONS.get(p.get('duration'),STAT_DURATIONS['end_phase']),constraint=p.get('constraint',''),filter=p.get('filter') or _type_filter(p),indes_by=p.get('by') if p.get('by') in ('battle','card effects','battle or card effects') else 'battle or card effects',verb=p.get('verb') or {'destroy':'destroy','hand':'return','grave':'send','banish':'banish','deck':'shuffle','decktop':'place','facedown':'turn face-down','defense':'change to Defense Position','attack':'change to Attack Position'}.get(p.get('to'),'destroy'),zone={'deck':'Deck','hand':'hand','gy':'GY','banished':'banished cards','deck_gy':'Deck or GY','deck_hand':'hand or Deck','deck_hand_gy':'hand, Deck, or GY'}.get(p.get('zone'),'Deck'),position={'attack':' in face-up Attack Position','defense':' in Defense Position','faceup':'','facedown':' in face-down Defense Position','any':''}.get(p.get('position'),p.get('position','')),board=p.get('board_name',''),payoff=p.get('payoff_name',''),effect=_stat_effect_text(p)
+  six=(n or 0)*12,nth=_ordinal(n),name=p.get('name',''),names=names,side={'opp':'monsters your opponent controls','you':'monsters you control','all':'monsters on the field'}.get(p.get('side'),'monsters your opponent controls'),deck_owner={'opp':"your opponent's",'you':'your'}.get(p.get('side'),"your opponent's"),summon_side={'opp':'your opponent','any':'either player'}.get(p.get('side'),'your opponent'),methods=methods,stats=stats,change_verb={'minus':'decrease','plus':'increase'}.get(p.get('sign'),'change'),attr_change_verb={'minus':'lose','plus':'gain'}.get(p.get('sign'),'change'),skip_phrase=({'battle':'skip your opponent\'s next Battle Phase','standby':'skip your next Standby Phase'}.get(p.get('phase'),'skip the next phase')),hand_condition_text=hand_condition,damage_turn_text=({'battle':'you take no battle damage this turn','all':'you take no damage from your opponent\'s cards this turn'}.get(p.get('kind'),'you take no damage this turn')),attacker_recover_text=('negate that attack, and if you do, gain LP equal to the attacking monster\'s ATK' if p.get('negate') else 'gain LP equal to the attacking monster\'s ATK'),extreme={'high':'highest','low':'lowest'}.get(p.get('extreme'),'highest'),stat=p.get('stat','ATK'),duration_text=STAT_DURATIONS.get(p.get('duration'),STAT_DURATIONS['end_phase']),constraint=p.get('constraint',''),filter=p.get('filter') or _type_filter(p),indes_by=p.get('by') if p.get('by') in ('battle','card effects','battle or card effects') else 'battle or card effects',verb=p.get('verb') or {'destroy':'destroy','hand':'return','grave':'send','banish':'banish','deck':'shuffle','decktop':'place','facedown':'turn face-down','defense':'change to Defense Position','attack':'change to Attack Position'}.get(p.get('to'),'destroy'),zone={'deck':'Deck','hand':'hand','gy':'GY','banished':'banished cards','deck_gy':'Deck or GY','deck_hand':'hand or Deck','hand_gy':'hand or GY','deck_hand_gy':'hand, Deck, or GY'}.get(p.get('zone'),'Deck'),position={'attack':' in face-up Attack Position','defense':' in Defense Position','faceup':'','facedown':' in face-down Defense Position','any':''}.get(p.get('position'),p.get('position','')),board=p.get('board_name',''),payoff=p.get('payoff_name',''),effect=_stat_effect_text(p)
   ).replace('the top 1 card ','the top card ').replace('During your next Standby Phase after this','During your next Standby Phase')
 
 # What a lost coin toss or a wrong call does.
@@ -3471,19 +3484,33 @@ def _wrap(others):
 _CAPITAL_WORDS={'FLIP','Spell','Trap','Special','Tribute','Normal','Ritual','Fusion','Equip','Field','Continuous','Quick-Play','Counter',
  *{r.split(' ')[0] for r in RACES}}
 
+_PILE_ZONES=('gy','deck','banished','deck_gy')
+_SELECT_WHERE={'mzone':('you control','your opponent controls','on the field'),'st':('you control','your opponent controls','on the field'),
+ 'field':('you control','your opponent controls','on the field'),'hand':('in your hand',"in your opponent's hand","in either player's hand"),
+ 'gy':('in your GY',"in your opponent's GY",'in either GY'),'banished':('among your banished cards',"among your opponent's banished cards",'among the banished cards'),
+ 'deck':('from your Deck',"from your opponent's Deck","from either player's Deck"),'deck_gy':('from your Deck or GY',"from your opponent's Deck or GY","from either player's Deck or GY"),
+ 'hand_gy':('from your hand or GY',"from your opponent's hand or GY","from either player's hand or GY")}
+def _select_where(p):
+ w=_SELECT_WHERE.get(p.get('zone') or 'mzone')
+ return ' '+w[{'opp':1,'both':2}.get(p.get('side'),0)] if w else ''
+
 _SELECT_DEST=re.compile(r'\s+(?:to (?:your|the|its owner\'s) hand|to the GY|into (?:your|the) Deck(?: and shuffle)?|to the top of (?:your|the) Deck|on top of (?:your|the) Deck)$')
 def _move_select_text(p):
  """A chosen (not targeted) move, written like a real card: "return 2 monsters your opponent controls to the hand",
  "look at your opponent's hand and send 1 card from it to the GY". Its old text, "choose {n} {filter} and {verb} {n}",
  read "Choose 1 this card from your GY to the top of your Deck and place 1 on top of the Deck" (Nov 20)."""
  n=p.get('n') or 1;f=_SELECT_DEST.sub('',(p.get('filter') or 'monster').strip())
+ # a mod's block without filter words says where the cards come from (Discord Dec 19 #56/57: "from your Deck")
+ if not str(p.get('filter') or '').strip():
+  noun={'spell':'Spell Card','trap':'Trap Card','st':'Spell/Trap Card','card':'card'}.get(p.get('kind'))
+  f=(noun+('s' if n>1 else '') if noun else _type_filter(p))+_select_where(p)
  f=re.sub(r'(?i)\bGraveyard\b','GY',f)
  if not re.match(r'(?i)(up to |any number of |all |\d|"[^"]+"$)',f):f=(f'up to {n} ' if p.get('up_to') else f'{n} ')+f
  elif re.match(r'"[^"]+"$',f):f=f'{n} {f}'
  opp_hand=p.get('zone')=='hand' and p.get('side')=='opp'
  if opp_hand:f=re.sub(r" in your opponent's hand$",' from it',f)
  to=p.get('to') or 'destroy'
- body={'hand':(f'add {f} to your hand' if p.get('zone') in ('gy','deck','banished') else f'return {f} to the hand'),
+ body={'hand':(f'add {f} to your hand' if p.get('zone') in _PILE_ZONES else f'return {f} to the hand'),
   'grave':f'send {f} to the GY','banish':f'banish {f}','deck':f'shuffle {f} into the Deck','decktop':f'place {f} on top of the Deck',
   'destroy':f'destroy {f}','facedown':f'change {f} to face-down Defense Position','defense':f'change {f} to Defense Position',
   'attack':f'change {f} to Attack Position','toggle':f'change the battle position of {f}'}.get(to,f'destroy {f}')

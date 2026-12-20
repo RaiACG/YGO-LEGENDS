@@ -368,13 +368,26 @@ def blocks():
     return out
 
 
+SEARCH_ZONES = ['deck', 'gy', 'deck_gy', 'banished']
+SUMMON_ZONES = ['hand', 'deck', 'gy', 'banished', 'deck_gy', 'deck_hand', 'hand_gy', 'deck_hand_gy']
+TARGET_ZONES = ['mzone', 'st', 'field', 'gy', 'banished', 'field_gy']
+MOVE_ZONES = ['mzone', 'st', 'field', 'hand', 'gy', 'banished', 'deck', 'deck_gy', 'hand_gy', 'hand_field', 'field_gy']
+
 MOD_PARAMS = {('acts', 'stat_mod_all'): {'duration': list(randomizer.STAT_DURATIONS)},
               # What "destroy all cards on the field, except ..." keeps (randomizer.lua real_sel); all empty: all other cards
               # (Puddin' on Discord, Dec 11: Demise). '' and False first, so a new block starts with none of them set.
               ('acts', 'destroy_all_except_sel'): {'kind': ['', 'monster', 'spell', 'trap', 'st'], 'race': [''], 'attr': [''],
                                                    'faceup': [False], 'normal': [False]},
               # Search by name (Dennis on Discord, Dec 11): how many and from where; the cards go in its card box.
-              ('acts', 'search_named'): {'n': [1, 2, 3], 'zone': ['deck', 'gy', 'deck_gy']},
+              ('acts', 'search_named'): {'n': [1, 2, 3], 'zone': SEARCH_ZONES, 'up_to': [False]},
+              # Choose from the Deck too, and "up to" (Polaris Fudo and Farn Magi on Discord, Dec 19 #56/57): each block
+              # offers the zones its Lua takes (randomizer.lua real_search_loc, real_ss_loc, REAL_LOC).
+              ('acts', 'search_sel'): {'zone': SEARCH_ZONES, 'up_to': [False]},
+              **{('acts', k): {'zone': SUMMON_ZONES} for k in ('ss_filtered', 'ss_any_filtered', 'ss_up_to_n_filtered', 'ss_optional')},
+              ('acts', 'move_select'): {'zone': MOVE_ZONES, 'up_to': [False]},
+              ('acts', 'move_all'): {'zone': MOVE_ZONES},
+              # a target is never in the Deck (official rules): targeting blocks keep to the field, the GY and the banished cards
+              ('acts', 'move_target'): {'zone': TARGET_ZONES}, ('acts', 'ss_target'): {'zone': ['gy', 'banished']},
               # Tribute Summoned by Tributing N monsters (user, Dec 12): ticked, a forced trigger ("ATK becomes N").
               ('conds', 'tribute_summoned_n'): {'mandatory': [False]},
               # Once per turn, not destroyed (Discord Dec 19 #52): by what, and for "each ... you control" which monsters.

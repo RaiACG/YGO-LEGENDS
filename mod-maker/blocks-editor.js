@@ -84,8 +84,13 @@ function paramsOf(b){
 }
 // Fields start empty: an empty field (or an unticked box, or "—") means the parameter is not set, so loading and saving
 // never adds a value the effect did not have. Numbers are typed as text for the same reason.
-function fieldFor(k){
+// Zones in words (Discord Dec 19 #56/57: choose from the Deck too); a block that lists its own zones offers only those.
+const ZONE_WORDS={mzone:'Monster Zones',st:'Spell & Trap Zones',field:'field',hand:'hand',gy:'GY',banished:'banished',deck:'Deck',deck_gy:'Deck or GY',
+ deck_hand:'hand or Deck',hand_gy:'hand or GY',deck_hand_gy:'hand, Deck or GY',hand_field:'hand or field',field_gy:'Monster Zones or GY'};
+function fieldFor(k,b){
  const info=paramInfo[k],name='P_'+k;
+ if(k==='zone'){const own=b?.params?.zone,vals=Array.isArray(own)&&own.length>1?own:[...(info?.values||[])].filter(Boolean).sort();
+  if(vals.length)return {type:'field_dropdown',name,options:[['—',''],...vals.map(v=>[ZONE_WORDS[v]||v,v])]}}
  // An archetype (user, Dec 11): typed as its name, the game's or the mod's own; saved as its set code.
  if(k==='setcode')return {type:'field_input',name,text:'',spellcheck:false};
  // How long an ATK/DEF change lasts (randomizer.STAT_DURATIONS), in words; empty is the game's default, the End Phase.
@@ -133,12 +138,12 @@ function defineCardBlocks(){
   const params=paramsOf(b),args=[],placed=new Set();
   let text=(String(b.text||'').trim()||b.label||b.key.replace(/_/g,' ')).replace('{duration_text}',' {duration}');
   if(text.length>72)text=text.slice(0,72).replace(/\s+\S*$/,'')+'…';
-  let msg=text.replace(/%/g,'%%').replace(/\{(\w+)\}/g,(all,k)=>{if(params.includes(k)&&!placed.has(k)){placed.add(k);args.push(fieldFor(k));return `%${args.length}`}
+  let msg=text.replace(/%/g,'%%').replace(/\{(\w+)\}/g,(all,k)=>{if(params.includes(k)&&!placed.has(k)){placed.add(k);args.push(fieldFor(k,b));return `%${args.length}`}
    if(NAME_KEYS.includes(k)&&!placed.has('CARDS')){placed.add('CARDS');args.push({type:'field_input',name:'CARDS',text:''});return `%${args.length}`}
    return k==='s'?'':`[${k.replace(/_/g,' ')}]`});
   // A text cut short above can lose the placeholder: the box still comes.
   if(namesCards(b)&&!placed.has('CARDS')){args.push({type:'field_input',name:'CARDS',text:''});msg+=` · cards %${args.length}`}
-  for(const p of params)if(!placed.has(p)){args.push(fieldFor(p));msg+=` · ${p==='setcode'?'archetype':p.replace(/_/g,' ')} %${args.length}`}
+  for(const p of params)if(!placed.has(p)){args.push(fieldFor(p,b));msg+=` · ${p==='setcode'?'archetype':p.replace(/_/g,' ')} %${args.length}`}
   const extras=extrasOf(b);let tip=`${b.label?b.label+' ('+b.key+')':b.key}: ${b.text||''}`;
   if(params.includes('setcode'))tip+=`\n\nArchetype (optional): only cards of that archetype, by its name: one of the game's ("Red-Eyes") or this mod's own ("New archetype…" on a card). The card text then names it unless you write your own.`;
   if(namesCards(b)){delete extras.names;delete extras.codes;tip+=`\n\nCards: ${oneCard(b)?'the card\'s name or ID':'card names or IDs, separated by commas'} (the game's cards or this mod's).`}

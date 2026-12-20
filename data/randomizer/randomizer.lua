@@ -1139,6 +1139,8 @@ local function real_ss_loc(p)
 	if p.zone=='gy' then return LOCATION_GRAVE end
 	if p.zone=='banished' then return LOCATION_REMOVED end
 	if p.zone=='deck_hand' then return LOCATION_DECK|LOCATION_HAND end
+	if p.zone=='deck_gy' then return LOCATION_DECK|LOCATION_GRAVE end
+	if p.zone=='hand_gy' then return LOCATION_HAND|LOCATION_GRAVE end
 	if p.zone=='deck_hand_gy' then return LOCATION_DECK|LOCATION_HAND|LOCATION_GRAVE end
 	return LOCATION_HAND
 end
@@ -1191,7 +1193,10 @@ real_sel=function(c,p)
 	return true
 end
 local REAL_LOC={mzone=LOCATION_MZONE,st=LOCATION_SZONE,field=LOCATION_ONFIELD,gy=LOCATION_GRAVE,hand=LOCATION_HAND,
-	deck=LOCATION_DECK,banished=LOCATION_REMOVED,field_gy=LOCATION_MZONE|LOCATION_GRAVE}
+	deck=LOCATION_DECK,banished=LOCATION_REMOVED,field_gy=LOCATION_MZONE|LOCATION_GRAVE,
+	--Deck zones for mods' blocks (Discord Dec 19 #56/57: choose from the Deck too)
+	deck_gy=LOCATION_DECK|LOCATION_GRAVE,deck_hand=LOCATION_DECK|LOCATION_HAND,hand_gy=LOCATION_HAND|LOCATION_GRAVE,
+	deck_hand_gy=LOCATION_DECK|LOCATION_HAND|LOCATION_GRAVE}
 --The two location arguments (yours, your opponent's) of a block with side (you|opp|both) and zone.
 local function real_locs(p)
 	local l=p.zone=='hand_field' and (LOCATION_HAND|LOCATION_ONFIELD) or REAL_LOC[p.zone or 'mzone']
@@ -4756,7 +4761,8 @@ R.Act.copy_stats_target={cat=CATEGORY_ATKCHANGE+CATEGORY_DEFCHANGE,target=true,
 		ed:SetReset(RESET_EVENT|RESETS_STANDARD_DISABLE) c:RegisterEffect(ed)
 	end}
 --Add p.n (default 1) cards the selector names from the Deck, the GY or both to your hand.
-local function real_search_loc(p) return p.zone=='gy' and LOCATION_GRAVE or (p.zone=='deck_gy' and (LOCATION_DECK|LOCATION_GRAVE) or LOCATION_DECK) end
+local REAL_SEARCH_LOC={gy=LOCATION_GRAVE,deck_gy=LOCATION_DECK|LOCATION_GRAVE,banished=LOCATION_REMOVED,gy_banished=LOCATION_GRAVE|LOCATION_REMOVED}
+local function real_search_loc(p) return REAL_SEARCH_LOC[p.zone] or LOCATION_DECK end
 local function real_search_filter(c,p) return real_sel(c,p) and c:IsAbleToHand() end
 R.Act.search_sel={cat=CATEGORY_TOHAND+CATEGORY_SEARCH,
 	check=function(e,tp,eg,ep,ev,re,r,rp,p) return Duel.IsExistingMatchingCard(real_search_filter,tp,real_search_loc(p),0,1,nil,p) end,
@@ -4768,7 +4774,7 @@ R.Act.search_sel={cat=CATEGORY_TOHAND+CATEGORY_SEARCH,
 		if #g>0 then
 			Duel.SendtoHand(g,nil,REASON_EFFECT)
 			Duel.ConfirmCards(1-tp,g)
-			if p.zone~='gy' then Duel.ShuffleDeck(tp) end
+			if real_search_loc(p)&LOCATION_DECK~=0 then Duel.ShuffleDeck(tp) end
 		end
 	end}
 --Search by name (Dennis on Discord, Dec 11): search_sel with the named cards (p.codes, real_sel).
@@ -4816,6 +4822,11 @@ R.Act.move_select={cat=0,catf=function(p) return REAL_MOVE_CAT[p.to or 'destroy'
 		local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(real_target_filter),tp,l1,l2,p.up_to and 1 or n,n,nil,nil,tp,p)
 		if p.zone=='hand' and p.side=='opp' then Duel.ShuffleHand(1-tp) end
 		real_move(g,p)
+		--cards added from a Deck are shown to the opponent (Discord Dec 19 #56/57: choose from the Deck)
+		if p.to=='hand' then
+			local og=Duel.GetOperatedGroup():Filter(Card.IsPreviousLocation,nil,LOCATION_DECK)
+			if #og>0 then Duel.ConfirmCards(1-tp,og) end
+		end
 	end}
 R.Act.recover_opp={cat=CATEGORY_RECOVER,
 	prep=function(e,tp,eg,ep,ev,re,r,rp,p) Duel.SetOperationInfo(0,CATEGORY_RECOVER,nil,0,1-tp,p.n) end,
@@ -26282,7 +26293,7 @@ R.Act.send_summoned_and_own_to_gy={cat=CATEGORY_TOGRAVE,target=true,loc1=LOCATIO
 --or a Ritual Summon before it, or a mod relic, keeps the question.
 R.Act.ss_optional={cat=CATEGORY_SPECIAL_SUMMON,
 	from=function(p)
-		return ({hand=LOCATION_HAND,deck=LOCATION_DECK,gy=LOCATION_GRAVE,deck_gy=LOCATION_DECK|LOCATION_GRAVE,deck_hand=LOCATION_DECK|LOCATION_HAND,deck_hand_gy=LOCATION_DECK|LOCATION_HAND|LOCATION_GRAVE})[p.zone or 'hand'] or LOCATION_HAND
+		return ({hand=LOCATION_HAND,deck=LOCATION_DECK,gy=LOCATION_GRAVE,deck_gy=LOCATION_DECK|LOCATION_GRAVE,deck_hand=LOCATION_DECK|LOCATION_HAND,deck_hand_gy=LOCATION_DECK|LOCATION_HAND|LOCATION_GRAVE,banished=LOCATION_REMOVED,hand_gy=LOCATION_HAND|LOCATION_GRAVE})[p.zone or 'hand'] or LOCATION_HAND
 	end,
 	whole=function(e,p,rand)
 		return rand and rand.acts and rand.acts[1]==p and rand.slot~='s_ritual' and not wrapper(rand)

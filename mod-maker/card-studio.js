@@ -80,21 +80,40 @@ const LUA_TEMPLATE=(id,name)=>`-- ${name||'My card'}\nlocal s,id=GetID()\nfuncti
 // The verb, and where the card goes after "it" (randomizer._fmt and _act_text: "return it to the hand").
 const TO_VERB={destroy:'destroy',banish:'banish',hand:'return',gy:'send',grave:'send',deck:'shuffle',decktop:'place',facedown:'turn face-down',defense:'change to Defense Position',attack:'change to Attack Position',field:'Special Summon',summon:'Special Summon',set:'Set'};
 const TO_DEST={hand:' to the hand',gy:' to the GY',grave:' to the GY',deck:' into the Deck',decktop:' on top of the Deck'};
-const FROM_PILE=p=>p.to==='hand'&&['gy','deck','banished'].includes(p.zone);   // a card from the GY is added, not returned
+const PILES=['gy','deck','banished','deck_gy'];
+const FROM_PILE=p=>p.to==='hand'&&PILES.includes(p.zone);   // a card from the GY is added, not returned
 const orList=a=>a.length>1?a.slice(0,-1).join(', ')+' or '+a[a.length-1]:a[0]||'';
 const ordinal=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
 // A chosen (not targeted) move, as randomizer._move_select_text writes it ("destroy 1 monster your opponent controls").
+// Where chosen cards come from when the block has no filter words (randomizer._select_where; Discord Dec 19 #56/57).
+const SELECT_WHERE={mzone:['you control','your opponent controls','on the field'],st:['you control','your opponent controls','on the field'],
+ field:['you control','your opponent controls','on the field'],hand:['in your hand',"in your opponent's hand","in either player's hand"],
+ gy:['in your GY',"in your opponent's GY",'in either GY'],banished:['among your banished cards',"among your opponent's banished cards",'among the banished cards'],
+ deck:['from your Deck',"from your opponent's Deck","from either player's Deck"],deck_gy:['from your Deck or GY',"from your opponent's Deck or GY","from either player's Deck or GY"],
+ hand_gy:['from your hand or GY',"from your opponent's hand or GY","from either player's hand or GY"]};
+function selectFilter(p){
+ const n=p.n||1,noun={spell:'Spell Card',trap:'Trap Card',st:'Spell/Trap Card',card:'card'}[p.kind];
+ const lvl=p.level_max?`Level ${p.level_max} or lower `:p.level_min?`Level ${p.level_min} or higher `:'',words=[p.attr,p.race].filter(Boolean).join(' ');
+ const base=noun?noun+(n>1?'s':''):lvl+(words?words+' ':'')+(n>1?'monsters':'monster')+(p.atk_max?` with ${p.atk_max} or less ATK`:'');
+ const w=SELECT_WHERE[p.zone||'mzone'];return w?`${base} ${w[{opp:1,both:2}[p.side]||0]}`:base;
+}
 function moveSelectText(p){
- const n=p.n||1;let f=String(p.filter||'monster').trim().replace(/\s+(?:to (?:your|the|its owner's) hand|to the GY|into (?:your|the) Deck(?: and shuffle)?|to the top of (?:your|the) Deck|on top of (?:your|the) Deck)$/,'').replace(/\bGraveyard\b/gi,'GY');
+ const n=p.n||1;let f=String(String(p.filter||'').trim()?p.filter:selectFilter(p)).trim().replace(/\s+(?:to (?:your|the|its owner's) hand|to the GY|into (?:your|the) Deck(?: and shuffle)?|to the top of (?:your|the) Deck|on top of (?:your|the) Deck)$/,'').replace(/\bGraveyard\b/gi,'GY');
  if(!/^(up to |any number of |all |\d|"[^"]+"$)/i.test(f))f=(p.up_to?`up to ${n} `:`${n} `)+f;else if(/^"[^"]+"$/.test(f))f=`${n} ${f}`;
  const oppHand=p.zone==='hand'&&p.side==='opp';if(oppHand)f=f.replace(/ in your opponent's hand$/,' from it');
- const body={hand:['gy','deck','banished'].includes(p.zone)?`add ${f} to your hand`:`return ${f} to the hand`,grave:`send ${f} to the GY`,banish:`banish ${f}`,deck:`shuffle ${f} into the Deck`,
+ const body={hand:PILES.includes(p.zone)?`add ${f} to your hand`:`return ${f} to the hand`,grave:`send ${f} to the GY`,banish:`banish ${f}`,deck:`shuffle ${f} into the Deck`,
   decktop:`place ${f} on top of the Deck`,destroy:`destroy ${f}`,facedown:`change ${f} to face-down Defense Position`,defense:`change ${f} to Defense Position`,attack:`change ${f} to Attack Position`,
   toggle:`change the battle position of ${f}`}[p.to||'destroy']||`destroy ${f}`;
  return oppHand?"look at your opponent's hand and "+body:body;
 }
+// A filter that repeats the block's own count or zone ("1 \"Dark Magician\" from your hand or Deck") loses them, so the
+// block's count, "up to" and zone say it (randomizer._bare_filter; Discord Dec 19 #56/57).
+const bareFilter=f=>String(f||'').trim().replace(/^(?:up to \d+|any number of|\d+)\s+(?=\S)/i,'')
+ .replace(/\s+(?:from|in) (?:your|the) (?:hand|Deck|GY|Graveyard|banished cards)(?:,? (?:or|and\/or|and)? ?(?:your )?(?:hand|Deck|GY|Graveyard|banished cards))*$/,'');
 function fillBlock(text,p){
  if(p.k==='move_select')return moveSelectText(p);
+ if(/\{filter\} from your \{zone\}/.test(text||'')&&p.filter){const f=bareFilter(p.filter);if(f)p={...p,filter:f}}
+ if(p.up_to&&/\} from your \{zone\}/.test(text||'')&&!/up to \{n\}/.test(text))text=String(text).replace(/\{n\} (?=\{(?:filter|names_or)\})/,'up to {n} ');
  text=String(text||'').replace('{position}',{attack:' in face-up Attack Position',defense:' in Defense Position'}[p.position]||'');
  const n=p.n??1,v={n,s:n===1?'':'s',def_n:p.def_n??n,race:p.race||'',attr:p.attr||'',level:p.level??2,six:n*12,nth:ordinal(n),name:p.name||'',
   names:orList((p.names||[]).map(x=>`"${x}"`)),names_or:orList((p.names||[]).map(x=>`"${x}"`)),races_or:orList(p.races||[]),
@@ -107,7 +126,7 @@ function fillBlock(text,p){
   // The card named by "Must be Special Summoned by" (blocks-editor.js saves its code and name).
   board:p.board_name||(typeof p.board==='string'?p.board:''),
   // randomizer._fmt's zone names and "increase"/"gain" words ("from your GY", "Increase the ATK of ...").
-  zone:{deck:'Deck',hand:'hand',gy:'GY',banished:'banished cards',deck_gy:'Deck or GY',deck_hand:'hand or Deck',deck_hand_gy:'hand, Deck, or GY'}[p.zone]||'Deck',
+  zone:{deck:'Deck',hand:'hand',gy:'GY',banished:'banished cards',deck_gy:'Deck or GY',deck_hand:'hand or Deck',hand_gy:'hand or GY',deck_hand_gy:'hand, Deck, or GY'}[p.zone]||'Deck',
   // Once per turn, not destroyed (Discord Dec 19 #52): by battle, card effects, or both.
   indes_by:['battle','card effects'].includes(p.by)?p.by:'battle or card effects',
   change_verb:{minus:'decrease',plus:'increase'}[p.sign]||'change',attr_change_verb:{minus:'lose',plus:'gain'}[p.sign]||'change',
