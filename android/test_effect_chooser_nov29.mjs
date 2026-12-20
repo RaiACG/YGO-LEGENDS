@@ -182,7 +182,7 @@ let report=[];
  const own=info.find(x=>x.own),relic=info.find(x=>!x.own);
  assert.match(own.text,/You can Special Summon this card from your hand/,'its own condition');
  assert.equal(relic.source,"Dragon Lord's Decree");assert.match(relic.text,/discard 2 Dragon monsters/);
- assert.match(ui2.procedureLabel(relic),/From Dragon Lord&#39;s Decree/);assert.match(ui2.procedureLabel(own),/Its own condition/);
+ assert.match(ui2.procedureLabel(relic),/<b>Dragon Lord&#39;s Decree<\/b>/);assert.match(ui2.procedureLabel(own),/Its own condition/);
  // The Decree entry is the Decree: it discards 2 Dragons.
  engine.respond({type:R.SELECT_OPTION,index:info.indexOf(relic)});playUntil(()=>true);
  assert.equal(engine.query(0,L.GRAVE).filter(Boolean).length,2,'Decree discarded 2 Dragons');assert.ok(engine.query(0,L.MZONE).some(c=>c?.code===code));

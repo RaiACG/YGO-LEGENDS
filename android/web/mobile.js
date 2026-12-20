@@ -2396,7 +2396,9 @@ function summonWayLabel(v){const set=!!engine.summonAsk?.set;if(Number(v)===1)re
  const head=/^Use your additional Normal Summon$/i.test(said)?(set?'Additional Set':'Additional Normal Summon'):said||(set?'Set (another way)':'Normal Summon (another way)');
  return head+(relics.length?` (${relics.map(r=>r.name).join(', ')})`:'')}
 const optionLabel=(x,i)=>`<b>${esc(x.head||`Effect ${i+1}`)}</b>${x.source?`<small>${esc(`From ${x.source}`)}</small>`:''}${x.text?`<span>${esc(x.text)}</span>`:''}`;
-const procedureLabel=x=>`<b>Special Summon</b><small>${x.own?'Its own condition':x.source?esc(`From ${x.source}`):'Granted by another card or relic'}</small>${x.text?`<span>${esc(x.text)}</span>`:''}`;
+// The relic or card that gives each procedure is the button's heading (Alius, Discord Dec 18: "show the relic or card
+// name on the buttons"; user, Dec 19: yes); the card's own condition says so.
+const procedureLabel=x=>`<b>${esc(x.own?'Its own condition':x.source||'Granted by another card or relic')}</b><small>Special Summon</small>${x.text?`<span>${esc(x.text)}</span>`:''}`;
 function openEffectChooser(acts,code,where){
  removeActions();const key=promptKey(),info=effectChooserEntries(acts,code),numbers=info.map(x=>x.number),unique=new Set(numbers).size===numbers.length;
  const pop=document.createElement('div');pop.className='action-pop effect-chooser';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Choose effect');
