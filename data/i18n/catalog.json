@@ -36958,5 +36958,35 @@
   "en": "Owned cards",
   "kind": "exact",
   "ctx": "Dec 19 (user, card lookup option D): the Card lookup panel (card-lookup.js) and its hotkey"
+ },
+ {
+  "group": "ui",
+  "en": "Game data folder",
+  "kind": "exact",
+  "ctx": "Dec 20 (Windows app, launcher build 12): Settings > Devices & App > Game data folder"
+ },
+ {
+  "group": "ui",
+  "en": "Game files, updates and browser data. Your saves stay in Documents.",
+  "kind": "exact",
+  "ctx": "Dec 20 (Windows app, launcher build 12): Settings > Devices & App > Game data folder"
+ },
+ {
+  "group": "ui",
+  "en": "Move game data…",
+  "kind": "exact",
+  "ctx": "Dec 20 (Windows app, launcher build 12): Settings > Devices & App > Game data folder"
+ },
+ {
+  "group": "ui",
+  "en": "Use default folder",
+  "kind": "exact",
+  "ctx": "Dec 20 (Windows app, launcher build 12): Settings > Devices & App > Game data folder"
+ },
+ {
+  "group": "ui",
+  "en": "Could not move the game data. Try again later.",
+  "kind": "exact",
+  "ctx": "Dec 20 (Windows app, launcher build 12): Settings > Devices & App > Game data folder"
  }
 ]

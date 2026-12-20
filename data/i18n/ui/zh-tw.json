@@ -7171,5 +7171,10 @@
  "cards": "張",
  "No pack": "無卡包",
  "No cards match these filters.": "沒有符合這些篩選條件的卡片。",
- "Owned cards": "已擁有的卡片"
+ "Owned cards": "已擁有的卡片",
+ "Game data folder": "遊戲資料資料夾",
+ "Game files, updates and browser data. Your saves stay in Documents.": "遊戲檔案、更新和瀏覽器資料。你的存檔仍保存在「文件」中。",
+ "Move game data…": "移動遊戲資料…",
+ "Use default folder": "使用預設資料夾",
+ "Could not move the game data. Try again later.": "無法移動遊戲資料。請稍後再試。"
 }

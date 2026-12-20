@@ -6485,5 +6485,10 @@
  "cards": "بطاقة",
  "No pack": "لا توجد حزمة",
  "No cards match these filters.": "لا توجد بطاقات تطابق هذه المرشحات.",
- "Owned cards": "البطاقات المملوكة"
+ "Owned cards": "البطاقات المملوكة",
+ "Game data folder": "مجلد بيانات اللعبة",
+ "Game files, updates and browser data. Your saves stay in Documents.": "ملفات اللعبة والتحديثات وبيانات المتصفح. تبقى ملفات الحفظ في المستندات.",
+ "Move game data…": "نقل بيانات اللعبة…",
+ "Use default folder": "استخدام المجلد الافتراضي",
+ "Could not move the game data. Try again later.": "تعذر نقل بيانات اللعبة. حاول مرة أخرى لاحقًا."
 }

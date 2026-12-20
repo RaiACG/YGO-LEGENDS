@@ -7018,5 +7018,10 @@
  "cards": "cartas",
  "No pack": "Ningún sobre",
  "No cards match these filters.": "Ninguna carta coincide con estos filtros.",
- "Owned cards": "Cartas en posesión"
+ "Owned cards": "Cartas en posesión",
+ "Game data folder": "Carpeta de datos del juego",
+ "Game files, updates and browser data. Your saves stay in Documents.": "Archivos del juego, actualizaciones y datos del navegador. Tus partidas guardadas se quedan en Documentos.",
+ "Move game data…": "Mover datos del juego…",
+ "Use default folder": "Usar la carpeta predeterminada",
+ "Could not move the game data. Try again later.": "No se pudieron mover los datos del juego. Inténtalo más tarde."
 }

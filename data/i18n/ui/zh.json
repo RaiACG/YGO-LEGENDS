@@ -7056,5 +7056,10 @@
  "cards": "张",
  "No pack": "无卡包",
  "No cards match these filters.": "没有符合这些筛选条件的卡片。",
- "Owned cards": "已拥有的卡片"
+ "Owned cards": "已拥有的卡片",
+ "Game data folder": "游戏数据文件夹",
+ "Game files, updates and browser data. Your saves stay in Documents.": "游戏文件、更新和浏览器数据。你的存档仍保存在“文档”中。",
+ "Move game data…": "移动游戏数据…",
+ "Use default folder": "使用默认文件夹",
+ "Could not move the game data. Try again later.": "无法移动游戏数据。请稍后再试。"
 }

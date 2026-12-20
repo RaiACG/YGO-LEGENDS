@@ -7054,5 +7054,10 @@
  "cards": "枚",
  "No pack": "パックなし",
  "No cards match these filters.": "この条件に合うカードはありません。",
- "Owned cards": "所持カード"
+ "Owned cards": "所持カード",
+ "Game data folder": "ゲームデータのフォルダー",
+ "Game files, updates and browser data. Your saves stay in Documents.": "ゲームファイル、アップデート、ブラウザーのデータです。セーブデータはドキュメントに残ります。",
+ "Move game data…": "ゲームデータを移動…",
+ "Use default folder": "既定のフォルダーを使う",
+ "Could not move the game data. Try again later.": "ゲームデータを移動できませんでした。後でもう一度お試しください。"
 }

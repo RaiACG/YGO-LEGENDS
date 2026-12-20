@@ -2000,6 +2000,13 @@ document.addEventListener('change',async e=>{if(e.target.name==='duel-theme'){st
 // Cosmetics (user, 2026-11-12): the Duel Look and the card sleeve live on their own menu card, not in Settings.
 // The Duel Look can still be switched inside a duel (duel settings, Look tab).
 function renderCosmetics(){shell('Cosmetics',`<div class="scroll cosmetics settings-v2"><section class="set-group">${duelThemeSetting()}</section><section class="set-group">${sleeveSetting()}</section></div>`,'','cosmetics-page')}
+// Windows app, launcher build 12 (itch.io, AiSho, Dec 19: the game's files filled C:): the large game data (game files,
+// downloaded updates, browser data) can move to another folder or drive. The launcher shows the folder picker and its own
+// confirmation, then closes the game and opens it again from the new folder. Saves stay in Documents.
+const dataFolderBridge=()=>typeof window.ShadowDesktop?.moveDataFolder==='function'?window.ShadowDesktop:null;
+const dataFolderSize=n=>n>=1073741824?`${(n/1073741824).toFixed(1)} GB`:`${Math.max(1,Math.round(n/1048576))} MB`;
+function dataFolderSection(){if(!dataFolderBridge())return '';return `<h3 class="saved-data-head">Game data folder</h3><p class="muted">Game files, updates and browser data. Your saves stay in Documents.</p><p class="muted data-folder-path" data-data-folder-path translate="no"></p><div class="settings-actions">${btn('Move game data…','data-folder-move')}<span data-data-folder-reset hidden>${btn('Use default folder','data-folder-reset')}</span></div>`}
+async function fillDataFolder(){const d=dataFolderBridge();if(typeof d?.dataFolder!=='function')return;try{const r=await d.dataFolder(),line=document.querySelector('[data-data-folder-path]');if(!line||!r?.path)return;line.textContent=r.size>=0?`${r.path} · ${dataFolderSize(r.size)}`:r.path;const reset=document.querySelector('[data-data-folder-reset]');if(reset)reset.hidden=!r.custom}catch{}}
 function renderSettings(){
  const panes={
   sound:`<h2>Sound</h2>${soundSettings()}`,
@@ -2009,7 +2016,7 @@ function renderSettings(){
   display:`<h2>Display</h2><div class="set-row settings-language"><span class="set-text"><b>Language</b></span><button class="settings-language-button" data-do="language" aria-label="Language" title="Language">${flagSvg(currentLanguage())}<span>${esc(LANGUAGES.find(([code])=>code===currentLanguage())?.[1]||'English')}</span></button></div>${dualScreenSetting()}${displaySettings()}${duelBackgroundSetting()}${window.ShadowNative?'':settingToggle('Preload Game Assets','Loads music and artwork at startup.','data-preload-visuals',preloadVisualPreference()==='all')}`,
   // Saved Data lives in the Devices & App tab (2026-11-06).
   saves:`<h3 class="saved-data-head">Saved Data</h3><p class="muted">Your progress is always saved on this device, and updating the app keeps it.</p><div class="set-group">${cloudSettingsMarkup({enabled:deviceBackup.isEnabled(),...deviceBackup.status()},btn,esc)}</div><details class="set-group"><summary>Other recovery options</summary><label class="set-file">Import a save file <input id="device-recovery-file" type="file" accept=".json,application/json"></label><p class="muted">A save backup exported from the browser version, or a recovery file from the admin.</p></details><details class="set-group settings-danger"><summary>Reset Progress</summary><p>Remove all saved progress on this device.</p>${btn('Delete All Progress','reset-progress','','danger')}${deviceBackup.status().code?`<p>Remove your cloud save from the server. Progress on this device stays.</p>${btn('Delete My Cloud Save','cloud-delete','','danger')}`:''}</details>`,
-  devices:`<h2>Devices &amp; App</h2><p class="muted">Link Devices shares unlocks, achievements, card sleeves and challenge levels between your devices.</p><div class="settings-actions">${window.ShadowNative?.openUpdate?btn('Check for Updates','android-update'):window.ShadowDesktop?.checkForUpdates?btn('Check for Updates','desktop-update'):''}${btn('Link Devices','device-sync-open')}</div>`,
+  devices:`<h2>Devices &amp; App</h2><p class="muted">Link Devices shares unlocks, achievements, card sleeves and challenge levels between your devices.</p><div class="settings-actions">${window.ShadowNative?.openUpdate?btn('Check for Updates','android-update'):window.ShadowDesktop?.checkForUpdates?btn('Check for Updates','desktop-update'):''}${btn('Link Devices','device-sync-open')}</div>${dataFolderSection()}`,
   replays:`<h2>Replays &amp; Stats</h2><div class="set-row"><span class="set-text"><b>Duel Replays</b><small>Your last 100 duels. Uploading them helps improve the CPU; no account details are sent.</small></span>${btn('Upload Replays','upload-replays')}</div><p id="replay-status" role="status" aria-live="polite"></p>${settingToggle('Share Global Statistics','Anonymous totals only.','data-usage-stats',statsEnabled())}`,
   about:`<h2>About and Tutorial</h2><div class="settings-actions">${btn('Tutorial Duel','lesson-start')}${btn('How to Play','tutorial')}${btn('Credits','credits')}</div><p class="notice settings-about">Yu-Gi-Oh: Rogue Duelist · A private fan experiment.<br>Card and character artwork © Konami. Duel rules: Project Ignis / ocgcore-wasm.</p><details class="set-group settings-advanced"><summary>Advanced</summary><label for="cheat-code">Testing Code</label><div class="settings-code"><input id="cheat-code" placeholder="Enter code">${btn('Apply','cheat')}</div></details>`
  };
@@ -2020,6 +2027,7 @@ function renderSettings(){
  const tabs=app.querySelector('.settings-tabs'),tabScroll=[tabs?.scrollLeft||0,tabs?.scrollTop||0];
  shell('Settings',`<div class="settings-v2"><nav class="settings-tabs" role="tablist" aria-label="Settings sections">${SETTINGS_TABS.filter(([k])=>panes[k]).map(([k,label])=>`<button role="tab" data-do="settings-tab" data-tab="${k}" aria-selected="${k===settingsTab}" class="${k===settingsTab?'active':''}">${esc(label)}</button>`).join('')}</nav><div class="scroll settings settings-pane" role="tabpanel">${panes[settingsTab]}</div></div><footer class="settings-footer">${btn('Back','settings-back')}</footer>`,'','settings-page');
  const rail=app.querySelector('.settings-tabs');if(rail)[rail.scrollLeft,rail.scrollTop]=tabScroll;
+ if(settingsTab==='devices')void fillDataFolder();
 }
 
 
@@ -4031,6 +4039,13 @@ if(a==='difficulty-mode'){confirmModeRun(content,el.dataset.mode,{dialog,btn});r
 
  // Windows app (launcher build 10; Discord, Just A Rex): the launcher's own update check, now. A found game or app update
  // shows the launcher's Update ready notice in the corner; the toast says what the check found.
+ if(a==='data-folder-move'||a==='data-folder-reset'){
+  const desktop=dataFolderBridge();if(!desktop||el.disabled)return;el.disabled=true;
+  // The launcher asks and explains in its own windows; on OK it closes the game, moves the data and opens it again.
+  try{await(a==='data-folder-move'?desktop.moveDataFolder():desktop.resetDataFolder())}catch{toast('Could not move the game data. Try again later.')}
+  finally{el.disabled=false}
+  return;
+ }
  if(a==='desktop-update'){
   const desktop=window.ShadowDesktop;if(!desktop?.checkForUpdates||el.disabled)return;
   const label=el.textContent;el.disabled=true;el.textContent='Checking…';

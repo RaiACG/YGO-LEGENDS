@@ -6976,5 +6976,10 @@
  "cards": "kart",
  "No pack": "Paket yok",
  "No cards match these filters.": "Bu filtrelere uyan kart yok.",
- "Owned cards": "Sahip olunan kartlar"
+ "Owned cards": "Sahip olunan kartlar",
+ "Game data folder": "Oyun verisi klasörü",
+ "Game files, updates and browser data. Your saves stay in Documents.": "Oyun dosyaları, güncellemeler ve tarayıcı verileri. Kayıtların Belgeler klasöründe kalır.",
+ "Move game data…": "Oyun verilerini taşı…",
+ "Use default folder": "Varsayılan klasörü kullan",
+ "Could not move the game data. Try again later.": "Oyun verileri taşınamadı. Daha sonra tekrar dene."
 }

@@ -7002,5 +7002,10 @@
  "cards": "cartes",
  "No pack": "Aucun booster",
  "No cards match these filters.": "Aucune carte ne correspond à ces filtres.",
- "Owned cards": "Cartes possédées"
+ "Owned cards": "Cartes possédées",
+ "Game data folder": "Dossier des données du jeu",
+ "Game files, updates and browser data. Your saves stay in Documents.": "Fichiers du jeu, mises à jour et données du navigateur. Vos sauvegardes restent dans Documents.",
+ "Move game data…": "Déplacer les données du jeu…",
+ "Use default folder": "Utiliser le dossier par défaut",
+ "Could not move the game data. Try again later.": "Impossible de déplacer les données du jeu. Réessayez plus tard."
 }

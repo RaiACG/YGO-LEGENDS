@@ -7056,5 +7056,10 @@
  "cards": "장",
  "No pack": "팩 없음",
  "No cards match these filters.": "이 필터에 맞는 카드가 없습니다.",
- "Owned cards": "보유 카드"
+ "Owned cards": "보유 카드",
+ "Game data folder": "게임 데이터 폴더",
+ "Game files, updates and browser data. Your saves stay in Documents.": "게임 파일, 업데이트, 브라우저 데이터입니다. 세이브는 문서 폴더에 그대로 있습니다.",
+ "Move game data…": "게임 데이터 이동…",
+ "Use default folder": "기본 폴더 사용",
+ "Could not move the game data. Try again later.": "게임 데이터를 옮기지 못했습니다. 나중에 다시 시도하세요."
 }
