@@ -27,7 +27,7 @@ loop = lambda tier: 1 if tier == 4 else 0
 # id, name, tier, deck file, background, (card id, copies) that marks the submitted list, main size, extra size
 NEW = [(138, 'Animal March', 1, 'animal-march-tier-1', 45, (1689516, 3), 48, 0),
        (139, 'The Chef', 2, 'the-chef-tier-2', 46, (30243636, 3), 40, 0),
-       (140, 'Mushroom Man', 3, 'mushroom-man-tier-3', 47, (93900406, 3), 40, 0),
+       (140, 'Mushroom Man', 3, 'mushroom-man-tier-3', 47, (93900406, 3), 43, 0),  # +3 backrow removal (stall decks, Dec 20)
        (141, 'Relinquished', 4, 'relinquished-tier-4', 48, (64631466, 3), 40, 3),
        (142, 'Lava Golem', 4, 'lava-golem-tier-4', 49, (102380, 3), 44, 0)]
 ok(all(content.CHARACTERS[i].get('ultimate_collector') for i in (135, 136, 137)), '135-137 stay fallen Collectors')
