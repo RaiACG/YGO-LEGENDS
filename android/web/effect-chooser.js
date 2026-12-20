@@ -155,7 +155,12 @@ export function effectChoices(entries,ctx){
  if(own.length){
   const spellTrap=ctx.spellTrap?.(code),units=splitEffects(ctx.text(code),{spellTrap}),local=localParts(units,ctx.localText?.(code),spellTrap);
   const picked=assign(own.map(o=>o.head),units),active=units.filter(u=>u.activatable);
-  own.forEach((o,k)=>{const at=picked[k];out[o.i]={head:o.head,source:'',text:at===null?clean(ctx.localText?.(code)||ctx.text(code)):show(units,local,at),part:at===null?0:active.indexOf(units[at])+1}});
+  // A card with no effect of its own to activate (a Normal Monster) did not give these: a relic did, though its grant
+  // mark was not found. The relic whose "You can" part best fits the effect's name is named, and the card's flavor text
+  // is never shown as an effect (Deds, Discord Dec 18: ~30 relic effects on one monster, each "Effect N" with its flavor
+  // text; user, Dec 19: yes).
+  if(!active.length)own.forEach(o=>{const r=guessRelic(o.head,ctx);out[o.i]=r?{head:o.head,source:r.name,text:relicPart(r,o.head,ctx)}:{head:o.head,source:'',text:''}});
+  else own.forEach((o,k)=>{const at=picked[k];out[o.i]={head:o.head,source:'',text:at===null?clean(ctx.localText?.(code)||ctx.text(code)):show(units,local,at),part:at===null?0:active.indexOf(units[at])+1}});
  }
  // Unnamed effects are numbered by where their text sits on the card (or by their place in the list).
  return out.map((x,i)=>({head:x.head||'',source:x.source||'',text:x.text||'',number:x.part||i+1}));
@@ -181,6 +186,11 @@ function cardPart(owner,head,ctx){
  const best=units.map((u,i)=>({i,s:matchScore(head,u.text)})).sort((a,b)=>b.s-a.s||a.i-b.i)[0];
  return best&&best.s>0?show(units,local,best.i):clean(ctx.localText?.(owner)||ctx.text(owner));
 }
+// The relic that most likely gave an effect named `head`: its "You can" parts share the most words with it (none when no
+// relic shares a word, or the effect has no name).
+function guessRelic(head,ctx){if(!head)return null;let best=null,score=0;
+ for(const r of ctx.relics||[]){for(const u of splitEffects(r.text,{spellTrap:true}))if(/\byou can\b/i.test(u.text)){const s=matchScore(head,u.text);if(s>score){score=s;best=r}}}
+ return best}
 function relicPart(relic,head,ctx){
  const units=splitEffects(relic.text,{spellTrap:true}),local=localParts(units,ctx.localRelic?.(relic.text),true);
  // An effect a relic gives to activate is one of its "You can" parts: those first (Living Monolith's effect is named

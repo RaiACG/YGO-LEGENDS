@@ -5034,6 +5034,8 @@ button.fusion-hint:hover b,button.fusion-hint:focus-visible b{text-decoration:un
 .effect-chooser .effect-choice b{font-size:13px}
 .effect-chooser .effect-choice small{font-size:11px;color:#ffffff}
 .effect-chooser .effect-choice span{font-size:12px;line-height:1.3;font-weight:400;opacity:.92}
+/* Many effects at once (Deds, Dec 18: ~30 relic effects): two columns where there is room, each text cut to 3 lines. */
+.action-pop.effect-chooser.many-effects{width:min(760px,calc(100vw - 24px));overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.action-pop.effect-chooser.many-effects>.effect-chooser-title,.action-pop.effect-chooser.many-effects>.effect-chooser-cancel{grid-column:1/-1}.effect-chooser.many-effects .effect-choice span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .effect-chooser .effect-chooser-cancel{text-align:center}
 /* The core's summoning-procedure question (2026-11-29): one row per condition, with its source and text. */
 .choices.procedure-choices,.choices.option-choices{flex-direction:column;flex-wrap:nowrap;gap:6px}

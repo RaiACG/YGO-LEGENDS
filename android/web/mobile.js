@@ -2420,7 +2420,7 @@ const optionLabel=(x,i)=>`<b>${esc(x.head||`Effect ${i+1}`)}</b>${x.source?`<sma
 const procedureLabel=x=>`<b>${esc(x.own?'Its own condition':x.source||'Granted by another card or relic')}</b><small>Special Summon</small>${x.text?`<span>${esc(x.text)}</span>`:''}`;
 function openEffectChooser(acts,code,where){
  removeActions();const key=promptKey(),info=effectChooserEntries(acts,code),numbers=info.map(x=>x.number),unique=new Set(numbers).size===numbers.length;
- const pop=document.createElement('div');pop.className='action-pop effect-chooser';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Choose effect');
+ const pop=document.createElement('div');pop.className='action-pop effect-chooser'+(acts.length>6?' many-effects':'');pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Choose effect');
  const title=document.createElement('p');title.className='effect-chooser-title';title.textContent='Choose effect';pop.append(title);
  for(const [i,a] of acts.entries()){const x=info[i],b=document.createElement('button');b.className='effect-choice';b.dataset.act=a.response.type+':'+a.response.action;
   const head=document.createElement('b');head.textContent=x.head||`Effect ${unique?x.number:i+1}`;b.append(head);
