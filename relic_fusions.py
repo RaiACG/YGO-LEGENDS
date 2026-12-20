@@ -416,8 +416,11 @@ if #g>0 then Duel.SpecialSummon(g,0,0,0,true,false,POS_FACEUP) end''',
   # Restless Dead's Standby revive kept, without its empty-field condition and in Attack Position (Uby on Discord: fusing
   # lost the revive; user, 2026-11-20).
   fallen='function(c) return c:IsPreviousControler(0) and c:IsLocation(LOCATION_GRAVE) and c:IsRace(RACE_ZOMBIE) end'
+  # "All LP you gain are halved": one handler for every copy (Copycat Mirror, Magic Mirror), halving once per copy, so 2 copies
+  # keep 1/4 like heal_scale between duels. Each copy used to take half of the whole gain, and 2 copies took all of it
+  # (real birb, Discord 2026-12-20). passives.script writes the count over UNDYING_LEGION_HALVINGS (0 for later copies).
   return stat('EFFECT_UPDATE_ATTACK',1200,'c:IsRace(RACE_ZOMBIE)')+f'''
-do local fallen,turn=nil,-1
+do local fallen,turn=nil,-1 local halvings=UNDYING_LEGION_HALVINGS or 1
 local d=Effect.GlobalEffect() d:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) d:SetCode(EVENT_BATTLE_DESTROYED)
 d:SetCondition(function(e,tp,eg) return turn~=Duel.GetTurnCount() and eg:IsExists({fallen},1,nil) end)
 d:SetOperation(function(e,tp,eg) turn=Duel.GetTurnCount() fallen=eg:Filter({fallen},nil):GetFirst() end) Duel.RegisterEffect(d,0)
@@ -428,8 +431,8 @@ local s=Effect.GlobalEffect() s:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS
 s:SetCondition(function() return fallen~=nil end)
 s:SetOperation(function(e) local c=fallen fallen=nil if c:IsLocation(LOCATION_GRAVE) and Duel.GetLocationCount(0,LOCATION_MZONE)>0 and c:IsCanBeSpecialSummoned(e,0,0,false,false) then Duel.SpecialSummon(c,0,0,0,false,false,POS_FACEUP) end end) Duel.RegisterEffect(s,0)
 local h=Effect.GlobalEffect() h:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) h:SetCode(EVENT_RECOVER)
-h:SetCondition(function(e,tp,eg,ep,ev) return ep==0 and ev>1 end)
-h:SetOperation(function(e,tp,eg,ep,ev) Duel.SetLP(0,Duel.GetLP(0)-math.floor(ev/2)) end) Duel.RegisterEffect(h,0) end'''
+h:SetCondition(function(e,tp,eg,ep,ev) return ep==0 and ev>1 and halvings>0 end)
+h:SetOperation(function(e,tp,eg,ep,ev) Duel.SetLP(0,Duel.GetLP(0)-math.floor(ev*(1-0.5^halvings))) end) Duel.RegisterEffect(h,0) end'''
  if key=='grand_ritual_altar':
   # Shares Ritual Scar's run-long count (RITUAL_SCAR_COUNT from passives.py, carried over by its 1900000051 hints).
   return 'do local n=RITUAL_SCAR_COUNT '+stat('EFFECT_UPDATE_ATTACK','function() return 200*n end')+' '+event('EVENT_SPSUMMON_SUCCESS','local g=eg:Filter(function(c) return c:IsControler(0) and c:IsSummonType(SUMMON_TYPE_RITUAL) end,nil) n=n+#g for c in g:Iter() do Duel.Hint(HINT_MESSAGE,c:GetControler(),1900000051) end if #g>0 then Duel.Draw(0,1,REASON_EFFECT) end')+' end'

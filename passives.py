@@ -99,6 +99,7 @@ Duel.RegisterEffect(e,0) end''')
  # Copycat Mirror (relics_dec10_b): its own effect, then once more as the relic it copies (Magic Mirror's copy field;
  # with Magic Mirror also owned, that relic already runs the copy).
  owned=list(run['artifacts']);copycat_copy=len(owned)
+ undying_copies=0
  if 'copycat_mirror' in owned and 'magic_mirror' not in owned:owned.append('copycat_mirror')
  for pos,key in enumerate(owned):
   current_relic=key;line_start=len(lines)
@@ -119,6 +120,9 @@ Duel.RegisterEffect(e,0) end''')
   if kind in ('approved_ritual_scar','fused_grand_ritual_altar'):expanded=expanded.replace('RITUAL_SCAR_COUNT',str(run.get('ritual_scar_count',0)))
   # Set It Up's chosen cards (relics_dec9b.set_it_up).
   if kind=='approved_set_it_up':expanded=expanded.replace('SET_IT_UP_CODES',','.join(str(int(c)) for c in run.get('set_it_up_cards',[])))
+  # Undying Legion: the first copy halves LP gains once per copy (UNDYING_LEGION_TOTAL is filled in below), later copies add nothing.
+  if kind=='fused_undying_legion':
+   undying_copies+=1;expanded=expanded.replace('UNDYING_LEGION_HALVINGS','UNDYING_LEGION_TOTAL' if undying_copies==1 else '0')
   limit_marker={'approved_empty_hand_pact':4,'approved_starving_library':3,'approved_crowded_crypt':2,'approved_deep_pockets':9,'fused_endless_archive':8,'fused_mass_grave':4}.get(kind)
   if limit_marker:expanded=expanded.replace(f'e:SetValue({limit_marker})',f'e:SetValue({relic_hand_limit(run)})')
   if expanded is not None:
@@ -320,7 +324,7 @@ Duel.RegisterEffect(e,0) end''')
  # Duel rules from mods (mod_hooks.duel_lua: stat changes and trusted Lua of this duel's duel_start rules).
  import mod_hooks
  lines+=mod_hooks.duel_lua(run)
- return '\n'.join(lines)
+ return '\n'.join(lines).replace('UNDYING_LEGION_TOTAL',str(undying_copies))
 
 
 def duel_rules(source):
