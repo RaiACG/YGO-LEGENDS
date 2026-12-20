@@ -156,18 +156,21 @@ def tainted_goddess():
  """An Ignition Effect on each face-up monster you control (Maelstrom's way), so it is offered with your other actions.
  The first monster chosen becomes the first Fusion Material named on the revealed monster, the second the second.
  Only Fusion Monsters that name exactly 2 materials can be revealed (flag 2e2289b1, Dec 14: XYZ-Dragon Cannon names 3, so
- 2 targets could never make it)."""
+ 2 targets could never make it). flag Dec 20 (3e23c417): a Fusion Monster of 2 copies of one name (Twin-Headed Thunder Dragon,
+ "Thunder Dragon" + "Thunder Dragon") lists that name once in c.material, so it was never offered; it counts by its
+ 2 materials now (min_material_count), and both targets take that name. A Fusion of 3 materials with 2 names
+ ("A" + "B" + "B") is no longer offered either."""
  from approved_relic_effects import each_card
  start,finish=each_card('c','Duel.GetMatchingGroup(Card.IsMonster,0,LOCATION_HAND|LOCATION_DECK|LOCATION_EXTRA|LOCATION_GRAVE|LOCATION_REMOVED|LOCATION_MZONE,LOCATION_HAND|LOCATION_DECK|LOCATION_EXTRA|LOCATION_GRAVE|LOCATION_REMOVED|LOCATION_MZONE,nil)')
  return f'''do local used=-1
-local function fus(c) return c:IsType(TYPE_FUSION) and type(c.material)=='table' and #c.material==2 end
+local function fus(c) return c:IsType(TYPE_FUSION) and type(c.material)=='table' and (#c.material==2 or #c.material==1) and (c.min_material_count or #c.material)==2 end
 {start}
  local s=Effect.CreateEffect(c) s:SetDescription(1150) s:SetType(EFFECT_TYPE_IGNITION) s:SetProperty(EFFECT_FLAG_UNCOPYABLE|EFFECT_FLAG_CARD_TARGET) s:SetRange(LOCATION_MZONE)
  s:SetCondition(function(e,tp) local h=e:GetHandler() return tp==0 and used~=Duel.GetTurnCount() and h:IsControler(0) and h:IsFaceup() end)
  s:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,chkc) if chkc then return false end
   if chk==0 then return Duel.IsExistingMatchingCard(fus,tp,LOCATION_EXTRA,0,1,nil) and Duel.IsExistingTarget(Card.IsFaceup,tp,LOCATION_MZONE,0,2,nil) end
   used=Duel.GetTurnCount() Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_CONFIRM) local fc=Duel.SelectMatchingCard(tp,fus,tp,LOCATION_EXTRA,0,1,1,nil):GetFirst()
-  Duel.ConfirmCards(1-tp,fc) e:SetLabel(fc.material[1],fc.material[2])
+  Duel.ConfirmCards(1-tp,fc) e:SetLabel(fc.material[1],fc.material[2] or fc.material[1])
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET) local a=Duel.SelectTarget(tp,Card.IsFaceup,tp,LOCATION_MZONE,0,1,1,nil):GetFirst()
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET) local b=Duel.SelectTarget(tp,Card.IsFaceup,tp,LOCATION_MZONE,0,1,1,a):GetFirst()
   e:SetLabelObject(a) end)
@@ -368,7 +371,7 @@ local function mats(tp) return Duel.GetMatchingGroup(function(c) return c:IsMons
   return Duel.GetLocationCountFromEx(tp,tp,nil,c)>0 and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false) and c:CheckFusionMaterial(mats(tp),nil,tp) end)
  e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,c)
   if chk==0 then return c:CheckFusionMaterial(mats(tp),nil,tp) end
-  local sg=Duel.SelectFusionMaterial(tp,c,mats(tp),nil,tp)
+  local sg=Duel.SelectFusionMaterial(tp,c,mats(tp),nil,tp|FUSPROC_CANCELABLE)
   if not sg or #sg==0 then return false end sg:KeepAlive() e:SetLabelObject(sg) return true end)
  e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,c)
   local sg=e:GetLabelObject() if not sg then return end used=true --[[relic-hint]]

@@ -72,7 +72,8 @@ const places=()=>duel.choices(duel.pending).map(c=>c.response.places[0]).filter(
  ok(attackBlock(info(m,2))===ATTACK_REASONS.generic,'with no blocker named it is the generic reason, not the Defense Position one');
  ok(attackBlock({...info(m,2),modifiers:{activeRelics:[[]]}})===ATTACK_REASONS.defense,'without the relic a Defense Position monster still gets the Defense Position reason');
  const mobile=fs.readFileSync(root+'android/web/mobile.js','utf8');
- ok(/blockers:\[\.\.\.new Set\(\(snapshot\.players\[1\]\?\.spells/.test(mobile),'mobile.js lists the opponent\'s face-up cards that stop attacks');
+ // flag Dec 20 (a): both fields' face-up monsters and Spells/Traps now (Marauding Captain, Thousand-Eyes Restrict, Gora Turtle).
+ ok(/blockers:\[\.\.\.new Set\(\[0,1\]\.flatMap\(p=>\[\.\.\.\(snapshot\.players\[p\]\?\.monsters\|\|\[\]\),\.\.\.\(snapshot\.players\[p\]\?\.spells/.test(mobile)&&mobile.includes('ATTACK_BLOCK_TEXT.test(c.desc'),'mobile.js lists the face-up cards on the field that stop attacks');
 }
 
 // cd6f0968: Mausoleum of the Emperor on the opponent's field. Either player may use it (the core lists it with the card's controller,

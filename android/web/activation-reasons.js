@@ -103,8 +103,12 @@ export const ATTACK_REASONS={
  // flag Dec 15 (09948721, 2647fbb2): Shield Bash lets Defense Position monsters attack and stops Attack Position ones, so the
  // Defense Position reason above was wrong for it, and the Attack Position monsters got only the generic one. {0} is the card or relic.
  attackPosition:'{0}: monsters in Attack Position can’t attack. Defense Position monsters can.',
- blockers:' A card your opponent controls may be stopping it: {0}.',
+ // flag Dec 20 (330ef6a7, 14030e30, 1d9e7ed2, 35c9099d, 604c9add): the stoppers were monsters (2 Marauding Captain,
+ // Thousand-Eyes Restrict, the player's own Gora Turtle) or Gravekeeper's Servant with an empty Deck, none of which the
+ // note named. Face-up cards on both fields whose text matches ATTACK_BLOCK_TEXT are listed now.
+ blockers:' A card on the field may be stopping it: {0}.',
 };
+export const ATTACK_BLOCK_TEXT=/cannot (declare an )?attack|cannot change their battle positions or attack|cannot target [^.]{0,60}for attacks|to declare an attack/i;
 // info: {loc, seq, position, pending, opponentMonsters, modifiers, relicName, relicText, M, L}
 export function attackBlock(info){
  const {loc,seq,pending:m,M,L}=info;
@@ -117,6 +121,6 @@ export function attackBlock(info){
   const key=find(/cannot attack directly/i);
   if(key)return ATTACK_REASONS.noDirect.replace('{0}',info.relicName?.(key)||key);
  }
- // info.blockers: names of the opponent's face-up cards that stop attacks ("cannot declare an attack"), which mobile.js lists.
+ // info.blockers: names of the face-up cards on the field whose text stops attacks (ATTACK_BLOCK_TEXT), which mobile.js lists.
  return ATTACK_REASONS.generic+(info.blockers?.length?ATTACK_REASONS.blockers.replace('{0}',info.blockers.join(', ')):'');
 }

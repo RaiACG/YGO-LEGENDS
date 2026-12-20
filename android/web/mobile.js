@@ -102,7 +102,7 @@ import {showShadowVictory,clearShadowVictory} from './shadow-victory.js';
 import {mountRunCard,copyRunCard,saveRunCard,runCardName,runCardDeckButton,offerRunCardDeck,toggleRunCardDeck} from './run-card.js';
 import {fitButtonLabels} from './label-fit.js';
 import {bountyBanner} from './bounty-banner.js';
-import {activationBlock,attackBlock,SET_TURN_TEXT} from './activation-reasons.js';
+import {activationBlock,attackBlock,SET_TURN_TEXT,ATTACK_BLOCK_TEXT} from './activation-reasons.js';
 import {explainOnlineError,explainNetworkError} from './online-status.js';
 import {mountRunProgress} from './run-progress.js';
 // A mod's run timeline (timeline.json, run_timeline.py): the run's length, bosses, duel names and closed shops.
@@ -2367,7 +2367,7 @@ function activationReason(player,loc,seq,code){
 // flag Dec 9 (c26c782639): the same greyed button for a monster of yours that cannot attack now (attackBlock).
 function attackReason(player,loc,seq){
  if(player!==0||loc!==L.MZONE||!engine||!snapshot||engine.finished)return '';
- return attackBlock({loc,seq,position:snapshot.players[0]?.monsters?.[seq]?.position,pending:engine.pending,opponentMonsters:(snapshot.players[1]?.monsters||[]).filter(Boolean).length,blockers:[...new Set((snapshot.players[1]?.spells||[]).filter(x=>x&&(x.position&5)).map(x=>card(x.code)).filter(c=>c&&/cannot (declare an )?attack/i.test(c.desc||'')).map(c=>c.name))],modifiers:engine.aiModifiers,relicName:k=>content.artifacts?.[k]?.[0],relicText:k=>content.artifacts?.[k]?.[2],M,L});
+ return attackBlock({loc,seq,position:snapshot.players[0]?.monsters?.[seq]?.position,pending:engine.pending,opponentMonsters:(snapshot.players[1]?.monsters||[]).filter(Boolean).length,blockers:[...new Set([0,1].flatMap(p=>[...(snapshot.players[p]?.monsters||[]),...(snapshot.players[p]?.spells||[])]).filter(x=>x&&(x.position&5)).map(x=>card(x.code)).filter(c=>c&&ATTACK_BLOCK_TEXT.test(c.desc||'')).map(c=>c.name))],modifiers:engine.aiModifiers,relicName:k=>content.artifacts?.[k]?.[0],relicText:k=>content.artifacts?.[k]?.[2],M,L});
 }
 function greyedActivate(pop,reason,el,label='Activate'){const b=document.createElement('button');b.textContent=label;b.className='greyed';b.setAttribute('aria-disabled','true');
  // Never responds to the engine: the tap only shows the reason under the button.
