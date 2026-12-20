@@ -376,7 +376,10 @@ MOD_PARAMS = {('acts', 'stat_mod_all'): {'duration': list(randomizer.STAT_DURATI
               # Search by name (Dennis on Discord, Dec 11): how many and from where; the cards go in its card box.
               ('acts', 'search_named'): {'n': [1, 2, 3], 'zone': ['deck', 'gy', 'deck_gy']},
               # Tribute Summoned by Tributing N monsters (user, Dec 12): ticked, a forced trigger ("ATK becomes N").
-              ('conds', 'tribute_summoned_n'): {'mandatory': [False]}}
+              ('conds', 'tribute_summoned_n'): {'mandatory': [False]},
+              # Once per turn, not destroyed (Discord Dec 19 #52): by what, and for "each ... you control" which monsters.
+              ('acts', 'self_indes_once'): {'by': ['battle or card effects', 'battle', 'card effects']},
+              ('acts', 'own_indes_once'): {'by': ['battle or card effects', 'battle', 'card effects'], 'race': [''], 'attr': [''], 'faceup': [False]}}
 
 # Names for the Tribute Summon blocks (user, Dec 12), so they are easy to find in the Maker's block lists.
 MOD_LABEL = {('acts', 'requires_tributes'): 'Needs N Tributes to Normal Summon',

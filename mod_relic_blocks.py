@@ -576,10 +576,15 @@ CATALOGUE['do'].update({
     'double_battle_damage_taken': dict(text='battle damage you take is doubled', params={}),
     'indestructible_spell_trap': dict(text="Spells and Traps you control cannot be destroyed by your opponent's card effects", params={}),
     'double_effect_damage': dict(text='effect damage your opponent takes is doubled', params={}),
+    # Lunabell on Discord, Dec 15 ("i'm trying to make it so the protection only works once per monster"; user, Dec 19
+    # #52: "yes"): once per turn for each monster, as Traptrix Garden ("Once per turn, each Insect and Plant monster you
+    # control cannot be destroyed by battle").
+    'indestructible_once': dict(text='once per turn, each {monster} monster you control cannot be destroyed by {indes}', params={'monster': 'monster', 'indes': 'choice'}),
 })
+PARAM_CHOICES['indes'] = [('both', 'battle or card effects'), ('battle', 'battle'), ('effect', 'card effects')]
 PER_ACTIONS = {'boost_atk_per', 'weaken_atk_per'}
-CONTINUOUS_ONLY |= {'double_battle_damage_taken', 'indestructible_spell_trap', 'double_effect_damage'}
-ALWAYS_ACTIONS |= PER_ACTIONS | {'double_battle_damage_taken', 'indestructible_spell_trap', 'double_effect_damage'}
+CONTINUOUS_ONLY |= {'double_battle_damage_taken', 'indestructible_spell_trap', 'double_effect_damage', 'indestructible_once'}
+ALWAYS_ACTIONS |= PER_ACTIONS | {'double_battle_damage_taken', 'indestructible_spell_trap', 'double_effect_damage', 'indestructible_once'}
 # Always-on blocks that also work after a "when" moment, for the rest of that turn (user, Dec 15: Lunabell's "When your
 # Gadget monster is Normal Summoned: you can Normal Summon 1 Ancient Gear monster in addition", like Double Summon).
 MOMENT_TOO = {'extra_normal_summon'}
@@ -1390,6 +1395,11 @@ def _always(b, conds, me, op):
         return (f'do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) '
                 f'e:SetTargetRange(LOCATION_SZONE|LOCATION_FZONE,0) e:SetTarget(function(e,c) return c:IsType(TYPE_SPELL+TYPE_TRAP) end) {cond}'
                 f'e:SetValue(function(e,re,rp) return rp=={op} end) Duel.RegisterEffect(e,{me}) end')
+    if k == 'indestructible_once':
+        # No count limit: the core counts each monster on its own, once per turn (Discord Dec 19 #52).
+        reason = {'battle': 'REASON_BATTLE', 'effect': 'REASON_EFFECT'}.get(b.get('indes'), 'REASON_BATTLE|REASON_EFFECT')
+        return (f'do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_INDESTRUCTABLE_COUNT) e:SetTargetRange(LOCATION_MZONE,0) '
+                f'e:SetTarget(function(e,c) return {flt} end) {cond}e:SetValue(function(e,re,r,rp) return r&({reason})~=0 end) Duel.RegisterEffect(e,{me}) end')
     if k == 'extra_draw':
         return (f'do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_DRAW_COUNT) '
                 f'e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(1,0) {cond}e:SetValue({1 + b["n"]}) Duel.RegisterEffect(e,{me}) end')

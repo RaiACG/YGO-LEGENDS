@@ -108,6 +108,8 @@ function fillBlock(text,p){
   board:p.board_name||(typeof p.board==='string'?p.board:''),
   // randomizer._fmt's zone names and "increase"/"gain" words ("from your GY", "Increase the ATK of ...").
   zone:{deck:'Deck',hand:'hand',gy:'GY',banished:'banished cards',deck_gy:'Deck or GY',deck_hand:'hand or Deck',deck_hand_gy:'hand, Deck, or GY'}[p.zone]||'Deck',
+  // Once per turn, not destroyed (Discord Dec 19 #52): by battle, card effects, or both.
+  indes_by:['battle','card effects'].includes(p.by)?p.by:'battle or card effects',
   change_verb:{minus:'decrease',plus:'increase'}[p.sign]||'change',attr_change_verb:{minus:'lose',plus:'gain'}[p.sign]||'change',
   // how long an ATK/DEF change lasts (randomizer.STAT_DURATIONS): the End Phase unless the block's duration says otherwise
   duration_text:game.statDurations?.[p.duration]??game.statDurations?.end_phase??' until the End Phase'};

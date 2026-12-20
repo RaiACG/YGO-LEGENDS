@@ -24849,6 +24849,26 @@ R.Aura.self_indes_spell_trap=function(e)
 	e:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
 	e:SetValue(function(se,re) return re:IsSpellTrapEffect() end)
 end
+--Once per turn, not destroyed (Discord Dec 19 #52; randomizer.py AURAS self_indes_once, own_indes_once): as official
+--cards write it. p.by: "battle", "card effects", or both (empty).
+local function indes_once_value(p)
+	local r=p.by=='battle' and REASON_BATTLE or p.by=='card effects' and REASON_EFFECT or REASON_BATTLE|REASON_EFFECT
+	return function(e,re,reason,rp) return reason&r~=0 end
+end
+R.Aura.self_indes_once=function(e,p)
+	e:SetType(EFFECT_TYPE_SINGLE)
+	e:SetCode(EFFECT_INDESTRUCTABLE_COUNT)
+	e:SetCountLimit(1)
+	e:SetValue(indes_once_value(p))
+end
+--No count limit on the field effect: the core counts each monster on its own, once per turn (Traptrix Garden).
+R.Aura.own_indes_once=function(e,p)
+	e:SetType(EFFECT_TYPE_FIELD)
+	e:SetCode(EFFECT_INDESTRUCTABLE_COUNT)
+	e:SetTargetRange(LOCATION_MZONE,0)
+	e:SetTarget(function(se,c) return real_sel(c,p) end)
+	e:SetValue(indes_once_value(p))
+end
 R.Aura.self_destroy_unless_gy_named=function(e,p)
 	e:SetType(EFFECT_TYPE_SINGLE)
 	e:SetCode(EFFECT_SELF_DESTROY)
