@@ -207,6 +207,12 @@ renamable folders); the game ignores it.
   Cards that search like "E - Emergency Call": the `search_sel` block ("add {n} {filter} from your {zone} to your
   hand") with an archetype in `setcode` searches that archetype, a mod's own included; the `search_named` block ("Search
   by card name") searches the cards it names (`names` or `codes`).
+- **subtype** (monsters, Discord Dec 19): a kind of monster like Toon or Spirit, as `"subtype": "Manga"`. `Spirit`,
+  `Toon`, `Union`, `Gemini`, `Tuner` and `Flip` give the card that Type for real (cards that look for Tuners find it).
+  Any other name (up to 30 letters, no `/` or brackets) is the mod's own subtype: the type line says it
+  ("[Dragon/Manga/Effect]"), the inspect window shows it, and it is an archetype of that name (its first one), so
+  relics (`set:Manga`), card effect blocks (`setcode`) and Lua (`c:IsSetCard(code)`) pick these cards by it. What the
+  subtype does (a Spirit's return to the hand, say) comes from the card's own effect. The Mod Maker's Subtype box sets it.
 - **An archetype's set code:** made from its name unless the mod gives one. With no code: in the Mod Maker, Archetypes
   → "New archetype…" on a card has a "Set code" box (the same dialog with an archetype the mod already has changes its
   code). In `cards/cards.json`: `"archetypes": [{"name": "Crew Member", "code": "0xa42"}]` (a number or `"0x..."`; plain

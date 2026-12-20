@@ -82,10 +82,12 @@ function infoFor(c){
   return {kind:c.type==='Spell Card'?'spell':'trap',name:local.name,desc:local.desc,line:t(c.type),icon:c.race&&c.race!=='Normal'};
  if(type&0x4000||!(type&1))return null;   // tokens and anything unexpected keep their scan
  const parts=[t(c.race)];
+ // a mod's own subtype (mod-merge.js cardSubtype) keeps its name
+ const own=typeof c.subtype==='string'?c.subtype.trim():'';const sub=own&&!/^(spirit|union|gemini|tuner|flip|toon)$/i.test(own)?1:0;if(sub)parts.push(own);
  for(const [bit,word] of [[0x40,'Fusion'],[0x80,'Ritual'],[0x400000,'Toon'],[0x200,'Spirit'],[0x400,'Union'],[0x200000,'Flip']])if(type&bit)parts.push(t(word));
- if(type&0x20)parts.push(t('Effect'));else if(parts.length===1)parts.push(t('Normal'));
+ if(type&0x20)parts.push(t('Effect'));else if(parts.length===1+sub)parts.push(t('Normal'));
  const cjk=['ja','zh','zh-tw'].includes(lang);
- return {kind:'monster',name:local.name,desc:local.desc,line:parts.join(cjk?'／':'/'),flavor:!(type&0x20)&&parts.length===2&&!(type&0xc0)};
+ return {kind:'monster',name:local.name,desc:local.desc,line:parts.join(cjk?'／':'/'),flavor:!(type&0x20)&&parts.length===2+sub&&!(type&0xc0)};
 }
 // FNV-1a: a changed translation gets a new cache entry instead of the old picture.
 function hash(text){let h=0x811c9dc5;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,0x01000193)}return (h>>>0).toString(36)}

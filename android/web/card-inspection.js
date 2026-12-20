@@ -7,7 +7,8 @@ export function cardFacts(c){
  const color={spell:'Green',trap:'Purple',fusion:'Violet',ritual:'Blue',normal:'Yellow',effect:'Orange'}[kind];
  const row=(label,value,pixel,html)=>`<div>${pixel?icon(pixel):''}<span>${label?`<small>${label}</small>`:''}<b>${html??esc(value)}</b></span></div>`;
  const label=cardTypeLabel(c),attributeIcon=String(c.attribute||'').split(/\s*\/\s*/)[0].toLowerCase();
- const subs=monster?monsterSubtypes(t):[];
+ // a mod's own subtype (mod-merge.js cardSubtype, Discord Dec 19 #54) after the official ones
+ const own=typeof c.subtype==='string'?c.subtype.trim():'',subs=monster?[...monsterSubtypes(t),...(own&&!monsterSubtypes(t).some(s=>s.toLowerCase()===own.toLowerCase())?[esc(own)]:[])]:[];
  let rows=row('Card type',label,'type-'+kind,subs.length?`<span class="card-subtype">${subs.join(' · ')}</span> · ${esc(label.replace(/ Monster$/,''))}`:null);
  if(monster){rows+=row('Attribute',c.attribute,'attribute-'+attributeIcon)+row('Level',c.level).replace('<div>', '<div><img class="genre-icon" src="assets/icons/level-star.png" alt="">')+row('Monster Type',c.race).replace('<div>', '<div>'+typeIcon(c))+row('ATK',c.atk<0?'?':statText(c.atk))+row('DEF',c.defense<0?'?':statText(c.defense));}
  // Randomized cards (CrimsonLance, Discord 2026-11-21: read as plain rares) get a big rainbow title in the inspect window

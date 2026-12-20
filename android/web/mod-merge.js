@@ -25,12 +25,24 @@ const PLACEMENT=['packs','decks'];
 
 // Whether a stored type number is the same kind of card as the one the fields make (Spell/Trap kind, monster frame).
 const sameCardType=(kept,made)=>typeof kept==='number'&&(kept&0x7)===(made&0x7)&&(kept&0x40c0)===(made&0x40c0);
+// A monster's subtype (Eriko on Discord, Dec 17: "is it possible to make new card subtypes like toon or spirit with the mod
+// maker?"; user, Dec 19: "yes"): an official one (Spirit, Toon, Union, Gemini, Tuner, Flip) is its Type bit, so cards
+// that look for it find it; any other name is the mod's own subtype: written in the type line ("[Dragon/Manga/Effect]")
+// and an archetype of that name, so blocks, relics and Lua pick these cards by it (Card.IsSetCard).
+export const OFFICIAL_SUBTYPES={spirit:0x200,union:0x400,gemini:0x800,tuner:0x1000,flip:0x200000,toon:0x400000};
+export function cardSubtype(card){
+ if(['Spell Card','Trap Card','Token'].includes(card?.type))return '';
+ const s=typeof card?.subtype==='string'?card.subtype.trim().replace(/\s+/g,' '):'';
+ return s.length<=30&&!/[\[\]\/]/.test(s)?s:'';
+}
+const customSubtype=card=>{const s=cardSubtype(card);return s&&!(s.toLowerCase() in OFFICIAL_SUBTYPES)?s:''};
 export function typeBits(card){
  if(card.type==='Spell Card')return 0x2|(SPELL_KINDS[card.race]??0);
  if(card.type==='Trap Card')return 0x4|(TRAP_KINDS[card.race]??0);
  const base=MONSTER_TYPES[card.type];if(base===undefined)throw Error(`card ${card.id}: unknown type "${card.type}"`);
  // A Fusion Monster with an effect (blocks or a script) is an Effect Fusion, as on real cards.
- return card.type==='Fusion Monster'&&(card.effects?.length||card.script)?base|0x20:base;
+ const sub=OFFICIAL_SUBTYPES[cardSubtype(card).toLowerCase()]??0;
+ return (card.type==='Fusion Monster'&&(card.effects?.length||card.script)?base|0x20:base)|sub;
 }
 
 // ---- Archetypes -----------------------------------------------------------------------------------------------------
@@ -96,6 +108,8 @@ export function modArchetypes(mods,problems=[]){
   // A code that was refused above leaves the name its name-made code, so its cards still share an archetype.
   for(const entry of Array.isArray(file.archetypes)?file.archetypes:[])if(typeof entry==='string')add(entry,mod);else if(entry&&typeof entry==='object'&&!ARCHETYPE_CODES.has(String(entry.name??'').trim().toLowerCase()))add(entry.name,mod);
   for(const card of file.add||[])for(const a of Array.isArray(card?.archetypes)?card.archetypes:[])if(!isCode(a)&&!ARCHETYPE_CODES.has(String(a).trim().toLowerCase()))add(a,mod);
+  // a mod's own subtype is an archetype of its name (cardSubtype above)
+  for(const card of file.add||[]){const s=customSubtype(card);if(s&&!ARCHETYPE_CODES.has(s.toLowerCase()))add(s,mod)}
  }
  const byCode=new Map();
  for(const [key,[code,name]] of out){
@@ -115,7 +129,8 @@ const BY_NAME=ARCHETYPES.filter(r=>r[2]).map(([code,name])=>[code,name]);
 // A card's set codes: its engine data's, the archetypes it lists, then those its name says (longest name first). A base
 // archetype goes when one of its sub-archetypes is there ("Elemental HERO" is a "HERO"). At most 4, as EDOPro keeps.
 export function cardSetcodes(card,own=[]){
- const codes=(card.data?.setcodes||[]).map(Number);
+ const codes=(card.data?.setcodes||[]).map(Number),sub=customSubtype(card);
+ if(sub)codes.unshift(ownArchetypeCode(sub,own));
  for(const a of Array.isArray(card.archetypes)?card.archetypes:[])codes.push(isCode(a)?Number(a):ownArchetypeCode(a,own));
  if(card.archetypes_by_name!==false)codes.push(...[...BY_NAME,...own].filter(([,name])=>nameHas(card.name,name)).sort((a,b)=>b[1].length-a[1].length).map(r=>r[0]));
  const valid=[...new Set(codes.filter(n=>Number.isInteger(n)&&n>0&&n<=0xffff))];
@@ -130,6 +145,7 @@ export function normalizeCard(input,own=[]){
  if(id>=191000000&&id<201000000)throw Error(`card ${id}: IDs 191,000,000 to 200,999,999 belong to the game's randomized cards; use 201,000,000 to 299,999,999 (opening the mod in the Mod Maker moves them)`);
  if(typeof input.name!=='string'||!input.name.trim())throw Error(`card ${id} needs a "name"`);
  const card={...input,id,name:input.name.trim()};const placement={};
+ if('subtype' in card){const s=cardSubtype(card);if(s)card.subtype=s;else delete card.subtype}
  for(const key of PLACEMENT)if(key in card){placement[key]=card[key];delete card[key]}
  const monster=!['Spell Card','Trap Card'].includes(card.type);
  card.desc=String(card.desc??'');card.sets=card.sets||[];card.strings=card.strings||[];card.date=card.date||'2026-01-01';

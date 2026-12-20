@@ -351,6 +351,9 @@ export const CARD_FIELDS=({renamed,retitled=()=>{}})=>({
    // Summon settings that only fit the old type go with it (card-studio.js summonBox).
    if(!/Fusion/.test(c.type))delete c.materials;if(c.type!=='Spell Card'||c.race!=='Ritual')delete c.ritual_for}},
   {key:'race',label:'Type',type:'select',options:RACES,show:isMonster},
+  // Eriko on Discord, Dec 17 (user, Dec 19: "yes"): new subtypes like Toon or Spirit (mod-merge.js cardSubtype).
+  {key:'subtype',label:'Subtype',type:'text',placeholder:'None',show:c=>isMonster(c)&&c.type!=='Token',
+   hint:'Like Toon or Spirit. Spirit, Toon, Union, Gemini, Tuner or Flip make it one for real. Any other name is your own: the type line says it ([Dragon/Manga/Effect]) and blocks, relics and Lua pick it by name, like an archetype.'},
   {key:'race',label:'Spell kind',type:'select',options:SPELL_KINDS,show:c=>c.type==='Spell Card',rerender:true,after:c=>{if(c.race!=='Ritual')delete c.ritual_for}},
   {key:'race',label:'Trap kind',type:'select',options:TRAP_KINDS,show:c=>c.type==='Trap Card'},
   {key:'attribute',label:'Attribute',type:'select',options:ATTRIBUTES,show:isMonster},
