@@ -2,5 +2,5 @@
 local s,id=GetID()
 function s.initial_effect(c)
 	c:EnableReviveLimit()
-	Fusion.AddProcMix(c,false,true,25955164,62340868,98434877)
+	Fusion.AddProcMix(c,true,true,25955164,62340868,98434877)
 end
