@@ -25,6 +25,10 @@ def alternatives(card):
  return [{by_name[a.casefold()],by_name[b.casefold()]} for a,b in re.findall(r'"([^"\r\n]+)" or "([^"\r\n]+)"',card['desc'])
          if a.casefold() in by_name and b.casefold() in by_name]
 
+# Named cards a pack leaves out on purpose: (pack name, card name). Mako Tsunami's pack has no Fusion Monsters, so King of
+# the Swamp's Polymerization stays out (Sonnybc on Discord; user, Dec 19: "yes").
+LEFT_OUT={('Mako Tsunami','Polymerization')}
+
 def complete(packs):
  preference={}
  for c in g.CARDS:
@@ -38,7 +42,7 @@ def complete(packs):
    cid=queue.pop(0)
    satisfied={x for group in alternatives(g.BY_ID[cid]) if group&present for x in group}
    for ref in sorted(references(g.BY_ID[cid])):
-    if ref in present or ref in satisfied:continue
+    if ref in present or ref in satisfied or (p['name'],g.BY_ID[ref]['name']) in LEFT_OUT:continue
     pool=preference[ref];p[pool].append(ref);present.add(ref);queue.append(ref)
     changes.append(dict(pack=p['name'],card=g.BY_ID[ref]['name'],pool=pool,requiredBy=g.BY_ID[cid]['name']))
  return changes
