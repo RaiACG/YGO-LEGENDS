@@ -1542,13 +1542,25 @@ let lastTap=null;
 // Double-click to play (Colonelwheel's UX mod, Discord Dec 17; user, Dec 19: "make the setting a toggle in gameplay"): with
 // Settings › Gameplay › Double-Click to Play on, a double tap on your own card plays it instead of opening its details: a
 // monster in hand is Normal Summoned (or Set when it can only be Set), a Spell/Trap in hand is Set, and a monster on your
-// field attacks in the Battle Phase. Anything else (or the setting off) still opens the card's details.
+// field attacks in the Battle Phase. Anything else (or the setting off) activates the card when it can be (quickActivate),
+// else opens the card's details.
 function quickPlay(key,code){if(!state?.settings?.doubleClickPlay||screen!=='duel'||busy||!engine?.pending)return false;
  const at=key[0]==='h'?[0,L.HAND,+key.slice(1)]:key.slice(1).split(',').map(Number);if(at[0]!==0)return false;
  const choices=legalCardActions(at[0],at[1],at[2],code),has=action=>choices.find(a=>a.response.action===action);
  const choice=engine.pending.type===M.SELECT_BATTLECMD?has(B.SELECT_BATTLE):at[1]===L.HAND?(has(I.SELECT_SUMMON)||has(I.SELECT_MONSTER_SET)||has(I.SELECT_SPELL_SET)):null;
  if(!choice)return false;stageChoice(choice.response,choice.label,code,{controller:at[0],location:at[1],sequence:at[2]});return true}
-function doubleTap(key,code){const now=performance.now();if(lastTap&&lastTap.key===key&&now-lastTap.time<350){lastTap=null;removeActions();if(!quickPlay(key,code))inspect(code);return true}lastTap={key,time:now};return false}
+// Double tap to activate (Dec 20): a quick double tap (both taps on the same card within DOUBLE_TAP_MS) on a card with
+// exactly one effect that can be activated now does what its menu's Activate does; 2+ such effects open the effect
+// chooser, as the menu's Activate would. It reuses legalCardActions/stageChoice, so it is the menu's own path. Cards with
+// nothing to activate keep the double tap's old meaning (Double-Click to Play, else the card's window). With
+// Double-Click to Play on, that setting's Summon/Set/attack still comes first. Taps further apart are single taps.
+const DOUBLE_TAP_MS=350;
+function quickActivate(key,code){if(screen!=='duel'||busy||!engine?.pending)return false;
+ const at=key[0]==='h'?[0,L.HAND,+key.slice(1)]:key.slice(1).split(',').map(Number),where={controller:at[0],location:at[1],sequence:at[2]};
+ const acts=legalCardActions(at[0],at[1],at[2],code).filter(isActivationChoice);if(!acts.length)return false;
+ if(acts.length>1){openEffectChooser(acts,code,where);return true}
+ stageChoice(acts[0].response,acts[0].label,code,where);return true}
+function doubleTap(key,code){const now=performance.now();if(lastTap&&lastTap.key===key&&lastTap.code===code&&now-lastTap.time<DOUBLE_TAP_MS){lastTap=null;removeActions();if(!quickPlay(key,code)&&!quickActivate(key,code))inspect(code);return true}lastTap={key,code,time:now};return false}
 
 // The window blocks the page only when it is a real modal dialog. One marked open without being modal (seen on Android,
 // Discord 2026-11-08) made every deck tap and inspect quietly do nothing until a restart; it is closed instead.
