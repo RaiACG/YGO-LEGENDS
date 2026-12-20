@@ -200,6 +200,9 @@ export function comboPlanner(x){
   if(!spellsOk||![...hand,...back].some(c=>name(c)==='Magical Dimension'))return [];
   if(own.some(c=>face(c)&&race(c)==='Spellcaster'))return [];
   const casters=bestOf(hand.filter(c=>monster(c)&&race(c)==='Spellcaster'&&specialOk(c)));if(casters.length<2)return [];
+  // flag Dec 20 (0abc407f, 73ea5452): only for a payoff we could not Normal Summon anyway, or a monster of theirs to destroy.
+  // Silent Magician LV4 was Tributed for Skilled Dark Magician (Level 4) with nothing to destroy.
+  if(!tributes(casters[0])&&!enemy.length)return [];
   const small=[...casters].reverse().find(c=>tributes(c)===0&&power(casters[0])>=power(c)+500);if(!small)return [];
   const start=summonStep(name(small));
   return start?[{id:'dimension',start,payoff:[casters[0]],normal:true,lost:[],bonus:Math.max(0,...enemy.map(targetValue))}]:[];
@@ -439,7 +442,8 @@ export function comboPlanner(x){
   // one monster out is its own 1-Tribute summon (a 2000 ATK body), not a Soul Exchange Tribute: this line Tributed the Des
   // Kangaroo that Polymerization was about to fuse into Master of Oz. Monsters whose text lowers their own Tribute are left out.
   const selfLowered=c=>/Normal Summon(?:\/Set)? this card (?:with 1 Tribute|without Tributing)/i.test(e.cards.get(c.code)?.desc||'');
-  const paid=list('summons').map((c,index)=>({c,index})).filter(({c})=>tributes(live(c))>own.length&&tributes(live(c))<=own.length+1&&!(selfLowered(c)&&!exchanged()));
+  const paid=list('summons').map((c,index)=>({c,index})).filter(({c})=>tributes(live(c))>own.length&&tributes(live(c))<=own.length+1&&!(selfLowered(c)&&!exchanged())&&!(name(c)==='Zaborg the Thunder Monarch'&&enemy.length<=1));
+  // flag Dec 20 (5045c51b): not Zaborg when their only monster is the Soul Exchange Tribute: it destroyed itself.
   if(paid.length){const {c,index}=bestOf(paid.map(x=>x.c)).map(y=>paid.find(x=>x.c===y))[0];return [{id:'soul-exchange',start:{kind:'summon',index,code:name(c)},payoff:[c],normal:true,tribute:true,lost:[],justified:!!exchanged()}]}
   // Only their monsters it can affect (Silent Magician LV8 is unaffected by Spells: both copies were wasted on it, 2026-11-21).
   const start=spellsOk&&useStep('Soul Exchange'),takers=start?enemy.filter(t=>removalAffects(list('activates')[start.index],t,'Soul Exchange',{destroy:false,targeting:true})):[];

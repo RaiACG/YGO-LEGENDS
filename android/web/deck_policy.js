@@ -58,7 +58,10 @@ export function deckPolicy(x){
  });
  const faceMonsters=a=>a.filter(c=>monster(c)&&face(c));
  const diceRollers=new Set(['Blind Destruction','Needle Wall','Dangerous Machine Type-6','Dice Re-Roll','Gamble','Graceful Dice','Skull Dice','Roulette Barrel','Blowback Dragon','Time Wizard','Dice Jar']);
- const hasDiceRollThisTurn=source=>[...hand,...own,...back,...enemy,...theirBack].some(c=>!same(c,source)&&diceRollers.has(name(c))&&(c.location!==L.SZONE||face(c)))||[...(e.pending?.activates||[]),...(e.pending?.chains||[]),...(e.pending?.selects||[])].some(c=>!same(c,source)&&diceRollers.has(name(c)));
+ // flag Dec 20 (4dd108ce, 5d1d7083): Dice Re-Roll only lasts this turn, so a die roll must really be coming: a dice
+ // effect on the chain now, or our own turn (up to Main Phase 1) with a dice card we can use. It went off in the player's
+ // Draw Phase and on their summon, while Needle Wall rolls only in our Standby Phase and Roulette Barrel only on our turn.
+ const diceRollComing=source=>(e.activeChain||[]).some(l=>!l.inactive&&diceRollers.has(e.name(l.code))&&e.name(l.code)!=='Dice Re-Roll')||e.player===p&&e.phase<=4&&[...hand,...own,...back,...(e.pending?.activates||[]),...(e.pending?.chains||[])].some(c=>!same(c,source)&&diceRollers.has(name(c))&&name(c)!=='Dice Re-Roll');
  const dangerousMachineValue=source=>{
   const remainingOwn=hand.filter(c=>!same(c,source)&&!exodiaPieces.has(c.code));
   const discardRisk=remainingOwn.length?remainingOwn.reduce((sum,c)=>sum+Math.min(1000,Math.max(200,monster(c)?atk(c)*.28:spellValue(c)*.2)),0)/remainingOwn.length:0;
@@ -105,7 +108,7 @@ export function deckPolicy(x){
    return own.length===0?100+Math.min(15,Math.max(...attackers.map(atk))/250):-1;
   }
   if(n==='Dangerous Machine Type-6')return Math.max(0,Math.min(18,dangerousMachineValue(c)/90));
-  if(n==='Dice Re-Roll')return hasDiceRollThisTurn(c)?90:0;
+  if(n==='Dice Re-Roll')return diceRollComing(c)?90:0;
   // Pacman deck review, 2026-11-30: a copy of a Set Solemn Judgment, Compulsory Evacuation Device or Book of Moon is Set
   // after the other cards in hand (setAllowed).
   if(['Solemn Judgment','Compulsory Evacuation Device','Book of Moon'].includes(n)&&back.some(x=>!face(x)&&name(x)===n))return -1;
@@ -382,7 +385,7 @@ export function deckPolicy(x){
    const expected=dangerousMachineValue(c);
    return expected>=100?82+Math.min(18,expected/120):-1;
   }
-  if(n==='Dice Re-Roll')return hasDiceRollThisTurn(c)?86:-1;
+  if(n==='Dice Re-Roll')return diceRollComing(c)?86:-1;
   if(n==='Sand Moth')return chain&&c.location===L.GRAVE?120:null;
   if(n==='Canyon')return canyonValue();
   // Leave room for all four messages. Temporary spells can still resolve normally.
@@ -910,14 +913,17 @@ export function deckPolicy(x){
    // A face-down monster can be the Tribute too; the Quick-Play removal is worth it whenever there is a target.
    // cpu-decks forum review 2026-12-14 (Sorcerer of Dark Magic deck): not a Spellcaster it cannot Special Summon (Sorcerer of
    // Dark Magic); the Tribute by dimensionCost (Magical Scientist kept while it has a Fusion to call).
-   const caster=hand.filter(x=>monster(x)&&race(x)==='Spellcaster'&&!/cannot be Special Summoned by other ways/i.test(cardText(x))).sort((a,b)=>projectedAttack(b)-projectedAttack(a))[0],cheapest=own.slice().sort((a,b)=>dimensionCost(a)-dimensionCost(b))[0];
+   // flag Dec 20 (0abc407f): not a Ritual Monster either (Legendary Flame Lord): from the hand it can only be Ritual Summoned.
+   const caster=hand.filter(x=>monster(x)&&race(x)==='Spellcaster'&&!(data(x).type&0x80)&&!/cannot be Special Summoned by other ways/i.test(cardText(x))).sort((a,b)=>projectedAttack(b)-projectedAttack(a))[0],cheapest=own.slice().sort((a,b)=>dimensionCost(a)-dimensionCost(b))[0];
    if(!caster||!cheapest)return -1;
    // The trade must not lose: a 2800 Dark Magician of Chaos (banished when it leaves) was Tributed for a 2000
    // Dark Magician Girl with nothing worth destroying (deck trace, 2026-11-06). Breaking even is enough, so the
    // card stays a removal spell (user, 2026-11-06).
    // With nothing to destroy the summon itself must be an upgrade: Dark Magician Girl for Dark Magician Girl only spends cards.
    const removal=best(enemy)>=1000?best(enemy):0;
-   return (removal?projectedAttack(caster)+removal>=value(cheapest):projectedAttack(caster)>value(cheapest))?98:-1;
+   // flag Dec 20 (0abc407f, 73ea5452): with nothing to destroy, only for a caster that needs a Tribute to come out (Level 5+);
+   // a Level 4 Skilled Dark Magician can just be Normal Summoned another turn, so the card is kept for a target.
+   return (removal?projectedAttack(caster)+removal>=value(cheapest):projectedAttack(caster)>value(cheapest)&&(data(caster).level||0)>=5)?98:-1;
   }
   // Contact fusions: discard 1 card to destroy an opposing card of the matching kind.
   const discardDestroy=contactEffectTarget[n];
@@ -952,7 +958,12 @@ export function deckPolicy(x){
   if(n==='Return from the Different Dimension'){
    const banished=q(p,L.REMOVED).filter(x=>monster(x)&&face(x)).sort((a,b)=>atk(b)-atk(a)).slice(0,free);
    const damage=banished.reduce((sum,x)=>sum+atk(x),0);
-   return e.player===p&&e.phase===4&&!enemy.length&&damage>=e.lp[1-p]?120:-1;
+   if(e.player===p)return e.phase===4&&!enemy.length&&damage>=e.lp[1-p]?120:-1;
+   // flag Dec 20 (5deb2e29): on their attack against an empty field, when the attacks left are lethal and our banished
+   // monsters give every attacker a wall (we choose their position), pay half and bring them back. Two banished Petens
+   // would have stopped 3900 + 2300 at 3200 LP; it had no rule and passed.
+   const strikers=live(enemy).filter(t=>monster(t)&&face(t)&&(t.position&1)&&!t.attack_disabled&&(!(t.attack_count>0)||same(t,e.attackCard)));
+   return chain&&e.attackCard?.controller===1-p&&!e.inDamageStep&&!own.length&&!e.battleProtected?.[p]&&strikers.reduce((v,t)=>v+atk(t),0)>=e.lp[p]&&banished.length>=strikers.length?110:-1;
   }
   return existingDeckCardValue(c,chain,n,text,mainPhase);
  }
@@ -1190,7 +1201,9 @@ export function deckPolicy(x){
   if(n==='Stronghold the Moving Fortress'||n==='Swamp Mirrorer')return chain&&incoming&&free>0&&(!own.length||incomingDamage()>=700)?85:mainPhase&&free>0?60:-1;
   if(n==='Attack Guidance Armor')return chain&&incoming&&attacker&&face(attacker)&&value(attacker)>=1200?95:-1;
   // Draws to 3 but the opponent takes no damage this turn and the hand is lost at the End Phase.
-  if(n==='Card of Demise')return mainPhase&&!lethal&&others(hand).length<=1&&deck.length>=4?85:-1;
+  // flag Dec 20 (302d3adc): the hand it draws is discarded at the End Phase and no Special Summon is allowed, so only while
+  // the turn's Normal Summon is still unused (after it, Slate Warrior and the drawn Blue-Eyes were simply thrown away).
+  if(n==='Card of Demise')return mainPhase&&!lethal&&others(hand).length<=1&&deck.length>=4&&e.normalSummonTurn?.[p]!==e.turn?85:-1;
   if(n==='Card of Sanctity'){const rest=[...others(hand),...own,...others(back)];return rest.length===1&&value(rest[0])<1200&&deck.length>=2?85:-1;}
   if(n==='Gold Sarcophagus')return mainPhase&&deck.length>3?80:-1;
   if(n==='Battery Charger')return e.lp[p]>1500&&free>0&&grave.some(x=>/^Batteryman/.test(name(x)))?85:-1;

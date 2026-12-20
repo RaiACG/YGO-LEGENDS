@@ -98,7 +98,7 @@ export class MobileDuel extends DuelEngine {
   if(m.type===M.SHUFFLE_SET_CARD)for(const c of m.cards||[]){memory.delete(key(c.from));memory.delete(key(c.to));}
   }
  }
- start(...args){this.selfReturns=null;this.zeroBlows=null;this.metalmorphShields=null;this.effectShieldUsed=new Map();this.solvingMoves=null;this.ritualScarSummons=0;this.finalCountdowns=[];this.normalSummonTurn=null;this.ordealKnown=[[],[]];this.handSeen=null;this.handNameGuesses=0;this.misprintedHandStats=[new Map(),new Map()];this.misprintedHands=[new Set(),new Set()];this.cancelledAttacks=new Map();this.tributeSets=new Set();this.releasedForSet=[0,0];this.piercingTurn={};this.piercingCards=new Map();this.feedbackStats=new Map();this.orDealGuesses=0;this.hiddenAttackGuesses=[0,0];this.reasoningSeed=Number(args[5])>>>0;this.questionGuesses=0;this.summoningPlayer=null;this.summonAsk=null;this.expertTarget=null;this.attackLocks=new Map();this.cardTargets=new Map();this.limiterDoom=new Set();this.cardTurnCounts=new Map();this.activationCounts=new Map();this.disabledField=0;this.trapMonsterZones=[new Map(),new Map()];this.declaredRaces=new Map();this.rebornMonsters=new Map();this.summonedMonsters=new Map();this.specialMonsters=new Map();this.resolvingChain=0;this.forcedSource=0;this.fieldKnowledge=new FieldKnowledge();this.exodiaPlan=[false,false];this.fieldToGraveTurn=[0,0];this.aiModifiers=JSON.parse(String(args[8]||'').match(/^-- SHADOW_RUN_AI (.+)$/m)?.[1]||'{}');this.relicGrants=relicGrants(args[8]);this.fusionSupport={};this.fusionMaterialCandidates=[];this.fusionMaterialCandidateKeys=new Set();this.pendingSummons=[];this.events=[];this.visuals=[];this.selectionHint=null;this.peak={peak_attack:0,peak_defense:0,peak_field:0,turns:0};this.sleeveMetrics=null;this.effect=null;this.materialSubject=null;this.attacker=null;this.chainDepth=0;this.battleOpen=false;this.chainedSinceAttack=false;this.activeChain=[];this.effectTargets=[];this.battleProtected=[false,false];this.attackCard=null;this.attackTarget=null;this.inDamageStep=false;this.lastSummoned=[];this.revealedHands=[{},{}];this.resolutionSource=0;
+ start(...args){this.selfReturns=null;this.zeroAtkUsed=null;this.zeroBlows=null;this.metalmorphShields=null;this.effectShieldUsed=new Map();this.solvingMoves=null;this.ritualScarSummons=0;this.finalCountdowns=[];this.normalSummonTurn=null;this.ordealKnown=[[],[]];this.handSeen=null;this.handNameGuesses=0;this.misprintedHandStats=[new Map(),new Map()];this.misprintedHands=[new Set(),new Set()];this.cancelledAttacks=new Map();this.tributeSets=new Set();this.releasedForSet=[0,0];this.piercingTurn={};this.piercingCards=new Map();this.feedbackStats=new Map();this.orDealGuesses=0;this.hiddenAttackGuesses=[0,0];this.reasoningSeed=Number(args[5])>>>0;this.questionGuesses=0;this.summoningPlayer=null;this.summonAsk=null;this.expertTarget=null;this.attackLocks=new Map();this.cardTargets=new Map();this.limiterDoom=new Set();this.cardTurnCounts=new Map();this.activationCounts=new Map();this.disabledField=0;this.trapMonsterZones=[new Map(),new Map()];this.declaredRaces=new Map();this.rebornMonsters=new Map();this.summonedMonsters=new Map();this.specialMonsters=new Map();this.resolvingChain=0;this.forcedSource=0;this.fieldKnowledge=new FieldKnowledge();this.exodiaPlan=[false,false];this.fieldToGraveTurn=[0,0];this.aiModifiers=JSON.parse(String(args[8]||'').match(/^-- SHADOW_RUN_AI (.+)$/m)?.[1]||'{}');this.relicGrants=relicGrants(args[8]);this.fusionSupport={};this.fusionMaterialCandidates=[];this.fusionMaterialCandidateKeys=new Set();this.pendingSummons=[];this.events=[];this.visuals=[];this.selectionHint=null;this.peak={peak_attack:0,peak_defense:0,peak_field:0,turns:0};this.sleeveMetrics=null;this.effect=null;this.materialSubject=null;this.attacker=null;this.chainDepth=0;this.battleOpen=false;this.chainedSinceAttack=false;this.activeChain=[];this.effectTargets=[];this.battleProtected=[false,false];this.attackCard=null;this.attackTarget=null;this.inDamageStep=false;this.lastSummoned=[];this.revealedHands=[{},{}];this.resolutionSource=0;
   // Secret (time-wizard-growth.js): only for human seats (humanSeats) holding a Time Wizard; recorded with the duel.
   if(this.humanSeats?.length)args[8]=withGrowth(args[8],args,this.humanSeats,this.data);
   return super.start(...args)}
@@ -441,6 +441,10 @@ export class MobileDuel extends DuelEngine {
   // (smart_policy effectShieldSpent) so it aims at the card again only once the count is gone. Keyed by zone; a card
   // leaving or entering the zone clears it.
   if(m.type===M.CHAIN_SOLVING)this.solvingMoves=[];
+  // flag Dec 20 (699a123a): Kazejin, Suijin and Sanga of the Thunder use their ATK-0 effect once while face-up. Keyed by
+  // zone, cleared when a card leaves or enters it; smart_policy (zeroAtkGuard) attacks them only once it is spent.
+  if(m.type===M.CHAINING&&m.location===L.MZONE&&['Kazejin','Suijin','Sanga of the Thunder'].includes(this.name(m.code)))(this.zeroAtkUsed??=new Set()).add(`${m.controller}:${m.sequence}`);
+  if(m.type===M.MOVE&&this.zeroAtkUsed?.size)for(const z of [m.from,m.to])if(z?.location===L.MZONE)this.zeroAtkUsed.delete(`${z.controller}:${z.sequence}`);
   if(m.type===M.MOVE){if(this.solvingMoves)this.solvingMoves.push(m.from);for(const z of [m.from,m.to])if(z)this.effectShieldUsed?.delete(`${z.controller}:${z.location}:${z.sequence}`);}
   if(m.type===M.CHAIN_SOLVED){const x=this.activeChain?.find(c=>c.link===m.chain_size);
    // flag Dec 1 (29270e1e4d): smart_policy now also reads a record as "this card survives destroy effects", so only a
@@ -664,10 +668,6 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
    // first, so its reveal tells the stronger attacks what to call (user, 2026-11-10).
    if(m?.type===M.SELECT_BATTLECMD&&r?.action===B.SELECT_BATTLE)r=this.ordealProbeFirst(m,r);
    if(m?.type===M.SELECT_BATTLECMD&&r?.action===B.SELECT_BATTLE)r=this.strawDollProbeFirst(m,r);
-   // Kuriboh is worth more in the hand, where its discard stops lethal battle damage (Discord 2026-11-08: summoned at
-   // 1100 LP beside Destiny Board, then pierced). It still comes out with Multiply ready.
-   if(m?.type===M.SELECT_IDLECMD&&[I.SELECT_SUMMON,I.SELECT_MONSTER_SET].includes(r?.action)&&this.keptInHand(r.action===I.SELECT_SUMMON?m.summons[r.index]:m.monster_sets[r.index],m.player)){
-    const summons=m.summons.filter(c=>!this.keptInHand(c,m.player)),sets=m.monster_sets.filter(c=>!this.keptInHand(c,m.player));
    // flag Dec 20 (0a3733cb): Asura Priest attacked a Set Spear Cretin 36 times in one Battle Phase: each Cretin destroyed came
    // back face-down by its own effect, a new monster it could attack again. No attacker battles more than 5 monsters a turn by
    // right, so one that has attacked 6 times stops when the turn can move on; the others still attack.
@@ -676,6 +676,10 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
     const next=keep.length?this.chooseDecision({...m,attacks:keep.map(i=>m.attacks[i])}):null;
     r=next?.action===B.SELECT_BATTLE?{...next,index:keep[next.index]}:next||{type:R.SELECT_BATTLECMD,action:m.to_m2?B.TO_M2:B.TO_EP,index:null};
    }
+   // Kuriboh is worth more in the hand, where its discard stops lethal battle damage (Discord 2026-11-08: summoned at
+   // 1100 LP beside Destiny Board, then pierced). It still comes out with Multiply ready.
+   if(m?.type===M.SELECT_IDLECMD&&[I.SELECT_SUMMON,I.SELECT_MONSTER_SET].includes(r?.action)&&this.keptInHand(r.action===I.SELECT_SUMMON?m.summons[r.index]:m.monster_sets[r.index],m.player)){
+    const summons=m.summons.filter(c=>!this.keptInHand(c,m.player)),sets=m.monster_sets.filter(c=>!this.keptInHand(c,m.player));
     const next=this.chooseDecision({...m,summons,monster_sets:sets});
     r=next?.action===I.SELECT_SUMMON?{...next,index:m.summons.indexOf(summons[next.index])}:next?.action===I.SELECT_MONSTER_SET?{...next,index:m.monster_sets.indexOf(sets[next.index])}:next;
    }
@@ -762,11 +766,11 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
   const ours=mine.length-handed;
   return ours>=1&&ours+1>theirs+handed&&this.query(1-p,L.HAND).some(Boolean);
  }
+ attackLooping(p,c){return !!c&&(this.attacksThisTurn?.get(`${p}:${c.sequence}`)||0)>=6}
  destroyedOnNormalSummon(c){return !!c&&/If this (?:card|monster) is Normal Summoned, destroy this card/i.test(this.cards.get(c.code)?.desc||'')}
  chooseDecision(m){
   if(m.type===M.SELECT_PLACE){
    // Prefer the center of each row without changing controller/row priority or legal zones.
- attackLooping(p,c){return !!c&&(this.attacksThisTurn?.get(`${p}:${c.sequence}`)||0)>=6}
    const places=this.choices(m).map(c=>c.response.places[0]);
    const destiny=[L.DECK,L.HAND,L.SZONE,L.GRAVE,L.REMOVED].some(loc=>this.query(m.player,loc).some(c=>c&&this.name(c.code)==='Destiny Board'));
    const boardCard=this.name(this.placementCode)==='Destiny Board'||this.name(this.resolvingChain)==='Destiny Board';
@@ -783,7 +787,9 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
   const visible=c=>!!(c.position&5),strength=c=>visible(c)?(c.position&1?atk(c):def(c)):smart.hiddenDefense(c);
   // flag Dec 15 (035397ef): a monster revived behind a stronger attacker of theirs is a wall, so it counts by its DEF when that is
   // the larger stat: Monster Reborn took Wandering Mummy (1500/1500) over the 1300/2000 Giant Soldier of Stone and the 1600 attacker killed it.
-  const reviveBody=c=>{const a=atk(c),d=stat(c).defense??0,top=Math.max(0,...enemy.filter(visible).map(x=>atk(x)));return a<top&&d>a?d:a;};
+  // flag Dec 20 (11fa4dc1): only Monster Reborn may choose Defense Position; Call of the Haunted, Premature Burial and
+  // Re-Fusion revive in Attack Position, so their pick is by ATK (Hex-Sealed Fusion's 1600 DEF beat a 1500 ATK Ragnarok).
+  const reviveBody=c=>{const a=atk(c),d=stat(c).defense??0,top=Math.max(0,...enemy.filter(visible).map(x=>atk(x)));return this.name(this.effect?.code)==='Monster Reborn'&&a<top&&d>a?d:a;};
   const threat=Math.max(0,...enemy.map(strength));
   const fodder=own.map(c=>Math.max(0,atk(c))+(stat(c).type&0x4000?-1500:0)).sort((a,b)=>a-b);
   // Once the Tributes can no longer attack this turn (Main Phase 2), their combined ATK is no reason to keep
@@ -1338,7 +1344,9 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
   if(m.type===M.SELECT_YESNO&&this.phase===2&&m.description!==undefined&&smart.releaseUpkeep(Number(BigInt(m.description)>>20n)))return {type:R.SELECT_YESNO,yes:false};
   if(m.type===M.SELECT_EFFECTYN&&this.name(m.code)==='Second Coin Toss'){const yes=smart.coinRedo(this.lastCoin,this.coinCall?.player===p?this.coinCall:null);if(yes)this.coinRedoTurn={...this.coinRedoTurn,[p]:this.turn};return {type:R.SELECT_EFFECTYN,yes}}
   if(m.type===M.SELECT_EFFECTYN){if(this.effectYesRepeats(m))return {type:R.SELECT_EFFECTYN,yes:false};const value=smart.activation(m,true);return {type:R.SELECT_EFFECTYN,yes:value===null||value>=0}}
-  if(m.type===M.SELECT_POSITION){const _forecast={code:m.code,controller:p,location:L.HAND},_pos=smart.position(this.name(m.code),_forecast)??smart.betterPosition(_forecast)??(smart.attackNowSummon(_forecast)||null);const attack=_pos!==null?_pos:(this.cpuReviewRules?.positionForecast===false?(this.data[m.code]?.attack||0):smart.projectedAttack({code:m.code,controller:p,location:L.HAND}))>threat;const flip=_pos!==true&&!!(this.data[m.code]?.type&0x200000)&&(this.data[m.code]?.attack||0)<1000;const order=flip?[8,4,1,2]:attack?[1,4,8,2]:[4,8,1,2];return {type:R.SELECT_POSITION,position:order.find(x=>m.positions&x)}}
+  // flag Dec 20 (46a8131c): a position prompt comes from a Special Summon (a Normal Summon has none), so the forecast says so
+  // (special): Monster Reborn put Fusilier Dragon in Defense as if Normal Summoned without Tributes (halved to 1400).
+  if(m.type===M.SELECT_POSITION){const _forecast={code:m.code,controller:p,location:L.HAND,special:true},_pos=smart.position(this.name(m.code),_forecast)??smart.betterPosition(_forecast)??(smart.attackNowSummon(_forecast)||null);const attack=_pos!==null?_pos:(this.cpuReviewRules?.positionForecast===false?(this.data[m.code]?.attack||0):smart.projectedAttack({code:m.code,controller:p,location:L.HAND,special:true}))>threat;const flip=_pos!==true&&!!(this.data[m.code]?.type&0x200000)&&(this.data[m.code]?.attack||0)<1000;const order=flip?[8,4,1,2]:attack?[1,4,8,2]:[4,8,1,2];return {type:R.SELECT_POSITION,position:order.find(x=>m.positions&x)}}
   return super.auto(m);
  }
 }
