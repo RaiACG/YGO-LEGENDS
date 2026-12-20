@@ -136,12 +136,24 @@ export function chainWindowAllowed(m,mode,activeChain=[],context={}){
  if(mode==='sometimes'&&selects.length){
   const timing=Number(m?.hint_timing||0)|Number(m?.hint_timing_other||0),phase=Number(context.phase||0);
   const now={draw:!!(timing&Timing.DRAW_PHASE)||phase===1,standby:!!(timing&Timing.STANDBY_PHASE)||phase===2,end:!!(timing&Timing.END_PHASE)||phase===0x200};
+  // A Set one ("During your opponent's Standby Phase, toss a coin": Tour of Doom) asks in that phase of the turn its text
+  // names, so it is face-up before the effect applies; the Continuous Trap rule below only asked at their End Phase, a
+  // turn late (flag Dec 20, 1c4dd77f).
+  const mine=context.turnPlayer===undefined?null:context.turnPlayer===m.player;
   if(selects.some(choice=>{
    const c=context.card?.(choice.code),type=Number(c?.data?.type||0);
-   if(!(type&4)||!(type&0x20000)||!(Number(choice.position)&5))return false;
-   const at=/\bduring (?:the |your |your opponent[’']s |either player[’']s |each )?(draw|standby|end) phase\b/i.exec(c?.desc||'');
-   return !!at&&now[at[1].toLowerCase()];
+   if(!(type&4)||!(type&0x20000))return false;
+   const at=/\bduring (the |your |your opponent[’']s |either player[’']s |each )?(draw|standby|end) phase\b/i.exec(c?.desc||'');
+   if(!at||!now[at[2].toLowerCase()])return false;
+   if(Number(choice.position)&5)return true;
+   const whose=(at[1]||'').toLowerCase();
+   return mine===null||(whose.startsWith('your opponent')?!mine:whose==='your '?mine:true);
   }))return true;
+  // Any card whose script has an optional trigger for this phase (EVENT_PHASE|PHASE_STANDBY with TRIGGER_O) is listed
+  // here as that trigger, whatever its text says (flag Dec 20, 6bd84fa5: Silent Swordsman LV5's "During your next
+  // Standby Phase after ..." matched no text rule, so beside Set cards Chain sometimes passed it and LV7 never came).
+  const phases=['DRAW','STANDBY','END'].filter(p=>now[p.toLowerCase()]);
+  if(phases.length&&selects.some(choice=>{const s=context.script?.(choice.code)||'';return s.includes('TRIGGER_O')&&phases.some(p=>new RegExp(`EVENT_PHASE\\s*[|+]\\s*PHASE_${p}\\b`).test(s))}))return true;
  }
  // The core supplies only legal activations, including the final response window
  // before a phase closes. Continuous Traps retain the existing Sometimes policy:
@@ -149,11 +161,6 @@ export function chainWindowAllowed(m,mode,activeChain=[],context={}){
  if((m?.selects||[]).some(choice=>{
   const c=context.card?.(choice.code),type=Number(c?.data?.type||0);
   // "When a monster(s) is Set" (Shadow of Eyes) is offered only right after a Set (Discord 2026-11-09: it never asked).
-  // Any card whose script has an optional trigger for this phase (EVENT_PHASE|PHASE_STANDBY with TRIGGER_O) is listed
-  // here as that trigger, whatever its text says (flag Dec 20, 6bd84fa5: Silent Swordsman LV5's "During your next
-  // Standby Phase after ..." matched no text rule, so beside Set cards Chain sometimes passed it and LV7 never came).
-  const phases=['DRAW','STANDBY','END'].filter(p=>now[p.toLowerCase()]);
-  if(phases.length&&selects.some(choice=>{const s=context.script?.(choice.code)||'';return s.includes('TRIGGER_O')&&phases.some(p=>new RegExp(`EVENT_PHASE\\s*[|+]\\s*PHASE_${p}\\b`).test(s))}))return true;
   // Metalmorph follows general response windows rather than text-specific timing.
   if(c?.name==='Metalmorph')return false;
   if((type&4)&&(type&0x20000))return false;

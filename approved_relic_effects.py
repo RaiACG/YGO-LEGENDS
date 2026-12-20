@@ -350,7 +350,7 @@ local function mats(tp) return D.GetMatchingGroup(function(c) return c:IsMonster
   return Duel.GetLocationCountFromEx(tp,tp,nil,c)>0 and c:CheckFusionMaterial(mats(tp),nil,tp) end)
  e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,c)
   if chk==0 then return c:CheckFusionMaterial(mats(tp),nil,tp) end
-  local sg=Duel.SelectFusionMaterial(tp,c,mats(tp),nil,tp)
+  local sg=Duel.SelectFusionMaterial(tp,c,mats(tp),nil,tp|FUSPROC_CANCELABLE)
   if not sg or #sg==0 then return false end sg:KeepAlive() e:SetLabelObject(sg) return true end)
  e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,c)
   local sg=e:GetLabelObject() if not sg then return end used=true --[[relic-hint]]

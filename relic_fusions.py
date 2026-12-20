@@ -641,7 +641,9 @@ def nov29(key):
  both=lambda v,t='true':stat('EFFECT_UPDATE_ATTACK',v,t)+'\n'+stat('EFFECT_UPDATE_DEFENSE',v,t)
  if key=='grimoire_of_greed':
   # Asked at the first Draw Phase of the Duel, whoever goes first, like Unstable DNA's choice (prompts need a running Duel).
-  return '''do local done=false local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_DRAW)
+  # EVENT_PHASE (later in the Draw Phase), not EVENT_PHASE_START: triggers of the discarded cards (Dandylion's Fluff
+  # Tokens) were lost at the start of the Draw Phase (flag 428d4d48, 2026-12-20).
+  return '''do local done=false local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE|PHASE_DRAW)
 e:SetCondition(function() return not done end)
 e:SetOperation(function(e) done=true e:Reset() --[[relic-hint]] Duel.Draw(0,6,REASON_EFFECT)
  local k=math.min(5,Duel.GetFieldGroupCount(0,LOCATION_HAND,0))

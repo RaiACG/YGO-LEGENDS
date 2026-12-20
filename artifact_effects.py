@@ -202,7 +202,7 @@ end'''
   e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,c)
    if chk==0 then local mg=Duel.GetMatchingGroup(Card.IsAbleToGraveAsCost,tp,LOCATION_MZONE,0,nil) return c:CheckFusionMaterial(mg,nil,tp) end
    local mg=Duel.GetMatchingGroup(Card.IsAbleToGraveAsCost,tp,LOCATION_MZONE,0,nil)
-   local sg=Duel.SelectFusionMaterial(tp,c,mg,nil,tp)
+   local sg=Duel.SelectFusionMaterial(tp,c,mg,nil,tp|FUSPROC_CANCELABLE)
    if not sg or #sg==0 then return false end sg:KeepAlive() e:SetLabelObject(sg) return true
   end)
   e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,c)
