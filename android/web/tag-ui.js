@@ -9,7 +9,7 @@ import {bountyBanner} from './bounty-banner.js';
 import {deckOrder,deckToolbar,deckCardsArea,wireDeckToolbar,resetDeckFilters,updateDeckSplit} from './deck-editor-view.js';
 import {revealPrice} from './jar-relics.js';
 
-import {deckMinimum,deckMaximum,fixedDeck,overCopyLimit} from './deck-minimum.js';
+import {deckMinimum,deckMaximum,fixedDeck,overCopyLimit,tapLimit,copyLimitToast} from './deck-minimum.js';
 import {tapIntent,applyTaps,steadyTap} from './deck-stacks.js';
 
 import {playUISound,playRerollSound} from './ui-sounds.js';
@@ -135,10 +135,14 @@ export class TagUI {
  // After a duel only the type tab and the search reset; the reset button (all) also restores the default Sort and Deck status.
  resetDeckFilters(all=true){resetDeckFilters(this,'tag-deck',all)}
  // Deck taps redraw on the next frame, so taps queued behind a slow redraw share one; the timer covers a WebView that holds frames back.
- renderSoon(){if(this.renderFrame)return;const run=()=>{if(!this.renderFrame)return;clearTimeout(this.renderTimer);this.renderFrame=0;if(this.alive)this.render()};this.renderFrame=requestAnimationFrame(run);this.renderTimer=setTimeout(run,100)}
+ renderSoon(){if(this.renderFrame)return;const run=()=>{if(!this.renderFrame)return;clearTimeout(this.renderTimer);this.renderFrame=0;if(this.alive){this.tapRender=true;this.render()}};this.renderFrame=requestAnimationFrame(run);this.renderTimer=setTimeout(run,100)}
  render(){
 
   if(this.renderFrame){cancelAnimationFrame(this.renderFrame);clearTimeout(this.renderTimer);this.renderFrame=0}
+  // The deck re-sorts on every redraw but a tap's, as solo (snailfeet, Discord 2026-12-19: "real time sorting in tag
+  // duels does not work"). The cached order (deck-editor-view.js deckOrder) only refreshed when a dropdown changed, so
+  // an added card stayed at the end of the deck group through host updates until the sort was picked again.
+  if(!this.tapRender)this.deckOrderKey=null;this.tapRender=false;
 
   this.updateRoomBadge();syncOnlineChat(this);
 
@@ -775,7 +779,10 @@ export class TagUI {
    // Editing a locked-in deck unlocks the pick first; press the swords again when it's done.
    if(this.view.phase==='draft'&&this.view.ready[this.view.seat])await this.unlockForEdit();
 
-   const {selected}=applyTaps(this.view.run,this.view.run.selected,[tap]);
+   // The copy limit stops the add, as in solo (TheLarvi, Discord 2026-12-19: Tag let a 4th copy in and only warned at the
+   // swords). tapLimit: 3, 1 with Singleton Pact, none with Broken Limiter, or a mod's per-card list.
+   const run=this.view.run,limit=tapLimit(run,id=>this.cardById(id)),{selected,blocked}=applyTaps(run,run.selected,[tap],limit);
+   if(blocked){this.toast?.(typeof limit==='function'?'You have the most copies of that card your Deck rules allow.':copyLimitToast(run));return}
 
    // Taps that arrive within one frame redraw once (Nori, Discord 2026-11-20): the redraw still lands before the next paint.
    this.editDeck(selected);playUISound('deck-select');this.renderSoon();return;
