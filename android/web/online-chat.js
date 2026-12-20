@@ -162,7 +162,9 @@ function install(){
  if(installed)return;installed=true;
  isPortrait();portrait?.addEventListener?.('change',()=>rehost());
  document.addEventListener('click',e=>{const el=e.target.closest?.('[data-online-chat]');if(!el)return;e.preventDefault();e.stopPropagation();const act=el.dataset.onlineChat;
-  if(act==='open')openChat();else if(act==='close')closeChat();else if(act==='send')send();
+  // The chat icon toggles (Nori, Discord 2026-12-20): a second tap while the window is open closes it; it used to only
+  // focus the message box again.
+  if(act==='open'){if(panel&&!panel.hidden)closeChat();else openChat();}else if(act==='close')closeChat();else if(act==='send')send();
   else if(act==='report'){confirmReport=true;note=null;drawState();}
   else if(act==='report-cancel'){confirmReport=false;drawState();}
   else if(act==='report-send')void sendReport();
