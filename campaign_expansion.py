@@ -1050,9 +1050,40 @@ def install(g):
   options=[p['id'] for p in PACKS if (not p.get('draft_only') or ar.has(run,'duelist_catalogue')) and p['id'] not in current and shop_rewards.pack_offered(p,rng) and unlocks.available('pack',p['id'],profile) and mod_shop.pack_for(relic_affinity.team(run),p)]
   # Copycat's Randomizer sells Random Packs only.
   if random_cards.has_pool(run):options=[random_cards.RANDOM_PACK]*count
-  for pid in (options if random_cards.has_pool(run) else rng.sample(options,min(count,len(options)))):run['shop'].append(dict(kind='pack',id=pid,price=pack_price(run,pid),sold=False,opponent_pack=False))
+  for pid in (options if random_cards.has_pool(run) else weighted_packs(run,options,min(count,len(options)),rng)):run['shop'].append(dict(kind='pack',id=pid,price=pack_price(run,pid),sold=False,opponent_pack=False))
   settle_lp_refunds(run)
   return bool(options)
+ # Booster packs on offer lean slightly toward the Deck and the chosen shop category (Sheoldred, Nori, Discord Dec 16-17:
+ # "weight the booster packs shown in the shop by your deck"; user, Dec 19: "yes but only slightly, also weigh them based
+ # on the shop boost category"). A pack's weight is 1, plus up to 0.5 for how much its cards fit the Deck (the singles'
+ # Deck weighting, relic_affinity.card_multipliers) and up to 0.5 for its share of cards in the chosen category. Only
+ # which packs are offered changes; what a pack holds and its pulls never do.
+ # Every pack's parts are worked out once per Deck, category and relics (0.16 s on a desktop), so a reroll is free.
+ _pack_parts_memo={}
+ def pack_weight_parts(run,options):
+  pool=run.get('pool') or []
+  key=(tuple(sorted(pool[i] for i in run.get('selected',[]) if i<len(pool))),run.get('bias',''),tuple(sorted(map(str,run.get('artifacts',[])))))
+  if _pack_parts_memo.get('key')!=key:
+   cards_of=lambda p:[g.BY_ID[i] for i in (p.get('common',[])+p.get('rare',[])) if i in g.BY_ID]
+   packs={p['id']:cards_of(p) for p in PACKS}
+   union=list({c['id']:c for cs in packs.values() for c in cs}.values())
+   mult=relic_affinity.card_multipliers(union,run,{}) if union else {}
+   bias=run.get('bias','');parts={}
+   for pid,cs in packs.items():
+    if not cs:continue
+    deck=sum(min(1.0,max(0.0,mult.get(c['id'],1)-1)) for c in cs)/len(cs)
+    cat=sum(1 for c in cs if shop_rewards.matches(c,bias))/len(cs) if bias else 0.0
+    parts[pid]=(deck,cat)
+   _pack_parts_memo.clear();_pack_parts_memo.update(key=key,parts=parts)
+  parts=_pack_parts_memo['parts']
+  return {pid:parts.get(pid,(0.0,0.0)) for pid in options}
+ def weighted_packs(run,options,k,rng=random):
+  try:parts=pack_weight_parts(run,options)
+  except Exception:return rng.sample(options,k)
+  pool=list(options);weights=[1+.5*min(1.0,parts[p][0]*4)+.5*parts[p][1] for p in pool];out=[]
+  for _ in range(k):
+   i=rng.choices(range(len(pool)),weights=weights,k=1)[0];out.append(pool.pop(i));weights.pop(i)
+  return out
  def pack_price(run,pid=None):
   """A booster pack's coin price under the relics owned now (same steps as restock: discount, then ar.price)."""
   import mod_shop
