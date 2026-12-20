@@ -73,6 +73,17 @@ export function dropPlace(m,drop,choices,{M,rectOf}){
  return best?.response||null;
 }
 
+// Drop on a monster to Tribute it (user, 2026-12-20). A monster dropped on one of your occupied Monster Zones uses the
+// monster there as a Tribute when the core then asks for Tributes and lists it (so only a legal Tribute). Returns
+// {index, complete} or null; complete: that monster alone pays the Tributes (release_param counts a monster that is
+// worth 2), so the Tribute is answered at once; otherwise it is only pre-selected and the player picks the rest.
+export function dropTribute(m,drop,{M,L}){
+ if(!drop||!m||m.player!==0||m.type!==M.SELECT_TRIBUTE||drop.location!==L.MZONE||!Number.isInteger(drop.sequence))return null;
+ const index=(m.selects||[]).findIndex(c=>c.controller===0&&c.location===L.MZONE&&c.sequence===drop.sequence);
+ if(index<0)return null;
+ return {index,complete:(Number(m.max)||0)>=1&&(Number(m.selects[index].release_param)||1)>=(Number(m.min)||1)};
+}
+
 // Hand order. codes: the hand's card codes in engine order; preferred: the codes in the order the player arranged them.
 // Returns engine indices in display order: preferred cards first (each code takes the leftmost unused copy), then the
 // rest (new draws) in engine order.
@@ -299,6 +310,12 @@ export function installHandDrag(api){
    if(m.type!==api.M.SELECT_PLACE)return null;
    const rectOf=p=>zoneEl(p.location,p.sequence)?.getBoundingClientRect()||null;
    const response=dropPlace(m,drop,api.choices(m),{M:api.M,rectOf});drop=null;return response;
+  },
+  // The Tribute the last drop names for a Tribute prompt ({index, complete}, see dropTribute), or null. It keeps the drop:
+  // the zone that Tribute frees then answers the "choose a zone" prompt that follows.
+  tributeFor(m){
+   if(!drop||!m||performance.now()>drop.until)return null;
+   return dropTribute(m,drop,api);
   },
   // Called by the move cue. When the held card leaves the hand: {el, same}. same: it lands on the zone it waits on, so
   // the cue shows it there at once with no flight; otherwise the flight starts from the card's picture (its real size).
