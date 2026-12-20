@@ -1035,7 +1035,8 @@ function menuItemTitle(i){return i.title?`Heading: ${i.title}`:i.button?`Button:
 
 // The sidebar: groups of pages. "home", "assets", "texts", "code" and "check" are drawn by app.js.
 export const CATEGORIES=[
- {title:'Start',pages:[{id:'home',title:'Overview',icon:'home'},'mod']},
+ {title:'Start',pages:[{id:'home',title:'Overview',icon:'home'},'mod',{id:'deps',title:'Dependencies',icon:'folder',
+  intro:'Other mods yours builds on, so cards from two mods work together. Add a mod\'s ZIP: its cards join your card lists (packs, decks, blocks), it goes in your Required mods, the game loads it before yours, and Test in game sends it along. Its files stay in its own tab here, read-only, apart from your work.'}]},
  {title:'Cards & packs',pages:['cards','packs','shop','starters','deckrules']},
  {title:'Duelists',pages:['duelists','opponents',{id:'decks',title:'Deck builder',icon:'deck'}]},
  {title:'Relics',pages:['relics','curses','weights']},

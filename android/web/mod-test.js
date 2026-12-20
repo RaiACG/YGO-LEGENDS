@@ -48,21 +48,34 @@ async function forgetOld(keep){
 }
 // scenario: the Maker's "Test in a duel" setup (mod-test-duel.js), or null for a plain test. Kept as plain JSON, 64 KB at most.
 const cleanScenario=s=>{try{const text=JSON.stringify(s??null);return text.length<65536&&s&&typeof s==='object'?JSON.parse(text):null}catch{return null}};
-async function startTest(info,files,origin,test,fresh=false,scenario=null){
+// The mods it needs that the Maker sends with it (its "Dependencies"; ChaoticMaelstrom and CrazinAsian on Discord, #51/58):
+// only those the tested mod requires, 10 at most. They load before it, like installed required mods, and are not installed.
+async function readDeps(zips,manifest){
+ const needs=new Set(manifest.requires||[]),out=[];
+ for(const zip of Array.isArray(zips)?zips.slice(0,10):[]){
+  const files=await readZip(zip),info=await inspectMod(files);
+  if(needs.has(info.manifest.id)&&info.manifest.id!==manifest.id&&!out.some(d=>d.info.manifest.id===info.manifest.id))out.push({files,info});
+ }
+ return out;
+}
+const depKey=deps=>deps.map(d=>d.info.hash).join(',');
+async function startTest(info,files,origin,test,fresh=false,scenario=null,deps=[]){
  const t=test?.token||(crypto.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`);
  const record={id:info.manifest.id,manifest:info.manifest,files,code:info.code,hash:info.hash,size:info.size,enabled:true,trusted:true,order:1e6,installedAt:Date.now()};
- await op('tests','readwrite',s=>s.put({token:t,origin,fresh:test?test.fresh:fresh,at:Date.now(),record,scenario:cleanScenario(scenario)},t));
+ const depRecords=deps.map(({files,info})=>({id:info.manifest.id,manifest:info.manifest,files,code:info.code,hash:info.hash,size:info.size,enabled:true,trusted:true,order:1e6-1,installedAt:Date.now()}));
+ await op('tests','readwrite',s=>s.put({token:t,origin,fresh:test?test.fresh:fresh,at:Date.now(),record,deps:depRecords,scenario:cleanScenario(scenario)},t));
  try{sessionStorage.setItem(TOKEN,t)}catch{}
  await forgetOld(t).catch(()=>{});
  location.reload();
 }
 const iconTag=(files,manifest)=>{const blob=modIcon(files,manifest);return blob?`<img class="mod-icon" src="${URL.createObjectURL(blob)}" alt="">`:''};
 // test: the running test when a new version arrives (keeps its save), or null for the first start.
-function ask(info,files,origin,test,scenario=null){
- const {manifest,code}=info;
+function ask(info,files,origin,test,scenario=null,deps=[]){
+ const {manifest}=info,code=[...info.code,...deps.flatMap(d=>d.info.code.map(p=>`${d.info.manifest.name}: ${p}`))];
  const box=overlay(`<h2>Test a mod</h2>
   <p class="mod-head">${iconTag(files,manifest)}<span>The Mod Maker at <b>${esc(origin)}</b> wants to test <b>${esc(manifest.name)}</b> v${esc(manifest.version)}${manifest.author?' by '+esc(manifest.author):''}.</span></p>
   <p class="muted">${esc(describeMod(files).join(' · ')||'No changes found.')}</p>
+  ${deps.length?`<p class="muted">With the mods it needs: ${deps.map(d=>`<b>${esc(d.info.manifest.name)}</b> v${esc(d.info.manifest.version)}`).join(', ')}.</p>`:''}
   ${code.length?`<div class="mod-warning"><b>This mod contains code.</b><p>Code can do anything the game can do on this device, including reading and changing your save. Only test it if you trust where it comes from.</p><p class="muted">${esc(code.slice(0,8).join(', '))}${code.length>8?'…':''}</p></div>`:''}
   <p>The test uses a save of its own and uploads nothing. Your normal save is not changed, and installed mods are off during the test.</p>
   ${test?'':`<label class="mod-test-choice"><input type="radio" name="mod-test-save" value="copy" checked> Start from a copy of my save</label>
@@ -70,28 +83,28 @@ function ask(info,files,origin,test,scenario=null){
   <div class="actions"><button class="primary" data-test="start">${test?'Restart with this version':'Start the test'}</button><button data-test="leave">${test?'Keep the current version':'Play without it'}</button></div>`);
  box.querySelector('[data-test=start]').onclick=async e=>{
   e.currentTarget.disabled=true;
-  try{await startTest(info,files,origin,test,box.querySelector('[name=mod-test-save]:checked')?.value==='fresh',scenario)}
+  try{await startTest(info,files,origin,test,box.querySelector('[name=mod-test-save]:checked')?.value==='fresh',scenario,deps)}
   catch(error){e.currentTarget.disabled=false;reply(origin,{type:'ygo-mod-test-error',message:error.message});alert(error.message)}
  };
  box.querySelector('[data-test=leave]').onclick=()=>test?closeOverlay():leaveTest();
 }
 async function received(e,test){
  try{
-  const files=await readZip(e.data.zip),info=await inspectMod(files);
+  const files=await readZip(e.data.zip),info=await inspectMod(files),deps=await readDeps(e.data.deps,info.manifest);
   // A new version of the same mod with no new code file restarts at once; anything else is asked again.
-  const known=new Set(test?.record.code||[]);
+  const known=new Set([...(test?.record.code||[]),...(test?.deps||[]).flatMap(d=>d.code.map(p=>`${d.id}:${p}`))]),sameDeps=depKey(deps)===(test?.deps||[]).map(d=>d.hash).join(',');
   // The Maker's deck test of the same mod version runs at once, without a restart (mod-deck-test.js).
-  if(test&&e.data.scenario?.deckTest&&info.hash===test.record.hash){const m=await import('./mod-deck-test.js');if(m.deckTestReady()){void m.runDeckTest(e.data.scenario.deckTest);return}}
+  if(test&&e.data.scenario?.deckTest&&info.hash===test.record.hash&&sameDeps){const m=await import('./mod-deck-test.js');if(m.deckTestReady()){void m.runDeckTest(e.data.scenario.deckTest);return}}
   // Faster test duels (user, 2026-12-10: "figure out how to create a faster loading duel test"): the same mod version
   // with a new "Test in a duel" setup starts that duel in the open game, with no restart and no new loading. The setup is
   // kept with the test, so a reload opens it again.
   const scenario=cleanScenario(e.data.scenario);
-  if(test&&scenario&&!scenario.deckTest&&info.hash===test.record.hash&&testDuelStarter){
+  if(test&&scenario&&!scenario.deckTest&&info.hash===test.record.hash&&sameDeps&&testDuelStarter){
    await op('tests','readwrite',s=>s.put({...test,at:Date.now(),scenario},test.token));
    if(await testDuelStarter(scenario)){reply(e.origin,{type:'ygo-mod-test-duel'});return}
   }
-  if(test&&info.manifest.id===test.record.id&&info.code.every(p=>known.has(p)))await startTest(info,files,test.origin,test,false,e.data.scenario);
-  else ask(info,files,e.origin,test,e.data.scenario);
+  if(test&&info.manifest.id===test.record.id&&info.code.every(p=>known.has(p))&&deps.every(d=>d.info.code.every(p=>known.has(`${d.info.manifest.id}:${p}`))))await startTest(info,files,test.origin,test,false,e.data.scenario,deps);
+  else ask(info,files,e.origin,test,e.data.scenario,deps);
  }catch(error){
   reply(e.origin,{type:'ygo-mod-test-error',message:error.message});
   if(!test)overlay(`<h2>Mod test</h2><p class="mod-note warn">${esc(error.message)}</p><p>Waiting for the Mod Maker…</p><div class="actions"><button data-test="leave">Play without it</button></div>`).querySelector('[data-test=leave]').onclick=leaveTest;

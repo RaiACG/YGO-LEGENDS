@@ -84,8 +84,10 @@ async function loadMods(){
   state.test=test;watchTest(test);
   const needs=new Set(test.record.manifest.requires),installed=needs.size?await listMods().catch(()=>[]):[];
   installedMods=installed;
-  const needed=await Promise.all(installed.filter(m=>needs.has(m.id)&&m.id!==test.record.id&&m.enabled&&(!m.code.length||m.trusted)).map(m=>getMod(m.id).catch(()=>null)));
-  await activate([...needed.filter(Boolean),test.record]);
+  // The Maker's "Dependencies" come with the test (mod-test.js readDeps, Discord #51/58); an installed copy is used for the rest.
+  const given=(test.deps||[]).filter(d=>needs.has(d.id)&&d.id!==test.record.id),givenIds=new Set(given.map(d=>d.id));
+  const needed=await Promise.all(installed.filter(m=>needs.has(m.id)&&!givenIds.has(m.id)&&m.id!==test.record.id&&m.enabled&&(!m.code.length||m.trusted)).map(m=>getMod(m.id).catch(()=>null)));
+  await activate([...given,...needed.filter(Boolean),test.record]);
   return;
  }
  // Discord Dec 19 #49 (mod-recovery.js): mods marked for removal go first, before anything reads them. A removal that
