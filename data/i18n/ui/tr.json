@@ -1,4 +1,8 @@
 {
+ "Restart the run?": "Koşu yeniden başlatılsın mı?",
+ "Start this run again from the beginning with the same duelist, variant and level? This run's progress is lost.": "Bu koşuyu aynı düellocu, varyant ve seviyeyle baştan başlatmak istiyor musun? Bu koşudaki ilerleme kaybolur.",
+ "Restart the run (hold 3 seconds or press 3 times; asks first after the first duel)": "Koşuyu yeniden başlat (3 saniye basılı tut veya 3 kez bas; ilk düellodan sonra önce sorar)",
+ "Confirm before restarting this run.": "Bu koşuyu yeniden başlatmadan önce onayla.",
  "Double-Click to Play": "Oynamak için çift tıkla",
  "Double-click a card of yours to Summon, Set or attack with it.": "Çağırmak, Yerleştirmek veya saldırmak için kendi kartlarından birine çift tıkla.",
  "\"Destiny Board\" and \"Spirit Message\" cards you control cannot be targeted by card effects.": "Kontrol ettiğiniz \"Kader Tahtası\" ve \"Ruh Mesajı\" kartları kart efektleriyle hedef alınamaz.",

@@ -1,4 +1,8 @@
 {
+ "Restart the run?": "ランをやり直しますか？",
+ "Start this run again from the beginning with the same duelist, variant and level? This run's progress is lost.": "同じデュエリスト・バリエーション・レベルでこのランを最初からやり直しますか？このランの進行状況は失われます。",
+ "Restart the run (hold 3 seconds or press 3 times; asks first after the first duel)": "ランをやり直す（3秒長押しか3回押す。最初のデュエル後は確認あり）",
+ "Confirm before restarting this run.": "このランをやり直す前に確認してください。",
  "Double-Click to Play": "ダブルクリックでプレイ",
  "Double-click a card of yours to Summon, Set or attack with it.": "自分のカードをダブルクリックすると、召喚・セット・攻撃ができます。",
  "\"Sanga of the Thunder\" + \"Kazejin\" + \"Suijin\"": "「雷魔神－サンガ」＋「風魔神－ヒューガ」＋「水魔神－スーガ」",

@@ -13,7 +13,7 @@ export const ACTIONS=[
  {id:'back',group:'General',label:'Back / Close window',keys:['Escape','Backspace'],fixed:'Escape',scopes:['any']},
  {id:'inspect',group:'General',label:'Inspect the card under the mouse',keys:['i'],scopes:['any']},
  {id:'settings',group:'General',label:'Open Settings',keys:['p'],scopes:['duel','shop','draft','routes','title','menu']},
- {id:'run.restart',group:'General',label:'Restart the run (hold 3 seconds, before the first duel ends)',keys:['r'],scopes:['draft','routes','duel']},
+ {id:'run.restart',group:'General',label:'Restart the run (hold 3 seconds or press 3 times; asks first after the first duel)',keys:['r'],scopes:['draft','routes','duel']},
  {id:'duel.next-phase',group:'Duel',label:'Next phase (confirms a waiting selection first)',keys:['Space'],scopes:['duel']},
  {id:'duel.confirm',group:'Duel',label:'Confirm selection or activation',keys:['Enter'],scopes:['duel']},
  {id:'duel.cancel',group:'Duel',label:'Cancel / Do not chain',keys:['x'],scopes:['duel']},

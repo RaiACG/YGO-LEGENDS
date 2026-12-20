@@ -1,6 +1,30 @@
 [
  {
   "group": "ui",
+  "en": "Restart the run?",
+  "kind": "exact",
+  "ctx": "Dec 20, R restarts the run, with a confirmation after the first duel"
+ },
+ {
+  "group": "ui",
+  "en": "Start this run again from the beginning with the same duelist, variant and level? This run's progress is lost.",
+  "kind": "exact",
+  "ctx": "Dec 20, R restarts the run, with a confirmation after the first duel"
+ },
+ {
+  "group": "ui",
+  "en": "Restart the run (hold 3 seconds or press 3 times; asks first after the first duel)",
+  "kind": "exact",
+  "ctx": "Dec 20, R restarts the run, with a confirmation after the first duel"
+ },
+ {
+  "group": "ui",
+  "en": "Confirm before restarting this run.",
+  "kind": "exact",
+  "ctx": "Dec 20, R restarts the run, with a confirmation after the first duel"
+ },
+ {
+  "group": "ui",
   "en": "Double-Click to Play",
   "kind": "exact",
   "ctx": "Dec 20, Settings > Gameplay: Double-Click to Play"

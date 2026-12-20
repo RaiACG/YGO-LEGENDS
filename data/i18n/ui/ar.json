@@ -1,4 +1,8 @@
 {
+ "Restart the run?": "إعادة بدء الجولة؟",
+ "Start this run again from the beginning with the same duelist, variant and level? This run's progress is lost.": "هل تريد بدء هذه الجولة من جديد بنفس المبارز والنسخة والمستوى؟ سيضيع تقدّم هذه الجولة.",
+ "Restart the run (hold 3 seconds or press 3 times; asks first after the first duel)": "إعادة بدء الجولة (اضغط مطولًا 3 ثوانٍ أو 3 مرات؛ يطلب التأكيد بعد المبارزة الأولى)",
+ "Confirm before restarting this run.": "أكّد قبل إعادة بدء هذه الجولة.",
  "Double-Click to Play": "النقر المزدوج للعب",
  "Double-click a card of yours to Summon, Set or attack with it.": "انقر نقرًا مزدوجًا على إحدى بطاقاتك لاستدعائها أو تعيينها أو الهجوم بها.",
  "\"Destiny Board\" and \"Spirit Message\" cards you control cannot be targeted by card effects.": "لا يمكن استهداف بطاقات \"لوحة القدر\" و\"رسالة الروح\" التي تتحكم فيها من خلال تأثيرات البطاقة.",

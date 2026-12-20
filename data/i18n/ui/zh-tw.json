@@ -1,4 +1,8 @@
 {
+ "Restart the run?": "重新開始這局？",
+ "Start this run again from the beginning with the same duelist, variant and level? This run's progress is lost.": "以相同的決鬥者、變體和等級從頭重新開始這局？這局的進度將會遺失。",
+ "Restart the run (hold 3 seconds or press 3 times; asks first after the first duel)": "重新開始這局（按住3秒或連按3次；第一場決鬥後會先確認）",
+ "Confirm before restarting this run.": "重新開始這局前請先確認。",
  "Double-Click to Play": "雙擊出牌",
  "Double-click a card of yours to Summon, Set or attack with it.": "雙擊自己的卡即可召喚、覆蓋或用它攻擊。",
  "\"Sanga of the Thunder\" + \"Kazejin\" + \"Suijin\"": "「雷魔神－桑卡」＋「風魔神－胡卡」＋「水魔神－斯卡」",

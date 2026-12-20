@@ -1,4 +1,8 @@
 {
+ "Restart the run?": "런을 다시 시작할까요?",
+ "Start this run again from the beginning with the same duelist, variant and level? This run's progress is lost.": "같은 듀얼리스트, 변형, 레벨로 이 런을 처음부터 다시 시작할까요? 이 런의 진행 상황은 사라집니다.",
+ "Restart the run (hold 3 seconds or press 3 times; asks first after the first duel)": "런 다시 시작 (3초 누르기 또는 3번 누르기, 첫 듀얼 이후에는 먼저 확인)",
+ "Confirm before restarting this run.": "이 런을 다시 시작하기 전에 확인하세요.",
  "Double-Click to Play": "더블 클릭으로 플레이",
  "Double-click a card of yours to Summon, Set or attack with it.": "자신의 카드를 더블 클릭하면 소환, 세트 또는 공격합니다.",
  "\"Sanga of the Thunder\" + \"Kazejin\" + \"Suijin\"": "「번개 마신－썬가」 ＋ 「풍 마신－휴가」 ＋ 「수 마신－스가」",

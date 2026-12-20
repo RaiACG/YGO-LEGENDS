@@ -1374,19 +1374,24 @@ let startingRun=false;
 async function beginNew(slot,replace=false){if(startingRun)return;startingRun=true;modal.querySelectorAll('.save-slot,[data-do="confirm-new"]').forEach(b=>b.disabled=true);try{shopSelection.clear();const start=()=>command('new',{character:selected,level:selectedLevels[selected]||0,variant:selectedVariants[selected]||0,slot,replace,easy:newRunEasy,...(newRunMode?{mode:newRunMode}:{})});if(content.characters[selected]?.alternate?.randomized&&(selectedVariants[selected]||0)===1){await hatLoading(async()=>{await start();await drawRandomCards(state.run.pool)},{title:'RANDOMIZING CARDS',minimum:1200});skipHatOnce=true}else await start()}catch(error){modal.querySelectorAll('.save-slot,[data-do="confirm-new"]').forEach(b=>b.disabled=false);throw error}finally{startingRun=false}modal.close();if(fixedDeck(state.run,character()))go('routes');else await characterEntrance(app.querySelector('.duelist-hero>img'),()=>{go('draft');if(state.run.packs.length)openDraftPack(0,false);else showStartingDeck()})}
 // Hidden restart for keyboards (user, 2026-11-15): hold R for 3 seconds to start the run again with the same duelist,
 // variant and level. Only until the first duel ends (first loop, no duel won or lost); the backend checks it too.
-function canRestartRun(){const r=state?.run;return !!r&&!tagUI&&!lesson&&!sandbox&&!r.loop&&!(r.round>0)&&!['gameover','complete'].includes(r.stage)&&!r.secret_challenge&&['draft','routes','duel'].includes(screen)}
+// Later in the run (user, 2026-12-19: "if it's done after the first duel, pop up a confirmation window first"): R still
+// works, and asks first (restartLater).
+function canRestartRun(){const r=state?.run;return !!r&&!tagUI&&!lesson&&!sandbox&&!['gameover','complete'].includes(r.stage)&&!r.secret_challenge&&['draft','routes','duel'].includes(screen)}
+const restartLater=()=>{const r=state?.run;return !!r&&(!!r.loop||r.round>0)};
+function quickRestart(){if(!canRestartRun())return;if(!restartLater())return void restartRun().catch(error=>toast(error.message));
+ if(modal.open)return;dialog('Restart the run?',`<p>Start this run again from the beginning with the same duelist, variant and level? This run's progress is lost.</p><div class="difficulty-confirm-actions">${btn('Cancel','close')}${btn('Restart','restart-run-confirm','','primary')}</div>`)}
 let restartHold=null,restartTimes=[];const stopRestartHold=()=>{clearTimeout(restartHold);restartHold=null};
 document.addEventListener('keydown',e=>{if(!hotkeys.matches('run.restart',e)||e.repeat||!hotkeys.plain(e)||hotkeys.capturing()||restartHold||hotkeys.typing(e.target)||!canRestartRun())return;
  // Or three presses in a row (restart-presses.js, Discord Dec 15).
- const press=restartPress(restartTimes,performance.now());restartTimes=press.times;if(press.fire){void restartRun().catch(error=>toast(error.message));return}
- restartHold=setTimeout(()=>{restartHold=null;if(canRestartRun())void restartRun().catch(error=>toast(error.message))},3000)});
+ const press=restartPress(restartTimes,performance.now());restartTimes=press.times;if(press.fire){quickRestart();return}
+ restartHold=setTimeout(()=>{restartHold=null;quickRestart()},3000)});
 document.addEventListener('keyup',e=>{if(hotkeys.matches('run.restart',e))stopRestartHold()});
 addEventListener('blur',stopRestartHold);
 async function restartRun(){
  if(startingRun)return;startingRun=true;
  try{
   clearTimeout(aiTimer);if(engine){engine.destroy();engine=null;snapshot=null}busy=false;if(modal.open)modal.close();shopSelection.clear();
-  const r=state.run;selected=r.character;const start=()=>command('restart-run');
+  const r=state.run;selected=r.character;const start=()=>command('restart-run',{confirmed:true});
   if(content.characters[r.character]?.alternate?.randomized&&(r.variant||0)===1){await hatLoading(async()=>{await start();await drawRandomCards(state.run.pool)},{title:'RANDOMIZING CARDS',minimum:1200});skipHatOnce=true}else await start();
  }finally{startingRun=false}
  toast('Run restarted.');
@@ -3838,7 +3843,7 @@ if(a==='difficulty-mode'){confirmModeRun(content,el.dataset.mode,{dialog,btn});r
  // The difficulty dialog's level badge: the chosen level is remembered and the run starts on it at Normal (user, 2026-11-27).
  if(a==='choose-level-start'){await command('remember-level',{character:selected,level:+el.dataset.level});selectedLevels[selected]=rememberedLevel(state.profile,selected);renderCharacters();newRunEasy=false;newRunMode='';return showRunSlots(true)}
 
- if(a==='tutorial-image'){dialog(el.dataset.label,`<img class="tutorial-enlarged" src="assets/${esc(el.dataset.src)}" alt="${esc(el.dataset.label)}">`);return}if(a==='tutorial'){tutorialReturn=screen;go('tutorial');return}if(a==='credits'){dialog('Credits',CREDITS_HTML);return}if(a==='tutorial-page'){tutorialPage=+el.dataset.index;renderTutorial();return}if(a==='tutorial-back'){go(tutorialReturn);if(screen==='duel')scheduleAI();return}if(a==='toggle-chain'){heldChainPrompt=null;chainMode=({always:'never',never:'sometimes',sometimes:'always'})[chainMode];refreshChainToggle();if(!busy){renderDuel();scheduleAI()}return}if(a==='close'){closeDialog();return}if(a==='menu-prev'||a==='menu-next'){titleMotion?.step(a==='menu-next'?1:-1);return}
+ if(a==='tutorial-image'){dialog(el.dataset.label,`<img class="tutorial-enlarged" src="assets/${esc(el.dataset.src)}" alt="${esc(el.dataset.label)}">`);return}if(a==='tutorial'){tutorialReturn=screen;go('tutorial');return}if(a==='credits'){dialog('Credits',CREDITS_HTML);return}if(a==='tutorial-page'){tutorialPage=+el.dataset.index;renderTutorial();return}if(a==='tutorial-back'){go(tutorialReturn);if(screen==='duel')scheduleAI();return}if(a==='toggle-chain'){heldChainPrompt=null;chainMode=({always:'never',never:'sometimes',sometimes:'always'})[chainMode];refreshChainToggle();if(!busy){renderDuel();scheduleAI()}return}if(a==='close'){closeDialog();return}if(a==='restart-run-confirm'){closeDialog();if(canRestartRun())void restartRun().catch(error=>toast(error.message));return}if(a==='menu-prev'||a==='menu-next'){titleMotion?.step(a==='menu-next'?1:-1);return}
 
  if(a==='continue')return showRunSlots();
 

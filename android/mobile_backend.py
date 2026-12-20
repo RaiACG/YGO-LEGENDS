@@ -80,9 +80,10 @@ def init_state(run_set_aside):
  set_aside(storage.run_path());storage.clear_run();run=None
  return json.dumps(dict(**state(),result={'runSetAside':True}),ensure_ascii=False)
 
-def restartable(r):
- """A run can be restarted with R until its first duel ends: first loop, no duel won or lost yet."""
- return bool(r) and not r.get('loop') and int(r.get('round',0))==0 and r.get('stage') not in ('gameover','complete') and not r.get('secret_challenge') and r.get('history_mode')!='tag'
+def restartable(r,later=False):
+ """A run can be restarted with R until its first duel ends: first loop, no duel won or lost yet. later=True (confirmed
+ by the player): at any point of a run that is not over."""
+ return bool(r) and (later or (not r.get('loop') and int(r.get('round',0))==0)) and r.get('stage') not in ('gameover','complete') and not r.get('secret_challenge') and r.get('history_mode')!='tag'
 
 def dispatch(raw):
  global run,tag_session
@@ -234,7 +235,9 @@ def dispatch(raw):
  elif action=='restart-run':
   # Hidden PC restart (user, 2026-11-15: hold R for 3 seconds): same duelist, variant and level in the same slot,
   # only until the first duel of the run has ended.
-  if not restartable(run):raise ValueError('The run can only be restarted before the end of its first duel.')
+  # Later in the run too, once the player confirms (user, 2026-12-19: "if it's done after the first duel, pop up a
+  # confirmation window first"); like replacing a saved run, the old run is not recorded.
+  if not restartable(run,later=isinstance(value,dict) and bool(value.get('confirmed'))):raise ValueError('Confirm before restarting this run.')
   slot=storage.active_slot()
   candidate=g.new_run(int(run['character']),level=int(run.get('challenge_level',0)),variant=int(run.get('variant',0)),easy=bool(run.get('easy')),mode=run.get('mode'));candidate['_save_slot']=slot
   # The character's saved card marks (Character settings) start every new run.

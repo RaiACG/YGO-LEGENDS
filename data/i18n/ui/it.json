@@ -1,4 +1,8 @@
 {
+ "Restart the run?": "Ricominciare la partita?",
+ "Start this run again from the beginning with the same duelist, variant and level? This run's progress is lost.": "Ricominciare questa partita dall'inizio con lo stesso duellante, variante e livello? I progressi di questa partita andranno persi.",
+ "Restart the run (hold 3 seconds or press 3 times; asks first after the first duel)": "Ricomincia la partita (tieni premuto 3 secondi o premi 3 volte; chiede conferma dopo il primo duello)",
+ "Confirm before restarting this run.": "Conferma prima di ricominciare questa partita.",
  "Double-Click to Play": "Doppio clic per giocare",
  "Double-click a card of yours to Summon, Set or attack with it.": "Fai doppio clic su una tua carta per Evocarla, Posizionarla o attaccare con essa.",
  "\"Sanga of the Thunder\" + \"Kazejin\" + \"Suijin\"": "\"Sanga del Tuono\" + \"Kazejin\" + \"Suijin\"",
