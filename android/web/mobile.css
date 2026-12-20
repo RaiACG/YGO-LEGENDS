@@ -5543,6 +5543,10 @@ button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px 
 .deck-bar-group{display:flex;flex:none;align-items:center;gap:4px;margin-left:6px;--deck-box:38px;--deck-box-gap:4px}
 #app .deck-bar-group :is(.deck-bar-box,.deck-bar-mini){flex:none;padding:0}
 .deck-bar-group>.deck-bar-mini{width:var(--deck-box);height:var(--deck-box)}
+/* Reset filters: the row's labelled Clear all (Discord UI notes, Dec 20), dim until a filter is on */
+#app .deck-bar-group>.deck-bar-clear-all.labelled{width:auto;display:flex;gap:5px;margin-left:6px;padding:0 10px;font-size:13px;white-space:nowrap}
+#app .deck-bar-group>.deck-bar-clear-all.labelled svg{height:18px;flex:none}
+#app .deck-bar-group>.deck-bar-clear-all.labelled.on{border-color:var(--ui-accent)}
 #app .deck-rework.deck-bar-in-row .deck-sort-row.split{flex-wrap:wrap;height:auto;row-gap:6px;margin-bottom:calc(-1*var(--sort-row-h,var(--deck-row)))}
 #app .deck-rework.deck-bar-in-row .deck-split>.collection-pane{margin-top:calc(var(--sort-row-h,var(--deck-row)) + 6px)}
 .deck-bar-row{display:flex;flex:none;align-items:center;gap:8px;margin:4px 0 6px;min-width:0}
