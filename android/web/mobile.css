@@ -475,9 +475,9 @@ button.gallery-portrait:focus-visible,button.gallery-backdrop:focus-visible{outl
 .shop-edit-deck{position:absolute;z-index:3;bottom:12px;left:50%;transform:translateX(-50%);width:clamp(90px,11vw,150px);min-height:42px;padding:8px 5px;background:var(--ui-accent);color:#142735;border:2px solid transparent;border-radius:10px;font-size:clamp(13px,1.5vw,18px);font-weight:800;box-shadow:0 3px 10px #0008}.shop-edit-deck:hover,.shop-edit-deck:focus-visible{background:var(--ui-accent);outline:2px solid var(--ui-accent);outline-offset:2px}
 /* Edit deck (Discord UI notes, Dec 20: read as smaller than the Main menu X and missed): the deck editor's card-stack
    icon before the words, in capitals. On the span, so no Look's --btn-case turns it off. */
-.shop-edit-deck{display:inline-flex;align-items:center;justify-content:center;gap:5px}
-.shop-edit-deck>.navigation-icon{flex:none;width:1.3em;height:1.3em}
-.shop-edit-deck>span{text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.shop-edit-deck{display:inline-flex;align-items:center;justify-content:center;gap:3px}#app .shop-edit-deck{padding-inline:3px}
+.shop-edit-deck>.navigation-icon{flex:none;width:1.15em;height:1.15em}
+.shop-edit-deck>span{min-width:0;font-size:.84em;line-height:1.05;letter-spacing:-.01em;text-transform:uppercase}
 @media(orientation:portrait){.shop-counter .shop-buy,.shop-counter .shop-next{bottom:62px}.shop-counter .shop-edit-deck{left:0;right:0;bottom:8px;transform:none;width:100%}}
 
 /* Shared mobile/web save-slot tiles. */
