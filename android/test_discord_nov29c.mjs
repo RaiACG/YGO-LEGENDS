@@ -16,7 +16,7 @@ assert.equal(labelFor({engine_deck:true}),'View deck');checks++;
 assert.equal(labelFor({engine_deck:true},{variant:1}),'Edit deck','Deck Assembler edits its deck');checks++;
 assert.equal(labelFor({copycat:true}),'');checks++;
 assert.equal(labelFor({}),'Edit deck');checks++;
-ok(mobile.includes('${deckButtonLabel(r)?`<button class="shop-edit-deck" data-do="draft">${deckEditIcon}<span>${deckButtonLabel(r)}</span></button>`:\'\'}'),'the shop button');
+ok(mobile.includes('${deckButtonLabel(r)?`<button class="shop-edit-deck" data-do="draft"><span>${deckButtonLabel(r)}</span></button>`:\'\'}'),'the shop button');
 ok(mobile.includes("+(fixed&&deckButtonLabel(r)?' deck-editing-shop':'')+"),'a relic-only shop shows the button, LVL -1 too');
 ok(mobile.includes("${r.stage==='shop'&&shopOpen(r)?btn('Back to shop','shop','','route-shop-back'):''}${deckIconButton(r)}"),'the route screen');
 // The shadow relic offer shows the decklist instead of the deck editor (9d9784b4, user, Dec 15).
