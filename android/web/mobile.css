@@ -5510,11 +5510,13 @@ button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px 
 #app .deck-rework>header>.tools>button.deck-shop-button{width:auto;display:inline-flex;align-items:center;gap:5px;padding:0 11px 0 8px;background:var(--ui-accent);border-color:transparent;color:#142735;font-size:14px;font-weight:800}
 #app .deck-rework>header>.tools>button.deck-shop-button:is(:hover,:focus-visible){filter:brightness(1.08)}
 @media(max-width:699px){#app .deck-rework>header>.tools>button.deck-shop-button{width:34px;padding:0;justify-content:center}.deck-shop-button>span{display:none}}
-/* Main menu (Discord UI notes, Dec 20): the header's X carries its name on wide landscape screens; phones keep the X */
+/* Main menu (Discord UI notes, Dec 20; user: no X, capitals): on wide landscape screens the header's X becomes the words
+   MAIN MENU; everywhere else it stays the X */
 .main-menu-label{display:none}
 @media(min-width:1000px) and (orientation:landscape){
- #app .page>header>.tools>button.main-menu-button{width:auto;display:inline-flex;align-items:center;gap:4px;padding:0 10px 0 6px}
- .main-menu-button>.main-menu-label{display:inline;font-size:13px;font-weight:700;white-space:nowrap}
+ #app .page>header>.tools>button.main-menu-button{width:auto;display:inline-flex;align-items:center;padding:0 12px}
+ #app .main-menu-button>svg{display:none}
+ .main-menu-button>.main-menu-label{display:inline;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
 }
 /* The type tabs, kept for the shoulder buttons: in the page but never shown, never focused, never tapped. */
 .deck-tab-steps{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
