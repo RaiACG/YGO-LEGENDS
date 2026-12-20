@@ -47148,5 +47148,15 @@
   "Tüy Simgesi",
   "\"Karahindiba\" efektiyle Özel Çağrılır. Bu Simge, Özel Çağrıldığı turda Fedalı Çağrı için feda edilemez.",
   []
+ ],
+ "190000060": [
+  "Ojama Simgesi",
+  "\"Ojabüyü\" lanetinin efektiyle Özel Çağrılır. Bu Simge, Feda Çağırması için Feda olarak kullanılamaz. Bu Simge sahadan her ayrıldığında, kontrolcüsü 500 hasar alır.",
+  []
+ ],
+ "190000061": [
+  "Ojama Simgesi",
+  "\"Ojabüyü\" lanetinin efektiyle Özel Çağrılır. Bu Simge, Feda Çağırması için Feda olarak kullanılamaz. Bu Simge sahadan her ayrıldığında, kontrolcüsü 1000 hasar alır.",
+  []
  ]
 }

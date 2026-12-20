@@ -862,6 +862,10 @@ s:SetOperation(function() for _,te in ipairs({Duel.GetPlayerEffect(Duel.GetTurnP
  return out+' end'
 
 OJAMA_TOKEN=29843092 # Ojama Trio's "Ojama Token" (Beast/LIGHT/Level 2/ATK 0/DEF 1000)
+# The curse's own copies of it (data/custom-tokens.json; TricMagic on Discord, 2026-12-20): Ojama Trio's token says it deals
+# 300 damage "when it is destroyed", while the curse's deal 500 (1000 amplified) each time one leaves the field. Same
+# stats, picture and "Ojama" archetype; their own text says what they do.
+OJAMAGIC_TOKEN,OJAMAGIC_TOKEN_AMPLIFIED=190000060,190000061
 def ojamagic(scale,copies=1):
  """Ojamagic: at the start of each of your Standby Phases, Ojama Trio's Tokens are Special Summoned to your field in
  Defense Position, 1 per copy, as many as your free Main Monster Zones hold. Like Ojama Trio's they cannot be Tributed
@@ -873,7 +877,7 @@ def ojamagic(scale,copies=1):
  count=(2 if scale>=2 else 1)*max(1,int(copies));damage=1000 if scale>=2 else 500
  when=('e:SetCode(EVENT_STARTUP)' if scale>=2 else
   'e:SetCode(EVENT_PHASE_START|PHASE_STANDBY) e:SetCountLimit(1)\ne:SetCondition(function() return Duel.GetTurnPlayer()==0 end)')
- return f'''do local T={OJAMA_TOKEN}
+ return f'''do local T={OJAMAGIC_TOKEN_AMPLIFIED if scale>=2 else OJAMAGIC_TOKEN}
 local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) {when}
 e:SetOperation(function(e){' e:Reset()' if scale>=2 else ''}
  local n=math.min({count},Duel.GetLocationCount(0,LOCATION_MZONE))

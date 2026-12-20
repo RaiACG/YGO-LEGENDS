@@ -17,7 +17,7 @@ const runOf=(curses=[],level=0,artifacts=[],extra={})=>({curses,artifacts,challe
 const script=(...a)=>py(`import json,passives;print(passives.script(json.loads(${JSON.stringify(JSON.stringify(runOf(...a)))})))`);
 const side1=(...a)=>py(`import json,passives;print(passives.multiplayer_script(json.loads(${JSON.stringify(JSON.stringify(runOf(...a)))}),1))`);
 const e=await new MobileDuel([...meta.cards,...meta.tokenCards]).init([data,scripts]);
-const W=id('Waboku'),OX=id('Battle Ox'),POT=id('Pot of Greed'),SKULL=id('Summoned Skull'),OJAMA=29843092;
+const W=id('Waboku'),OX=id('Battle Ox'),POT=id('Pot of Greed'),SKULL=id('Summoned Skull'),OJAMA='190000060,190000061'; // Ojamagic's own Ojama Tokens (amplified: 190000061), Dec 20; Ojama Trio's 29843092 before
 const start=(mine,enemy,s,seed=3)=>e.start(Array(40).fill(mine),Array(40).fill(enemy),8000,8000,5,seed,[],[],s);
 // Play on to player `p`'s idle prompt in turn `turn` (the CPU auto-answers everything before it).
 const until=(turn,p=0)=>{for(let i=0;i<800&&e.pending&&!e.finished;i++){const m=e.pending;if(m.type===M.SELECT_IDLECMD&&m.player===p&&e.turn===turn)return m;
@@ -72,7 +72,7 @@ const TURN3=on('EVENT_PHASE_START|PHASE_DRAW','SR_BEFORE=Duel.GetFieldGroupCount
 
 // Ojamagic.
 {
- const tokens=p=>e.query(p,L.MZONE).filter(c=>c?.code===OJAMA);
+ const tokens=p=>e.query(p,L.MZONE).filter(c=>[190000060,190000061].includes(c?.code));
  const field=(curses,level=0,pre='')=>{start(W,W,script(curses,level)+'\n'+pre);until(1);return tokens(0)};
  const one=field(['ojamagic']);
  same(one.length,1,'base: 1 Ojama Token in your first Standby Phase');

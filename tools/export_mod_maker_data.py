@@ -46,8 +46,9 @@ def tokens():
     for t in rows:
         e = engine.get(str(t['id']))
         # Tokens that copy a monster's stats (Clone Token...) have none of their own: not offered. The relics' Machine
-        # Clone Token (190000059, user Dec 12) has 0/0 placeholders for the same reason.
-        if not e or t['id'] in seen or e['level'] <= 0 or e['attack'] < 0 or t['id'] == 190000059:
+        # Clone Token (190000059, user Dec 12) has 0/0 placeholders for the same reason. The Ojamagic curse's Ojama Tokens
+        # (190000060-61, Dec 20) are Ojama Trio's with the curse's text: the official one is already offered.
+        if not e or t['id'] in seen or e['level'] <= 0 or e['attack'] < 0 or t['id'] in (190000059, 190000060, 190000061):
             continue
         seen.add(t['id'])
         out.append(dict(id=t['id'], name=t['name'], race=name_of(int(e['race']), randomizer.RACES), attr=name_of(int(e['attribute']), randomizer.ATTRIBUTES),
