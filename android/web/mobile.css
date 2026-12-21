@@ -5739,7 +5739,7 @@ button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px 
  --paper:#dfdfdf url(assets/ui/paper/paper.webp);--board:#565656 url(assets/ui/paper/board.webp);--ink:#231f20;
  --btn-bg:var(--paper);--btn-line:#231f20;--btn-text:#111111;--btn-radius:0;--btn-active-bg:#231f20;--btn-active-line:#231f20;--btn-active-text:#ffffff;--btn-primary-bg:var(--paper);--btn-primary-text:#111111;--btn-press:brightness(.82);
  --btn-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1h10L6 7z' fill='%23111111'/%3E%3C/svg%3E");
- --completion-a:#ffffff;--completion-b:#9c9c9c;--completion-text:#ffffff;--phase-ready:#ffffff;--deck-level-halo:#ffffff;
+ --completion-a:#ffffff;--completion-b:#9c9c9c;--completion-text:#ffffff;--phase-ready:#111111;--deck-level-halo:#ffffff;
  --cs-tint:#4a4a4ae0;--cs-texture:none;
  --cs-panel-bg:#3a3a3a;--cs-panel-line:#ffffff;--cs-panel-top:2px solid #ffffff;--cs-panel-radius:0;--cs-panel-shadow:none;
  --cs-tile-line:#ffffff66;--cs-tile-radius:0;--cs-tile-shadow:none;--cs-tile-clip:none;
@@ -5981,6 +5981,12 @@ dialog.card-lookup::backdrop{background:#0006}
 :root[data-duel-theme="paper"] .card-lookup .lookup-head{background:none}
 :root[data-duel-theme="paper"] .card-lookup :is(small,small *){color:var(--paper-text,#111);opacity:1}
 :root[data-duel-theme="paper"] .card-lookup .lookup-close{background:var(--paper);color:var(--paper-text,#111);border:2px solid var(--ink,#111);border-radius:0;font-weight:800}
+/* Paper (user, Dec 21: "the load saves screen (or overwrites) has white on white text"): the save-slot windows (new run,
+   resume, overwrite), the duel log's highlighted actions (black on dark blue) and the phases you can go to now
+   (--phase-ready above, white on the paper buttons) are black on paper. */
+:root[data-duel-theme="paper"] .save-slot :is(.slot-number,.slot-detail,.slot-detail *,.slot-action,.save-slot-detail,small){color:var(--paper-text,#111)!important;text-shadow:none!important}
+:root[data-duel-theme="paper"] .duel-log .log-action{background:#fff6}
+:root[data-duel-theme="paper"] .duel-log .log-action small{color:var(--paper-text,#111)}
 /* Activation glow, option A (user, Dec 20: "go with option A", in "more white-ish yellow" light; Discord item 35, KidCas):
    a near-white rim with a wider two-layer white-yellow glow on everything that can be used or activated now.
    Same cost as before: box-shadow only, the same 2-step blink, no extra elements. Compatibility Mode and iOS web keep it still. */
