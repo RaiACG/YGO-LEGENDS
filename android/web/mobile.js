@@ -2393,7 +2393,7 @@ function activationReason(player,loc,seq,code){
  if(player!==0||!engine||!snapshot||engine.finished)return '';
  const c=card(code),f=loc===L.SZONE?snapshot.players[0]?.spells?.[seq]:null,me=snapshot.players[0]||{};
  const setTurnException=!!(f?.status&0x10)&&[...(me.spells||[]),...(me.monsters||[])].some(x=>x&&x.position&5&&SET_TURN_TEXT.test(card(x.code)?.desc||''));
- return activationBlock({setTurnException,type:c?.data?.type??engine.cards?.get?.(code)?.data?.type,desc:c?.desc,loc,seq,faceDown:!!f&&!(f.position&5),status:f?.status,pending:engine.pending,turnPlayer:engine.player,phase:engine.phase,lp:snapshot.lp?.[0]??engine.lp?.[0],spells:snapshot.players[0]?.spells,modifiers:engine.aiModifiers,relicName:k=>content.artifacts?.[k]?.[0],curseName:k=>content.curses?.[k]?.[0],M,L});
+ return activationBlock({setTurnException,type:c?.data?.type??engine.cards?.get?.(code)?.data?.type,desc:c?.desc,loc,seq,faceDown:!!f&&!(f.position&5),status:f?.status,pending:engine.pending,turnPlayer:engine.player,phase:engine.phase,lp:snapshot.lp?.[0]??engine.lp?.[0],spells:snapshot.players[0]?.spells,modifiers:engine.aiModifiers,relicName:k=>content.artifacts?.[k]?.[0],relicText:k=>content.artifacts?.[k]?.[2],curseName:k=>content.curses?.[k]?.[0],M,L});
 }
 // flag Dec 9 (c26c782639): the same greyed button for a monster of yours that cannot attack now (attackBlock).
 function attackReason(player,loc,seq){

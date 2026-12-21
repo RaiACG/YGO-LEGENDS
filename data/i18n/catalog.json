@@ -37042,5 +37042,11 @@
   "en": "Opponent Flip Summons a monster.",
   "kind": "exact",
   "ctx": "Blindfold boss curse, added 2026-12-21"
+ },
+ {
+  "group": "ui",
+  "en": "This card’s activation conditions aren’t met right now. It may be stopped by {0}.",
+  "kind": "pattern",
+  "ctx": "activation-reasons.js"
  }
 ]

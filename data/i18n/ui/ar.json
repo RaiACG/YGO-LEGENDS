@@ -6499,5 +6499,6 @@
  "Opponent Normal Summons a monster.": "استدعى الخصم وحشًا استدعاءً عاديًا.",
  "Opponent Tribute Summons a monster.": "استدعى الخصم وحشًا بالتضحية.",
  "Opponent Special Summons a monster.": "استدعى الخصم وحشًا استدعاءً خاصًا.",
- "Opponent Flip Summons a monster.": "استدعى الخصم وحشًا بالقلب."
+ "Opponent Flip Summons a monster.": "استدعى الخصم وحشًا بالقلب.",
+ "This card’s activation conditions aren’t met right now. It may be stopped by {0}.": "شروط تفعيل هذه البطاقة غير مستوفاة في الوقت الحالي. قد يكون {0} هو ما يمنعها."
 }

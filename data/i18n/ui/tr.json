@@ -6990,5 +6990,6 @@
  "Opponent Normal Summons a monster.": "Rakip bir canavarı Normal Çağırdı.",
  "Opponent Tribute Summons a monster.": "Rakip bir canavarı Feda Çağırması ile Çağırdı.",
  "Opponent Special Summons a monster.": "Rakip bir canavarı Özel Çağırdı.",
- "Opponent Flip Summons a monster.": "Rakip bir canavarı Çevirerek Çağırdı."
+ "Opponent Flip Summons a monster.": "Rakip bir canavarı Çevirerek Çağırdı.",
+ "This card’s activation conditions aren’t met right now. It may be stopped by {0}.": "Bu kartın etkinleştirme koşulları şu anda karşılanmıyor. {0} bunu engelliyor olabilir."
 }

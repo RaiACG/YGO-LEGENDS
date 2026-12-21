@@ -7032,5 +7032,6 @@
  "Opponent Normal Summons a monster.": "El adversario realiza una Invocación Normal de un monstruo.",
  "Opponent Tribute Summons a monster.": "El adversario realiza una Invocación de Sacrificio de un monstruo.",
  "Opponent Special Summons a monster.": "El adversario realiza una Invocación Especial de un monstruo.",
- "Opponent Flip Summons a monster.": "El adversario realiza una Invocación por Volteo de un monstruo."
+ "Opponent Flip Summons a monster.": "El adversario realiza una Invocación por Volteo de un monstruo.",
+ "This card’s activation conditions aren’t met right now. It may be stopped by {0}.": "Las condiciones de activación de esta carta no se cumplen ahora mismo. Puede que {0} lo esté impidiendo."
 }

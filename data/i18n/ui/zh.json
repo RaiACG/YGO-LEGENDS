@@ -7070,5 +7070,6 @@
  "Opponent Normal Summons a monster.": "对手通常召唤了怪兽。",
  "Opponent Tribute Summons a monster.": "对手上级召唤了怪兽。",
  "Opponent Special Summons a monster.": "对手特殊召唤了怪兽。",
- "Opponent Flip Summons a monster.": "对手反转召唤了怪兽。"
+ "Opponent Flip Summons a monster.": "对手反转召唤了怪兽。",
+ "This card’s activation conditions aren’t met right now. It may be stopped by {0}.": "现在不满足这张卡的发动条件。可能是{0}阻止了它。"
 }

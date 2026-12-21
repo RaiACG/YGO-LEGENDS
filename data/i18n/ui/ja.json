@@ -7068,5 +7068,6 @@
  "Opponent Normal Summons a monster.": "相手はモンスターを通常召喚した。",
  "Opponent Tribute Summons a monster.": "相手はモンスターをアドバンス召喚した。",
  "Opponent Special Summons a monster.": "相手はモンスターを特殊召喚した。",
- "Opponent Flip Summons a monster.": "相手はモンスターを反転召喚した。"
+ "Opponent Flip Summons a monster.": "相手はモンスターを反転召喚した。",
+ "This card’s activation conditions aren’t met right now. It may be stopped by {0}.": "今はこのカードの発動条件を満たしていません。{0}によって発動できない可能性があります。"
 }

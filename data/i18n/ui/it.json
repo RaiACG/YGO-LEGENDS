@@ -7013,5 +7013,6 @@
  "Opponent Normal Summons a monster.": "L'avversario evoca un mostro tramite Evocazione Normale.",
  "Opponent Tribute Summons a monster.": "L'avversario evoca un mostro tramite Evocazione Tributo.",
  "Opponent Special Summons a monster.": "L'avversario evoca un mostro tramite Evocazione Speciale.",
- "Opponent Flip Summons a monster.": "L'avversario evoca un mostro tramite Evocazione di Scoperta."
+ "Opponent Flip Summons a monster.": "L'avversario evoca un mostro tramite Evocazione di Scoperta.",
+ "This card’s activation conditions aren’t met right now. It may be stopped by {0}.": "Le condizioni di attivazione di questa carta non sono soddisfatte in questo momento. Potrebbe impedirlo {0}."
 }

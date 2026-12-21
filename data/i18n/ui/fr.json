@@ -7016,5 +7016,6 @@
  "Opponent Normal Summons a monster.": "L'adversaire invoque un monstre par Invocation Normale.",
  "Opponent Tribute Summons a monster.": "L'adversaire invoque un monstre par Invocation Sacrifice.",
  "Opponent Special Summons a monster.": "L'adversaire invoque un monstre par Invocation Spéciale.",
- "Opponent Flip Summons a monster.": "L'adversaire invoque un monstre par Invocation Flip."
+ "Opponent Flip Summons a monster.": "L'adversaire invoque un monstre par Invocation Flip.",
+ "This card’s activation conditions aren’t met right now. It may be stopped by {0}.": "Les conditions d’activation de cette carte ne sont pas remplies pour le moment. {0} l’en empêche peut-être."
 }

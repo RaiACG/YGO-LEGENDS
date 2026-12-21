@@ -6982,5 +6982,6 @@
  "Opponent Normal Summons a monster.": "Gegner beschwört ein Monster als Normalbeschwörung.",
  "Opponent Tribute Summons a monster.": "Gegner beschwört ein Monster als Tributbeschwörung.",
  "Opponent Special Summons a monster.": "Gegner beschwört ein Monster als Spezialbeschwörung.",
- "Opponent Flip Summons a monster.": "Gegner beschwört ein Monster als Flippbeschwörung."
+ "Opponent Flip Summons a monster.": "Gegner beschwört ein Monster als Flippbeschwörung.",
+ "This card’s activation conditions aren’t met right now. It may be stopped by {0}.": "Die Aktivierungsbedingungen dieser Karte sind gerade nicht erfüllt. Möglicherweise wird sie durch {0} verhindert."
 }
