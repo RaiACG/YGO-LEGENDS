@@ -17,7 +17,15 @@ export const ATTRIBUTES={EARTH:0x1,WATER:0x2,FIRE:0x4,WIND:0x8,LIGHT:0x10,DARK:0
 // "Token": a card only effects make (Duel.CreateToken); it lives in the duel data and the duel screen, never in packs,
 // decks or the Collection, like the game's own tokens (content.tokenCards).
 export const isToken=card=>card?.type==='Token';
-const MONSTER_TYPES={Token:0x4011,'Normal Monster':0x11,'Effect Monster':0x21,'Flip Effect Monster':0x200021,'Fusion Monster':0x41,'Ritual Monster':0x81,'Ritual Effect Monster':0xA1,'Spirit Monster':0x221,'Toon Monster':0x400021,'Union Effect Monster':0x421,'Gemini Monster':0x821};
+// Synchro, Xyz, Pendulum and Link Monsters load too (user, Dec 21: "make the modloader allow synchros, xyz and so on to be
+// added/loaded, even if the UI is not there for them"; Sairox's Mod Studio GX Expansion has 26 official Synchros). Their
+// summons come from their scripts (EDOPro's official ones for real cards); the duel screen and the CPU have no plans of
+// their own for them yet.
+const MONSTER_TYPES={Token:0x4011,'Normal Monster':0x11,'Effect Monster':0x21,'Flip Effect Monster':0x200021,'Fusion Monster':0x41,'Ritual Monster':0x81,'Ritual Effect Monster':0xA1,'Spirit Monster':0x221,'Toon Monster':0x400021,'Union Effect Monster':0x421,'Gemini Monster':0x821,
+ 'Synchro Monster':0x2021,'Synchro Tuner Monster':0x3021,'Xyz Monster':0x800021,'Pendulum Normal Monster':0x1000011,'Pendulum Effect Monster':0x1000021,'Link Monster':0x4000021};
+// A monster type the list above does not name ("Synchro Pendulum Effect Monster"...) keeps the EDOPro type number the mod
+// gives in "data": {"type": ...}, as long as that number is a monster's.
+const givenMonsterType=card=>{const t=Number(card?.data?.type);return Number.isInteger(t)&&t>0&&(t&1)?t:null};
 const SPELL_KINDS={Normal:0,'Quick-Play':0x10000,Continuous:0x20000,Equip:0x40000,Field:0x80000,Ritual:0x80};
 const TRAP_KINDS={Normal:0,Continuous:0x20000,Counter:0x100000};
 // Keys that only say where a card goes; they are not stored with the card.
@@ -39,7 +47,7 @@ const customSubtype=card=>{const s=cardSubtype(card);return s&&!(s.toLowerCase()
 export function typeBits(card){
  if(card.type==='Spell Card')return 0x2|(SPELL_KINDS[card.race]??0);
  if(card.type==='Trap Card')return 0x4|(TRAP_KINDS[card.race]??0);
- const base=MONSTER_TYPES[card.type];if(base===undefined)throw Error(`card ${card.id}: unknown type "${card.type}"`);
+ const base=MONSTER_TYPES[card.type]??givenMonsterType(card);if(base==null)throw Error(`card ${card.id}: unknown type "${card.type}" (give its EDOPro type number in "data": {"type": ...})`);
  // A Fusion Monster with an effect (blocks or a script) is an Effect Fusion, as on real cards.
  const sub=OFFICIAL_SUBTYPES[cardSubtype(card).toLowerCase()]??0;
  return (card.type==='Fusion Monster'&&(card.effects?.length||card.script)?base|0x20:base)|sub;
@@ -236,8 +244,25 @@ export function normalizePack(pack){
  for(const [id,r] of Object.entries(out.rarities))markRarity(out,id,Array.isArray(r)?r[0]:r);
  // A shop chance a mod sets is the share of shops that stock the pack (campaign_expansion.py: it takes a random slot).
  if('shop_chance' in out)out.shop_chance_slot=true;
+ // Packs from Sairox's Mod Studio (user, Dec 21): "slot_weights" (one {rarity: weight} per card slot) is the game's
+ // "slots" with a rarity per slot; "rarity_draw_weights" alone is one weighting for every card of the pack.
+ if(!out.slots&&!out.cards_per_pack)out.slots=studioSlots(out);
+ if(!out.slots)delete out.slots;
  delete out.starting;return out;
 }
+export function studioSlots(pack){
+ const row=w=>w&&typeof w==='object'&&!Array.isArray(w)?Object.fromEntries(Object.entries(w).filter(([,n])=>Number(n)>0).map(([k,n])=>[k,Number(n)])):null;
+ if(Array.isArray(pack.slot_weights)&&pack.slot_weights.length){
+  const slots=pack.slot_weights.map(row).filter(r=>r&&Object.keys(r).length).map(rarity=>({from:'any',count:1,rarity}));
+  if(slots.length)return slots;
+ }
+ const all=row(pack.rarity_draw_weights);
+ if(all&&Object.keys(all).length)return [{from:'any',count:Math.max(1,Math.min(30,Number(pack.size)||9)),rarity:all}];
+ return null;
+}
+// Packs only an online room's admin may give (Mod Studio "admin_only": Sairox Core's God Booster): the game has no
+// admin tools, so they are left out rather than joining the shop.
+export const adminOnlyPack=pack=>pack?.admin_only===true;
 
 // ---- The campaign files (campaign-files.json: {path: text}) -----------------------------------------------------------
 export function patchCampaign(files,mods,problems=[],{trusted=m=>!!m.trusted}={}){
@@ -255,7 +280,7 @@ export function patchCampaign(files,mods,problems=[],{trusted=m=>!!m.trusted}={}
   const patch=readJSON(mod.files,'packs.json');if(!patch)continue;
   const starting=(patch.add||[]).flatMap(p=>(p.starting||[]).map(s=>({pack:p.id,...s})));
   const before=new Map((read('data/packs.json')||[]).map(p=>[p.id,new Set(p.rare||[])]));
-  edit('data/packs.json',packs=>markPackPatch(applyPatch(packs,{...patch,add:(patch.add||[]).map(normalizePack)}),patch,before));
+  edit('data/packs.json',packs=>markPackPatch(applyPatch(packs,{...patch,add:(patch.add||[]).filter(p=>!adminOnlyPack(p)).map(normalizePack)}),patch,before));
   for(const s of starting)giveStartingPack(files,s,problems,mod);
  }
  // Starter and Structure Decks (starter-decks.json; user, 2026-12-09): the shop's deck offers, the Collection's

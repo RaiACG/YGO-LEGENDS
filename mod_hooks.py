@@ -53,6 +53,24 @@ def run(point, **context):
             problems.append(f"{mod['name']}: on_{point} failed.\n{traceback.format_exc(limit=3)}")
 
 
+def vetoed(point, **context):
+    """True when a trusted mod's on_<point>(**context) returns False (a failing hook is reported and does not veto)."""
+    if not enabled():
+        return False
+    for mod, module in _hook_modules():
+        fn = getattr(module, 'on_' + point, None)
+        if fn is None:
+            continue
+        try:
+            if fn(**context) is False:
+                return True
+        except Exception:
+            note = f"{mod['name']}: on_{point} failed.\n{traceback.format_exc(limit=3)}"
+            if note not in problems:
+                problems.append(note)
+    return False
+
+
 # ---- Commands (code/python/commands.py of a trusted mod; user, 2026-12-11) -------------------------------------------
 # A mod with screens of its own (a new game mode, like nguyendu's TCG Expansion modes) needs Python of its own and a save
 # of its own. The page sends command('mod:<mod id>:<name>', value); this calls dispatch(name, value, save) in the mod's
@@ -218,7 +236,9 @@ def _add_character(content, raw):
     # As an opponent (step 5): one deck per tier, by name (data/decks/index.json) or .ydk file name.
     opponent = raw.get('opponent')
     if opponent:
-        decks = list(opponent.get('decks') or [])
+        # Sairox's Mod Studio gives "deck_alternatives" (several decks per tier); the first of each tier is played.
+        alternatives = opponent.get('deck_alternatives')
+        decks = list(opponent.get('decks') or [g[0] for g in alternatives if isinstance(g, list) and g] if isinstance(alternatives, list) else opponent.get('decks') or [])
         if len(decks) != 3:
             raise ValueError(f'{c["name"]} as an opponent needs 3 decks (tiers 1, 2 and 3)')
         index = json.loads((ROOT / 'data/decks/index.json').read_text(encoding='utf8'))
@@ -226,6 +246,11 @@ def _add_character(content, raw):
         if missing:
             raise ValueError(f'{c["name"]} names decks that do not exist: {", ".join(missing)}')
         rows = [dict(character=cid, name=c['name'], tier=t + 1, deck=d) for t, d in enumerate(decks)]
+        # "limited_list": false lets this opponent's decks hold up to 3 of a card the Limited List limits. Mod Studio
+        # opponents (they give "deck_alternatives") are built that way (Sairox's GX Expansion, user Dec 21).
+        if opponent.get('limited_list') is False or (opponent.get('limited_list') is None and 'deck_alternatives' in opponent):
+            for row in rows:
+                row['ignore_limited_list'] = True
         content.FIXED_OPPONENTS[str(cid)] = rows
         content.GAME_DECKS[cid] = rows
     unlock = raw.get('unlock')
@@ -560,6 +585,49 @@ def _relic_files():
     return _relic_entries
 
 
+# Sairox's Mod Studio relics (user, Dec 21): relics.json "studio_effects", [{"kind", "amount", "filter"}], up to 4. A kind
+# is any of the game's relic effect kinds (artifact_effects.effect; "archetype_atk" takes an archetype code like "0xf" as
+# filter), or the Studio's own "archetype_szone_atk": face-up monsters of the archetype gain `amount` ATK for each monster
+# card of it face-up in your Spell & Trap Zone (Crystal Beasts). The game writes this Lua itself, so it needs no trust.
+STUDIO_SZONE_ATK = ('do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_UPDATE_ATTACK) '
+                    'e:SetTargetRange(LOCATION_MZONE,0) e:SetTarget(function(e,c) return c:IsFaceup() and c:IsSetCard({code}) end) '
+                    'e:SetValue(function(e,c) return {amount}*Duel.GetMatchingGroupCount(function(m) return m:IsFaceup() and '
+                    'm:IsSetCard({code}) and m:IsOriginalType(TYPE_MONSTER) end,c:GetControler(),LOCATION_SZONE,0,nil) end) '
+                    'Duel.RegisterEffect(e,0) end')
+
+
+def studio_effects_lua(specs):
+    if not specs:
+        return ''
+    if not isinstance(specs, list) or len(specs) > 4:
+        raise ValueError('"studio_effects" is a list of up to 4 {"kind", "amount", "filter"}')
+    out = []
+    for spec in specs:
+        if not isinstance(spec, dict):
+            raise ValueError('each of "studio_effects" is {"kind", "amount", "filter"}')
+        kind, code = str(spec.get('kind', '')), str(spec.get('filter', ''))
+        amount = int(spec.get('amount', 0))
+        if not 0 <= amount <= 10000:
+            raise ValueError('a studio effect\'s "amount" is 0-10000')
+        if kind in ('archetype_atk', 'archetype_szone_atk'):
+            try:
+                n = int(code, 16) if code.lower().startswith('0x') else int(code)
+            except ValueError:
+                n = 0
+            if not 0 < n <= 0xffff:
+                raise ValueError(f'"{kind}" needs an archetype code like "0xf" as "filter"')
+            code = '0x%x' % n
+        if kind == 'archetype_szone_atk':
+            out.append(STUDIO_SZONE_ATK.format(code=code, amount=amount))
+            continue
+        from artifact_effects import effect
+        lua = effect(kind, amount, code)
+        if not lua:
+            raise ValueError(f'there is no relic effect "{kind}"')
+        out.append(lua)
+    return '\n'.join(out)
+
+
 def relics_reloaded(content):
     """Adds and changes mod relics (called at the end of content.reload_tuning, after the game's own relics)."""
     entries = _relic_files()
@@ -586,16 +654,18 @@ def relics_reloaded(content):
                     raise ValueError(f'"{key}" cannot be both a shadow relic and a fused relic')
                 # Effects made of relic blocks (mod_relic_blocks.py): the game writes their Lua, so no code is needed.
                 blocks = raw.get('blocks')
-                effect = 'mod_lua' if key in lua or blocks else str(raw.get('effect', ''))
+                # Sairox's Mod Studio: "studio_effects" (game effect kinds beside the blocks); the game writes their Lua.
+                studio = studio_effects_lua(raw.get('studio_effects'))
+                effect = 'mod_lua' if key in lua or blocks or studio else str(raw.get('effect', ''))
                 if effect not in effects and effect != 'mod_lua':
                     raise ValueError(f'the relic "{key}" uses the effect "{effect}", which does not exist')
                 if blocks:
                     import mod_relic_blocks
-                    RELIC_LUA[key] = mod_relic_blocks.lua(blocks)
+                    RELIC_LUA[key] = mod_relic_blocks.lua(blocks) + ('\n' + studio if studio else '')
                     _keep_blocks(key, blocks)
                     raw = dict(raw, description=raw.get('description') or mod_relic_blocks.text(blocks))
                 elif effect == 'mod_lua':
-                    RELIC_LUA[key] = lua[key]
+                    RELIC_LUA[key] = '\n'.join(part for part in (lua.get(key, ''), studio) if part)
                 if key in python:
                     _relic_python(mod, key, python[key])
                 # Fused relics with no price take their pieces' (install_fusions); others default to 80.
@@ -1407,6 +1477,50 @@ def run_ended(run, profile, won):
             _code(rule, run, {'when': 'run_won' if won else 'run_lost', 'won': won, 'profile': profile})
     for name, n in (run.pop('mod_counts', None) or {}).items():
         profile['mod:' + name] = int(profile.get('mod:' + name, 0)) + int(n)
+
+
+def _tiers_of(c):
+    """A mod opponent's tiers: characters.json "tiers" (or Mod Studio's "studio_tiers"), else every tier."""
+    tiers = c.get('tiers', c.get('studio_tiers'))
+    if not isinstance(tiers, list):
+        return None
+    out = set()
+    for t in tiers:
+        try:
+            out.add(int(t))
+        except (TypeError, ValueError):
+            pass
+    return out or None
+
+
+def opponent_filter(run, ids, boss):
+    """Who may come in this duel, before the screen is drawn (campaign_expansion.route_choices). A mod opponent keeps to
+    its "tiers" (1-3; Mod Studio "studio_tiers") and "boss": false (Mod Studio "boss_allowed": false) keeps it out of
+    boss duels. Then every trusted mod's on_opponents(run, ids, boss) may take ids out of the list (Sairox's eras, user
+    Dec 21). An empty result keeps the list as it was, so a duel always has someone to face."""
+    if not enabled() or not ids:
+        return ids
+    import content
+    out = list(ids)
+    if not run.get('loop'):
+        tier = min(3, content.deck_round(run) // 3 + 1)
+        kept = []
+        for i in out:
+            c = content.CHARACTERS[i] if isinstance(i, int) and 0 <= i < len(content.CHARACTERS) else {}
+            if not c.get('mod_key'):
+                kept.append(i)
+                continue
+            tiers = _tiers_of(c)
+            if tiers is not None and tier not in tiers:
+                continue
+            if boss and (c.get('boss') is False or c.get('boss_allowed') is False):
+                continue
+            kept.append(i)
+        out = kept or out
+    before = list(out)
+    run_hook = globals()['run']
+    run_hook('opponents', run=run, ids=out, boss=boss)
+    return out or before
 
 
 def route_override(run, choices, boss):

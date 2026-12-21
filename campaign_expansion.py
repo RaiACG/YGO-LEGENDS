@@ -86,6 +86,9 @@ def shop_relic_eligible(run,key):
  # Relics a mod removes are never offered (mod_hooks.py relics.json "remove"); saved runs keep theirs.
  import mod_hooks
  if key in mod_hooks.REMOVED_RELICS:return False
+ # A trusted mod's on_relic_allowed(run, key) returning False keeps the relic out of this run's offers (user, Dec 21:
+ # Sairox's era relics, sold one era at a time).
+ if mod_hooks.vetoed('relic_allowed',run=run,key=key):return False
  # Relics a mod locks behind an achievement (mod_unlocks.py) wait until it is done.
  import mod_unlocks
  if mod_unlocks.LOCKS and not mod_unlocks.available('relic',key):return False
@@ -348,6 +351,8 @@ def install(g):
   choices+=[i for i in eligible if (i in TIER_EXCLUSIVE_OPPONENTS or i in UC_OPPONENTS) and i not in choices]
   # Mods name who may come in which duel (mod_hooks.route_override); the tier check below still applies.
   import mod_hooks
+  # A mod opponent's own tiers and boss rule ("tiers", "boss": false) and mods' on_opponents hooks (mod_hooks.opponent_filter).
+  if not tutorial:eligible=mod_hooks.opponent_filter(run,eligible,boss)
   choices=mod_hooks.route_override(run,choices,boss)
   choices=[i for i in choices if i in eligible]
   defeated=set(run.get('defeated_opponents',[]))|set(avoid)
@@ -862,7 +867,7 @@ def install(g):
   unlocked=set(p['unlocked'])|{0,1}
   for i in PLAYABLE_IDS[2:]:
    metric,target=unlock_rule(i)
-   value=(int(metric.split(':')[1]) in p['won_as']) if metric.startswith('won_as:') else p.get(metric,0)
+   value=unlocks.won_as(metric,p['won_as']) if metric.startswith('won_as:') else p.get(metric,0)
    if value>=target:unlocked.add(i)
   run['unlocks_earned']=sorted(set(run.get('unlocks_earned',[]))|(unlocked-set(p['unlocked'])))
   p['unlocked']=sorted(unlocked);unlocks.award(p,run,run.get('opponent') if won else None)

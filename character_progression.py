@@ -83,7 +83,7 @@ def free_tournament_duel(game,profile,value):
  unlocked=set(profile.get('unlocked',[]))|{0,1}
  for i in content.PLAYABLE_IDS[2:]:
   metric,target=game.unlock_rule(i)
-  have=(int(metric.split(':')[1]) in profile.get('won_as',[])) if metric.startswith('won_as:') else profile.get(metric,0)
+  have=__import__('unlocks').won_as(metric,profile.get('won_as',[])) if metric.startswith('won_as:') else profile.get(metric,0)
   if have>=target:unlocked.add(i)
  profile['unlocked']=sorted(unlocked)
  completed=[dict(id=x['id'],name=x['name'],reward=x['reward']) for x in achievement_model.entries(profile) if x['done'] and x['id'] not in previous and not x['id'].startswith('sleeve:')]
