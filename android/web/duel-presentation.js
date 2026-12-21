@@ -278,3 +278,6 @@ export function collectorResponseOverlay(snapshot,isCollector){
 // True when a hand pick lists every card a reveal showed, so the separate reveal window can be skipped.
 // Amazoness Chain Master reveals the whole hand but picks only monsters, so its reveal is shown.
 export function revealInPick(cards,selects=[]){const key=c=>`${c.controller}:${c.location}:${c.sequence}`,listed=new Set(selects.map(key));return (cards||[]).every(c=>listed.has(key(c)))}
+// "Question": "When activating this card, your opponent cannot check cards in the Graveyard" (user Nov 28, CITYDRIVER; Discord
+// Dec 21: still open in Draft). While its name is asked, the asked player cannot open the other player's Graveyard (showPile).
+export function questionHidesGrave(duel,player){const m=duel?.pending;return !!m&&m.type===Message.ANNOUNCE_CARD&&m.player!==player&&duel.name?.(duel.effect?.code)==='Question'}

@@ -392,7 +392,10 @@ export class MobileDuel extends DuelEngine {
    const ordeal=this.name(this.effect?.code)==='Ordeal of a Traveler';
    const cards=(m.cards||[]).filter(c=>c.location===L.HAND&&(ordeal||c.controller!==0)&&c.code);
    if(ordeal&&cards.length){const text='Ordeal revealed '+cards.map(c=>this.name(c.code)).join(', ');this.logs.unshift(text);this.visuals.push({kind:'reveal',cards:cards.map(c=>({...c})),text});}
-   if(!ordeal&&m.player===0){const shown=(m.cards||[]).filter(c=>c.code);if(shown.length)this.visuals.push({kind:'reveal',audience:0,cards:shown.map(c=>({...c})),text:(this.effect?.code?this.name(this.effect.code):'Card effect')+' — revealed cards'});}
+   // PvP (Draft, Ultimate Collector): engine player 1 is the guest, not a CPU, so a card shown to it gets its cue too
+   // (TagDuel.cuesFor keeps a cue for its audience only). Discord, review Dec 21 (CITYDRIVER, Nori): the host's Sangan and
+   // Witch of the Black Forest searches never showed on the guest's screen; the guest's showed on the host's.
+   if(!ordeal&&(m.player===0||this.pvp&&m.player===1)){const shown=(m.cards||[]).filter(c=>c.code);if(shown.length)this.visuals.push({kind:'reveal',audience:m.player,cards:shown.map(c=>({...c})),text:(this.effect?.code?this.name(this.effect.code):'Card effect')+' — revealed cards'});}
   }
   this.ordealMemory(m);
   this.handMemory(m);

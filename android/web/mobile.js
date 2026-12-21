@@ -157,7 +157,7 @@ function openAndroidUpdate(){const native=window.ShadowNative;if(native.openUpda
 
 import {showNetStatus,hideNetStatus} from './net-status.js';
 import {decorateShop,modShopItem,modShopInfo} from './mod-shop-ui.js';
-import {collectorResponseOverlay,automaticChainResponse,chainWindowAllowed,liveCardFacts,waitForTossStart,mandatoryChainResponse,forcedCancelResponse,revealInPick,relicTriggerIndex} from './duel-presentation.js';
+import {collectorResponseOverlay,automaticChainResponse,chainWindowAllowed,liveCardFacts,waitForTossStart,mandatoryChainResponse,forcedCancelResponse,revealInPick,relicTriggerIndex,questionHidesGrave} from './duel-presentation.js';
 import {smartContext} from './smart_policy.js';
 
 import {playlists,duelTheme} from './music-config.js';
@@ -3596,6 +3596,7 @@ function riteSpellsMarkup(player,kind){
 // A watched CPU duel (watchPresenter) shows each side under its duelist's name, and both Decks and Extra Decks (Xaddgx, Dec 15).
 const watchedName=player=>tagUI?.watching?snapshot?.tag?.names?.[player]?.[0]||'':'';
 function showPile(player,kind){previewLocation=null;
+ if(kind==='grave'&&!tagUI?.watching&&questionHidesGrave(engine,player))return toast('This pile is hidden.');
  if(kind==='deck'&&tagUI?.watching)return showDeckList(player);
  // The Deck stays hidden; it only lists the cards that can Special Summon themselves from it right now.
  if(kind==='deck'){const summons=busy?[]:pileSummons(player,'deck');if(!summons.length)return toast('This pile is hidden.');return dialog('Special Summon from your Deck',`<div class="cardgrid pile-inspection">${summons.map(c=>`<div>${cardButton(c.code,`data-inspect="${c.code}"`)}${legalCardActions(0,L.DECK,c.sequence,c.code).map(a=>`<button data-do="pile-action" data-address="0,${L.DECK},${c.sequence},${c.code}" data-action="${a.response.action}" data-index="${a.response.index}">${esc(a.label.split(' · ')[0])}</button>`).join('')}</div>`).join('')}</div>`)}
