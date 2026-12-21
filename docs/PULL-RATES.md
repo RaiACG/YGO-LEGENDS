@@ -1,12 +1,26 @@
-# Real pull rates
+# Pull rates of the real sets
 
 Malchior asked on Discord for the real packs to use their real pull rates. User, Dec 19: "look up real pull rates for the real packs (all of the real packs) and incorporate them 1 to 1 in this game".
+
+## Game rates (since Dec 21)
+
+0.2.65 used the real rates below 1 to 1. Then the user decided (Dec 21) that rare cards "should still be less frequent than common cards but they should appear more than in irl pack pulls". Every card keeps its rarity. Only the rare slot's odds changed. They now sit between the real rates and the pre-0.2.65 game, where any rare-list card was equally likely:
+
+| Packs | Rare | Super Rare | Ultra Rare | Secret Rare | Ultimate Rare |
+|---|---|---|---|---|---|
+| EN-LOB to EN-AST (11 sets) | 50.5% | 1:3.5 (28.6%) | 1:7 (14.3%) | 1:15 (6.7%) | n/a |
+| EN-SOD, EN-RDS, EN-FET | 50.5% | 1:3.5 (28.6%) | 1:7 (14.3%) | n/a | 1:15 (6.7%) |
+| JP-BE2, JP-EE2, EN-DB1, EN-DR1 | 54.8% | 1:3.5 (28.6%) | 1:6 (16.7%) | n/a | n/a |
+
+In every set, each rarity comes up less often than the one below it: Common (8 of 9 cards) > Rare > Super > Ultra > Secret/Ultimate. The real Ultimate Rare (about 1:12) was more common than the real Ultra Rare (1:24), so the game made it the rarest instead. Compared with real packs, 10 LOB-era packs hold about 5 Super-or-better cards instead of 3.75, 2.1 Ultra-or-better instead of 1.25, and 0.67 Secret Rares instead of 0.42.
+
+`pull_rates` in `data/packs.json` holds the game rates. `pull_rates_source` and the table under "Real rates" below keep the real ones. `tools/test_pull_rates_dec20.py` checks the order and the rates.
 
 ## How the game uses them
 
 A booster in the game has 9 cards: 1 rare slot, up to 3 Normal Monsters, and Commons. That stays the same for every pack.
 
-A real set's pack has `pull_rates` in `data/packs.json`, for example `{"Super Rare": 4, "Ultra Rare": 12, "Secret Rare": 24}`. Its rare slot works like this:
+A real set's pack has `pull_rates` in `data/packs.json`, for example `{"Super Rare": 3.5, "Ultra Rare": 7, "Secret Rare": 15}`. Its rare slot works like this:
 
 1. The game rolls the rarity first. Each listed rarity comes up in 1 of N packs. A Rare comes up in the rest.
 2. Then it picks a card printed at that rarity in that set (`rarities` in `data/packs.json`), with the usual card weights.
@@ -21,7 +35,7 @@ The code is `card_rarity.premium_weights` and `choose_premium`. `campaign_expans
 
 The game's own packs (character packs, Custom packs, the Millennium Puzzle packs) do not use real pull rates and stay as they were.
 
-## Rates used
+## Real rates (used 1 to 1 in 0.2.65 only)
 
 | Packs | Real pack | Rare slot | Super Rare | Ultra Rare | Secret Rare | Ultimate Rare | Basis |
 |---|---|---|---|---|---|---|---|

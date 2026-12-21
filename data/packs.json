@@ -564,11 +564,11 @@
     ],
     "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 12,
-      "Secret Rare": 24
+      "Super Rare": 3.5,
+      "Ultra Rare": 7,
+      "Secret Rare": 15
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-MRD",
@@ -1213,11 +1213,11 @@
     ],
     "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 12,
-      "Secret Rare": 24
+      "Super Rare": 3.5,
+      "Ultra Rare": 7,
+      "Secret Rare": 15
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-MRL",
@@ -1692,11 +1692,11 @@
     ],
     "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 12,
-      "Secret Rare": 24
+      "Super Rare": 3.5,
+      "Ultra Rare": 7,
+      "Secret Rare": 15
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-PSV",
@@ -2175,11 +2175,11 @@
     ],
     "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 12,
-      "Secret Rare": 24
+      "Super Rare": 3.5,
+      "Ultra Rare": 7,
+      "Secret Rare": 15
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-LON",
@@ -2658,11 +2658,11 @@
     ],
     "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 12,
-      "Secret Rare": 24
+      "Super Rare": 3.5,
+      "Ultra Rare": 7,
+      "Secret Rare": 15
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-LOD",
@@ -3125,11 +3125,11 @@
     ],
     "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 12,
-      "Secret Rare": 24
+      "Super Rare": 3.5,
+      "Ultra Rare": 7,
+      "Secret Rare": 15
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-PGD",
@@ -3620,11 +3620,11 @@
     ],
     "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 12,
-      "Secret Rare": 24
+      "Super Rare": 3.5,
+      "Ultra Rare": 7,
+      "Secret Rare": 15
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-MFC",
@@ -4115,11 +4115,11 @@
     ],
     "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 12,
-      "Secret Rare": 24
+      "Super Rare": 3.5,
+      "Ultra Rare": 7,
+      "Secret Rare": 15
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-DCR",
@@ -4614,11 +4614,11 @@
     ],
     "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 12,
-      "Secret Rare": 24
+      "Super Rare": 3.5,
+      "Ultra Rare": 7,
+      "Secret Rare": 15
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-IOC",
@@ -5125,11 +5125,11 @@
     ],
     "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 12,
-      "Secret Rare": 24
+      "Super Rare": 3.5,
+      "Ultra Rare": 7,
+      "Secret Rare": 15
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-TP4",
@@ -35059,10 +35059,10 @@
     "rarity_source": "Original set printings; YGOJSON",
     "source_set": "803064a6-5420-4fb6-bc27-9ad50f8a7eed",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 8
+      "Super Rare": 3.5,
+      "Ultra Rare": 6
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: not published for this set; taken from its Japanese twin series Beginner's / Expert Edition (Super Rare 1:4, Ultra Rare 1:8)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: not published for this set; taken from its Japanese twin series Beginner's / Expert Edition (Super Rare 1:4, Ultra Rare 1:8)"
   },
   {
     "id": "EN-DB1",
@@ -36148,10 +36148,10 @@
     "rarity_source": "Original set printings; YGOJSON",
     "source_set": "1cfd0a12-ab9b-4872-aca9-92e2eff2fc68",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 8
+      "Super Rare": 3.5,
+      "Ultra Rare": 6
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: not published for this set; taken from its Japanese twin series Beginner's / Expert Edition (Super Rare 1:4, Ultra Rare 1:8)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: not published for this set; taken from its Japanese twin series Beginner's / Expert Edition (Super Rare 1:4, Ultra Rare 1:8)"
   },
   {
     "id": "EN-FET",
@@ -36462,11 +36462,11 @@
     "rarity_source": "Original set printings; YGOJSON",
     "source_set": "a5cc866a-c006-47a0-bf36-4c06d1e7d71f",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 24,
-      "Ultimate Rare": 12
+      "Super Rare": 3.5,
+      "Ultra Rare": 7,
+      "Ultimate Rare": 15
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 1 Rare-or-better per pack; Super Rare 1:4 (Core Booster table), Ultra Rare 1:24 (Yugipedia, Ultra Rare), Ultimate Rare about 1:12 (player box reports, not official)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: 1 Rare-or-better per pack; Super Rare 1:4 (Core Booster table), Ultra Rare 1:24 (Yugipedia, Ultra Rare), Ultimate Rare about 1:12 (player box reports, not official)"
   },
   {
     "id": "EN-RDS",
@@ -36777,11 +36777,11 @@
     "rarity_source": "Original set printings; YGOJSON",
     "source_set": "bb2a585a-a3ab-4bf9-b8e4-7aa61e9b643f",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 24,
-      "Ultimate Rare": 12
+      "Super Rare": 3.5,
+      "Ultra Rare": 7,
+      "Ultimate Rare": 15
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 1 Rare-or-better per pack; Super Rare 1:4 (Core Booster table), Ultra Rare 1:24 (Yugipedia, Ultra Rare), Ultimate Rare about 1:12 (player box reports, not official)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: 1 Rare-or-better per pack; Super Rare 1:4 (Core Booster table), Ultra Rare 1:24 (Yugipedia, Ultra Rare), Ultimate Rare about 1:12 (player box reports, not official)"
   },
   {
     "id": "EN-SOD",
@@ -37092,11 +37092,11 @@
     "rarity_source": "Original set printings; YGOJSON",
     "source_set": "b1a60552-e024-4348-99ea-1a1dd5454d1d",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 24,
-      "Ultimate Rare": 12
+      "Super Rare": 3.5,
+      "Ultra Rare": 7,
+      "Ultimate Rare": 15
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 1 Rare-or-better per pack; Super Rare 1:4 (Core Booster table), Ultra Rare 1:24 (Yugipedia, Ultra Rare), Ultimate Rare about 1:12 (player box reports, not official)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: 1 Rare-or-better per pack; Super Rare 1:4 (Core Booster table), Ultra Rare 1:24 (Yugipedia, Ultra Rare), Ultimate Rare about 1:12 (player box reports, not official)"
   },
   {
     "id": "EN-AST",
@@ -37607,11 +37607,11 @@
       "56433456": 3
     },
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 12,
-      "Secret Rare": 24
+      "Super Rare": 3.5,
+      "Ultra Rare": 7,
+      "Secret Rare": 15
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "JP-BE2",
@@ -38697,10 +38697,10 @@
     "rarity_source": "Original set printings; YGOJSON",
     "source_set": "000f0093-1847-4db7-a315-5bd07f055c7a",
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 8
+      "Super Rare": 3.5,
+      "Ultra Rare": 6
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: Super Rare 1:4, Ultra Rare 1:8, Rare otherwise (2005 Japanese box analysis, protan.michikusa.jp; not official)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: Super Rare 1:4, Ultra Rare 1:8, Rare otherwise (2005 Japanese box analysis, protan.michikusa.jp; not official)"
   },
   {
     "id": "JP-EE2",
@@ -39685,10 +39685,10 @@
       "56433456": 3
     },
     "pull_rates": {
-      "Super Rare": 4,
-      "Ultra Rare": 8
+      "Super Rare": 3.5,
+      "Ultra Rare": 6
     },
-    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: Super Rare 1:4, Ultra Rare 1:8, Rare otherwise (2005 Japanese box analysis, protan.michikusa.jp; not official)"
+    "pull_rates_source": "Game pull rates (user, Dec 21: rarer than Rare comes up more often than in real packs, Super 1:3.5 / Ultra 1:7 or 1:6 / Secret or Ultimate 1:15), docs/PULL-RATES.md. Real ones: Super Rare 1:4, Ultra Rare 1:8, Rare otherwise (2005 Japanese box analysis, protan.michikusa.jp; not official)"
   },
   {
     "id": "JP-LEC",
