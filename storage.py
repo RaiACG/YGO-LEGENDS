@@ -188,6 +188,9 @@ def reset_progress():
  for name,value in [('profile.json',fresh),('registered-cards.json',{'cards':[]}),('run.json',None),('run-2.json',None),('run-3.json',None),('run-slots.json',{'active':1})]:
   write(ROOT/name,value)
   write((ROOT/name).with_suffix('.bak'),value)
+ # Discord, review Dec 21 (Maxx Saigen): Link devices only ever merges unlocks, so the next sync brought the deleted progress
+ # back from the link. Deleting progress unlinks this device; the other linked devices keep theirs.
+ if (ROOT/'device-sync.json').exists():write(ROOT/'device-sync.json',{})
 
 
 def run_path(slot=None):
