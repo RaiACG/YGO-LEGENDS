@@ -6219,6 +6219,8 @@
   "{n1}:": "{n1}:",
   "{r1} monsters on the field cannot be targeted by card effects.": "{r1} Sahadaki canavarlar kart efektleriyle hedef alınamaz.",
   "{r1} monsters you control gain {n1} ATK.": "Kontrol ettiğiniz {r1} canavarlar {n1} SLD kazanır.",
-  "{r1}, {r2}, and {r3} monsters you control inflict piercing Battle Damage when they attack Defense Position monsters.": "Kontrolünüzdeki {r1}, {r2} ve {r3} canavarları, Savunma Konumundaki canavarlara saldırdıklarında delici Savaş Hasarı verirler."
+  "{r1}, {r2}, and {r3} monsters you control inflict piercing Battle Damage when they attack Defense Position monsters.": "Kontrolünüzdeki {r1}, {r2} ve {r3} canavarları, Savunma Konumundaki canavarlara saldırdıklarında delici Savaş Hasarı verirler.",
+  "When a Spell/Trap Card is activated:": "Bir Büyü/Tuzak Kartı etkinleştirildiğinde:",
+  "When a Spell/Trap Card is activated,": "Bir Büyü/Tuzak Kartı etkinleştirildiğinde,"
  }
 }

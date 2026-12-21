@@ -45,6 +45,6 @@ await click({relatedInspect:String(orchisId)});assert.equal(inspected,orchisId,'
 
 // The window keeps Where to Find and adds the tab after it.
 const mobile=fs.readFileSync(new URL('./web/mobile.js',import.meta.url),'utf8');
-assert.match(mobile,/setupInspectTabs\(id,screen==='collection'/);assert.match(mobile,/aria-controls="related-cards-panel">Related Cards/);
+assert.match(mobile,/setupInspectTabs\(id,!lesson\)/,'every card window but the tutorial\'s gets the tabs (62fd5561)');assert.match(mobile,/aria-controls="related-cards-panel">Related Cards/);
 for(const lang of ['de','es','fr','it','ja','ko','pt','zh']){const ui=JSON.parse(fs.readFileSync(new URL(`../data/i18n/ui/${lang}.json`,import.meta.url),'utf8'));for(const k of ['Related Cards','Mentions this card','Mentioned by this card','{0} in deck'])assert.ok(ui[k],`${lang} ${k}`)}
 console.log('related cards ok');

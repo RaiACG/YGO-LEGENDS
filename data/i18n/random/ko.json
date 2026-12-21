@@ -6219,6 +6219,8 @@
   "{n1}:": "{n1}:",
   "{r1} monsters on the field cannot be targeted by card effects.": "필드의 {r1} 몬스터는 카드의 효과의 대상이 되지 않는다.",
   "{r1} monsters you control gain {n1} ATK.": "자신 필드의 {r1} 몬스터의 공격력은 {n1} 올린다.",
-  "{r1}, {r2}, and {r3} monsters you control inflict piercing Battle Damage when they attack Defense Position monsters.": "자신 필드의 {r1}, {r2}, {r3} 몬스터가 수비 표시 몬스터를 공격했을 때, 그 수비력을 공격력이 넘은 만큼 상대에게 전투 데미지를 준다."
+  "{r1}, {r2}, and {r3} monsters you control inflict piercing Battle Damage when they attack Defense Position monsters.": "자신 필드의 {r1}, {r2}, {r3} 몬스터가 수비 표시 몬스터를 공격했을 때, 그 수비력을 공격력이 넘은 만큼 상대에게 전투 데미지를 준다.",
+  "When a Spell/Trap Card is activated:": "마법 / 함정 카드가 발동했을 때,",
+  "When a Spell/Trap Card is activated,": "마법 / 함정 카드가 발동했을 때,"
  }
 }

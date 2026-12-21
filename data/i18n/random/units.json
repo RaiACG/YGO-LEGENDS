@@ -6218,5 +6218,7 @@
 {"key": "Special Summon {n1} {a1} {r1} monster from your Deck or GY.", "count": 0, "example": "Special Summon 1 DARK Spellcaster monster from your Deck or GY."},
 {"key": "Special Summon {n1} {a1} {r1} monster from your Deck or GY, then", "count": 0, "example": "Special Summon 1 DARK Spellcaster monster from your Deck or GY, then draw 1 card."},
 {"key": "You can Special Summon {n1} {a1} {r1} monster from your Deck or GY.", "count": 0, "example": "You can Special Summon 1 DARK Spellcaster monster from your Deck or GY."},
-{"key": "You can Special Summon {n1} {a1} {r1} monster from your Deck or GY, then", "count": 0, "example": "Once per turn: You can Special Summon 1 DARK Spellcaster monster from your Deck or GY, then draw 1 card."}
+{"key": "You can Special Summon {n1} {a1} {r1} monster from your Deck or GY, then", "count": 0, "example": "Once per turn: You can Special Summon 1 DARK Spellcaster monster from your Deck or GY, then draw 1 card."},
+{"key":"When a Spell/Trap Card is activated:","count":2,"example":"When a Spell/Trap Card is activated: Discard 1 Spell Card; negate the activation, and if you do, destroy that card."},
+{"key":"When a Spell/Trap Card is activated,","count":2,"example":"When a Spell/Trap Card is activated, you can discard 1 Spell Card to negate the activation, and if you do, destroy that card."}
 ]

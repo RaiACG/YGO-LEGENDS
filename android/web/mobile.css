@@ -2179,9 +2179,6 @@ button.navigation-icon-button>.navigation-icon{display:block;width:25px;height:2
  .duel:has(>.portrait-relics){grid-template-rows:minmax(130px,1fr) auto minmax(0,1.75fr)!important}
  .portrait-relics .active-relic-strip{flex:1;min-width:0}.active-curse-strip{order:2;max-width:32%;max-height:15dvh;flex-wrap:wrap;align-content:start}
 }
-@media(hover:hover) and (pointer:fine) and (min-width:1024px){.inspection .card-text{font-size:17px}.inspection .badges{font-size:13px}.inspect-effect{font-size:17px;line-height:1.5}}
-/* Level 6: a rainbow that rolls across the roster. The portrait layer slides on the compositor (no repaints);
-   each column is out of phase so neighbours differ. One period spans two portrait widths. */
 /* Discord Dec 19 #26 (GreatBabySas, Retroid Pocket 4 Pro): an Android System WebView older than Chrome 105 has no :has(),
    so the duel never got its relic column (landscape) or relic row (portrait) from the rules above: the relic rail took
    the whole right side and the field dropped under the card preview in a 22% strip; in portrait the field and the rail
@@ -2199,6 +2196,9 @@ button.navigation-icon-button>.navigation-icon{display:block;width:25px;height:2
 }
 /* The same WebViews have no dvh (Chrome 108), which dropped the duel's height:100dvh; #app follows the window instead. */
 @supports not (height:1dvh){.duel{height:100%}}
+@media(hover:hover) and (pointer:fine) and (min-width:1024px){.inspection .card-text{font-size:17px}.inspection .badges{font-size:13px}.inspect-effect{font-size:17px;line-height:1.5}}
+/* Level 6: a rainbow that rolls across the roster. The portrait layer slides on the compositor (no repaints);
+   each column is out of phase so neighbours differ. One period spans two portrait widths. */
 .character-select-page .portrait[data-completed-level="6"]{background:#0a1a20;border-color:#fff;box-shadow:0 0 10px #ff8fd6aa,0 0 4px #9fe8ff,inset 0 0 12px 3px #ffffffaa}
 .character-select-page .portrait[data-completed-level="6"]::before{content:"";position:absolute;pointer-events:none;inset:0 auto 0 0;width:400%;z-index:-1;border-radius:0;box-shadow:none;opacity:1;background:linear-gradient(90deg,#ff4f8b,#ff9f43,#ffe45c,#5cf08f,#45c8ff,#8f6bff,#ff5fd2,#ff4f8b) 0 0/50% 100% repeat-x;will-change:transform;animation:roster-rainbow 6s linear infinite}
 .character-select-page .portrait[data-completed-level="6"]::after{background:linear-gradient(110deg,transparent 42%,#ffffff2e 47%,#ffffffaa 50%,#ffffff2e 53%,transparent 58%)}
@@ -2228,12 +2228,12 @@ button.navigation-icon-button>.navigation-icon{display:block;width:25px;height:2
 /* Phone landscape: DNA Rewrite's 21 Types in 3 rows of 7. */
 @media(max-height:480px){#modal .type-choice-grid.race-choice{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#modal .type-choice-grid.race-choice button{min-height:0;padding:5px 2px;gap:3px;font-size:11px}#modal .type-choice-grid.race-choice .genre-icon{width:30px;height:30px}}
 .draft-scroll .cardbtn .new-card-marker{inset:-7px auto auto 3px;width:auto;max-width:none;background:none;border:0;border-radius:0;box-shadow:none;color:#ffffff;padding:0;font-size:11px;font-weight:800;line-height:1.2;text-shadow:0 1px 3px #000,1px 0 2px #000;z-index:4;pointer-events:none}
-.draft-scroll .cardgrid{padding-top:9px;row-gap:14px}
-/* Phones fit more of the deck on screen, in solo, Tag and Collector decks alike. */
-@media(orientation:landscape) and (max-height:500px){:is(.draft-scroll,.collector-deck-editor) .cardgrid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));column-gap:6px}}
 /* Discord Dec 19 #16: "NOUVEAU" ran across the next card. Every language has a word of 4 letters at most now, and the
    badge never grows past its own card. */
 .new-card-marker,.draft-scroll .cardbtn .new-card-marker{white-space:nowrap;overflow:hidden;max-width:calc(100% - 6px)}
+.draft-scroll .cardgrid{padding-top:9px;row-gap:14px}
+/* Phones fit more of the deck on screen, in solo, Tag and Collector decks alike. */
+@media(orientation:landscape) and (max-height:500px){:is(.draft-scroll,.collector-deck-editor) .cardgrid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));column-gap:6px}}
 @media(orientation:portrait) and (max-width:480px){:is(.draft-scroll,.collector-deck-editor) .cardgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .draft-scroll .cardbtn{overflow:visible}
 /* Curses and relics share one rail; only the rail scrolls, without visible chrome. */
@@ -2556,13 +2556,13 @@ body.toss-animating :is(.selection-dialog,.field-selection,.return-prompt,.react
 .name-pick-list button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border:1px solid #2e4f5b;border-radius:8px;background:#10262f;color:#e8f3f1;text-align:left}
 .name-pick-list small{color:#8fb0bb}
 .pick-confirm{display:flex;justify-content:center;margin-top:10px}
-
-/* Scaled effects (juice.js). Only opacity and transforms animate; loops are few and stop under reduced
-   motion and Performance Mode, which keep the information (colours, badges, still flames). */
 /* Discord Dec 19 #31 (Lunabell, phone): the Card Picker's list filled the window and its Confirm button sat below it, out
    of sight; swiping scrolled the list, not the window. Confirm stays pinned to the bottom of the window. */
 .name-pick{background:inherit}
 .name-pick>.pick-confirm{position:sticky;bottom:-20px;z-index:3;margin-bottom:-20px;padding:8px 0 28px;background:inherit}
+
+/* Scaled effects (juice.js). Only opacity and transforms animate; loops are few and stop under reduced
+   motion and Performance Mode, which keep the information (colours, badges, still flames). */
 :root{--fx-pop:cubic-bezier(.2,1.5,.4,1)}
 /* LP danger: one static gradient per side whose opacity and height change only when LP does. It sits over
    the field and under the hand and LP bar. Under 1000 LP it beats like a heart. */
@@ -3157,8 +3157,8 @@ html.performance-mode img[src$="sleeves/cards/rainbow.jpg"],html.compatibility-m
 /* Duel Looks must not hide what can be chosen: the board's state styles win over the look.
    The !important glow also wins over the rim animation, so under a look the rim has always been steady; the
    animation ran with nothing to show for it and is off (battery, 2026-11-07). */
-:root[data-duel-theme] .duel .zone.selectable{border:3px solid var(--ui-accent)!important;box-shadow:0 0 14px var(--ui-accent),inset 0 0 12px rgba(var(--ui-accent-rgb),0.4)!important;animation:none}
-:root[data-duel-theme] .duel .zone.reaction-available{border:2px solid #e8fbff!important;box-shadow:0 0 14px 2px var(--ui-accent),inset 0 0 12px rgba(var(--ui-accent-rgb),0.67)!important}
+:root[data-duel-theme] .duel .zone.selectable{border:3px solid var(--ui-accent)!important;box-shadow:0 0 14px var(--ui-accent),inset 0 0 12px rgba(var(--ui-accent-rgb),0.4);animation:none}
+:root[data-duel-theme] .duel .zone.reaction-available{border:2px solid #e8fbff!important;box-shadow:0 0 14px 2px var(--ui-accent),inset 0 0 12px rgba(var(--ui-accent-rgb),0.67)}
 :root[data-duel-theme] .duel .zone.reaction-picked{border-color:var(--ui-accent)!important;box-shadow:0 0 0 2px var(--ui-accent),0 0 20px var(--ui-accent),inset 0 0 14px rgba(var(--ui-accent-rgb),0.6)!important}
 :root[data-duel-theme] .duel .zone.target-picked{outline:4px solid var(--ui-accent);box-shadow:0 0 24px var(--ui-accent)!important}
 :root[data-duel-theme] .duel .zone.pile.summon-ready{border:2px solid var(--ui-accent)!important;box-shadow:0 0 12px var(--ui-accent),inset 0 0 10px rgba(var(--ui-accent-rgb),0.53)!important}
@@ -3986,11 +3986,11 @@ dialog:has(.lesson-done){overflow:hidden}
 .cardbtn.stacked .stack-pips{display:flex;flex-direction:row;align-items:center;gap:3px;left:50%;transform:translateX(-50%);bottom:26px;padding:3px 5px;border-radius:999px;background:#0b1a22e6}
 /* Discord Dec 1: Collection-pane pips are all "off", and v0.2.51 made the off ring transparent, so the copy count vanished. */
 .stack-pips i{width:7px;height:7px;border-radius:50%;border:1px solid #e8fbff;display:block;flex:none}.stack-pips i.on{background:var(--ui-accent);border-color:var(--ui-accent)}.stack-pips b{font-size:9px;color:#ffffff}
+/* Discord Dec 19 #12 (user's pick): from 6 copies a stack shows one dot with the count in it ("4/9"; deck-stacks.js STACK_PIP_MAX). */
+.cardbtn.stacked .stack-pips.counted{padding:2px}.stack-pips i.stack-count{width:auto;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:999px;font-style:normal;font-size:11px;line-height:16px;text-align:center;color:#ffffff;font-variant-numeric:tabular-nums;white-space:nowrap}.stack-pips i.stack-count.on{color:#06121a}
 /* Open all (2026-11-14): the button under OPEN PACK when more packs wait, and the one-grid summary of every remaining
    pack. Static: no flips, foil or loops, so a big batch costs only its (lazy) images. */
 .pack-stage:has(>.pack-open-all){align-content:center;row-gap:14px}
-/* Discord Dec 19 #12 (user's pick): from 6 copies a stack shows one dot with the count in it ("4/9"; deck-stacks.js STACK_PIP_MAX). */
-.cardbtn.stacked .stack-pips.counted{padding:2px}.stack-pips i.stack-count{width:auto;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:999px;font-style:normal;font-size:11px;line-height:16px;text-align:center;color:#ffffff;font-variant-numeric:tabular-nums;white-space:nowrap}.stack-pips i.stack-count.on{color:#06121a}
 .pack-open-all{position:relative;z-index:1;min-width:min(240px,70vw);padding:9px 22px;border:1px solid transparent;border-radius:6px;background:#1a1c36cc;color:#ffffff;font-weight:700;letter-spacing:1px}
 .opening .pack-open-all{display:none}
 .pack-stage.pack-summary{display:block;place-items:initial;padding:10px 14px 16px}
@@ -5989,10 +5989,11 @@ dialog.card-lookup::backdrop{background:#0006}
 :root[data-duel-theme="paper"] .duel-log .log-action small{color:var(--paper-text,#111)}
 /* Activation glow, option A (user, Dec 20: "go with option A", in "more white-ish yellow" light; Discord item 35, KidCas):
    a near-white rim with a wider two-layer white-yellow glow on everything that can be used or activated now.
-   Same cost as before: box-shadow only, the same 2-step blink, no extra elements. Compatibility Mode and iOS web keep it still. */
+   Same cost as before: box-shadow only, the same 2-step blink, no extra elements. The box-shadow is not !important (an
+   !important value beats the keyframes, so the blink never showed); the id-weighted selector already wins. Compatibility Mode and iOS web keep it still. */
 :root{--act-glow:#fff0b8;--act-glow-rgb:255,240,184;--act-rim:#fffbea}
-:root:not(#_) .duel .zone.selectable,:root:not(#_) .duel .zone.reaction-available,:root:not(#_) .duel .reaction-orb.reaction-available{border:3px solid var(--act-rim)!important;box-shadow:0 0 0 1px var(--act-glow),0 0 18px 4px var(--act-glow),0 0 38px 10px rgba(var(--act-glow-rgb),.55),inset 0 0 16px rgba(var(--act-glow-rgb),.7)!important;animation:act-rim 1s steps(2) infinite alternate!important}
-:root:not(#_) .duel .hand button.selectable,:root:not(#_) .hand button.reaction-available{outline:3px solid var(--act-rim)!important;outline-offset:-3px;box-shadow:0 0 0 1px var(--act-glow),0 0 18px 4px var(--act-glow),0 0 38px 10px rgba(var(--act-glow-rgb),.55),inset 0 0 16px rgba(var(--act-glow-rgb),.7)!important;animation:act-rim 1s steps(2) infinite alternate}
+:root:not(#_) .duel .zone.selectable,:root:not(#_) .duel .zone.reaction-available,:root:not(#_) .duel .reaction-orb.reaction-available{border:3px solid var(--act-rim)!important;box-shadow:0 0 0 1px var(--act-glow),0 0 18px 4px var(--act-glow),0 0 38px 10px rgba(var(--act-glow-rgb),.55),inset 0 0 16px rgba(var(--act-glow-rgb),.7);animation:act-rim 1s steps(2) infinite alternate!important}
+:root:not(#_) .duel .hand button.selectable,:root:not(#_) .hand button.reaction-available{outline:3px solid var(--act-rim)!important;outline-offset:-3px;box-shadow:0 0 0 1px var(--act-glow),0 0 18px 4px var(--act-glow),0 0 38px 10px rgba(var(--act-glow-rgb),.55),inset 0 0 16px rgba(var(--act-glow-rgb),.7);animation:act-rim 1s steps(2) infinite alternate}
 @keyframes act-rim{to{box-shadow:0 0 0 1px var(--act-glow),0 0 12px 2px var(--act-glow),0 0 26px 6px rgba(var(--act-glow-rgb),.4),inset 0 0 10px rgba(var(--act-glow-rgb),.55)}}
 :root:not(#_) .active-relic-strip button.usable::after{box-shadow:inset 0 0 0 2px var(--act-rim),inset 0 0 8px 3px rgba(var(--act-glow-rgb),.8),0 0 14px 3px rgba(var(--act-glow-rgb),.6)}
 :root:not(#_).compatibility-mode .duel :is(.zone.selectable,.zone.reaction-available,.reaction-orb.reaction-available,.hand button.selectable,.hand button.reaction-available),:root:not(#_).ios-web .duel :is(.zone.selectable,.zone.reaction-available,.hand button.selectable,.hand button.reaction-available){animation:none!important;box-shadow:0 0 0 1px var(--act-glow),0 0 12px 3px var(--act-glow),inset 0 0 10px rgba(var(--act-glow-rgb),.55)!important}

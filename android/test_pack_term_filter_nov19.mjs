@@ -29,7 +29,10 @@ for(const p of content.packs){
  // English text without tags reads as the summary did before (minus the Puzzle packs' shorter form).
  // The "Other monster types:" line after it (CITYDRIVER, 2026-11-26) lists the rest of the pack's Types as links too.
  const other=parts.otherTypes?.length?'Other monster types: '+parts.otherTypes.join(', '):'';
- if(!allCardsPackDescription(p))assert.equal(html.replace(/<br>/g,'').replace(/<[^>]+>/g,'').replace(/&#39;/g,"'"),packSummary(content,p.id)+other,p.id);
+ // Since 17b4ce62 (Dec 20) Types and Attributes are icons (named by aria-label), so they are left out of the word comparison.
+ const iconWords=[...parts.types,...(parts.otherTypes||[]),...parts.attributes].sort((x,y)=>y.length-x.length).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+ const plain=t=>(iconWords.length?t.replace(new RegExp(iconWords.join('|'),'g'),''):t).replace(/[\s,.:]+/g,' ').trim();
+ if(!allCardsPackDescription(p))assert.equal(plain(html.replace(/<br>/g,'').replace(/<[^>]+>/g,'').replace(/&#39;/g,"'")),plain(packSummary(content,p.id)+other),p.id);
  const expected=allCardsPackDescription(p)?parts.series.length:parts.types.length+(parts.otherTypes?.length||0)+parts.attributes.length+parts.series.length+parts.themes.length;
  assert.equal(found.length,expected,`${p.id}: one link per term`);
  for(const {kind,value} of found){

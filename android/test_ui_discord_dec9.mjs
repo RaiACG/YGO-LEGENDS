@@ -74,7 +74,7 @@ const wasmException=()=>new WebAssembly.Exception(new WebAssembly.Tag({parameter
 
 // Nori: the Final Countdown chips hang below the header bar, readable, in the UI colours.
 {
- ok(mobile.includes('<div class="turn">TURN<b>${displayTurn}</b></div>${finalCountdownChips()}'),'the chips are no longer inside the turn pill (its height and the Duel Disk clip cut them off)');
+ ok(/<div class="turn">TURN<b>\$\{displayTurn\}<\/b>[^<]*(?:<small[^]*?<\/small>`:''\})?<\/div>\$\{finalCountdownChips\(\)\}/.test(mobile),'the chips are no longer inside the turn pill (its height and the Duel Disk clip cut them off)');
  ok(mobile.includes('return list.length?`<div class="final-countdowns">${finalCountdownChipList(list,turn)}</div>`:\'\';'),'one row, only when a countdown runs');
  const rule=sel=>css.match(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\{([^}]*)\\}'))?.[1]||'';
  ok(/position:absolute/.test(rule('.lpbar .final-countdowns'))&&/top:100%/.test(rule('.lpbar .final-countdowns')),'row placed under the bar');

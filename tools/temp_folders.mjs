@@ -37,7 +37,11 @@ export function removeDir(dir){
 // `edge.profile` is the folder.
 export function startEdge(prefix,args,{profile}={}){
  const dir=profile||ownTempDir(prefix);
- const edge=spawn(EDGE,['--headless=new',`--user-data-dir=${dir}`,'--no-first-run',...args],{stdio:'ignore'});
+ // Git Bash here sets __COMPAT_LAYER (DetectorsAppHealth): Edge then relaunches itself without it and the process we
+ // spawned exits at once, so stopEdge could not kill the real Edge and its open DevTools socket kept Node running
+ // (test_ui_dec11b hung after passing, Dec 21). Start Edge without the variable.
+ const env={...process.env};for(const k of Object.keys(env))if(k.toUpperCase()==='__COMPAT_LAYER')delete env[k];
+ const edge=spawn(EDGE,['--headless=new',`--user-data-dir=${dir}`,'--no-first-run',...args],{stdio:'ignore',env});
  edge.profile=dir;edges.add(edge);hookExit();return edge;
 }
 

@@ -79,7 +79,9 @@ r=play({cpu:{hand:['Sonic Bird',BIR,RQ,'Blazing Inpachi','Kuriboh'],deck:[BIR]},
 const WALL=['Big Shield Gardna','d'];
 r=play({cpu:{hand:['Cannon Soldier','Summoned Skull'],field:['Battle Ox','Battle Ox','Battle Ox']},opp:{field:[WALL,WALL,WALL]},lp:[1850,8000]});
 inOrder(r,'summon Cannon Soldier');ok(r.won,'the burn wins: '+r.steps.join(' > '));
-r=play({cpu:{hand:['Cannon Soldier','Summoned Skull'],field:['Battle Ox','Battle Ox','Battle Ox']},opp:{field:[WALL,WALL,WALL]},lp:[2500,8000]});ok(!r.won&&r.field.filter(n=>n==='Battle Ox').length===3,'no burn short of lethal: '+r.field);
+r=play({cpu:{hand:['Cannon Soldier','Summoned Skull'],field:['Battle Ox','Battle Ox','Battle Ox']},opp:{field:[WALL,WALL,WALL]},lp:[2500,8000]});
+// 768507c6 (flag Dec 20b, 3cb95b97): a Battle Ox now probes a Big Shield Gardna for a Tribute Summoned Summoned Skull, so one Ox may go; Cannon Soldier still never burns.
+ok(!r.won&&!r.steps.some(s=>s.includes('Cannon Soldier'))&&!r.field.includes('Cannon Soldier'),'no burn short of lethal: '+r.steps.join(' > '));
 
 // Clear the Set back-row before a lethal attack.
 r=play({cpu:{hand:["Harpie's Feather Duster"],field:['Summoned Skull','Battle Ox']},opp:{back:[['Mirror Force','b']]},lp:[3000,8000]});

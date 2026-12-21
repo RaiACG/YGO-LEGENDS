@@ -19,7 +19,8 @@ test('timer-only updates write one small record; restart restores exact clocks a
  r.data.rooms.TEST.events.push({seat:0,response:{choice:1}});await r.persist();assert(h.writes.includes('collector:rooms:TEST:0'));
 });
 test('legacy Tag migration and incremental saves preserve other rooms and deletions across restart',async()=>{
- const now=Date.now(),room=n=>({tokens:[n,null],generation:0,touched:now,started:false,relay:false,queues:[[],[]],seq:0});
+ // e9d49843 (v0.2.43) saves joinedAt/joinId with every room; seed them so only the changed room counts as a write.
+ const now=Date.now(),room=n=>({tokens:[n,null],joinedAt:0,joinId:null,generation:0,touched:now,started:false,relay:false,queues:[[],[]],seq:0});
  const h=harness([['rooms',{AAAAA:room('a'),BBBBB:room('b')}]]);let r=new RoomRegistry(h.ctx,{});await h.ready();assert(!h.data.has('rooms'));
  h.writes.length=0;await r.registry.request('started',{code:'AAAAA'},'a');assert.deepEqual(h.writes,['room:AAAAA']);
  await r.registry.request('leave',{code:'AAAAA'},'a');assert(!h.data.has('room:AAAAA'));

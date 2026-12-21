@@ -119,7 +119,9 @@ const battle=attacks=>({type:M.SELECT_BATTLECMD,player:1,attacks});
    try{e.start(...rec.start);for(let i=0;i<step;i++)e.respond(rec.responses[i].response??rec.responses[i]);check(e,e.pending,e.auto(e.pending))}finally{e.destroy()}};
   const pick=(e,m,r)=>e.name(m.selects[r.indicies[0]].code);
   await at('10713cd6',99,(e,m,r)=>ok(pick(e,m,r)==='Granmarg the Rock Monarch','10713cd6 step 99: Soul of Purity and Light attacks Granmarg, not Prickle Fairy'));
-  await at('42d71747',37,(e,m,r)=>ok(r.action!==B.SELECT_BATTLE,"42d71747 step 37: no more attacks into Cat's Ear Tribe"));
+  // 768507c6 (flag Dec 20b, 3cb95b97): Alligator's Sword now probes the face-up Big Shield Gardna at step 37 (it turns to 100 ATK for Ryu-Kishin Powered); the target is still never Cat's Ear Tribe.
+  await at('42d71747',37,(e,m,r)=>ok(r.action!==B.SELECT_BATTLE||e.name(m.attacks[r.index].code)==="Alligator's Sword","42d71747 step 37: no attack, or Alligator's Sword's Gardna probe"));
+  await at('42d71747',38,(e,m,r)=>ok(pick(e,m,r)==='Big Shield Gardna',"42d71747 step 38: no more attacks into Cat's Ear Tribe"));
   await at('9e847c50',38,(e,m,r)=>ok(!(r.action===I.SELECT_SUMMON&&e.name(m.summons[r.index].code)==='The Legendary Fisherman'),'9e847c50 step 38: no second Fisherman that blocks nothing'));
   await at('9f096bea',21,(e,m,r)=>ok(r.action!==I.SELECT_POS_CHANGE,'9f096bea step 21: the Set Luster Dragon is not flipped to 1300 ATK'));
   await at('a0309e60',149,(e,m,r)=>ok(r.action!==I.SELECT_SUMMON,'a0309e60 step 149: Serket is not Normal Summoned without the Temple'));

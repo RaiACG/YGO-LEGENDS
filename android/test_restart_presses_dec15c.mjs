@@ -18,6 +18,6 @@ assert.match(src,/import \{restartPress\} from '\.\/restart-presses\.js';/);
 const handler=src.match(/document\.addEventListener\('keydown',e=>\{if\(!hotkeys\.matches\('run\.restart',e\)[\s\S]*?\},3000\)\}\);/)?.[0];
 assert.ok(handler,'the restart key handler');
 assert.match(handler,/e\.repeat/,'a held key\'s repeats are not presses');
-assert.match(handler,/canRestartRun\(\)\)return;[\s\S]*restartPress\(restartTimes,performance\.now\(\)\)[\s\S]*if\(press\.fire\)\{void restartRun\(\)/);
+assert.match(handler,/canRestartRun\(\)\)return;[\s\S]*restartPress\(restartTimes,performance\.now\(\)\)[\s\S]*if\(press\.fire\)\{quickRestart\(\)/,'three presses restart (466f5b21: through quickRestart, which asks first after the first duel)');
 assert.match(handler,/restartHold=setTimeout\(/,'holding still works');
 console.log('test_restart_presses_dec15c: ok');

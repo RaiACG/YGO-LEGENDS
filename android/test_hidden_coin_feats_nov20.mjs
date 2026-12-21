@@ -55,7 +55,8 @@ async function solo(myDeck,enemyLP,passives){
 // 5. The shop Coin scorecard lists only the hidden feats this player found; the victory lines mark an earned one.
 {const {coinScorecardMarkup}=await import('./web/coin-scorecard.js');const {victoryRewardsMarkup}=await import('./web/experience-ui.js');
  const secret=meta.secretCoinRules,rules=meta.battleCoinRules,luck=secret.find(r=>r.id==='lady_luck'),draw=secret.find(r=>r.id==='last_draw');
- ok(secret.length===15&&!rules.some(r=>secret.some(s=>s.label===r.label)),'hidden feats are not in battleCoinRules');
+ // 16 since 1098b7be (Dec 15): Locked down, the CPU surrendering to a Yata-Garasu lock.
+ ok(secret.length===16&&!rules.some(r=>secret.some(s=>s.label===r.label)),'hidden feats are not in battleCoinRules');
  const none=coinScorecardMarkup(rules,{});ok(!none.includes('Hidden feats')&&!secret.some(r=>none.includes(r.label)),'nothing found: no hidden feat is shown');
  const found=coinScorecardMarkup(rules,{[draw.label]:draw.coins},[luck,draw]);
  ok(found.includes('Hidden feats')&&found.includes(luck.label)&&found.includes(draw.label)&&!found.includes(secret.find(r=>r.id==='three_gods').label),'found feats only');

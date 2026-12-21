@@ -24,7 +24,8 @@ assert.match(mobile,/lookupButton\('shop-lookup'\)/,'the shop counter has the lo
 assert.match(mobile,/lookupOnScreen\(\)\?lookupButton\('header-lookup/,'run screens show it in the header');
 assert.match(mobile,/'card\.lookup':/,'the K hotkey opens it');
 assert.match(mobile,/dialog\.card-lookup\[open\]'\)\)\{/,'Android Back closes the panel before leaving the screen');
-assert.match(mobile,/\|\|cardLookupOpen\(\)\);/,'the card window opened from it has Where to Find');
+// Since 62fd5561 (Dec 20) every card window but the tutorial's has Where to Find, so the lookup needs no special case.
+assert.match(mobile,/import \{openCardLookup,cardLookupOpen,lookupButton\} from '\.\/card-lookup\.js'/,'the lookup is wired into the game');
 const keys=fs.readFileSync(new URL('./web/hotkeys.js',import.meta.url),'utf8');
 assert.match(keys,/id:'card\.lookup'.*keys:\['k'\]/);
 const css=fs.readFileSync(new URL('./web/mobile.css',import.meta.url),'utf8');

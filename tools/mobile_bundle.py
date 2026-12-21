@@ -20,5 +20,7 @@ def web_files(root):
    if len(relative.parts)!=3 or p.suffix.lower()!='.m4a' or p.stem not in selected_music:continue
   if any(part.casefold()=='potential sound effects' for part in relative.parts):continue
   if p.name=='package.json' or p.name.startswith(('test-','tmp-')):continue
+  # safe_write's leftovers (".mobile.js.1a2b3c4d.tmp" after a failed write): the Windows launcher refuses the ZIP over them (0.2.65).
+  if p.suffix=='.tmp':continue
   if any(part.startswith('ai-backup-') or part=='__pycache__' for part in relative.parts):continue
   yield p,relative

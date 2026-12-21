@@ -27,7 +27,8 @@ for stage, wanted in ((1, True), (4, False), (7, False)):
 record = content.opponent_record(1, CID)
 counts = Counter(record['main'] + record['extra'])
 ok(len(record['main']) == 42 and len(record['extra']) == 0, '42-card main deck, 0 Extra Deck')
-for code, n in {73628505: 1, 84257639: 3, 72302403: 1, 56120475: 2, 83764718: 1, 7805359: 0}.items():
+# 4b59c67d (Dec 20, Discord #42): a third Mystical Space Typhoon (5318639) instead of Terraforming (73628505).
+for code, n in {73628505: 0, 5318639: 3, 84257639: 3, 72302403: 1, 56120475: 2, 83764718: 1, 7805359: 0}.items():
     ok(counts[code] == n, f'{n} copies of {code}')
 for rel in (row['sprite'], row['background']):
     ok((ROOT / 'assets' / rel).exists() and (ROOT / 'android/web/assets' / rel).exists(), rel + ' exists and is synced')

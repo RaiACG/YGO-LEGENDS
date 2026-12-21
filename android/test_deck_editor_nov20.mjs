@@ -51,8 +51,9 @@ assert.match(mobile,/deckTaps\.push\(steadyTap\(state\.run,tapIntent\(el\)\)\)/)
 assert.match(mobile,/function tapDraft\(el\)\{[^}]*queueDeckTap\(el\)/);
 assert.match(mobile,/command\('toggle',toggles\.length>1\?toggles:toggles\[0\]\)/);
 assert.match(mobile,/if\(changed&&!deckTaps\.length\)\{changed=false;updateDraft\(\)/,'one redraw per burst');
-assert.match(mobile,/grid\.innerHTML=draftGridCards\(r,true\)/,'a tap keeps the stacked layout');
-assert.match(tag,/const tap=steadyTap\(this\.view\.run,tapIntent\(el,'index'\)\);[\s\S]{0,200}unlockForEdit\(\);[\s\S]{0,80}applyTaps\(this\.view\.run,this\.view\.run\.selected,\[tap\]\)/);
+assert.match(mobile,/redrawKeepingImages\(grid,draftGridCards\(r,true\)\)/,'a tap keeps the stacked layout (redrawn without reloading pictures)');
+// c40dd390 (Dec 21): the tap goes through applyTaps with the copy limit, so a 4th copy is refused at the tap.
+assert.match(tag,/const tap=steadyTap\(this\.view\.run,tapIntent\(el,'index'\)\);[\s\S]{0,200}unlockForEdit\(\);[\s\S]{0,400}applyTaps\(run,run\.selected,\[tap\],limit\)/);
 assert.match(tag,/this\.renderSoon\(\);return;/);assert.match(tag,/if\(this\.renderFrame\)\{cancelAnimationFrame/);
 const backend=fs.readFileSync(new URL('./mobile_backend.py',import.meta.url),'utf8');
 assert.match(backend,/for index in \(value if isinstance\(value,list\) else \[value\]\)/,'the backend takes a toggle list');

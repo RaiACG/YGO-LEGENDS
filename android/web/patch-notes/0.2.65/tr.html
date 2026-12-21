@@ -1,0 +1,244 @@
+<style>@font-face{font-family:Bebas;src:url('assets/fonts/BebasNeue-Regular.ttf')}
+.patch-notes-sheet.pn0_2_65,.patch-notes-sheet.pn0_2_65 *{box-sizing:border-box}
+.patch-notes-sheet.pn0_2_65{width:1400px;margin-bottom:40px;color:#eef3f0;font-family:Arial,sans-serif;background:linear-gradient(#061419d9,#061419f2 300px,#061419),url('assets/character-select-background.png') top/cover;padding:44px 48px 48px}
+.patch-notes-sheet.pn0_2_65 h1{font:400 104px/0.95 Bebas;margin:0;letter-spacing:2px;color:#f3d78e}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-kick{font:400 34px Bebas;letter-spacing:5px;color:#8fd8d2}
+.patch-notes-sheet.pn0_2_65 h2{font:400 38px Bebas;letter-spacing:3px;color:#f3d78e;margin:0 0 14px;border-bottom:2px solid #b5824a;padding-bottom:4px}
+.patch-notes-sheet.pn0_2_65 section{margin-top:30px}
+.patch-notes-sheet.pn0_2_65 b{color:#ffe7a8;font-weight:700}
+.patch-notes-sheet.pn0_2_65 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.patch-notes-sheet.pn0_2_65 li{display:flex;align-items:flex-start;gap:12px;font-size:18px;line-height:1.3}
+.patch-notes-sheet.pn0_2_65 li>span:first-child{font-size:22px;width:30px;text-align:center;flex:none}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big{position:relative;background:#10232d;border:1px solid #b5824a;border-radius:12px;padding:20px 22px;overflow:hidden}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big .pn0_2_65-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.14}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big>*{position:relative}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big h3{font:400 50px Bebas;letter-spacing:2px;margin:0;color:#fff}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big em{font:400 22px Bebas;letter-spacing:2px;color:#8fd8d2;font-style:normal}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big p.pn0_2_65-lead{font-size:20px;margin:4px 0 0;line-height:1.3}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-small li{font-size:17px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-ways{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-way{display:flex;gap:14px;align-items:flex-start;background:#0b1a22cc;border:1px solid #b5824a77;border-radius:10px;padding:12px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-way img,.patch-notes-sheet.pn0_2_65 .pn0_2_65-way .pn0_2_65-art{width:110px;height:110px;object-fit:cover;border-radius:8px;border:2px solid #b5824a;flex:none}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-way .pn0_2_65-art{background-size:136% auto;background-position:50% 27%;background-repeat:no-repeat;background-color:#0b1a22}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-way .pn0_2_65-sprite{object-fit:contain;background:radial-gradient(#2a3f4c,#0b1a22)}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-way p{margin:0;font-size:16px;line-height:1.32}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-way p b:first-child{font-size:21px;display:block;margin-bottom:4px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-way p i{color:#8fd8d2;font-style:normal}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-relics .pn0_2_65-way p{font-size:15px;line-height:1.3}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-packs .pn0_2_65-way p{font-size:16.5px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-marks{display:inline-flex;gap:8px;vertical-align:middle;margin:0 4px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 Arial,sans-serif;background:#07171acc;border:2px solid #9fb4ba;color:#9fb4ba}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mark.pn0_2_65-yes{background:#3a2a07ee;border-color:#ffd76a;color:#ffd76a;box-shadow:0 0 12px #ffd76a88}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mark.pn0_2_65-no{background:#3a0b0bee;border-color:#ff6b6b;color:#ff8a8a}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-gear{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#0d2028;border:2px solid #ffe3af;vertical-align:middle;margin:0 4px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-chip{display:inline-block;font:700 15px/1 Arial,sans-serif;padding:4px 8px;border-radius:12px;background:#2a1406;border:1px solid #ffb24a;color:#ffd38a;vertical-align:middle}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-fixhi{background:#2a1416;border-color:#d0675e}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:12px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bal h4{font:400 26px Bebas;letter-spacing:2px;margin:0 0 8px;color:#8fd8d2}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bal ul{gap:6px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bal li{font-size:17px;gap:8px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bal li>span:first-child{font-size:16px;width:auto;color:#8fd8d2}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-trade{display:inline-block;font:700 16px/1 Arial,sans-serif;padding:7px 12px;border-radius:6px;background:linear-gradient(#ffd86e,#f0a23a);border:1px solid #fff0b8;color:#2a1600;box-shadow:0 0 10px #ffb84a66;vertical-align:middle}
+.patch-notes-sheet.pn0_2_65 h1,.patch-notes-sheet.pn0_2_65 h2{color:#bcdff6}
+.patch-notes-sheet.pn0_2_65 h2{border-bottom-color:#bcdff633}
+.patch-notes-sheet.pn0_2_65 b{color:#fff}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-gold{color:#efca79}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big,.patch-notes-sheet.pn0_2_65 .pn0_2_65-way,.patch-notes-sheet.pn0_2_65 .pn0_2_65-way img,.patch-notes-sheet.pn0_2_65 .pn0_2_65-way .pn0_2_65-art{border-color:transparent}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big{background:#0a1e27b3}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bul li{display:block;background:#ffffff0d;border-radius:10px;padding:9px 13px;font-size:16.5px;line-height:1.35}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-two{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:10px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-two .pn0_2_65-bul{margin:0}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-url{font:400 30px Bebas;letter-spacing:1.5px;color:#bcdff6;margin-top:14px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-lead{font-size:17px;color:#dfe9ec;margin:8px 0 0;line-height:1.35}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-tiles div{background:#ffffff0d;border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.35;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-tiles div b:first-child{display:block;font:400 26px/1.05 Bebas;letter-spacing:1.3px;color:#bcdff6;margin-bottom:5px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-duel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-duel div{display:flex;gap:12px;align-items:flex-start;background:#ffffff0d;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.33;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-duel img{width:78px;height:78px;object-fit:cover;object-position:50% 15%;border-radius:10px;flex:none;background:#0b1a22}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-duel b.pn0_2_65-n{display:block;font:400 24px/1.05 Bebas;letter-spacing:1.2px;color:#bcdff6;margin-bottom:3px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-rel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-rel div{display:flex;gap:12px;align-items:center;background:#ffffff0d;border-radius:12px;padding:10px 13px;font-size:15.5px;line-height:1.35;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-rel img{width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 4px 8px #000c);flex:none}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-rel b.pn0_2_65-n{display:block;font:400 25px/1.05 Bebas;letter-spacing:1.2px;color:#bcdff6;margin-bottom:3px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-rel .pn0_2_65-wide{grid-column:1/-1}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-art{display:grid;grid-template-columns:repeat(11,1fr);gap:8px;margin-top:12px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-art img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 6px 10px #000c)}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm{background:#0b2419c7!important;box-shadow:inset 0 0 0 1px #6fe3a033}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm em{color:#7ee8a8}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm h3{color:#c9f7dc}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm b{color:#a8f0c6}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm .pn0_2_65-bul li{background:#6fe3a014;color:#e4f7ec}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm .pn0_2_65-url{color:#7ee8a8}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin-top:12px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp div{position:relative;padding:0!important;overflow:hidden;aspect-ratio:1}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp div img{width:100%;height:100%;margin:0!important;border-radius:10px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp div span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;background:linear-gradient(#0000,#000d 55%);border-radius:0 0 10px 10px;line-height:1}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp div span b{display:block;font:400 15px/1.05 Bebas;letter-spacing:.8px;color:#fff}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp div span i{font:400 12.5px Bebas;letter-spacing:.8px;color:#bcdff6;font-style:normal}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp div{background:#ffffff0d;border-radius:12px;padding:9px 11px;font-size:14px;line-height:1.3;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp i.pn0_2_65-ph{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:10px;background:#0b1a22;margin-bottom:8px;font:400 72px Bebas;color:#bcdff644;font-style:normal}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:10px;background:#0b1a22;margin-bottom:8px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp b.pn0_2_65-n{display:block;font:400 22px/1.05 Bebas;letter-spacing:1.2px;color:#bcdff6}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp .pn0_2_65-t{display:inline-block;font:400 17px Bebas;letter-spacing:1.2px;color:#06121a;background:#bcdff6;border-radius:6px;padding:1px 7px;margin:3px 0 6px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-art{grid-template-columns:repeat(12,1fr)}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-ex{margin-top:8px;font-size:14.5px;color:#cfdde3;background:#00000033;border-radius:8px;padding:8px 11px;line-height:1.45}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-look{margin-top:10px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-side{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:center;margin:0}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-side .pn0_2_65-bul{margin:0}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-look img{width:100%;border-radius:10px;border:2px solid #bcdff6;box-shadow:0 10px 28px #000a}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-look p{font-size:16px;line-height:1.55;margin:0;color:#e6eff3}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opph{margin-top:16px}
+.patch-notes-sheet.pn0_2_65 section{margin-top:18px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big{padding:14px 20px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big h3{font-size:42px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-tiles{margin-top:8px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bul{gap:6px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bul li{padding:7px 12px;font-size:16px}
+.patch-notes-sheet.pn0_2_65 h1{font-size:88px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-strip img{width:100%;display:block;margin-top:10px;border:0;box-shadow:none}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-ex{margin:8px 0 0}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-hero{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:center;margin-top:10px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-hero .pn0_2_65-shot{width:100%;border-radius:10px;border:2px solid #bcdff6;box-shadow:0 10px 28px #000a}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-hero .pn0_2_65-tiles{margin-top:0}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-three-t{grid-template-columns:repeat(3,1fr)}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-withimg{display:grid;gap:16px;align-items:center;margin-top:10px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-withimg .pn0_2_65-tiles{margin-top:0}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-wi-tall{grid-template-columns:minmax(0,1fr) 230px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-wi-wide{grid-template-columns:minmax(0,1fr) 440px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-withimg .pn0_2_65-shot{width:100%;border-radius:10px;border:2px solid #bcdff6;box-shadow:0 10px 28px #000a}
+.patch-notes-sheet.pn0_2_65 section.pn0_2_65-big.pn0_2_65-sb{background:linear-gradient(100deg,#1c0507f5 0%,#2a080ce6 45%,#4a0d14b8 100%),url('assets/menu/83241722.jpg') center 40%/cover!important;border-color:transparent;box-shadow:inset 0 0 0 1px #ff3b4f40}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-sb em{color:#ff9d9d}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-sb h3{color:#ffe6e6!important;text-shadow:0 0 18px #ff3b4f}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-sb b{color:#ffe6e6}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-sb .pn0_2_65-tiles div{background:#14050799}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-sb .pn0_2_65-tiles div b:first-child{color:#ffe6e6}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm .pn0_2_65-tiles div{background:#6fe3a014}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm .pn0_2_65-tiles div b:first-child{color:#a8f0c6}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-cols3{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-cols3 .pn0_2_65-small li{font-size:16px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-two-t{grid-template-columns:1fr 1fr}</style><div class="patch-notes-sheet pn0_2_65"><div class="pn0_2_65-kick">YGO Rogue Duelist</div><h1>Güncelleme 0.2.65</h1>
+
+
+
+<section class="pn0_2_65-big"><em>Düellolar</em><h3>Daha az tıklama</h3>
+<div class="pn0_2_65-tiles pn0_2_65-three-t">
+<div><b>Sürükleyerek Feda Et</b>Feda Çağırması yapacağın kartı <b>kendi canavarının</b> üzerine sürükle, o canavar Feda edilsin.</div>
+<div><b>Çift dokunuş</b><b>Tek etkisi</b> olan bir kart hızlı bir çift dokunuşla etkinleşir.</div>
+<div><b>Çift tıkla onayla</b>Onay işaretine basmak yerine düellodaki seçeneğe çift tıkla.</div>
+<div><b>Oynamak için çift tıkla</b>Tek çift tıkla çağır, kapalı koy veya saldır. <b>Ayarlar &gt; Oynanış</b>.</div>
+<div><b>Hızlı yeniden başlat</b><b>R</b>'ye basılı tut ya da 3 kez bas, serüveni istediğin an yeniden başlat.</div>
+<div><b>Neden gri?</b>Gri Etkinleştir düğmesi, onu engelliyor olabilecek <b>laneti veya yadigârı</b> gösterir.</div>
+</div></section>
+
+<section class="pn0_2_65-big"><em>Deste kurma</em><h3>Her kartı bul</h3>
+<div class="pn0_2_65-withimg pn0_2_65-wi-tall"><div class="pn0_2_65-tiles pn0_2_65-two-t">
+<div><b>Kart arama</b><b>K</b>'ye bas: sende olsun olmasın her kart ve onu içeren paketler.</div>
+<div><b>Nerede Bulunur</b><b>Her kart penceresinde</b>.</div>
+<div><b>Teçhizata göre işaretler</b>Kartlara her <b>teçhizat</b> için ayrı yıldız ve işaret koy.</div>
+<div><b>Filtreleri sıfırla</b>Bir filtreye sağ tıklayıp <b>yalnızca onu</b> sıfırla ya da <b>Filtreleri sıfırla</b>'yı kullan.</div>
+<div><b>Daha akıllı metin bağlantıları</b>"Seviye 4 veya altı KARANLIK Büyücü" <b>her parçaya</b> göre filtreler.</div>
+<div><b>Gerçek çıkma oranları</b>Dükkân paketleri <b>gerçek setlerin</b> çıkma oranlarını kullanır.</div>
+</div><img class="pn0_2_65-shot" src="assets/patch-notes/0.2.65/card-lookup.webp" alt=""></div></section>
+
+<section class="pn0_2_65-big"><em>Koleksiyon</em><h3>Parlak kartlar</h3>
+<div class="pn0_2_65-hero" style="grid-template-columns:150px minmax(0,1fr)"><img class="pn0_2_65-shot" src="assets/patch-notes/0.2.65/shiny-card.webp" alt="">
+<div class="pn0_2_65-tiles" style="grid-template-columns:1fr">
+<div><b>Parlak kartlar</b>Her tek kişilik düellodan sonra destendeki bir kartın kalıcı olarak <b>parlak</b> olma şansı <b>100'de 1</b>. Sonraki tüm serüvenlerinde parlak kalır.</div>
+<div><b>Takımda parlaklık</b>Takım arkadaşının parlak kartları sahanın <b>senin tarafında</b> da parlar.</div>
+</div></div></section>
+
+<section class="pn0_2_65-big"><em>Çevrim içi</em><h3>Taslak ve Takım</h3>
+<div class="pn0_2_65-withimg pn0_2_65-wi-wide"><div class="pn0_2_65-tiles pn0_2_65-two-t">
+<div><b>Kurucu penceresi</b>Turnuva kuralları: <b>deste süresi</b>, <b>tur sınırı</b> ve <b>yeniden bağlanma süresi</b>.</div>
+<div><b>Yadigâr füzyonu</b>Tüm parçaları seçtiğinde yadigârlar tek kişilik serüvenlerdeki gibi <b>Taslak'ta da birleşir</b>.</div>
+<div><b>Kartları görüntüle</b>Seçim yaparken <b>tüm Taslak havuzun</b>, filtrelerle.</div>
+<div><b>Paket içeriği</b>Taslak karakter seçiminde bir başlangıç paketine tıklayıp <b>kartlarını gör</b>.</div>
+<div><b>Seviye renkleri</b>Taslak portreleri geçtiğin <b>Zorluk seviyesini</b> gösterir, LV6 gökkuşağı renginde.</div>
+<div><b>Telefonda Takım</b>Takaslar <b>yatay telefona</b> sığar; 4. kopya dokunduğun anda reddedilir.</div>
+</div><img class="pn0_2_65-shot" src="assets/patch-notes/0.2.65/tag-trade.webp" alt=""></div></section>
+
+<section class="pn0_2_65-big pn0_2_65-mm"><em>Modlar</em><h3>Mod Maker ve modlar</h3>
+<div class="pn0_2_65-tiles pn0_2_65-three-t">
+<div><b>Tek Lua betiği</b>Bir kartın bloklarını tek seferde Lua'ya çevirir; <b>Resmî etkisine sıfırla</b> düzenlemeleri geri alır.</div>
+<div><b>Koruma blokları</b>Her turda bir kez, bu kart savaşla veya kart etkileriyle <b>yok edilemez</b>.</div>
+<div><b>Daha fazla seçim</b><b>Deste</b>'den seç ve <b>"en fazla"</b> N kart seç.</div>
+<div><b>Yeni alt türler</b><b>Çizgi</b> veya <b>Ruh</b> gibi canavar alt türleri yap.</div>
+<div><b>Bağımlılıklar</b>Modlar <b>başka modların</b> kartlarını kullanabilir.</div>
+<div><b>Tüm modları kaldır</b>Bir mod <b>bozuk</b> olsa bile oyunu yeniden kurar.</div>
+</div>
+<div class="pn0_2_65-url">mod-maker.ygo-rogue.pages.dev</div></section>
+
+<section class="pn0_2_65-big"><em>Yeni çizimler</em><h3>Nori ve Deds'ten yadigâr çizimleri ve kılıflar</h3>
+<div class="pn0_2_65-strip pn0_2_65-look"><img src="assets/patch-notes/0.2.65/relic-art.webp" alt=""></div>
+<p class="pn0_2_65-ex"><b>11 yadigâr</b> yeni çizime kavuştu; aralarında Zayıfın Azmi, Fotosentez, Kader Çekişi, Gaia'nın Siperi ve yeni bir Akrep Amblemi var.</p>
+<div class="pn0_2_65-strip pn0_2_65-look"><img src="assets/patch-notes/0.2.65/sleeves.webp" alt=""></div>
+<p class="pn0_2_65-ex">Deds'in yeni kılıfları: üç <b>Silent Magician</b> kılıfı (Yugi Muto ile serüven kazan), <b>Amazoness Tiger</b>, <b>Amazoness Swords Woman</b>, <b>Amazoness Paladin</b> ve <b>Fire Princess</b>.</p></section>
+<section class="pn0_2_65-big pn0_2_65-sb"><em>Gölge Bahsi</em><h3>Gölge Bahsi 1.15</h3>
+<div class="pn0_2_65-tiles pn0_2_65-three-t">
+<div><b>Gerile düzeltmesi</b>Gerile, yeni serüven başlamadan <b>yetenek ağacını</b> açar; o an alınan "şununla başla" yükseltmeleri geçerli olur.</div>
+<div><b>Daha akıcı rozetler</b>Karakter seçimindeki gökkuşağı rozetler zayıf telefonlarda <b>daha az yük</b> bindirir.</div>
+<div><b>Oyun 0.2.65</b>Düellolar yeni oyun sürümünü kullanır: <b>60 yapay zekâ düzeltmesi</b>, gerçek çıkma oranları ve kart kuralı düzeltmeleri.</div>
+</div></section>
+<div style="height:18px"></div>
+
+<section class="pn0_2_65-cols pn0_2_65-cols3">
+<div><h2>Dükkân ve serüvenler</h2><ul class="pn0_2_65-small">
+<li><span>👛</span><span><b>Dipsiz Kese</b> her patron savaşından sonra en fazla <b>3 gölge yadigârı seçimi</b> de verir.</span></li>
+<li><span>🔁</span><span>Dükkândaki her <b>yenileme</b>, bir sonraki düelloya kadar Büyü/Tuzak temizleme tekli kartlarının şansını artırır.</span></li>
+<li><span>📦</span><span>Dükkân paketleri <b>destene</b> ve seçilen kategoriye biraz daha yatkın.</span></li>
+<li><span>🪙</span><span>Bir rakibi açığa çıkarmak 15 yerine <b>10 altın</b>.</span></li>
+<li><span>♾️</span><span><b>Sonsuz Mod</b> önce deste düzenleyiciyi, sonra dükkânı açar.</span></li>
+<li><span>🔎</span><span>Hazırlığını Yap ve Şanslı Ganimet, seçmeden önce <b>kartı okumana</b> izin verir.</span></li>
+</ul><h2 class="pn0_2_65-opph">Rakipler ve paketler</h2><ul class="pn0_2_65-small">
+<li><span>🙈</span><span>Yeni patron laneti <b>Göz Bağı</b>: rakibin canavarları saldırana veya etki etkinleştirene kadar <b>kapalı</b> görünür.</span></li>
+<li><span>🗿</span><span>Kademe 3 <b>Orichalcos Askeri</b>, <b>Last Turn</b> kartını geri aldı.</span></li>
+<li><span>🧱</span><span>Oyalama desteleri biraz <b>Büyü/Tuzak temizleme</b> taşıyor.</span></li>
+<li><span>📦</span><span><b>Ishizu</b>, <b>Mako</b>, <b>Duke Devlin</b> ve Power of the Guardian için paket değişiklikleri.</span></li>
+<li><span>🗣️</span><span><b>51 patron</b> ve <b>18 çağırma</b> ses repliği.</span></li>
+</ul></div>
+<div><h2>Görünüm ve ayarlar</h2><ul class="pn0_2_65-small">
+<li><span>✨</span><span>Etkinleştirebildiğin şeylerde daha parlak beyaz-sarı bir <b>ışıltı</b>.</span></li>
+<li><span>🃏</span><span>4'ten fazla imza kartı <b>iki sırada</b> gösterilir.</span></li>
+<li><span>📜</span><span>96 yadigâr metni gerçek <b>kart metni</b> üslubunu izler.</span></li>
+<li><span>🖼️</span><span>Paket penceresi Türleri ve Nitelikleri <b>simge</b> olarak gösterir.</span></li>
+<li><span>🎵</span><span>Düello günlüğü <b>şarkının</b> adını yazar; Ödül görevleri <b>afiş</b> olarak çıkar.</span></li>
+<li><span>🖥️</span><span>Çift ekran kapalı başlar (<b>Ayarlar &gt; Görünüm</b>). Görünüm ayarları <b>her cihazda</b> ayrı kalır.</span></li>
+<li><span>💾</span><span>Windows uygulaması: oyun verilerini C: dışına taşı; kurulumlar <b>yaklaşık yarısı kadar</b> yer kaplar.</span></li>
+<li><span>⚡</span><span><b>Zayıf telefonlarda</b> daha akıcı deste düzenleyici, düello efektleri ve paket açma.</span></li>
+</ul></div>
+<div><h2>Düzeltmeler</h2><ul class="pn0_2_65-small">
+<li><span>☁️</span><span>Yeni bir kayıt asla <b>daha büyük bir bulut kaydının</b> yerine geçmez; sunucuların günlük kapasitesi iki katına çıktı.</span></li>
+<li><span>🌀</span><span><b>Saf Kaos</b> kazanılmış bir düelloyu artık dondurmuyor.</span></li>
+<li><span>🎲</span><span>Rastgele kartlar: <b>imkânsız etki</b> yok, miktarlar da yaptıklarıyla uyuşuyor.</span></li>
+<li><span>👻</span><span><b>Call of the Haunted</b> dirilttiği canavarı gösteriyor.</span></li>
+<li><span>🗂️</span><span>Deste düzenleyicideki yığınlar <b>yerinde kalıyor</b>; Destede filtreleri anında güncelleniyor.</span></li>
+<li><span>🧭</span><span>Geniş ekranlarda daha net <b>DESTEYİ DÜZENLE</b>, <b>Dükkân</b> ve <b>ANA MENÜ</b> düğmeleri.</span></li>
+<li><span>📄</span><span><b>Kâğıt ve Mürekkep</b>: paket oranları, arama, kayıt yuvaları ve düello günlüğü okunabiliyor.</span></li>
+<li><span>⚖️</span><span>Ölümsüz Lejyon, Ojabüyü, Göksel Saray ve Jin Üçlüsü <b>yazdığı gibi</b> çalışıyor.</span></li>
+<li><span>🛠️</span><span>Discord'da söz verdiğim <b>39 küçük düzeltme</b>.</span></li>
+</ul></div>
+</section>
+
+<div style="height:18px"></div>
+<section class="pn0_2_65-cols"><div><h2>Kart kuralları</h2><ul class="pn0_2_65-small">
+<li><span>🐉</span><span><b>Lekelenmiş Tanrıça Lütfu</b>, Twin-Headed Thunder Dragon gibi aynı canavarın iki kopyasıyla yapılan Füzyonlarda da sunuluyor.</span></li>
+<li><span>🚫</span><span>Gri Saldır düğmesi onu engelliyor olabilecek kartı gösterir (Marauding Captain, Thousand-Eyes Restrict, Gora Turtle).</span></li>
+<li><span>⏱️</span><span><b>Bazen zincirle</b> artık isteğe bağlı Bekleme Aşaması etkilerini atlamıyor; kapalı Tour of Doom kendi aşamasında soruyor.</span></li>
+<li><span>🧊</span><span>İki <b>Double Spell</b> karşılaştığında artık donma yok.</span></li>
+<li><span>🪦</span><span><b>Grave Protector</b> canavarları Desteye geri karıştırır; <b>Açgözlülük Büyü Kitabı</b> ile atılan kartlar MZ etkilerini kullanır.</span></li>
+<li><span>🛡️</span><span><b>Gate Guardian-F</b>, metninin izin verdiği gibi Füzyon Malzemesi yerine geçen kartları kabul eder.</span></li>
+<li><span>↩️</span><span>Desteden, MZ'den veya sahadan çağıran Füzyon yadigârları, malzeme seçerken <b>iptal</b> edilebilir.</span></li>
+<li><span>🎯</span><span><b>BP</b> artık rakibin turunda yanık kalmıyor; sohbet simgesi açık sohbeti <b>kapatır</b>.</span></li>
+</ul></div><div><h2>Daha akıllı yapay zekâ</h2><ul class="pn0_2_65-small">
+<li><span>👁️</span><span>Etkileri gerektirdiğinde canavarları <b>açık</b> çağırır ve kapalı kartlara saldırmadan önce <b>Jinzo</b> oynar.</span></li>
+<li><span>🧱</span><span><b>Big Shield Gardna</b>'ya önce en zayıf canavarıyla saldırır; ölümcül Zoma the Spirit veya Reflect Bounder'a saldırmayı bırakır.</span></li>
+<li><span>🚨</span><span>Dimension Fusion, Call of the Haunted, Raigeki Break ve Enemy Controller'ı <b>acil durum yanıtı</b> olarak saklar.</span></li>
+<li><span>🎴</span><span>Tuzakları üst üste yığmak yerine her saldırıya tek yanıt; <b>Sakuretsu Armor</b> kazandıracak saldırıyı bekler.</span></li>
+<li><span>🧠</span><span>Mirror Wall, Card Destruction, Creature Swap, Shrink, Tribe-Infecting Virus, Exchange ve Torrential Tribute'u daha akıllı kullanır.</span></li>
+<li><span>⚔️</span><span>Kapalı geri dönen canavarlara bitmeyen saldırılar ve <b>son canavarını</b> takas etmek yok.</span></li>
+<li><span>🤖</span><span><b>Sorun bildirimlerinizden</b> toplam yaklaşık <b>60 düzeltme</b>.</span></li>
+</ul></div></section></div>

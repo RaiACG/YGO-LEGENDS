@@ -6219,6 +6219,8 @@
   "{n1}:": "{n1}:",
   "{r1} monsters on the field cannot be targeted by card effects.": "Monstros {r1} no campo não podem ser escolhidos como alvo de efeitos de card.",
   "{r1} monsters you control gain {n1} ATK.": "Monstros {r1} que você controla ganham {n1} de ATK.",
-  "{r1}, {r2}, and {r3} monsters you control inflict piercing Battle Damage when they attack Defense Position monsters.": "Monstros {r1}, {r2} e {r3} que você controla causam dano de batalha perfurante quando atacam monstros em Posição de Defesa."
+  "{r1}, {r2}, and {r3} monsters you control inflict piercing Battle Damage when they attack Defense Position monsters.": "Monstros {r1}, {r2} e {r3} que você controla causam dano de batalha perfurante quando atacam monstros em Posição de Defesa.",
+  "When a Spell/Trap Card is activated:": "Quando um Card de Magia/Armadilha for ativado:",
+  "When a Spell/Trap Card is activated,": "Quando um Card de Magia/Armadilha for ativado,"
  }
 }

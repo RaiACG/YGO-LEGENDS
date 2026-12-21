@@ -19,7 +19,7 @@ assert.deepEqual(favouriteCharacters(settings,'EN-LOB',[0,2,29]),[2,29]);
 setPackFavourite(settings,0,'EN-MRD',false);
 assert.equal(settings.characterSettings['0'],undefined,'empty row removed');
 setSavedMark(settings,29,123,1);setPackFavourite(settings,29,'EN-LOB',false);setPackFavourite(settings,29,'EN-MRD',false);
-assert.deepEqual(characterSettings(settings,29),{marks:{'123':1},keepRunMarks:false,packs:[]});
+assert.deepEqual(characterSettings(settings,29),{marks:{'123':1},keepRunMarks:false,perLoadout:false,packs:[]});
 assert.equal('packs' in settings.characterSettings['29'],false);
 // Clearing card marks keeps the packs.
 clearSavedMarks(settings,2);assert.deepEqual(packsFor(settings,2),['EN-LOB','EN-MRD','EN-PSV']);

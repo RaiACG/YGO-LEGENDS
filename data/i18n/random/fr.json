@@ -6219,6 +6219,8 @@
   "{n1}:": "{n1}:",
   "{r1} monsters on the field cannot be targeted by card effects.": "Les monstres {r1} sur le Terrain ne peuvent pas être ciblés par des effets de carte.",
   "{r1} monsters you control gain {n1} ATK.": "Les monstres {r1} que vous contrôlez gagnent {n1} ATK.",
-  "{r1}, {r2}, and {r3} monsters you control inflict piercing Battle Damage when they attack Defense Position monsters.": "Les monstres {r1}, {r2} et {r3} que vous contrôlez infligent des dommages de combat perçants lorsqu'ils attaquent des monstres en Position de Défense."
+  "{r1}, {r2}, and {r3} monsters you control inflict piercing Battle Damage when they attack Defense Position monsters.": "Les monstres {r1}, {r2} et {r3} que vous contrôlez infligent des dommages de combat perçants lorsqu'ils attaquent des monstres en Position de Défense.",
+  "When a Spell/Trap Card is activated:": "Lorsqu'une Carte Magie/Piège est activée:",
+  "When a Spell/Trap Card is activated,": "Lorsqu'une Carte Magie/Piège est activée,"
  }
 }

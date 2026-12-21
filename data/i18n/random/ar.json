@@ -6219,6 +6219,8 @@
   "{n1}:": "{n1}:",
   "{r1} monsters on the field cannot be targeted by card effects.": "لا يمكن استهداف الوحوش {r1} الموجودة في الملعب بتأثيرات البطاقة.",
   "{r1} monsters you control gain {n1} ATK.": "الوحوش {r1} التي تتحكم فيها تكسب {n1} هجومًا.",
-  "{r1}, {r2}, and {r3} monsters you control inflict piercing Battle Damage when they attack Defense Position monsters.": "تُحدث الوحوش {r1} و{r2} و{r3} التي تتحكم فيها أضرار معركة خارقة عندما تهاجم وحوش موقع الدفاع."
+  "{r1}, {r2}, and {r3} monsters you control inflict piercing Battle Damage when they attack Defense Position monsters.": "تُحدث الوحوش {r1} و{r2} و{r3} التي تتحكم فيها أضرار معركة خارقة عندما تهاجم وحوش موقع الدفاع.",
+  "When a Spell/Trap Card is activated:": "عند تفعيل بطاقة سحر/فخ:",
+  "When a Spell/Trap Card is activated,": "عند تفعيل بطاقة سحر/فخ,"
  }
 }

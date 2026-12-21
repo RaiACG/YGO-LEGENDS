@@ -6219,6 +6219,8 @@
   "{n1}:": "{n1}：",
   "{r1} monsters on the field cannot be targeted by card effects.": "フィールドの{r1}モンスターは効果の対象にならない。",
   "{r1} monsters you control gain {n1} ATK.": "自分フィールドの{r1}モンスターの攻撃力は{n1}アップする。",
-  "{r1}, {r2}, and {r3} monsters you control inflict piercing Battle Damage when they attack Defense Position monsters.": "自分フィールドの{r1}・{r2}・{r3}モンスターが守備表示モンスターを攻撃した場合、その守備力を攻撃力が超えた分だけ戦闘ダメージを与える。"
+  "{r1}, {r2}, and {r3} monsters you control inflict piercing Battle Damage when they attack Defense Position monsters.": "自分フィールドの{r1}・{r2}・{r3}モンスターが守備表示モンスターを攻撃した場合、その守備力を攻撃力が超えた分だけ戦闘ダメージを与える。",
+  "When a Spell/Trap Card is activated:": "魔法・罠カードが発動した時、",
+  "When a Spell/Trap Card is activated,": "魔法・罠カードが発動した時、"
  }
 }

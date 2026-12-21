@@ -6219,6 +6219,8 @@
   "{n1}:": "{n1}：",
   "{r1} monsters on the field cannot be targeted by card effects.": "场上的{r1}怪兽不能成为卡的效果的对象。",
   "{r1} monsters you control gain {n1} ATK.": "自己场上的{r1}怪兽的攻击力上升{n1}。",
-  "{r1}, {r2}, and {r3} monsters you control inflict piercing Battle Damage when they attack Defense Position monsters.": "自己场上的{r1}·{r2}·{r3}怪兽攻击守备表示怪兽的场合，给与对方贯穿伤害。"
+  "{r1}, {r2}, and {r3} monsters you control inflict piercing Battle Damage when they attack Defense Position monsters.": "自己场上的{r1}·{r2}·{r3}怪兽攻击守备表示怪兽的场合，给与对方贯穿伤害。",
+  "When a Spell/Trap Card is activated:": "魔法·陷阱卡发动时，",
+  "When a Spell/Trap Card is activated,": "魔法·陷阱卡发动时，"
  }
 }

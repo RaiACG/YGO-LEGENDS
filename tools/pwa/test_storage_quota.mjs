@@ -10,8 +10,9 @@ const {webStorage}=await import(pathToFileURL(copy).href);
 let caches_={},room=0,stored=null;
 const quota=()=>Object.assign(Error('full'),{name:'QuotaExceededError'});
 globalThis.caches={keys:async()=>Object.keys(caches_),delete:async n=>n in caches_&&delete caches_[n]};
+// c4711dfc (Dec 13): a still-full store deletes the good copy before failing, so the fake store needs delete().
 globalThis.indexedDB={open(){const req={};setTimeout(()=>{req.result={
- transaction(){const tx={objectStore:()=>({put(value){const r={};setTimeout(()=>{if(Object.keys(caches_).length>room){tx.error=quota();tx.onerror()}else{stored=value;r.result='ok';tx.oncomplete()}});return r}})};return tx},close(){}};req.onsuccess()});return req}};
+ transaction(){const tx={objectStore:()=>({put(value){const r={};setTimeout(()=>{if(Object.keys(caches_).length>room){tx.error=quota();tx.onerror()}else{stored=value;r.result='ok';tx.oncomplete()}});return r},delete(){const r={};setTimeout(()=>tx.oncomplete());return r}})};return tx},close(){}};req.onsuccess()});return req}};
 
 // 1. Only the translated pictures need to go: the card art stays.
 caches_={'ygo-card-text-it':1,'ygo-card-art-v1':1,'ygo-bundled-0.2.40':1};room=2;

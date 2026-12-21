@@ -24,9 +24,10 @@ def check(condition,message):
     assert condition,message
     checks+=1
 
+SIZE={(20,1):43}  # 4ab4dfe4 (Dec 20) added 3 backrow removal cards on top of Noah T1, over 40 on purpose
 for (opponent,tier) in ((60,2),(60,3),(11,2),(11,3),(15,1),(20,1)):
     d=deck(opponent,tier)
-    check(sum(d.values())==40,f'{opponent} T{tier} has {sum(d.values())} cards')
+    check(sum(d.values())==SIZE.get((opponent,tier),40),f'{opponent} T{tier} has {sum(d.values())} cards')
     check(max(d.values())<=3,f'{opponent} T{tier} has more than 3 copies of a card')
 
 s2,s3=deck(60,2),deck(60,3)

@@ -159,7 +159,9 @@ export function effectChoices(entries,ctx){
   // mark was not found. The relic whose "You can" part best fits the effect's name is named, and the card's flavor text
   // is never shown as an effect (Deds, Discord Dec 18: ~30 relic effects on one monster, each "Effect N" with its flavor
   // text; user, Dec 19: yes).
-  if(!active.length)own.forEach(o=>{const r=guessRelic(o.head,ctx);out[o.i]=r?{head:o.head,source:r.name,text:relicPart(r,o.head,ctx)}:{head:o.head,source:'',text:''}});
+  // Only a card whose script registers no effect counts as having none: an Effect Monster in old wording (Yamata Dragon,
+  // "This card returns to its owner's hand during the End Phase...") has no "You can" part but its text is its effects.
+  if(!active.length&&!/RegisterEffect/.test(script))own.forEach(o=>{const r=guessRelic(o.head,ctx);out[o.i]=r?{head:o.head,source:r.name,text:relicPart(r,o.head,ctx)}:{head:o.head,source:'',text:''}});
   else own.forEach((o,k)=>{const at=picked[k];out[o.i]={head:o.head,source:'',text:at===null?clean(ctx.localText?.(code)||ctx.text(code)):show(units,local,at),part:at===null?0:active.indexOf(units[at])+1}});
  }
  // Unnamed effects are numbered by where their text sits on the card (or by their place in the list).

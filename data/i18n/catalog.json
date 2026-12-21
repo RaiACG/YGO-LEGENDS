@@ -37048,5 +37048,35 @@
   "en": "This card’s activation conditions aren’t met right now. It may be stopped by {0}.",
   "kind": "pattern",
   "ctx": "activation-reasons.js"
+ },
+ {
+  "group": "ui",
+  "en": "Your opponent starts each Duel with 4,000 additional LP.",
+  "kind": "exact",
+  "ctx": "relics"
+ },
+ {
+  "group": "ui",
+  "en": "Fusion Monsters you control gain 1,000 ATK and inflict piercing battle damage.",
+  "kind": "exact",
+  "ctx": "relics"
+ },
+ {
+  "group": "ui",
+  "en": "While your hand is empty, monsters you control gain 1,000 ATK.",
+  "kind": "exact",
+  "ctx": "relics"
+ },
+ {
+  "group": "ui",
+  "en": "You start each Duel with 1,000 fewer LP (min. 1).",
+  "kind": "exact",
+  "ctx": "relics"
+ },
+ {
+  "group": "ui",
+  "en": "Monsters you control lose 1,000 ATK and DEF unless you control a face-up Field Spell.",
+  "kind": "exact",
+  "ctx": "relics"
  }
 ]

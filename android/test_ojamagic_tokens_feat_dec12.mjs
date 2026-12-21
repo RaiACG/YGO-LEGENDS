@@ -14,12 +14,12 @@ const py=code=>execFileSync(python,['-B','-c',`import sys;sys.path.insert(0,'.')
 const runOf=(curses,level=0)=>({curses,artifacts:[],challenge_level:level,started_at:1765000000,round:2,loop:0});
 const script=(curses,level)=>py(`import json,passives;print(passives.script(json.loads(${JSON.stringify(JSON.stringify(runOf(curses,level)))})))`);
 const e=await new MobileDuel([...meta.cards,...meta.tokenCards]).init([data,scripts]);
-const W=meta.cards.find(c=>c.name==='Waboku').id,OJAMA=29843092;
+const W=meta.cards.find(c=>c.name==='Waboku').id,OJAMA=[190000060,190000061]; // 0b10555a: the curse's own Ojama Tokens (amplified 190000061); Ojama Trio's 29843092 before
 const start=s=>e.start(Array(40).fill(W),Array(40).fill(W),8000,8000,5,3,[],[],s);
 // Play on to seat 0's idle prompt in `turn`, passing its turns (the CPU answers everything else).
 const until=turn=>{for(let i=0;i<800&&e.pending&&!e.finished;i++){const m=e.pending;if(m.type===M.SELECT_IDLECMD&&m.player===0&&e.turn===turn)return m;
  if(m.type===M.SELECT_IDLECMD&&m.player===0){e.respond({type:R.SELECT_IDLECMD,action:I.TO_EP,index:null});continue}e.respond(e.auto())}return null};
-const tokens=()=>e.query(0,L.MZONE).filter(c=>c?.code===OJAMA&&(c.position&5)).length;
+const tokens=()=>e.query(0,L.MZONE).filter(c=>OJAMA.includes(c?.code)&&(c.position&5)).length;
 // The feat as duel_rewards pays it, from the duel's own summary event.
 const paid=event=>py(`import json,duel_rewards;from collections import Counter\nm=Counter();duel_rewards.secret_metrics(m,json.loads(${JSON.stringify(JSON.stringify(event))}),{},{'lp':8000});print(m['triple_threat'])`).trim()==='1';
 

@@ -64,7 +64,8 @@ for(const p of [0,1]){
   let t=smartContext(duel(p,{mzone:[ter,senju],hand:[dmoc],grave:[grave('Pot of Greed',0)]},{mzone:[]}),p,L,{to_bp:true,summons:[dmoc],monster_sets:[dmoc]});
   ok(t.summonScore(dmoc)>=0&&t.summonUtility(dmoc),'with Pot of Greed in the GY Dark Magician of Chaos is summoned beside our TER');
   t=smartContext(duel(p,{mzone:[ter,senju],hand:[dmoc],grave:[grave('Senju of the Thousand Hands',0)]},{mzone:[]}),p,L,{to_bp:true,summons:[dmoc],monster_sets:[dmoc]});
-  ok(t.summonScore(dmoc)<0&&!t.summonUtility(dmoc),'negative: no Spell in the GY, it stays a blocked attacker (not summoned for nothing)');
+  // 768507c6 (flag Dec 20b, 780a1f8c, lockedWall): a battle-locked 2800/2600 with nothing Set across goes face-up rather than Set (score 0, not -1); still no summon bonus for the Spell.
+  ok(t.summonScore(dmoc)<=0&&!t.summonUtility(dmoc),'negative: no Spell in the GY, it stays a blocked attacker (not summoned for nothing)');
  }
  // 5. Chaos Sorcerer / Black Luster Soldier: summoned for the banish when our TER stops them attacking.
  {

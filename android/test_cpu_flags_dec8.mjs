@@ -39,6 +39,7 @@ try{
   const {put,ctx}=board();deck(put);
   const faith=put('Magician of Faith',CPU,L.MZONE,{position:8});put('Fissure',CPU,L.GRAVE);
   const swap=put('Creature Swap',CPU,L.HAND);put('Blue-Eyes White Dragon',YOU,L.MZONE);
+  put('Kuriboh',CPU,L.MZONE); // 105f9d14 (flag Dec 20, 535df62b): a Set Flip monster is never the Swap's gift, so the swap needs another body
   ok(ctx(idle({pos_changes:[faith],activates:[swap]})).activation(swap)===-1,'Creature Swap waits for the Flip Summon');
   ok(ctx(idle({pos_changes:[],activates:[swap]})).activation(swap)>0,'Set this turn (no Flip Summon possible): the swap goes ahead');
  }
