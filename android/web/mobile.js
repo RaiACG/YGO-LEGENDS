@@ -910,13 +910,14 @@ async function offerGoldenCards(){
   modal.dataset.goldenRequired='true';modal.querySelector('[data-do=close]')?.remove();
   await new Promise(resolve=>modal.addEventListener('close',resolve,{once:true}));return offerGoldenCards();
  }
- const chosen=r.golden_cards||[r.golden_card].filter(Boolean),pending=r.artifacts.filter(x=>x==='golden_sleeve').length-chosen.length;
+ // Review Dec 21: no window when every deck card already has a sleeve (a Tag teammate's sleeve; golden_cards.pending).
+ const chosen=r.golden_cards||[r.golden_card].filter(Boolean),free=[...new Set(r.selected.map(i=>r.pool[i]))].filter(id=>id!=null&&!chosen.includes(id)),pending=Math.min(r.artifacts.filter(x=>x==='golden_sleeve').length-chosen.length,free.length);
 
  if(pending<=0)return;
 
  if(modal.open){await new Promise(resolve=>modal.addEventListener('close',resolve,{once:true}));return offerGoldenCards();}
 
- dialog('Golden Card Sleeve',`<img class="golden-sleeve-reveal" style="height:140px" src="${relicImage(content.artifactInfo.golden_sleeve.art)}"><p>Choose a permanent golden card. ${pending} choice(s) remaining.</p><div class="cardgrid">${[...new Set(r.selected.map(i=>r.pool[i]))].filter(id=>!chosen.includes(id)).map(id=>cardButton(id,`data-do="golden-card" data-code="${id}"`).replace(/data-preview="[^"]*"/,'')).join('')}</div>`);
+ dialog('Golden Card Sleeve',`<img class="golden-sleeve-reveal" style="height:140px" src="${relicImage(content.artifactInfo.golden_sleeve.art)}"><p>Choose a permanent golden card. ${pending} choice(s) remaining.</p><div class="cardgrid">${free.map(id=>cardButton(id,`data-do="golden-card" data-code="${id}"`).replace(/data-preview="[^"]*"/,'')).join('')}</div>`);
 
  modal.dataset.goldenRequired='true';modal.querySelector('[data-do=close]')?.remove();modal.classList.add('golden-choice-modal');
 

@@ -6,7 +6,11 @@ def choices(run):
  return cards
 
 def pending(run):
- return max(0,run.get('artifacts',[]).count('golden_sleeve')-len(choices(run)))
+ # Discord, review Dec 21 (BlueWhiteBrosVT): Tag teams share their relics, so a teammate's Golden Card Sleeve asked a player
+ # whose deck was already all golden; the window had no card to choose, could not be closed and came back after a restart.
+ # A choice waits only while the deck has a card without a sleeve (the shop already refuses a sleeve with none left).
+ pool=run.get('pool',[]);free=set(pool[i] for i in run.get('selected',[]) if 0<=i<len(pool))-set(choices(run))
+ return max(0,min(run.get('artifacts',[]).count('golden_sleeve')-len(choices(run)),len(free)))
 
 def choose(run,card):
  card=int(card)
