@@ -14,7 +14,10 @@ def pack_artwork(out,templates):
               # Icon PNGs too (v0.2.46 reached 1,010 files): the worker serves .png entries as image/png, like relics.
               +list((out/'assets/icons').rglob('*.png'))
               # Opponent sprite PNGs too (v0.2.54 reached 1,008 entries: itch counts folders as well as files).
-              +list((out/'assets/opponents').glob('*.png')))
+              +list((out/'assets/opponents').glob('*.png'))
+              # Boss voice-line MP3s too (v0.2.65 reached 1,022 entries with 69 new voice lines). The game fetches
+              # sounds and decodes them (audio-balance.js loadEffect), so a bundled response plays the same.
+              +list((out/'assets/sfx/boss').glob('*.mp3')))
  def flush():
   if not data:return
   digest=hashlib.sha256(data).hexdigest();name=f'artwork-{len(packs):02}-{digest[:12]}.bin'
