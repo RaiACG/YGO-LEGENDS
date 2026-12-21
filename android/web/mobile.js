@@ -3303,7 +3303,7 @@ function promptMarkup(m){if(promptHidden&&hiddenPrompt!==m){promptHidden=false;h
 
  if([M.SELECT_YESNO,M.SELECT_EFFECTYN].includes(m.type)&&Number(m.description)===31)return `<section class="prompt"><h3>Attack directly?</h3><p>Attack your opponent's LP directly</p>${duelConfirm('Confirm direct attack','response','data-response="0"')}${duelCancel('No — choose monster','response','data-response="1"')}</section>`;
 
- const names={[M.SELECT_CARD]:'Choose card(s)',[M.SELECT_TRIBUTE]:'Choose tribute(s)',[M.SELECT_SUM]:'Choose materials',[M.SELECT_UNSELECT_CARD]:'Choose materials',[M.SELECT_CHAIN]:engine.chainDepth?'Chain a response?':'Activate a card?',[M.SELECT_EFFECTYN]:'Activate effect?',[M.SELECT_YESNO]:Number(m.description)===0x7f34a1?'Reroll?':'Confirm effect',[M.SELECT_POSITION]:'Choose position',[M.SELECT_OPTION]:'Choose effect'};
+ const names={[M.SELECT_CARD]:'Choose card(s)',[M.SELECT_TRIBUTE]:'Choose tribute(s)',[M.SELECT_SUM]:'Choose materials',[M.SELECT_UNSELECT_CARD]:'Choose materials',[M.SELECT_CHAIN]:engine.chainDepth?'Chain a response?':'Activate a card?',[M.SELECT_EFFECTYN]:'Activate effect?',[M.SELECT_YESNO]:Number(m.description)===0x7f34a1?'Reroll?':'Confirm effect',[M.SELECT_POSITION]:'Choose position',[M.SELECT_OPTION]:'Choose effect',[M.ANNOUNCE_NUMBER]:'Declare a number'};
 
  const confirmation=[M.SELECT_YESNO,M.SELECT_EFFECTYN].includes(m.type);
  // Time Wizard's call shows the wheel's tower (heads) and skull (tails) on its two buttons.
@@ -3327,7 +3327,7 @@ function promptMarkup(m){if(promptHidden&&hiddenPrompt!==m){promptHidden=false;h
 
  if(m.type===M.SELECT_CHAIN||m.type===M.SELECT_OPTION&&m.options.length>1&&!summonWayChoice(m)&&!yesNoOption(m))controls=duelConfirm('Confirm effect','choice-confirm',stagedChoice?'':'disabled');
 
- const material=[M.SELECT_SUM,M.SELECT_UNSELECT_CARD,M.SELECT_TRIBUTE].includes(m.type);const subject=m.code||m.card?.code||(material?engine.materialSubject:0)||(yesNoOption(m)?Number(engine.resolvingChain)||0:0)||(optionInfo(m)?optionMemo.code:0);
+ const material=[M.SELECT_SUM,M.SELECT_UNSELECT_CARD,M.SELECT_TRIBUTE].includes(m.type);const subject=m.code||m.card?.code||(material?engine.materialSubject:0)||(yesNoOption(m)?Number(engine.resolvingChain)||0:0)||(optionInfo(m)?optionMemo.code:0)||(m.type===M.ANNOUNCE_NUMBER?Number(engine.resolvingChain||engine.forcedSource||engine.effect?.code)||0:0);
 
  const panel=`<section class="prompt">${btn('View field','view-field','','view-field-button')}${relicTag(m)}<h3>${wizardCall?'Call heads or tails':summonWayChoice(m)?`Choose how to ${engine.summonAsk?.set?'Set':'Summon'}`:names[m.type]||'Resolve effect'}</h3>${[M.SELECT_CHAIN,M.SELECT_EFFECTYN].includes(m.type)?`<p class="prompt-context">${esc(promptContext(engine,m))}</p>`:''}${subject&&!confirmation?`<img class="prompt-card" data-preview="${subject}" src="${image(subject)}" alt="${esc(card(subject)?.name||'Card')}">`:''}<p class="notice">${esc(promptNotice(m))}</p>${body}</section>`;
 
