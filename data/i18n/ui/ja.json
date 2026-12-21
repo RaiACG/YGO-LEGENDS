@@ -7061,5 +7061,12 @@
  "Use default folder": "既定のフォルダーを使う",
  "Could not move the game data. Try again later.": "ゲームデータを移動できませんでした。後でもう一度お試しください。",
  "Earn 80 additional coins after each victory, and 80 more after each boss victory. You can select up to 3 shadow relics after each boss fight.": "勝利するたびに追加で80コインを得て、ボスに勝利した場合はさらに80コインを得る。ボス戦の後、影のレリックを3つまで選択できる。",
- "Bottomless Purse: choose 1 more, or skip it.": "底なしの財布：もう1つ選ぶか、スキップできます。"
+ "Bottomless Purse: choose 1 more, or skip it.": "底なしの財布：もう1つ選ぶか、スキップできます。",
+ "Blindfold": "目隠し",
+ "Each monster your opponent controls has a 50% chance to be shown to you as a face-down card, until it declares an attack or activates its effect.": "相手フィールドのモンスターはそれぞれ50%の確率で、攻撃宣言するか効果を発動するまで、自分には裏側表示のカードとして表示される。",
+ "Monsters your opponent controls are shown to you as face-down cards, until they declare an attack or activate their effects.": "相手フィールドのモンスターは、攻撃宣言するか効果を発動するまで、自分には裏側表示のカードとして表示される。",
+ "Opponent Normal Summons a monster.": "相手はモンスターを通常召喚した。",
+ "Opponent Tribute Summons a monster.": "相手はモンスターをアドバンス召喚した。",
+ "Opponent Special Summons a monster.": "相手はモンスターを特殊召喚した。",
+ "Opponent Flip Summons a monster.": "相手はモンスターを反転召喚した。"
 }

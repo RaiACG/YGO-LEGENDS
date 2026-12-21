@@ -7063,5 +7063,12 @@
  "Use default folder": "기본 폴더 사용",
  "Could not move the game data. Try again later.": "게임 데이터를 옮기지 못했습니다. 나중에 다시 시도하세요.",
  "Earn 80 additional coins after each victory, and 80 more after each boss victory. You can select up to 3 shadow relics after each boss fight.": "승리할 때마다 코인을 80 추가로 얻고, 보스에게 승리할 때마다 80을 더 얻는다. 보스전 후에, 그림자 유물을 3개까지 고를 수 있다.",
- "Bottomless Purse: choose 1 more, or skip it.": "바닥 없는 지갑: 1개를 더 고르거나 건너뛰세요."
+ "Bottomless Purse: choose 1 more, or skip it.": "바닥 없는 지갑: 1개를 더 고르거나 건너뛰세요.",
+ "Blindfold": "눈가리개",
+ "Each monster your opponent controls has a 50% chance to be shown to you as a face-down card, until it declares an attack or activates its effect.": "상대가 컨트롤하는 몬스터는 각각 50% 확률로, 공격 선언하거나 효과를 발동할 때까지 자신에게 뒷면 표시 카드로 보인다.",
+ "Monsters your opponent controls are shown to you as face-down cards, until they declare an attack or activate their effects.": "상대가 컨트롤하는 몬스터는, 공격 선언하거나 효과를 발동할 때까지 자신에게 뒷면 표시 카드로 보인다.",
+ "Opponent Normal Summons a monster.": "상대가 몬스터를 일반 소환했습니다.",
+ "Opponent Tribute Summons a monster.": "상대가 몬스터를 어드밴스 소환했습니다.",
+ "Opponent Special Summons a monster.": "상대가 몬스터를 특수 소환했습니다.",
+ "Opponent Flip Summons a monster.": "상대가 몬스터를 반전 소환했습니다."
 }

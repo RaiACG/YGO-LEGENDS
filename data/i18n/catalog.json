@@ -37000,5 +37000,47 @@
   "en": "Bottomless Purse: choose 1 more, or skip it.",
   "kind": "exact",
   "ctx": "Bottomless Purse shadow relic picks, added 2026-12-21"
+ },
+ {
+  "group": "curse",
+  "en": "Blindfold",
+  "kind": "exact",
+  "ctx": "Blindfold boss curse, added 2026-12-21"
+ },
+ {
+  "group": "curse",
+  "en": "Each monster your opponent controls has a 50% chance to be shown to you as a face-down card, until it declares an attack or activates its effect.",
+  "kind": "exact",
+  "ctx": "Blindfold boss curse, added 2026-12-21"
+ },
+ {
+  "group": "curse",
+  "en": "Monsters your opponent controls are shown to you as face-down cards, until they declare an attack or activate their effects.",
+  "kind": "exact",
+  "ctx": "Blindfold boss curse, added 2026-12-21"
+ },
+ {
+  "group": "curse",
+  "en": "Opponent Normal Summons a monster.",
+  "kind": "exact",
+  "ctx": "Blindfold boss curse, added 2026-12-21"
+ },
+ {
+  "group": "curse",
+  "en": "Opponent Tribute Summons a monster.",
+  "kind": "exact",
+  "ctx": "Blindfold boss curse, added 2026-12-21"
+ },
+ {
+  "group": "curse",
+  "en": "Opponent Special Summons a monster.",
+  "kind": "exact",
+  "ctx": "Blindfold boss curse, added 2026-12-21"
+ },
+ {
+  "group": "curse",
+  "en": "Opponent Flip Summons a monster.",
+  "kind": "exact",
+  "ctx": "Blindfold boss curse, added 2026-12-21"
  }
 ]

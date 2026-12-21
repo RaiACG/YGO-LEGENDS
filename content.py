@@ -206,6 +206,8 @@ CURSES={
  # Discord 2026-12-09, the user's changes (memory curse-ideas-dec9): Ashen Droll (UberTrainer3000), Ojamagic (Xaddgx).
  'ashen_droll':('Ashen Droll',"You cannot add cards from your Deck to your hand, except by drawing them."),
  'ojamagic':('Ojamagic',"During each of your Standby Phases: Special Summon 1 \"Ojama Token\" (Beast/LIGHT/Level 2/ATK 0/DEF 1000) to your field in Defense Position. It cannot be Tributed for a Tribute Summon. Each time one of these Tokens leaves the field, its controller takes 500 damage."),
+ # The user's idea (Discord 2026-12-19), built 2026-12-21: shown only, the duel is untouched (android/web/masked-monsters.js).
+ 'blindfold':('Blindfold',"Each monster your opponent controls has a 50% chance to be shown to you as a face-down card, until it declares an attack or activates its effect."),
 }
 # Factual card themes from early WCT 2004 deck lists; shortened/rebalanced
 # for the 20-card format. Later acts add stronger staples and tribute threats.

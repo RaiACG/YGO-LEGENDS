@@ -7009,5 +7009,12 @@
  "Use default folder": "Utiliser le dossier par défaut",
  "Could not move the game data. Try again later.": "Impossible de déplacer les données du jeu. Réessayez plus tard.",
  "Earn 80 additional coins after each victory, and 80 more after each boss victory. You can select up to 3 shadow relics after each boss fight.": "Gagnez 80 pièces supplémentaires après chaque victoire, et 80 de plus après chaque victoire contre un boss. Après chaque combat contre un boss, vous pouvez choisir jusqu'à 3 reliques de l'ombre.",
- "Bottomless Purse: choose 1 more, or skip it.": "Bourse sans Fond : choisissez-en 1 de plus, ou passez."
+ "Bottomless Purse: choose 1 more, or skip it.": "Bourse sans Fond : choisissez-en 1 de plus, ou passez.",
+ "Blindfold": "Bandeau",
+ "Each monster your opponent controls has a 50% chance to be shown to you as a face-down card, until it declares an attack or activates its effect.": "Chaque monstre contrôlé par votre adversaire a 50 % de chances de vous être montré comme une carte face verso, jusqu'à ce qu'il déclare une attaque ou active son effet.",
+ "Monsters your opponent controls are shown to you as face-down cards, until they declare an attack or activate their effects.": "Les monstres contrôlés par votre adversaire vous sont montrés comme des cartes face verso, jusqu'à ce qu'ils déclarent une attaque ou activent leurs effets.",
+ "Opponent Normal Summons a monster.": "L'adversaire invoque un monstre par Invocation Normale.",
+ "Opponent Tribute Summons a monster.": "L'adversaire invoque un monstre par Invocation Sacrifice.",
+ "Opponent Special Summons a monster.": "L'adversaire invoque un monstre par Invocation Spéciale.",
+ "Opponent Flip Summons a monster.": "L'adversaire invoque un monstre par Invocation Flip."
 }

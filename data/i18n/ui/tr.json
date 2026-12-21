@@ -6983,5 +6983,12 @@
  "Use default folder": "Varsayılan klasörü kullan",
  "Could not move the game data. Try again later.": "Oyun verileri taşınamadı. Daha sonra tekrar dene.",
  "Earn 80 additional coins after each victory, and 80 more after each boss victory. You can select up to 3 shadow relics after each boss fight.": "Her zaferden sonra fazladan 80 altın, her patron zaferinden sonra 80 altın daha kazanın. Her patron savaşından sonra en fazla 3 gölge yadigâr seçebilirsiniz.",
- "Bottomless Purse: choose 1 more, or skip it.": "Dipsiz Kese: 1 tane daha seç veya atla."
+ "Bottomless Purse: choose 1 more, or skip it.": "Dipsiz Kese: 1 tane daha seç veya atla.",
+ "Blindfold": "Göz Bağı",
+ "Each monster your opponent controls has a 50% chance to be shown to you as a face-down card, until it declares an attack or activates its effect.": "Rakibinin kontrol ettiği her canavar, bir saldırı ilan edene veya efektini etkinleştirene kadar, %50 ihtimalle sana yüzü kapalı bir kart olarak gösterilir.",
+ "Monsters your opponent controls are shown to you as face-down cards, until they declare an attack or activate their effects.": "Rakibinin kontrol ettiği canavarlar, bir saldırı ilan edene veya efektlerini etkinleştirene kadar sana yüzü kapalı kartlar olarak gösterilir.",
+ "Opponent Normal Summons a monster.": "Rakip bir canavarı Normal Çağırdı.",
+ "Opponent Tribute Summons a monster.": "Rakip bir canavarı Feda Çağırması ile Çağırdı.",
+ "Opponent Special Summons a monster.": "Rakip bir canavarı Özel Çağırdı.",
+ "Opponent Flip Summons a monster.": "Rakip bir canavarı Çevirerek Çağırdı."
 }

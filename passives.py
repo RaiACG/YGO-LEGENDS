@@ -310,6 +310,9 @@ Duel.RegisterEffect(e,0) end''')
  from approved_relic_effects import ashen_droll,ojamagic
  if 'ashen_droll' in run.get('curses',[]):lines.append(ashen_droll(scale))
  if 'ojamagic' in run.get('curses',[]):lines.append(ojamagic(scale,run['curses'].count('ojamagic')))
+ # Blindfold (2026-12-21, never stacks): only what you see changes, so it is a marker the client reads (masked-monsters.js):
+ # each opponent monster is shown face-down with this chance, every one when amplified.
+ if 'blindfold' in run.get('curses',[]):lines.append(f'-- SHADOW_RUN_MASKED {1 if scale>=2 else 0.5}')
 
  for code,operations in events.items():
   # Phase-start continuous events resolve without an optional activation prompt.

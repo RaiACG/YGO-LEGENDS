@@ -7178,5 +7178,12 @@
  "Use default folder": "使用預設資料夾",
  "Could not move the game data. Try again later.": "無法移動遊戲資料。請稍後再試。",
  "Earn 80 additional coins after each victory, and 80 more after each boss victory. You can select up to 3 shadow relics after each boss fight.": "每次勝利後額外獲得80金幣，每次戰勝首領後再額外獲得80金幣。每次首領戰後，最多可以選擇3個暗影遺物。",
- "Bottomless Purse: choose 1 more, or skip it.": "無底錢袋：再選擇1個，或跳過。"
+ "Bottomless Purse: choose 1 more, or skip it.": "無底錢袋：再選擇1個，或跳過。",
+ "Blindfold": "蒙眼",
+ "Each monster your opponent controls has a 50% chance to be shown to you as a face-down card, until it declares an attack or activates its effect.": "對手場上的怪獸各有50%的機率，在宣言攻擊或發動效果之前，對自己顯示為裡側表示的卡。",
+ "Monsters your opponent controls are shown to you as face-down cards, until they declare an attack or activate their effects.": "對手場上的怪獸在宣言攻擊或發動效果之前，對自己顯示為裡側表示的卡。",
+ "Opponent Normal Summons a monster.": "對手通常召喚了怪獸。",
+ "Opponent Tribute Summons a monster.": "對手升級召喚了怪獸。",
+ "Opponent Special Summons a monster.": "對手特殊召喚了怪獸。",
+ "Opponent Flip Summons a monster.": "對手反轉召喚了怪獸。"
 }

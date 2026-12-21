@@ -407,7 +407,9 @@ button.gallery-portrait:focus-visible,button.gallery-backdrop:focus-visible{outl
 .cpu-watch .enemy-hand{height:15%;max-width:52%;width:auto;left:24%;right:24%;top:0;pointer-events:auto;opacity:1;overflow-x:auto;overflow-y:hidden;justify-content:safe center}
 .cpu-watch .enemy-hand button{padding:0;border:0;flex:0 0 auto;height:100%;aspect-ratio:.685;background:none;border-radius:0}.cpu-watch .enemy-hand img{height:100%;width:100%;object-fit:contain;margin:0}
 .cpu-watch .mat{height:78%;align-self:center;margin-top:9%}.cpu-watch .cpu-status{position:absolute;bottom:0;left:17%;right:15%;font-size:clamp(9px,1vw,13px);text-align:center;color:#ffffff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none}
-.cpu-set-badge{position:absolute;top:0;left:0;background:#091a24df;color:#ffffff;font-size:8px;padding:1px 3px;z-index:2}.cpu-log{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.cpu-set-badge{position:absolute;top:0;left:0;background:#091a24df;color:#ffffff;font-size:8px;padding:1px 3px;z-index:2}
+/* Blindfold curse: a face-up opponent monster drawn as a card back (masked-monsters.js). */
+.masked-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1.6em;height:1.6em;border-radius:50%;background:#091a24df;border:1px solid #bcdff6;color:#bcdff6;font-weight:700;font-size:12px;line-height:1.5em;text-align:center;z-index:2;pointer-events:none}.cpu-log{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
 .cpu-picker-title{height:48px;flex-shrink:0;padding:6px 12px}.cpu-picker-title h2{margin:0;color:var(--ui-accent);font-size:18px}.cpu-picker-title p{margin:2px 0;color:#abc5c8;font-size:11px}
 .cpu-setup .char-layout{height:calc(100% - 48px);min-height:0;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr)}
 .cpu-setup .roster{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(var(--roster-rows),minmax(0,1fr));gap:7px}

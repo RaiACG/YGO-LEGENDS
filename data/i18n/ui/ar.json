@@ -6492,5 +6492,12 @@
  "Use default folder": "استخدام المجلد الافتراضي",
  "Could not move the game data. Try again later.": "تعذر نقل بيانات اللعبة. حاول مرة أخرى لاحقًا.",
  "Earn 80 additional coins after each victory, and 80 more after each boss victory. You can select up to 3 shadow relics after each boss fight.": "احصل على 80 قطعة نقدية إضافية بعد كل انتصار، و80 عملة إضافية بعد كل انتصار للزعيم. يمكنك اختيار ما يصل إلى 3 من آثار الظل بعد كل قتال رئيس.",
- "Bottomless Purse: choose 1 more, or skip it.": "محفظة بلا قاع: اختر واحدة أخرى، أو قم بتخطيها."
+ "Bottomless Purse: choose 1 more, or skip it.": "محفظة بلا قاع: اختر واحدة أخرى، أو قم بتخطيها.",
+ "Blindfold": "عصابة العينين",
+ "Each monster your opponent controls has a 50% chance to be shown to you as a face-down card, until it declares an attack or activates its effect.": "لكل وحش يتحكم به خصمك فرصة 50% ليظهر لك كبطاقة مقلوبة، حتى يعلن هجومًا أو يفعّل تأثيره.",
+ "Monsters your opponent controls are shown to you as face-down cards, until they declare an attack or activate their effects.": "تظهر لك الوحوش التي يتحكم بها خصمك كبطاقات مقلوبة، حتى تعلن هجومًا أو تفعّل تأثيراتها.",
+ "Opponent Normal Summons a monster.": "استدعى الخصم وحشًا استدعاءً عاديًا.",
+ "Opponent Tribute Summons a monster.": "استدعى الخصم وحشًا بالتضحية.",
+ "Opponent Special Summons a monster.": "استدعى الخصم وحشًا استدعاءً خاصًا.",
+ "Opponent Flip Summons a monster.": "استدعى الخصم وحشًا بالقلب."
 }

@@ -8,6 +8,7 @@ import {warlordsKeep} from './warlords-policy.js';
 import {effectMessageCue,effectChoiceCue} from './effect-feedback.js';
 import {planBattle} from './battle-planner.js';
 import {FieldKnowledge} from './field-knowledge.js';
+import {MaskedMonsters,maskedChance} from './masked-monsters.js';
 import {smartContext,exodiaPieces,egyptianGods,preferredSelectionCount,swapParity,diceJarOdds} from './smart_policy.js';
 import {DuelEngine,M,R,I,B,L,P} from './engine.js';
 import {observeSleeveMessage,sleeveMetricsEvent} from './sleeve-metrics.js';
@@ -105,6 +106,8 @@ export class MobileDuel extends DuelEngine {
  start(...args){this.selfReturns=null;this.zeroAtkUsed=null;this.zeroBlows=null;this.metalmorphShields=null;this.effectShieldUsed=new Map();this.solvingMoves=null;this.ritualScarSummons=0;this.finalCountdowns=[];this.normalSummonTurn=null;this.ordealKnown=[[],[]];this.handSeen=null;this.handNameGuesses=0;this.misprintedHandStats=[new Map(),new Map()];this.misprintedHands=[new Set(),new Set()];this.cancelledAttacks=new Map();this.tributeSets=new Set();this.releasedForSet=[0,0];this.piercingTurn={};this.piercingCards=new Map();this.feedbackStats=new Map();this.orDealGuesses=0;this.hiddenAttackGuesses=[0,0];this.reasoningSeed=Number(args[5])>>>0;this.questionGuesses=0;this.summoningPlayer=null;this.summonAsk=null;this.expertTarget=null;this.attackLocks=new Map();this.cardTargets=new Map();this.limiterDoom=new Set();this.cardTurnCounts=new Map();this.activationCounts=new Map();this.disabledField=0;this.trapMonsterZones=[new Map(),new Map()];this.declaredRaces=new Map();this.rebornMonsters=new Map();this.summonedMonsters=new Map();this.specialMonsters=new Map();this.resolvingChain=0;this.forcedSource=0;this.fieldKnowledge=new FieldKnowledge();this.exodiaPlan=[false,false];this.fieldToGraveTurn=[0,0];this.aiModifiers=JSON.parse(String(args[8]||'').match(/^-- SHADOW_RUN_AI (.+)$/m)?.[1]||'{}');this.relicGrants=relicGrants(args[8]);this.fusionSupport={};this.fusionMaterialCandidates=[];this.fusionMaterialCandidateKeys=new Set();this.pendingSummons=[];this.events=[];this.visuals=[];this.selectionHint=null;this.peak={peak_attack:0,peak_defense:0,peak_field:0,turns:0};this.sleeveMetrics=null;this.effect=null;this.materialSubject=null;this.attacker=null;this.chainDepth=0;this.battleOpen=false;this.chainedSinceAttack=false;this.activeChain=[];this.effectTargets=[];this.battleProtected=[false,false];this.attackCard=null;this.attackTarget=null;this.inDamageStep=false;this.lastSummoned=[];this.revealedHands=[{},{}];this.resolutionSource=0;
   // Secret (time-wizard-growth.js): only for human seats (humanSeats) holding a Time Wizard; recorded with the duel.
   if(this.humanSeats?.length)args[8]=withGrowth(args[8],args,this.humanSeats,this.data);
+  // Blindfold, the boss curse (masked-monsters.js): which of the opponent's monsters you see as face-down cards.
+  this.maskedMonsters=new MaskedMonsters(maskedChance(args[8]),args[5]);
   return super.start(...args)}
  // flag Dec 7 (40302b26c6): Pandemonium's waiver is not optional ("Neither player pays LP for the Standby Phase of "Archfiend"
  // monsters."). EDOPro asks the paying player whether to use it instead of paying (EFFECT_LPCOST_REPLACE, system string 218);
@@ -378,6 +381,7 @@ export class MobileDuel extends DuelEngine {
   if(m.type===M.MOVE&&this.inDamageStep&&m.from?.location===L.MZONE&&m.to?.location===L.GRAVE)
    (this.battleLosses??=[]).push({code:m.card,controller:m.from.controller,graveController:m.to.controller});
   this.fieldKnowledge.message(m,M,L);
+  this.maskedMonsters?.message(m,M,L);
   this.revealedHands??=[{},{}];
   if([M.CONFIRM_DECKTOP,M.CONFIRM_EXTRATOP].includes(m.type)){
    const cards=(m.cards||[]).filter(c=>c.code).map(c=>({...c}));
@@ -503,7 +507,7 @@ export class MobileDuel extends DuelEngine {
   if(m.type===M.TOSS_COIN)this.visuals.push({kind:'coin',results:m.results,player:m.player,wheel:this.name(this.effect?.code)==='Time Wizard'});
   // Jester's Coin: your Standby Phase toss sets the stat forecast, heads +300, tails -300.
   if(m.type===M.TOSS_COIN&&m.player===0&&this.phase===2&&(this.aiModifiers?.activeRelics?.[0]||[]).includes('cursed_jesters_coin')){this.jesterCall=m.results?.[0]?1:-1;const cue=this.visuals.at(-1);if(cue?.kind==='coin')cue.relic=true}
-  if(m.type===M.POS_CHANGE){const previous=m.prev_position??m.previous_position??0,current=m.position??m.current_position??0,flippedFaceUp=!!(previous&10)&&!!(current&5);if(flippedFaceUp)this.visuals.push({kind:'flip-reveal',card:{controller:m.controller,location:m.location,sequence:m.sequence},code:Number(m.code)||this.fieldKnowledge.seats[0]?.get(this.fieldKnowledge.key(m))||0});
+  if(m.type===M.POS_CHANGE){const previous=m.prev_position??m.previous_position??0,current=m.position??m.current_position??0,flippedFaceUp=!!(previous&10)&&!!(current&5);if(flippedFaceUp)this.visuals.push(this.maskCue({kind:'flip-reveal',card:{controller:m.controller,location:m.location,sequence:m.sequence},code:Number(m.code)||this.fieldKnowledge.seats[0]?.get(this.fieldKnowledge.key(m))||0}));
    // Acid Trap Hole and similar effects flip a card up and back down in one resolution.
    if(!!(previous&5)&&!!(current&10))this.visuals.push({kind:'flip-hide',card:{controller:m.controller,location:m.location,sequence:m.sequence}});this.visuals.push({kind:'set',card:{controller:m.controller,location:m.location,sequence:m.sequence},text:(m.controller===0?'Your monster':'Opponent’s monster')+' changes position'});}
   if((m.type===M.SUMMONING||m.type===M.SET&&m.location===L.MZONE)&&m.controller!==undefined)(this.normalSummonTurn??=[0,0])[m.controller]=this.turn;
@@ -514,7 +518,7 @@ export class MobileDuel extends DuelEngine {
   // it shows as it lands rather than at the redraw after the step (Dec 12 hand audit).
   if(m.type===M.MOVE&&(m.from.location||m.to.location===L.HAND)){const reason=m.reason??(m.wire?.length>=29?new DataView(Uint8Array.from(m.wire).buffer).getUint32(25,true):0);
    // A token leaving the field has no destination; only its destruction or Tribute is shown.
-   if(m.to.location||(m.from.location===L.MZONE&&(reason&3))){if(m.card&&(reason&0x8)&&[L.HAND,L.MZONE,L.GRAVE,L.REMOVED].includes(m.from.location)&&[L.GRAVE,L.REMOVED,L.EXTRA,L.DECK].includes(m.to.location))this.trackFusionMaterial({code:Number(m.card),controller:m.from.controller,location:m.from.location,sequence:m.from.sequence},{moved:true});this.visuals.push({kind:'move',reason,from:m.from,to:m.to,code:((m.from.location&&m.from.controller===0)||m.to.controller===0||((m.from.location&12)&&(m.from.position&5))||((m.to.location&12)&&(m.to.position&5))||m.to.location===L.GRAVE)?m.card:0});if(m.from.location===L.EXTRA&&m.to.location===L.MZONE&&m.to.controller===0&&(Number(this.data[Number(m.card)]?.type)&0x40)){const moved=this.fusionMaterialCandidates.filter(c=>c.moved),selected=moved.filter(c=>c.selected),materialCards=(selected.length>=2?selected:moved).slice(0,5).map(({code,controller,location,sequence})=>({code,controller,location,sequence}));this.visuals.push({kind:'fusion-summon',code:Number(m.card),materials:materialCards.map(c=>Number(c.code)),materialCards,card:{controller:m.to.controller,location:m.to.location,sequence:m.to.sequence}});this.fusionMaterialCandidates=[];this.fusionMaterialCandidateKeys.clear();}}}
+   if(m.to.location||(m.from.location===L.MZONE&&(reason&3))){if(m.card&&(reason&0x8)&&[L.HAND,L.MZONE,L.GRAVE,L.REMOVED].includes(m.from.location)&&[L.GRAVE,L.REMOVED,L.EXTRA,L.DECK].includes(m.to.location))this.trackFusionMaterial({code:Number(m.card),controller:m.from.controller,location:m.from.location,sequence:m.from.sequence},{moved:true});this.visuals.push(this.maskCue({kind:'move',reason,from:m.from,to:m.to,code:((m.from.location&&m.from.controller===0)||m.to.controller===0||((m.from.location&12)&&(m.from.position&5))||((m.to.location&12)&&(m.to.position&5))||m.to.location===L.GRAVE)?m.card:0}));if(m.from.location===L.EXTRA&&m.to.location===L.MZONE&&m.to.controller===0&&(Number(this.data[Number(m.card)]?.type)&0x40)){const moved=this.fusionMaterialCandidates.filter(c=>c.moved),selected=moved.filter(c=>c.selected),materialCards=(selected.length>=2?selected:moved).slice(0,5).map(({code,controller,location,sequence})=>({code,controller,location,sequence}));this.visuals.push({kind:'fusion-summon',code:Number(m.card),materials:materialCards.map(c=>Number(c.code)),materialCards,card:{controller:m.to.controller,location:m.to.location,sequence:m.to.sequence}});this.fusionMaterialCandidates=[];this.fusionMaterialCandidateKeys.clear();}}}
   // One cue per draw message, which can draw several cards (Pot of Greed 2, Card Destruction 5): count says how many, so
   // the hand row (mobile.js patchHand) gains each of them (Dec 12 hand audit). Your own cards' codes ride along
   // non-enumerable, so they never reach another seat (Tag cues are copied or sent as JSON).
@@ -522,7 +526,7 @@ export class MobileDuel extends DuelEngine {
   if(m.type===M.NEW_TURN)this.visuals.push({kind:'turn',player:m.player});
   if(m.type===M.NEW_PHASE)this.visuals.push({kind:'phase',phase:m.phase,cpuBattleEntry:this.player===1&&this.phase===4&&m.phase===8});
   if(m.type===M.ATTACK)this.visuals.push({kind:'attack',card:m.card,target:m.target,text:m.target?'ATTACK!':'DIRECT ATTACK!'});
-  if([M.SUMMONING,M.SPSUMMONING,M.FLIPSUMMONING].includes(m.type))this.visuals.push({kind:'summon',code:m.code,method:m.type===M.SUMMONING?'normal':m.type===M.SPSUMMONING?'special':'flip',card:{controller:m.controller,location:m.location,sequence:m.sequence},text:(m.controller===0?'You summon ':'Opponent summons ')+this.name(m.code)});
+  if([M.SUMMONING,M.SPSUMMONING,M.FLIPSUMMONING].includes(m.type))this.visuals.push(this.maskCue({kind:'summon',code:m.code,method:m.type===M.SUMMONING?'normal':m.type===M.SPSUMMONING?'special':'flip',card:{controller:m.controller,location:m.location,sequence:m.sequence},text:(m.controller===0?'You summon ':'Opponent summons ')+this.name(m.code)}));
   // Activations per card this turn, for the CPU's cap of 3 (behaviour flag 792f816d, 2026-11-23: Magical Scientist paid
   // 1000 LP 16 times in one turn under Reversed Remedy, gaining LP each time while Skill Drain negated it). Created here
   // when missing: tests and tools build a MobileDuel without start().
@@ -552,11 +556,14 @@ export class MobileDuel extends DuelEngine {
    for(const v of blow.visuals){if(v.kind==='lp')v.survived=true;else{const i=this.visuals.indexOf(v);if(i>=0)this.visuals.splice(i,1)}}
   }
  }
+ // Blindfold (masked-monsters.js): a cue about a monster you see face-down carries no card, so no name, picture or cut-in.
+ maskCue(cue){const at=cue.kind==='move'?cue.to:cue.card;if(!this.maskedMonsters?.isMasked(at,L))return cue;return {...cue,code:0,...(cue.kind==='summon'?{text:'Opponent summons a monster'}:{})}}
  snapshot(){const s=super.snapshot();s.effectTargets=(this.effectTargets||[]).map(t=>({...t}));
+  if(this.maskedMonsters?.active)for(const c of s.players[1]?.monsters||[])if(c&&this.maskedMonsters.isMasked({...c,location:L.MZONE},L))c.masked=true;
   // players[p].locked: that player's locked zones as bits, Monster Zones 0-4 and Spell & Trap Zones 8-13 (mobile.js zone()).
   s.players.forEach((side,p)=>{let bits=((this.disabledField||0)>>>(16*p))&0xffff;for(const z of this.trapMonsterZones?.[p]?.values()||[])bits|=1<<(8+z);side.locked=bits});
   const currentStats=new Map(),changes=[],changedCards=[];
-  for(const side of s.players)for(const c of side.monsters)if(c&&(c.position&5)){
+  for(const side of s.players)for(const c of side.monsters)if(c&&(c.position&5)&&!c.masked){
    const key=`${c.controller}:${c.location}:${c.sequence}:${c.code}`,old=this.feedbackStats?.get(key);currentStats.set(key,{attack:c.attack,defense:c.defense,level:c.level});
    if(old){const diff=[['attack','ATK'],['defense','DEF'],['level','Level']].filter(([k])=>old[k]!==undefined&&c[k]!==undefined&&old[k]!==c[k]).map(([k,label])=>k==='level'?`${label} ${old[k]} → ${c[k]}`:`${label} ${statText(old[k])} → ${statText(c[k])}`);if(diff.length){changes.push(this.name(c.code)+': '+diff.join(', '));changedCards.push({...c});}}
   }
