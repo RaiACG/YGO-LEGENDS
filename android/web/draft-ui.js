@@ -279,6 +279,7 @@ export class DraftUI extends CollectorUI {
  saveDeck(){this.draft=this.deckFromPicked();this.duelist.draftDeck=structuredClone(this.draft);this.save();}
  async action(action,el={dataset:{}}){
   if(action==='view-deck'){this.viewDeck();return;}
+  if(action==='inspect-pack'){if(this.mode==='characters'&&el.dataset.pack)this.inspectOffer('pack',el.dataset.pack);return;}
   if(['open-ready','ready-draft','next','confirm-pick','continue-match'].includes(action)&&!this.paired())throw Error('Waiting for both players to connect.');
   if(['packs','edit','toggle','deselect','add','remove','section','search','sort','filter','deck-filter','deselect-all','deselect-all-confirm'].includes(action)&&(this.room?.phase!=='drafting'||this.room.players.length!==roomSize(this.room)))throw Error('Wait until both players start the draft.');
   if(['packs','edit'].includes(action)&&(this.room?.phase!=='drafting'||this.room.ready?.[this.seat]))throw Error('Wait until both players are ready to open boosters.');
