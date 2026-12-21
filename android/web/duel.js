@@ -413,7 +413,10 @@ export class MobileDuel extends DuelEngine {
   if(m.type===M.DAMAGE_STEP_START)this.inDamageStep=true;
   if([M.DAMAGE_STEP_END,M.NEW_TURN,M.NEW_PHASE,M.ATTACK_DISABLED].includes(m.type))this.inDamageStep=false;
 
-  if(m.type===M.HINT&&m.hint_type===2){const v=Number(m.hint),group=Math.floor(v/100000000),value=v%100000000;
+  // Card codes (groups 10, 11, 13) come as 4400000000000 + group*10^10 + code (passives.py). As group*10^8 + code, a
+  // 9-digit code (Mod Maker 201000001+, randomized 19xxxxxxx) spilled into the next groups: each mod card resolving
+  // read as 100 opponent cards destroyed outside battle and paid every destroy coin tier (Discord, review Dec 21, Eriko).
+  if(m.type===M.HINT&&m.hint_type===2){const raw=Number(m.hint),coded=raw-4400000000000,wide=coded>=0&&coded<200000000000,v=wide?coded:raw,span=wide?10000000000:100000000,group=Math.floor(v/span),value=v%span;
    if(group===10||group===11)this.events.push({kind:'loss_source',card:value,battle:group===11});
    if(group>=14&&group<=17)for(let i=0;i<Math.min(value,100);i++)this.events.push({kind:({14:'battle_destroy',15:'destroy',16:'banish',17:'tribute_summons'})[group]});
    if(group===12)this.events.push({kind:'loss_damage',amount:value});
