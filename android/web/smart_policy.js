@@ -749,6 +749,8 @@ export function smartContext(e,p,L,prompt=null){
  // Only a monster whose control was taken (Brain Control, Snatch Steal) goes back; one of theirs we Summoned (Monster
  // Reborn from their GY) stays ours, so it is no free Tribute (flag e21a2f1d, 2026-11-29: Blue-Eyes White Dragon for a Set Jinzo).
  function borrowedMonster(x){return !!x&&x.location===L.MZONE&&x.owner!==undefined&&x.owner!==p&&!e.summonedHere?.(x)}
+ // Heart of Clear Water (user's CPU notes, Dec 21): our own face-up monster under 1300 ATK, not Exiled Force, not borrowed.
+ function heartOfClearWaterHolder(x){return !!x&&face(x)&&atk(x)<1300&&name(x)!=='Exiled Force'&&!borrowedMonster(x)&&!e.returnsAtEnd?.(x)}
  // Army Ant, Sheep, Ojama and Kuriboh Tokens cannot pay a Tribute Summon. Counted as fodder, they made the CPU Tribute
  // its 2800 Insect Queen for a 2300 Ultimate Insect LV5 beside two Army Ant Tokens (deck trace, 2026-11-07).
  const noTributeSummon=x=>/cannot be used as a Tribute for a Tribute Summon/i.test(e.cards.get(x.code)?.desc||'')||/^(?:Army Ant|Sheep|Ojama|Kuriboh) Token$/.test(name(x));
@@ -3126,6 +3128,31 @@ export function smartContext(e,p,L,prompt=null){
   // review Dec 21 (a66f0c3f): a Set Ojama Trio about to be destroyed (Heavy Storm) is activated in answer: 3 Tokens that block
   // their zones and burn 300 each beat losing it for nothing (the core only offers it with 3 free zones on their side).
   if(chain&&!face(c)&&n==='Ojama Trio'&&setCardThreatened(c))return 95;
+  // User's CPU notes with the Dec 21 deck changes (21 CPU decks). "Strongest" is the face-up monster the policy values
+  // most (targetValue; ATK breaks ties) on either side of the field.
+  // - Mind Control: always when the strongest monster is theirs, it can be targeted and taken, and a zone is free. The
+  //   older rule (lethal into a lone monster, or a Fusion with it) still applies on top.
+  // - Hammer Shot: only when the strongest monster is theirs AND it has the highest ATK on the field (in Attack Position,
+  //   so Hammer Shot really destroys it; on a tie we choose it, see targetScoreBase). Never otherwise.
+  // - Heart of Clear Water: only onto our own face-up monster with less than 1300 ATK that is not Exiled Force (Ojama
+  //   Yellow/Green/Black first, see targetScoreBase); never when the field holds only Set monsters, 1300+ ATK monsters or
+  //   Exiled Force.
+  if(!chain&&['Mind Control','Hammer Shot','Heart of Clear Water'].includes(n)){
+   const up=[...own,...enemy].filter(face),strongest=up.sort((a,b)=>targetValue(b)-targetValue(a)||atk(b)-atk(a))[0]||null;
+   const theirs=strongest&&enemy.some(x=>same(x,strongest));
+   if(n==='Mind Control'&&e.player===p&&theirs&&own.length<5&&controlTarget(strongest,n)&&removalAffects(c,strongest,n,{destroy:false,targeting:true}))return 105;
+   if(n==='Hammer Shot'){
+    const top=Math.max(...up.map(atk));
+    return e.player===p&&theirs&&(strongest.position&1)&&atk(strongest)>=top&&removalAffects(c,strongest,n,{destroy:true,targeting:false})?105:-1;
+   }
+   if(n==='Heart of Clear Water')return e.player===p&&own.some(x=>heartOfClearWaterHolder(x)&&!back.some(h=>face(h)&&name(h)===n&&same(h.equipCard||h.equip_card,x)))?60:-1;
+  }
+  // Rule check of the same 21 decks (Dec 21): D. Tribe only turns our monsters into Dragons until the End Phase, and none
+  // of these decks gains from that on its own, so it stays Set (with no rule the generic guess could fire it). Jigen
+  // Bakudan's Standby trigger (yes by default with no rule) destroys every monster we control for half their ATK: only
+  // when that damage wins the duel.
+  if(n==='D. Tribe')return -1;
+  if(n==='Jigen Bakudan'&&c.location===L.MZONE&&chain)return own.filter(x=>!same(x,c)).reduce((s,x)=>s+Math.max(0,face(x)?atk(x):data(x).attack||0),0)/2>=e.lp[1-p]?90:-1;
   const recent=deck.activation(c,chain);if(recent!==null)return recent;
   // The Creator (AngelSad's Creator of Chaos deck review, 2026-12-08): once per turn, send 1 card from the hand to the GY
   // to Special Summon a monster from our GY (never a The Creator: it cannot be Special Summoned from there). With no rule
@@ -6333,6 +6360,18 @@ if(n==='Relinquished'&&effectsEnabled(p))return -1000000;let s=-Math.max(0,(def(
   }
   function targetScore(fxN,cand,info){const v=targetScoreBase(fxN,cand,info);return typeof v==='number'&&e.effect&&e.effect.player===p&&cand.location===L.MZONE&&face(cand)&&(cand.controller??1-p)===0&&p===1&&relic(0,'boss_monster')&&!e.bossMonsterSpent&&lvl(cand)>=7?v-500000:v;}
   function targetScoreBase(fxN,cand,info){if(fxN==='Ready for Intercepting')fxN='Book of Moon';const nm=name(cand),source=e.effect||[...hand,...back,...own].find(x=>name(x)===fxN)||null;
+  // User's CPU notes, Dec 21 deck changes (rules in activationValue): Heart of Clear Water goes on our own face-up monster
+  // under 1300 ATK, never Exiled Force, Ojamas first; Hammer Shot's tie goes to their monster; Mind Control takes the
+  // monster the policy values most.
+  if(fxN==='Heart of Clear Water'&&cand.location===L.MZONE){
+   const h=own.find(x=>same(x,cand));if(!h||!heartOfClearWaterHolder(h))return -1000000000+(h?-atk(h):0);
+   const worn=back.some(x=>face(x)&&name(x)===fxN&&same(x.equipCard||x.equip_card,h));
+   return (['Ojama Yellow','Ojama Green','Ojama Black'].includes(nm)?30000:10000)-(worn?20000:0)+atk(h);
+  }
+  // Armed Ninja's FLIP (Dec 21 rule check): destroy their Spell, face-up first, never one of ours.
+  if(fxN==='Armed Ninja'&&cand.location===L.SZONE)return cand.controller!==p?(face(cand)?10000+backValue(cand):5000):-1000000000;
+  if(fxN==='Hammer Shot'&&cand.location===L.MZONE)return cand.controller!==p?10000+targetValue(cand):-1000000000;
+  if(fxN==='Mind Control'&&cand.location===L.MZONE)return cand.controller!==p?20000+(face(cand)?targetValue(cand)+atk(cand)/1000:900):-1000000000;
   // review Dec 21 (08839f24): Sword of the Soul-Eater Tributes every other Normal Monster, so the strongest one carries it
   // (it went on Phantom Dewan 700 and Tributed Sonic Duck 1700).
   if(fxN==='Sword of the Soul-Eater'&&cand.controller===p&&cand.location===L.MZONE){const h=own.find(x=>same(x,cand))||cand;return 100000+(h.position&1||(e.lastIdle?.pos_changes||[]).some(y=>same(y,h))?50000:0)+atk(h);}
