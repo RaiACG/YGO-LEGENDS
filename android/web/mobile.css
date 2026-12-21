@@ -5977,6 +5977,10 @@ dialog.card-lookup::backdrop{background:#0006}
 :root[data-duel-theme="paper"] dialog.card-lookup{background:var(--paper);color:var(--paper-text,#111);border-color:var(--ink,#111)}
 :root[data-duel-theme="paper"] .card-lookup .lookup-head h2,:root[data-duel-theme="paper"] .card-lookup .lookup-shop{color:var(--ink,#111)}
 :root[data-duel-theme="paper"] .card-lookup .lookup-row{background:#fff6;border-color:#0005}
+/* Paper: the header sits on the paper too, and the small print ("2144 cards", "Not owned", "+7") is black, not pale blue (Discord Dec 20: white on white in Paper & Ink). */
+:root[data-duel-theme="paper"] .card-lookup .lookup-head{background:none}
+:root[data-duel-theme="paper"] .card-lookup :is(small,small *){color:var(--paper-text,#111);opacity:1}
+:root[data-duel-theme="paper"] .card-lookup .lookup-close{background:var(--paper);color:var(--paper-text,#111);border:2px solid var(--ink,#111);border-radius:0;font-weight:800}
 /* Activation glow, option A (user, Dec 20: "go with option A", in "more white-ish yellow" light; Discord item 35, KidCas):
    a near-white rim with a wider two-layer white-yellow glow on everything that can be used or activated now.
    Same cost as before: box-shadow only, the same 2-step blink, no extra elements. Compatibility Mode and iOS web keep it still. */
