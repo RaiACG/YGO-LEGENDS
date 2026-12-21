@@ -2511,6 +2511,8 @@ function placeBadge(c){const place=cardPlace(c,L)||(c?.location===0&&(c.controll
 function defaultTributeSelection(m){if(m?.player!==0||m.type!==M.SELECT_TRIBUTE||tributeDefaultPrompt===m)return;tributeDefaultPrompt=m;pickSet.clear();const t=screen==='duel'?handDrag.tributeFor(m):null;if(t)pickSet.add(t.index)}
 function dragTribute(m){const t=handDrag.tributeFor(m);return t?.complete?{type:R.SELECT_TRIBUTE,indicies:[t.index]}:null}
 
+// Double tap on a card just picked in a "choose up to N" selection confirms it when valid (PlaNow, Dec 20; see stageChoice).
+let lastPick=null;
 function chooseTarget(n){const m=engine.pending,c=selectionEntries(m).find(x=>x.i===n)?.c;if(!c)return;
 
  if(attackTargetSelection(m))return respond({type:R.SELECT_CARD,indicies:[n]});
@@ -2519,7 +2521,7 @@ function chooseTarget(n){const m=engine.pending,c=selectionEntries(m).find(x=>x.
 
  if(m.type===M.SELECT_UNSELECT_CARD)return stageChoice({type:R.SELECT_UNSELECT_CARD,index:n},`${n<m.select_cards.length?'Select':'Remove'} ${targetKnown(c)?engine.name(c.code):'hidden card'}`,targetKnown(c)?c.code:0,c);
 
- if(pickSet.has(n))pickSet.delete(n);else{if(m.max===1)pickSet.clear();if(m.max>0&&pickSet.size+1>m.max)return toast('Maximum selected — deselect a card first.');pickSet.add(n)}
+ if(pickSet.has(n)){if(lastPick&&lastPick.n===n&&lastPick.key===promptKey()&&performance.now()-lastPick.time<DOUBLE_TAP_MS&&materialStatus(m,pickSet,engine,M).valid){lastPick=null;return confirmTargets()}lastPick=null;pickSet.delete(n)}else{lastPick={n,key:promptKey(),time:performance.now()};if(m.max===1)pickSet.clear();if(m.max>0&&pickSet.size+1>m.max)return toast('Maximum selected — deselect a card first.');pickSet.add(n)}
 
  if(pickSet.size===m.max&&materialStatus(m,pickSet,engine,M).valid)return confirmTargets();
 
@@ -3145,7 +3147,11 @@ function stageChoice(response,label,code=0,source=null){
 
  if(!reviewChain&&!reviewEffect)return respond(response);
 
- stagedChoice={response,label,key:promptKey()};reactionGroup=null;
+ // Double-click/tap confirms (PlaNow, Discord 2026-12-20; user: "good idea, will do", in-duel only): the same chain response
+ // or effect option picked twice within DOUBLE_TAP_MS answers at once, as the check mark would. One tap still only picks it.
+ const now=performance.now();
+ if(stagedChoice&&stagedChoice.key===promptKey()&&now-(stagedChoice.at||0)<DOUBLE_TAP_MS&&JSON.stringify(stagedChoice.response)===JSON.stringify(response)){stagedChoice=null;return respond(response)}
+ stagedChoice={response,label,key:promptKey(),at:now};reactionGroup=null;
 
  renderDuel();
 
