@@ -11,6 +11,10 @@ export const deckCards = deck => [...(deck.main||[]),...(deck.side||[]),...(deck
 // 201,000,000 (isRandomId) and seats 0 and 1 keep their numbers. That leaves 500 boosters per seat (random_cards.py).
 export const RANDOM_FIRST=199000000,RANDOM_SEAT=1000000,RANDOM_HALF=500000,RANDOM_BLOCK=1000,RANDOM_MAX=RANDOM_HALF/RANDOM_BLOCK;
 export const isRandomId=id=>{const n=Number(id);return n>=191000000&&n<201000000;};
+// Randomized cards kept in saved decks (My decks; Discord, TricMagic; user Dec 21): each saved copy gets its own id here,
+// clear of every run's cards (191,000,000 up) and the Draft/Tag blocks (199,000,000 up) (cpu-deck-editor.js packRunDeck).
+export const SAVED_RANDOM_FIRST=196000000,SAVED_RANDOM_END=199000000;
+export const isSavedRandomId=id=>{const n=Number(id);return n>=SAVED_RANDOM_FIRST&&n<SAVED_RANDOM_END;};
 const seatBase=seat=>RANDOM_FIRST+(seat%2)*RANDOM_SEAT+(seat>>1)*RANDOM_HALF;
 export const randomBlock=(seat,k)=>seatBase(seat)+k*RANDOM_BLOCK;
 export const randomBooster=(id,seat)=>{const k=Math.floor((id-seatBase(seat))/RANDOM_BLOCK);return Number.isInteger(id)&&k>=0&&k<RANDOM_MAX?k:-1;};

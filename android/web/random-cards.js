@@ -10,7 +10,10 @@ export const isRandomCard=id=>{const n=Number(id);return n>=191000000&&n<2010000
 // Draft Duels' Random Pack cards (199,000,000 and up, collector-rules.js randomBlock) belong to the match, not to a run:
 // switching runs never clears them (addDraftRandomCards).
 const isDraftCard=id=>Number(id)>=199000000&&isRandomCard(id);
-const isRunCard=id=>isRandomCard(id)&&!isDraftCard(id);
+// Saved decks' randomized cards (196,000,000-198,999,999, cpu-deck-editor.js packRunDeck) belong to My decks: switching
+// runs never clears them either (addSavedRandomCards).
+const isSavedCard=id=>{const n=Number(id);return n>=196000000&&n<199000000};
+const isRunCard=id=>isRandomCard(id)&&!isDraftCard(id)&&!isSavedCard(id);
 
 const entries=new Map();          // id -> {card, script}
 const drawn=new Set();            // ids whose picture is ready in cardImages
@@ -38,7 +41,7 @@ function clearRandomCards(){
  const {content,cardsById,cardImages}=ctx;
  generation++;backgroundQueue=[];
  content.cards=content.cards.filter(c=>!isRunCard(c.id));
- for(const id of [...entries.keys()]){if(isDraftCard(id))continue;cardsById.delete(id);if(drawn.has(id))URL.revokeObjectURL(cardImages.get(id));cardImages.delete(id);entries.delete(id);drawn.delete(id);pending.delete(id)}
+ for(const id of [...entries.keys()]){if(!isRunCard(id))continue;cardsById.delete(id);if(drawn.has(id))URL.revokeObjectURL(cardImages.get(id));cardImages.delete(id);entries.delete(id);drawn.delete(id);pending.delete(id)}
  key='';runKey='';
 }
 
@@ -73,6 +76,14 @@ export function addDraftRandomCards(list){
   cardImages.set(id,`assets/cards/${x.card.randomized.art_from}.jpg`);
  }
 }
+
+// My decks (Discord, TricMagic; user Dec 21): the saved decks' randomized cards join the card list and every duel engine,
+// as Draft cards do. A saved card keeps its id for good; one whose data changed (an id freed by a deleted deck and given
+// to another card) replaces it.
+// Nothing changed (every duel start asks again): the card list is left as it is.
+export function addSavedRandomCards(list){const fresh=(list||[]).filter(x=>{if(!isSavedCard(x?.card?.id))return false;const old=entries.get(x.card.id);return !(old&&old.script===x.script&&old.card.name===x.card.name)});if(fresh.length)addDraftRandomCards(fresh)}
+// A run card as the engine builds it ({card, script}), for saving it with a deck.
+export const randomCardEntry=id=>entries.get(Number(id))||null;
 
 // Before a duel starts: the engine learns the randomized cards' data and scripts (randomizer.lua is in scripts.json).
 export function prepareEngine(engine){

@@ -1,7 +1,8 @@
 import {lpText} from './lp-cap.js';
 import {statText} from './stat-cap.js';
 import {displayCardText} from './card-inspection.js';
-import {CPUDeckEditor,loadSavedCPUDecks,deleteSavedCPUDeck,savedDeckVisible} from './cpu-deck-editor.js';
+import {CPUDeckEditor,loadSavedCPUDecks,deleteSavedCPUDeck,savedDeckVisible,savedDeckCards,cardPicture} from './cpu-deck-editor.js';
+import {isRandomId} from './collector-rules.js';
 import {cpuMatchDecks,shuffleCPUMainDecks} from './cpu-deck-model.js';
 import {genreIcons,typeIcon} from './card-search.js';
 import {loadDuelResources} from './engine.js';
@@ -46,17 +47,22 @@ export class CPUViewer {
   for(const [key,v] of Object.entries(saved)){
    // A modded run's saved deck is listed only with its mods on (cpu-deck-editor.js savedDeckVisible).
    if(!savedDeckVisible(v))continue;
-   if(key.startsWith('custom:')){custom.push({key,title:v.title,label:'Custom deck',deck:v.deck,character:null});continue}
+   if(key.startsWith('custom:')){custom.push({key,title:v.title,label:'Custom deck',deck:savedDeckCards(v),character:null});continue}
    const cut=key.indexOf(':'),character=Number(key.slice(0,cut)),tier=this.content.cpuDecks[character]?.findIndex(r=>r.label===key.slice(cut+1));
-   if(this.ids.includes(character)&&tier>=0)edited.push({key,title:this.content.characters[character].name,label:key.slice(cut+1),deck:v.deck,character,tier});
+   if(this.ids.includes(character)&&tier>=0)edited.push({key,title:this.content.characters[character].name,label:key.slice(cut+1),deck:savedDeckCards(v),character,tier});
   }
   return [...custom.sort((a,b)=>a.key.localeCompare(b.key)),...edited];
  }
+ // Randomized cards of saved decks (cpu-deck-editor.js savedDeckCards): options.prepareRandom gives the engine their data and
+ // scripts (random-cards.js prepareEngine); a card it does not know (its saved deck was deleted) stays out of the duel.
+ knownCards(decks){if(!this.engine)return decks;this.options?.prepareRandom?.(this.engine);const known=id=>!isRandomId(id)||this.engine.cards.has(Number(id))&&!!this.engine.scripts?.[`c${Number(id)}.lua`];
+  return decks.map(d=>d.main.some(isRandomId)||(d.extra||[]).some(isRandomId)?{...d,main:d.main.filter(known),extra:(d.extra||[]).filter(known)}:d)}
+ pic(code){const n=Number(code);return isRandomId(n)?cardPicture(this.engine?.cards?.get(n)||this.content.cards.find(c=>c.id===n)||{id:n}):`assets/cards/${n}.jpg`}
  ownDeckTiles(list){const add='<button class="cpu-new-deck" data-cpu="new-deck"><b aria-hidden="true">+</b><span>New Deck</span></button>';if(!list.length)return add+'<p class="cpu-own-empty">No saved decks yet. Build one in the Deck editor.</p>';
   return add+this.ownDeckTileList(list)}
  ownDeckTileList(list){
-  const monster=deck=>deck.main.find(i=>this.content.cards.find(c=>c.id===i)?.data?.type&1)??deck.main[0];
-  return list.map(o=>{const picture=o.character?this.content.characters[o.character].sprite:monster(o.deck)!=null?`cards/${monster(o.deck)}.jpg`:'',seat=this.seats().find(p=>this.ownDecks[p]?.key===o.key)??-1;
+  const monster=deck=>deck.main.find(i=>!isRandomId(i)&&this.content.cards.find(c=>c.id===i)?.data?.type&1)??deck.main.find(i=>!isRandomId(i))??deck.main[0];
+  return list.map(o=>{const picture=o.character?this.content.characters[o.character].sprite:monster(o.deck)!=null?this.pic(monster(o.deck)).replace(/^assets\//,''):'',seat=this.seats().find(p=>this.ownDecks[p]?.key===o.key)??-1;
    // Discord Dec 1: a × on every saved deck deletes it (after a confirm). An empty deck is greyed instead of disabled,
    // so its × still takes taps; choosing it still does nothing.
    const remove=`<b class="cpu-own-delete" role="button" tabindex="0" data-cpu="delete-own" data-key="${esc(o.key)}" aria-label="Delete ${esc(o.title)}" title="Delete">×</b>`;
@@ -95,13 +101,13 @@ export class CPUViewer {
   if(generation!==this.generation)return;
   const created=await new MobileDuel([...this.content.cards,...(this.content.tokenCards||[])]).init(resources);
   if(generation!==this.generation){created.destroy();return}this.engine=created;
-  const decks=this.testDeck?cpuMatchDecks(this.characters,this.tiers,this.content.cpuDecks,this.testDeck):this.characters.map((id,p)=>this.ownDecks?.[p]?.deck||this.content.cpuDecks[id][this.tiers[p]]);
+  const decks=this.knownCards(this.testDeck?cpuMatchDecks(this.characters,this.tiers,this.content.cpuDecks,this.testDeck):this.characters.map((id,p)=>this.ownDecks?.[p]?.deck||this.content.cpuDecks[id][this.tiers[p]]));
   // Spectator matches deliberately receive no campaign passive script or modifiers.
   // A tournament duel uses the tournament's starting LP and opening hand (tournament settings, user Dec 12).
   const rules=this.match?settingsOf(this.tournament):null,lp=rules?.lp??8000,hand=rules?.hand??5;
   // A Tag tournament's match (Dec 14): both teams' four decks on the Tag engine, seats [a, b, a's partner, b's partner].
-  if(this.match&&this.tagIds){const four=this.matchDecks(this.match),main=shuffleCPUMainDecks(four,this.seed);
-   this.engine.destroy();this.engine=await new WatchTagDuel([...this.content.cards,...(this.content.tokenCards||[])]).init(resources);if(generation!==this.generation){this.engine.destroy();this.engine=null;return}
+  if(this.match&&this.tagIds){this.engine.destroy();this.engine=await new WatchTagDuel([...this.content.cards,...(this.content.tokenCards||[])]).init(resources);if(generation!==this.generation){this.engine.destroy();this.engine=null;return}
+   const four=this.knownCards(this.matchDecks(this.match)),main=shuffleCPUMainDecks(four,this.seed);
    this.state=this.engine.startTag({teams:freeTagTeams(four,main),lp,enemyLP:lp,draw:hand,enemyDraw:hand,seed:this.seed,passives:PASSIVES,names:this.tagNames(),mode:'tag'})}
   else{const main=shuffleCPUMainDecks(decks,this.seed);this.state=this.engine.start(main[0],main[1],lp,lp,hand,this.seed,decks[0].extra,decks[1].extra,PASSIVES,hand)}
   this.capture();
@@ -138,16 +144,16 @@ export class CPUViewer {
  previewMarkup(){const c=this.content.cards.find(c=>c.id===this.preview);return c?`<img src="assets/cards/${c.id}.jpg" alt="${esc(c.name)}"><h3>${esc(c.name)}</h3><div class="badges">${typeIcon(c)}${esc(c.type||'')} · ${esc(c.race||'')}${c.attribute?' · '+esc(c.attribute):''}</div>${c.data.type&1?`<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${c.level}<br>ATK ${c.atk<0?'?':statText(c.atk)} / DEF ${c.defense<0?'?':statText(c.defense)}</div>`:''}${genreIcons(c)}<div class="card-text">${esc(displayCardText(c.desc))}</div>`:'<p>Tap any card to inspect it. Both hands and set cards are revealed to you.</p>'}
  zone(c,p,loc,seq,col,row,label=''){
   const visible=c&&(this.reveal||!!(c.position&5)),monster=loc===L.MZONE;
-  return `<button class="zone ${p?'enemy':''} ${!c?'empty':''} ${monster&&c&&(c.position&12)?'defense':''}" style="grid-column:${col};grid-row:${row}" ${c&&visible?`data-cpu="inspect" data-code="${c.code}" aria-label="Inspect ${esc(this.engine.name(c.code))}"`:'disabled'}>${c?`<img src="${visible?'assets/cards/'+c.code+'.jpg':'assets/card-back.jpg'}" alt="${visible?esc(this.engine.name(c.code)):'Set card'}">`:label}${c&&visible&&!(c.position&5)?'<span class="cpu-set-badge">SET</span>':''}${visible&&monster?`<span class="power">${statText(c.attack)} / ${statText(c.defense)}</span>`:''}</button>`;
+  return `<button class="zone ${p?'enemy':''} ${!c?'empty':''} ${monster&&c&&(c.position&12)?'defense':''}" style="grid-column:${col};grid-row:${row}" ${c&&visible?`data-cpu="inspect" data-code="${c.code}" aria-label="Inspect ${esc(this.engine.name(c.code))}"`:'disabled'}>${c?`<img src="${visible?this.pic(c.code):'assets/card-back.jpg'}" alt="${visible?esc(this.engine.name(c.code)):'Set card'}">`:label}${c&&visible&&!(c.position&5)?'<span class="cpu-set-badge">SET</span>':''}${visible&&monster?`<span class="power">${statText(c.attack)} / ${statText(c.defense)}</span>`:''}</button>`;
  }
- pile(p,kind,col,row){const items=this.state.players[p][kind],count=Array.isArray(items)?items.filter(Boolean).length:items,top=Array.isArray(items)?items.filter(Boolean).at(-1):null;const visible=top&&(this.reveal||top.position&5),label={deck:'Deck',extra:'Extra',grave:'Graveyard',banished:'Banished'}[kind];return `<button class="zone pile" style="grid-column:${col};grid-row:${row}" data-cpu="pile" data-player="${p}" data-kind="${kind}" aria-label="CPU ${p+1} ${label}">${count?`<img src="${visible?'assets/cards/'+top.code+'.jpg':'assets/card-back.jpg'}" alt="">`:''}<span class="count">${count||0}</span><span class="zone-name">${label}</span></button>`;}
+ pile(p,kind,col,row){const items=this.state.players[p][kind],count=Array.isArray(items)?items.filter(Boolean).length:items,top=Array.isArray(items)?items.filter(Boolean).at(-1):null;const visible=top&&(this.reveal||top.position&5),label={deck:'Deck',extra:'Extra',grave:'Graveyard',banished:'Banished'}[kind];return `<button class="zone pile" style="grid-column:${col};grid-row:${row}" data-cpu="pile" data-player="${p}" data-kind="${kind}" aria-label="CPU ${p+1} ${label}">${count?`<img src="${visible?this.pic(top.code):'assets/card-back.jpg'}" alt="">`:''}<span class="count">${count||0}</span><span class="zone-name">${label}</span></button>`;}
  render(){if(!this.state)return;if(this.options?.presenter){this.presenting=this.options?.presenter.show(this,this.cues?.splice(0)||[]);return}const s=this.state,chars=this.characters.map(i=>this.content.characters[i]),rows=[];
   this.preview??=s.players[0].hand.find(Boolean)?.code;
   rows.push(this.pile(1,'deck',2,1),this.pile(1,'extra',8,1),this.pile(1,'grave',2,2),this.pile(1,'banished',1,2),this.zone(s.players[1].spells[5],1,L.SZONE,5,8,2,'Field'));
   for(let i=0;i<5;i++){rows.push(this.zone(s.players[1].spells[i],1,L.SZONE,i,7-i,1),this.zone(s.players[1].monsters[i],1,L.MZONE,i,7-i,2),this.zone(s.players[0].monsters[i],0,L.MZONE,i,i+3,4),this.zone(s.players[0].spells[i],0,L.SZONE,i,i+3,5))}
   rows.push(this.zone(s.players[0].spells[5],0,L.SZONE,5,2,4,'Field'),this.pile(0,'extra',2,5),this.pile(0,'grave',8,4),this.pile(0,'banished',9,4),this.pile(0,'deck',8,5));
   rows.push(`<div class="phases">${[[1,'DP'],[2,'SP'],[4,'MP1'],[8,'BP'],[256,'MP2'],[512,'EP']].map(([n,t])=>`<button disabled class="${(n===8?s.phase>=8&&s.phase<256:s.phase===n)?'active':''}">${t}</button>`).join('')}</div>`);
-  const hand=p=>s.players[p].hand.filter(Boolean).map(c=>`<button ${this.reveal?`data-cpu="inspect" data-code="${c.code}" aria-label="Inspect ${esc(this.engine.name(c.code))}"`:'disabled'}><img src="${this.reveal?'assets/cards/'+c.code+'.jpg':'assets/card-back.jpg'}" alt="${this.reveal?esc(this.engine.name(c.code)):'Hidden card'}"></button>`).join('');
+  const hand=p=>s.players[p].hand.filter(Boolean).map(c=>`<button ${this.reveal?`data-cpu="inspect" data-code="${c.code}" aria-label="Inspect ${esc(this.engine.name(c.code))}"`:'disabled'}><img src="${this.reveal?this.pic(c.code):'assets/card-back.jpg'}" alt="${this.reveal?esc(this.engine.name(c.code)):'Hidden card'}"></button>`).join('');
   const status=s.finished?`${s.finished.player<2?chars[s.finished.player].name+' wins':'Tie'}`:`${chars[s.player].name}'s turn${this.paused?' · Paused':''}`;
   this.root.innerHTML=`<div class="duel cpu-watch"><aside class="inspection"><div class="cpu-inspect-card">${this.previewMarkup()}</div><div class="cpu-playback"><div><button data-cpu="pause" ${s.finished?'disabled':''}>${this.paused?'Play':'Pause'}</button><select id="cpu-speed" aria-label="Playback speed">${[[1400,'0.5×'],[700,'1×'],[400,'2×'],[250,'3×'],[60,'10×']].map(([v,l])=>`<option value="${v}" ${v===this.speed?'selected':''}>${l}</option>`).join('')}</select></div><div><button data-cpu="back" ${this.decisions?.length?'':'disabled'}>Step back</button><button data-cpu="step" ${s.finished?'disabled':''}>Step</button></div><button data-cpu="reveal">${this.reveal?'Hide':'Reveal'} hands / sets</button><small>Inspecting pauses playback</small></div></aside><section class="duel-main"><div class="duel-particles" aria-hidden="true">${Array.from({length:14},(_,i)=>`<i style="--x:${(i*37+7)%100}%;--y:${(i*19+3)%100}%;--delay:-${(i*1.7).toFixed(2)}s;--duration:${10+i%6}s;--mote-steps:${2*(10+i%6)}"></i>`).join('')}</div><div class="lpbar"><div class="life"><strong>${lpText(s.lp[0])}</strong><span>${esc(chars[0].name)}</span></div><div class="turn">TURN<b>${s.turn}</b></div><div class="life enemy"><span>${esc(chars[1].name)}</span><strong>${lpText(s.lp[1])}</strong></div></div><div class="field-wrap cpu-field"><div class="enemy-hand cpu-hand">${hand(1)}</div><img class="field-character" src="assets/${chars[1].sprite}" alt="CPU 2"><img class="field-character own" src="assets/${chars[0].sprite}" alt="CPU 1"><div class="mat">${rows.join('')}</div><div class="cpu-status" role="status">${esc(this.error||status)}</div></div><div class="hand cpu-hand">${hand(0)}</div><div class="duel-tools duel-tools-left"><button data-cpu="log">Log</button>${this.options.flag?'<button data-cpu="flag">Flag behaviour</button>':''}<button data-cpu="restart">Replay seed</button></div><div class="duel-tools duel-tools-right"><button data-cpu="setup">Matchup</button><button data-cpu="exit">Exit</button></div></section></div>`;
   const field=[s.players[0].spells[5],s.players[1].spells[5]].find(c=>c&&(c.position&5));if(field)this.root.querySelector('.duel').style.backgroundImage=`linear-gradient(#04171988,#031017aa),url('assets/fields/${field.code}.jpg')`;
@@ -166,8 +172,8 @@ export class CPUViewer {
   if(action==='delete-own')return this.deleteOwnDeck(button.dataset.key);
   if(action==='character'){const id=Number(button.dataset.id),other=1-this.editSide;this.ownDecks[this.editSide]=null;if(this.characters[other]===id)this.characters[other]=this.characters[this.editSide];this.characters[this.editSide]=id;return this.setup()}
   if(action==='tier'){this.ownDecks[this.editSide]=null;this.tiers[this.editSide]=Number(button.dataset.tier);return this.setup()}
-  if(action==='deck'){const p=this.editSide,own=this.ownDecks?.[p],deck=own?.deck||this.content.cpuDecks[this.characters[p]][this.tiers[p]];return this.dialog('CPU '+(p+1)+' · '+(own?own.title:deck.label||'Deck '+(this.tiers[p]+1)),`<div class="cardgrid">${[...deck.main,...deck.extra].map(id=>`<button class="cardbtn" data-inspect="${id}"><img src="assets/cards/${id}.jpg" alt=""><span>${esc(this.content.cards.find(c=>c.id===id)?.name||id)}</span></button>`).join('')}</div>`)}
-  if(action==='pile'){this.paused=true;clearTimeout(this.timer);const p=Number(button.dataset.player),kind=button.dataset.kind,cards=this.engine.query(p,{deck:L.DECK,extra:L.EXTRA,grave:L.GRAVE,banished:L.REMOVED}[kind]).filter(Boolean);this.render();return this.dialog('CPU '+(p+1)+' · '+kind,`<div class="cardgrid">${cards.map(c=>`<button class="cardbtn" data-inspect="${c.code}"><img src="assets/cards/${c.code}.jpg" alt="${esc(this.engine.name(c.code))}"></button>`).join('')}</div>`)}
+  if(action==='deck'){const p=this.editSide,own=this.ownDecks?.[p],deck=own?.deck||this.content.cpuDecks[this.characters[p]][this.tiers[p]];return this.dialog('CPU '+(p+1)+' · '+(own?own.title:deck.label||'Deck '+(this.tiers[p]+1)),`<div class="cardgrid">${[...deck.main,...deck.extra].map(id=>`<button class="cardbtn" data-inspect="${id}"><img src="${this.pic(id)}" alt=""><span>${esc(this.content.cards.find(c=>c.id===id)?.name||id)}</span></button>`).join('')}</div>`)}
+  if(action==='pile'){this.paused=true;clearTimeout(this.timer);const p=Number(button.dataset.player),kind=button.dataset.kind,cards=this.engine.query(p,{deck:L.DECK,extra:L.EXTRA,grave:L.GRAVE,banished:L.REMOVED}[kind]).filter(Boolean);this.render();return this.dialog('CPU '+(p+1)+' · '+kind,`<div class="cardgrid">${cards.map(c=>`<button class="cardbtn" data-inspect="${c.code}"><img src="${this.pic(c.code)}" alt="${esc(this.engine.name(c.code))}"></button>`).join('')}</div>`)}
   // Any playback button on a finished tournament duel keeps it on screen (Bracket goes back).
   if(this.match&&this.state?.finished)clearTimeout(this.returnTimer);
   // The settings window leaves a coming duel's countdown running.

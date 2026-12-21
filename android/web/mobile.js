@@ -233,7 +233,7 @@ import {CPUViewer} from './cpu-viewer.js';
 import {SandboxSetup,loadSandboxSetup,recordFreeTournamentDuel} from './sandbox-setup.js';
 import {turnLimitResult,entryName as tournamentEntryName} from './cpu-tournament.js';
 import {shuffleCPUMainDecks} from './cpu-deck-model.js';
-import {addSavedCPUDeck,savedRunDeck,setSavedDeckScope} from './cpu-deck-editor.js';
+import {addSavedCPUDeck,savedRunDeck,setSavedDeckScope,savedRandomCards} from './cpu-deck-editor.js';
 
 import {relicImage,relicArtwork,activeTagCharacters} from './ui-art.js';
 import {relicCard,relicLedger,permanentCurseEntries,fusionHint,setFusionState,setPureChaosText,pureChaosMarkup} from './relic-inspect.js';
@@ -256,7 +256,7 @@ import {yataSurrender} from './yata-lock.js';
 
 import {cardImages,preloadCards} from './card-assets.js';
 import {setupLocalizedCards,resetLocalizedCards,localizedImage,warmLocalizedCards,prioritizeLocalizedCard} from './localized-cards.js'
-import {RANDOM_PACK,RANDOM_PACK_TEXT,setupRandomCards,syncRandomCards,prepareEngine,drawRandomCards,needsDrawing,drawInBackground,hatLoading,addDraftRandomCards} from './random-cards.js';
+import {RANDOM_PACK,RANDOM_PACK_TEXT,setupRandomCards,syncRandomCards,prepareEngine,drawRandomCards,needsDrawing,drawInBackground,hatLoading,addDraftRandomCards,addSavedRandomCards,randomCardEntry} from './random-cards.js';
 
 import {startPython} from './python-host.js';
 import {stderrTail,details as bootDetails,startupRetried,clearRetry,retryOnce,copyText} from './boot-diagnostics.js';
@@ -2059,11 +2059,16 @@ function showRunCard(row){
 }
 
 // "Add to saved decks" on the run end screen (user, Dec 14): the run's final deck joins My decks, so Free Duels (its
-// tournament's own-deck picker too) and Watch CPU duel can play it. Randomized cards belong to their run only and stay
-// out, like in the deck editor. Once saved, the button reads "Saved" and saves nothing more for that deck.
+// tournament's own-deck picker too) and Watch CPU duel can play it. Once saved, the button reads "Saved" and saves nothing
+// more for that deck. Randomized cards come along with their rolled effect (Discord, TricMagic; user Dec 21: "yes but
+// make sure it doesn't break anything"): cpu-deck-editor.js packRunDeck keeps each one as the engine builds it, under an
+// id of its own; only a card this device no longer has is left out.
 setSavedDeckScope((()=>{const info=modsInfo();return info.active?'mods:'+info.mods.map(m=>m.id).sort().join('+'):''})());
-function runSavedDeck(r){const ids=(r.selected||[]).map(i=>r.pool?.[i]).filter(id=>id!=null),kept=ids.filter(id=>!isRandomId(id)&&card(id)),isExtra=id=>isExtraDeckCard(card(id));
+function runSavedDeck(r){const ids=(r.selected||[]).map(i=>r.pool?.[i]).filter(id=>id!=null),kept=ids.filter(id=>card(id)&&(!isRandomId(id)||randomCardEntry(id))),isExtra=id=>isExtraDeckCard(card(id));
  return {deck:{main:kept.filter(id=>!isExtra(id)),extra:kept.filter(isExtra)},left:ids.length-kept.length,run:`${r.started_at}:${r.character}`}}
+// My decks' randomized cards join the card list (pictures, Inspect, the CPU) before a screen lists or plays them.
+function useSavedRandomCards(){try{addSavedRandomCards(savedRandomCards())}catch(e){console.warn('Saved randomized cards:',e.message)}}
+const prepareSavedRandom=engine=>{useSavedRandomCards();prepareEngine(engine)};
 function runDeckSaveButton(r){const {deck,run}=runSavedDeck(r);if(!deck.main.length)return '';const saved=!!savedRunDeck(run,deck);
  return `<button class="run-card-copy run-save-deck" data-do="save-run-deck"${saved?' disabled':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${saved?'<path d="m5 12 5 5 9-10"/>':'<rect x="6" y="3" width="12" height="16" rx="2"/><path d="M12 8v6M9 11h6"/>'}</svg><span>${saved?'Saved':'Add to saved decks'}</span></button>`}
 function askRunDeckName(){const r=state.run,b=app.querySelector('.run-save-deck');if(!r||!b||b.disabled||document.querySelector('dialog.run-deck-name[open]'))return;
@@ -2074,7 +2079,7 @@ function askRunDeckName(){const r=state.run,b=app.querySelector('.run-save-deck'
  document.body.append(d);const input=d.querySelector('input');playUISound('inspect-open');
  d.querySelector('[data-no]').onclick=()=>d.close();d.onclose=()=>{d.remove();if(b.isConnected&&!b.disabled)b.focus()};
  d.querySelector('form').onsubmit=e=>{e.preventDefault();const status=app.querySelector('.run-card-status');
-  try{if(!savedRunDeck(run,deck))addSavedCPUDeck(input.value.replace(/\s+/g,' ').trim()||initial,deck,run)}catch{if(status)status.textContent='Storage is full or unavailable.';d.close();return}
+  try{if(!savedRunDeck(run,deck))addSavedCPUDeck(input.value.replace(/\s+/g,' ').trim()||initial,deck,run,randomCardEntry)}catch{if(status)status.textContent='Storage is full or unavailable.';d.close();return}
   b.disabled=true;b.querySelector('span').textContent='Saved';b.querySelector('svg').innerHTML='<path d="m5 12 5 5 9-10"/>';if(status)status.textContent='Saved to My decks.';playUISound('deck-select');d.close()};
  d.showModal();input.focus();input.select()}
 
@@ -2153,7 +2158,7 @@ async function openSandbox({bracket=false}={}){
  const relics=content.sandboxRelics?{}:{sandboxRelics:await command('sandbox-relics')};if(screen!=='cpu'||cpuViewer)return;
  // The presenter shows a tournament's CPU matches on the duel screen, as in Watch CPU duel (it also adds the Tournament
  // button to the header).
- cpuViewer=new SandboxSetup({root:app,content:{...content,...catalog,...relics},inspect,dialog,presenter:watchPresenter,initial:loadSandboxSetup(),onDuel:setup=>{cpuViewer?.destroy();cpuViewer=null;return startSandbox(setup)},onExit:()=>{cpuViewer=null;go('title')}});
+ useSavedRandomCards();cpuViewer=new SandboxSetup({root:app,content:{...content,...catalog,...relics},inspect,dialog,presenter:watchPresenter,prepareRandom:prepareSavedRandom,initial:loadSandboxSetup(),onDuel:setup=>{cpuViewer?.destroy();cpuViewer=null;return startSandbox(setup)},onExit:()=>{cpuViewer=null;go('title')}});
  if(bracket)cpuViewer.openBracket();
 }
 // Mod Maker "Test in a duel" (user 2026-12-07): a Free Duel from the scenario the Maker sent with this mod test
@@ -2174,6 +2179,9 @@ async function startTestDuel(scenario){
 }
 async function startSandbox(setup){
  if(sandbox||lesson||tagUI||busy)return;busy=true;
+ // A saved deck's randomized cards (My decks): the engine learns them below (prepareEngine). One this device no longer
+ // has (its saved deck was deleted after a tournament took it) stays out of the duel.
+ useSavedRandomCards();{const known=id=>!isRandomId(id)||cardsById.has(Number(id));if(setup.decks?.some(d=>[...(d.main||[]),...(d.extra||[])].some(id=>!known(id))))setup.decks=setup.decks.map(d=>({...d,main:(d.main||[]).filter(known),extra:(d.extra||[]).filter(known)}));drawInBackground((setup.decks||[]).flatMap(d=>[...(d.main||[]),...(d.extra||[])]).filter(isRandomId))}
  app.innerHTML=`<section class="loading"><img class="loading-wizard" src="assets/time-wizard.png" alt="Time Wizard"><h1>ENTERING THE DUEL</h1><p>Loading the offline EDOPro core…</p><p class="loading-tip">${esc(loadingTip())}</p></section>`;
  const saved=state;
  try{
@@ -4618,7 +4626,7 @@ async function openCPU(){
 
  const hasBundledCPUDecks=Object.keys(content.cpuWatchDecks||{}).length>0&&Object.keys(content.cpuWatchOpponents||{}).length>0;const catalog=hasBundledCPUDecks?{cpuWatchDecks:content.cpuWatchDecks,cpuWatchOpponents:content.cpuWatchOpponents}:await command('cpu-catalog');if(screen!=='cpu')return;
 
- cpuViewer=new CPUViewer({root:app,content:{...content,...catalog},inspect,dialog,presenter:watchPresenter,flag:(record,context)=>{try{return openBehaviourReport(captureBehaviour(record,context))}catch(e){dialog('Flag behaviour',`<p>${esc(e.message)}</p>`)}},onExit:async()=>{cpuViewer=null;if(desktopToken){window.suspendAudio();await desktopRPC('desktop-exit')}else go('title')}});
+ useSavedRandomCards();cpuViewer=new CPUViewer({root:app,content:{...content,...catalog},inspect,dialog,presenter:watchPresenter,prepareRandom:prepareSavedRandom,flag:(record,context)=>{try{return openBehaviourReport(captureBehaviour(record,context))}catch(e){dialog('Flag behaviour',`<p>${esc(e.message)}</p>`)}},onExit:async()=>{cpuViewer=null;if(desktopToken){window.suspendAudio();await desktopRPC('desktop-exit')}else go('title')}});
 
 }
 

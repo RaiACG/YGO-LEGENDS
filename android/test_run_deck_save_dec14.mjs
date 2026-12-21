@@ -63,7 +63,9 @@ ok(/runCardShare=\(extra=''\)=>/.test(mobile)&&mobile.includes('${runCardDeckBut
 ok(mobile.includes("if(a==='save-run-deck'){askRunDeckName();return}"),'the button opens the name window');
 const helper=mobile.slice(mobile.indexOf('function runSavedDeck('),mobile.indexOf('\nfunction mountEndingCard('));
 // 9f920c75 (Dec 15): one Extra Deck rule everywhere (isExtraDeckCard: Fusion, Synchro, Xyz and Link) instead of the Fusion type bit.
-ok(helper.includes('!isRandomId(id)&&card(id)')&&helper.includes('isExtraDeckCard(card(id))'),'randomized and unknown cards stay out; Extra Deck monsters go to the Extra Deck');
+// Review Dec 21 (Discord, TricMagic): randomized cards now come along with their effect (test_flags_dec21_z.mjs); only
+// one this device no longer has stays out.
+ok(helper.includes('card(id)&&(!isRandomId(id)||randomCardEntry(id))')&&helper.includes('isExtraDeckCard(card(id))')&&helper.includes(',run,randomCardEntry)'),'randomized cards come along (unknown ones stay out); Extra Deck monsters go to the Extra Deck');
 ok(helper.includes('<form method="dialog">')&&helper.includes('data-no>Cancel</button>')&&helper.includes('data-yes>Save</button>'),'name window: Save and Cancel; Enter submits the form');
 ok(helper.includes('d.showModal();input.focus();input.select()'),'focus moves into the name field (Escape closes a modal dialog)');
 ok(helper.includes("character().name")&&helper.includes('toLocaleDateString'),'the default name is the duelist and the date');

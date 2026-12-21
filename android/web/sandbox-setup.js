@@ -132,7 +132,8 @@ export class SandboxSetup extends CPUViewer{
  }
  // My decks for the player's deck picker, each with the picture My decks shows.
  tournamentOwnDecks(){const monster=deck=>deck.main.find(i=>this.content.cards.find(c=>c.id===i)?.data?.type&1)??deck.main[0];
-  return this.ownDeckList().map(o=>({...o,picture:o.character!=null?this.content.characters[o.character]?.sprite:monster(o.deck)!=null?`cards/${monster(o.deck)}.jpg`:''}))}
+  // A randomized card shows its art donor's scan (cpu-viewer.js pic).
+  return this.ownDeckList().map(o=>({...o,picture:o.character!=null?this.content.characters[o.character]?.sprite:monster(o.deck)!=null?this.pic(monster(o.deck)).replace(/^assets\//,''):''}))}
  tournamentResult(...args){const r=super.tournamentResult(...args);saveTournament(this.tournament);return r}
  // Back from the player's duel (mobile.js): straight to the bracket, with the result's animation once.
  openBracket(){const fresh=freshResult;freshResult=null;if(this.tournament&&fresh&&this.tournament.won[fresh.key]===fresh.side){this.tournament.fresh={key:fresh.key,side:fresh.side};if(fresh.celebrate)this.tournament.celebrate=true}
