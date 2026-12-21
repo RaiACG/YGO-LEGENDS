@@ -1208,6 +1208,9 @@ export function smartContext(e,p,L,prompt=null){
   // flag Dec 7 (3bb0bea125): Butterfly Dagger - Elma goes back to their hand when destroyed: Mystical Space Typhoon on it only
   // cost them 300 ATK for a turn.
   if(face(c)&&!c.is_disabled&&name(c)==='Butterfly Dagger - Elma')return 150;
+  // review Dec 21 (ce7b667f): Horn of the Unicorn goes back on top of its owner's Deck when it is sent from the field to the
+  // GY, so destroying it only costs them 700 ATK until their next draw (and refills their Deck in a deck-out race).
+  if(face(c)&&!c.is_disabled&&name(c)==='Horn of the Unicorn')return 150;
   if(known(c)&&face(c)&&!c.is_disabled&&equipTakesHolder.has(name(c))){const v=holderEquipValue(c);if(v!==null)return v;}
   if(known(c)&&face(c)&&['Spellbinding Circle','Shadow Spell','Nightmare Wheel','Fiendish Chain'].includes(name(c))&&![...(e.attackLocks||new Map()).values()].some(v=>same(v,c)))return 100;/* Pyramid of Light destroys and banishes its controller's Andro Sphinx and Sphinx Teleia when it leaves, like Toon World (Anubis deck review, 2026-11-30). */if(known(c)&&face(c)&&!c.is_disabled&&name(c)==='Pyramid of Light')return 1500+q(c.controller??1-p,L.MZONE).filter(x=>face(x)&&(name(x)==='Andro Sphinx'||name(x)==='Sphinx Teleia')).reduce((v,x)=>v+targetValue(x),0);if(known(c)&&name(c)==='Toon World')return 1500+q(c.controller??1-p,L.MZONE).filter(x=>face(x)&&/Toon/.test(name(x))).reduce((v,x)=>v+targetValue(x),0);return known(c)?(lockValue(c)|| (LOCK.includes(name(c))?1500:0) ? Math.max(lockValue(c),1500):engineThreats.has(name(c))?3200:(data(c).type&(0x20000|0x80000|0x40000))?1500:400):900;}
  // Snipe Hunter's legal, worthwhile targets: the opponent's cards it can destroy, never our own.
@@ -1372,6 +1375,13 @@ export function smartContext(e,p,L,prompt=null){
   if(wipes.has(n)&&targets.length===1&&e.player===p&&!(e.activeChain||[]).length&&(prompt?.activates||[]).some(x=>!same(x,c)&&isRemoval(name(x))&&!wipes.has(name(x))&&candidates(name(x),x).some(t=>same(t,targets[0]))&&removalScore(x)>=0))return -1;
   const urgent=wipes.has(n)?emergency(n,targets):targets.some(x=>emergency(n,[x]));
   if(urgent)return 145;
+  // review Dec 21 (6adc07ec, cpu-watch): in our own Main Phase, a wipe that removes the face-up attacker set to deal lethal
+  // next turn is spent now. Obelisk the Tormentor (4000) faced our Attack Position Morphing Jar (700) at 3300 LP; Dark Hole
+  // stayed in hand and Obelisk won the Duel. Each of their attackers is assumed to pick its best target.
+  if(e.player===p&&(e.phase===4||e.phase===0x100)&&!(e.activeChain||[]).length&&['Dark Hole','Raigeki'].includes(n)){
+   const worst=(gone,mine)=>{const walls=mine.filter(x=>face(x)&&(x.position&1));return enemy.filter(x=>face(x)&&(x.position&1)&&atk(x)>0&&!gone.some(t=>same(t,x))&&!attackBlocked(x,1-p,true)).reduce((v,a)=>v+battleDamage(mine.length?Math.max(0,...walls.map(t=>atk(a)-atk(t))):atk(a),1-p),0);};
+   if(worst([],own)>=e.lp[p]&&worst(targets,n==='Dark Hole'?[]:own)<e.lp[p])return 118;/* below the 120 that lets Graverobber pay 2000 LP for it */
+  }
   const answers=[...hand,...back].filter(x=>resourceRemoval.has(name(x))||wipes.has(name(x)));
   const lastAnswer=answers.length<=1&&!doomedExiled?450:0;
   const valued=targets.map(x=>({c:x,value:targetValue(x)-(safeBattle(x)?2300:0)})).sort((a,b)=>b.value-a.value);
@@ -2033,6 +2043,9 @@ export function smartContext(e,p,L,prompt=null){
   if(babel===p&&!remedy&&!babelEscape(c))return -1;
   // Human-replay timing rules (Dec 14, human-rules.js): some Set cards wait for the window players use.
   if(humanTimingHold(e,p,c,name(c),face(c),L))return -1;
+  // review Dec 21 (c30e3339): their Sacred Phoenix of Nephthys destroyed in the Draw Phase comes back in that same turn's
+  // Standby Phase and destroys every Spell/Trap. Crush Card Virus waits for the Standby Phase (it then rises a turn later).
+  if(e.phase===1&&name(c)==='Crush Card Virus'&&enemy.some(x=>face(x)&&enabled(x)&&name(x)==='Sacred Phoenix of Nephthys'&&atk(x)>=1500))return -1;
   // A mod's CPU hint for this card (cpu.json, cpu-hints.js), after the safety checks above.
   {const hinted=modHints().activation(c,chain);if(hinted!==null)return hinted;}
   const value=activationValue(c,chain);
@@ -2766,6 +2779,9 @@ export function smartContext(e,p,L,prompt=null){
   if(chain&&['Torrential Tribute','Dark Hole','Raigeki','Mirror Force','Burst Stream of Destruction'].includes(n)){
    const hit=enemy.filter(x=>x.location===L.MZONE);
    if(hit.length&&hit.every(x=>reservedForRemoval(x)))return -1;
+   // review Dec 21 (bad897b3): their own Torrential Tribute or Dark Hole in the chain already destroys every monster: ours
+   // on top of it only spends our card (Torrential Tribute was chained to their Torrential Tribute).
+   if((e.activeChain||[]).some(l=>!l.inactive&&l.player!==p&&['Torrential Tribute','Dark Hole'].includes(e.name(l.code))))return -1;
   }
   // flag Dec 9 (0dc1b7ba53): under their Kaiser Colosseum (1 monster) our Embodiment of Apophis was activated and Tiki Soul
   // chained to it: Tiki Soul resolved first, took the only place and Apophis stayed a dead Trap. A Trap Monster is not chained
@@ -3107,6 +3123,34 @@ export function smartContext(e,p,L,prompt=null){
    const cap=Number(t.match(/(\d+) or less ATK/i)?.[1]??99999),base=x=>data(x).attack??0,pool=q(p,L.DECK).filter(x=>(data(x).type&1)&&base(x)<=cap).sort((a,b)=>base(b)-base(a)),recruit=pool[0]&&{...pool[0],position:1};
    if(recruit&&ready.length&&worst([recruit])>=e.lp[p]&&worst([])<e.lp[p])return -1;
   }
+  // review Dec 21 (a66f0c3f): a Set Ojama Trio about to be destroyed (Heavy Storm) is activated in answer: 3 Tokens that block
+  // their zones and burn 300 each beat losing it for nothing (the core only offers it with 3 free zones on their side).
+  if(chain&&!face(c)&&n==='Ojama Trio'&&setCardThreatened(c))return 95;
+  // User's CPU notes with the Dec 21 deck changes (21 CPU decks). "Strongest" is the face-up monster the policy values
+  // most (targetValue; ATK breaks ties) on either side of the field.
+  // - Mind Control: always when the strongest monster is theirs, it can be targeted and taken, and a zone is free. The
+  //   older rule (lethal into a lone monster, or a Fusion with it) still applies on top.
+  // - Hammer Shot: only when the strongest monster is theirs AND it has the highest ATK on the field (in Attack Position,
+  //   so Hammer Shot really destroys it; on a tie we choose it, see targetScoreBase). Never otherwise.
+  // - Heart of Clear Water: only onto our own face-up monster with less than 1300 ATK that is not Exiled Force (Ojama
+  //   Yellow/Green/Black first, see targetScoreBase); never when the field holds only Set monsters, 1300+ ATK monsters or
+  //   Exiled Force.
+  if(!chain&&['Mind Control','Hammer Shot','Heart of Clear Water'].includes(n)){
+   const up=[...own,...enemy].filter(face),strongest=up.sort((a,b)=>targetValue(b)-targetValue(a)||atk(b)-atk(a))[0]||null;
+   const theirs=strongest&&enemy.some(x=>same(x,strongest));
+   if(n==='Mind Control'&&e.player===p&&theirs&&own.length<5&&controlTarget(strongest,n)&&removalAffects(c,strongest,n,{destroy:false,targeting:true}))return 105;
+   if(n==='Hammer Shot'){
+    const top=Math.max(...up.map(atk));
+    return e.player===p&&theirs&&(strongest.position&1)&&atk(strongest)>=top&&removalAffects(c,strongest,n,{destroy:true,targeting:false})?105:-1;
+   }
+   if(n==='Heart of Clear Water')return e.player===p&&own.some(x=>heartOfClearWaterHolder(x)&&!back.some(h=>face(h)&&name(h)===n&&same(h.equipCard||h.equip_card,x)))?60:-1;
+  }
+  // Rule check of the same 21 decks (Dec 21): D. Tribe only turns our monsters into Dragons until the End Phase, and none
+  // of these decks gains from that on its own, so it stays Set (with no rule the generic guess could fire it). Jigen
+  // Bakudan's Standby trigger (yes by default with no rule) destroys every monster we control for half their ATK: only
+  // when that damage wins the duel.
+  if(n==='D. Tribe')return -1;
+  if(n==='Jigen Bakudan'&&c.location===L.MZONE&&chain)return own.filter(x=>!same(x,c)).reduce((s,x)=>s+Math.max(0,face(x)?atk(x):data(x).attack||0),0)/2>=e.lp[1-p]?90:-1;
   const recent=deck.activation(c,chain);if(recent!==null)return recent;
   // The Creator (AngelSad's Creator of Chaos deck review, 2026-12-08): once per turn, send 1 card from the hand to the GY
   // to Special Summon a monster from our GY (never a The Creator: it cannot be Special Summoned from there). With no rule
@@ -4068,6 +4112,9 @@ export function smartContext(e,p,L,prompt=null){
    if(!attacker||!face(attacker)||!removalAffects(c,attacker,'Shrink',{targeting:true,destroy:false}))return -1;
    const defender=e.attackTarget?own.find(x=>same(x,e.attackTarget)):null;
    if(e.attackTarget&&(!defender||!face(defender)))return -1;
+   // review Dec 21 (f81e107d): our Set Cyber Jar flipped by this attack destroys every monster when its Flip effect resolves,
+   // the attacker too: Shrink saves nothing (it was used on Dream Clown).
+   if(defender&&name(defender)==='Cyber Jar'&&!defender.is_disabled&&effectsEnabled(p)&&!((e.attackTarget.position??5)&5))return -1;
    // Their destroy effect already on the chain removes the defender whatever the ATK: Ninja Grandmaster Sasuke's Damage
    // Step destruction took a Defense Position monster after a Shrink.
    if(defender&&(e.activeChain||[]).some(x=>!x.inactive&&x.player===1-p&&/destroy/i.test(e.cards.get(x.code)?.desc||'')))return -1;
@@ -4545,6 +4592,16 @@ export function smartContext(e,p,L,prompt=null){
   if(n==='Autonomous Action Unit'){
    const best=q(1-p,L.GRAVE).filter(x=>(data(x).type&1)&&specialOk(x)).sort((a,b)=>atk(b)-atk(a))[0];
    return best&&e.lp[p]>2500&&atk(best)>=1500&&atk(best)>Math.max(0,...enemy.filter(face).map(atk))&&own.length<5?74:-1;
+  }
+  // review Dec 21 (08839f24): Sword of the Soul-Eater Tributes every other Normal Monster of ours for 1000 ATK each. Played
+  // only when the result beats their strongest face-up monster and is clearly more than the best monster it Tributes: it
+  // Tributed Sonic Duck (1700) to make Phantom Dewan 1700 against a 2400 Aqua Spirit, then went to Defense. The carrier must be
+  // able to attack (in Attack Position or free to change it).
+  if(n==='Sword of the Soul-Eater'){
+   const normals=own.filter(x=>normalMonster(x)&&!(data(x).type&0x4000));
+   const top=Math.max(0,...enemy.filter(face).map(atk));
+   const swings=h=>!!(h.position&1)||(prompt?.pos_changes||[]).some(y=>same(y,h));
+   return normals.some(h=>{if(!face(h)||lvl(h)>3||!swings(h))return false;const rest=normals.filter(x=>!same(x,h));const now=atk(h)+1000*rest.length;return rest.length>0&&now>top&&now>Math.max(0,...rest.map(atk))+500;})?45:-1;
   }
   if(d.type&0x40000)return own.some(face)&&(!/Megamorph/.test(n)||e.lp[p]<e.lp[1-p])?45:-1;
   // Ryu Kokki destroys a Warrior that battles it: Black Luster Soldier attacked it at 3000 and was lost instead of banishing
@@ -5889,7 +5946,7 @@ if(!effectsEnabled(p))return 0;
   }
   // Under Gaia's Bulwark or Barbarian's Rage a monster summoned in our Main Phase 1 would have to attack this turn: when that
   // attack loses, Defense Position (forcedBattle below).
-  if(forcedAttacks()&&e.player===p&&e.phase===4&&c.location===L.HAND&&!openingTurn&&forcedCost({...c,controller:p,position:1},projectedAttack(c))>0)return false;
+  if(forcedAttacks()&&e.player===p&&e.phase===4&&c.location===L.HAND&&!openingTurn&&forcedCost({...c,controller:p,position:1},projectedAttack(c,{equips:false})/* review Dec 21 (4bac8a42): an Equip Spell in hand may never be played (Axe of Despair stayed in hand, The Forgiving Maiden had to attack at 850) */)>0)return false;
   // A monster that cannot be attacked loses nothing in Attack Position (Discord 2026-11-25: A Legendary Ocean put The Legendary
   // Fisherman in Defense against a stronger monster although Umi kept it safe).
   if(attackLocked({...c,position:1},true))return true;
@@ -6301,6 +6358,21 @@ if(n==='Relinquished'&&effectsEnabled(p))return -1000000;let s=-Math.max(0,(def(
   }
   function targetScore(fxN,cand,info){const v=targetScoreBase(fxN,cand,info);return typeof v==='number'&&e.effect&&e.effect.player===p&&cand.location===L.MZONE&&face(cand)&&(cand.controller??1-p)===0&&p===1&&relic(0,'boss_monster')&&!e.bossMonsterSpent&&lvl(cand)>=7?v-500000:v;}
   function targetScoreBase(fxN,cand,info){if(fxN==='Ready for Intercepting')fxN='Book of Moon';const nm=name(cand),source=e.effect||[...hand,...back,...own].find(x=>name(x)===fxN)||null;
+  // User's CPU notes, Dec 21 deck changes (rules in activationValue): Heart of Clear Water goes on our own face-up monster
+  // under 1300 ATK, never Exiled Force, Ojamas first; Hammer Shot's tie goes to their monster; Mind Control takes the
+  // monster the policy values most.
+  if(fxN==='Heart of Clear Water'&&cand.location===L.MZONE){
+   const h=own.find(x=>same(x,cand));if(!h||!heartOfClearWaterHolder(h))return -1000000000+(h?-atk(h):0);
+   const worn=back.some(x=>face(x)&&name(x)===fxN&&same(x.equipCard||x.equip_card,h));
+   return (['Ojama Yellow','Ojama Green','Ojama Black'].includes(nm)?30000:10000)-(worn?20000:0)+atk(h);
+  }
+  // Armed Ninja's FLIP (Dec 21 rule check): destroy their Spell, face-up first, never one of ours.
+  if(fxN==='Armed Ninja'&&cand.location===L.SZONE)return cand.controller!==p?(face(cand)?10000+backValue(cand):5000):-1000000000;
+  if(fxN==='Hammer Shot'&&cand.location===L.MZONE)return cand.controller!==p?10000+targetValue(cand):-1000000000;
+  if(fxN==='Mind Control'&&cand.location===L.MZONE)return cand.controller!==p?20000+(face(cand)?targetValue(cand)+atk(cand)/1000:900):-1000000000;
+  // review Dec 21 (08839f24): Sword of the Soul-Eater Tributes every other Normal Monster, so the strongest one carries it
+  // (it went on Phantom Dewan 700 and Tributed Sonic Duck 1700).
+  if(fxN==='Sword of the Soul-Eater'&&cand.controller===p&&cand.location===L.MZONE){const h=own.find(x=>same(x,cand))||cand;return 100000+(h.position&1||(e.lastIdle?.pos_changes||[]).some(y=>same(y,h))?50000:0)+atk(h);}
   // flag Dec 7 (71311fd056): A Man with Wdjat looked again at the Set Gravekeeper's Spy it had already seen and left the
   // unseen Magician of Faith. An effect that only looks at a Set card of theirs picks one we have not seen yet.
   if(cand.controller!==p&&(cand.location===L.MZONE||cand.location===L.SZONE)&&/look at (?:1|one) (?:Set|face-down) card|Set card[^.]*\. Pick it up and look at it/i.test(e.cards.get(source?.code)?.desc||''))return (e.knownFieldCard?.(p,cand)?0:10000)+(cand.location===L.MZONE?100:0);
@@ -6724,8 +6796,11 @@ if(n==='Relinquished'&&effectsEnabled(p))return -1000000;let s=-Math.max(0,(def(
   if(fxN==='Dark Jeroid'&&cand.location===L.MZONE){
    if(cand.controller===p)return -1000000000;
    const t=enemy.find(x=>same(x,cand))||cand,old=atk(t),reduced=Math.max(0,old-800);
-   const opens=own.some(a=>face(a)&&(a.position&1)&&!attackBlocked(a,p)&&atk(a)>reduced&&atk(a)<=old);
-   return 20000+(opens?20000:0)+Math.min(800,old)*10+targetValue(t);
+   // review Dec 21 (c4f3386f): ATK lost by a Defense Position monster opens no battle now: Jeroid took 800 from a Giant
+   // Soldier of Stone in Defense instead of the Gemini Elf our 1200 and 1300 attackers then beat.
+   const atkPos=!face(t)||!!(t.position&1);
+   const opens=atkPos&&own.some(a=>face(a)&&(a.position&1)&&!attackBlocked(a,p)&&atk(a)>reduced&&atk(a)<=old);
+   return 20000+(opens?20000:0)+Math.min(800,old)*(atkPos?10:2)+targetValue(t);
   }
   // cpu-decks forum review 2026-12-14 (ryou group, Ryou Bakura T3): Graverobber and Double Spell take the Spell of theirs
   // our own rule values most (the one their activation rule was judged on).

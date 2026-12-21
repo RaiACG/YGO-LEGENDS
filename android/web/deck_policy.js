@@ -518,7 +518,9 @@ export function deckPolicy(x){
   }
   if(n==='Michizure'){
    if(!chain)return -1;
-   const bestTarget=Math.max(0,...enemy.filter(t=>removalAffects(c,t,n)).map(targetValue));
+   // review Dec 21 (3e3fde69): a monster already destroyed by battle (status 0x4000) can no longer be targeted: their 4-Starred
+   // Ladybug of Doom was counted, the only legal target left was our own Seiyaryu, and Michizure destroyed it.
+   const bestTarget=Math.max(0,...enemy.filter(t=>!((t.status??0)&0x4000)&&removalAffects(c,t,n)).map(targetValue));
    return bestTarget>=1200?95+Math.min(18,bestTarget/300):-1;
   }
   // cpu-decks forum review 2026-12-14 (Miho Nosaka deck): not while a face-up Fusion Gate does the same Fusion Summon for free
@@ -879,7 +881,10 @@ export function deckPolicy(x){
    const ownEquip=(prompt?.activates||[]).some(x=>x.location===L.MZONE&&isUnion(x));
    // The equip mode needs a free Spell & Trap Zone; without one only the pointless unequip mode is left.
    const zones=e.aiModifiers?.spellTrapZones??5,freeZone=back.filter(x=>x.sequence<5).length+(c.location===L.SZONE?0:1)<zones;
-   return mainPhase&&!ownEquip&&freeZone&&live(own).some(x=>isUnion(x)&&unionPartners(x).length)?78:-1;
+   // review Dec 21 (43f321d5): a partner that already carries a Union takes no other one (1 Union per monster), so only the
+   // unequip mode was left: Formation Union Special Summoned Y-Dragon Head, it equipped itself back, twice, for nothing.
+   const carries=x=>back.some(y=>face(y)&&isUnion(y)&&same(y.equipCard||y.equip_card||{},x));
+   return mainPhase&&!ownEquip&&freeZone&&live(own).some(x=>isUnion(x)&&unionPartners(x).some(t=>!carries(t)))?78:-1;
   }
   if(n==='Union Attack'){
    if(!(e.player===p&&e.phase===4))return -1;
