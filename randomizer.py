@@ -5160,9 +5160,11 @@ def _free_hand_summon(e):
  return any(HAND_SUMMON.search(CATEGORIES['acts'].get(p['k'],{}).get('text','')) and not re.search(r'\b(by|banishing|Tributing|discarding|pay)\b',
   CATEGORIES['acts'].get(p['k'],{}).get('text','')) for p in e.get('acts',[]))
 def _hand_state_ok(q):
- """A condition that can hold while this card is in the hand (not one about this card on the field)."""
+ """A condition that can hold while this card is in the hand (not one about this card on the field). Not "it is your
+ opponent's turn" either: a Summon procedure is only used in your own Main Phase, so "If it is your opponent's turn, you
+ can Special Summon this card from your hand" never prompted (flag 558ec0ab, review Dec 21)."""
  t=CONDS.get(q['k'],{}).get('text','')
- return CONDS.get(q['k'],{}).get('kind')=='state' and not CONDS[q['k']].get('needed') and   not re.search(r'this card|this is|this monster|only monster|equipped|this face-up|Battle Phase|Damage Step|damage calculation|Standby Phase|End Phase|Main Phase|turn player|either player',t,re.I)
+ return CONDS.get(q['k'],{}).get('kind')=='state' and not CONDS[q['k']].get('needed') and   not re.search(r"this card|this is|this monster|only monster|equipped|this face-up|Battle Phase|Damage Step|damage calculation|Standby Phase|End Phase|Main Phase|turn player|either player|opponent's turn",t,re.I)
 
 HAND_COST_SHARE=.5   # of the requirements, how many are costs (the rest are conditions)
 def _hand_cost_ok(q):
