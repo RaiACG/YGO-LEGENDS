@@ -1731,8 +1731,14 @@ fields load as described above: Synchro and Xyz cards, `slot_weights`, `admin_on
 to 4: any of the game's relic effect kinds, `archetype_atk` with an archetype code like `"0xf"`, and
 `archetype_szone_atk`: monsters of the archetype gain `amount` ATK for each monster card of it face-up in your Spell &
 Trap Zone; the game writes their Lua, so they need no trust). Not read: `era` (eras are a mod's own rules, written
-with the hooks above), `foil_weights`, `studio_deck_ai`, `admin.json`, `wiki/`, `editor/`. Pictures of official cards
-must be in the mod (`cards/art/<id>.jpg`); without one a card gets a drawn stand-in.
+with the hooks above), `foil_weights`, `studio_deck_ai`, `admin.json`, `wiki/`, `editor/`.
+
+**Pictures of real cards:** a card a mod adds by its real ID (below 191,000,000) without a picture in the mod gets
+it the way the Maker's import does: after the game starts, the game downloads it from the Maker's picture relay
+(`https://mod-maker.ygo-rogue.pages.dev/card-pic/<id>.jpg`, YGOPRODeck's picture), scales it to 288 × 420 and keeps it
+on the device (`android/web/mod-card-pictures.js`). Until then, and offline, the card shows a drawn stand-in; from the
+next start it shows at once. Kept pictures are not mod files, so they change nothing for online pairing. A picture in
+the mod (`cards/art/<id>.jpg`) always wins and needs no connection; cards of the mod's own IDs need one.
 
 ## Writing Lua card scripts
 

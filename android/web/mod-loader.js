@@ -15,6 +15,7 @@ const isStandalone=()=>globalThis.SHADOW_BETTING_APP===true||new URLSearchParams
 import {cardImages,artCacheRules} from './card-assets.js';
 import {guardSave,applyPendingRestore} from './mod-save-backup.js';
 import {modCardPicture} from './mod-card-picture.js';
+import {keptPictures,downloadPictures,downloadable} from './mod-card-pictures.js';
 import {patchRandomTable} from './mod-randomizer.js';
 import {keepEnglish,addLanguage,isModLanguage} from './i18n.js';
 import {levelText} from './challenge-level.js';
@@ -244,9 +245,28 @@ async function activate(enabled){
   const info=readJSON(mod.files,path)?.language;if(!info)continue;
   addLanguage(m[1],info.name,info.locale,info.flag?state.assets.get(String(info.flag).replace(/^\.\//,'')):null);
  }
+ // Real cards a mod adds without a picture: the one downloaded at an earlier start (mod-card-pictures.js), or a download
+ // after this start (bootFinished). Until then they keep the drawn stand-in (patchContent).
+ try{
+  const lacking=[...new Set(modCards(state.mods).added.map(({card})=>Number(card.id)))].filter(id=>downloadable(id)&&!state.cardArt.has(id));
+  const kept=await keptPictures(lacking);
+  for(const [id,blob] of kept)keepPicture(id,blob);
+  state.downloadPictures=lacking.filter(id=>!kept.has(id));
+ }catch(error){console.warn('Mods: card pictures',error)}
  for(const [id,url] of state.cardArt)cardImages.set(id,url);
  artCacheRules.modsOn=true;artCacheRules.modPath=path=>state.assets.has(path);
  installFetch();installStyles();if(state.assets.size){observing=true;installObserver()}
+}
+
+function keepPicture(id,blob){const key=`assets/cards/${id}.jpg`;state.assets.set(key,{data:blob,type:blob.type||'image/jpeg'});state.cardArt.set(id,()=>state.assets.get(key))}
+// After the game has started: the missing pictures download in the background; each one replaces its stand-in for every
+// card drawn from then on.
+function startPictureDownloads(){
+ const ids=state.downloadPictures;state.downloadPictures=null;
+ if(!ids?.length||state.test)return;
+ setTimeout(()=>downloadPictures(ids,(id,blob)=>{keepPicture(id,blob);cardImages.set(id,state.assets.get(`assets/cards/${id}.jpg`))})
+  .then(r=>{if(r.got||r.missing)console.info(`Mods: ${r.got} card pictures downloaded, ${r.missing} not found, ${r.left} left for the next start`)})
+  .catch(error=>console.warn('Mods: card pictures',error)),3000);
 }
 
 // ---- Merging into the game's files (mod-merge.js) ------------------------------------------------------------------
@@ -496,7 +516,7 @@ export const deckBuilderCode=()=>[...state.deckJs];
 export const routeScreenCode=()=>[...state.routeJs];
 export const addModProblems=list=>{state.problems.push(...list)};
 // Called once the title screen is up: the start finished, so mods load normally next time.
-export function bootFinished(){void clearStart();if(state.test)reportTest(state.test,[...state.problems])}
+export function bootFinished(){void clearStart();startPictureDownloads();if(state.test)reportTest(state.test,[...state.problems])}
 export async function disableMod(id){await updateMod(id,{enabled:false})}
 
 try{await load()}catch(error){console.error('Mods',error);state.problems.push('Mods could not be loaded: '+error.message);state.active=false}

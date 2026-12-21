@@ -58,6 +58,22 @@ assert.deepEqual(normalizePack({...studio,slots:[{from:'rare',count:1}]}).slots,
  }else console.log('SKIP core Synchro check: this copy of the game has no full engine data');
 }
 
+// 3b. Pictures of real cards a mod adds without one download from the Maker's relay (mod-card-pictures.js; user, Dec 21).
+{
+ const {downloadPictures,downloadable}=await import(new URL('mod-card-pictures.js',web));
+ ok(downloadable(34541863)&&!downloadable(191000005),'only real card IDs download');
+ const asked=[],got=[];
+ const reply=(status,type,body='x')=>({ok:status===200,status,headers:{get:()=>type},blob:async()=>new Blob([body],{type})});
+ const fake=async url=>{asked.push(url);const id=Number(/(\d+)\.jpg$/.exec(url)[1]);return id===1?reply(200,'image/jpeg','jpegbytes'):id===2?reply(404,'text/html'):reply(200,'text/html')};
+ const r=await downloadPictures([1,2,3],(id,blob)=>got.push([id,blob.size]),{fetchImpl:fake});
+ ok(asked[0]==='https://mod-maker.ygo-rogue.pages.dev/card-pic/1.jpg','the Maker\'s relay');
+ assert.deepEqual(got,[[1,9]]);checks++;assert.deepEqual([r.got,r.missing,r.left],[1,2,0]);checks++;
+ // Offline or the relay down: stops after 5 failed connections, the rest wait for the next start.
+ let calls=0;const down=await downloadPictures([...Array(20).keys()].map(i=>i+10),()=>{},{fetchImpl:async()=>{calls++;throw Error('offline')},parallel:1});
+ ok(calls===5&&down.left===15,'stops when offline');
+ ok(fs.readFileSync(new URL('index.html',web),'utf8').includes('https://mod-maker.ygo-rogue.pages.dev'),'the relay is allowed by the page\'s content security policy');
+}
+
 // 4. Python: won_as:<key>, opponent tiers and boss rule, studio_effects relics and the on_opponents / on_relic_allowed hooks.
 const python=fileURLToPath(new URL('python/python.exe',root));
 const out=execFileSync(fs.existsSync(python)?python:'python',['-B','-c',`
