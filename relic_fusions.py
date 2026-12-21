@@ -83,7 +83,7 @@ FUSED=[
  # The user's design (2026-11-23): the three Insect relics. Perfectly Ultimate Great Moth art is mine.
  ('insect_swarm','Insect Swarm','Insect monsters you control gain 800 ATK/DEF. Once per turn, during your Standby Phase, if you control a face-up Insect monster: Special Summon 1 "Moth Token" whose ATK/DEF are equal to the combined ATK/DEF of all face-up Insect monsters you control.','Perfectly Ultimate Great Moth',('hive','chitin_carapace','moth_brood')),
  # The user's design (2026-11-24, Discord thread "Plant support"): the three Plant relics. Tytannial art is mine.
- ('eternal_garden','Eternal Garden','Plant monsters you control gain 800 ATK. Each time a face-up Plant monster you control is destroyed: Gain LP equal to the ATK it had on the field, then Special Summon 1 "Dandelion Token" (Plant/EARTH/Level 3/ATK 1000/DEF 1000).','Tytannial, Princess of Camellias',('photosynthesis','spring_growth','pollinator')),
+ ('eternal_garden','Eternal Garden','Plant monsters you control gain 800 ATK. Each time a face-up non-Token Plant monster you control is destroyed: Gain LP equal to the ATK it had on the field, then Special Summon 1 "Dandelion Token" (Plant/EARTH/Level 3/ATK 1000/DEF 1000).','Tytannial, Princess of Camellias',('photosynthesis','spring_growth','pollinator')),
  # Ra support (user, 2026-11-25): Desert Sunlight + Seal of the Sun + Divine Might. The seal lasts for good and covers every
  # Divine-Beast you control; Divine Might's 1,000 ATK becomes 1,500. Winged Dragon of Ra art.
  ('sun_gods_ascension',"Sun God's Ascension",'Divine-Beast monsters you control gain 1,500 ATK and cannot be destroyed by card effects. Once per turn, during your Standby Phase, if you control a face-up Divine-Beast monster: Gain 1,000 LP for each face-up Divine-Beast monster you control.','The Winged Dragon of Ra',('desert_sunlight','seal_of_the_sun','divine_might')),
@@ -485,9 +485,10 @@ e:SetOperation(function(e,tp,eg,ep,ev) if ev>=2 then Duel.Damage(1,ev//2,REASON_
  if back>0 then Duel.Recover(0,back,REASON_EFFECT) end end)
 Duel.RegisterEffect(e,0) end'''
  if key=='eternal_garden':
-  # Per destroyed face-up Plant (tokens too): LP equal to its ATK on the field (the +800 included), then a Dandelion Token
-  # while a Monster Zone is free. The token is a Plant, so it heals and replaces itself when destroyed (the user's design).
-  fallen='function(c) return c:IsPreviousControler(0) and c:IsPreviousLocation(LOCATION_MZONE) and c:IsPreviousPosition(POS_FACEUP) and (c:GetPreviousRaceOnField()&RACE_PLANT)~=0 end'
+  # Per destroyed face-up non-Token Plant: LP equal to its ATK on the field (the +800 included), then a Dandelion Token
+  # while a Monster Zone is free. Tokens don't count (user, 2026-12-22): the Dandelion Token is a Plant, and before it
+  # healed 1800 and replaced itself each time it was destroyed, so the opponent could never clear it by battle.
+  fallen='function(c) return c:IsPreviousControler(0) and c:IsPreviousLocation(LOCATION_MZONE) and c:IsPreviousPosition(POS_FACEUP) and (c:GetPreviousRaceOnField()&RACE_PLANT)~=0 and (c:GetPreviousTypeOnField()&TYPE_TOKEN)==0 and not c:IsType(TYPE_TOKEN) end'
   return stat('EFFECT_UPDATE_ATTACK',800,'c:IsRace(RACE_PLANT)')+'\n'+event('EVENT_DESTROYED',f'''for c in eg:Filter({fallen},nil):Iter() do
   local atk=math.max(c:GetPreviousAttackOnField(),0)
   if atk>0 then Duel.Recover(0,atk,REASON_EFFECT) end

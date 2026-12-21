@@ -1,8 +1,8 @@
 // Plant support (user, 2026-11-24, Discord thread "Plant support"). Runs the relic Lua that passives.py writes:
 // Photosynthesis (300 LP per face-up Plant at your Standby Phase), Spring Growth (+200 ATK to each face-up Plant at your
 // Standby Phase, stacking), Pollinator (a Level 1 300/300 Moth Token in Defense Position at your End Phase while you
-// control a face-up Plant) and the fused Eternal Garden (+800 ATK to Plants; each destroyed face-up Plant of yours, tokens
-// too, gives LP equal to its ATK on the field and a 1000/1000 Dandelion Token). Also checks the new Gigaplant (the game's
+// control a face-up Plant) and the fused Eternal Garden (+800 ATK to Plants; each destroyed face-up non-Token Plant of yours
+// (Dec 22) gives LP equal to its ATK on the field and a 1000/1000 Dandelion Token). Also checks the new Gigaplant (the game's
 // first Gemini monster) can be Normal Summoned again on the field and then use its effect.
 import fs from 'node:fs';import assert from 'node:assert/strict';import {spawnSync} from 'node:child_process';import {fileURLToPath} from 'node:url';import {MobileDuel,M,L} from './web/duel.js';import {DuelEngine} from './web/engine.js';
 const read=name=>JSON.parse(fs.readFileSync(new URL('./web/'+name+'.json',import.meta.url),'utf8'));
@@ -54,7 +54,7 @@ try{
  const bare=play('Pollinator without a Plant',{artifacts:['pollinator'],parts:[field(OX),field(LILY,'POS_FACEDOWN_DEFENSE')],turns:3}).seen;
  assert.equal(moths(bare[3]).length,0,'no face-up Plant, no token');
  // Eternal Garden: turn 1 destroys the face-up Barrel Lily (1100+800): 1900 LP and a Dandelion Token (1000+800).
- // Turn 3 destroys the token (1800 LP, a new token) and the face-down Barrel Lily (nothing).
+ // Turn 3 destroys the token and the face-down Barrel Lily: neither heals nor makes a token (non-Token Plants only, Dec 22).
  const garden=play('Eternal Garden',{artifacts:['eternal_garden'],parts:[field(LILY),field(LILY,'POS_FACEDOWN_DEFENSE'),field(OX)],turns:3,
   main:`if t==1 then Duel.Destroy(Duel.GetMatchingGroup(function(c) return c:IsFaceup() and c:IsCode(${LILY}) end,0,LOCATION_MZONE,0,nil),REASON_EFFECT)
    elseif t==3 then Duel.Destroy(Duel.GetMatchingGroup(function(c) return c:IsCode(${DANDELION},${LILY}) end,0,LOCATION_MZONE,0,nil),REASON_EFFECT) end`}).seen;
@@ -62,8 +62,8 @@ try{
  assert.equal(garden[1].lp,9900,'LP equal to the destroyed Plant\'s ATK on the field, the +800 included');
  assert.deepEqual(token(garden[1]).map(c=>[c.attack,c.defense,c.level,Number(c.race)]),[[1800,1000,3,0x400]],'a Level 3 Plant Dandelion Token, 1000/1000 with the +800 ATK');
  assert.deepEqual(atk(garden[1],OX),[1700],'Battle Ox (Beast) gets nothing');
- assert.equal(garden[3].lp,11700,'the destroyed token heals 1800; the face-down Plant heals nothing');
- assert.equal(token(garden[3]).length,1,'the token replaces itself; the face-down Plant makes no token');
+ assert.equal(garden[3].lp,9900,'the destroyed token heals nothing (non-Token only); the face-down Plant heals nothing');
+ assert.equal(token(garden[3]).length,0,'the token does not replace itself; the face-down Plant makes no token');
  // Gigaplant: Normal Summon it again on the field (Gemini), then Special Summon Barrel Lily from the GY with its effect.
  let summoned=false,used=false;
  const giga=play('Gigaplant',{parts:[field(GIGAPLANT),`Duel.SendtoGrave(Duel.CreateToken(0,${LILY}),REASON_RULE)`],turns:1,pick:(m,choices)=>{

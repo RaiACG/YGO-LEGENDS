@@ -37222,5 +37222,11 @@
   "en": "When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand.",
   "kind": "exact",
   "ctx": "relic effect (cursed_set_it_up upside)"
+ },
+ {
+  "group": "relic",
+  "en": "Plant monsters you control gain 800 ATK. Each time a face-up non-Token Plant monster you control is destroyed: Gain LP equal to the ATK it had on the field, then Special Summon 1 \"Dandelion Token\" (Plant/EARTH/Level 3/ATK 1000/DEF 1000).",
+  "kind": "exact",
+  "ctx": "relic effect (eternal_garden)"
  }
 ]
