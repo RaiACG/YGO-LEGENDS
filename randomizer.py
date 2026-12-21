@@ -2735,6 +2735,27 @@ def _drop_impossible(effects,slot,log):
   log.append(f'dropped an effect that can never be used: {bad[1]}');effects=effects[:bad[0]]+effects[bad[0]+1:]
  return effects
 
+# Summon rules whose script calls c:EnableReviveLimit() (data/randomizer/randomizer.lua): the engine never lets the card be
+# Normal Summoned or Set, like the real cards they come from (Spirit of Flames, Vandalgyon, Mazera DeVille). A shell or a
+# deal that left out "Cannot be Normal Summoned/Set." printed a card that only the engine knew could not be Normal Summoned
+# (audit Dec 20: Regenerating Mummy; tools/test_randomizer_impossible_dec20.py checks this list against the Lua)
+REVIVE_LIMIT={'armed_dragon_lv7','black_luster_soldier_envoy','blue_eyes_shining_dragon','cannot_ss_other_ways','chaos_emperor_envoy',
+ 'cocoon_moth_summon','dark_necrofear','dark_sage','exodia_necross','exxod_sphinx_proc','fushioh_richie','gate_guardian_proc',
+ 'gradius_option','lava_golem_procedure','mazera_deville','megarock_dragon_proc','metal_tribute_equip_proc','mirage_knight',
+ 'must_be_ss_by_own_effect','must_ss_banish_sel','must_ss_from_hand','must_ss_tribute','ocean_dragonlord','sorcerer_dark_magic',
+ 'spirit_of_the_pharaoh','ss_banish_attr_gy','ss_banish_attr_gy_or_field','ss_chaos_light_dark','ss_proc_banish_sel_gy',
+ 'ss_proc_tribute_incl_named','ss_proc_tribute_sel','ss_proc_while_control_named','ss_tribute_named_hand','ss_tribute_named_hand_if',
+ 'toon_mermaid_extra','valkyrion_magna_warrior','vampire_genesis','vandalgyon'}
+SAYS_NO_NORMAL=re.compile(r'(?i)Cannot be Normal Summoned|Must be Special Summoned')
+
+def _say_no_normal(effects,slot,log):
+ """Puts "Cannot be Normal Summoned/Set." on the effect whose Summon rule makes it so, when the text does not say it."""
+ if slot!='m_main' or SAYS_NO_NORMAL.search(_deal_text({'slot':slot,'name':'X','effects':effects})):return
+ for e in effects:
+  if any(p.get('k') in REVIVE_LIMIT for p in e.get('acts',[])):
+   e['limits']=[{'k':'cannot_normal'}]+[p for p in e.get('limits',[]) if p.get('k')!='cannot_normal']
+   log.append('says "Cannot be Normal Summoned/Set.": its Summon rule makes it so');return
+
 def _text_problem(parts,slot):
  """A dealt effect whose text would not make sense to a player (see ORPHANS), as a reason, or None."""
  if slot in ('m_fusion','m_ritual') and _event(parts) in ('flip','flip_summoned','flip_summon'):return 'a Fusion or Ritual Monster is never Flip Summoned'
@@ -5383,6 +5404,7 @@ def _deal_card(d,rng,next_id,used,kind=None,frame=None,sub=None,log=None):
  if not any(_places(e) for e in effects):
   dropped=[e for e in effects if any(p['k'] in SELF_COUNTER_COST for p in e.get('costs',[]))]
   if dropped:effects=[e for e in effects if e not in dropped];log.append('dropped an effect that removes Spell Counters this card never gets')
+ _say_no_normal(effects,slot,log)   # (audit Dec 20) before the check below: a Normal Summon timing on such a card goes too
  effects=_drop_impossible(effects,slot,log)   # again: the summoning fix may have dropped "Cannot be Normal Summoned/Set."
  # An Effect Monster, Spell or Trap whose real effects could not be used, or could not be dealt, takes the layout of
  # another real card of its kind, so card frames keep their real counts.
@@ -5391,7 +5413,7 @@ def _deal_card(d,rng,next_id,used,kind=None,frame=None,sub=None,log=None):
    other=d.rng.choice(_SKELETONS.get(slot) or [None])
    e=other and _deal_effect(d,slot,other,card['id'],no_ss,(),have)
    if e and impossible_effect([e],slot):continue   # (Discord Dec 20)
-   if e:added=True;effects.append(e);log.append('took the layout of another real card');break
+   if e:added=True;effects.append(e);log.append('took the layout of another real card');_say_no_normal(effects,slot,log);break
  _one_atk(rng,effects,log)
  if slot[0]=='m':
   fr={'m_none':'normal','m_main':'effect','m_fusion':'fusion','m_ritual':'ritual'}[slot]

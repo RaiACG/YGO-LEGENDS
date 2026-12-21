@@ -24361,8 +24361,11 @@ R.Act.self_to_deck_top={cat=CATEGORY_TODECK,
 	prep=function(e) Duel.SetOperationInfo(0,CATEGORY_TODECK,e:GetHandler(),1,0,0) end,
 	op=function(e)
 		local c=e:GetHandler()
-		if c:IsRelateToEffect(e) then return Duel.SendtoDeck(c,nil,SEQ_DECKTOP,REASON_EFFECT) end
-		return 0
+		if not c:IsRelateToEffect(e) then return 0 end
+		-- a resolving Spell/Trap is kept from the GY first, like the real cards' scripts: without it the card went to
+		-- the GY and never to the Deck (audit Dec 20, a Normal Spell "Place this card on top of your Deck")
+		if c:IsSpellTrap() then c:CancelToGrave() end
+		return Duel.SendtoDeck(c,nil,SEQ_DECKTOP,REASON_EFFECT)
 	end}
 R.State.hand_at_most=function(e,tp,p) return Duel.GetFieldGroupCount(tp,LOCATION_HAND,0)<=(p.n or 0) end
 R.Aura.self_atk_aura=function(e,p)
@@ -27978,9 +27981,11 @@ R.Act.place_counter_self={cat=0,
 			c:RegisterFlagEffect(1961207603,RESET_EVENT|RESETS_STANDARD,0,1)
 			local permit=Effect.CreateEffect(c)
 			permit:SetType(EFFECT_TYPE_SINGLE)
-			permit:SetCode(EFFECT_COUNTER_PERMIT)
+			-- the permit's code carries the counter type and its value the zones, like Card.EnableCounterPermit:
+			-- EFFECT_COUNTER_PERMIT alone allowed no counter, so the card never got one (audit Dec 20, D. Human)
+			permit:SetCode(EFFECT_COUNTER_PERMIT+ct)
 			permit:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
-			permit:SetValue(ct)
+			permit:SetValue(LOCATION_ONFIELD)
 			permit:SetReset(RESET_EVENT|RESETS_STANDARD)
 			c:RegisterEffect(permit)
 			local leave=Effect.CreateEffect(c)
