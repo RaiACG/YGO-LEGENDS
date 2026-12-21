@@ -207,7 +207,7 @@ end'''
   end)
   e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,c)
    local sg=e:GetLabelObject() if not sg then return end
-   --[[relic-hint]] Duel.SendtoGrave(sg,REASON_MATERIAL|REASON_FUSION) sg:DeleteGroup() e:SetLabelObject(nil)
+   --[[relic-hint]] c:SetMaterial(sg) Duel.SendtoGrave(sg,REASON_MATERIAL|REASON_FUSION) sg:DeleteGroup() e:SetLabelObject(nil)
   end)
   fc:RegisterEffect(e)'''+finish+'''
 end'''
