@@ -6,7 +6,13 @@ import {isDuelAdmin,isShowAdmin} from '../../android/web/room-admin.js';
 import {cleanRoomName,LIST_LIMIT,parsePlace,estimatePing,ROOM_AWAY_HIDE} from './registry.mjs';
 const DRAFT_RELIC_KEYS=new Set(DRAFT_RELICS);
 // Draft relics whose "When acquired, add ... to your card pool" happens at the Draft Screen pick (draftOp 'pick').
-const RELIC_POOL_CARDS={final_hour:cards.filter(c=>c.name==='Final Countdown').map(c=>c.id)};
+// Since 2026-12-21 (user: "rework to 'from your deck' but also make it add 1 metalmorph to your collection") the relics that
+// take one card from the Deck at a Standby Phase add 1 copy too: Draft Decks never held the copy solo Duels added. Fused
+// relics (Necrovalley Throne, Grandmaster's Scroll) add theirs when they fuse (fuseRelics), unless a piece already gave it.
+const named=name=>cards.filter(c=>c.name===name).map(c=>c.id).slice(0,1);
+const RELIC_POOL_CARDS={final_hour:cards.filter(c=>c.name==='Final Countdown').map(c=>c.id),metal_coating:named('Metalmorph'),level_up_relic:named('Level Up!'),
+ gadget_stronghold:named('Stronghold the Moving Fortress'),necrovalley_throne:named('Necrovalley'),grandmasters_scroll:named('Ninjitsu Art of Transformation'),
+ machine_kings_coating:named('Metalmorph'),level_up_chain:named('Level Up!'),gadget_gadget:named('Stronghold the Moving Fortress')};
 const adminClients=version=>{const [a,b,c]=String(version||'0').split('.').map(n=>parseInt(n,10)||0);return a>0||b>2||b===2&&c>=37};
 const headers={'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'};
 // Both clients run the duel engine themselves, so a room only pairs players on the same game version.
@@ -250,7 +256,9 @@ export class DraftRegistry extends CollectorRegistry {
  }
  // Relic fusion (2026-12-19, draft-pool.mjs fuseDraftRelics): a player holding every piece of a set gets its fused relic,
  // as in solo runs. room.fusions lists each fusion once, so that player's client can show the reveal.
- fuseRelics(room){room.relics?.forEach((list,seat)=>{for(const m of fuseDraftRelics(list,room.version))(room.fusions??=[]).push({...m,seat,round:room.round??0});});}
+ fuseRelics(room){room.relics?.forEach((list,seat)=>{for(const m of fuseDraftRelics(list,room.version)){(room.fusions??=[]).push({...m,seat,round:room.round??0});
+  // A fused relic's card (RELIC_POOL_CARDS), before this round's boosters so they stay the pool's last cards.
+  const p=this.data.players[room.players[seat]],add=RELIC_POOL_CARDS[m.relic];if(p&&add?.length&&!m.pieces.some(k=>RELIC_POOL_CARDS[k]))p.pool.splice(p.pool.length-(p.packs||[]).flat().length,0,...add);}});}
  // Everyone is ready: the duel starts with the decks as they are now.
  beginDuel(room){const n=roomSize(room);room.startDecks=room.players.map(id=>structuredClone(this.data.players[id].deck));room.decks=room.startDecks.map(deck=>shuffleCollectorDeck(deck));room.first=room.loop&&room.nextFirst!=null?room.nextFirst:crypto.getRandomValues(new Uint8Array(1))[0]%2;room.nextFirst=null;room.seed=crypto.getRandomValues(new Uint32Array(1))[0];room.phase='duel';room.game=(room.game||0)+1;room.events=[];room.votes={};room.turnLeft=Array(n).fill(180000);room.actor=room.size===4?duelOrder(room)[0][0]:room.first;room.turn=1;room.clockAt=Date.now();room.clockVotes={};delete room.draftUntil;}
  // Deck-building time (tournament rule deckTime, 2026-12-19). Each deck-building phase ends at room.draftUntil. At 0:00

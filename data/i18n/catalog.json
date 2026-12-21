@@ -37078,5 +37078,149 @@
   "en": "Monsters you control lose 1,000 ATK and DEF unless you control a face-up Field Spell.",
   "kind": "exact",
   "ctx": "relics"
+ },
+ {
+  "group": "relic",
+  "en": "When acquired, add 1 \"Final Countdown\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Final Countdown\" in your Deck: Add it to your hand.",
+  "kind": "exact",
+  "ctx": "relic effect (final_hour)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have a Field Spell in your Deck: Add 1 of them to your hand at random.",
+  "kind": "exact",
+  "ctx": "relic effect (terraforming_relic)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have a Field Spell in your Deck: Add 1 of them to your hand at random. While you control a face-up Field Spell, monsters you control gain ATK/DEF equal to 30% of their original ATK/DEF. You can Normal Summon or Set Level 5 or higher monsters without Tributing.",
+  "kind": "exact",
+  "ctx": "relic effect (duelist_kingdom_rules)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have a Level 1–4 \"LV\" monster in your Deck: Add 1 of them to your hand at random.",
+  "kind": "exact",
+  "ctx": "relic effect (level_one)"
+ },
+ {
+  "group": "relic",
+  "en": "When acquired, add 1 \"Level Up!\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Level Up!\" in your Deck: Add it to your hand.",
+  "kind": "exact",
+  "ctx": "relic effect (level_up_relic)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have a Union monster in your Deck: Add 1 of them to your hand at random.",
+  "kind": "exact",
+  "ctx": "relic effect (union_hangar)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have a Ritual Monster or Ritual Spell in your Deck: Add 1 of them to your hand at random.",
+  "kind": "exact",
+  "ctx": "relic effect (ten_thousand_hands)"
+ },
+ {
+  "group": "relic",
+  "en": "When acquired, add 1 \"Stronghold the Moving Fortress\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Stronghold the Moving Fortress\" in your Deck: Add it to your hand.",
+  "kind": "exact",
+  "ctx": "relic effect (gadget_stronghold)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"Stronghold the Moving Fortress\" in your Deck: Add it to your hand. \"Gadget\" monsters you control gain 500 ATK. Each time you Normal Summon a \"Gadget\" monster, Special Summon 2 \"Gadget\" monsters with different names from your Deck, then add 1 \"Stronghold the Moving Fortress\" from your Deck to your hand.",
+  "kind": "exact",
+  "ctx": "relic effect (gadget_gadget)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have an Equip Spell in your Deck: Add 1 of them to your hand at random.",
+  "kind": "exact",
+  "ctx": "relic effect (armory_aid)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have an Equip Spell in your Deck: Add 1 of them to your hand at random. Each time a monster you control that is equipped with 1 or more Equip Spells leaves the field: You can equip those Equip Spells from your GY to other face-up monsters you control. Monsters you control that are equipped with 2 or more Equip Spells can make a second attack during each Battle Phase, and cannot be destroyed by card effects.",
+  "kind": "exact",
+  "ctx": "relic effect (legacy_of_the_sword)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"Harpie Lady\" in your Deck: Add up to 3 of them to your hand at random.",
+  "kind": "exact",
+  "ctx": "relic effect (harpies_call)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"Harpie Lady\" in your Deck: Add up to 3 of them to your hand at random. Once per Duel, during either player's Standby Phase, if you have \"Harpie's Pet Dragon\" in your Deck: Special Summon it in Attack Position. Your \"Harpie\" monsters gain 800 ATK. The first time each turn that one or more of your \"Harpie\" monsters would be destroyed by battle or card effect, they are not destroyed.",
+  "kind": "exact",
+  "ctx": "relic effect (harpie_nest)"
+ },
+ {
+  "group": "relic",
+  "en": "When acquired, add 1 \"Metalmorph\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Metalmorph\" in your Deck: Add it to your hand.",
+  "kind": "exact",
+  "ctx": "relic effect (metal_coating)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"Metalmorph\" in your Deck: Add it to your hand. Machine monsters you control gain 600 ATK. Once per turn, during your End Phase: You can target 1 face-up Machine monster you control; Special Summon 1 \"Clone Token\" with the same original ATK/DEF as that monster. Each time a Machine monster you control destroys an opponent's monster by battle: Special Summon 1 monster that mentions \"Metalmorph\" from your hand or Deck, ignoring its Summoning conditions.",
+  "kind": "exact",
+  "ctx": "relic effect (machine_kings_coating)"
+ },
+ {
+  "group": "relic",
+  "en": "When acquired, add 1 \"Necrovalley\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Necrovalley\" in your Deck: Add it to your hand. Your \"Gravekeeper's\" monsters gain 800 ATK/DEF. Your Field Spell cannot be destroyed.",
+  "kind": "exact",
+  "ctx": "relic effect (necrovalley_throne)"
+ },
+ {
+  "group": "relic",
+  "en": "When acquired, add 1 \"Ninjitsu Art of Transformation\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Ninjitsu Art of Transformation\" in your Deck: Add it to your hand. \"Ninja\" monsters you control gain 500 ATK/DEF. If a \"Ninja\" monster you control is destroyed by a card effect: Special Summon 1 \"Ninja\" monster with a different name from your hand or GY in face-down Defense Position.",
+  "kind": "exact",
+  "ctx": "relic effect (grandmasters_scroll)"
+ },
+ {
+  "group": "relic",
+  "en": "When acquired, add each \"Destiny Board\" and \"Spirit Message\" card your card pool is missing to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Destiny Board\" in your Deck: Add it to your hand. \"Destiny Board\" and \"Spirit Message\" cards you control cannot be targeted by card effects.",
+  "kind": "exact",
+  "ctx": "relic effect (final_message)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have a Trap Monster card in your Deck: Add 1 of them to your hand at random. Trap Monsters you control gain 600 ATK/DEF and cannot be destroyed by your opponent's Spell/Trap effects. The first time each Duel you Special Summon a Trap Monster, you can Set a different Trap Monster directly from your Deck.",
+  "kind": "exact",
+  "ctx": "relic effect (living_traps)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have a Level 1–4 \"LV\" monster in your Deck: Add 1 of them to your hand at random. Once per Duel, during either player's Standby Phase, if you have \"Level Up!\" in your Deck: Add it to your hand. Your \"LV\" monsters gain 500 ATK and are unaffected by your opponent's monster effects.",
+  "kind": "exact",
+  "ctx": "relic effect (level_up_chain)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase: Add 1 random \"Guardian\" monster and its corresponding Equip Spell to your hand. Equipped monsters you control gain 500 ATK. A \"Guardian\" monster you control cannot be targeted or destroyed by your opponent's card effects while its corresponding Equip Spell is face-up on the field.",
+  "kind": "exact",
+  "ctx": "relic effect (guardians_armory)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"Sanga of the Thunder\", \"Kazejin\" or \"Suijin\" in your Deck: Add 1 of each of them from your Deck to your hand, except any already in your hand. Your \"Gate Guardian\", \"Sanga of the Thunder\", \"Kazejin\", and \"Suijin\" gain these effects, whatever else you control. ● When this card attacks an opponent's monster, that monster's ATK becomes 0 in the Damage Step, until the End Phase. ● Once per turn, during your opponent's turn, when your opponent activates a Trap Card or monster effect: You can negate the activation, and if you do, destroy that card. ● Once per turn, you can Special Summon \"Gate Guardian\" from your Deck, ignoring its Summoning conditions.",
+  "kind": "exact",
+  "ctx": "relic effect (ultimate_gate_combination)"
+ },
+ {
+  "group": "relic",
+  "en": "When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand. Your starting hand is 3 cards smaller.",
+  "kind": "exact",
+  "ctx": "relic effect (cursed_set_it_up)"
+ },
+ {
+  "group": "relic",
+  "en": "When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand.",
+  "kind": "exact",
+  "ctx": "relic effect (cursed_set_it_up upside)"
  }
 ]

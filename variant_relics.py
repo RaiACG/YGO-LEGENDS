@@ -26,7 +26,7 @@ ROWS=[
  # Warrior used to leave Valkyrion a brick at the bottom of the Deck. It still doesn't set the relic off (Special Summon).
  ('field_of_attraction','Field of Attraction',90,'Each time you Normal Summon a "Magnet Warrior" monster, add 1 "Magnet Warrior" monster with a different name, or 1 "Valkyrion the Magna Warrior", from your Deck to your hand.','Valkyrion the Magna Warrior',''),
  # Bandit Keith's Metalmorph loadout (2026-11-08): like LEVEL UP, the Duel adds a copy to the Deck when it holds none.
- ('metal_coating','Metal Coating',90,'Add 1 "Metalmorph" to your starting hand.','Metalmorph',''),
+ ('metal_coating','Metal Coating',90,'When acquired, add 1 "Metalmorph" to your card pool. Once per Duel, during either player\'s Standby Phase, if you have "Metalmorph" in your Deck: Add it to your hand.','Metalmorph',''),
  # Rex Raptor's rework (user, 2026-12-08): a Dinosaur beatdown relic and two Reptile "adaptation" relics. Mimicry starts
  # his Reptile loadout. Scales and Claws + Stampede fuse into Pack of Tyrants, Mimicry + Cold Blood into Perfect Adaptation.
  ('stampede','Stampede',90,"Once per turn, if a Dinosaur monster you control destroys an opponent's monster by battle: It can make a second attack in a row.",'Black Tyranno','Dinosaur'),
@@ -208,8 +208,11 @@ e:SetOperation(function(e) e:Reset() local tc=Duel.CreateToken(0,PARACIDE) Duel.
  if key=='mimicry':return gy_copy_ignition(False)
  if key=='cold_blood':return cold_blood()
  if key=='armory_crest':return stat('EFFECT_UPDATE_ATTACK',300,'c:GetEquipCount()>0')
- if key=='metal_coating':return f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() if Duel.IsExistingMatchingCard(Card.IsCode,0,LOCATION_HAND,0,1,nil,{METALMORPH}) then return end local g=Duel.GetMatchingGroup(Card.IsCode,0,LOCATION_DECK,0,nil,{METALMORPH}) if #g>0 then Duel.SendtoHand(g:GetFirst(),0,REASON_RULE) end end) Duel.RegisterEffect(e,0) end'''
+ # The Deck's Metalmorph once per Duel, during either player's Standby Phase; getting the relic adds 1 to the card pool
+ # (user, 2026-12-21: "rework to 'from your deck' but also make it add 1 metalmorph to your collection").
+ if key=='metal_coating':
+  from approved_relic_effects import standby_hand
+  return standby_hand(f'c:IsCode({METALMORPH})',1,'metalmorph')
  return None
 
 def coins(run,events):

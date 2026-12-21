@@ -246,23 +246,31 @@ e:SetOperation(function(e) e:Reset() local tc=Duel.GetFirstMatchingCard(Card.IsC
  # Sealed Fate: Destiny Board (94212438) and Spirit Message "I"/"N"/"A"/"L" in our Spell & Trap Zone, face-up or Set.
  if kind=='destiny_untargetable':return '''do local t=Effect.GlobalEffect() t:SetType(EFFECT_TYPE_FIELD) t:SetCode(EFFECT_CANNOT_BE_EFFECT_TARGET) t:SetProperty(EFFECT_FLAG_SET_AVAILABLE)
 t:SetTargetRange(LOCATION_SZONE,0) t:SetTarget(function(e,c) return c:IsCode(94212438,31893528,67287533,94772232,30170981) end) t:SetValue(1) Duel.RegisterEffect(t,0) end'''
- if kind=='starting_field_spell':return '''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() local g=Duel.GetMatchingGroup(function(c) return c:IsSpell() and c:IsType(TYPE_FIELD) and c:IsAbleToHand() end,0,LOCATION_DECK,0,nil) if #g>0 then Duel.SendtoHand(g:RandomSelect(0,1),0,REASON_RULE) end end) Duel.RegisterEffect(e,0) end'''
- if kind=='starting_low_level':return '''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() local g=Duel.GetMatchingGroup(function(c) return c:IsMonster() and c:IsSetCard(0x41) and c:IsLevelAbove(1) and c:IsLevelBelow(4) and c:IsAbleToHand() end,0,LOCATION_DECK,0,nil) if #g>0 then Duel.SendtoHand(g:RandomSelect(0,1),0,REASON_RULE) end end) Duel.RegisterEffect(e,0) end'''
+ # The "to your starting hand" relics: once per Duel, during either player's Standby Phase, when the Deck holds a card for
+ # them (approved_relic_effects.standby_hand, user 2026-12-21).
+ if kind=='starting_field_spell':
+  from approved_relic_effects import standby_hand
+  return standby_hand('c:IsSpell() and c:IsType(TYPE_FIELD)')
+ if kind=='starting_low_level':
+  from approved_relic_effects import standby_hand
+  return standby_hand('c:IsMonster() and c:IsSetCard(0x41) and c:IsLevelAbove(1) and c:IsLevelBelow(4)')
  # Restless Dead: your opponent's Standby Phase since 2026-11-23 (user; Discord, Ace39: on your own it worked against
  # Call of the Mummy and other Zombie plays), so a field cleared on your turn is guarded before their attack.
  if kind=='standby_zombie_revive':return '''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY) e:SetCountLimit(1)
 e:SetCondition(function() return Duel.GetTurnPlayer()==1 and Duel.GetFieldGroupCount(0,LOCATION_MZONE,0)==0 and Duel.GetLocationCount(0,LOCATION_MZONE)>0 end)
 e:SetOperation(function(e) local g=Duel.GetMatchingGroup(function(c) return c:IsRace(RACE_ZOMBIE) and c:IsCanBeSpecialSummoned(e,0,0,false,false,POS_FACEUP_DEFENSE) end,0,LOCATION_GRAVE,0,nil) if #g>0 then Duel.SpecialSummon(g:RandomSelect(0,1),0,0,0,false,false,POS_FACEUP_DEFENSE) end end) Duel.RegisterEffect(e,0) end'''
- if kind=='starting_union':return '''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() local g=Duel.GetMatchingGroup(function(c) return c:IsMonster() and c:IsType(TYPE_UNION) and c:IsAbleToHand() end,0,LOCATION_DECK,0,nil) if #g>0 then Duel.SendtoHand(g:RandomSelect(0,1),0,REASON_RULE) end end) Duel.RegisterEffect(e,0) end'''
- if kind=='starting_ritual':return '''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() local g=Duel.GetMatchingGroup(function(c) return c:IsType(TYPE_RITUAL) and (c:IsMonster() or c:IsSpell()) and c:IsAbleToHand() end,0,LOCATION_DECK,0,nil) if #g>0 then Duel.SendtoHand(g:RandomSelect(0,1),0,REASON_RULE) end end) Duel.RegisterEffect(e,0) end'''
- # LEVEL UP (user, 2026-11-29): the Deck's "Level Up!" if there is one, otherwise a new one from outside the Duel, so the
- # relic works in every mode (Free Duels and Draft build their Decks without the copy campaign_expansion adds).
- if kind=='starting_level_up':return '''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() if Duel.IsExistingMatchingCard(Card.IsCode,0,LOCATION_HAND,0,1,nil,25290459) then return end local g=Duel.GetMatchingGroup(Card.IsCode,0,LOCATION_DECK,0,nil,25290459) if #g>0 then Duel.SendtoHand(g:GetFirst(),0,REASON_RULE) else Duel.SendtoHand(Duel.CreateToken(0,25290459),0,REASON_RULE) end end) Duel.RegisterEffect(e,0) end'''
+ if kind=='starting_union':
+  from approved_relic_effects import standby_hand
+  return standby_hand('c:IsMonster() and c:IsType(TYPE_UNION)')
+ if kind=='starting_ritual':
+  from approved_relic_effects import standby_hand
+  return standby_hand('c:IsType(TYPE_RITUAL) and (c:IsMonster() or c:IsSpell())')
+ # LEVEL UP: the Deck's "Level Up!" only since 2026-12-21 (user: "rework to 'from your deck' but also make it add 1 ... to
+ # your collection"), no new one from outside the Duel (2026-11-29); getting the relic adds 1 to the card pool (solo:
+ # campaign_expansion.relic_pool_cards; Draft: the rooms Worker's RELIC_POOL_CARDS).
+ if kind=='starting_level_up':
+  from approved_relic_effects import standby_hand
+  return standby_hand('c:IsCode(25290459)',1,'level_up')
  # Surgery relics: `attribute` lists every owned Surgery attribute ("LIGHT|FIRE"). The first replaces
  # your monsters' attribute and each further relic adds one; passives.py emits this once per duel.
  if kind=='attribute':
@@ -347,8 +355,10 @@ e:SetOperation(function()
 end) Duel.RegisterEffect(e,0) end'''
  # Final Hour (itch Dec 9, Voidmaster94; the user: "will change it"): the Deck's "Final Countdown", not a new one from outside
  # the Duel, so the copy the relic adds to the card pool matters. Nothing when the Deck has none. Once per Tag member.
- if kind=='countdown':return '''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() local tc=Duel.GetFirstMatchingCard(Card.IsCode,0,LOCATION_DECK,0,nil,95308449) if tc then --[[relic-hint]] Duel.SendtoHand(tc,0,REASON_RULE) end end) Duel.RegisterEffect(e,0) end'''
+ # Once per Duel, during either player's Standby Phase, with one in the Deck (standby_hand, user 2026-12-21).
+ if kind=='countdown':
+  from approved_relic_effects import standby_hand
+  return standby_hand('c:IsCode(95308449)')
  if kind=='field_double':return '''do
  for _,code in ipairs({EFFECT_UPDATE_ATTACK,EFFECT_UPDATE_DEFENSE}) do
   local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(code) e:SetTargetRange(LOCATION_MZONE,LOCATION_MZONE)
@@ -419,7 +429,9 @@ end'''
 # EVENT_STARTUP runs once with the first duelist active. Ten-thousand Hands only searched the first duelist's Deck (no
 # Ritual cards there), so the partner holding Black Illusion Ritual got nothing. The "to your starting hand" relics now run
 # once per team member (Duel.TagSwap); a 1-duelist side has GetPlayersCount 1 and nothing changes.
-TEAM_HAND_KINDS={'starting_field_spell','starting_low_level','starting_union','starting_ritual','starting_level_up','countdown'}
+# Since 2026-12-21 those relics wait for a Standby Phase with a card for them instead (standby_hand: a Tag partner gets it on
+# their own turn, once per team, as the field relics), so no kind is wrapped any more; Junk still uses each_team_member.
+TEAM_HAND_KINDS=frozenset()
 def each_team_member(lua):
  head='e:SetOperation(function(e) e:Reset() ';tail=' end) Duel.RegisterEffect(e,0) end'
  if not lua or head not in lua or not lua.endswith(tail):return lua

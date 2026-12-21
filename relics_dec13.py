@@ -9,7 +9,7 @@ Same day (user): "make it so that you can only summon a ninja with a different n
 """
 # key, name, rules text, illustration (card name), pieces (relic_fusions.FUSED rows; the price is the sum of the pieces)
 FUSED=[
- ('grandmasters_scroll',"Grandmaster's Scroll",'Add 1 "Ninjitsu Art of Transformation" to your starting hand. "Ninja" monsters you control gain 500 ATK/DEF. If a "Ninja" monster you control is destroyed by a card effect: Special Summon 1 "Ninja" monster with a different name from your hand or GY in face-down Defense Position.',
+ ('grandmasters_scroll',"Grandmaster's Scroll",'When acquired, add 1 "Ninjitsu Art of Transformation" to your card pool. Once per Duel, during either player\'s Standby Phase, if you have "Ninjitsu Art of Transformation" in your Deck: Add it to your hand. "Ninja" monsters you control gain 500 ATK/DEF. If a "Ninja" monster you control is destroyed by a card effect: Special Summon 1 "Ninja" monster with a different name from your hand or GY in face-down Defense Position.',
   'Ninja Grandmaster Sasuke',('ninja_scroll','substitution_jutsu')),
 ]
 FUSED_KEYS=frozenset(k for k,*_ in FUSED)
@@ -20,10 +20,11 @@ def grandmasters_scroll():
  """The Summon happens at the next adjustment outside a chain (as Storm Conduit's), so a Ninja destroyed in the middle of
  a chain never summons into a half-resolved chain; one Summon for each time Ninja monsters are destroyed, never with the
  name of a Ninja destroyed that time (its name on the field or in the GY)."""
- from approved_relic_effects import stat
+ from approved_relic_effects import stat,standby_hand
  ninja=f'c:IsSetCard({NINJA})'
- start=f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() if Duel.IsExistingMatchingCard(Card.IsCode,0,LOCATION_HAND,0,1,nil,{TRANSFORMATION}) then return end local g=Duel.GetMatchingGroup(Card.IsCode,0,LOCATION_DECK,0,nil,{TRANSFORMATION}) if #g>0 then Duel.SendtoHand(g:GetFirst(),0,REASON_RULE) end end) Duel.RegisterEffect(e,0) end'''
+ # The Deck's Transformation once per Duel, during either player's Standby Phase; the fusion adds 1 to the card pool (user,
+ # 2026-12-21: campaign_expansion.relic_pool_cards).
+ start=standby_hand(f'c:IsCode({TRANSFORMATION})',1,'transformation')
  revive=f'''do local pending={{}}
 local function gone(c) return c:IsPreviousControler(0) and c:IsPreviousLocation(LOCATION_MZONE) and c:IsReason(REASON_EFFECT) and (c:IsPreviousSetCard({NINJA}) or c:IsSetCard({NINJA})) end
 local function can(c,e,names) return c:IsMonster() and c:IsSetCard({NINJA}) and not c:IsCode(table.unpack(names)) and c:IsCanBeSpecialSummoned(e,0,0,false,false,POS_FACEDOWN_DEFENSE) end

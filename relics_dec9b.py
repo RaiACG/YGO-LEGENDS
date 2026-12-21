@@ -32,11 +32,11 @@ CURSED=[
  (72,'sands_of_time','Sands of Time',"At the start of your opponent's End Phase, they send the top 2 cards of their Deck to the GY. At the start of your End Phase, send the top 2 cards of your Deck to the GY.",'Hourglass of Life'),
  (73,'barbarians_rage',"Barbarian's Rage",'Attack Position monsters your opponent controls must attack, if able. Attack Position monsters you control must also attack, if able.','Berserk Dragon'),
  (74,'heartstrings','Heartstrings','Each time you gain LP, monsters you control gain ATK/DEF equal to half the LP you gained. Each time you lose LP, monsters you control lose ATK/DEF equal to half the LP you lost. At the start of your End Phase, take 500 damage.','Change of Heart'),
- (75,'set_it_up','Set It Up','When you gain this relic, choose 1 card in your Deck. At the start of each Duel, add that card from your Deck to your hand (if it is not in your Deck, nothing happens). Your starting hand is 3 cards smaller.','Prepare to Strike Back'),
+ (75,'set_it_up','Set It Up','When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player\'s Standby Phase, if you have that card in your Deck: Add it to your hand. Your starting hand is 3 cards smaller.','Prepare to Strike Back'),
  (76,'speed_duelist','Speed Duelist',"If you win a Duel by turn 8, double that Duel's victory coins. If you win a Duel after turn 12, halve that Duel's victory coins.",'Swift Gaia the Fierce Knight'),
 ]
 CURSED_PARTS={
- 'cursed_set_it_up':('When you gain this relic, choose 1 card in your Deck. At the start of each Duel, add that card from your Deck to your hand (if it is not in your Deck, nothing happens).','Your starting hand is 3 cards smaller.'),
+ 'cursed_set_it_up':('When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player\'s Standby Phase, if you have that card in your Deck: Add it to your hand.','Your starting hand is 3 cards smaller.'),
 }
 # key, name, rules text, illustration, pieces (relic_fusions.FUSED rows; the price is the sum of the pieces)
 FUSED=[
@@ -298,11 +298,13 @@ def heartstrings():
 
 def set_it_up():
  """SET_IT_UP_CODES: the run's chosen cards (passives.script fills them in). Every copy of the relic has its own card;
- the flag keeps a second copy's script from adding them twice."""
- return '''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() if Duel.GetFlagEffect(0,190090075)>0 then return end Duel.RegisterFlagEffect(0,190090075,0,0,1)
- for _,code in ipairs({SET_IT_UP_CODES}) do local tc=Duel.GetMatchingGroup(function(c) return c:IsCode(code) and c:IsAbleToHand() end,0,LOCATION_DECK,0,nil):GetFirst()
-  if tc then --[[relic-hint]] Duel.SendtoHand(tc,0,REASON_RULE) end end Duel.ShuffleDeck(0) end) Duel.RegisterEffect(e,0) end'''
+ the flag keeps a second copy's script from adding them twice. Once per Duel, during either player's Standby Phase, with a
+ chosen card in the Deck (user, 2026-12-21, as the other "starting hand" relics); each chosen card in the Deck then."""
+ from approved_relic_effects import standby_once
+ return '''do local codes={SET_IT_UP_CODES} local function chosen(c) if not c:IsAbleToHand() then return false end for _,code in ipairs(codes) do if c:IsCode(code) then return true end end return false end
+'''+standby_once('Duel.IsExistingMatchingCard(chosen,0,LOCATION_DECK,0,1,nil)','''local g=Group.CreateGroup()
+ for _,code in ipairs(codes) do local tc=Duel.GetMatchingGroup(function(c) return chosen(c) and c:IsCode(code) and not g:IsContains(c) end,0,LOCATION_DECK,0,nil):GetFirst() if tc then g:AddCard(tc) end end
+ --[[relic-hint]] Duel.SendtoHand(g,0,REASON_RULE) Duel.ShuffleDeck(0)''',190090075)+' end'
 
 def effect(kind):
  if kind.startswith('approved_') and 'cursed_'+kind[9:] in CURSED_KEYS:

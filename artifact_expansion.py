@@ -12,7 +12,7 @@ def install(artifact):
  artifact('exile_standard','Exile Standard',100,'Monsters you control gain 50 ATK for each banished monster belonging to either player.','Soul Release','banished_atk',50,'offense')
  artifact('field_amplifier','Field Amplifier',120,'Double ATK/DEF increases applied by the effects of face-up Field Spells you control. ATK/DEF decreases are unchanged.','Terraforming','field_double',1,'offense')
  artifact('returning_tide','Returning Tide',300,'Once per turn, at the start of your Standby Phase, return 1 Spell/Trap on the field to the hand.','Giant Trunade','standby_bounce',1,'defense')
- artifact('final_hour','Final Hour',150,'When acquired, add 1 "Final Countdown" to your card pool. At the start of each Duel, add 1 "Final Countdown" from your Deck to your hand.','Final Countdown','countdown',1,'draw')
+ artifact('final_hour','Final Hour',150,'When acquired, add 1 "Final Countdown" to your card pool. Once per Duel, during either player\'s Standby Phase, if you have "Final Countdown" in your Deck: Add it to your hand.','Final Countdown','countdown',1,'draw')
  artifact('this_life_mine','This Life Is Mine',90,'The first time you pay LP to activate a card each Duel, recover the same amount.','Snatch Steal','this_life_mine',0,'healing')
  artifact('boss_monster','Boss Monster',100,"Once per Duel, when your opponent activates a card or effect that targets a Level 7 or higher monster you control: Negate that effect, and if you do, destroy that card.",'Tri-Horned Dragon','boss_monster',0,'defense')
  artifact('sword_and_shield','Sword and Shield',90,'Swap the original ATK and DEF of all monsters.','Shield & Sword','swap_base_ad',0,'offense')
@@ -20,7 +20,7 @@ def install(artifact):
  artifact('lets_go_gambling',"Let's Go Gambling",85,'Once per turn, retry a coin toss or dice roll.','Roulette Barrel','retry_toss',0,'other')
  artifact('weighted_coins','Weighted Coins',100,'When acquired, choose heads or tails. Your coins are twice as likely to land on the chosen face.','Second Coin Toss','weighted_coins',0,'other')
  artifact('weighted_dice','Weighted Dice',100,'When acquired, choose a number from 1 to 6. Your dice are three times as likely to land on the chosen number.','Dice Re-Roll','weighted_dice',0,'other')
- artifact('terraforming_relic','Terraforming',90,'Add 1 random Field Spell from your Deck to your starting hand.','Terraforming','starting_field_spell',0,'draw')
+ artifact('terraforming_relic','Terraforming',90,'Once per Duel, during either player\'s Standby Phase, if you have a Field Spell in your Deck: Add 1 of them to your hand at random.','Terraforming','starting_field_spell',0,'draw')
  # Toon Premiere (user, 2026-11-23, from a Discord suggestion for Pegasus' Toons): Toon World without its 1000 LP.
  artifact('toon_premiere','Toon Premiere',90,'Once per Duel, during either player\'s Standby Phase, if you have "Toon World" in your Deck: Place it face-up in your Spell & Trap Zone.','Comic Hand','starting_toon_world',0,'draw')
  # Sealed Fate (user, 2026-11-23, after Twist and Lexi on Discord asked for Destiny Board support): no card can target the
@@ -56,15 +56,15 @@ def install(artifact):
  artifact('ojama_gang','Ojama Gang',60,'"Ojama" monsters gain 1,000 ATK for each face-up "Ojama" monster on the field.','Ojama Delta Hurricane!!','archetype_atk',1000,'offense','0xf')
  artifact('tribute_free','Tribute Free',110,'Level 7 or higher monsters you Tribute Summon require 1 less Tribute.','Ante','tribute_free',0,'other')
  artifact('fusion_time','Fusion Time',120,'Fusion Summon Fusion Monsters from your Extra Deck using Fusion Materials from your field, without "Polymerization".','Metamorphosis','fusion_time',0,'summoning')
- artifact('level_one','Level One',90,'Add 1 random Level 1–4 "LV" monster from your Deck to your starting hand.','Ultimate Insect LV1','starting_low_level',0,'draw')
- artifact('level_up_relic','LEVEL UP',90,'Add 1 "Level Up!" to your starting hand.','Level Up!','starting_level_up',0,'draw')
+ artifact('level_one','Level One',90,'Once per Duel, during either player\'s Standby Phase, if you have a Level 1–4 "LV" monster in your Deck: Add 1 of them to your hand at random.','Ultimate Insect LV1','starting_low_level',0,'draw')
+ artifact('level_up_relic','LEVEL UP',90,'When acquired, add 1 "Level Up!" to your card pool. Once per Duel, during either player\'s Standby Phase, if you have "Level Up!" in your Deck: Add it to your hand.','Level Up!','starting_level_up',0,'draw')
  artifact('overcharge','Overcharge',95,'Thunder monsters you control gain 200 ATK for each other face-up Thunder monster you control.','Battery Charger','overcharge',200,'offense')
  artifact('kindred_bond','Kindred Bond',95,'Monsters you control gain 100 ATK/DEF for each other face-up monster you control with the same Type.','Mystical Shine Ball','kindred_bond',100,'offense')
  artifact('restless_dead','Restless Dead',100,"Once per turn, at the start of your opponent's Standby Phase, if you control no monsters, Special Summon 1 random Zombie monster from your GY in Defense Position.",'Call of the Mummy','standby_zombie_revive',0,'summoning')
- artifact('union_hangar','Union Hangar',90,'Add 1 random Union monster from your Deck to your starting hand.','Formation Union','starting_union',0,'draw')
+ artifact('union_hangar','Union Hangar',90,'Once per Duel, during either player\'s Standby Phase, if you have a Union monster in your Deck: Add 1 of them to your hand at random.','Formation Union','starting_union',0,'draw')
  # User request 2026-11-09; with Union Dock and Union Hangar it fuses into Union Buster (relic_fusions.py).
  artifact('unionize','Unionize',80,'Monsters you control gain 300 ATK for each Union monster equipped to them.','Union Attack','union_equip_atk',300,'offense')
- artifact('ten_thousand_hands','Ten-thousand Hands',90,'Add 1 random Ritual Monster or Ritual Spell from your Deck to your starting hand.','Manju of the Ten Thousand Hands','starting_ritual',0,'draw')
+ artifact('ten_thousand_hands','Ten-thousand Hands',90,'Once per Duel, during either player\'s Standby Phase, if you have a Ritual Monster or Ritual Spell in your Deck: Add 1 of them to your hand at random.','Manju of the Ten Thousand Hands','starting_ritual',0,'draw')
  artifact('bounty_list','Bounty List',50,'Each Duel, receive a random bounty objective in the deck editor. Complete it to earn a random 50–120 coins.','WANTED: Seeker of Sinful Spoils','bounty_list',0,'economy')
  artifact('loyalty','Loyalty',100,'Your opponent cannot take control of monsters you control.','Blindly Loyal Goblin','loyalty',0,'defense')
  # Sphinx relics (user, 2026-11-23, for Anubis' Pyramid of Light Sphinxes); with all three they fuse into Chimera Sphinx.

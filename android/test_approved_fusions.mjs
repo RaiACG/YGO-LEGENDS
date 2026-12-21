@@ -92,7 +92,8 @@ console.log('PASS Spell Provider and Spell Counter Engine place the only possibl
 
 {
   const lv=id('Armed Dragon LV3'), up=id('Level Up!');
-  const deck=fill('Waboku'); deck[20]=lv;
+  // Since 2026-12-21 (user) the "Level Up!" comes from the Deck only (no copy from outside the Duel), in the first Standby Phase.
+  const deck=fill('Waboku'); deck[20]=lv; deck[21]=up;
   let startingHand;
   const e=await duel({keys:['level_up_chain'],decks:[deck,fill('Waboku')],
     script:setup(move('Armed Dragon LV3')+`

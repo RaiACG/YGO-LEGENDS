@@ -52,7 +52,8 @@ ok(texts.mage.startsWith('Spellcaster and "Dark Magician" monsters you control g
 ok(texts.immortal_dark_magic.startsWith('Spellcaster and "Dark Magician" monsters you control gain 600 ATK.'),'Immortal Dark Magic text too');
 
 // Voidmaster94: Final Hour adds the Deck's "Final Countdown", not a new one; nothing when the Deck has none.
-ok(/from your Deck to your hand\.$/.test(texts.final_hour),'Final Hour text: from your Deck');
+// Since 2026-12-21 (user): once per Duel, during either player's Standby Phase, if you have one in your Deck.
+ok(/if you have "Final Countdown" in your Deck: Add it to your hand\.$/.test(texts.final_hour),'Final Hour text: from your Deck');
 start(add('Final Countdown',0,'DECK','FACEDOWN'),passive({artifacts:['final_hour']}));idle();
 ok(names(0,L.HAND).filter(n=>n==='Final Countdown').length===1,'the Deck copy is added to the hand');
 ok(!names(0,L.DECK).includes('Final Countdown'),'and leaves the Deck (it is not a new card)');

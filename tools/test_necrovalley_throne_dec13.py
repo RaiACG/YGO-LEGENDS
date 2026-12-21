@@ -10,7 +10,9 @@ checks=0
 def ok(value,why):
  global checks;assert value,why;checks+=1
 text=ARTIFACTS['necrovalley_throne'][2]
-ok(text.startswith('Add 1 "Necrovalley" to your starting hand.') and g.BY_NAME['Necrovalley']['id']==rf.NECROVALLEY,text)
+# Since 2026-12-21 (user): from the Deck in a Standby Phase, and 1 Necrovalley in the card pool when acquired
+# (campaign_expansion.relic_pool_cards), which goes into the Deck of a run that never had it (a save from before).
+ok(text.startswith('When acquired, add 1 "Necrovalley" to your card pool. Once per Duel, during either player\'s Standby Phase, if you have "Necrovalley" in your Deck: Add it to your hand.') and g.BY_NAME['Necrovalley']['id']==rf.NECROVALLEY,text)
 ok('NECROVALLEY' in rf.effect('fused_necrovalley_throne') or str(rf.NECROVALLEY) in rf.effect('fused_necrovalley_throne'),'script')
 for lang in ('de','es','fr','it','ja','ko','pt','zh','zh-tw','ar'):
  table=json.loads((ROOT/f'data/i18n/ui/{lang}.json').read_text(encoding='utf-8-sig'))

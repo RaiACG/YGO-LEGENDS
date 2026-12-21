@@ -893,7 +893,7 @@
     "final_hour": {
       "name": "Final Hour",
       "price": 150,
-      "description": "When acquired, add 1 \"Final Countdown\" to your card pool. At the start of each Duel, add 1 \"Final Countdown\" from your Deck to your hand.",
+      "description": "When acquired, add 1 \"Final Countdown\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Final Countdown\" in your Deck: Add it to your hand.",
       "art": "Final Countdown",
       "effect": "countdown",
       "amount": 1,

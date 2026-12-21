@@ -46,3 +46,22 @@ test('Draft: a "No relics" room adds no relic cards',async()=>{
  await call(0,'pick',{relic:0,pack:1});
  assert.equal(reg.data.players.p1.pool.length,size+27);
 });
+
+// Review Dec 21 (user: "rework to 'from your deck' but also make it add 1 metalmorph to your collection"): Metal Coating
+// takes Metalmorph from the Deck in a Standby Phase, so picking it adds 1 Metalmorph to the card pool, before the boosters.
+test('Draft: picking Metal Coating adds 1 Metalmorph to the card pool, before the new boosters',async()=>{
+ const MORPH=cards.find(c=>c.name==='Metalmorph').id;
+ const reg=await registry(),call=caller(reg);
+ for(let i=0;i<2;i++)await call(i,'register',{duelist:{id:'p'+i,name:'Player '+i,character:0}});
+ const host=await call(0,'host');await call(1,'join',{code:host.room.code});await call(0,'open-ready');await call(1,'open-ready');
+ const room=reg.data.rooms[host.room.code];
+ for(let i=0;i<2;i++){await call(i,'deck',{deck:deckOf(reg.data.players['p'+i].pool,20)});await call(i,'ready');}
+ await call(0,'result',{number:room.events.length,winner:0});await call(1,'result',{number:room.events.length,winner:0});
+ room.offer.relics=['metal_coating',...room.offer.relics.filter(k=>k!=='metal_coating').slice(0,2)];
+ const p1=reg.data.players.p1,size=p1.pool.length,before=p1.pool.filter(id=>id===MORPH).length;
+ await call(1,'pick',{relic:0,pack:0});await call(0,'pick',{relic:1,pack:1});
+ assert.deepEqual(room.relics[1],['metal_coating']);
+ assert.equal(p1.pool[size],MORPH,'1 Metalmorph right after the old pool');
+ assert.equal(p1.pool.length,size+1+27);
+ assert.ok(p1.pool.filter(id=>id===MORPH).length>=before+1);
+});

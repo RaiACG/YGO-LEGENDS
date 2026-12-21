@@ -551,6 +551,21 @@ def install(g):
    run['pool']=main+extra;run['selected']=list(range(len(run['pool'])));run['guaranteed']=[];run['engine_deck']=choice['id']
    if run.get('variant'):run['assembled_decks']=[choice['id']]
  def owns(run,key):return ar.has(run,key)
+ # Relics whose card the Duel only takes "from your Deck" since 2026-12-21 (user: "rework to 'from your deck' but also make
+ # it add 1 metalmorph to your collection"; Draft Decks never held the copy the Duel used to add): owning one adds 1 copy of
+ # its card to the card pool, once per card for the run (a fused relic whose piece already gave it adds none; a Magic
+ # Mirror copy none). Decks not built from the card pool get no copy and keep the Duel's Deck copy (prepare_duel).
+ def relic_pool_cards(run):
+  """The cards to add to the card pool now; they are marked as given (run['relic_pool_cards'])."""
+  if copies_deck(run) or CHARACTERS[run['character']].get('engine_deck') or random_cards.has_pool(run):return []
+  import relics_dec13
+  from approved_relic_effects import STRONGHOLD
+  owned=dict(run,mirror_copy=None);given=run.setdefault('relic_pool_cards',[]);out=[]
+  for keys,cid in ((('metal_coating','machine_kings_coating'),variant_relics.METALMORPH),(('gadget_stronghold','gadget_gadget'),STRONGHOLD),
+                   (('level_up_relic','level_up_chain'),g.BY_NAME['Level Up!']['id']),(('necrovalley_throne',),relic_fusions.NECROVALLEY),
+                   (('grandmasters_scroll',),relics_dec13.TRANSFORMATION)):
+   if cid not in given and cid in g.BY_ID and any(ar.has(owned,k) for k in keys):given.append(cid);out.append(cid)
+  return out
  def fixed_start_lp(run):
   """The starting LP every Duel of this run gets whatever the run's LP is (Glass Shard, Sudden Death), else None.
   Owned relics only: a Magic Mirror copy lasts one Duel. None while Blood Toll makes the run's LP the shop's currency."""
@@ -661,26 +676,36 @@ def install(g):
   enemy_lp=max(1,enemy_lp+4000*ar.copies(duel_run,'cursed_loaded_purse'))
   if owns(mirror,'glass_shard'):enemy_lp=ART_INFO['glass_shard']['amount']
   enemy_lp=max(1,enemy_lp-1000*ar.copies(mirror,'cursed_wounded_merchant'))
+  # The relic card copies (relic_pool_cards) of runs that got the relic another way (a starting relic, a save from before
+  # 2026-12-21, when the Duel added the copy itself): into the card pool, and into the Deck while it has no copy and has room.
+  for cid in relic_pool_cards(run):
+   run['pool'].append(cid)
+   import mod_deck_rules
+   if not any(run['pool'][i]==cid for i in run['selected']) and sum(not g.is_extra(run['pool'][i]) for i in run['selected'])<mod_deck_rules.main_max(run):run['selected'].append(len(run['pool'])-1)
   main_pairs=[(i,run['pool'][i]) for i in sorted(run['selected']) if not g.is_extra(run['pool'][i])]
   extra_pairs=[(i,run['pool'][i]) for i in sorted(run['selected']) if g.is_extra(run['pool'][i])]
   rng.shuffle(main_pairs)
   main=[cid for _,cid in main_pairs];extra=[cid for _,cid in extra_pairs]
-  if owns(duel_run,'level_up_relic'):
-   level_up=g.BY_NAME['Level Up!']['id']
-   if level_up not in main:main.append(level_up)
-  # Machine King's Coating (the fused relic) runs Metal Coating's startup effect too since 2026-12-12 (user).
-  if (owns(duel_run,'metal_coating') or owns(duel_run,'machine_kings_coating')) and variant_relics.METALMORPH not in main:main.append(variant_relics.METALMORPH)
-  # Grandmaster's Scroll (fused, user 2026-12-13) starts with Ninjitsu Art of Transformation the same way; its script moves it to the hand.
-  import relics_dec13
-  if owns(duel_run,'grandmasters_scroll') and relics_dec13.TRANSFORMATION not in main:main.append(relics_dec13.TRANSFORMATION)
-  # Necrovalley Throne (user, 2026-12-13) starts with Necrovalley the same way.
-  if owns(duel_run,'necrovalley_throne') and relic_fusions.NECROVALLEY not in main:main.append(relic_fusions.NECROVALLEY)
-  # Gadget Stronghold (2026-11-13), the same way: its script moves the copy to the starting hand.
-  from approved_relic_effects import STRONGHOLD
-  # Gadget Gadget (the fused relic) searches Stronghold from the Deck on a Gadget Normal Summon. The piece's copy used to
-  # vanish with the fusion, so a Deck without its own Stronghold never got one (Discord, KooriJoufu, 2026-11-29).
-  # Since 2026-11-30 (user) Gadget Gadget also runs the piece's startup effect (relic_fusions.effect), so this copy starts in the hand.
-  if (owns(duel_run,'gadget_stronghold') or owns(duel_run,'gadget_gadget')) and STRONGHOLD not in main:main.append(STRONGHOLD)
+  # Since 2026-12-21 the relics below take their card from the Deck only, and owning one adds a copy to the card pool
+  # (relic_pool_cards). Decks not built from the card pool (Copycat, the Dueling Engine, Randomizer) get none, so their
+  # Duel's Deck still gets the copy here.
+  if copies_deck(run) or CHARACTERS[run['character']].get('engine_deck') or random_cards.has_pool(run):
+   if owns(duel_run,'level_up_relic'):
+    level_up=g.BY_NAME['Level Up!']['id']
+    if level_up not in main:main.append(level_up)
+   # Machine King's Coating (the fused relic) runs Metal Coating's startup effect too since 2026-12-12 (user).
+   if (owns(duel_run,'metal_coating') or owns(duel_run,'machine_kings_coating')) and variant_relics.METALMORPH not in main:main.append(variant_relics.METALMORPH)
+   # Grandmaster's Scroll (fused, user 2026-12-13) starts with Ninjitsu Art of Transformation the same way; its script moves it to the hand.
+   import relics_dec13
+   if owns(duel_run,'grandmasters_scroll') and relics_dec13.TRANSFORMATION not in main:main.append(relics_dec13.TRANSFORMATION)
+   # Necrovalley Throne (user, 2026-12-13) starts with Necrovalley the same way.
+   if owns(duel_run,'necrovalley_throne') and relic_fusions.NECROVALLEY not in main:main.append(relic_fusions.NECROVALLEY)
+   # Gadget Stronghold (2026-11-13), the same way: its script moves the copy to the starting hand.
+   from approved_relic_effects import STRONGHOLD
+   # Gadget Gadget (the fused relic) searches Stronghold from the Deck on a Gadget Normal Summon. The piece's copy used to
+   # vanish with the fusion, so a Deck without its own Stronghold never got one (Discord, KooriJoufu, 2026-11-29).
+   # Since 2026-11-30 (user) Gadget Gadget also runs the piece's startup effect (relic_fusions.effect), so this copy starts in the hand.
+   if (owns(duel_run,'gadget_stronghold') or owns(duel_run,'gadget_gadget')) and STRONGHOLD not in main:main.append(STRONGHOLD)
   # Ultimate Gate Combination adds no trio card to the Deck since 2026-12-07 (user): it only takes the Deck's own copies.
   mods=run.setdefault('card_mods',{})
   if run.get('faulty'):
@@ -1458,6 +1483,8 @@ def install(g):
   _fused=relic_fusions.fuse(run)
   if any(f['relic']=='grand_bazaar' for f in _fused):ensure_shop_packs(run,rng)
   obtained+=fusion_cards(run,_fused,obtained)
+  # Metal Coating, LEVEL UP, Gadget Stronghold, Necrovalley Throne, Grandmaster's Scroll: 1 copy of their card (user, 2026-12-21).
+  obtained+=relic_pool_cards(run)
   # A new discount relic, or a fusion that changes the total discount, reprices the unsold stock.
   if _price_mod()!=_pre_mod:
    _new_mod=_price_mod();_old_mod=_pre_mod

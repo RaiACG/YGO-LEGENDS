@@ -13,10 +13,25 @@ def phase(which,op,condition='true'):
 # Deck, no free zone), every later Standby Phase tries again until it can. A Tag partner's Deck is only reachable on
 # their own turns, so a relic waits for the duelist who has the card (Harpie Lady Sisters' Nest, Discord Dec 18). The
 # effect is never reset before it summons (My Pride and Soul, Dark Lotus: a reset effect cannot summon).
-def standby_once(condition,operation):
+# flag: a Duel flag of the owner for relics that name one card, so two scripts of the relic (a Copycat Mirror copy, a fused
+# relic that runs its piece's effect) add it only once, as the start-of-Duel "unless one is already in the hand" did. Both
+# conditions pass in the same Standby Phase before either operation runs, so the operation checks the flag again.
+def standby_once(condition,operation,flag=None):
+ if flag:condition,operation=f'Duel.GetFlagEffect(tp,{flag})==0 and ({condition})',f'if Duel.GetFlagEffect(tp,{flag})>0 then return end Duel.RegisterFlagEffect(tp,{flag},0,0,1) {operation}'
  return f'''do local done=false local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY)
 e:SetCondition(function(e,tp) return not done and ({condition}) end)
 e:SetOperation(function(e,tp) done=true {operation} end) Duel.RegisterEffect(e,0) end'''
+
+# Relics that added cards "to your starting hand" (user, 2026-12-21: "check if the player has a target or not before
+# activating (like the other ones that do now)"): the same once per Duel Standby Phase, when the Deck holds a card for them
+# (a Tag partner's Deck on their own turns; once per team, as the field relics). card: a Lua test of c; up to `count` random
+# matching cards from the Deck go to the hand. The Duel flags below are for the one-card relics (standby_once's flag).
+HAND_FLAGS={'stronghold':190091001,'metalmorph':190091002,'necrovalley':190091003,'transformation':190091004,'level_up':190091005}
+def standby_hand(card,count=1,flag=None):
+ return f'''do local function want(c) return ({card}) and c:IsAbleToHand() end
+'''+standby_once('Duel.IsExistingMatchingCard(want,0,LOCATION_DECK,0,1,nil)',
+  f'local g=Duel.GetMatchingGroup(want,0,LOCATION_DECK,0,nil) --[[relic-hint]] Duel.SendtoHand(g:RandomSelect(0,math.min({count},#g)),0,REASON_RULE) Duel.ShuffleDeck(0)',
+  HAND_FLAGS[flag] if flag else None)+' end'
 
 # "Once per Duel, (at the start of) your first Standby Phase" relics in a Tag Duel (user, 2026-12-08: once per team, not
 # once per member). The team shares its relics, members alternate the team's turns and each has their own hand, Deck and
@@ -307,23 +322,22 @@ for c in eg:Iter() do if c:IsPreviousControler(0) then lost=lost+math.max(0,c:Ge
 if won+lost>0 then --[[relic-hint]] end if won>0 then Duel.Recover(0,500*won,REASON_EFFECT) end if lost>0 then Duel.SetLP(0,math.max(0,Duel.GetLP(0)-lost)) end''',
    'eg:IsExists(function(c) return c:IsPreviousControler(0) or c:IsPreviousControler(1) end,1,nil)'))
  elif key=='armory_aid':
-  out.append('''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() local g=Duel.GetMatchingGroup(function(c) return c:IsSpell() and c:IsType(TYPE_EQUIP) and c:IsAbleToHand() end,0,LOCATION_DECK,0,nil) if #g==0 then return end --[[relic-hint]] Duel.SendtoHand(g:RandomSelect(0,1),0,REASON_RULE) Duel.ShuffleDeck(0) end) Duel.RegisterEffect(e,0) end''')
+  # Once per Duel, during either player's Standby Phase, with an Equip Spell in the Deck (standby_hand, user 2026-12-21).
+  out.append(standby_hand('c:IsSpell() and c:IsType(TYPE_EQUIP)'))
  elif key=='spiritual_retribution':
   # A second Tribute Summon procedure for Spirits in your hand, used once per Duel: the Tributes are monsters banished
   # from your GY (as many as the Spirit needs), the same idea as Corpse Ritual for Ritual Summons.
   # When a normal Tribute Summon is possible too, the choice reads "Normal Summon" / "Banish" (system string 1107).
   out.append(spirit_tribute(True))
  elif key=='gadget_stronghold':
-  # Like Metal Coating: the Duel adds a copy to the Deck when it holds none (campaign_expansion).
-  out.append(f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() if Duel.IsExistingMatchingCard(Card.IsCode,0,LOCATION_HAND,0,1,nil,{STRONGHOLD}) then return end local g=Duel.GetMatchingGroup(Card.IsCode,0,LOCATION_DECK,0,nil,{STRONGHOLD}) if #g>0 then Duel.SendtoHand(g:GetFirst(),0,REASON_RULE) end end) Duel.RegisterEffect(e,0) end''')
+  # Like Metal Coating: the Deck's Stronghold; getting the relic adds 1 to the card pool (campaign_expansion, user 2026-12-21).
+  out.append(standby_hand(f'c:IsCode({STRONGHOLD})',1,'stronghold'))
  elif key=='harpies_call':
   # The user's relic (2026-12-01), started like Armory Aid: up to 3 random cards from the Deck whose name is "Harpie Lady"
   # or always treated as it (Card.IsCode reads the alias: Harpie Lady 1/2/3, Cyber Harpie Lady; not Harpie Lady Sisters).
   # Copies of one name may come together: the effect names "Harpie Lady", not different names.
-  out.append(f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() local g=Duel.GetMatchingGroup(function(c) return c:IsCode({HARPIE_LADY}) and c:IsAbleToHand() end,0,LOCATION_DECK,0,nil) if #g==0 then return end --[[relic-hint]] Duel.SendtoHand(g:RandomSelect(0,math.min(3,#g)),0,REASON_RULE) Duel.ShuffleDeck(0) end) Duel.RegisterEffect(e,0) end''')
+  # Once per Duel, during either player's Standby Phase (user, 2026-12-21; Tag flag 00a39996: only the first duelist's Deck).
+  out.append(standby_hand(f'c:IsCode({HARPIE_LADY})',3))
  # 2026-11-14 Discord relics. Player arguments: literal 0 for the Duel functions passives.multiplayer_script wraps or rewrites;
  # tp (the owner) for card methods, for SpecialSummon / GetLocationCountFromEx, which it leaves alone, and through D (the
  # unwrapped Duel) for lookups the wrapper would flip back to the other player.

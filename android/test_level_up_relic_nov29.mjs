@@ -1,5 +1,8 @@
 // LEVEL UP (user, 2026-11-29): "Level Up!" is in the starting hand even when the Deck has none. The relic's opening takes the
 // Deck's copy if there is one, otherwise a new one from outside the Duel (Free Duels and Draft add no copy to the Deck).
+// Since 2026-12-21 (user: "rework to 'from your deck' but also make it add 1 metalmorph to your collection"): only the Deck's
+// copy, in a Standby Phase; getting the relic adds 1 "Level Up!" to the card pool instead (campaign_expansion.relic_pool_cards,
+// Draft: the rooms Worker's RELIC_POOL_CARDS). e.start runs to the first Main Phase, past the first Standby Phase.
 import fs from 'node:fs';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';import {fileURLToPath} from 'node:url';
 import {MobileDuel,L} from './web/duel.js';
 const read=n=>JSON.parse(fs.readFileSync(new URL('./web/'+n+'.json',import.meta.url))),meta=read('content'),data=read('engine-data'),scripts=read('scripts');
@@ -11,11 +14,11 @@ const hand=()=>e.query(0,L.HAND).filter(Boolean).map(c=>c.code);
 try{
  const plain=Array(40).fill(id('Battle Ox'));
  e.start(plain,plain,8000,8000,5,11,[],[],lua,5);
- assert.ok(hand().includes(LEVEL_UP),'no Level Up! in the Deck: one from outside the Duel is in the starting hand');
- assert.equal(e.query(0,L.DECK).filter(Boolean).length+hand().filter(c=>c!==LEVEL_UP).length,40,'the Deck keeps all 40 of its own cards (the copy is extra)');
+ assert.ok(!hand().includes(LEVEL_UP),'no Level Up! in the Deck: none from outside the Duel');
+ assert.equal(e.query(0,L.DECK).filter(Boolean).length+hand().length,40,'no extra card');
  const withOne=[...Array(39).fill(id('Battle Ox')),LEVEL_UP];
  e.start(withOne,plain,8000,8000,5,12,[],[],lua,5);
  assert.equal(hand().filter(c=>c===LEVEL_UP).length,1,'with one in the Deck, that copy is used (only one in hand)');
  assert.ok(!e.query(0,L.DECK).filter(Boolean).some(c=>c.code===LEVEL_UP),'and it left the Deck');
 }finally{e.destroy?.()}
-console.log('PASS LEVEL UP: Level Up! in the starting hand with or without one in the Deck');
+console.log('PASS LEVEL UP: Level Up! from the Deck in the first Standby Phase, none without one');

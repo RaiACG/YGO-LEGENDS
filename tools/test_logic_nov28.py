@@ -41,10 +41,10 @@ meta=json.loads((ROOT/'android/web/content.json').read_text(encoding='utf-8-sig'
 assert content.CHARACTERS[19]['name']=='Duke Devlin' and 'boss-19.mp3' not in meta['bossVoices'] and 'boss-0.mp3' in meta['bossVoices'];checks+=1
 
 # Final Message text and script.
-assert content.ARTIFACTS['final_message'][2]=='When acquired, add each "Destiny Board" and "Spirit Message" card your card pool is missing to your card pool. At the start of each Duel, add 1 "Destiny Board" from your Deck to your hand. "Destiny Board" and "Spirit Message" cards you control cannot be targeted by card effects.';checks+=1
+assert content.ARTIFACTS['final_message'][2]=='When acquired, add each "Destiny Board" and "Spirit Message" card your card pool is missing to your card pool. Once per Duel, during either player\'s Standby Phase, if you have "Destiny Board" in your Deck: Add it to your hand. "Destiny Board" and "Spirit Message" cards you control cannot be targeted by card effects.';checks+=1
 import passives
 lua=passives.script({'artifacts':['final_message'],'curses':[],'round':1,'character':0,'lp':8000},telemetry=False)
-assert 'SendtoHand(tc,0,REASON_RULE)' in lua and 'EFFECT_CANNOT_BE_EFFECT_TARGET' in lua and 'EFFECT_INDESTRUCTABLE_EFFECT' not in lua and 'MoveToField(tc,0,0,LOCATION_SZONE' not in lua;checks+=1
+assert 'Duel.SendtoHand(g:RandomSelect(0,math.min(1,#g)),0,REASON_RULE)' in lua and 'PHASE_STANDBY' in lua and 'EFFECT_CANNOT_BE_EFFECT_TARGET' in lua and 'EFFECT_INDESTRUCTABLE_EFFECT' not in lua and 'MoveToField(tc,0,0,LOCATION_SZONE' not in lua;checks+=1
 
 # Copycat's secret duel and save slots.
 p=storage.profile();p['unlocked']=list(content.PLAYABLE_IDS);storage.write(base/'profile.json',p)

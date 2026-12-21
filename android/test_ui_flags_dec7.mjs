@@ -19,12 +19,14 @@ const card=code=>meta.cards.find(c=>c.id===code);
  assert.equal(chainWindowAllowed({...m,selects:[waboku]},'sometimes',[],ctx(512)),false,'a Trap with nothing to do at the End Phase still waits (Waboku)');
 }
 
-// a57afe9d0b (Tag): a team's "to your starting hand" relic reaches both duelists' Decks.
+// a57afe9d0b (Tag): a team's "to your starting hand" relic reaches both duelists' Decks. Since 2026-12-21 (user) it adds its
+// card once per Duel in a Standby Phase when the active duelist's Deck has one, so a partner without one waits for the
+// other (once per team, as the Dec 19 field relics), and the side-1 copy reads that side's Deck.
 {
  const lua=execFileSync(py,['-B','-c','import artifact_effects as a;print(a.effect("starting_ritual",0))'],{cwd:root,encoding:'utf8'});
- assert.match(lua,/Duel\.TagSwap\(0\)/,'the opening runs once per team member');
+ assert.match(lua,/PHASE_STANDBY/,'a Standby Phase effect');assert.doesNotMatch(lua,/TagSwap/,'no swap at the start');
  const mirrored=execFileSync(py,['-B','-c','import passives;print(passives.multiplayer_script({"artifacts":["ten_thousand_hands"],"character":0,"curses":[],"pool":[],"selected":[]},1))'],{cwd:root,encoding:'utf8'});
- assert.match(mirrored,/GetPlayersCount\(1\)/,'a copy for the other side counts that side\'s duelists');assert.match(mirrored,/TagSwap\(1\)/,'and swaps that side');
+ assert.match(mirrored,/local Duel=setmetatable/,'a copy for the other side reads that side\'s Deck (the seat flip; engine check: test_flags_dec21_r.mjs)');
  const e=await new MobileDuel([...meta.cards,...meta.tokenCards]).init([data,scripts]);
  const ox=Array(20).fill(id('Battle Ox')),ritual=[...Array(19).fill(id('Battle Ox')),id('Black Illusion Ritual')],cpu=Array(40).fill(id('Battle Ox'));
  const rituals=()=>e.query(0,L.HAND).filter(c=>c&&c.code===id('Black Illusion Ritual')).length;
@@ -33,9 +35,9 @@ const card=code=>meta.cards.find(c=>c.id===code);
   assert.equal(rituals(),0,'the first duelist has no Ritual card to add');
   assert.equal(e.errors.length,0,'no script errors: '+e.errors.join('; '));
   assert.ok(e.query(0,L.HAND).filter(Boolean).length>=5,'the first duelist keeps a normal opening hand');
-  for(let k=0;k<400&&e.turn<3;k++)e.respond(e.auto());
+  for(let k=0;k<400&&!(e.turn===3&&e.pending?.type===M.SELECT_IDLECMD&&e.pending.player===0);k++)e.respond(e.auto());
   assert.equal(e.turn,3,'reached the partner\'s first turn');
-  assert.equal(rituals(),1,'the partner opens with the Ritual card from their own Deck');
+  assert.equal(rituals(),1,'the partner gets the Ritual card from their own Deck in their first Standby Phase');
   e.start(ritual,cpu,8000,8000,5,22,[],[],lua,5);
   assert.equal(rituals(),1,'a solo duel still adds one Ritual card');
  }finally{e.destroy?.()}

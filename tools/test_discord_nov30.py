@@ -37,28 +37,31 @@ assert 'harpie_nest' in s.shared['artifacts'] and 'harpie_feather' not in s.shar
 assert [m['relic'] for m in s.shared['fusion_events']]==['harpie_nest']
 print('PASS Tag: Harpies of a Feather buys and fuses with no fusion events yet')
 
-# 2. The duel Deck gets a Stronghold for Gadget Gadget as it did for Gadget Stronghold.
+# 2. The duel Deck gets a Stronghold for Gadget Gadget as it did for Gadget Stronghold. Since 2026-12-21 (user) only Decks not
+# built from the card pool; the others get 1 Stronghold in the card pool once (campaign_expansion.relic_pool_cards).
 import campaign_expansion,inspect
 src=inspect.getsource(campaign_expansion)
 assert "(owns(duel_run,'gadget_stronghold') or owns(duel_run,'gadget_gadget')) and STRONGHOLD not in main" in src
+assert "(('gadget_stronghold','gadget_gadget'),STRONGHOLD)" in src
 import approved_relics as ar
 assert not ar.has({'artifacts':['gadget_gadget']},'gadget_stronghold'),'the piece effect itself is gone (the fused relic searches instead)'
 print('PASS Gadget Gadget: a Deck without Stronghold gets one to search')
-# 2b. ...and it starts in the hand (user, 2026-11-30) through the piece's own startup effect, once: the effect skips when a
-# Stronghold is already in the hand, so a Magic Mirror copy of Gadget Stronghold next to it adds no second one.
+# 2b. ...and it comes to the hand (user, 2026-11-30) through the piece's own effect, once: since 2026-12-21 (user) in a
+# Standby Phase with one in the Deck, and a Duel flag (190091001) keeps a Magic Mirror copy of Gadget Stronghold next to it
+# from adding a second one (android/test_flags_dec21_r.mjs).
 import passives,approved_relic_effects
-hand='LOCATION_HAND,0,1,nil,13955608) then return end'
+hand='Duel.GetFlagEffect(tp,190091001)==0'
 assert hand in approved_relic_effects.effect('approved_gadget_stronghold')
 lua=lambda arts:passives.script({'artifacts':arts,'cursed_artifacts':[],'curses':[],'challenge_level':0},telemetry=False)
-assert lua(['gadget_gadget']).count(hand)==1,'Gadget Gadget runs the starting-hand effect once'
+assert lua(['gadget_gadget']).count(hand)==1,'Gadget Gadget runs the Stronghold effect once'
 assert hand not in lua(['gadget_call']),'Gadget Call alone does not'
 text=content.ARTIFACTS['gadget_gadget'][2]
-assert text.startswith('Add 1 "Stronghold the Moving Fortress" to your starting hand. "Gadget" monsters you control gain 500 ATK.'),text
+assert text.startswith('Once per Duel, during either player\'s Standby Phase, if you have "Stronghold the Moving Fortress" in your Deck: Add it to your hand. "Gadget" monsters you control gain 500 ATK.'),text
 assert 'Gadget Call' not in text and 'Gadget Stronghold' not in text,'the text never names the pieces'
 for lang in ('de','es','fr','it','pt','ja','ko','zh'):
  table=json.loads((ROOT/f'data/i18n/ui/{lang}.json').read_text(encoding='utf8'))
  assert table.get(text),lang
-print('PASS Gadget Gadget: the Stronghold starts in the hand, once (text in 8 languages)')
+print('PASS Gadget Gadget: the Stronghold comes to the hand, once (text in 8 languages)')
 
 # 3. Field of Attraction.
 import variant_relics

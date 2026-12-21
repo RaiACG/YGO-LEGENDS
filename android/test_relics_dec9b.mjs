@@ -15,7 +15,7 @@ base={'curses':[],'challenge_level':0,'character':0}
 out={k:passives.script(dict(base,artifacts=[k] if k else []),telemetry=False) for k in ${JSON.stringify(['',...KEYS])}}
 out['cursed_set_it_up']=passives.script(dict(base,artifacts=['cursed_set_it_up'],set_it_up_cards=[${BEWD}]),telemetry=False)
 print(json.dumps(out))`],{cwd:root,encoding:'utf8',maxBuffer:1<<26}));
-assert.ok(scripts.cursed_set_it_up.includes(`ipairs({${BEWD}})`),'Set It Up: the chosen card is in the script');
+assert.ok(scripts.cursed_set_it_up.includes(`codes={${BEWD}}`),'Set It Up: the chosen card is in the script');
 const e=await new MobileDuel([...meta.cards,...meta.tokenCards]).init([data,json('android/web/scripts.json')]);
 const mine=(p=0,loc=L.MZONE)=>e.query(p,loc).filter(Boolean),named=(n,p=0,loc=L.MZONE)=>mine(p,loc).filter(c=>c.code===id(n));
 const fill=(...names)=>Array.from({length:40},(_,i)=>id(names[i%names.length]));
