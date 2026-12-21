@@ -5426,6 +5426,9 @@ button.t-face:hover{border-color:#bcdff6;transform:scale(1.06)}
 /* A field selection grows up from the foot of the field; when it would be taller than the duel area its panel scrolls
    (heading first) instead of the heading going up under the LP bar. */
 .duel .field-selection{max-height:calc(100% - 4px)}.duel .field-selection>.field-selection-panel{flex:0 1 auto;min-height:0;overflow-y:auto}
+/* A pick from the own hand (Mulligan's Offer, user 2026-12-21): the line sits at the top of the field, over the opponent's
+   side, so the hand stays in view and the ✓ and ✕ by the phases stay clear. Only the field row holds it. */
+.duel .duel-main .field-selection.hand-pick{grid-area:2/1/3/2;top:4px;bottom:auto;max-height:calc(100% - 8px)}
 /* Prompts without a selection (Activate effect?, Confirm effect): their ✓ and ✕ stay at the foot of the window while
    the rest scrolls. */
 .duel .duel-main>.prompt>.choices:has(>:is(.duel-confirm,.duel-cancel)){position:sticky;bottom:-12px;margin-bottom:-12px;padding-bottom:12px;background:#132d39}
