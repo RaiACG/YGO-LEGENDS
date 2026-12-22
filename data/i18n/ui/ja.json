@@ -7102,5 +7102,10 @@
  "When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand.": "このレリックを入手した時、自分のデッキのカード1枚を選ぶ。デュエル中に1度、お互いのスタンバイフェイズに、自分のデッキにそのカードがある場合、それを手札に加える。",
  "Plant monsters you control gain 800 ATK. Each time a face-up non-Token Plant monster you control is destroyed: Gain LP equal to the ATK it had on the field, then Special Summon 1 \"Dandelion Token\" (Plant/EARTH/Level 3/ATK 1000/DEF 1000).": "自分フィールドの植物族モンスターの攻撃力は800アップする。自分フィールドの表側表示の植物族モンスター（トークン以外）が破壊される度に、そのモンスターのフィールドでの攻撃力分だけ自分のLPを回復し、その後「ダンデライオントークン」（植物族・地・星３・攻／守１０００）１体を特殊召喚する。",
  "A card turned shiny!": "カードがキラカードになった！",
- "It keeps its shine for good.": "この輝きはずっと消えません。"
+ "It keeps its shine for good.": "この輝きはずっと消えません。",
+ "Leave room": "ルームを退出",
+ "Leave the room?": "ルームを退出しますか？",
+ "Your seat is kept for {0} minutes. Reopen Draft Duels to come back to it; if you don't, the room closes for everyone.": "あなたの席は{0}分間確保されます。ドラフトデュエルを開き直すと戻れます。戻らなければ、ルームは全員に対して閉じられます。",
+ "Away · {0}:{1}": "離席中 · {0}:{1}",
+ "{0} did not come back in time, so the room closed.": "{0}が時間内に戻らなかったため、ルームは閉じられました。"
 }

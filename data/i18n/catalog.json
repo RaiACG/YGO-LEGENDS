@@ -37240,5 +37240,35 @@
   "en": "It keeps its shine for good.",
   "kind": "exact",
   "ctx": "Dec 22: window after a duel that shows the card that turned shiny in it"
+ },
+ {
+  "group": "ui",
+  "en": "Leave room",
+  "kind": "exact",
+  "ctx": "Dec 22: draft-ui.js, leaving a Draft room before its first duel (seat kept for the reconnect time)"
+ },
+ {
+  "group": "ui",
+  "en": "Leave the room?",
+  "kind": "exact",
+  "ctx": "Dec 22: draft-ui.js, leaving a Draft room before its first duel (seat kept for the reconnect time)"
+ },
+ {
+  "group": "ui",
+  "en": "Your seat is kept for {0} minutes. Reopen Draft Duels to come back to it; if you don't, the room closes for everyone.",
+  "kind": "pattern",
+  "ctx": "Dec 22: draft-ui.js, leaving a Draft room before its first duel (seat kept for the reconnect time)"
+ },
+ {
+  "group": "ui",
+  "en": "Away · {0}:{1}",
+  "kind": "pattern",
+  "ctx": "Dec 22: draft-ui.js, leaving a Draft room before its first duel (seat kept for the reconnect time)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} did not come back in time, so the room closed.",
+  "kind": "pattern",
+  "ctx": "Dec 22: draft-ui.js, leaving a Draft room before its first duel (seat kept for the reconnect time)"
  }
 ]

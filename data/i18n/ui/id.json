@@ -7026,5 +7026,10 @@
  "★ {0} added to favourites": "★ {0} ditambahkan ke favorit",
  "⛓ Chain {0}": "⛓ Chain {0}",
  "✓ Earned": "✓ Didapat",
- "✕ only": "✕ saja"
+ "✕ only": "✕ saja",
+ "Leave room": "Keluar dari ruang",
+ "Leave the room?": "Keluar dari ruang?",
+ "Your seat is kept for {0} minutes. Reopen Draft Duels to come back to it; if you don't, the room closes for everyone.": "Kursimu disimpan selama {0} menit. Buka kembali Duel Draft untuk kembali; jika tidak, ruang ditutup untuk semua orang.",
+ "Away · {0}:{1}": "Pergi · {0}:{1}",
+ "{0} did not come back in time, so the room closed.": "{0} tidak kembali tepat waktu, jadi ruang ditutup."
 }

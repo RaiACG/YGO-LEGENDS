@@ -7104,5 +7104,10 @@
  "When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand.": "得到这个遗物时，选择自己卡组中的1张卡。每场决斗1次，双方的准备阶段，自己卡组有那张卡的场合，把那张卡加入手卡。",
  "Plant monsters you control gain 800 ATK. Each time a face-up non-Token Plant monster you control is destroyed: Gain LP equal to the ATK it had on the field, then Special Summon 1 \"Dandelion Token\" (Plant/EARTH/Level 3/ATK 1000/DEF 1000).": "自己场上的植物族怪兽的攻击力上升800。每次自己场上的表侧表示的植物族怪兽（衍生物以外）被破坏，自己回复那只怪兽在场上的攻击力数值的基本分，那之后把1只「蒲公英衍生物」（植物族·地·3星·攻/守1000）特殊召唤。",
  "A card turned shiny!": "一张卡变成了闪卡！",
- "It keeps its shine for good.": "它将永远保持闪耀。"
+ "It keeps its shine for good.": "它将永远保持闪耀。",
+ "Leave room": "离开房间",
+ "Leave the room?": "要离开房间吗？",
+ "Your seat is kept for {0} minutes. Reopen Draft Duels to come back to it; if you don't, the room closes for everyone.": "你的座位会保留 {0} 分钟。重新打开轮抽决斗即可回来；否则房间将为所有人关闭。",
+ "Away · {0}:{1}": "离开中 · {0}:{1}",
+ "{0} did not come back in time, so the room closed.": "{0} 没有及时回来，因此房间已关闭。"
 }

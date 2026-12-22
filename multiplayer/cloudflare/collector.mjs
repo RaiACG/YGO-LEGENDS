@@ -1,9 +1,10 @@
 import {draftPool,draftOffer,openBooster,minDeckFor,RANDOM_PACK,randomSeed,DRAFT_RELICS,randomizedLoadout,loadout,fuseDraftRelics} from './draft-pool.mjs';
 import {draftStarter,loadoutStarter,dealStarter} from '../../android/web/draft-starters.js';
-import {validateDeck,validateDraftDeck,deckCards,rankFor,randomAllowance,roomSize,teamOf,teamSeats,duelOrder,teamsFromSlots,moveSlot,tournamentRules,hasTournamentRules,autoDraftDeck,DECK_TIME_GRACE} from '../../android/web/collector-rules.js';
+import {validateDeck,validateDraftDeck,deckCards,rankFor,randomAllowance,roomSize,teamOf,teamSeats,duelOrder,teamsFromSlots,moveSlot,tournamentRules,hasTournamentRules,autoDraftDeck,DECK_TIME_GRACE,ALLOWANCES} from '../../android/web/collector-rules.js';
 import cards from './collector-cards.json' with {type:'json'};
 import {isDuelAdmin,isShowAdmin} from '../../android/web/room-admin.js';
 import {cleanRoomName,LIST_LIMIT,parsePlace,estimatePing,ROOM_AWAY_HIDE} from './registry.mjs';
+import {DROP_GRACE} from './hub.mjs';
 const DRAFT_RELIC_KEYS=new Set(DRAFT_RELICS);
 // Draft relics whose "When acquired, add ... to your card pool" happens at the Draft Screen pick (draftOp 'pick').
 // Since 2026-12-21 (user: "rework to 'from your deck' but also make it add 1 metalmorph to your collection") the relics that
@@ -21,8 +22,21 @@ const gameVersion=v=>typeof v.version==='string'&&/^\d[\w.+-]{0,23}$/.test(v.ver
 // Draft client protocol: 2 = draft loop (2026-11-13), 3 = also knows "No relics" rooms (2026-11-15), 4 = builds Random
 // Pack boosters from seeds and plays second loadouts (2026-11-16), 5 = also 2v2 rooms of four players (room.size 4,
 // 2026-11-26), 6 = also "Starter relics" rooms (room.starterRelics, 2026-12-01), 7 = also tournament rules (deckTime,
-// turnLimit, allowance, timeoutDuel; collector-rules.js tournamentRules, 2026-12-19). Older clients send none.
+// turnLimit, allowance, timeoutDuel; collector-rules.js tournamentRules, 2026-12-19), 8 = leaving before the first duel
+// frees the seat in the lobby and keeps it for the reconnect time in the first draft (room.rejoin, 2026-12-22). Older
+// clients send none.
 const draftProtocol=v=>Number.isInteger(v.draft)?v.draft:0;
+// Leaving before the first duel (user, 2026-12-22: "a leaving player should have 5 minutes to reconnect before the room
+// closes"; "if this happens before the draft ... it should just make his spot vacant again"). Rooms hosted by protocol 8
+// clients carry room.rejoin. In the lobby, a player other than the host who leaves, or whose hub reconnect time runs
+// out, frees their seat (vacate) and the room stays open. During the first draft such a player keeps their seat, team,
+// pool and deck: room.left[seat] is when the room closes, the room's reconnect time (5 minutes unless the host's
+// tournament rules made it 10 or 15) after the match hub's own DROP_GRACE, so it ends with the hub's "Reconnect time
+// remaining" for the same seat. Any request from that player (reopening Draft Duels polls) takes the seat back. If the
+// time runs out, or the hub's reconnect time runs out for a player who dropped, the room closes as a leave did before:
+// cancelled, no winner. From the first duel on, nothing changes: a drop costs reconnect time and running out of it
+// forfeits the match (hub.mjs enforce), and Leave match forfeits at once. The host leaving still cancels the room.
+const LEFT_GRACE=DROP_GRACE;
 // Shuffle once on the server at each game boundary. Both clients and reconnects
 // receive the same persisted order; editor order and prize snapshots stay intact.
 export function shuffleCollectorDeck(deck,randomWord=()=>crypto.getRandomValues(new Uint32Array(1))[0]){
@@ -103,8 +117,10 @@ export class CollectorRegistry {
  for(const row of changes)this.cache.set(row.base,row);
  for(const row of timingChanges)this.timingCache.set(row.id,row.text);
  if(Object.values(this.data.rooms).some(r=>!r.hub&&r.phase!=='complete'&&r.players.length===2)&&!this.alarmAt){const at=Date.now()+10000;await this.ctx.storage.setAlarm(at);this.alarmAt=at;}
- // Deck-building time (tournament rule): wake when the first deadline's grace ends (deckTimeUp).
- const deckAt=Math.min(Infinity,...Object.values(this.data.rooms).filter(r=>r.phase==='drafting'&&r.draftUntil).map(r=>r.draftUntil+DECK_TIME_GRACE));
+ // Deck-building time (tournament rule): wake when the first deadline's grace ends (deckTimeUp). A room waiting for a
+ // player who left waits for that player instead (leftTimeUp; deckTimeUp holds until they are back or the room closes).
+ const open=Object.values(this.data.rooms).filter(r=>r.phase!=='complete');
+ const deckAt=Math.min(Infinity,...open.filter(r=>r.phase==='drafting'&&r.draftUntil&&!r.left).map(r=>r.draftUntil+DECK_TIME_GRACE),...open.filter(r=>r.left).flatMap(r=>Object.values(r.left)));
  if(Number.isFinite(deckAt)&&this.ctx.storage.setAlarm&&!(this.alarmAt&&this.alarmAt<=deckAt)){const at=Math.max(deckAt,Date.now()+1000);await this.ctx.storage.setAlarm(at);this.alarmAt=at;}
  }
  finish(room,loser,reason){if(room.phase==='complete')return;room.phase='complete';room.winner=1-loser;room.reason=reason;const win=this.data.players[room.players[room.winner]],loss=this.data.players[room.players[loser]];loss.defeatedDeck=structuredClone(room.decks?.[loser]||room.startDecks[loser]);loss.defeatedAt=Date.now();loss.defeatReason=reason;loss.status='eliminated';loss.pool=[];loss.deck={main:[],side:[],extra:[]};win.wins++;room.prizes=deckCards(room.startDecks[loser]);const entry={room:room.code,at:Date.now(),score:room.score,reason,cards:[]};win.history.push({...entry,won:true,opponent:loss.name,games:(room.games||[]).map(g=>({...g,result:g.winner===2?'Draw':g.winner===room.winner?'Won':'Lost'}))});loss.history.push({...entry,won:false,opponent:win.name,games:(room.games||[]).map(g=>({...g,result:g.winner===2?'Draw':g.winner===loser?'Won':'Lost'}))});}
@@ -124,7 +140,7 @@ export class CollectorRegistry {
  else if(room.phase==='duel'&&room.turnLeft?.some(t=>t<=0)){const seat=room.turnLeft[0]<=0?0:1;if(this.draftMode)this.finish(room,seat,'Turn timer expired');else this.finishDuel(room,1-seat,'Turn timer expired');}
  }
  expireBoth(room,now=Date.now()){room.phase='complete';room.winner=null;room.reason='Both disconnect allowances expired';for(const id of room.players){const p=this.data.players[id],seat=room.players.indexOf(id);p.defeatedDeck=structuredClone(room.decks?.[seat]||room.startDecks?.[seat]||p.deck);p.defeatedAt=now;p.defeatReason=room.reason;p.status='eliminated';p.pool=[];p.deck={main:[],side:[],extra:[]};p.history.push({room:room.code,at:now,won:false,reason:room.reason,cards:[]});}}
- expire(now=Date.now()){for(const room of Object.values(this.data.rooms)){this.tick(room);if(this.draftMode&&this.deckTimeUp(room,now)&&room.hub)this.notifyHub(room);}}
+ expire(now=Date.now()){for(const room of Object.values(this.data.rooms)){this.tick(room);if(this.draftMode&&(this.leftTimeUp(room,now)||this.deckTimeUp(room,now))&&room.hub)this.notifyHub(room);}}
  async alarm(){const job=this.tail.then(async()=>{this.alarmAt=null;this.expire();await this.persist();});this.tail=job.catch(()=>{});await job;}
  fetch(request){const socket=request.headers.get('Upgrade')?.toLowerCase()==='websocket',report=request.headers.get('X-Hub-Report'),admin=this.draftMode&&new URL(request.url).pathname==='/v3/admin';const job=this.tail.then(()=>socket?this.connectHub(request):admin?this.admin(request):report?this.hubReport(request):this.handle(request));this.tail=job.catch(()=>{});return job;}
  deckErrors(deck,p){return this.validate(deck,p.pool,cards)}
@@ -155,6 +171,9 @@ export class CollectorRegistry {
  if(v.type==='away'){if(!room.away&&Number.isFinite(v.at)&&(this.liveAt.get(room.code)||0)<v.at){room.away=Date.now();await this.persist();}return this.reply({ok:true});}
  // A duel that went past the room's turn limit ended on LP (tournament rule turnLimit).
  if(v.type==='game'){if(room.phase==='duel'&&v.game===room.game){room.turn=v.turns;this.finishDuel(room,v.winner,room.turnLimit&&v.turns>room.turnLimit?'Turn limit':undefined);}}
+ // Rooms of protocol 8 clients, before the first duel: a player whose reconnect time ran out frees their seat while the
+ // room waits for players (the host closes it), and closes the room, with no winner, once the draft has started.
+ else if(this.draftMode&&room.rejoin&&this.beforeFirstDuel(room)&&(v.type==='forfeit'||v.type==='both')){const seat=v.type==='forfeit'&&Number.isInteger(v.seat)?v.seat:null;if(room.phase==='waiting'&&seat>0&&seat<room.players.length)this.vacate(room,seat);else this.closeRoom(room,'Room closed: a player did not come back',seat);}
  else if(v.type==='forfeit')this.finish(room,teamOf(room,v.seat),v.reason);
  // A Collector player out of turn time loses that duel; the match goes on (hub.mjs enforce, 2026-11-24).
  else if(v.type==='timeout'&&Number.isInteger(v.seat)&&v.seat>=0&&v.seat<roomSize(room)){if(this.draftMode&&room.timeoutDuel){if(room.phase==='duel'&&v.game===room.game){room.turn=v.turns;this.finishDuel(room,1-teamOf(room,v.seat),'Turn timer expired');}}else if(this.draftMode)this.finish(room,teamOf(room,v.seat),'Turn timer expired');else if(room.phase==='duel'&&v.game===room.game){room.turn=v.turns;this.finishDuel(room,1-v.seat,'Turn timer expired');}}
@@ -191,18 +210,26 @@ export class CollectorRegistry {
  if(op==='deck'){if(room&&room.phase!=='complete'&&!(this.draftMode&&room.phase==='drafting'&&!room.ready?.[seat]))throw Error('Finish your active match first.');const errors=this.deckErrors(v.deck,p,room);if(errors.length)throw Error(errors.join(' '));p.deck=v.deck;}
  if(op==='host'||op==='join'){
  if(room&&room.phase!=='complete')throw Error('Reconnect to your existing room.');if(!this.draftMode){const errors=this.validate(p.deck,p.pool,cards);if(errors.length)throw Error(errors.join(' '));}
- if(op==='host'){let code;do{code=Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')}while(this.data.rooms[code]);room={code,players:[p.id],phase:'waiting',score:[0,0],seen:[Date.now()],events:[],game:0,version:gameVersion(v),...(v.net===3?{hub:true,away:Date.now()}:{}),...(v.listed===true&&cleanRoomName(v.name)?{listed:true,name:cleanRoomName(v.name),listedAt:Date.now(),...(parsePlace(request.headers.get('X-Place'))?{place:request.headers.get('X-Place')}:{})}:{}),...(this.draftMode&&p.loop?{loop:true}:{}),...(this.draftMode&&p.loop&&v.noRelics===true&&draftProtocol(v)>=3?{noRelics:true}:{}),...(this.draftMode&&p.loop&&v.starterRelics===true&&v.noRelics!==true&&draftProtocol(v)>=6?{starterRelics:true}:{}),...(this.draftMode&&p.loop&&draftProtocol(v)>=4?{randomPack:true}:{}),...(this.draftMode&&p.loop&&v.net===3&&draftProtocol(v)>=7?tournamentRules(v):{}),...(this.draftMode&&p.loop&&v.size===4&&v.net===3&&draftProtocol(v)>=5?{size:4,slots:[0,null,null,null],teams:teamsFromSlots([0,null,null,null])}:{})};this.data.rooms[code]=room;p.room=code;seat=0;}
+ if(op==='host'){let code;do{code=Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')}while(this.data.rooms[code]);room={code,players:[p.id],phase:'waiting',score:[0,0],seen:[Date.now()],events:[],game:0,version:gameVersion(v),...(v.net===3?{hub:true,away:Date.now()}:{}),...(v.listed===true&&cleanRoomName(v.name)?{listed:true,name:cleanRoomName(v.name),listedAt:Date.now(),...(parsePlace(request.headers.get('X-Place'))?{place:request.headers.get('X-Place')}:{})}:{}),...(this.draftMode&&p.loop?{loop:true}:{}),...(this.draftMode&&p.loop&&v.noRelics===true&&draftProtocol(v)>=3?{noRelics:true}:{}),...(this.draftMode&&p.loop&&v.starterRelics===true&&v.noRelics!==true&&draftProtocol(v)>=6?{starterRelics:true}:{}),...(this.draftMode&&p.loop&&draftProtocol(v)>=4?{randomPack:true}:{}),...(this.draftMode&&p.loop&&v.net===3&&draftProtocol(v)>=7?tournamentRules(v):{}),...(this.draftMode&&v.net===3&&draftProtocol(v)>=8?{rejoin:true}:{}),...(this.draftMode&&p.loop&&v.size===4&&v.net===3&&draftProtocol(v)>=5?{size:4,slots:[0,null,null,null],teams:teamsFromSlots([0,null,null,null])}:{})};this.data.rooms[code]=room;p.room=code;seat=0;}
  else{room=this.data.rooms[String(v.code).toUpperCase()];if(!room||room.phase!=='waiting'||room.players.length>=roomSize(room)||room.players.includes(p.id))throw Error(room?.size===4&&room.phase==='waiting'&&room.players.length>=4?'This 2v2 room already has four players.':'Room unavailable.');if(room.size===4&&draftProtocol(v)<5)throw Error('This is a 2v2 room. Update or refresh the game to join it.');if(!!room.hub!==(v.net===3)||(room.version??null)!==gameVersion(v)||!!room.loop!==!!(this.draftMode&&p.loop))throw Error(`This room is on ${room.version?'version '+room.version:'an older version'} of the game. Both players need the same version: update or refresh the game.`);if(room.noRelics&&draftProtocol(v)<3)throw Error('This room is played without relics. Update or refresh the game to join it.');if(room.randomPack&&draftProtocol(v)<4)throw Error('This room offers Random Packs. Update or refresh the game to join it.');if(room.starterRelics&&draftProtocol(v)<6)throw Error('This room gives starter relics. Update or refresh the game to join it.');if(hasTournamentRules(room)&&draftProtocol(v)<7)throw Error('This room uses tournament rules. Update or refresh the game to join it.');room.players.push(p.id);p.room=room.code;seat=room.players.length-1;if(room.size===4){room.seen=room.players.map((_,i)=>i===seat?Date.now():room.seen?.[i]??Date.now());room.ready=Array(4).fill(false);room.slots??=[0,null,null,null];room.slots[room.slots.indexOf(null)]=seat;room.teams=teamsFromSlots(room.slots);}else{room.seen=[Date.now(),Date.now()];room.startDecks=room.players.map(id=>structuredClone(this.data.players[id].deck));room.decks=room.startDecks.map(deck=>shuffleCollectorDeck(deck));room.first=crypto.getRandomValues(new Uint8Array(1))[0]%2;room.seed=crypto.getRandomValues(new Uint32Array(1))[0];room.phase='duel';room.game=1;room.votes={};room.disconnectLeft=[300000,300000];room.charged=[0,0];room.turnLeft=[180000,180000];room.clockAt=Date.now();room.actor=room.first;room.turn=1;room.clockVotes={};if(this.draftMode){room.phase='waiting';room.game=0;room.ready??=[false,false];room.actor=null;}}}
  }
  if(room&&room.phase!=='complete'){
  room.seen[seat]=Date.now();room.charged??=[0,0];room.charged[seat]=0;
+ // A player who left during the first draft is back (any request but another leave): the seat is theirs again.
+ if(this.draftMode&&room.left?.[seat]!=null&&op!=='leave')this.comeBack(room,seat);
  if(this.draftMode&&op==='open-ready'&&room.phase==='waiting'){const n=roomSize(room);room.ready??=Array(n).fill(false);room.ready[seat]=true;if(room.players.length===n&&room.ready.every(Boolean)){room.phase='drafting';room.ready=Array(n).fill(false);if(room.loop){Object.assign(room,{round:0,minDeck:minDeckFor(0),target:3,relics:Array.from({length:n},()=>[])});if(room.starterRelics)this.dealStarters(room);}this.deckClock(room);}}
  // 2v2 lobby (user, 2026-11-26): the host drags a player from one slot to another (slots 1-2 Team A, 3-4 Team B). A move
  // that changes the teams asks everyone to be ready again.
  if(this.draftMode&&op==='move'){if(room.size!==4||seat!==0||room.phase!=='waiting')throw Error('Only the host can change teams, before the draft starts.');const slots=room.slots||[0,1,2,3];if(![0,1,2,3].includes(v.from)||![0,1,2,3].includes(v.to)||v.from===v.to||slots[v.from]==null)throw Error('Drag a player to another slot.');room.slots=moveSlot(slots,v.from,v.to);const teams=teamsFromSlots(room.slots);if(JSON.stringify(teams)!==JSON.stringify(room.teams)){room.teams=teams;room.ready=Array(4).fill(false);}}
- if(this.draftMode&&op==='ready'&&room.phase==='drafting'){const errors=this.deckErrors(p.deck,p,room);if(errors.length)throw Error(errors.join(' '));const n=roomSize(room);room.ready??=Array(n).fill(false);room.ready[seat]=true;if(room.players.length===n&&room.ready.every(Boolean))this.beginDuel(room);}
+ if(this.draftMode&&op==='ready'&&room.phase==='drafting'){const errors=this.deckErrors(p.deck,p,room);if(errors.length)throw Error(errors.join(' '));const n=roomSize(room);room.ready??=Array(n).fill(false);room.ready[seat]=true;if(room.players.length===n&&room.ready.every(Boolean)&&!room.left)this.beginDuel(room);}
  if(this.draftMode&&room.loop&&room.game>0&&room.phase!=='duel')this.draftOp(op,v,room,seat,p);
- else if(op==='leave'&&(room.phase==='waiting'||this.draftMode&&room.phase==='drafting')){room.phase='complete';room.winner=null;if(this.draftMode){room.cancelled=true;room.reason='Room cancelled';for(const id of room.players)this.data.players[id].room=null;}else p.room=null;}
+ else if(op==='leave'&&(room.phase==='waiting'||this.draftMode&&room.phase==='drafting')){
+  // Rooms of protocol 8 clients (room.rejoin, LEFT_GRACE): before the draft a player other than the host frees their seat;
+  // during the first draft they keep it for the reconnect time. `close` (Cancel room in the leave window, and Quick Match
+  // giving up) closes the room now, as every leave did before. The host leaving still cancels the room.
+  if(this.draftMode&&room.rejoin&&seat>0&&v.close!==true&&room.phase==='waiting'){this.vacate(room,seat);}
+  else if(this.draftMode&&room.rejoin&&seat>0&&v.close!==true&&this.beforeFirstDuel(room))this.stepAway(room,seat);
+  else if(this.draftMode)this.closeRoom(room,'Room cancelled');else{room.phase='complete';room.winner=null;p.room=null;}}
  if(op==='surrender'&&room.players.length===roomSize(room)&&room.phase==='duel'){if(v.game!==undefined&&v.game!==room.game)throw Error('That surrender is for a previous duel.');if(room.hub&&Number.isInteger(v.turn))room.turn=v.turn;this.finishDuel(room,1-teamOf(room,seat),'Surrender');}
  if(op==='emote'){if(room.phase!=='duel'||v.game!==room.game||!['❤️','😜','🍆'].includes(v.emoji))throw Error('Invalid emote.');room.emotes??={};if(Date.now()-(room.emotes[seat]?.at||0)>=1500)room.emotes[seat]={id:crypto.randomUUID(),emoji:v.emoji,game:room.game,at:Date.now()};}
  if(op==='clock'){if(room.phase!=='duel'||v.number!==room.events.length||!Number.isInteger(v.turn)||v.turn<1||![0,1,null].includes(v.actor))throw Error('Invalid timer state.');room.clockVotes??={};room.clockVotes[seat]={number:v.number,turn:v.turn,actor:v.actor};const a=room.clockVotes[0],b=room.clockVotes[1];if(a&&b&&a.number===b.number&&a.turn===b.turn&&a.actor===b.actor){if(room.turn!==a.turn){room.turn=a.turn;room.turnLeft=[180000,180000];}room.actor=a.actor;room.clockAt=Date.now();}}
@@ -240,7 +267,7 @@ export class DraftRegistry extends CollectorRegistry {
  constructor(ctx,env){super(ctx,env);this.draftMode=true;this.validate=validateDraftDeck;}
  // Random Pack cards are checked against the seat's booster blocks (collector-rules.js randomAllowance).
  deckErrors(deck,p,room){const seat=room?room.players.indexOf(p.id):-1;return validateDraftDeck(deck,p.pool,cards,room?.loop?room.minDeck:40,seat>=0?randomAllowance(seat,(p.randomBoosters||[]).length):null)}
- hubState(room){const base=super.hubState(room);return base&&room.loop?base+JSON.stringify([room.round,room.picks,room.continueVotes,room.target,...(room.size===4?[room.slots]:[])]):base}
+ hubState(room){const base=super.hubState(room),more=base&&room.loop?base+JSON.stringify([room.round,room.picks,room.continueVotes,room.target,...(room.size===4?[room.slots]:[])]):base;return more&&room.left?more+JSON.stringify(room.left):more}
  // The loser of the last duel picks first; after a draw, whoever picked second last time.
  // 2v2 (room.size 4): the teams take turns, losing team first, and partners take turns leading their team's picks.
  startPicking(room,winner){const first=winner===2?(room.pickOrder?teamOf(room,room.pickOrder[1]):room.first):1-winner,n=roomSize(room),round=(room.round||0)+1;
@@ -267,7 +294,7 @@ export class DraftRegistry extends CollectorRegistry {
  // pool (autoDraftDeck). A deck that still is not legal then loses the match for that player's team.
  deckClock(room,now=Date.now()){if(room.deckTime&&room.phase==='drafting')room.draftUntil=now+room.deckTime;else delete room.draftUntil;}
  deckTimeUp(room,now=Date.now()){
-  if(room.phase!=='drafting'||!room.draftUntil||now<room.draftUntil+DECK_TIME_GRACE||room.players.length!==roomSize(room))return false;
+  if(room.phase!=='drafting'||!room.draftUntil||room.left||now<room.draftUntil+DECK_TIME_GRACE||room.players.length!==roomSize(room))return false;
   room.ready??=Array(roomSize(room)).fill(false);
   for(let seat=0;seat<room.players.length;seat++){if(room.ready[seat])continue;const p=this.data.players[room.players[seat]];if(!p)continue;
    const deck=autoDraftDeck(p.deck,p.pool,cards,room.loop?room.minDeck:40,randomAllowance(seat,(p.randomBoosters||[]).length));
@@ -275,6 +302,27 @@ export class DraftRegistry extends CollectorRegistry {
    p.deck=deck;room.ready[seat]=true;}
   this.beginDuel(room);return true;
  }
+ // Leaving before the first duel (LEFT_GRACE). room.left: seat -> when the room closes if that player is not back.
+ beforeFirstDuel(room){return (room.phase==='waiting'||room.phase==='drafting')&&!(room.game>0)}
+ leftUntil(room,now=Date.now()){return now+LEFT_GRACE+(ALLOWANCES.includes(room.allowance)?room.allowance:ALLOWANCES[0])}
+ stepAway(room,seat){(room.left??={})[seat]=this.leftUntil(room);}
+ comeBack(room,seat){delete room.left[seat];if(!Object.keys(room.left).length)delete room.left;
+  if(!room.left&&room.phase==='drafting'&&room.players.length===roomSize(room)&&room.ready?.every(Boolean))this.beginDuel(room);}
+ leftTimeUp(room,now=Date.now()){if(!room.left||room.phase==='complete')return false;const late=Object.keys(room.left).find(seat=>now>=room.left[seat]);
+  if(late===undefined)return false;this.closeRoom(room,'Room closed: a player did not come back',+late);return true;}
+ // Closes the room for everyone, with no winner. When one player's absence closed it, the others' records say who
+ // (record.closed), so their clients can tell them why.
+ closeRoom(room,reason,seat=null){room.phase='complete';room.winner=null;room.cancelled=true;room.reason=reason;delete room.left;
+  const gone=seat==null?null:this.data.players[room.players[seat]];
+  room.players.forEach((id,s)=>{const x=this.data.players[id];if(!x)return;x.room=null;if(gone&&s!==seat)x.closed={code:room.code,name:gone.name};});}
+ // Before the draft (user, 2026-12-22: "if someone leaves it should just make his spot vacant again"): the player leaves the
+ // room and the seats after theirs move down one; anyone can take the open seat. Their clients reconnect to the match hub
+ // with the new seat (draft-ui.js accept), and the hub starts the lobby's reconnect times over (hub.mjs apply).
+ vacate(room,seat){const x=this.data.players[room.players[seat]];room.players.splice(seat,1);
+  for(const k of ['seen','charged','disconnectLeft'])if(Array.isArray(room[k]))room[k].splice(seat,1);
+  if(room.size===4){room.slots=(room.slots||[0,1,2,3]).map(s=>s==null||s===seat?null:s>seat?s-1:s);room.teams=teamsFromSlots(room.slots);room.ready=Array(4).fill(false);}
+  else{room.ready=[!!room.ready?.[0],false];room.seen=[room.seen?.[0]??Date.now()];}
+  if(room.listed)room.listedAt=Date.now();if(x)x.room=null;}
  // Every player of the winning team counts the match win.
  teamWin(room,team){for(const [seat,id] of room.players.entries())if(teamOf(room,seat)===team)this.data.players[id].wins++;}
  finishDuel(room,winner,reason){

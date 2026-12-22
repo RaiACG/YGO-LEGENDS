@@ -257,7 +257,11 @@ export class MatchHub extends Hub {
    if(s.nudge&&s.nudge!==this.nudge){this.nudge=s.nudge;this.broadcast({t:'room',phase:s.phase,game:s.game})}
    return;
   }
-  this.settle(now);m.players=s.players;m.phase=s.phase;
+  this.settle(now);
+  // A seat freed in the lobby (collector.mjs vacate, 2026-12-22): seats after it moved down one, so the per-seat marks
+  // start over with the room's full reconnect time, and a report sent for the player who left no longer blocks the next.
+  if(s.phase==='waiting'&&s.players<m.players){const full=ALLOWANCES.includes(s.allowance)?s.allowance:DISCONNECT_ALLOWANCE;m.disconnectLeft=Array(n).fill(full);m.offlineAt=Array(n).fill(null);m.chargedAt=Array(n).fill(null);m.reported=false;}
+  m.players=s.players;m.phase=s.phase;
   // A pause ends with its duel; the pauses left last the whole match.
   if(m.pause){m.pause.until=null;m.pause.by=null;m.pause.from=null;m.pause.ask=null}
   if(s.phase==='duel'&&s.game!==m.game){

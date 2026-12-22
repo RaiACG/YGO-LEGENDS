@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DraftRegistry} from './collector.mjs';
 import cards from './collector-cards.json' with {type:'json'};
-test('draft cancellation clears both seats; disconnected drafting stays editable but cannot start a duel',async()=>{
+// Clients below draft protocol 8 (no room.rejoin); protocol 8 rooms: draft-rejoin.test.mjs.
+test('older clients: draft cancellation clears both seats; disconnected drafting stays editable but cannot start a duel',async()=>{
  const values=new Map(),storage={list:async()=>values,put:async(k,v)=>values.set(k,v),delete:async k=>values.delete(k),setAlarm:async()=>{}};storage.transaction=fn=>fn(storage);let ready;const registry=new DraftRegistry({storage,blockConcurrencyWhile:fn=>ready=fn()});await ready;
  const deck={main:cards.filter(c=>c.data.type===17).slice(0,40).map(c=>c.id),side:[],extra:[]};
  for(let i=0;i<2;i++)registry.data.players['p'+i]={id:'p'+i,token:'t'+i,name:'Player',character:i,pool:deck.main,deck:structuredClone(deck),wins:0,status:'alive',history:[],room:null};

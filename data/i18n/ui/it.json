@@ -7047,5 +7047,10 @@
  "When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand.": "Quando ottieni questa reliquia, scegli 1 carta nel tuo Deck. Una volta per Duello, durante la Standby Phase di qualsiasi giocatore, se hai quella carta nel tuo Deck: aggiungi quella carta alla tua mano.",
  "Plant monsters you control gain 800 ATK. Each time a face-up non-Token Plant monster you control is destroyed: Gain LP equal to the ATK it had on the field, then Special Summon 1 \"Dandelion Token\" (Plant/EARTH/Level 3/ATK 1000/DEF 1000).": "I mostri Pianta che controlli guadagnano 800 ATK. Ogni volta che un mostro Pianta scoperto che controlli, eccetto un Segna-Mostro, viene distrutto: Guadagni LP pari all'ATK che aveva sul Terreno, poi Evoca Specialmente 1 \"Segna-Dente di Leone\" (Pianta/TERRA/Livello 3/ATK 1000/DEF 1000).",
  "A card turned shiny!": "Una carta è diventata brillante!",
- "It keeps its shine for good.": "Mantiene la sua lucentezza per sempre."
+ "It keeps its shine for good.": "Mantiene la sua lucentezza per sempre.",
+ "Leave room": "Lascia la stanza",
+ "Leave the room?": "Lasciare la stanza?",
+ "Your seat is kept for {0} minutes. Reopen Draft Duels to come back to it; if you don't, the room closes for everyone.": "Il tuo posto resta tuo per {0} minuti. Riapri Duelli Draft per tornarci; altrimenti la stanza si chiude per tutti.",
+ "Away · {0}:{1}": "Assente · {0}:{1}",
+ "{0} did not come back in time, so the room closed.": "{0} non è tornato in tempo, quindi la stanza è stata chiusa."
 }

@@ -7016,5 +7016,10 @@
  "When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand.": "Wenn du dieses Relikt erhältst, wähle 1 Karte in deinem Deck. Einmal pro Duell, während der Standby Phase eines beliebigen Spielers, falls sich jene Karte in deinem Deck befindet: Füge diese Karte deiner Hand hinzu.",
  "Plant monsters you control gain 800 ATK. Each time a face-up non-Token Plant monster you control is destroyed: Gain LP equal to the ATK it had on the field, then Special Summon 1 \"Dandelion Token\" (Plant/EARTH/Level 3/ATK 1000/DEF 1000).": "Alle Pflanze-Monster, die du kontrollierst, erhalten 800 ATK. Jedes Mal, wenn ein offenes Pflanze-Monster, das keine Spielmarke ist und das du kontrollierst, zerstört wird: Erhalte LP in Höhe der ATK, die es auf dem Spielfeld hatte, und beschwöre danach 1 „Löwenzahn-Spielmarke“ (Pflanze/ERDE/Stufe 3/ATK 1000/DEF 1000) als Spezialbeschwörung.",
  "A card turned shiny!": "Eine Karte glänzt jetzt!",
- "It keeps its shine for good.": "Sie behält ihren Glanz für immer."
+ "It keeps its shine for good.": "Sie behält ihren Glanz für immer.",
+ "Leave room": "Raum verlassen",
+ "Leave the room?": "Raum verlassen?",
+ "Your seat is kept for {0} minutes. Reopen Draft Duels to come back to it; if you don't, the room closes for everyone.": "Dein Platz bleibt {0} Minuten für dich frei. Öffne Draft-Duelle erneut, um zurückzukehren; sonst wird der Raum für alle geschlossen.",
+ "Away · {0}:{1}": "Abwesend · {0}:{1}",
+ "{0} did not come back in time, so the room closed.": "{0} ist nicht rechtzeitig zurückgekehrt, daher wurde der Raum geschlossen."
 }

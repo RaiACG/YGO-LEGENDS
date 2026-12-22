@@ -7104,5 +7104,10 @@
  "When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand.": "이 유물을 얻었을 때, 자신의 덱의 카드 1장을 고른다. 듀얼 중에 1번, 서로의 스탠바이 페이즈에, 자신의 덱에 그 카드가 있을 경우, 그것을 패에 넣는다.",
  "Plant monsters you control gain 800 ATK. Each time a face-up non-Token Plant monster you control is destroyed: Gain LP equal to the ATK it had on the field, then Special Summon 1 \"Dandelion Token\" (Plant/EARTH/Level 3/ATK 1000/DEF 1000).": "자신 필드의 식물족 몬스터의 공격력은 800 올린다. 자신 필드의 앞면 표시 식물족 몬스터(토큰 이외)가 파괴될 때마다, 그 몬스터의 필드에서의 공격력만큼 자신의 LP를 회복하고, 그 후 \"민들레 토큰\"(식물족 / 땅 / 레벨 3 / 공 1000 / 수 1000) 1장을 특수 소환한다.",
  "A card turned shiny!": "카드가 반짝이게 되었습니다!",
- "It keeps its shine for good.": "이 반짝임은 영원히 유지됩니다."
+ "It keeps its shine for good.": "이 반짝임은 영원히 유지됩니다.",
+ "Leave room": "방 나가기",
+ "Leave the room?": "방을 나가시겠습니까?",
+ "Your seat is kept for {0} minutes. Reopen Draft Duels to come back to it; if you don't, the room closes for everyone.": "자리는 {0}분 동안 유지됩니다. 드래프트 듀얼을 다시 열면 돌아올 수 있습니다. 돌아오지 않으면 모두의 방이 닫힙니다.",
+ "Away · {0}:{1}": "자리 비움 · {0}:{1}",
+ "{0} did not come back in time, so the room closed.": "{0}님이 제시간에 돌아오지 않아 방이 닫혔습니다."
 }

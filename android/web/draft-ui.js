@@ -42,7 +42,7 @@ const button=(label,action,attrs='')=>`<button data-collector="${action}" ${attr
 // tournamentRules). The Worker keeps them only for protocol 7 and refuses older joiners.
 // Hosting (user, 2026-12-19): the Draft screen has only Quick Match, Join and Host. Host opens a window with the room
 // settings, which start from Quick Match's every time (QUICK_SETTINGS); nothing is remembered between rooms.
-const DRAFT_PROTOCOL=7;
+const DRAFT_PROTOCOL=8;
 const QUICK_SETTINGS=Object.freeze({size:2,relics:true,starters:false,deckTime:0,turnLimit:0,allowance:300000,timeoutDuel:false});
 const HOST_ROWS=[['size','Players',[[2,'1v1'],[4,'2v2']]],['relics','Relics',[[true,'On'],[false,'Off']]],['starters','Starter relics',[[false,'Off'],[true,'On']]]];
 const TOURNAMENT_ROWS=[['deckTime','Deck building time',[[0,'No limit'],[300000,'5 min'],[600000,'10 min'],[900000,'15 min']]],['turnLimit','Turn limit',[[0,'None'],[20,'20 turns'],[30,'30 turns'],[40,'40 turns']]],['allowance','Reconnect time',[[300000,'5 min'],[600000,'10 min'],[900000,'15 min']]],['timeoutDuel','Turn timer runs out',[[false,'Lose the match'],[true,'Lose the duel']]]];
@@ -59,12 +59,22 @@ export class DraftUI extends CollectorUI {
  // Worker does the same a little later for a client that could not (collector.mjs deckTimeUp).
  drawDeckClock(){
   const r=this.room,until=this.alive&&r?.phase==='drafting'&&r.draftUntil&&!r.ready?.[this.seat]?r.draftUntil:0;let el=document.getElementById('draft-deck-clock');
-  if(!until){el?.remove();return;}
+  if(!until){el?.remove();this.drawAway();return;}
   const left=until-(Date.now()+(this.serverOffset||0));
   if(!el){el=document.createElement('div');el.id='draft-deck-clock';el.setAttribute('role','timer');document.body.append(el);}
   el.classList.toggle('low',left<=60000);const text=`Deck building · ${clockText(left)} left`;if(el.textContent!==text)el.textContent=text;
+  this.drawAway();
   const key=r.code+':'+(r.round||0);if(left<=0&&this.deckTimeUp!==key){this.deckTimeUp=key;this.enqueue(()=>this.autoReady());}
  }
+ // A player who left during the first draft (room.left, collector.mjs LEFT_GRACE): their seat card says Away and how long
+ // the room waits for them. Only those few labels change each second.
+ seatState(r,i,drafting){const until=r.left?.[i];if(until!=null)return `<small class="draft-away" data-away-until="${+until}">${this.awayText(until)}</small>`;return `<small>${r.ready?.[i]?'Ready':(drafting?'Building deck':'Not ready')}</small>`;}
+ awayText(until){return `Away · ${clockText(until-(Date.now()+(this.serverOffset||0)))}`;}
+ drawAway(){for(const el of this.root?.querySelectorAll?.('[data-away-until]')||[]){const text=this.awayText(+el.dataset.awayUntil);if(el.textContent!==text)el.textContent=text;}}
+ // Leaving before the first duel: the host cancels the room; anyone else leaves the lobby (their seat opens again) or,
+ // during the first draft, keeps their seat for the reconnect time (room.allowance, 5 minutes unless the host set more).
+ leaveEarly(){const r=this.room;if(!r?.rejoin||this.seat===0||r.phase!=='drafting'||r.game>0)return false;
+  this.dialog('Leave the room?',`<p>Your seat is kept for ${(r.allowance||300000)/60000} minutes. Reopen Draft Duels to come back to it; if you don't, the room closes for everyone.</p>${button('Leave and reconnect later','step-away')}${button('Cancel room','cancel-room')}`);return true;}
  async autoReady(){
   const r=this.room;if(r?.phase!=='drafting'||r.ready?.[this.seat]||!this.duelist)return;
   this.closePacks?.();this.closePacks=null;
@@ -102,7 +112,7 @@ export class DraftUI extends CollectorUI {
  canArrange(r=this.room){return r?.size===4&&r.phase==='waiting'&&this.seat===0;}
  teamSlots(r,drafting){const slots=r.slots||[0,1,2,3],host=this.canArrange(r),pick=host?this.slotPick:null;
   const card=k=>{const i=slots[k],p=i==null?null:r.players[i],c=p?this.content.characters[p.character]:null;
-   const inner=`${c?`<img src="assets/${esc(c.sprite)}" alt="${esc(c.name)}" draggable="false">`:''}<strong>${p?esc(p.name):'Open seat'}</strong><small>${p?(r.ready?.[i]?'Ready':(drafting?'Building deck':'Not ready')):''}</small>${i==null?'':this.starterSet(r,i,host)}`;
+   const inner=`${c?`<img src="assets/${esc(c.sprite)}" alt="${esc(c.name)}" draggable="false">`:''}<strong>${p?esc(p.name):'Open seat'}</strong>${p?this.seatState(r,i,drafting):'<small></small>'}${i==null?'':this.starterSet(r,i,host)}`;
    const cls=`tag-player-portrait draft-slot ${p?'':'tag-empty'} ${i===this.seat?'mine':''} ${pick===k?'picked':''}`;
    return host?`<button class="${cls}" data-collector="slot" data-slot="${k}" ${p?'data-draggable="1"':''} aria-pressed="${pick===k}">${inner}</button>`:`<div class="${cls}" data-slot="${k}">${inner}</div>`;};
   const team=(label,ks)=>`<div class="draft-team-column"><h3>${label}</h3><div class="tag-room-players">${ks.map(card).join('')}</div></div>`;
@@ -152,7 +162,11 @@ export class DraftUI extends CollectorUI {
  duelRelics(r){return r.loop?(r.size===4?this.teamRelics(r,this.myTeam(r)):[...(r.relics?.[this.seat]||[])]):[];}
  // The opponent's drafted relics show in the duel like curses (user, 2026-11-14).
  opponentRelics(r){return r.loop?(r.size===4?this.teamRelics(r,1-this.myTeam(r)):[...(r.relics?.[1-this.seat]||[])]):[];}
- async accept(result){if(!this.alive)return;if(!result.record?.room||!result.room||result.room.cancelled||result.room.phase==='complete'&&result.room.players.length!==roomSize(result.room)){this.resetSelection();return;}this.hydrate(result);this.serverOffset=result.now-Date.now();this.session.connected=true;this.status='';
+ async accept(result){if(!this.alive)return;if(!result.record?.room||!result.room||result.room.cancelled||result.room.phase==='complete'&&result.room.players.length!==roomSize(result.room)){
+  // A room closed because a player did not come back in time (collector.mjs closeRoom) says so to the others.
+  const code=this.room?.code,closed=result.record?.closed;this.resetSelection();if(code&&closed?.code===code)this.dialog('Draft Duels',`<p>${esc(closed.name)} did not come back in time, so the room closed.</p>`);return;}
+  // A seat freed before the draft moves the seats after it down one: the match hub is joined again with the new seat.
+  if(this.room&&this.room.code===result.room.code&&this.seat!=null&&result.seat!==this.seat)this.closeHub();this.hydrate(result);this.serverOffset=result.now-Date.now();this.session.connected=true;this.status='';
   const phase=result.room.phase;
   if(phase==='siding'&&!this.paired(result.room,result.now)){await this.sync(result);this.room=result.room;this.seat=result.seat;this.connectHub();this.closePacks?.();this.closePacks=null;this.shown=-1;this.mode='paused';this.view={phase:'paused'};this.onView(this.view);this.updateReconnectTimer();this.render();return;}
   if(phase==='picking'||phase==='decided'){await this.sync(result);const round=result.room.round;this.room=result.room;this.seat=result.seat;this.closePacks?.();this.closePacks=null;this.game?.destroy();this.game=null;this.connectHub();this.session.code=this.room.code;this.updateReconnectTimer();if(phase==='picking'&&this.pickRound!==round){this.pickRound=round;this.choice={};}this.mode=phase;this.view={phase};this.onView(this.view);this.render();return;}
@@ -233,7 +247,7 @@ export class DraftUI extends CollectorUI {
   if(this.mode==='waiting'){const r=this.room,ready=!!r.ready?.[this.seat],drafting=r.phase==='drafting',n=roomSize(r);
    // A 2v2 room shows its four slots instead (teamSlots).
    const seats=this.seat===1?[1,0]:[0,1];
-   this.page(`<section class="tag-room collector-room${n===4?' draft-team-room':''}"><div class="tag-room-heading"><div><small>ROOM CODE</small>${roomCodeControl(r.code)}</div><h2>${r.players.length} / ${n} players</h2></div>${r.loop&&r.game>0?this.standing():''}${n===4?this.teamSlots(r,drafting):`<div class="tag-room-players">${seats.map(i=>{const p=r.players[i],c=p?this.content.characters[p.character]:null;return `<div class="tag-player-portrait ${p?'':'tag-empty'}">${c?`<img src="assets/${esc(c.sprite)}" alt="${esc(c.name)}">`:''}<strong>${p?esc(p.name):'Waiting for opponent'}</strong><small>${p?(r.ready?.[i]?'Ready':(drafting?'Building deck':'Not ready')):''}</small>${this.starterSet(r,i)}</div>`}).join('')}</div>`}${r.noRelics?'<p class="draft-no-relics-note"><strong>No relics</strong> · Every duel in this room is played without relics.</p>':''}${r.starterRelics?'<p class="draft-no-relics-note"><strong>Starter relics</strong> · Each player also plays their duelist’s starter relic.</p>':this.starterMissing===r.code?'<p class="draft-no-relics-note">Starter relics are not available yet. This room plays without them.</p>':''}${hasTournamentRules(r)?`<p class="draft-no-relics-note"><strong>Tournament rules</strong> · ${esc(this.rulesLine(r))}</p>`:this.rulesMissing===r.code?'<p class="draft-no-relics-note">Tournament rules are not available yet. This room plays without them.</p>':''}<p>${drafting?`Open your boosters and build your deck (at least ${this.minDeck()} cards).`:n===4?'All four players must be ready to open boosters.':'Both players must be ready to open boosters.'}</p><div class="draft-room-actions">${drafting?button('Open boosters','packs',ready?'disabled':'')+button('Edit deck','edit',ready?'disabled':''):''}${(ready||!drafting)&&this.hasDeck()?button('View cards','view-deck'):''}${button(ready?'Ready — waiting…':drafting?'Ready for Duel':'Ready',drafting?'ready-draft':'open-ready',ready||!this.paired()?'disabled':'')}${button(r.loop&&r.game>0?'Leave match':'Cancel room','leave')}</div></section>`);return;}
+   this.page(`<section class="tag-room collector-room${n===4?' draft-team-room':''}"><div class="tag-room-heading"><div><small>ROOM CODE</small>${roomCodeControl(r.code)}</div><h2>${r.players.length} / ${n} players</h2></div>${r.loop&&r.game>0?this.standing():''}${n===4?this.teamSlots(r,drafting):`<div class="tag-room-players">${seats.map(i=>{const p=r.players[i],c=p?this.content.characters[p.character]:null;return `<div class="tag-player-portrait ${p?'':'tag-empty'}">${c?`<img src="assets/${esc(c.sprite)}" alt="${esc(c.name)}">`:''}<strong>${p?esc(p.name):'Waiting for opponent'}</strong>${p?this.seatState(r,i,drafting):'<small></small>'}${this.starterSet(r,i)}</div>`}).join('')}</div>`}${r.noRelics?'<p class="draft-no-relics-note"><strong>No relics</strong> · Every duel in this room is played without relics.</p>':''}${r.starterRelics?'<p class="draft-no-relics-note"><strong>Starter relics</strong> · Each player also plays their duelist’s starter relic.</p>':this.starterMissing===r.code?'<p class="draft-no-relics-note">Starter relics are not available yet. This room plays without them.</p>':''}${hasTournamentRules(r)?`<p class="draft-no-relics-note"><strong>Tournament rules</strong> · ${esc(this.rulesLine(r))}</p>`:this.rulesMissing===r.code?'<p class="draft-no-relics-note">Tournament rules are not available yet. This room plays without them.</p>':''}<p>${drafting?`Open your boosters and build your deck (at least ${this.minDeck()} cards).`:n===4?'All four players must be ready to open boosters.':'Both players must be ready to open boosters.'}</p><div class="draft-room-actions">${drafting?button('Open boosters','packs',ready?'disabled':'')+button('Edit deck','edit',ready?'disabled':''):''}${(ready||!drafting)&&this.hasDeck()?button('View cards','view-deck'):''}${button(ready?'Ready — waiting…':drafting?'Ready for Duel':'Ready',drafting?'ready-draft':'open-ready',ready||!this.paired()?'disabled':'')}${button(r.loop&&r.game>0?'Leave match':this.seat===0?'Cancel room':'Leave room','leave')}</div></section>`);return;}
   if(this.mode==='result'){const r=this.room,loop=r.loop,won=r.winner===this.myTeam(r);this.page(`<section class="collector-result ${won?'triumph':''}"><h2>${r.winner==null?'Match ended':won?'Match won!':'Match lost'}</h2><p>${r.score.join(' – ')}${loop?` · First to ${r.target} wins`:''}</p><p>${esc(loop&&r.ended&&r.ended!=='Match ended'?r.ended:r.reason)}</p>${button('New draft','new-draft')}${button('Return to menu','exit-now')}</section>`);return;}
   if(this.mode==='siding'){this.page(`<section class="tag-join-screen"><h2>Game complete</h2><p>Match score: ${this.room.score.join(' – ')}</p><p>Your deck stays unchanged. ${this.room.chooser===this.seat?'You':'Your opponent'} will go first.</p>${button(this.room.ready[this.seat]?'Waiting for opponent…':'Next duel','next',this.room.ready[this.seat]?'disabled':'')}</section>`);return;}
   if(this.mode==='home'){this.resetSelection();return;}
@@ -261,7 +275,7 @@ export class DraftUI extends CollectorUI {
    arrived:()=>!!this.room&&this.room.players?.length>=roomSize(this.room),
    // A joiner sees the host (seat 0) live on the match hub (dead rooms, Dec 10).
    hostHere:()=>!!this.room&&this.hubInfo?.code===this.room.code&&!!this.hubInfo.online?.[0],
-   abandon:()=>this.queued(async()=>{if(this.room?.phase==='waiting')await this.api('leave');ready=null;this.resetSelection()})});
+   abandon:()=>this.queued(async()=>{if(this.room?.phase==='waiting')await this.api('leave',{close:true});ready=null;this.resetSelection()})});
   this.quick.start();
  }
  destroy(){super.destroy();this.closePacks?.();this.closePacks=null;if(this.onResize)window.removeEventListener("resize",this.onResize);}
@@ -347,14 +361,17 @@ export class DraftUI extends CollectorUI {
   if(action==='forget-session'){this.resetSelection();return;}
   if(action==='new-draft'){if(this.room&&this.room.phase!=='complete')throw Error('Finish your active match first.');this.resetSelection();return;}
   if(action==='next'){await this.accept(await this.api('next'));this.schedule();return;}
-  if(action==='leave'){if(this.room?.loop&&this.room.game>0&&this.room.phase!=='decided'){this.dialog('Leave the match?',`<p>${this.room.size===4?'Leaving now gives the other team the match win, for you and your partner.':'Leaving now gives your opponent the match win.'}</p>`+button('Leave match','leave-now'));return;}await this.api('leave');this.resetSelection();return;}
+  if(action==='leave'){if(this.leaveEarly())return;if(this.room?.loop&&this.room.game>0&&this.room.phase!=='decided'){this.dialog('Leave the match?',`<p>${this.room.size===4?'Leaving now gives the other team the match win, for you and your partner.':'Leaving now gives your opponent the match win.'}</p>`+button('Leave match','leave-now'));return;}await this.api('leave');this.resetSelection();return;}
+  // Leaves during the first draft and exits, keeping this duelist saved: reopening Draft Duels takes the seat back.
+  if(action==='step-away'){document.querySelector('dialog[open]')?.close();try{await this.api('leave');}catch(error){console.warn('Draft leave:',error.message);}this.destroy();await this.onExit();return;}
+  if(action==='cancel-room'){document.querySelector('dialog[open]')?.close();await this.api('leave',{close:true});this.resetSelection();return;}
   if(action==='leave-now'){document.querySelector('dialog[open]')?.close();await this.api('leave');this.resetSelection();return;}
   if(action==='home'||action==='roster'){if(this.room){this.mode=['picking','decided'].includes(this.room.phase)?this.room.phase:'waiting';this.render();}else this.resetSelection();return;}
   if(action==='back'||action==='exit'){
    if(this.mode==='editor'){this.mode='waiting';this.render();return;}
    if(this.mode==='join'||this.mode==='reconnect'){this.resetSelection();return;}
    if(this.room&&this.room.loop&&this.room.game>0&&this.room.phase!=='complete'&&this.room.phase!=='duel'){this.dialog('Leave Draft Duels?',`<p>Your match is saved. Reopen Draft Duels within the five-minute reconnect allowance to continue${this.room.phase==='decided'?'':', or leave the match now and give your opponent the win'}.</p>${button('Leave and reconnect later','exit-now')}${this.room.phase==='decided'?'':button('Leave match','leave-now')}`);return;}
-   if(this.room&&['waiting','drafting'].includes(this.room.phase)){await this.api('leave');this.resetSelection();return;}
+   if(this.room&&['waiting','drafting'].includes(this.room.phase)){if(this.leaveEarly())return;await this.api('leave');this.resetSelection();return;}
    if(this.room&&this.room.phase!=='complete'){this.dialog('Leave Draft Duels?',`<p>Your room is saved. Reopen Draft Duels within the five-minute reconnect allowance to continue.</p>${button('Leave and reconnect later','exit-now')}`);return;}
    if(this.mode==='result'){this.resetSelection();return;}
    this.destroy();await this.onExit();return;

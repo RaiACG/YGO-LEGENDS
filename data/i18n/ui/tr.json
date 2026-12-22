@@ -7024,5 +7024,10 @@
  "When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand.": "Bu yadigârı kazandığında Destenden 1 kart seç. Düello başına bir kez, herhangi bir oyuncunun Bekleme Aşaması sırasında, Destende o kart varsa: O kartı eline ekle.",
  "Plant monsters you control gain 800 ATK. Each time a face-up non-Token Plant monster you control is destroyed: Gain LP equal to the ATK it had on the field, then Special Summon 1 \"Dandelion Token\" (Plant/EARTH/Level 3/ATK 1000/DEF 1000).": "Kontrol ettiğin Bitki canavarları 800 SLD kazanır. Kontrol ettiğin Simge olmayan açık bir Bitki canavarı her yok edildiğinde: Sahada sahip olduğu SLD'ye eşit CP kazan, ardından 1 \"Karahindiba Simgesi\" (Bitki/TOPRAK/Seviye 3/SLD 1000/SVN 1000) Özel Çağır.",
  "A card turned shiny!": "Bir kart parlak oldu!",
- "It keeps its shine for good.": "Parlaklığını sonsuza dek korur."
+ "It keeps its shine for good.": "Parlaklığını sonsuza dek korur.",
+ "Leave room": "Odadan çık",
+ "Leave the room?": "Odadan çıkılsın mı?",
+ "Your seat is kept for {0} minutes. Reopen Draft Duels to come back to it; if you don't, the room closes for everyone.": "Yerin {0} dakika boyunca senin için tutulur. Geri dönmek için Draft Düelloları'nı yeniden aç; dönmezsen oda herkes için kapanır.",
+ "Away · {0}:{1}": "Uzakta · {0}:{1}",
+ "{0} did not come back in time, so the room closed.": "{0} zamanında geri dönmedi, bu yüzden oda kapandı."
 }

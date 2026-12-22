@@ -7050,5 +7050,10 @@
  "When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand.": "Lorsque vous obtenez cette relique, choisissez 1 carte dans votre Deck. Une fois par Duel, durant la Standby Phase de n'importe quel joueur, si vous avez cette carte dans votre Deck : ajoutez cette carte à votre main.",
  "Plant monsters you control gain 800 ATK. Each time a face-up non-Token Plant monster you control is destroyed: Gain LP equal to the ATK it had on the field, then Special Summon 1 \"Dandelion Token\" (Plant/EARTH/Level 3/ATK 1000/DEF 1000).": "Les monstres Plante que vous contrôlez gagnent 800 ATK. Chaque fois qu'un monstre Plante face recto autre qu'un Jeton que vous contrôlez est détruit : Gagnez des LP égaux à l'ATK qu'il avait sur le Terrain, puis Invoquez Spécialement 1 \"Jeton Pissenlit\" (Plante/TERRE/Niveau 3/ATK 1000/DEF 1000).",
  "A card turned shiny!": "Une carte est devenue brillante !",
- "It keeps its shine for good.": "Elle garde son éclat pour toujours."
+ "It keeps its shine for good.": "Elle garde son éclat pour toujours.",
+ "Leave room": "Quitter le salon",
+ "Leave the room?": "Quitter le salon ?",
+ "Your seat is kept for {0} minutes. Reopen Draft Duels to come back to it; if you don't, the room closes for everyone.": "Ta place est gardée pendant {0} minutes. Rouvre Duels Draft pour la reprendre ; sinon, le salon se ferme pour tout le monde.",
+ "Away · {0}:{1}": "Absent · {0}:{1}",
+ "{0} did not come back in time, so the room closed.": "{0} n'est pas revenu à temps, le salon a donc été fermé."
 }
