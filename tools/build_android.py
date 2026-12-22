@@ -48,6 +48,7 @@ def sync():
  shared.append('mod_shop_items.py')  # shop.json: mods' shop items, price changes and shop hooks (2026-12-10)
  shared.append('mod_saves.py')  # mod duelists' progress follows their numbers (mod_hooks imports it, 2026-12-12)
  shared.append('run_timeline.py')  # timeline.json: mods' run timelines (content and the campaign import it, 2026-12-13)
+ shared.append('relic_stats.py')  # mod_hooks imports it: mod relics' stat changes read from their Lua (2026-12-22)
  shared.append('pure_chaos.py')  # content.py imports it: Pure Chaos, the randomized relic (2026-12-14)
  shared.append('stall_weights.py')  # campaign_expansion, boss_preview and tag_campaign import it: stall decks drawn half as often (2026-12-15)
  files={name:(ROOT/name).read_text(encoding='utf8') for name in shared}
@@ -69,8 +70,11 @@ def sync():
  import custom_cards
  # A custom token with its own Type keeps it in the card window (the relics' Clone Token is a Machine, user Dec 12).
  token_cards+=[dict(id=t['id'],name=t['name'],desc=t['desc'],type='Token',level=t['level'],atk=t['atk'],defense=t['defense'],race=t.get('race') or 'Token',attribute=t.get('attribute',''),data=dict(type=t['data']['type']),strings=[]) for t in custom_cards.TOKENS]
+ # What each relic does to monster stats, read from its Lua (relic_stats.py, user 2026-12-22): the deck builder counts relics
+ # its own table leaves out. A second or two here, so phones never read 400 relics' Lua.
+ import relic_stats;relic_stat_effects=relic_stats.builtin()
  custom_relic_art=json.loads((ROOT/'data/relic-custom-art.json').read_text(encoding='utf8'))
- meta=dict(tutorial=json.loads((ROOT/'data/tutorial.json').read_text(encoding='utf8')),preconstructedDecks=[{key:deck[key] for key in ('id','name','date','art','cards')} for deck in json.loads((ROOT/'data/preconstructed.json').read_text(encoding='utf8'))['decks']],characters=content.CHARACTERS,playable=content.PLAYABLE_IDS,packs=content.PACKS,artifacts=content.ARTIFACTS,retiredArtifacts=sorted(content.RETIRED_ARTIFACTS),artifactInfo={key:dict(value,art=custom_relic_art.get(key) or next((c['id'] for c in game.CARDS if c['name'].casefold()==str(value['art']).casefold()),game.BY_NAME['Pot of Greed']['id']),**({'parts':list(approved_relics.CURSED_PARTS[key])} if key in approved_relics.CURSED_PARTS else {})) for key,value in content.ART_INFO.items()},curses=content.CURSES,runLength=content.RUN_LENGTH,cards=game.CARDS,tokenCards=token_cards)
+ meta=dict(tutorial=json.loads((ROOT/'data/tutorial.json').read_text(encoding='utf8')),preconstructedDecks=[{key:deck[key] for key in ('id','name','date','art','cards')} for deck in json.loads((ROOT/'data/preconstructed.json').read_text(encoding='utf8'))['decks']],characters=content.CHARACTERS,playable=content.PLAYABLE_IDS,packs=content.PACKS,artifacts=content.ARTIFACTS,retiredArtifacts=sorted(content.RETIRED_ARTIFACTS),artifactInfo={key:dict(value,art=custom_relic_art.get(key) or next((c['id'] for c in game.CARDS if c['name'].casefold()==str(value['art']).casefold()),game.BY_NAME['Pot of Greed']['id']),**({'parts':list(approved_relics.CURSED_PARTS[key])} if key in approved_relics.CURSED_PARTS else {}),**({'stats':relic_stat_effects[key]} if key in relic_stat_effects else {})) for key,value in content.ART_INFO.items()},curses=content.CURSES,runLength=content.RUN_LENGTH,cards=game.CARDS,tokenCards=token_cards)
  from duel_rewards import RULES, VICTORY_ONLY, SECRET, SECRET_HINTS
  # Hidden coin feats (2026-11-20) stay out of every public list; the shop Coin scorecard shows the ones a player found.
  meta['battleBonusLabels']=[label for metric,_,label,_ in RULES if metric not in SECRET]

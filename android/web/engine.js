@@ -38,12 +38,14 @@ export function engineErrorText(e,engine=null){
 // The Lua asked by DuelEngine.relicStats: every tagged EFFECT_UPDATE_ATTACK/DEFENSE applying to that Monster Zone card,
 // each value worked out as the core does (a function value gets the effect and the card), and every tagged effect that
 // sets its ATK/DEF to a value (stat 3 and 4: the value it sets; SET_ATTACK, SET_ATTACK_FINAL and SET_BASE_ATTACK).
-const STAT_CODES='{EFFECT_UPDATE_ATTACK,EFFECT_UPDATE_DEFENSE,EFFECT_SET_ATTACK,EFFECT_SET_DEFENSE,EFFECT_SET_ATTACK_FINAL,EFFECT_SET_DEFENSE_FINAL,EFFECT_SET_BASE_ATTACK,EFFECT_SET_BASE_DEFENSE}';
+// Level too (user, Dec 22): EFFECT_UPDATE_LEVEL adds (stat 7), CHANGE_LEVEL(_FINAL) sets it (stat 8). Since Dec 22 every
+// relic's effects are tagged (passives.script), not only mods', so this credits the game's relics as the core applies them.
+const STAT_CODES='{{EFFECT_UPDATE_ATTACK,1},{EFFECT_UPDATE_DEFENSE,2},{EFFECT_SET_ATTACK,3},{EFFECT_SET_DEFENSE,4},{EFFECT_SET_ATTACK_FINAL,3},{EFFECT_SET_DEFENSE_FINAL,4},{EFFECT_SET_BASE_ATTACK,3},{EFFECT_SET_BASE_DEFENSE,4},{EFFECT_UPDATE_LEVEL,7},{EFFECT_CHANGE_LEVEL,8},{EFFECT_CHANGE_LEVEL_FINAL,8}}';
 export function relicStatsProbe(player,sequence){
  return `do local c=Duel.GetFieldCard(${Number(player)},LOCATION_MZONE,${Number(sequence)}) local out={"SHADOW_RELIC_STATS"}
-if c and ShadowRelicFx then for i,code in ipairs(${STAT_CODES}) do local stat=i<=2 and i or (i%2==1 and 3 or 4) if code then for _,e in ipairs({c:IsHasEffect(code)}) do local k=ShadowRelicFx[e]
+if c and ShadowRelicFx then for _,pair in ipairs(${STAT_CODES}) do local code,stat=pair[1],pair[2] if code then for _,e in ipairs({c:IsHasEffect(code)}) do local k=ShadowRelicFx[e]
 if k then local ok,v=pcall(function() local v=e:GetValue() if type(v)=="function" then v=v(e,c) end return tonumber(v) or 0 end)
-if ok and (v~=0 or stat>2) then out[#out+1]=k.."\\t"..stat.."\\t"..math.floor(v) end end end end end end
+if ok and (v~=0 or (stat>2 and stat~=7)) then out[#out+1]=k.."\\t"..stat.."\\t"..math.floor(v) end end end end end end
 Debug.Message(table.concat(out,"\\n")) end`;
 }
 // The Lua asked by DuelEngine.relicForecast: what mod relics and curses would give a card of yours that is not face-up
@@ -78,11 +80,11 @@ Debug.Message(table.concat(out,"\\n")) end`;
 }
 export function parseRelicStats(lines){
  const text=lines.find(x=>x.startsWith('SHADOW_RELIC_STATS'));if(!text)return [];
- const rows=new Map(),field={1:'atk',2:'def',3:'setAtk',4:'setDef',5:'finalAtk',6:'finalDef'};
+ const rows=new Map(),field={1:'atk',2:'def',3:'setAtk',4:'setDef',5:'finalAtk',6:'finalDef',7:'lvl',8:'setLvl'};
  for(const line of text.split('\n').slice(1)){
   const [key,stat,value]=line.split('\t'),n=Number(value),name=field[stat];if(!key||!name||!Number.isFinite(n))continue;
   const row=rows.get(key)||{key,atk:0,def:0};
-  if(stat<'3')row[name]+=n;else row[name]=n;   // the last value set wins, as the core applies them in order
+  if(stat<'3')row[name]+=n;else if(stat==='7')row.lvl=(row.lvl||0)+n;else row[name]=n;   // the last value set wins, as the core applies them in order
   rows.set(key,row);
  }
  return [...rows.values()];

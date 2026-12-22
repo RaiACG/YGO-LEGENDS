@@ -50,6 +50,11 @@ const STAT_FIELDS=new Set(['Yami','Mountain','Forest','Umi','Wasteland','Sogen',
 // Guardian's Armory (relic): each Guardian's own Equip Spell, by code (relic_fusions.py).
 const GUARDIAN_EQUIPS={73544866:68427465,10755153:95638658,74367458:69243953,47150851:32022366,9633505:95515060,46037213:21900719};
 export const FLIP_LOOPERS=['Des Lacooda','Golem Sentry','Medusa Worm','Swarm of Scarabs','Swarm of Locusts'];
+// The relic kinds relicAttack/relicDefense below count (their case labels), read once from the source so the set never
+// drifts from the switch. The hand's "On the field" forecast adds the core's Lua forecast only for the other relics
+// (mobile.js summonedStats; every relic's effects are tagged since Dec 22, relic_stats.py).
+let tableKinds=null;
+export function relicTableKinds(){if(!tableKinds){const s=String(smartContext),a=s.indexOf(' function relicDefense('),b=s.indexOf(' function controlledAttack(');tableKinds=new Set(a<0||b<0?[]:[...s.slice(a,b).matchAll(/case '(\w+)'/g)].map(m=>m[1]))}return tableKinds}
 export function smartContext(e,p,L,prompt=null){
  const replayRule=key=>e.cpuTrialRules?e.cpuTrialRules.includes(key):acceptedReplayRules.has(key);
  const queryCache=new Map(),safetyCache=new Map();

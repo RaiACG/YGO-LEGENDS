@@ -1016,6 +1016,17 @@ def relic_ui():
             info['mod'] = True
             if key in MOD_RELIC_NO_ART:
                 info['artAuto'] = True
+        # What the relic does to monster stats, read from its Lua once per mod load (relic_stats.py; user, Dec 22): the
+        # deck builder counts it with no code from the mod. stats: an added relic's whole Lua; modStats: code a mod adds
+        # to a game relic (the game's own effect keeps the game's numbers).
+        try:
+            import relic_stats
+            found = (relic_stats.detect(relic_stats.relic_lua(key)) if key in MOD_RELICS
+                     else relic_stats.detect(relic_block(key, EXTRA_RELIC_LUA[key])) if EXTRA_RELIC_LUA.get(key) else None)
+            if found:
+                info['stats' if key in MOD_RELICS else 'modStats'] = found
+        except Exception:
+            pass
         out_a[key], out_i[key] = list(content.ARTIFACTS[key]), info
     return out_a, out_i
 

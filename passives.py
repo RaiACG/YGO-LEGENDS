@@ -20,6 +20,8 @@ def ai_modifiers(run):
  # nameChanges: Name Changer's archetypes per side, for the client's stat forecasts (flag Dec 7, a9b1a82b74).
  return {'relicFeedback':list(ART_INFO),'ritualScar':run.get('ritual_scar_count',0),'expertOpponent':bool(run.get('encore_active') or run.get('secret_challenge')),'firstPlayer':run.get('first_player',0),'statRelics':[[dict(info,key=key) for key in run.get('artifacts',[]) for info in [ART_INFO.get(run.get('mirror_copy') if key=='magic_mirror' else key,{})]]+_copycat_stats(run),[dict(ART_INFO[key],key=key) for key in rivals]],'activeRelics':[run.get('artifacts',[])+([run['mirror_copy']] if run.get('mirror_copy') else []),rivals],'activeCurses':list(run.get('curses',[])),'nameChanges':[[int(x) for x in run.get('name_changes',[])[:run.get('artifacts',[]).count('name_changer')]],[]],'challengeLevel':run.get('challenge_level',0),'spellTrapZones':3 if has(run,'cursed_narrow_gate') else 5,'enemyAttack':(300 if has(run,'cursed_champions_burden') and __import__('run_timeline').is_boss(run) else 0)+int(run.get('loop',0))*LOOP['attack']+(200*(2 if run.get('challenge_level',0)>=2 else 1)*run.get('curses',[]).count('enemy_power'))}
 
+# Each relic's Lua in the last script, tagged (relic_stats.relic_lua reads one relic's this way).
+RELIC_LUA={}
 def script(run,telemetry=True):
  from approved_relics import duel_run
  run=duel_run(run)
@@ -101,8 +103,9 @@ Duel.RegisterEffect(e,0) end''')
  owned=list(run['artifacts']);copycat_copy=len(owned)
  undying_copies=0
  if 'copycat_mirror' in owned and 'magic_mirror' not in owned:owned.append('copycat_mirror')
+ segments=[];RELIC_LUA.clear()   # (relic key, first line): each relic's Lua is wrapped for the stat tags below
  for pos,key in enumerate(owned):
-  current_relic=key;line_start=len(lines)
+  current_relic=key;line_start=len(lines);segments.append((key,line_start))
   info=ART_INFO[key]
   if key=='magic_mirror' or pos==copycat_copy:
    copy=run.get('mirror_copy')
@@ -199,6 +202,13 @@ e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_ADJUST)
 e:SetOperation(function() if not used and Duel.GetLP(0)<=0 then Duel.SetLP(0,{int(amount)}) used=true {('Duel.Hint(HINT_MESSAGE,0,900000001) ' if telemetry else '')}end end)
 Duel.RegisterEffect(e,0) end''')
   for pos in range(line_start,len(lines)):lines[pos]=feedback(lines[pos])
+ # Every effect a relic's Lua creates is tagged with the relic's key (mod_hooks.STAT_TAGS), as mod relics' were since Dec 14,
+ # so the monster window credits any relic's ATK/DEF/Level changes as the core applies them (engine.js relicStats), with
+ # no list per relic (user, Dec 22). Same lines: the tag opens on the relic's first line and closes on its last.
+ ends=[start for _,start in segments[1:]]+[len(lines)]
+ import mod_hooks
+ for (key,start),end in zip(segments,ends):
+  if any(lines[i].strip() for i in range(start,end)):lines[start]=f'{mod_hooks.STAT_TAGS}do local Effect=ShadowRelicEffect("{key}") '+lines[start];lines[end-1]+='\nend';RELIC_LUA[key]='\n'.join(lines[start:end])
  # With Berserker's Pact Scapegoat Pasture's Sheep Token comes in Attack Position
  # (user, 2026-12-12). Decided here, per player, since both players' scripts share one Lua state.
  if 'cursed_berserkers_pact' in owned and 'scapegoat_pasture' in owned:

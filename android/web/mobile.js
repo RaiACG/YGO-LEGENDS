@@ -158,7 +158,7 @@ function openAndroidUpdate(){const native=window.ShadowNative;if(native.openUpda
 import {showNetStatus,hideNetStatus} from './net-status.js';
 import {decorateShop,modShopItem,modShopInfo} from './mod-shop-ui.js';
 import {collectorResponseOverlay,automaticChainResponse,chainWindowAllowed,liveCardFacts,waitForTossStart,mandatoryChainResponse,forcedCancelResponse,revealInPick,relicTriggerIndex,questionHidesGrave} from './duel-presentation.js';
-import {smartContext} from './smart_policy.js';
+import {smartContext,relicTableKinds} from './smart_policy.js';
 
 import {playlists,duelTheme} from './music-config.js';
 
@@ -1071,8 +1071,10 @@ function activeEffects(live,p,loc){
   // Mod relics' and curses' Lua stat effects on a field monster, as the core applies them (engine.js relicStats; a modder's
   // request, 2026-12-14: a Lua relic's +400 ATK showed no icon). Asked only here, when the window is drawn.
   const fromLua=loc===L.MZONE&&typeof engine.relicStats==='function'?engine.relicStats(p,live.sequence):[],cursed=x=>x.key.startsWith('curse:');
-  const relics=mergeStatSources(computed.relics,negated?[]:fromLua.filter(x=>!cursed(x))),curses=mergeStatSources(computed.curses,fromLua.filter(cursed).map(x=>({...x,key:x.key.slice(6)})));
-  const rows=[...relics.filter(x=>content.artifactInfo[x.key]).map(x=>({kind:'relic',src:relicImage(content.artifactInfo[x.key].art),name:content.artifacts[x.key]?.[0]||'',atk:x.atk,def:x.def,setAtk:x.setAtk,setDef:x.setDef})),...curses.filter(x=>x.atk||x.def||x.setAtk!=null||x.setDef!=null).map(x=>({kind:'curse',src:curseIconFile(x.key),name:content.curses?.[x.key]?.[0]||'',atk:x.atk,def:x.def,setAtk:x.setAtk,setDef:x.setDef}))];
+  // Every relic's Lua is tagged since Dec 22 (passives.script), so the core's row for a relic is its whole amount on this
+  // monster and replaces the table's (smart_policy.statSources): game relics the table leaves out are credited too.
+  const relics=mergeStatSources(computed.relics,negated?[]:fromLua.filter(x=>!cursed(x)),{replace:true}),curses=mergeStatSources(computed.curses,fromLua.filter(cursed).map(x=>({...x,key:x.key.slice(6)})));
+  const rows=[...relics.filter(x=>content.artifactInfo[x.key]).map(x=>({kind:'relic',src:relicImage(content.artifactInfo[x.key].art),name:content.artifacts[x.key]?.[0]||'',atk:x.atk,def:x.def,setAtk:x.setAtk,setDef:x.setDef,lvl:x.lvl,setLvl:x.setLvl})),...curses.filter(x=>x.atk||x.def||x.setAtk!=null||x.setDef!=null).map(x=>({kind:'curse',src:curseIconFile(x.key),name:content.curses?.[x.key]?.[0]||'',atk:x.atk,def:x.def,setAtk:x.setAtk,setDef:x.setDef}))];
   if(loc===L.MZONE){
    const here=(x,side)=>x?.position&5&&x.equipCard?.controller===p&&x.equipCard?.sequence===live.sequence&&x.equipCard?.location===L.MZONE;
    const backs=[0,1].flatMap(s=>engine.query(s,L.SZONE).filter(Boolean)),equips=backs.filter(here);
@@ -1085,8 +1087,9 @@ function activeEffects(live,p,loc){
 }
 
 // Tag's stand-in engine gets the team's relic and curse numbers from TagDuel.statModifiers; PvP gets none, so no forecast.
-// Mod relics' and curses' Lua field effects are asked from the core (engine.js relicForecast), only in duels with mod Lua.
-function summonedStats(live,seq){if((tagUI&&!engine?.aiModifiers)||typeof engine?.query!=='function')return null;try{const smart=smartContext(engine,0,L),c={...live,controller:0,location:L.HAND,sequence:seq};const lua=typeof engine.relicForecast==='function'&&live.location!=null?engine.relicForecast(0,live.location,live.sequence??seq).filter(x=>x.key.startsWith('curse:')||!relicNegated()):[],last=f=>lua.reduce((y,x)=>x[f]??y,null),plus=(v,k,printed)=>{if(v<0)return v;const K=k==='atk'?'Atk':'Def',fin=last('final'+K),set=last('set'+K);/* a final value is the stat; a set value replaces the printed one and boosts still add */return fin!=null?Math.max(0,fin):Math.max(0,(set!=null?set+v-Math.max(0,printed??0):v)+lua.reduce((n,x)=>n+(x[k]||0),0))};return {atk:plus(smart.projectedAttack(c,{equips:false}),'atk',card(live.code)?.atk),defense:plus(smart.projectedDefense(c,{equips:false}),'def',card(live.code)?.defense),attribute:smart.projectedAttributes?.(c)?.join(' / ')}}catch{return null}}
+// Relics' and curses' Lua field effects are asked from the core (engine.js relicForecast); the relics smart_policy's table
+// counts (relicTableKinds) keep its numbers, every other relic (mods' and game relics it leaves out) is the core's.
+function summonedStats(live,seq){if((tagUI&&!engine?.aiModifiers)||typeof engine?.query!=='function')return null;try{const smart=smartContext(engine,0,L),c={...live,controller:0,location:L.HAND,sequence:seq};const lua=typeof engine.relicForecast==='function'&&live.location!=null?engine.relicForecast(0,live.location,live.sequence??seq).filter(x=>x.key.startsWith('curse:')||!relicNegated()&&!relicTableKinds().has(content.artifactInfo[x.key]?.effect)):[],last=f=>lua.reduce((y,x)=>x[f]??y,null),plus=(v,k,printed)=>{if(v<0)return v;const K=k==='atk'?'Atk':'Def',fin=last('final'+K),set=last('set'+K);/* a final value is the stat; a set value replaces the printed one and boosts still add */return fin!=null?Math.max(0,fin):Math.max(0,(set!=null?set+v-Math.max(0,printed??0):v)+lua.reduce((n,x)=>n+(x[k]||0),0))};return {atk:plus(smart.projectedAttack(c,{equips:false}),'atk',card(live.code)?.atk),defense:plus(smart.projectedDefense(c,{equips:false}),'def',card(live.code)?.defense),attribute:smart.projectedAttributes?.(c)?.join(' / ')}}catch{return null}}
 
 let titleMotion=null;
 

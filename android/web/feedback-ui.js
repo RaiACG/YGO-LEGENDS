@@ -1,4 +1,5 @@
 import {runLength,isBossRound} from './run-shape.js';
+import {relicStatTotals} from './relic-stat-effects.js';
 // Ritual Scar / Grand Ritual Altar count Ritual Summons across Duels. The run's count only grows when a Duel ends, so the
 // current Duel's own summons are added while it runs (DrogarMythos, 2026-11-26: the card said -300 while it had -200).
 let liveRitualSummons=0;
@@ -119,7 +120,17 @@ export function deckStats(card,run,index,info){let c=modifiedCard(card,run,index
  // Duel (the deck view showed no Insect or Beast-Warrior bonus on them).
  const everyType=!!(t&1)&&withCopycat(run,usable).some(k=>(k==='magic_mirror'?run.mirror_copy:k)==='genetic_override'),isR=x=>everyType?monsterTypes.includes(x):c.race===x;
 
+ // Relics are counted from what their Lua does (relic-stat-effects.js; user, Dec 22): every mod relic, any game relic the
+ // chain below leaves out, and every relic whose Lua is fixed amounts (its reading matches the core: the chain gave Dark
+ // Magician Knight 300 of Magician Staff's 600). The chain keeps the relics whose amounts only the Duel can count, where
+ // it knows more (Ritual Scar's count, Crowded Crypt's GY). "Varies" marks stats only the Duel can tell.
+ const ctx={race:m=>monsterTypes.some((x,i)=>Math.floor(m/2**i)%2===1&&isR(x)),attr:m=>Object.entries(attributes).some(([bit,x])=>(m&Number(bit))&&cardAttributes.includes(x)),type:t,level:l,code:card.id,
+  set:x=>[...(c.data.setcodes||[]),...(t&1?nameChanges(run):[])].some(y=>(Number(y)&0xfff)===(x&0xfff)&&(Number(y)&x&0xf000)===(x&0xf000))};
+ const start=[a,d],sets=[null,null],finals=[null,null],varies=[false,false];
+ const detected=entries=>{const s=relicStatTotals(entries,ctx);a+=s.atk;d+=s.def;if(s.setAtk!=null)sets[0]=s.setAtk;if(s.setDef!=null)sets[1]=s.setDef;if(s.finalAtk!=null)finals[0]=s.finalAtk;if(s.finalDef!=null)finals[1]=s.finalDef;varies[0]||=s.variesAtk;varies[1]||=s.variesDef};
  for(const raw of withCopycat(run,usable)){const id=raw==='magic_mirror'?run.mirror_copy:raw,r=info[id];if(!r)continue;const k=r.effect,n=Number(r.amount)||0,f=r.filter||'';const matches=!f||f.split('/').some(isR)||cardAttributes.includes(f)||(isR('Beast-Warrior')&&['Warrior','Beast'].includes(f));
+ if(r.modStats)detected(r.modStats);
+ if(r.stats&&(!handTunedKinds().has(k)||r.stats.every(e=>!e.varies))){detected(r.stats);continue}
 
  if(k==='atk'&&r.parameters?.dark_magician&&(t&1)&&(c.name.includes('Dark Magician')||nameChanges(run).has(0x10a2)))a+=Number(r.parameters.dark_magician)||0;// Magician Staff (2026-11-16)
  if(k==='atk'&&matches)a+=n;else if(k==='def')d+=n;else if(k==='both'&&matches){a+=n;d+=n;}else if(k==='normal'&&(t&16)||k==='tribute'&&l>=5||k==='small'&&l<=3)a+=n;
@@ -196,10 +207,17 @@ export function deckStats(card,run,index,info){let c=modifiedCard(card,run,index
  }
 
  // Doubled from LVL 2, as in passives.py (LVL 6's permanent curses always are).
+ // A relic that sets ATK/DEF replaces the printed value (the boosts still add); a "final" value is the stat.
+ if(sets[0]!=null)a+=sets[0]-start[0];if(sets[1]!=null)d+=sets[1]-start[1];
  const scale=run.challenge_level>=2?2:1;a-=scale*(200*curses('frailty')+100*curses('brittle'));d-=scale*(300*curses('hunger')+200*curses('brittle'));
- return [Math.max(0,a),Math.max(0,d)];
-
+ if(finals[0]!=null)a=finals[0];if(finals[1]!=null)d=finals[1];
+ const out=[Math.max(0,a),Math.max(0,d)];if(varies[0]||varies[1])out.varies=varies;return out;
 }
+// The relic kinds deckStats' own chain counts (its k==='...' tests, read once from the function itself so the set never
+// drifts from the chain): those keep their hand-tuned numbers; every other relic uses its detected stats.
+let tunedKinds=null;
+export function handTunedKinds(){return tunedKinds??=new Set([...String(deckStats).matchAll(/\bk==='(\w+)'/g)].map(m=>m[1]))}
 
-export function deckCardMarkup(html,c,r,i,info){const fresh=i>=(r.new_cards_from??r.pool.length),stats=c.data.type&1?deckStats(c,r,i,info).map((v,n)=>(n?c.defense:c.atk)<0?'?':v):null;return html.replace('</button>',`${misprintBadges(c,r,i)}${fresh?'<b class="new-card-marker">NEW</b>':''}${stats?`<span class="deck-card-stats" aria-label="ATK ${stats[0]}, DEF ${stats[1]}">${stats[0]}&nbsp;/ ${stats[1]}</span>`:''}</button>`);}
+// A stat a relic changes in ways only the Duel can tell (relicStatTotals) gets a * and says so.
+export function deckCardMarkup(html,c,r,i,info){const fresh=i>=(r.new_cards_from??r.pool.length),raw=c.data.type&1?deckStats(c,r,i,info):null,stats=raw?raw.map((v,n)=>(n?c.defense:c.atk)<0?'?':v):null,vary=n=>raw?.varies?.[n]&&stats[n]!=='?',star=n=>vary(n)?'*':'',said=n=>vary(n)?' (relics change it in the Duel)':'';return html.replace('</button>',`${misprintBadges(c,r,i)}${fresh?'<b class="new-card-marker">NEW</b>':''}${stats?`<span class="deck-card-stats" aria-label="ATK ${stats[0]}${said(0)}, DEF ${stats[1]}${said(1)}"${raw.varies?' title="Relics change the stats marked * during the Duel"':''}>${stats[0]}${star(0)}&nbsp;/ ${stats[1]}${star(1)}</span>`:''}</button>`);}
 
