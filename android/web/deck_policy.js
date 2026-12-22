@@ -143,7 +143,9 @@ export function deckPolicy(x){
  };
  const guard=t=>(t.position&1)?atk(t):(t.defense??data(t).defense??0);
  const rescueCatTargets=()=>q(p,L.DECK).filter(x=>monster(x)&&race(x)==='Beast'&&lvl(x)<=3);
- const ojamaMissing=()=>['Ojama Green','Ojama Yellow','Ojama Black'].filter(part=>!own.some(x=>face(x)&&name(x)===part));
+ // review Dec 22 (162b2b11, cpu-watch): a Set Ojama that can be Flip Summoned now counts for Ojama Delta Hurricane!! (the Set
+ // Ojama Green stopped Rescue Cat from calling Yellow and Black).
+ const ojamaMissing=()=>['Ojama Green','Ojama Yellow','Ojama Black'].filter(part=>!own.some(x=>(face(x)||e.player===p&&((prompt&&'pos_changes' in prompt?prompt.pos_changes:e.lastIdle?.player===p&&e.lastIdle.turn===e.turn?e.lastIdle.pos_changes:null)||[]).some(y=>same(y,x)))&&name(x)===part));
  const raEffectName=c=>e.description?.(c.description)||'';
  // Ra has 0 ATK unless its Normal Summon trigger pays LP down to 100. The CPU always summons a
  // legal God, so take that payment whenever it makes a 3000+ ATK monster that is safe to keep.
@@ -586,6 +588,9 @@ export function deckPolicy(x){
   if(n==='Cybernetic Zone')return live(own).some(c=>data(c).type&64&&race(c)==='Machine'&&threatened(c))?100:-1;
   if(n==='Heavy Mech Support Platform')return c.location===L.SZONE?free>0&&(!live(own).some(c=>race(c)==='Machine'&&name(c)!==n))?50:-1:live(own).some(t=>!same(c,t)&&race(t)==='Machine'&&name(t)!=="Gradius' Option"&&atk(t)>=900)?75:-1; // 900, not 1400: Gradius (1200) is the Vagabond deck's main partner; its Option copies Gradius's ATK, so the equip goes on Gradius, never on an Option (Vagabond deck review, 2026-11-29).
   if(n==='Fiendish Engine Ω')return e.phase===512?85:attacks.some(t=>same(t,c))&&(atk(c)+1000>=e.lp[1-p]&&!enemy.length||enemy.some(t=>face(t)&&atk(t)>=atk(c)&&atk(t)<atk(c)+1000)&&danger)?85:-1;
+  // review Dec 22 (e887be3a): The Wicked Eraser attacks before it destroys itself (and the field), in Main Phase 2: it was
+  // Summoned and destroyed at once, at 6000 ATK with their 2800 ATK monster in Attack Position to hit.
+  if(n==='The Wicked Eraser'&&c.location===L.MZONE&&e.player===p&&e.phase===4&&e.turn>1&&prompt?.to_bp!==false&&!e.battleProtected?.[1-p]){const x=own.find(y=>same(y,c));if(x&&face(x)&&(x.position&1)&&!(x.attack_count>0)&&!attackBlocked(x,p)&&atk(x)>0)return -1;}
   if(n==='The Wicked Eraser')return c.location===L.GRAVE?100:enemyCards.length>own.length+back.length?95:-1;
   // cpu-decks forum review 2026-12-14 (dice group, Duke Devlin T2): Strike Ninja had no rule (503 offers, 0 uses). Its Quick
   // Effect (2 DARK monsters from our GY or field banished as cost) banishes it until the End Phase: used to dodge, when an

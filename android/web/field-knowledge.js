@@ -20,6 +20,10 @@ export class FieldKnowledge {
  message(m,M,L){
   const remember=(c,code=c.code)=>{if(code&&this.field(c,L))for(const memory of this.seats)memory.set(this.key(c),code)};
   if(m.type===M.CONFIRM_CARDS){for(const c of m.cards||[])if(c.code&&this.field(c,L))this.seats[m.player]?.set(this.key(c),c.code);}
+  // review Dec 22 (760e77c7): cards revealed from the top of a Deck (Cyber Jar) and then Set from it stay known to both players.
+  // A Cyber Jar Set this way was attacked as an unknown monster after the CPU had Set a monster that the flip then destroyed.
+  if(m.type===M.CONFIRM_DECKTOP){this.deckTop=new Map();for(const c of m.cards||[])if(c.code)this.deckTop.set(this.key(c),c.code);}
+  if(m.type===M.MOVE&&m.from?.location===L.DECK&&this.field(m.to,L)&&!(m.to.position&5)&&this.deckTop?.get(this.key(m.from))===m.card){for(const memory of this.seats)memory.set(this.key(m.to),m.card);this.deckTop.delete(this.key(m.from));return;}
   if(m.type===M.POS_CHANGE){if((m.position|m.prev_position)&5)remember(m);}
   if([M.SUMMONING,M.SPSUMMONING,M.FLIPSUMMONING,M.CHAINING].includes(m.type)&&m.position&5)remember(m);
   if(m.type===M.MOVE){

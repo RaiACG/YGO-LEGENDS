@@ -428,6 +428,9 @@ export class MobileDuel extends DuelEngine {
   if(m.type===M.NEW_PHASE)this.events.push({kind:'loss_source',card:0,battle:false});
   if(m.type===M.NEW_TURN){this.battleProtected=[false,false];this.attackCard=null;this.attackTarget=null;this.battleOpen=false;this.chainedSinceAttack=false;}
   if(m.type===M.ATTACK){this.attackCard=m.card;this.attackTarget=m.target;if(m.card){const key=`${m.card.controller}:${m.card.sequence}`;(this.attacksThisTurn??=new Map()).set(key,(this.attacksThisTurn.get(key)||0)+1);}}
+  // review Dec 22 (f32c200f): The Unhappy Girl: "A monster that battled with this card cannot ... attack while this card is in
+  // face-up Attack Position on the field." Remembered when damage calculation starts, for the CPU (smart_policy attackBlocked).
+  if(m.type===M.DAMAGE_STEP_START&&this.attackCard&&this.attackTarget){const at=x=>this.query(x.controller,L.MZONE)[x.sequence];const a=at(this.attackCard),t=at(this.attackTarget);for(const [g,o] of [[a,t],[t,a]])if(g&&o&&(g.position&1)&&this.name(g.code)==='The Unhappy Girl')(this.unhappyLocks??=new Map()).set(`${o.controller}:${o.sequence}`,{controller:g.controller,sequence:g.sequence,code:o.code});}
   // A battle command prompt means no attack is in progress: an attacker destroyed on declaration (Widespread Ruin, flag
   // 2a0afff5, 2026-11-27) ends the attack without a damage step or ATTACK_DISABLED, which left the attack arrow up.
   if([M.NEW_PHASE,M.DAMAGE_STEP_END,M.ATTACK_DISABLED,M.SELECT_BATTLECMD].includes(m.type)){this.attackCard=null;this.attackTarget=null;}
@@ -825,7 +828,7 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
   // Re-Fusion revive in Attack Position, so their pick is by ATK (Hex-Sealed Fusion's 1600 DEF beat a 1500 ATK Ragnarok).
   const reviveBody=c=>{const a=atk(c),d=stat(c).defense??0,top=Math.max(0,...enemy.filter(visible).map(x=>atk(x)));return this.name(this.effect?.code)==='Monster Reborn'&&a<top&&d>a?d:a;};
   const threat=Math.max(0,...enemy.map(strength));
-  const fodder=own.map(c=>Math.max(0,atk(c))+(stat(c).type&0x4000?-1500:0)).sort((a,b)=>a-b);
+  const fodder=own.map(c=>smart.unhappyLocked?.(c)?0/* review Dec 22 (f32c200f): a monster The Unhappy Girl keeps from attacking */:Math.max(0,atk(c))+(stat(c).type&0x4000?-1500:0)).sort((a,b)=>a-b);
   // Once the Tributes can no longer attack this turn (Main Phase 2), their combined ATK is no reason to keep
   // them; tributeWorth has already required a real upgrade (deck-sim, 2026-11-04).
   // Against an empty field the monsters already out attack directly: Tributing them is only worth a clearly stronger monster
@@ -1141,7 +1144,7 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
    // flag Dec 13 (d8139945, watched duel): a face-up Anti-Spell Fragrance (either side) works the same way: Spells must be
    // Set first and can be activated from the next turn on. The CPU kept its Spells in hand for 20 turns and discarded them.
    const fragrance=[p,1-p].some(s=>this.query(s,L.SZONE).some(x=>x&&visible(x)&&!x.is_disabled&&this.name(x.code)==='Anti-Spell Fragrance'));
-   const sanctuary=fragrance||(this.aiModifiers?.activeRelics?.[p]||[]).includes('cursed_spell_sanctuary'),backrowFree=backrowCount<(this.aiModifiers?.spellTrapZones??5)-(sanctuary||jarSet||!handSpell?0:1);
+   const sanctuary=fragrance||(this.aiModifiers?.activeRelics?.[p]||[]).includes('cursed_spell_sanctuary'),backrowFree=backrowCount<(this.aiModifiers?.spellTrapZones??5)-(sanctuary||jarSet||!handSpell||(this.phase===0x100||!m.to_bp)&&this.query(p,L.HAND).filter(Boolean).length>6/* review Dec 22 (fea8ae7a, 5349fc57): no slot is kept for a Spell when the End Phase would discard a card anyway */?0:1);
    const setCandidates=m.spell_sets.map((c,index)=>({c,index})).filter(x=>smart.setAllowed(x.c)&&(stat(x.c).type&4||stat(x.c).type&0x10000||(sanctuary||jarSet&&!(stat(x.c).type&0x80000))&&stat(x.c).type&2)&&(backrowFree||sanctuary&&stat(x.c).type&0x80000&&!this.query(p,L.SZONE)[5])).sort((a,b)=>smart.setScore(b.c)-smart.setScore(a.c));const set=!holdHand?(setCandidates[0]?.index??-1):-1;if(set>=0)return idle(I.SELECT_SPELL_SET,set);
    // Never switch an attacker to Defense when the board already has lethal through the blockers.
    const boardLethal=m.to_bp&&!this.battleProtected?.[1-p]&&!theyPickTargets&&smart.planDamage()>=this.lp[1-p];

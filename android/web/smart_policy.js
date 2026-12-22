@@ -86,7 +86,7 @@ export function smartContext(e,p,L,prompt=null){
  const battleDamage=(raw,attacker=p)=>{const defender=1-attacker;let factor=1;/* Scorching Strikes deals half of it, as effect damage (2026-11-25), and replaces it before battle damage changes apply (itch.io 2026-12-07). */const scorch=relics(attacker).includes('cursed_scorching_strikes');for(const side of [0,1])for(const key of relics(side)){if(key==='cursed_duelists_wager'&&!scorch)factor*=1.5;if(key==='cursed_hollow_chalice'&&side===defender)factor*=1.5;if(key==='battle_proficiency'&&side===attacker&&!scorch)factor*=1.5;if(key==='cursed_defense_proficiency'&&(!scorch||side===defender))factor*=.5;/* Retribution Ward halves the battle damage its owner takes (CPU sees the new relics, Dec 12). */if(key==='retribution_ward'&&side===defender&&!scorch)factor*=.5;}if(scorch)factor*=.5;return Math.floor(Math.max(0,raw)*factor)};
  const own=q(p,L.MZONE),enemy=q(1-p,L.MZONE),hand=q(p,L.HAND),grave=q(p,L.GRAVE),back=q(p,L.SZONE),theirBack=q(1-p,L.SZONE);
  const deckSize=side=>e.deckCount?e.deckCount(side):q(side,L.DECK).length,myDeck=deckSize(p),oppDeck=deckSize(1-p);
- const rescueCatReady=()=>{/* Rescue Cat and Last Will kept together for the OTK while it is not lethal yet (cpu-combos rescueCatHold; Rescue Cat OTK deck review, 2026-11-30). *//* Or Rescue Cat > Last Will > Hand of Nephthys > Sacred Phoenix of Nephthys (cpu-combos phoenixCatReady; Cats deck review, 2026-12-08). */if(combos.phoenixCatReady())return true;if(combos.rescueCatHold())return false;const beasts=q(p,L.DECK).filter(c=>(data(c).type&1)&&race(c)==='Beast'&&lvl(c)<=3);if(5-own.length<2||beasts.length<2||e.turn<=1)return false;/* A face-up Maji-Gire Panda gains 500 ATK for each of the two when they are destroyed in the End Phase, for good (Animal March review, 2026-11-29). */if(own.some(x=>face(x)&&!x.is_disabled&&name(x)==='Maji-Gire Panda'))return true;/* Against monsters: when one of the two strongest (with Field Spells and auras) beats a monster they show. Only an empty field counted, so it was Set as a 300/100 wall 12 times in 30 duels (same review). */if(!openingTurn&&e.player===p&&enemy.length){const best=[...beasts].sort((a,b)=>projectedAttack(b)-projectedAttack(a)).slice(0,2);/* Not when a monster in hand beats it too and stays: the Cat's two leave an empty field at the End Phase (Skull Dog Marron with Beast Fangs did the job and lasted). */const lasting=hand.filter(x=>(data(x).type&1)&&lvl(x)<=4&&name(x)!=='Rescue Cat');if(enemy.some(t=>face(t)&&best.some(b=>projectedAttack(b)>power(t))&&!lasting.some(x=>projectedAttack(x)>power(t))))return true;}const missing=['Ojama Green','Ojama Yellow','Ojama Black'].filter(part=>!own.some(x=>face(x)&&name(x)===part));if(hand.some(x=>name(x)==='Ojama Delta Hurricane!!')&&missing.length<=2&&missing.every(part=>beasts.some(x=>name(x)===part)))return true;/* Their Beasts are destroyed at the End Phase: on an opening turn with no Battle Phase (the CPU starts) they hit nothing (flag 7e51fc19, 2026-11-20). */return !openingTurn&&!enemy.length&&beasts.map(atk).sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0)>=1000};
+ const rescueCatReady=()=>{/* Rescue Cat and Last Will kept together for the OTK while it is not lethal yet (cpu-combos rescueCatHold; Rescue Cat OTK deck review, 2026-11-30). *//* Or Rescue Cat > Last Will > Hand of Nephthys > Sacred Phoenix of Nephthys (cpu-combos phoenixCatReady; Cats deck review, 2026-12-08). */if(combos.phoenixCatReady())return true;if(combos.rescueCatHold())return false;const beasts=q(p,L.DECK).filter(c=>(data(c).type&1)&&race(c)==='Beast'&&lvl(c)<=3);if(5-own.length<2||beasts.length<2||e.turn<=1)return false;/* A face-up Maji-Gire Panda gains 500 ATK for each of the two when they are destroyed in the End Phase, for good (Animal March review, 2026-11-29). */if(own.some(x=>face(x)&&!x.is_disabled&&name(x)==='Maji-Gire Panda'))return true;/* Against monsters: when one of the two strongest (with Field Spells and auras) beats a monster they show. Only an empty field counted, so it was Set as a 300/100 wall 12 times in 30 duels (same review). */if(!openingTurn&&e.player===p&&enemy.length){const best=[...beasts].sort((a,b)=>projectedAttack(b)-projectedAttack(a)).slice(0,2);/* Not when a monster in hand beats it too and stays: the Cat's two leave an empty field at the End Phase (Skull Dog Marron with Beast Fangs did the job and lasted). */const lasting=hand.filter(x=>(data(x).type&1)&&lvl(x)<=4&&name(x)!=='Rescue Cat');if(enemy.some(t=>face(t)&&best.some(b=>projectedAttack(b)>power(t))&&!lasting.some(x=>projectedAttack(x)>power(t))))return true;}const missing=['Ojama Green','Ojama Yellow','Ojama Black'].filter(part=>!own.some(x=>(face(x)||(prompt?.pos_changes||[]).some(y=>same(y,x)))&&name(x)===part));/* review Dec 22 (162b2b11): a Set Ojama we can flip now counts */if(hand.some(x=>name(x)==='Ojama Delta Hurricane!!')&&missing.length<=2&&missing.every(part=>beasts.some(x=>name(x)===part)))return true;/* Their Beasts are destroyed at the End Phase: on an opening turn with no Battle Phase (the CPU starts) they hit nothing (flag 7e51fc19, 2026-11-20). */return !openingTurn&&!enemy.length&&beasts.map(atk).sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0)>=1000};
  const heldPieces=new Set(hand.filter(c=>exodiaPieces.has(c.code)).map(c=>c.code));
  // An Exodia Necross deck wants the five pieces in the Graveyard, not the hand (Gozaburo deck, user 2026-11-23: "Whenever
  // there's a Discard Cost to Pay use Exodia Pieces ABOVE ALL ELSE"). With Exodia Necross or Contract with Exodia left in the
@@ -720,7 +720,16 @@ export function smartContext(e,p,L,prompt=null){
   if(n==='Dragon Capture Jar')return race(c)==='Dragon';
   return false;
  }
+ // review Dec 22 (f32c200f, Discord TricMagic): "A monster that battled with this card cannot ... attack while this card is in
+ // face-up Attack Position on the field" (The Unhappy Girl; duel.js unhappyLocks). The CPU counted its locked Mobius the Frost
+ // Monarch as an attacker, kept it, and revived a Marshmallon for a Tribute Summon it then never made.
+ function unhappyLocked(c,side){
+  const g=e.unhappyLocks?.get?.(`${side}:${c.sequence}`);if(!g||g.code!==c.code)return false;
+  const girl=q(g.controller,L.MZONE).find(x=>x.sequence===g.sequence);
+  return !!girl&&face(girl)&&!!(girl.position&1)&&!girl.is_disabled&&name(girl)==='The Unhappy Girl';
+ }
  function attackBlocked(c,side=p,future=false,ignore=null){
+  if(c.location===L.MZONE&&unhappyLocked(c,side))return true; // review Dec 22 (f32c200f)
   // Shield Bash: only Defense Position monsters attack.
   if(c.location===L.MZONE&&(c.position&1)&&relic(side,'cursed_shield_bash'))return true;
   // Flash Assailant loses 400 ATK/DEF per card in its controller's hand and
@@ -760,6 +769,9 @@ export function smartContext(e,p,L,prompt=null){
  // its 2800 Insect Queen for a 2300 Ultimate Insect LV5 beside two Army Ant Tokens (deck trace, 2026-11-07).
  const noTributeSummon=x=>/cannot be used as a Tribute for a Tribute Summon/i.test(e.cards.get(x.code)?.desc||'')||/^(?:Army Ant|Sheep|Ojama|Kuriboh) Token$/.test(name(x));
  function tributeWorth(c,setting=false){
+  // review Dec 22 (4b0a951b replay): a hand card from the prompt carries no Level; the hand's own copy has the current one, so
+  // Cost Down's -2 counts (Van'Dalgyon at Level 6 stayed in hand after Cost Down, its single Tribute on the field).
+  if(c.location===L.HAND&&c.level==null){const h=hand.find(x=>x.sequence===c.sequence&&x.code===c.code);if(h)c=h;}
   const n=name(c);
   // A God offered in the engine's normal-summon list is already a legal
   // three-Tribute summon. Do not reject it for ordinary strategic tradeoffs.
@@ -846,7 +858,9 @@ export function smartContext(e,p,L,prompt=null){
   if(activeLocks.some(x=>name(x)===n&&!same(x,c)))return -1;
   // Decks only run Gravity Bind and Messenger of Peace when they are the plan: activate whenever the opponent
   // has a stronger monster than the CPU's best (user, 2026-11-04).
-  if((n==='Gravity Bind'||n==='Messenger of Peace')&&enemy.length&&Math.max(0,...enemy.map(power))>Math.max(0,...own.map(power)))return 85;
+  // review Dec 22 (f510a580): only when the lock stops that stronger monster (a Set one may be anything): Gravity Bind went up
+  // against a lone Spirit Reaper (Level 3).
+  if((n==='Gravity Bind'||n==='Messenger of Peace')&&enemy.some(x=>power(x)>Math.max(0,...own.map(power))&&(!face(x)||blockedBy(x,1-p,c))))return 85;
   // Blast Magician recheck 2026-12-14 (Xaddgx's note: Messenger of Peace goes up in Main Phase 2 even when we hold the
   // strongest monster, if Blast Magician is on the field): beside our face-up Spell Counter collector it is one more Spell
   // for the counters and keeps their bigger monsters off it. It waited in 48 of 49 such Main Phase 2s in 60 duels vs T1.
@@ -1369,6 +1383,9 @@ export function smartContext(e,p,L,prompt=null){
   const resource=resourceCost(c);if(!Number.isFinite(resource))return -1;
   // Its 700-point body cost is largely sunk when an opposing attacker will destroy it next turn.
   const cost=Math.max(0,resource-(doomedExiled?700:0));
+  // review Dec 22 (ef93c1f3): a Set card of ours that their chain destroys anyway (Harpie's Feather Duster, a Mystical Space
+  // Typhoon on it) costs nothing to use now: Ring of Destruction went down unused with their monster on the field.
+  if((e.activeChain||[]).length&&c.location===L.SZONE&&!face(c)&&!wipes.has(n)&&setCardThreatened(c)&&targets.some(t=>t.controller!==p))return 95;
   // If a legal board wipe is already worth spending, do not start that same
   // chain with Trap Hole and then spend both on the summoned monster.
   if(['Trap Hole','Bottomless Trap Hole'].includes(n)){
@@ -1622,6 +1639,9 @@ export function smartContext(e,p,L,prompt=null){
   // the field under the Wheel (500 damage a turn) instead of returning to the hand. A monster of ours held by their
   // Spellbinding Circle, Shadow Spell, Nightmare Wheel and the like gets no Equip Card.
   if((target.controller??p)===p&&target.location===L.MZONE){const lock=e.attackLocks?.get?.(`${p}:${target.sequence}`);if(lock&&theirBack.some(x=>face(x)&&same(x,lock)))return false;}
+  // review Dec 22 (2f6f8da5): nor one of ours under their Equip Card that stops it attacking (Mask of the Accursed, Paralyzing
+  // Potion, Flint): Dark Energy went on an Archfiend Soldier that their Mask of the Accursed held (and burned us 500 a turn with).
+  if((target.controller??p)===p&&target.location===L.MZONE&&theirBack.some(x=>face(x)&&enabled(x)&&same(x.equipCard||x.equip_card,target)&&/(?:equipped monster|monster equipped with this card) cannot attack\.|cannot change its battle position or declare an attack/i.test(e.cards.get(x.code)?.desc||'')))return false;
   // A face-up Frontier Wiseman negates and destroys a Spell that targets its controller's Warrior (flag 6647ca22).
   if((data(source).type&2)&&race(target)==='Warrior'&&q(target.controller??p,L.MZONE).some(x=>x&&enabled(x)&&name(x)==='Frontier Wiseman'))return false;
   // Equipping your own Spirit Reaper destroys it, and the Equip Card with it (behaviour flag 2026-11-06).
@@ -1759,6 +1779,15 @@ export function smartContext(e,p,L,prompt=null){
   const need=Math.ceil((burn-e.lp[p]+1)/1000),spare=mine.filter(c=>!doomed.some(d=>same(d,c))).sort((a,b)=>backValue(a)-backValue(b));
   return doomed.length+spare.length>=need?[...doomed,...spare.slice(0,Math.max(0,need-doomed.length))]:doomed;
  }
+ // review Dec 22 (6256224c): an empty field of ours with the Normal Summon unused: the monster we take is the one Tribute a
+ // monster in hand needs, when that one beats every other monster of theirs, has a use of its own or stops their lethal attack
+ // next turn (Brain Control on Armed Dragon LV3 for Levia-Dragon - Daedalus against Horus LV6). Seven cards stayed in hand turn
+ // after turn. Its 800 LP are then worth paying (costSaves).
+ function stealForTribute(c){
+  if(!(e.player===p&&e.phase===4&&!own.length&&e.normalSummonTurn?.[p]!==e.turn&&!battleLocked))return false;
+  const top=Math.max(0,...enemy.filter(x=>!same(x,c)).map(power));
+  return hand.some(m=>{const v=projectedAttack(m,{equips:false});return (data(m).type&1)&&tributeNeed(m)===1&&v>=controlledAttack(c)+500&&(v>top||summonUtility(m)||nextTurnDamage()>=e.lp[p]&&nextTurnDamage(v)<e.lp[p]);});
+ }
  function temporaryControlValue(c,spellName){
   if(!controlTarget(c,spellName))return -1;
   if(spellName==='Brain Control'&&e.lp[p]<=1800)return -1;
@@ -1771,6 +1800,7 @@ export function smartContext(e,p,L,prompt=null){
   }
   // A currently legal tribute summon is a concrete use even after battle.
   if(openSummons().some(x=>effectiveLevel(x,true)>4&&tributeWorth(x)!==false&&(projectedAttack(x)>Math.max(0,...own.map(atk))||summonUtility(x))))return 10000+controlledAttack(c);
+  if(stealForTribute(c))return 10000+controlledAttack(c); // review Dec 22 (6256224c)
   if(e.player!==p||openingTurn||e.phase>=256||prompt?.to_bp===false||battleLocked)return -1;
   const rest=enemy.filter(x=>!same(x,c)),a={...c,controller:p,position:1},strength=controlledAttack(c);
   const usefulAttack=attackAllowed(a,!rest.length)&&!c.attack_count&&strength>0&&(!rest.length?battleDamage(strength)>0:rest.some(t=>face(t)&&strength>power(t)&&attackScore(a,t,{dmg:battleDamage((t.position&1)?strength-power(t):0)})>-99999));
@@ -2101,6 +2131,9 @@ export function smartContext(e,p,L,prompt=null){
   // monsters are worth more to them than ours are to us.
   if(n==='Skill Drain'){
    if([...back,...theirBack].some(x=>face(x)&&name(x)===n)||e.lp[p]<=2000)return -1;
+   // review Dec 22 (17e18c43): a Set Skill Drain their chain already destroys (Harpies' Hunting Ground) would pay 1000 LP to be
+   // face-up for a moment.
+   if(chain&&!face(c)&&setCardThreatened(c))return -1;
    // Anubis deck review, 2026-11-30: Andro Sphinx, Sphinx Teleia and Goblin Attack Force carry drawbacks, not effects to
    // keep, so they no longer count as ours to lose. In our Main Phase 1 before battle, Skill Drain also lets a Sphinx
    // summoned this turn attack (status 0x800 Normal / 0x40000000 Special Summoned this turn; checked in the real core) and
@@ -6940,8 +6973,8 @@ if(n==='Relinquished'&&effectsEnabled(p))return -1000000;let s=-Math.max(0,(def(
   function position(n,c){/* Cat's Ear Tribe face-up: in Attack Position an attacker made 200 ATK trades with it (it wins with The Seal of
    Orichalcos); in Defense Position its 100 DEF loses (Cats deck review, 2026-12-08). */if(n==="Cat's Ear Tribe"&&effectsEnabled(p))return true;/* Dandylion deck review (Xaddgx, 2026-12-08): Thousand-Eyes Restrict went to Defense Position in 22 of 25 Metamorphosis summons. While its effect works no other monster can attack it, and it takes the stats of the monster it absorbs: Attack Position, to attack this turn. */if(n==='Thousand-Eyes Restrict'&&effectsEnabled(p)&&![...back,...theirBack].some(x=>enabled(x)&&name(x)==='Skill Drain'))return true;/* Lava Golem deck review, 2026-11-30: Lava Golem's own summon (no effect resolving) puts it on their field: in Defense Position they must spend a position change before it attacks us. Attack Position in our Main Phase 1 with Owner's Seal in hand, to take it back and attack with it at once (it cannot change position the turn it is Summoned). */if(n==='Lava Golem'&&!e.effect?.code)return e.player===p&&e.phase===4&&!openingTurn&&!spellNegated&&e.lp[p]>2000&&hand.some(x=>name(x)==="Owner's Seal");if(c&&attackLocked({...c,position:1},true))return true;/* Rescue Cat's two Beasts are destroyed in the End Phase whatever their position, and the Cat is only used on our turn: Attack Position lets them hit (Rescue Cat OTK deck review, 2026-11-30: 11 went to Defense, a Milus Radiant of the OTK among them). */if(c&&e.player===p&&e.phase===4&&e.effect?.player===p&&e.name?.(e.effect.code)==='Rescue Cat'&&projectedAttack(c)>0)return true;if(c&&directLethalSummon(c))return true;/* flag Dec 15c (f08698cd, cpu-watch): Lonefire Blossom brought Dandylion (300/300) out in Attack Position, where it only hands them battle damage; its job is to leave the field (two Fluff Tokens), which it does as well in Defense Position (preferSet Sets it for the same reason). */if(n==='Dandylion')return false;if(n==='Relinquished'&&effectsEnabled(p)&&!openingTurn&&e.phase===4&&back.length<5&&!attackBlocked(c,p,true)){const target=enemy.filter(face).sort((a,b)=>atk(b)-atk(a))[0];if(target&&atk(target)>0&&atk(target)>Math.max(0,...enemy.filter(x=>!same(x,target)).map(power)))return true;}const safe=c&&saferPosition(c);if(safe!==null&&safe!==undefined)return safe;if(c&&(data(c).type&0x200000)&&atk(c)<1000)return false;if(n==='Spirit Reaper')return reaperDirectReady(c);if(n==='Reaper on the Nightmare'&&effectsEnabled(p))return directAttackNow(c);if(c&&attackBlocked(c,p,true)){const attackers=enemy.filter(x=>face(x)&&(x.position&1)).map(atk),attack=projectedAttack(c),defense=projectedDefense(c);return attack>=defense&&attackers.every(value=>value<=attack);}if(n==='Shining Angel')return true;if(n==="Queen's Double")return true;if(n==='Reflect Bounder')return true;return null;}
   const deckOutClock={myDeck,oppDeck,myExpectedDraws,oppExpectedDraws,myDeckOutTurns,oppDeckOutTurns,mode:deckOutMode};
-  return modHints().wrap({handFloor/* flag Dec 20b */,lockedWall,
+  return modHints().wrap({handFloor/* flag Dec 20b */,lockedWall,unhappyLocked:c=>unhappyLocked(c,p)/* review Dec 22 (f32c200f) */,
   // flag Dec 20b (52c3267c): Jinzo is worth its Tribute before the attack while they have a Set card or a face-up Trap: Slate
   // Warrior attacked alone into a Set Sakuretsu Armor with Jinzo in hand (empty field, under the +1000 ATK upgrade bar).
-  tributeForEffect:c=>name(c)==='Jinzo'&&effectsEnabled(p)&&theirBack.some(x=>!face(x)||(data(x).type&4)&&!x.is_disabled),revivePickBonus,costSaves:c=>name(c)==='Dimension Fusion'&&e.player===p&&!own.length&&dfSaves(0)/* flag Dec 20b */,dnaTransplantAttribute,forcedBattle,forcedCost,backfireFinishes,battleFodder,probeAttack,auraValue,forcedLoser,fusionReviveMaterial,openingTurn,lavaGolemTrade,lavaTributeScore,targetValue,guardedRaider,directCapable,directLethalSummon,wanghuDestroys,wallPayment,necrossPlan:necross,necrossSetFirst,necrossPieceSet,swings,halfDamage,attacksAll,attackReadyValue,ritualMaterialCost,attackNowSummon,sharePainPrice,lethalClear,lpCost,lethalCost,lethalUpkeep,releaseUpkeep,coinRedo,ownLossPick,statSources,attackLocked,betterPosition,battleProof,holdHandForBattle,comboChoice:useful=>combos.choose(useful),burnPlan:combos.burnPlan,battleLine:ready=>combos.battleLine(ready),readyAttackers:()=>activeAttackers(p).filter(c=>!c.attack_disabled&&!(c.attack_count>0)),virusRace,attackOpportunity,hiddenDefense,planDamage,battleBeforeSummon,cyberJarFlipUseful,handLimitScore,discardBenefit,handLoss,coffinMonsterLoss,resourceOption,pantherTributeAllowed,pantherTributeCost,combatPower,clearedLane,replayRule,incomingDamage,saferPosition,battleDamage,healingAllowed,effectsEnabled,reaperDirectReady,reaperBattleReady,setAllowed:c=>deck.setAllowed(c)&&!(name(c)==='Shrink'&&e.player===p&&e.phase===4&&prompt?.to_bp===true)/* A Set Shrink cannot be used this turn: keep it in hand through Main Phase 1 for the attack line (cpu-combos battleLine) and Set it in Main Phase 2 (Paul McGregor deck review, 2026-11-28). */,setScore:deck.setScore,summonUtility,attackBlocked,unaffectedTarget,tributeWorth,projectedAttack,projectedDefense,projectedAttributes:c=>[...fieldAttributes(c,p)],activation,expendable,ritualReady,fusionReady,threat,LOCK,preferSet,summonScore,specialOk,flipUseful,pierce,attackBackfires,attackAllowed,attackScore,tributeAdj,targetScore,position,suicideScore,deckOutClock,optionalDrawSafe,optionalMillSafe,spiritStays,sleepFlips});
+  tributeForEffect:c=>name(c)==='Jinzo'&&effectsEnabled(p)&&theirBack.some(x=>!face(x)||(data(x).type&4)&&!x.is_disabled),revivePickBonus,costSaves:c=>name(c)==='Dimension Fusion'&&e.player===p&&!own.length&&dfSaves(0)/* flag Dec 20b */||name(c)==='Brain Control'&&e.lp[p]>800&&enemy.some(x=>face(x)&&controlTarget(x,'Brain Control')&&stealForTribute(x))/* review Dec 22 (6256224c) */,dnaTransplantAttribute,forcedBattle,forcedCost,backfireFinishes,battleFodder,probeAttack,auraValue,forcedLoser,fusionReviveMaterial,openingTurn,lavaGolemTrade,lavaTributeScore,targetValue,guardedRaider,directCapable,directLethalSummon,wanghuDestroys,wallPayment,necrossPlan:necross,necrossSetFirst,necrossPieceSet,swings,halfDamage,attacksAll,attackReadyValue,ritualMaterialCost,attackNowSummon,sharePainPrice,lethalClear,lpCost,lethalCost,lethalUpkeep,releaseUpkeep,coinRedo,ownLossPick,statSources,attackLocked,betterPosition,battleProof,holdHandForBattle,comboChoice:useful=>combos.choose(useful),burnPlan:combos.burnPlan,battleLine:ready=>combos.battleLine(ready),readyAttackers:()=>activeAttackers(p).filter(c=>!c.attack_disabled&&!(c.attack_count>0)),virusRace,attackOpportunity,hiddenDefense,planDamage,battleBeforeSummon,cyberJarFlipUseful,handLimitScore,discardBenefit,handLoss,coffinMonsterLoss,resourceOption,pantherTributeAllowed,pantherTributeCost,combatPower,clearedLane,replayRule,incomingDamage,saferPosition,battleDamage,healingAllowed,effectsEnabled,reaperDirectReady,reaperBattleReady,setAllowed:c=>deck.setAllowed(c)&&!(name(c)==='Shrink'&&e.player===p&&e.phase===4&&prompt?.to_bp===true)/* A Set Shrink cannot be used this turn: keep it in hand through Main Phase 1 for the attack line (cpu-combos battleLine) and Set it in Main Phase 2 (Paul McGregor deck review, 2026-11-28). */,setScore:deck.setScore,summonUtility,attackBlocked,unaffectedTarget,tributeWorth,projectedAttack,projectedDefense,projectedAttributes:c=>[...fieldAttributes(c,p)],activation,expendable,ritualReady,fusionReady,threat,LOCK,preferSet,summonScore,specialOk,flipUseful,pierce,attackBackfires,attackAllowed,attackScore,tributeAdj,targetScore,position,suicideScore,deckOutClock,optionalDrawSafe,optionalMillSafe,spiritStays,sleepFlips});
 }
