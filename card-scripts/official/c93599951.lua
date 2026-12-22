@@ -6,7 +6,10 @@ function s.initial_effect(c)
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_ACTIVATE)
 	e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
-	e1:SetCode(EVENT_FREE_CHAIN)
+	-- "When an opponent's monster declares an attack": only in the chain that answers the declaration, like Negate Attack.
+	-- As a free-chain card a second copy was activated on the same attack in a new chain after the first one resolved
+	-- (flag ec729c9e, review Dec 22).
+	e1:SetCode(EVENT_ATTACK_ANNOUNCE)
 	e1:SetCondition(s.condition)
 	e1:SetTarget(s.target)
 	e1:SetOperation(s.activate)
