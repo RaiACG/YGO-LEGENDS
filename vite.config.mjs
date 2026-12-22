@@ -42,6 +42,8 @@ const styles = {
 
 export default defineConfig({
   root: "android/web",
+  // Not in android/web/node_modules: everything in android/web ships.
+  cacheDir: path.resolve("temp/vite"),
   plugins: [vendoredSourceMaps, styles],
   // The client is served as-is: no npm dependencies to pre-bundle, and its vendored files load at runtime.
   optimizeDeps: { noDiscovery: true, include: [] },

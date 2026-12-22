@@ -4,7 +4,7 @@ cards (same layout fractions): a donor of the right frame, Level and Attribute g
 moth card gives the illustration; the name, type line, text and ATK/DEF are painted over and written fresh. No rainbow
 marks: these are custom cards, not randomized ones. The Moth Token is Petit Moth turned into a token card (user).
 
-Usage: python tools/make_moth_lv_card_art.py   (writes assets/cards/<id>.jpg; card text comes from the data files)
+Usage: python tools/make_moth_lv_card_art.py   (writes assets/img/cards/<id>.jpg; card text comes from the data files)
 """
 
 import json

@@ -6,7 +6,7 @@ Set VERSION, then run `Build Android and Web.cmd`, or use `python/python.exe -B 
 
 Release check (every version): the main menu footer must show `v<VERSION>` at the bottom-left. It reads the build-generated `android/web/src/generated/replay-version.js`, which `tools/build_android.py` refreshes from `VERSION`; never hard-code the label. Verify the displayed version in both the Android release candidate and the web release candidate before publishing.
 
-Building needs the Node packages (`npm ci`, once per checkout): Sass compiles the stylesheets in `android/web/styles`, and Vite bundles the client.
+Set up once per checkout: a virtual environment for Python (`python -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements-dev.txt`; the folder is not in git) and the Node packages (`npm ci`). Sass compiles the stylesheets in `android/web/styles`, and Vite bundles the client.
 
 ## What packaging changes
 

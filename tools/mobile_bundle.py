@@ -78,7 +78,7 @@ def web_files(root):
         if p.suffix == ".tmp":
             continue
         if any(
-            part.startswith("ai-backup-") or part == "__pycache__"
+            part.startswith("ai-backup-") or part in ("__pycache__", "node_modules")
             for part in relative.parts
         ):
             continue

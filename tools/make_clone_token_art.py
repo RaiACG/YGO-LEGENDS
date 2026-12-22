@@ -5,7 +5,7 @@ Token (the relics copy the monster's Attribute and Level), the illustration is t
 and the name, type line and text are drawn by tools/make_moth_lv_card_art.py's make(). ATK/DEF print "?" like the
 official token: the relics set them. Its text comes from data/custom-tokens.json.
 
-Usage: python tools/make_clone_token_art.py   (writes assets/cards/190000059.jpg)
+Usage: python tools/make_clone_token_art.py   (writes assets/img/cards/190000059.jpg)
 """
 
 import json

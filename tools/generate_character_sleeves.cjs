@@ -140,7 +140,7 @@ const css = `*{box-sizing:border-box}html,body{margin:0;background:#000}
           type: "jpeg",
           quality: 88,
         });
-      console.log("Wrote assets/sleeves/" + row.slug + ".jpg");
+      console.log("Wrote assets/img/sleeves/" + row.slug + ".jpg");
     }
   } finally {
     await browser?.close();

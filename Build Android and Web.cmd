@@ -2,9 +2,10 @@
 setlocal
 cd /d "%~dp0"
 
-rem Use the project's own Python in python\ when it is there, otherwise one installed on this PC.
+rem Use the project's virtual environment (.venv), or its own Python in python\, otherwise one installed on this PC.
 set "PYTHON="
-if exist "%~dp0python\python.exe" set PYTHON="%~dp0python\python.exe"
+if exist "%~dp0.venv\Scripts\python.exe" set PYTHON="%~dp0.venv\Scripts\python.exe"
+if not defined PYTHON if exist "%~dp0python\python.exe" set PYTHON="%~dp0python\python.exe"
 if not defined PYTHON (where py >nul 2>nul && set "PYTHON=py -3")
 if not defined PYTHON (where python >nul 2>nul && set "PYTHON=python")
 if not defined PYTHON (

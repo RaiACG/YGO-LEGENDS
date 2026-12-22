@@ -162,6 +162,20 @@ def _named_cards(scripts):
     }
 
 
+def client_code(web, kinds=(".js",)):
+    """The client's own files: at the root, in public/ and, for the modules, in every folder of src/."""
+    web = Path(web)
+    found = [
+        p
+        for files in (web.glob("*"), (web / "public").glob("*"), (web / "src").rglob("*"))
+        for p in files
+        if p.suffix in kinds and p.is_file()
+    ]
+    if ".js" in kinds and not any((web / "src") in p.parents for p in found):
+        raise RuntimeError(f"No client modules in {web / 'src'}: what they name would be left out of the build.")
+    return found
+
+
 def duel_card_ids(web, engine_data, scripts):
     """Every card a duel can reach, starting from everything the game and its catalogs mention."""
     web = Path(web)
@@ -169,7 +183,7 @@ def duel_card_ids(web, engine_data, scripts):
     for path in [
         web / "public" / "content.json",
         web / "public" / "campaign-files.json",
-        *web.glob("*.js"),
+        *client_code(web),
         *(ROOT / "assets/data/decks").glob("*.ydk"),
         *(ROOT / "multiplayer/cloudflare").glob("*.json"),
     ]:
@@ -258,9 +272,7 @@ def unused_textures(web):
     web = Path(web)
     sources = "".join(
         p.read_text(encoding="utf8", errors="ignore")
-        for folder in (web, web / "public")
-        for p in [*folder.glob("*.js"), *folder.glob("*.css"), *folder.glob("*.html")]
-        if p.name not in ("scripts.json", "engine-data.json")
+        for p in client_code(web, (".js", ".css", ".html"))
     )
     # Paths in the app: public/ ships at its root.
     return {

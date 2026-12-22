@@ -170,7 +170,7 @@ def main(locales, art):
             era.append(card)
         if cid not in have_exc:
             exceptions.append(card)
-        for folder in ("assets/cards", "runtime/pics"):
+        for folder in ("assets/img/cards", "runtime/pics"):
             target = ROOT / folder / f"{cid}.jpg"
             if not target.exists():
                 shutil.copyfile(Path(art) / f"{cid}.jpg", target)

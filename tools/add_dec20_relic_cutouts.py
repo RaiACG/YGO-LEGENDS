@@ -1,7 +1,7 @@
 """Nori's and Deds' relic cutouts of Dec 15-20 (Discord #Relic Cutouts, after the Dec 14 round). The user, Dec 20:
 "apply the new cutouts from the discord thread for cutouts to the game". Each relic below still showed a square card
 crop; its cut is fitted onto a 500x500 transparent square (longest side 486, centred, the Dec 10 recipe), saved as
-assets/relics/<Relic name>.png and listed in data/relic-custom-art.json; the old crop is removed and old patch notes
+assets/img/relics/<Relic name>.png and listed in data/relic-custom-art.json; the old crop is removed and old patch notes
 (data/patch-notes, the source, and the built android/web/patch-notes) point to the cutout.
 The user's pick (Dec 20: "use the deds emblem on skin, ignore the rest that is waiting for my pick"): Scorpion Emblem
 shows Deds' scorpion emblem on a piece of skin (Dec 17) instead of Don Zaloog, whose picture stays on Don Zaloog's

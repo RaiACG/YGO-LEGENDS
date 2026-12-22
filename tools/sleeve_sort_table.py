@@ -88,7 +88,7 @@ def slug(name):
 def picture(key, sleeve=None):
     """The sleeve's picture, as android/web/src/cosmetics/sleeves.js sleeveImage names it (source first, then the web copy)."""
     rel = f"sleeves/cards/{key}.jpg" if sleeve is not None else f"sleeves/{key}.jpg"
-    for base in (ROOT / "assets", ROOT / "android/web/public/assets"):
+    for base in (ROOT / "assets/img", ROOT / "android/web/public/assets"):
         if (base / rel).exists():
             return base / rel
     return None
@@ -170,7 +170,7 @@ def git_dates(card_ids, duelist_slugs):
             "--format=%ad",
             "--date=short",
             "--",
-            f"assets/sleeves/{name}.jpg",
+            f"assets/img/sleeves/{name}.jpg",
         ).split()
         if out:
             dates[key] = out[-1]

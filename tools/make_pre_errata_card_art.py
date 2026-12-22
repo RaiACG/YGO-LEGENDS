@@ -11,7 +11,7 @@ doesn't fit. Monsters keep their scan's type line and ATK/DEF; a pre-errata.json
 "[Machine/Union]") or "atk"/"def" has those redrawn as well. Every type line and ATK/DEF of the current entries
 matches its scan, so none is redrawn today.
 
-Relic pictures (assets/relics) are crops of the illustration only, so they need nothing either. Running it again
+Relic pictures (assets/img/relics) are crops of the illustration only, so they need nothing either. Running it again
 repaints the same text. tools/build_android.py --sync-only then ships the new pictures (its scans are copied when
 newer).
 

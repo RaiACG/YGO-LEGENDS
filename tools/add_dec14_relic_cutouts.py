@@ -1,7 +1,7 @@
 """Nori's and Deds' relic cutouts of Dec 13-14 (Discord #Relic Cutouts, 19:31 Dec 13 to 10:06 UTC Dec 14), made for the
 dev's "Relic cutouts: status after Dec 13" sheet of relics still showing a square card crop. Each card id maps to the
 one relic showing that card's art; the cut is fitted onto a 500x500 transparent square (longest side 486, centred, the
-Dec 10 recipe), saved as assets/relics/<Relic name>.png and listed in data/relic-custom-art.json; the old square crop
+Dec 10 recipe), saved as assets/img/relics/<Relic name>.png and listed in data/relic-custom-art.json; the old square crop
 is removed and old patch notes point to the cutout.
 Not used here (the user picks): cuts that would replace art a relic already has (Scorpion Emblem, Harpie Feather,
 Speed Duelist, Phoenix Feather), Deds' full-frame Sudden Death pictures, and the other versions noted below.

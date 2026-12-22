@@ -1,6 +1,6 @@
 """Nori's relic cutouts of Dec 13 (Discord #Relic Cutouts, 15:39-18:39 UTC). The user, Dec 13: "add all the new
 cutouts that were submitted". Each card id maps to the one relic showing that card's art; the cut is fitted onto a
-500x500 transparent square (longest side 486, centred, the Dec 10 recipe), saved as assets/relics/<Relic name>.png and
+500x500 transparent square (longest side 486, centred, the Dec 10 recipe), saved as assets/img/relics/<Relic name>.png and
 listed in data/relic-custom-art.json; the old square crop is removed and old patch notes point to the cutout.
   python/python.exe -B tools/add_dec13_relic_cutouts.py <Discord export images folder>
 """

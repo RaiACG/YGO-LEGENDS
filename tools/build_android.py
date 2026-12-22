@@ -424,7 +424,7 @@ def sync():
             "variant-"
         )
         # Card sleeves only cover small face-down cards: shipped at half size, 307 px tall (user, 2026-11-20). The Rainbow
-        # strip keeps its three-sleeve width. Sources in assets/sleeves stay full size for the generators.
+        # strip keeps its three-sleeve width. Sources in assets/img/sleeves stay full size for the generators.
         sleeve = relative.parts[0] == "sleeves"
         # Booster art is drawn at most 330 px tall, so packs ship at 300x600; the meerkat ships on an exact 512x512 canvas (user, 2026-12-07).
         pack = relative.parts[0] == "packs"

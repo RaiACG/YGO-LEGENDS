@@ -167,7 +167,7 @@ const css = `*{box-sizing:border-box}html,body{margin:0;background:#000}
           quality: 88,
         });
     }
-    console.log(`Wrote ${rows.length} sleeves to assets/sleeves/cards`);
+    console.log(`Wrote ${rows.length} sleeves to assets/img/sleeves/cards`);
   } finally {
     await browser?.close();
     server.close();

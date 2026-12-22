@@ -1,7 +1,7 @@
 """Card picture for the Dandelion Token (user, 2026-11-24): Dandylion's illustration on the token frame the Moth Token
 uses, drawn by tools/make_moth_lv_card_art.py's make(). Its text comes from data/custom-tokens.json.
 
-Usage: python tools/make_plant_token_art.py   (writes assets/cards/190000058.jpg)
+Usage: python tools/make_plant_token_art.py   (writes assets/img/cards/190000058.jpg)
 """
 
 import json

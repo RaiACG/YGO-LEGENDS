@@ -6,7 +6,7 @@ boss beaten) and 'lostEarly' (a run lost before the first boss was beaten). Cred
 
 Card art (his 13 px frame trimmed) goes to tools/sleeve-art/cards/<id>.webp for tools/generate_card_sleeves.cjs.
 Card backs with their own border (manga, anime and God backs) are 'prebuilt': resized straight to
-assets/sleeves/cards/<id>.jpg. Usage: python tools/add_dec7_deds_sleeves.py <folder the .rar was extracted to>.
+assets/img/sleeves/cards/<id>.jpg. Usage: python tools/add_dec7_deds_sleeves.py <folder the .rar was extracted to>.
 Rows that already exist are skipped, so it is safe to run again. Then:
 runtime/ai/node.exe tools/generate_card_sleeves.cjs --only <ids printed>."""
 

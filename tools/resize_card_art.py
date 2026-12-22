@@ -10,7 +10,7 @@ manifest = ROOT / "temp/card-art-75-percent.json"
 records = json.loads(manifest.read_text(encoding="utf-8")) if manifest.exists() else {}
 before = after = changed = 0
 for folder in [
-    "assets/cards",
+    "assets/img/cards",
     "runtime/pics",
     "android/web/public/assets/cards",
     "ios/ShadowRun/web/assets/cards",
