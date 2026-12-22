@@ -1,0 +1,632 @@
+/* Team chat in 2v2 Draft rooms and spectator chat (user, 2026-12-08): a Team/All switch before the text box (pastel
+   blue while Team is on), a bracketed [Team] / [Spectator] tag before the name, a blue edge on team lines. */
+.online-chat-form .online-chat-channel {
+  min-width: 58px;
+  padding: 0 10px;
+}
+.online-chat-form .online-chat-channel[hidden] {
+  display: none;
+}
+.online-chat-form .online-chat-channel[aria-pressed="true"] {
+  background: #bcdff6;
+  color: #10283a;
+  border-color: #bcdff6;
+}
+.online-chat-tag {
+  color: #bcdff6;
+  font-weight: 700;
+}
+.online-chat-tag::before {
+  content: "[";
+}
+.online-chat-tag::after {
+  content: "]";
+}
+.online-chat-messages li.team {
+  box-shadow: inset 3px 0 0 #bcdff6;
+}
+.online-chat-messages li.spectator {
+  background: #26313b;
+}
+.online-chat-messages li.pending {
+  opacity: 0.6;
+}
+.online-chat-text {
+  white-space: pre-wrap;
+}
+.online-chat-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.online-chat-note[hidden] {
+  display: none;
+}
+.online-chat-note button {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+.online-chat-form input:disabled,
+.online-chat-form button:disabled {
+  opacity: 0.55;
+}
+@keyframes online-chat-pulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.45);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.online-chat-badge.pulse {
+  animation: online-chat-pulse 0.45s ease-out 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .online-chat-badge.pulse {
+    animation: none;
+  }
+}
+/* Tag shop, short landscape screens (user, 2026-11-30: "keep this above the buy button just make the buy button smaller
+   instead so it doesn't clip"): Edit deck sits 16px + the BUY width above the counter's bottom, but BUY's three lines
+   (BUY, price, Waiting…) made it taller than wide, so the two overlapped and "Waiting" was cut. BUY is held square
+   again with tighter lines, so Edit deck stays above it with a gap. Layout only. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .tag-shop .shop-counter .shop-buy {
+    height: clamp(57px, 7vw, 85px);
+    min-height: 0;
+    padding: 3px 0;
+    gap: 1px;
+    overflow: hidden;
+  }
+  .tag-shop .shop-counter .shop-buy > b {
+    font-size: clamp(12px, 1.6vw, 20px);
+    line-height: 1;
+  }
+  .tag-shop .shop-counter .shop-buy > span {
+    line-height: 1;
+    gap: 2px;
+  }
+  .tag-shop .shop-counter .shop-buy img {
+    width: 14px;
+    height: 14px;
+  }
+  .tag-shop .shop-counter .shop-buy small {
+    font-size: 8.5px;
+    line-height: 1.1;
+    white-space: nowrap;
+    letter-spacing: 0;
+  }
+}
+
+/* Draft Duels "Starter relics" (2026-12-01): the starter relic beside its label in the character select, and in the corner
+   of each lobby portrait. A random starter (Ryou Bakura's Fortune's Favorite) is a "?" tile. */
+.draft-starter-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.draft-starter-set {
+  justify-content: center;
+  margin-top: 3px;
+}
+.draft-starter-random b {
+  font-size: 18px;
+  line-height: 1;
+}
+.tag-player-portrait .draft-starter-set {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  margin: 0;
+  z-index: 1;
+}
+.tag-player-portrait .draft-starter-set img {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  object-position: center;
+}
+/* Discord Dec 1: delete a saved deck from My decks (cpu-viewer.js); an empty deck is greyed, not disabled, so its x works. */
+.character-select-page .portrait.cpu-own-deck > .cpu-own-delete {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  left: auto;
+  bottom: auto;
+  padding: 0;
+  min-height: 0;
+  z-index: 3;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #0b1a22ee;
+  color: #ffffff;
+  border: 1px solid rgba(var(--ui-accent-rgb), 0.53);
+  font:
+    700 16px/1 Arial,
+    sans-serif;
+  cursor: pointer;
+}
+.character-select-page .portrait.cpu-own-deck > .cpu-own-delete:hover,
+.character-select-page .portrait.cpu-own-deck > .cpu-own-delete:focus-visible {
+  background: #8a2338;
+  border-color: #ff9aa8;
+}
+.cpu-own-deck.cpu-own-unplayable {
+  opacity: 0.55;
+  cursor: default;
+}
+.cpu-own-delete-confirm .cpu-own-delete-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+/* Kaiba Hologram keeps its pre-pastel colours (user, Dec 1): the blue fills the pastel pass changed, at their old values.
+   :where() keeps the base specificity, so states (:hover, :active) and !important rules still win as before. */
+:where(:root[data-duel-theme="kaiba-hologram"]) .phases button.active {
+  background: #98def3;
+  color: #168a8e;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) #chain-hold:active {
+  background: #76d1ed;
+}
+:where(:root[data-duel-theme="kaiba-hologram"])
+  .purchase-check[aria-checked="true"] {
+  background: #59afc9;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .draft-tabs button.active {
+  background: #2f708a;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .shop-next {
+  background: #4faec7;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .shop-next:active {
+  background: #77cce6;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .gallery-portrait-art,
+:where(:root[data-duel-theme="kaiba-hologram"]) .gallery-backdrop-art {
+  background: radial-gradient(circle at 50% 35%, #1d4452, #07161d);
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .cpu-tier-tabs .active {
+  background: #316579;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .shop-edit-deck {
+  background: #7bc7de;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .shop-edit-deck:hover,
+:where(:root[data-duel-theme="kaiba-hologram"]) .shop-edit-deck:focus-visible {
+  background: #a6e2f4;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .tag-lock-in > .tag-edit-deck {
+  background: #7bc7de;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .tag-choose-opponent > span {
+  background: #60bedb;
+  background: linear-gradient(
+    120deg,
+    rgba(52, 181, 233, 0.8),
+    rgba(26, 172, 230, 0.8) 65%,
+    rgba(78, 191, 235, 0.8)
+  );
+}
+:where(:root[data-duel-theme="kaiba-hologram"])
+  .tag-choose-opponent:hover
+  > span,
+:where(:root[data-duel-theme="kaiba-hologram"])
+  .tag-choose-opponent:focus-visible
+  > span {
+  background: #c0ebf8;
+  background: linear-gradient(
+    120deg,
+    rgba(80, 191, 236, 0.8),
+    rgba(39, 177, 231, 0.8)
+  );
+}
+:where(:root[data-duel-theme="kaiba-hologram"])
+  .effect-icon-grid
+  [aria-pressed="true"] {
+  background: #285e74;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .reaction-buttons button,
+:where(:root[data-duel-theme="kaiba-hologram"]) .reaction-orb {
+  background: #36afdfe8;
+}
+:where(:root[data-duel-theme="kaiba-hologram"])
+  .field-reaction
+  .reaction-buttons
+  button {
+  background: rgba(35, 157, 205, 0.9);
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .duel-decision-icon {
+  background: rgba(35, 157, 205, 0.9);
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) input.switch:checked {
+  background: #4aa1bb;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) input.switch:checked::after {
+  background: #d6f0fb;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .cde footer > button {
+  background: #267594;
+}
+:where(:root[data-duel-theme="kaiba-hologram"])
+  .cpu-category-tabs
+  button[aria-pressed="true"] {
+  background: #327894;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .variant-selector .active {
+  background: #326376;
+}
+:where(:root[data-duel-theme="kaiba-hologram"])
+  .draft-scroll
+  .cardbtn
+  .new-card-marker {
+  background: #abe4f6;
+}
+:where(:root[data-duel-theme="kaiba-hologram"])
+  :where(html:not(.classic-field))
+  .phases
+  button.active {
+  background: linear-gradient(#d4f1fa, #6acbe9);
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .sc-key {
+  background: #94ddf2;
+}
+:where(:root[data-duel-theme="kaiba-hologram"])
+  #sc-tab-all:checked
+  ~ .sc-tabs
+  [for="sc-tab-all"],
+:where(:root[data-duel-theme="kaiba-hologram"])
+  #sc-tab-summon:checked
+  ~ .sc-tabs
+  [for="sc-tab-summon"],
+:where(:root[data-duel-theme="kaiba-hologram"])
+  #sc-tab-battle:checked
+  ~ .sc-tabs
+  [for="sc-tab-battle"],
+:where(:root[data-duel-theme="kaiba-hologram"])
+  #sc-tab-cards:checked
+  ~ .sc-tabs
+  [for="sc-tab-cards"],
+:where(:root[data-duel-theme="kaiba-hologram"])
+  #sc-tab-feats:checked
+  ~ .sc-tabs
+  [for="sc-tab-feats"] {
+  background: #94ddf2;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .sc-tiers li.got {
+  background: #94ddf2;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .pick-chips button.active {
+  background: #94ddf2;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .next-level-shine {
+  background: linear-gradient(
+    135deg,
+    #12688a,
+    #64cdec 22%,
+    #daf3fb 42%,
+    #7bd5f0 58%,
+    #16759a
+  );
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) button.tag-trade-vote {
+  background: linear-gradient(#98def3, #5ccbed);
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .pack-fav[aria-pressed="true"] {
+  background: radial-gradient(circle at 40% 35%, #daf3fb, #6dcae6 70%);
+}
+:where(:root[data-duel-theme="kaiba-hologram"])
+  .relic-lock[aria-pressed="true"] {
+  background: radial-gradient(circle at 40% 35%, #daf3fb, #6dcae6 70%);
+}
+:where(:root[data-duel-theme="kaiba-hologram"])
+  .pack-fav-toggle[aria-pressed="true"] {
+  background: linear-gradient(#5db3ce, #26718f);
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .related-tab-count {
+  background: #89d0e5;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .stack-pips i.on {
+  background: #95ddf3;
+}
+:where(:root[data-duel-theme="kaiba-hologram"])
+  .tag-trade
+  .cardbtn
+  small.trade-requested {
+  background: #98def3;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .attack-drag-arrow.on-target i {
+  background: #a3e2f5;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .mark-all-confirm .primary {
+  background: #2c728a;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .survey-banner {
+  background: linear-gradient(120deg, #0f4a5c, #14303a);
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .cheat-tabs button.active {
+  background: #6ad0ee;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .cheat-chips button.active,
+:where(:root[data-duel-theme="kaiba-hologram"]) .cheat-copies button.active {
+  background: #6ad0ee;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .online-chat-messages li {
+  background: #173b4c;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .cpu-item.on {
+  background: #1f6f8caa;
+}
+:root[data-duel-theme="kaiba-hologram"] :is(.cursed-reward, .cursed-options) {
+  --ui-accent: #4fe1ff;
+  --ui-accent-rgb: 79, 225, 255;
+}
+
+/* UI decisions 2026-12-01 (developer). A mandatory effect's card choice: its card pops up for 2 seconds, never in the way
+   (selection-feedback.js forcedSourceArt). The locked Battle Phase button passes taps to its row, which says why in the
+   top-right toast (mobile.js battlePhaseNotice). */
+.phases button[data-phase="8"]:disabled,
+.phases button[data-phase="256"]:disabled,
+.phases button[data-phase="512"]:disabled {
+  pointer-events: none;
+}
+/* Mods (mod-manager.js, 2026-12-01): an icon under the Discord icon opens the Mod Manager. */
+.mods-button {
+  position: absolute;
+  top: calc(max(12px, var(--safe-top)) + 46px);
+  left: max(12px, var(--safe-left));
+  z-index: 25;
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  color: #c7cbff;
+  background: #111b2ecc;
+  border: 0;
+  border-radius: 10px;
+}
+.mods-button svg {
+  width: 100%;
+  height: 100%;
+}
+.title .mods-button:hover {
+  background: #1d3b47;
+}
+.mods-count {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #bcdff6;
+  color: #0c1824;
+  font: 700 11px/17px sans-serif;
+  text-align: center;
+}
+.mod-manager {
+  display: grid;
+  gap: 10px;
+  max-width: min(720px, 92vw);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mod-manager .actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mod-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-height: min(56vh, 520px);
+  overflow: auto;
+}
+.mod-row {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 10px;
+  border-radius: 8px;
+  background: #0c1824cc;
+  border: 1px solid #53798466;
+}
+.mod-row.off {
+  opacity: 0.62;
+}
+.mod-row p {
+  margin: 4px 0;
+}
+.mod-main {
+  min-width: 0;
+}
+.mod-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 46%;
+}
+.mod-actions button {
+  min-height: 0;
+  padding: 5px 9px;
+  font-size: 13px;
+}
+.mod-actions .hidden {
+  visibility: hidden;
+}
+.mod-manager .danger {
+  color: #ffb4b4;
+}
+.mod-options {
+  display: grid;
+  gap: 10px;
+  margin: 6px 0;
+}
+.mod-option {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  align-items: center;
+}
+.mod-option small {
+  grid-column: 1/-1;
+}
+.mod-option select,
+.mod-option input[type="number"] {
+  min-width: 110px;
+}
+.mod-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.mod-icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #0b1820;
+  border: 1px solid #bcdff633;
+}
+.mod-icon.none {
+  display: grid;
+  place-items: center;
+  color: #bcdff6aa;
+}
+.mod-icon.none svg {
+  width: 26px;
+  height: 26px;
+}
+.mod-row .mod-main {
+  flex: 1;
+  min-width: 0;
+}
+.mod-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+}
+.mod-code {
+  color: #ffb4b4;
+}
+.mod-status {
+  color: #bcdff6;
+}
+.mod-note {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #122838;
+}
+.mod-note.warn {
+  background: #3a1f12cc;
+}
+.mod-warning {
+  padding: 10px;
+  border-radius: 8px;
+  background: #3a1f12cc;
+  border: 1px solid #ff9a9a66;
+}
+.mod-warning p {
+  margin: 6px 0 0;
+}
+/* Mod test from the Mod Maker (mod-test.js) */
+.mod-test-wait {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  background: #050b10e6;
+  padding: 16px;
+  overflow: auto;
+}
+.mod-test-box {
+  background: #0f1d27;
+  border: 1px solid #bcdff655;
+  border-radius: 10px;
+  padding: 18px;
+  color: #e8f3f7;
+  max-width: min(560px, 94vw);
+}
+.mod-test-box h2 {
+  margin: 0;
+  color: #bcdff6;
+}
+.mod-test-box p {
+  margin: 0;
+}
+.mod-test-choice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.mod-test-banner {
+  position: fixed;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  pointer-events: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #0f1d27cc;
+  color: #bcdff6;
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+/* Phones (user, Dec 10: the Mods window must not scroll sideways): long words wrap, buttons go under the mod. */
+@media (max-width: 640px) {
+  .mod-row {
+    flex-wrap: wrap;
+  }
+  .mod-actions {
+    max-width: none;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    padding-left: 0;
+  }
+  .mod-actions .hidden {
+    display: none;
+  }
+  .mod-actions .mod-status {
+    flex-basis: 100%;
+  }
+}
+/* Mods (2026-12-07): more than 36 duelists keep six rows at the usual size in landscape and scroll for the rest;
+   3 or 4 loadouts sit two per row. */
+@media (orientation: landscape) {
+  .character-select-page .roster.roster-many {
+    grid-template-rows: none;
+    grid-auto-rows: calc((100% - 35px) / 6);
+    align-content: start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+.variant-selector.variant-selector-many {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.variant-selector.variant-selector-many > small {
+  grid-column: 1/-1;
+}

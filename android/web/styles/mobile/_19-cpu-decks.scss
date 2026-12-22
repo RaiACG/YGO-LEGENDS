@@ -1,0 +1,713 @@
+/* CPU deck suggestions: one card tile per ID, bounded independent panes. */
+.cde {
+  height: 100dvh;
+  box-sizing: border-box;
+  padding: max(8px, var(--safe-top)) max(10px, var(--safe-right))
+    max(8px, var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #081b24;
+  overflow: hidden;
+  font-size: 14px;
+}
+.cde header,
+.cde-select,
+.cde-search,
+.cde footer,
+.cde-pagination,
+.cde nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.cde-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.cde-exit {
+  color: #f4f7f8;
+}
+.cde header strong {
+  flex: 1;
+}
+.cde button {
+  font-size: inherit;
+  padding: 7px 10px;
+  min-height: 32px;
+}
+.cde select,
+.cde input {
+  min-width: 0;
+  font-size: 14px;
+  padding: 7px;
+  background: #173c49;
+  color: white;
+  border: 1px solid #77929b;
+  border-radius: 6px;
+}
+.cde-select select {
+  flex: 1;
+  width: 0;
+}
+.cde small {
+  font-size: 11px;
+  color: #afc8d1;
+}
+.cde p {
+  margin: 0;
+  font-size: 12px;
+}
+.cde h3 {
+  margin: 7px 0;
+  font-size: 15px;
+}
+.cde nav {
+  display: none;
+}
+.cde-panes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  min-height: 0;
+  flex: 1;
+}
+.cde-deck {
+  overflow: auto;
+  min-width: 0;
+}
+.cde-pool {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.cde-search input {
+  flex: 1;
+  width: 0;
+}
+.cde-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+.cde-library {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  margin-top: 8px;
+}
+.cde-card {
+  min-width: 0;
+  background: #102c38;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.cde-card > button {
+  display: block;
+  padding: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  aspect-ratio: 0.685;
+}
+.cde-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.cde-card > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cde-card b {
+  font-size: 12px;
+}
+.cde-card > div button {
+  padding: 3px 10px;
+  font-size: 20px;
+}
+.cde-pagination {
+  justify-content: center;
+  margin-top: 5px;
+}
+.cde footer details {
+  flex: 1;
+  max-height: 100px;
+  overflow: auto;
+  font-size: 12px;
+}
+.cde footer > button {
+  background: var(--ui-active);
+}
+.cde button:disabled {
+  opacity: 0.35;
+}
+.cde footer {
+  border-top: 1px solid #405c66;
+  padding-top: 5px;
+}
+@media (max-width: 600px) {
+  .cde nav {
+    display: flex;
+  }
+  .cde nav button {
+    flex: 1;
+  }
+  .cde-panes {
+    display: block;
+  }
+  .cde-panes > section {
+    height: 100%;
+  }
+  .cde-panes[data-pane="deck"] .cde-pool,
+  .cde-panes[data-pane="pool"] .cde-deck {
+    display: none;
+  }
+  .cde header strong {
+    font-size: 14px;
+  }
+  .cde header button {
+    font-size: 12px;
+  }
+  .cde-search {
+    gap: 4px;
+  }
+  .cde-search select {
+    max-width: 100px;
+  }
+  .cde footer {
+    gap: 5px;
+  }
+  .cde footer > button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .cde-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+}
+@media (max-height: 450px) {
+  .cde {
+    gap: 3px;
+    font-size: 12px;
+  }
+  .cde small {
+    display: none;
+  }
+  .cde header button,
+  .cde-select button,
+  .cde footer > button {
+    padding: 3px 8px;
+    min-height: 26px;
+  }
+  .cde select,
+  .cde input {
+    padding: 4px;
+  }
+  .cde-grid {
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  }
+}
+
+.cde-export {
+  width: min(1000px, 94vw);
+  max-height: 90dvh;
+  box-sizing: border-box;
+  padding: 12px;
+}
+.cde-export header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cde-export h2 {
+  margin: 0 0 8px;
+}
+.cde-export-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  max-height: 72dvh;
+  overflow: auto;
+}
+.cde-export-body > img {
+  width: 100%;
+  height: auto;
+}
+.cde-export-body section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.cde-export textarea {
+  width: 100%;
+  min-height: 250px;
+  flex: 1;
+  box-sizing: border-box;
+  resize: vertical;
+  background: #102b37;
+  color: white;
+  font-size: 13px;
+}
+.cde-export-body p {
+  margin: 0;
+}
+.cde-export [role="status"] {
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .cde-export-body {
+    grid-template-columns: 1fr;
+  }
+  .cde-export textarea {
+    min-height: 250px;
+  }
+}
+
+/* LP transforms animate independently of text and the rest of the board. */
+.life.has-life-meter:before {
+  display: none;
+}
+.life > .life-meter {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(#568ee5, #1b3d7c);
+  transform-origin: left;
+  will-change: transform;
+}
+.life.enemy > .life-meter {
+  background: linear-gradient(#bc4f65, #60112d);
+  transform-origin: right;
+}
+.life strong {
+  font-variant-numeric: tabular-nums;
+}
+/* LP above 8,000 (Ace39, Discord 2026-11-28): a gold bar over the normal one; presentation-polish.js scales it. */
+.life > .life-meter-over {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(#ffe08a, #b8862a);
+  opacity: 0.85;
+  transform: scaleX(0);
+  transform-origin: left;
+  will-change: transform;
+}
+.life.enemy > .life-meter-over {
+  background: linear-gradient(#ffd27a, #a8641c);
+  transform-origin: right;
+}
+
+.reward-slot.spinning .reward-card > img {
+  animation: none;
+  filter: none;
+}
+.reward-reel-strip {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  will-change: transform;
+}
+.reward-slot.spinning .reward-card .reward-reel-strip img {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  animation: none;
+  filter: none;
+  transform: none;
+}
+
+/* Reserve space for controls; the image must never determine the grid row height. */
+.cde-grid {
+  grid-auto-rows: max-content;
+}
+.cde-card {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  position: relative;
+}
+.cde-card > button {
+  position: relative;
+  height: auto;
+  min-height: 0;
+  flex: none;
+  aspect-ratio: 120/175;
+  overflow: hidden;
+}
+.cde-card > button > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+.cde-card > div {
+  height: 36px;
+  min-height: 36px;
+  position: relative;
+  z-index: 1;
+  flex: none;
+  background: #102c38;
+}
+.cde-card > div button {
+  height: 36px;
+  min-height: 36px;
+  touch-action: manipulation;
+}
+
+.cde-pool {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+.cde-library {
+  overflow: visible;
+  flex: none;
+  min-height: 0;
+}
+.cde-sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+.cde-sort label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+}
+.cde-sort select {
+  flex: 1;
+  width: 0;
+  font-size: 12px;
+}
+.cde-sort button {
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 5px;
+}
+
+.cde-selected-deck {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.cde-selected-deck > img {
+  width: 34px;
+  height: 40px;
+  object-fit: contain;
+  flex: none;
+}
+.cde-selected-deck > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cde-selected-deck strong,
+.cde-selected-deck small {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.cde-selected-deck small {
+  display: block !important;
+  font-size: 11px;
+}
+.cde-picker {
+  width: min(850px, 94vw);
+  height: min(740px, 90dvh);
+  max-height: 90dvh;
+  box-sizing: border-box;
+  padding: 12px;
+  overflow: hidden;
+}
+.cde-picker[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cde-picker header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: none;
+}
+.cde-picker h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.cde-portrait-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+  gap: 6px;
+  min-height: 0;
+  overflow: auto;
+  flex: 1;
+  align-content: start;
+}
+.cde-portrait-grid button {
+  padding: 4px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 3px;
+}
+.cde-portrait-grid img {
+  height: 70px;
+  width: 100%;
+  object-fit: contain;
+}
+.cde-portrait-grid span {
+  font-size: 11px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.cde-portrait-grid b {
+  height: 70px;
+  font-size: 40px;
+}
+.cde-picker button[aria-pressed="true"] {
+  border-color: var(--ui-accent);
+  background: #645226;
+}
+.cde-tier-picker {
+  flex: none;
+  border-top: 1px solid #65808b;
+  padding-top: 7px;
+  max-height: 35%;
+  overflow: auto;
+}
+.cde-tier-picker h3 {
+  font-size: 16px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.cde-tier-picker p {
+  font-size: 12px;
+  margin: 4px 0;
+}
+.cde-tier-picker > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cde-tier-picker button {
+  font-size: 13px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  padding: 8px;
+}
+@media (max-height: 450px) {
+  .cde-selected-deck > img {
+    height: 28px;
+    width: 24px;
+  }
+  .cde-picker h2 {
+    font-size: 16px;
+  }
+  .cde-portrait-grid img {
+    height: 48px;
+  }
+  .cde-picker {
+    height: 94dvh;
+    max-height: 94dvh;
+  }
+  .cde-tier-picker {
+    max-height: 40%;
+  }
+}
+
+.cde-picker-categories {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.cde-picker-categories button {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  padding: 8px;
+  white-space: normal;
+}
+
+.cde-deck-copy button {
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+/* Discord Oct 7: editors fit inside the app safe area, with controls in flow. */
+#app > .cde {
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+}
+.cde > header,
+.cde > .cde-select,
+.cde > nav,
+.cde > footer {
+  flex-shrink: 0;
+}
+.page:has(.draft-scroll) > header {
+  flex-wrap: wrap;
+  min-height: 0;
+  gap: 6px;
+  padding: 8px;
+}
+.page:has(.draft-scroll) > header .tools {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+  min-width: 0;
+}
+.page:has(.draft-scroll) > header .tools button {
+  padding: 7px 9px;
+}
+/* Keep the next-opponent control below the fixed menu while the card pool scrolls. */
+.draft-summary:has(.draft-next.deck-count-arrow) {
+  position: sticky;
+  top: 0;
+  z-index: 7;
+  padding-right: 0;
+  min-height: 0;
+  align-items: center;
+  background: #102732;
+  box-shadow:
+    0 -15px #102732,
+    0 4px 8px #0005;
+  border-radius: 0 0 6px 6px;
+}
+.draft-summary > .draft-next.deck-count-arrow {
+  position: relative;
+  inset: auto;
+  flex: none;
+  width: 100px;
+  height: 68px;
+}
+.tag-offline-draft:has(.tag-deck-scroll) > .tag-choose-opponent {
+  position: relative;
+  inset: auto;
+  align-self: flex-end;
+  flex: none;
+  width: 100px;
+  height: 68px;
+  margin: 4px 10px;
+}
+.tag-offline-draft:has(.tag-deck-scroll) .draft-summary {
+  padding-right: 0;
+  min-height: 0;
+}
+.cardbtn.golden-card {
+  border-color: #ffe183;
+  box-shadow:
+    inset 0 0 0 2px #bd8429,
+    0 0 10px #f9ca6677;
+}
+/* The gold border identifies the sleeve; keep its accessible name clear of the stack controls. */
+.cardbtn .golden-sleeve-mark {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.stat-feedback {
+  pointer-events: none;
+}
+
+.reward-card .reward-reel-strip img,
+.reward-slot.spinning .reward-card .reward-reel-strip img {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  animation: none;
+  transform: none;
+}
+.reward-center-arrow {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: clamp(0px, 12%, 28px);
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 13px solid #ff3449;
+  filter: drop-shadow(0 1px 2px #000);
+  pointer-events: none;
+}
+.reward-reel-strip.settled {
+  will-change: auto;
+}
+.reward-card .reward-reel-strip.settled img:not(.reel-winner) {
+  filter: grayscale(0.8) brightness(0.5);
+}
+.reward-card .reward-reel-strip.settled .reel-winner {
+  filter: drop-shadow(0 0 5px #ffdc7b);
+}
+.ultra-reward .reward-card .reward-reel-strip.settled .reel-winner {
+  filter: drop-shadow(0 0 7px #7affe2) drop-shadow(0 0 3px #77caff)
+    brightness(1.12);
+}
+
+.cde-export-actions {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+.cde-export-actions button {
+  flex: 1;
+}
+
+.cde-export[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.cde-export > header,
+.cde-export-actions {
+  flex: none;
+  min-width: 0;
+}
+.cde-export > header h2 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.cde-export-body {
+  min-height: 0;
+  flex: 1;
+}

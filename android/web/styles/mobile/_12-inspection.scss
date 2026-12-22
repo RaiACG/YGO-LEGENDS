@@ -1,0 +1,743 @@
+/* Safari: keep inspection intrinsically sized, independently of flex and :has. */
+#modal.card-inspect-modal[open] {
+  position: fixed;
+  inset: 12px 0 auto;
+  margin: 0 auto;
+  display: block;
+  width: calc(100vw - 24px);
+  max-width: 850px;
+  height: auto;
+  max-height: calc(var(--modal-viewport-height, 100vh) - 24px);
+  overflow: auto;
+  transform: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+#modal.card-inspect-modal .modal-head {
+  position: sticky;
+  top: -10px;
+  z-index: 2;
+}
+#modal.card-inspect-modal .inspect {
+  display: grid;
+  flex: none;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  align-items: start;
+}
+#modal.card-inspect-modal .inspect > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#modal.card-inspect-modal,
+#modal.card-inspect-modal * {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+[data-inspect],
+[data-pick],
+[data-shop-item],
+[data-tag="card"],
+[data-trade-card] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+[data-inspect] img,
+[data-pick] img,
+[data-tag="card"] img {
+  -webkit-user-drag: none;
+}
+@media (orientation: portrait) {
+  #modal.card-inspect-modal .inspect {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #modal.card-inspect-modal .inspect > img {
+    width: auto;
+    height: calc(var(--modal-viewport-height, 100vh) * 0.27);
+    max-height: 230px;
+    justify-self: center;
+  }
+}
+
+/* Extra inventory uses equal rows; it must not collapse the explicit first row. */
+.shop-compact .shop-stock .shelf,
+.shop-compact .shop-layout > aside > .relics,
+.shop-compact .shop-stock .packs {
+  grid-template-rows: none;
+  grid-auto-rows: minmax(0, 1fr);
+}
+@media (orientation: portrait) {
+  .shop-compact .shop-stock .shelf,
+  .shop-compact .shop-layout > aside > .relics,
+  .shop-compact .shop-stock .packs {
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .shop-compact .shop-stock .shelf:has(> .shop-product:nth-child(6)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .shop-compact
+    .shop-layout
+    > aside
+    > .relics:has(> .shop-product:nth-child(4)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  /* 6+ relic offers (extra-relic shops) stay one full-height row you swipe sideways; two
+    rows made each tile too small to tap past its lock and banish buttons (Discord, Dec 14). */
+  .shop-compact
+    .shop-layout
+    > aside
+    > .relics:has(> .shop-product:nth-child(6)) {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-rows: minmax(0, 1fr);
+    grid-auto-columns: calc((100% - 16px) / 4.4);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+  /* Shop items allow only vertical panning ([data-shop-item] pan-y), which blocked this sideways swipe (Discord Dec 16).
+    Scrolling already cancels a tap or hold in shop-gestures.js. */
+  .shop-compact
+    .shop-layout
+    > aside
+    > .relics:has(> .shop-product:nth-child(6))
+    > .shop-product {
+    scroll-snap-align: start;
+    touch-action: pan-x pan-y;
+  }
+}
+
+/* Live level changes, including Waning Star, stay visible on the affected copy. */
+.duel .hand > button {
+  position: relative;
+}
+.duel .level-change {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #ffffff;
+  font-size: clamp(9px, 1.5vw, 13px);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: none;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 2px #000;
+}
+.duel .level-change img {
+  width: 12px !important;
+  height: 12px !important;
+  min-height: 0 !important;
+  object-fit: contain !important;
+  transform: none !important;
+  border: 0 !important;
+}
+
+/* Shared tag/solo duel controls and naturally sized trade cards. */
+.duel-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.duel-options-grid button {
+  min-height: 44px;
+}
+.duel-room-code {
+  align-self: center;
+  color: #ffffff;
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 4px;
+}
+.duel .duel-tools-right {
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+}
+.duel .duel-tools-right button {
+  min-width: 85px;
+  min-height: 36px;
+}
+.page.tag-trade > .draft-scroll {
+  display: block;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 15px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.tag-trade .draft-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.tag-trade .trade-cards {
+  align-content: start;
+  align-items: start;
+  grid-auto-rows: auto;
+}
+.tag-trade .trade-cards .cardbtn {
+  height: auto;
+  min-width: 0;
+  align-self: start;
+}
+.tag-trade .trade-cards .cardbtn > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 0.685;
+  max-height: none;
+  object-fit: contain;
+}
+@media (orientation: portrait) {
+  .tag-trade .trade-cards {
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+    gap: 8px;
+    padding: 8px;
+  }
+  .tag-trade .trade-heading {
+    padding: 4px 10px;
+  }
+  .tag-trade .trade-heading h1 {
+    font-size: 19px;
+  }
+  .tag-trade .trade-heading p {
+    font-size: 12px;
+  }
+  .tag-trade .draft-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    flex: none;
+  }
+  .tag-trade .trade-send,
+  .tag-trade .trade-cancel {
+    min-width: 100px !important;
+    font-size: 15px !important;
+  }
+  .tag-trade .tag-lock-in {
+    flex: none;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+/* Landscape phones (VibesBasedGaming, Discord Dec 17: "we cant trade"): the heading, tabs, filters and footer took the whole
+   height, so the card grid between them was 0px tall. One heading line and slimmer rows leave the cards room to scroll. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .tag-trade .trade-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0 10px;
+    padding: 2px 10px;
+  }
+  .tag-trade .trade-heading h1 {
+    margin: 0;
+    font-size: 18px;
+  }
+  .tag-trade .trade-heading :is(p, b) {
+    margin: 0;
+    font-size: 12px;
+  }
+  .tag-trade .trade-sides {
+    padding: 0 10px 2px;
+  }
+  .tag-trade .trade-sides button,
+  .tag-trade .draft-tabs > button {
+    min-height: 30px;
+    padding: 0 10px;
+  }
+  .tag-trade .draft-tabs {
+    margin: 2px 10px;
+    gap: 4px;
+  }
+  .page.tag-trade > .draft-scroll {
+    padding: 4px 10px;
+  }
+  .tag-trade .tag-lock-in > button {
+    min-height: 34px;
+  }
+}
+@media (orientation: landscape) {
+  .duel > .inspection {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .duel > .inspection > * {
+    flex: none;
+  }
+  .duel > .inspection .card-text {
+    flex: none;
+    overflow: visible;
+  }
+}
+/* Keep inspection height explicit and viewport-bounded across rotation and long-press. */
+#modal.card-inspect-modal[open] {
+  height: min(
+    720px,
+    calc(
+      var(--modal-viewport-height, 100dvh) - max(12px, var(--safe-top)) -
+        max(12px, var(--safe-bottom))
+    )
+  );
+  box-sizing: border-box;
+  inset: auto;
+  top: calc(var(--modal-top, 0px) + max(12px, var(--safe-top)));
+  left: calc(var(--modal-left, 0px) + 12px);
+  right: auto;
+  bottom: auto;
+  margin: 0;
+  width: calc(var(--modal-viewport-width, 100vw) - 24px);
+  max-width: 850px;
+  max-height: calc(
+    var(--modal-viewport-height, 100dvh) - max(12px, var(--safe-top)) -
+      max(12px, var(--safe-bottom))
+  );
+  min-width: 0;
+  min-height: 0;
+  transform: none;
+}
+
+.duel .level-change img {
+  position: static;
+  inset: auto;
+}
+
+.deck-count-arrow:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+/* Below the minimum the arrow looks disabled but opens the auto-fill preview (user, 2026-11-23). */
+.deck-count-arrow.needs-fill > span,
+.deck-count-arrow.needs-fill:hover > span {
+  background: #7c858ccc;
+  color: #202a30;
+}
+.deck-count-arrow.needs-fill > span::before {
+  display: none;
+  animation: none;
+}
+.deck-fill-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+  margin: 10px 0 14px;
+  max-height: 52vh;
+  overflow: auto;
+}
+.deck-fill-cards button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.deck-fill-cards img {
+  width: 100%;
+  display: block;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px #000;
+}
+.deck-fill-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.deck-count-arrow:disabled > span,
+.deck-count-arrow:disabled:hover > span {
+  background: #7c858ccc;
+  color: #202a30;
+}
+.deck-count-arrow:disabled > span::before {
+  display: none;
+  animation: none;
+}
+.draft-next.deck-count-arrow {
+  padding: 0;
+  min-height: 0;
+}
+.page:has(.draft-next.deck-count-arrow) {
+  position: relative;
+}
+.draft-summary:has(.draft-next.deck-count-arrow) {
+  padding-right: 105px;
+  min-height: 76px;
+}
+.deck-count-arrow .tag-next-label strong {
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-height: 500px) {
+  .deck-count-arrow .tag-next-label strong {
+    font-size: 16px;
+  }
+}
+
+/* Final tag 1v1 setup remains scrollable on phones. */
+.finale-setup {
+  overflow-y: auto;
+  min-height: 0;
+  padding: 16px;
+  align-self: stretch;
+  flex: 1;
+  margin: 0;
+}
+.finale-modes,
+.finale-relics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+}
+.finale-modes button,
+.finale-relics button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  white-space: normal;
+  height: auto;
+  padding: 14px;
+}
+.finale-relics img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+.finale-relics span {
+  font-size: 13px;
+}
+
+.finale-mode-roll {
+  position: relative;
+  min-height: 110px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+}
+.finale-mode-roll > * {
+  grid-area: 1/1;
+  padding: 20px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #102b37;
+}
+.finale-mode-roll span {
+  animation: mode-flash 0.24s steps(1) 5;
+  opacity: 0;
+}
+.finale-mode-roll span:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.finale-mode-roll strong {
+  animation: mode-winner 1.35s both;
+  color: #ffe399;
+}
+@keyframes mode-flash {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes mode-winner {
+  0%,
+  90% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finale-mode-roll span {
+    animation: none;
+  }
+  .finale-mode-roll strong {
+    animation: none;
+  }
+}
+
+.effect-feedback {
+  position: absolute;
+  z-index: 180;
+  top: 12%;
+  left: 4%;
+  right: 4%;
+  max-height: 65%;
+  overflow: hidden;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #081c2eef;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 5px 22px #0009;
+}
+.effect-feedback strong {
+  display: block;
+  font-size: clamp(12px, 2vw, 18px);
+  color: #ffe6a3;
+}
+.effect-feedback-cards {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 6px;
+}
+.effect-feedback-cards img {
+  width: min(12%, 70px);
+  height: auto;
+  max-height: 110px;
+  object-fit: contain;
+}
+.random-selection {
+  border-color: #8ce6ff;
+}
+
+/* Use the safe content box, never add a 100vw duel to a padded viewport. */
+/* Safe-area insets (phone notches). Settings > Display > Notch Space off (Discord 2026-11-29, Hambone) zeroes them, so the game uses the whole screen. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+:root.no-notch-space {
+  --safe-top: 0px;
+  --safe-bottom: 0px;
+  --safe-left: 0px;
+  --safe-right: 0px;
+}
+:root {
+  --screen-top: max(6px, var(--safe-top));
+  --screen-bottom: max(6px, var(--safe-bottom));
+  --screen-left: max(4px, var(--safe-left));
+  --screen-right: max(4px, var(--safe-right));
+}
+html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 100%;
+  padding: var(--screen-top) var(--screen-right) var(--screen-bottom)
+    var(--screen-left);
+}
+#app {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+#app > .page,
+#app > .duel,
+#app > .title,
+#app > .loading,
+#app > .cursed-reward {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+.duel-main,
+.field-wrap,
+.inspection,
+.lpbar {
+  min-width: 0;
+}
+@media (orientation: portrait) {
+  .duel {
+    padding-bottom: 36px;
+  }
+}
+.tag-room-code {
+  position: fixed;
+  top: max(2px, calc(var(--safe-top) + 2px));
+  right: calc(var(--screen-right) + 5px);
+  z-index: 190;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #071b24db;
+  color: #ffffff;
+  font-size: 10px;
+  line-height: 12px;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+/* Perf (Dec 19): no body/:root :has() anywhere. Each one made the page re-check thousands of elements for every
+   effect a duel appends to <body>; the JS sets these classes instead (room-code-shown, settings-dialog-open,
+   reward-text-stage-on, reward-tally-open, pack-theatre-open, duel-on-screen). */
+body.room-code-shown {
+  --screen-top: max(18px, calc(var(--safe-top) + 18px));
+}
+
+.choices button.selected {
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 0 2px rgba(var(--ui-accent-rgb), 0.4);
+  background: #345369;
+}
+.selection-actions .inline-choice-confirm {
+  padding: 7px 14px;
+  min-width: 90px;
+  flex: none;
+}
+
+/* Root owns insets; avoid reserving the notch twice inside normal-flow pages. */
+@media (orientation: portrait) {
+  #app > .title {
+    padding-top: 8px;
+    padding-bottom: 22px;
+  }
+}
+.tag-lock-in {
+  padding-bottom: 12px;
+}
+
+/* Pointer-driven movement keeps the same cards mounted during a swipe. */
+.title .smooth-menu {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.title .smooth-menu.dragging {
+  cursor: grabbing;
+}
+.title .smooth-menu .menu-card {
+  transition: none !important;
+  visibility: visible !important;
+  animation: menu-drift 6s steps(6) infinite !important;
+  will-change: translate, scale;
+  pointer-events: auto;
+}
+.title .smooth-menu .menu-card[hidden] {
+  display: none;
+}
+.title .smooth-menu.dragging .menu-card {
+  animation-play-state: paused !important;
+  cursor: grabbing;
+}
+.title .smooth-menu .menu-card img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+/* Battery (2026-11-07): the drift kept the title redrawing at the display's refresh rate (46% CPU idle, 14%
+   without it). It is the same 5 px ease-in-out, sampled every 300 ms and stepped on the shared ambient clock;
+   menu-motion.js snaps the cards onto one shared tick. */
+@keyframes menu-drift {
+  0% {
+    translate: 0 0;
+  }
+  5% {
+    translate: 0 -0.1px;
+  }
+  10% {
+    translate: 0 -0.41px;
+  }
+  15% {
+    translate: 0 -0.94px;
+  }
+  20% {
+    translate: 0 -1.66px;
+  }
+  25% {
+    translate: 0 -2.5px;
+  }
+  30% {
+    translate: 0 -3.34px;
+  }
+  35% {
+    translate: 0 -4.06px;
+  }
+  40% {
+    translate: 0 -4.59px;
+  }
+  45% {
+    translate: 0 -4.9px;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+  55% {
+    translate: 0 -4.9px;
+  }
+  60% {
+    translate: 0 -4.59px;
+  }
+  65% {
+    translate: 0 -4.06px;
+  }
+  70% {
+    translate: 0 -3.34px;
+  }
+  75% {
+    translate: 0 -2.5px;
+  }
+  80% {
+    translate: 0 -1.66px;
+  }
+  85% {
+    translate: 0 -0.94px;
+  }
+  90% {
+    translate: 0 -0.41px;
+  }
+  95% {
+    translate: 0 -0.1px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title .smooth-menu .menu-card {
+    animation: none !important;
+  }
+}
+
+#behaviour-description {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 110px;
+  margin: 10px 0;
+  padding: 10px;
+  background: #071b25;
+  color: #eef9f4;
+  border: 1px solid #628994;
+  border-radius: 6px;
+  font: inherit;
+  resize: vertical;
+}

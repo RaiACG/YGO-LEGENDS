@@ -1,0 +1,1756 @@
+/* The keeper meets the relic frame across the heading row and both grid gaps. */
+.shop-compact.relic-only-shop:not(.relicless-shop) .shop-layout > aside {
+  --relic-heading-height: 22px;
+}
+.shop-compact.relic-only-shop:not(.relicless-shop) .shop-counter .keeper {
+  bottom: calc(-1 * (var(--relic-heading-height) + 12px)) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.shop-compact.relic-only-shop:not(.relicless-shop) .shop-counter .keeper img {
+  display: block !important;
+  object-position: center bottom !important;
+  margin: 0 !important;
+}
+@media (orientation: landscape) {
+  .shop-compact.relic-only-shop:not(.relicless-shop) .shop-layout > aside {
+    --relic-heading-height: 18px;
+  }
+}
+
+/* Keep opposing hand cards clear of the board, in either phone orientation. */
+.duel:not(.cpu-watch) .field-wrap {
+  padding-top: clamp(24px, 5dvh, 42px);
+  box-sizing: border-box;
+}
+.duel:not(.cpu-watch) .enemy-hand {
+  height: clamp(22px, 4.5dvh, 38px);
+  top: 1px;
+  max-height: none;
+}
+.duel:not(.cpu-watch) .mat {
+  max-height: 100%;
+}
+
+@media (orientation: portrait) and (max-height: 740px) {
+  .page:not(.boss) .routes:not(.tag-routes) {
+    grid-template-rows: repeat(5, minmax(114px, 1fr));
+    overflow-y: auto;
+  }
+  .page:not(.boss) .routes:not(.tag-routes) .opponent {
+    min-height: 114px;
+    grid-template-rows: minmax(22px, 1fr) minmax(46px, 1fr) 26px;
+  }
+  .page:not(.boss) .routes:not(.tag-routes) .opponent > .encounter-pack {
+    height: 100%;
+    min-height: 0;
+    padding: 2px 4px;
+    box-sizing: border-box;
+  }
+}
+
+.engine-rewards .reward-view {
+  flex: none;
+  padding: 4px 8px;
+  min-height: 28px;
+  max-width: 100%;
+  font-size: 12px;
+}
+/* Deck Assembler: starter and structure deck rewards show their name; his relic-only shop keeps Edit deck. */
+.engine-rewards.named-decks .reward-name {
+  display: block;
+  visibility: visible;
+  max-width: var(--deck-slot-size);
+  text-align: center;
+}
+.relic-only-shop.deck-editing-shop .shop-edit-deck {
+  display: block;
+}
+.starting-deck {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.starting-deck img {
+  max-width: min(240px, 70vw);
+  max-height: 46dvh;
+  object-fit: contain;
+}
+.starting-deck h3,
+.starting-deck p {
+  margin: 0;
+}
+
+.deck-preview-overlay {
+  position: fixed;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 92vw;
+  max-width: 850px;
+  height: 90vh;
+  height: 90dvh;
+  max-height: 900px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  min-height: 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #102b36;
+  box-shadow: 0 0 0 100vmax #0008;
+  overflow: hidden;
+}
+.deck-preview-overlay > .modal-head {
+  flex: none;
+}
+.deck-preview-overlay > .cardgrid,
+.deck-preview-overlay > .deck-inspect {
+  overflow: auto;
+  min-height: 0;
+}
+.deck-preview-overlay .cardgrid {
+  align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+}
+/* Collection rows keep the tiles' own height on a tall window (Discord 2026-11-28: a maximized PC window stretched them). */
+.collection-nav ~ .cardgrid {
+  align-content: start;
+}
+.deck-preview-overlay > .deck-inspect {
+  display: grid;
+  grid-template-columns: minmax(80px, 28%) minmax(0, 1fr);
+  flex: 1 1 auto;
+  gap: 12px;
+  align-items: start;
+}
+.deck-preview-overlay > .deck-inspect > img {
+  width: 100%;
+  max-height: 65dvh;
+  object-fit: contain;
+}
+.deck-preview-overlay > .deck-inspect > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.character-select-page .portrait[data-completed-level="-1"] {
+  background: #243b46;
+}
+.character-select-page .portrait[data-completed-level="0"],
+.level-badge[data-challenge-level="0"] {
+  background: linear-gradient(135deg, #31966c, #104a36);
+  border-color: #72deb1;
+}
+.character-select-page .portrait[data-completed-level="1"],
+.level-badge[data-challenge-level="1"] {
+  background: linear-gradient(135deg, #368cd0, #173c89);
+  border-color: #85c9ff;
+}
+.character-select-page .portrait[data-completed-level="2"],
+.level-badge[data-challenge-level="2"] {
+  background: linear-gradient(135deg, #9860cf, #4b2379);
+  border-color: #d5a5ff;
+}
+.character-select-page .portrait[data-completed-level="3"],
+.level-badge[data-challenge-level="3"] {
+  background: linear-gradient(135deg, #d14f70, #7d183c);
+  border-color: #ff95b1;
+}
+.character-select-page .portrait[data-completed-level="4"],
+.level-badge[data-challenge-level="4"] {
+  background: linear-gradient(135deg, #dc853d, #8b3c12);
+  border-color: #ffc18c;
+}
+.character-select-page .portrait[data-completed-level="5"],
+.level-badge[data-challenge-level="5"] {
+  background: linear-gradient(135deg, #fff0a0, #bc791c, #ffe38b);
+  border-color: #ffe182;
+}
+.level-badge[data-challenge-level="5"] {
+  color: #382709;
+  text-shadow: 0 1px #fff3b5;
+  box-shadow: 0 0 10px #ffd15d88;
+}
+.level-badge[data-challenge-level="-1"] {
+  background: linear-gradient(135deg, #6c8192, #2b3948);
+  border-color: #c5d6e3;
+}
+.character-select-page .portrait.selected {
+  outline: 2px solid #ff61a5;
+  outline-offset: -2px;
+}
+
+/* Portrait corner badges (user, 2026-12-12): sized as a share of the portrait (14%, 8-16px) so they shrink with the roster
+   on small screens. The Level -1 star is drawn as an image (the ★ stays in the markup for its label) since a text glyph
+   cannot follow the portrait's size. The Easy flower sits in the other corner. */
+.character-select-page .portrait .relicless-clear-star,
+.character-select-page .portrait .easy-clear-flower {
+  position: absolute;
+  top: 4%;
+  z-index: 3;
+  width: 14%;
+  min-width: 8px;
+  max-width: 16px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.character-select-page .portrait .relicless-clear-star {
+  right: 3%;
+  background: #071824d9
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cfilter id='g' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='1.3'/%3E%3C/filter%3E%3Cpath filter='url%28%23g%29' fill='%2374d8ff' d='M12 3.2l2.65 5.75 6.25.7-4.66 4.28 1.28 6.17L12 16.95l-5.52 3.15 1.28-6.17L3.1 9.65l6.25-.7z'/%3E%3Cpath fill='%23e5f9ff' d='M12 3.2l2.65 5.75 6.25.7-4.66 4.28 1.28 6.17L12 16.95l-5.52 3.15 1.28-6.17L3.1 9.65l6.25-.7z'/%3E%3C/svg%3E")
+    center/80% no-repeat;
+  color: transparent;
+  font: normal 0/0 Arial;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #d4f4ff70;
+}
+/* Easy mode clear (user, 2026-12-12): Fluent Emoji's cherry blossom (MIT, assets/CREDITS.md), the Easy run card's flower. */
+.character-select-page .portrait .easy-clear-flower {
+  left: 3%;
+  background: #2a0718d9 url("assets/ui/flower-cherry-blossom.svg") center/80%
+    no-repeat;
+  box-shadow: 0 0 0 1px #ffc2e080;
+}
+
+.hand-misprint {
+  max-width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  white-space: normal;
+}
+.collection-card-sources ul {
+  padding-left: 1.2em;
+  overflow-wrap: anywhere;
+}
+
+.inspection-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.inspection-tabs button {
+  flex: 1;
+}
+.inspection-tabs [aria-selected="true"] {
+  background: #426474;
+  border-color: var(--ui-accent);
+}
+.card-inspect-modal [hidden] {
+  display: none !important;
+}
+.source-packs,
+.source-opponents {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+  gap: 12px;
+}
+.source-packs img {
+  width: 100%;
+  height: 140px;
+  object-fit: contain;
+}
+.source-opponents figure {
+  margin: 0;
+  text-align: center;
+}
+.source-opponents img {
+  width: 100%;
+  height: 100px;
+  object-fit: contain;
+  object-position: bottom;
+}
+.source-opponents figcaption {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.source-opponents small {
+  display: block;
+  color: #ffffff;
+}
+/* Feedback update: bounded bars and overlays; no layout-affecting animations. */
+.cardbtn {
+  position: relative;
+}
+.cardbtn:has(.deck-card-stats) {
+  container-type: inline-size;
+}
+.deck-card-stats {
+  position: absolute !important;
+  bottom: 24px;
+  left: 2px;
+  right: 2px;
+  z-index: 2;
+  background: none !important;
+  color: #fff !important;
+  font-size: min(15cqi, 26px) !important;
+  font-weight: 700;
+  text-shadow:
+    0 1px 3px #000,
+    1px 0 2px #000,
+    -1px 0 2px #000;
+  pointer-events: none;
+  padding: 0 !important;
+}
+.new-card-marker {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 3;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #fbe487;
+  color: #15212b;
+  font-size: 11px;
+  pointer-events: none;
+}
+.type-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+.duel .duel-tools-left > .active-relic-strip {
+  display: none;
+}
+.active-curse-strip {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  padding: 4px;
+  background: #451e39;
+  border: 1px solid #a25a80;
+  overflow: auto;
+  max-height: 35%;
+}
+.active-curse-strip button {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 32px;
+  padding: 2px;
+  min-width: 0;
+}
+.active-curse-strip img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.active-curse-strip .opponent-curses {
+  display: contents;
+}
+@media (orientation: landscape) {
+  .duel:has(> .portrait-relics) {
+    grid-template-columns: 22% 40px minmax(0, 1fr);
+  }
+  .duel > .portrait-relics {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    padding: 3px;
+    background: #0b202bd9;
+    overflow: hidden;
+  }
+  .portrait-relics .active-relic-strip {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    max-height: none;
+    max-width: none;
+    overflow: auto;
+    min-height: 0;
+    gap: 4px;
+    scrollbar-width: thin;
+  }
+  .portrait-relics .active-relic-strip button {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+  }
+  .active-curse-strip {
+    flex-direction: column;
+    padding: 1px;
+    max-height: 35%;
+  }
+}
+@media (orientation: portrait) {
+  .duel > .portrait-relics {
+    display: flex !important;
+    flex-direction: row;
+    gap: 5px;
+    min-height: 0;
+  }
+  .duel:has(> .portrait-relics) {
+    grid-template-rows: minmax(130px, 1fr) auto minmax(0, 1.75fr) !important;
+  }
+  .portrait-relics .active-relic-strip {
+    flex: 1;
+    min-width: 0;
+  }
+  .active-curse-strip {
+    order: 2;
+    max-width: 32%;
+    max-height: 15dvh;
+    flex-wrap: wrap;
+    align-content: start;
+  }
+}
+/* Discord Dec 19 #26 (GreatBabySas, Retroid Pocket 4 Pro): an Android System WebView older than Chrome 105 has no :has(),
+   so the duel never got its relic column (landscape) or relic row (portrait) from the rules above: the relic rail took
+   the whole right side and the field dropped under the card preview in a 22% strip; in portrait the field and the rail
+   shared one row. Without :has(), landscape places each part in its own column (the auto track is 0 wide in a duel
+   without the rail), and portrait gets the four rows of the "duel sits lower" :has() rule further down, whose
+   grid-row placements already apply (100dvh read as the app's height). Newer browsers skip this. */
+@supports not selector(:has(*)) {
+  @media (orientation: landscape) {
+    .duel {
+      grid-template-columns: 22% auto minmax(0, 1fr);
+    }
+    .duel > .inspection {
+      grid-column: 1;
+    }
+    .duel > .portrait-relics {
+      grid-column: 2;
+      width: 40px;
+      box-sizing: border-box;
+    }
+    .duel > .duel-main {
+      grid-column: 3;
+    }
+  }
+  @media (orientation: portrait) {
+    .duel {
+      grid-template-rows: minmax(84px, 1fr) 34px auto minmax(
+          min(
+            calc(60vw + 239px),
+            calc(var(--app-viewport-height, 100vh) - 165px)
+          ),
+          1.75fr
+        ) !important;
+    }
+  }
+}
+/* The same WebViews have no dvh (Chrome 108), which dropped the duel's height:100dvh; #app follows the window instead. */
+@supports not (height: 1dvh) {
+  .duel {
+    height: 100%;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .inspection .card-text {
+    font-size: 17px;
+  }
+  .inspection .badges {
+    font-size: 13px;
+  }
+  .inspect-effect {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+}
+/* Level 6: a rainbow that rolls across the roster. The portrait layer slides on the compositor (no repaints);
+   each column is out of phase so neighbours differ. One period spans two portrait widths. */
+.character-select-page .portrait[data-completed-level="6"] {
+  background: #0a1a20;
+  border-color: #fff;
+  box-shadow:
+    0 0 10px #ff8fd6aa,
+    0 0 4px #9fe8ff,
+    inset 0 0 12px 3px #ffffffaa;
+}
+.character-select-page .portrait[data-completed-level="6"]::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0 auto 0 0;
+  width: 400%;
+  z-index: -1;
+  border-radius: 0;
+  box-shadow: none;
+  opacity: 1;
+  background: linear-gradient(
+      90deg,
+      #ff4f8b,
+      #ff9f43,
+      #ffe45c,
+      #5cf08f,
+      #45c8ff,
+      #8f6bff,
+      #ff5fd2,
+      #ff4f8b
+    )
+    0 0/50% 100% repeat-x;
+  will-change: transform;
+  animation: roster-rainbow 6s linear infinite;
+}
+.character-select-page .portrait[data-completed-level="6"]::after {
+  background: linear-gradient(
+    110deg,
+    transparent 42%,
+    #ffffff2e 47%,
+    #ffffffaa 50%,
+    #ffffff2e 53%,
+    transparent 58%
+  );
+}
+.character-select-page
+  .portrait[data-completed-level="6"]:nth-child(6n + 2)::before {
+  animation-delay: -1s;
+}
+.character-select-page
+  .portrait[data-completed-level="6"]:nth-child(6n + 3)::before {
+  animation-delay: -2s;
+}
+.character-select-page
+  .portrait[data-completed-level="6"]:nth-child(6n + 4)::before {
+  animation-delay: -3s;
+}
+.character-select-page
+  .portrait[data-completed-level="6"]:nth-child(6n + 5)::before {
+  animation-delay: -4s;
+}
+.character-select-page
+  .portrait[data-completed-level="6"]:nth-child(6n)::before {
+  animation-delay: -5s;
+}
+@keyframes roster-rainbow {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.level-badge[data-challenge-level="6"] {
+  background: linear-gradient(
+      100deg,
+      #ff4f8b,
+      #ff9f43,
+      #ffe45c,
+      #5cf08f,
+      #45c8ff,
+      #8f6bff,
+      #ff5fd2,
+      #ff4f8b
+    )
+    0 50%/200% 100%;
+  border-color: #fff;
+  color: #fff;
+  text-shadow:
+    0 1px 2px #000d,
+    0 0 5px #000a;
+  box-shadow:
+    0 0 10px #ff8fd6,
+    0 0 4px #9fe8ff;
+  animation: badge-rainbow 6s steps(120) infinite;
+}
+/* Perf (Dec 20): stepped at 20 pictures a second like the rainbow sleeve; a linear background-position loop repainted
+   every badge on every frame. */
+@keyframes badge-rainbow {
+  to {
+    background-position: -200% 50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .character-select-page .portrait[data-completed-level="6"]::before,
+  .level-badge[data-challenge-level="6"] {
+    animation: none;
+  }
+}
+.performance-mode
+  .character-select-page
+  .portrait[data-completed-level="6"]::before,
+.performance-mode .level-badge[data-challenge-level="6"] {
+  animation: none !important;
+}
+.draft-scroll .cardbtn .new-card-marker {
+  inset: 3px 3px auto auto;
+  width: auto;
+  max-width: max-content;
+  background: var(--ui-accent);
+  color: #15212b;
+  padding: 1px 4px;
+  font-size: 10px;
+  border-radius: 3px;
+  line-height: 1.3;
+  min-height: 0;
+}
+.draft-scroll .cardbtn .deck-card-stats {
+  bottom: 5px;
+  min-height: 0;
+  display: block;
+  line-height: 1.2;
+}
+#modal:has(.type-choice-grid) {
+  width: min(660px, 94vw);
+}
+.type-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 65dvh;
+  overflow: auto;
+  padding: 4px;
+}
+.type-choice-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 80px;
+  padding: 7px 3px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.type-choice-grid .genre-icon {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+@media (max-width: 480px) {
+  .type-choice-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .type-choice-grid button {
+    font-size: 10px;
+    min-height: 70px;
+  }
+  .type-choice-grid .genre-icon {
+    width: 30px;
+    height: 30px;
+  }
+}
+/* Type/Attribute pickers (type-attribute-icons.js): Attribute Orbs, the picked choice, and the duel's declare prompts. */
+.type-choice-grid.attribute-choice {
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+}
+.type-choice-grid .attribute-orb {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px #0009);
+}
+.type-choice-grid .icon-choice[aria-pressed="true"] {
+  border: 2px solid var(--ui-accent);
+  background: #345369;
+  box-shadow:
+    0 0 10px rgba(var(--ui-accent-rgb), 0.53),
+    inset 0 0 8px rgba(var(--ui-accent-rgb), 0.2);
+}
+.prompt .type-choice-grid {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: none;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+  padding: 2px;
+}
+.prompt .type-choice-grid.attribute-choice {
+  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+}
+.prompt .type-choice-grid button {
+  min-height: 66px;
+  padding: 5px 2px;
+  font-size: 11px;
+}
+@media (max-width: 480px), (max-height: 480px) {
+  .prompt .type-choice-grid {
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    gap: 4px;
+  }
+  .prompt .type-choice-grid button {
+    min-height: 0;
+    padding: 4px 2px;
+    gap: 2px;
+    font-size: 10px;
+    line-height: 1.1;
+  }
+  .prompt .type-choice-grid .genre-icon {
+    width: 26px;
+    height: 26px;
+  }
+  .type-choice-grid .attribute-orb {
+    width: 40px;
+    height: 40px;
+  }
+}
+/* Phone landscape: DNA Rewrite's 21 Types in 3 rows of 7. */
+@media (max-height: 480px) {
+  #modal .type-choice-grid.race-choice {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+  }
+  #modal .type-choice-grid.race-choice button {
+    min-height: 0;
+    padding: 5px 2px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  #modal .type-choice-grid.race-choice .genre-icon {
+    width: 30px;
+    height: 30px;
+  }
+}
+.draft-scroll .cardbtn .new-card-marker {
+  inset: -7px auto auto 3px;
+  width: auto;
+  max-width: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #ffffff;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-shadow:
+    0 1px 3px #000,
+    1px 0 2px #000;
+  z-index: 4;
+  pointer-events: none;
+}
+/* Discord Dec 19 #16: "NOUVEAU" ran across the next card. Every language has a word of 4 letters at most now, and the
+   badge never grows past its own card. */
+.new-card-marker,
+.draft-scroll .cardbtn .new-card-marker {
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: calc(100% - 6px);
+}
+.draft-scroll .cardgrid {
+  padding-top: 9px;
+  row-gap: 14px;
+}
+/* Phones fit more of the deck on screen, in solo, Tag and Collector decks alike. */
+@media (orientation: landscape) and (max-height: 500px) {
+  :is(.draft-scroll, .collector-deck-editor) .cardgrid {
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    column-gap: 6px;
+  }
+}
+@media (orientation: portrait) and (max-width: 480px) {
+  :is(.draft-scroll, .collector-deck-editor) .cardgrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.draft-scroll .cardbtn {
+  overflow: visible;
+}
+/* Curses and relics share one rail; only the rail scrolls, without visible chrome. */
+.duel > .portrait-relics,
+.duel > .portrait-relics * {
+  scrollbar-width: none;
+}
+.duel > .portrait-relics::-webkit-scrollbar,
+.duel > .portrait-relics *::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.duel > .portrait-relics > .active-curse-strip {
+  overflow: visible;
+  max-height: none;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+@media (orientation: landscape) {
+  .duel > .portrait-relics {
+    overflow-y: auto;
+    overflow-x: hidden;
+    gap: 4px;
+    align-items: stretch;
+  }
+  .duel > .portrait-relics > .active-curse-strip {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid #a25a80;
+    background: #451e3980;
+    align-items: center;
+    gap: 4px;
+  }
+  .duel > .portrait-relics > .active-relic-strip {
+    overflow: visible;
+    flex: 0 0 auto;
+    width: 100%;
+    align-items: center;
+    min-height: auto;
+  }
+  .duel > .portrait-relics button {
+    box-sizing: border-box;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+  }
+}
+@media (orientation: portrait) {
+  .duel > .portrait-relics {
+    max-height: 15dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    align-items: flex-start;
+  }
+  /* A full line scrolls sideways instead of stacking another row; auto margins keep short lines centred. */
+  .duel > .portrait-relics > .active-relic-strip,
+  .duel > .portrait-relics > .active-curse-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-height: none;
+    justify-content: flex-start;
+  }
+  .duel > .portrait-relics > .active-relic-strip > button:first-child {
+    margin-left: auto;
+  }
+  .duel > .portrait-relics > .active-relic-strip > button:last-child {
+    margin-right: auto;
+  }
+  /* Curses share the relic row at relic size; up to four fit, and a fifth peeks out to show the group scrolls. */
+  .duel > .portrait-relics > .active-curse-strip {
+    flex: 0 0 auto;
+    max-width: calc(4 * 28px + 4 * 3px + 6px + 12px);
+    padding: 0 3px;
+    border: 0;
+    border-radius: 5px;
+    gap: 3px;
+  }
+  .duel > .portrait-relics > .active-curse-strip button {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    min-height: 28px;
+    padding: 2px;
+  }
+}
+
+.relic-ledger-grid .sell-owned-relic {
+  display: block;
+  margin: 12px auto 0;
+  padding: 5px 10px;
+  min-height: 28px;
+  font-size: 12px;
+}
+
+/* Color-shift repeated boss-curse symbols so each curse is easier to pick out. */
+.curse-icon.curse-hunger img {
+  filter: hue-rotate(72deg) saturate(1.25);
+}
+.curse-icon.curse-enemy_power img {
+  filter: hue-rotate(144deg) saturate(1.25);
+}
+.curse-icon.curse-brittle img {
+  filter: hue-rotate(216deg) saturate(1.25);
+}
+.curse-icon.curse-mirror_stats img {
+  filter: hue-rotate(288deg) saturate(1.25);
+}
+.curse-icon.curse-drain img {
+  filter: hue-rotate(120deg) saturate(1.2);
+}
+.curse-icon.curse-exposed img {
+  filter: invert(1) hue-rotate(35deg) saturate(1.15);
+}
+.curse-icon.curse-fireproof_vest img {
+  filter: hue-rotate(150deg) saturate(1.25);
+}
+.curse-icon.curse-spell_jammer img {
+  filter: hue-rotate(120deg) saturate(1.25);
+}
+.curse-icon.curse-trap_jammer img {
+  filter: hue-rotate(240deg) saturate(1.25);
+}
+.curse-icon.curse-monster_jammer img {
+  filter: hue-rotate(40deg) saturate(1.25);
+}
+.curse-icon.curse-hand_limiter img {
+  filter: hue-rotate(200deg) saturate(1.25);
+}
+.curse-icon.curse-effect_reverser img {
+  filter: invert(1) hue-rotate(270deg) saturate(1.25);
+}
+.curse-icon.curse-time_limit img {
+  filter: hue-rotate(185deg) saturate(1.3);
+}
+.curse-icon.curse-junk img {
+  filter: hue-rotate(95deg) saturate(1.25);
+}
+.curse-icon.curse-tribute_payment img {
+  filter: hue-rotate(275deg) saturate(1.25);
+}
+
+.active-modifier-list {
+  display: grid;
+  gap: 10px;
+  max-height: min(70vh, 680px);
+  overflow: auto;
+  padding: 2px;
+}
+.active-modifier-row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.active-modifier-art {
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.active-modifier-art .curse-icon {
+  margin: 0;
+}
+.active-modifier-art .relic-artwork {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  border-radius: 5px;
+}
+.active-modifier-art .modifier-generic-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: #ffffff;
+}
+.active-modifier-art .modifier-generic-icon .navigation-icon {
+  width: 34px;
+  height: 34px;
+}
+.modifier-level-image {
+  width: 54px;
+  height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 3px;
+}
+.modifier-level-image > span {
+  font-size: 9px;
+}
+.modifier-level-image img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.modifier-level-image strong {
+  font-size: 20px;
+}
+.active-modifier-copy {
+  min-width: 0;
+}
+.active-modifier-copy h3 {
+  margin: 0 0 4px;
+}
+.active-modifier-copy p {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.title-meta {
+  position: absolute;
+  left: max(10px, var(--safe-left));
+  bottom: max(8px, var(--safe-bottom));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.title-version {
+  font-size: 10px;
+  line-height: 1;
+  color: #b4c5cd;
+  opacity: 0.78;
+}
+.title-completion {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  line-height: 1;
+  color: #b4c5cd;
+}
+.title-completion::before {
+  content: "·";
+  opacity: 0.6;
+}
+.title-completion b {
+  color: var(--completion-text, #ffffff);
+  font-weight: 700;
+}
+.title-completion-bar {
+  position: relative;
+  width: 64px;
+  height: 12px;
+  border-radius: 6px;
+  background: #ffffff26;
+  overflow: hidden;
+}
+.title-completion-bar em {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-shadow:
+    0 0 2px #000,
+    0 1px 1px #000c;
+}
+.title-completion-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--completion-a, #f2d27c),
+    var(--completion-b, #c0953b)
+  );
+  box-shadow: var(--completion-glow, none);
+}
+/* The completion bar takes the current Duel Look's accent (user, 2026-11-23). */
+:root[data-duel-theme="duel-disk"] {
+  --completion-a: #ffd976;
+  --completion-b: #c9622e;
+  --completion-text: #ffffff;
+}
+:root[data-duel-theme="shadow-realm"] {
+  --completion-a: #d2a8ff;
+  --completion-b: #7a3fd1;
+  --completion-text: #e3c9ff;
+  --completion-glow: 0 0 6px #a56bffaa;
+}
+:root[data-duel-theme="clean-tournament"] {
+  --completion-a: #ffffff;
+  --completion-b: #d6455a;
+  --completion-text: #ffffff;
+}
+:root[data-duel-theme="millennium-stone"] {
+  --completion-a: #ffe9b0;
+  --completion-b: #a68a56;
+  --completion-text: #f2d27c;
+}
+:root[data-duel-theme="kaiba-hologram"] {
+  --completion-a: #d9f6ff;
+  --completion-b: #4fe1ff;
+  --completion-text: #9be9ff;
+  --completion-glow: 0 0 6px #4fe1ffbb;
+}
+:root[data-duel-theme="pixel-art"] {
+  --completion-text: #ffffff;
+}
+:root[data-duel-theme="pixel-art"] .title-completion-bar {
+  border-radius: 0;
+  height: 12px;
+  background: #00000080;
+  box-shadow: 0 0 0 1px #ffffff55;
+}
+:root[data-duel-theme="pixel-art"] .title-completion-bar i {
+  background: repeating-linear-gradient(90deg, #ff4f8b 0 4px, #ffe45c 4px 8px);
+}
+/* Portrait: the version and completion sit centred at the bottom, with room between them and the footer line. */
+/* The body already pads the safe area (root owns insets), so the row sits 12px up; max(12px,safe-bottom) counted the
+   iPhone home bar twice and lifted it 34px onto the web build's "Download the app" button (Discord Dec 9, Chris). */
+@media (orientation: portrait) {
+  #app > .title {
+    padding-bottom: 40px;
+  }
+  .title-meta {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 12px;
+    white-space: nowrap;
+  }
+}
+
+.title .smooth-menu .menu-card[data-menu-duplicate] {
+  visibility: visible !important;
+}
+.title .smooth-menu .menu-card[data-distance="2"] {
+  visibility: visible !important;
+}
+
+@media (min-width: 900px) and (min-height: 600px) {
+  .title .menu-card > p {
+    font-size: clamp(15px, 1.45vw, 19px);
+    line-height: 1.25;
+    padding: 9px;
+  }
+}
+
+/* Desktop shop actions: make the shop-wide reroll obvious and stack it above Buy. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .shop-compact .shop-counter .shop-buy {
+    left: 0 !important;
+    bottom: 8px !important;
+    width: clamp(57px, 7vw, 85px) !important;
+  }
+  .shop-compact .shop-counter .shop-reroll-counter {
+    display: flex !important;
+    left: 0 !important;
+    bottom: calc(16px + clamp(57px, 7vw, 85px)) !important;
+    transform: none !important;
+    width: clamp(57px, 7vw, 85px) !important;
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+  .shop-compact .shop-counter .shop-reroll-counter b {
+    font-size: 9px !important;
+    white-space: nowrap;
+  }
+  /* A wide gap between Edit deck and the Reroll under it: players rerolled by accident (Kuroda, Discord 2026-11-09). */
+  .shop-compact .shop-counter .shop-edit-deck {
+    left: 0 !important;
+    bottom: calc(92px + clamp(57px, 7vw, 85px)) !important;
+  }
+  /* Tag shops have no counter reroll, so they keep this one. */
+  .shop-compact:not(.tag-offline-shop)
+    .shop-reference-buttons
+    .shop-reroll-landscape {
+    display: none !important;
+  }
+  .shop-compact.relic-only-shop:not(.relicless-shop) .shop-counter .shop-buy {
+    left: 0 !important;
+    right: auto !important;
+    bottom: 8px !important;
+    width: clamp(57px, 7vw, 85px) !important;
+  }
+  .shop-compact.relic-only-shop:not(.relicless-shop)
+    .shop-counter
+    .shop-reroll-counter {
+    left: 0 !important;
+    right: auto !important;
+    bottom: calc(16px + clamp(57px, 7vw, 85px)) !important;
+    width: clamp(57px, 7vw, 85px) !important;
+    height: 44px !important;
+  }
+  .shop-compact.relic-only-shop:not(.relicless-shop)
+    .shop-counter
+    .shop-edit-deck {
+    left: 0 !important;
+    right: auto !important;
+    bottom: calc(92px + clamp(57px, 7vw, 85px)) !important;
+  }
+}
+
+.zone.field-spell-zone.empty .field-spell-icon {
+  position: absolute;
+  inset: 18%;
+  background: url("assets/icons/field-spell-placeholder.png") center/contain
+    no-repeat;
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+dialog.cpu-test-picker {
+  width: min(620px, 94vw);
+  max-width: 94vw;
+  max-height: 90dvh;
+  padding: 12px;
+  background: #10232c;
+  border: 1px solid transparent;
+  color: #e8f3f1;
+  box-shadow: 0 18px 60px #000b;
+}
+dialog.cpu-test-picker::backdrop {
+  background: #020910d9;
+  backdrop-filter: blur(3px);
+}
+.cpu-test-picker > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #52727c;
+  background: none;
+}
+.cpu-test-picker > header h2 {
+  font-size: 18px;
+  margin: 0;
+  color: var(--ui-accent);
+}
+.cpu-test-picker > p {
+  margin: 0 0 10px;
+  color: #b4c5cd;
+}
+.cpu-test-deck-list {
+  display: grid;
+  gap: 6px;
+  max-height: 68dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.cpu-test-deck {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 8px 10px;
+  background: #18343f;
+}
+.cpu-test-deck > span:first-child {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.cpu-test-deck strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cpu-test-deck small {
+  font-size: 11px;
+  color: #b4c5cd;
+}
+@media (orientation: portrait) {
+  .cpu-test-deck-list {
+    max-height: 72dvh;
+  }
+  .cpu-test-picker > header h2 {
+    font-size: 15px;
+  }
+}
+/* Super Rare pulls use a restrained tier above Rare, without the Ultra reveal effects. */
+.pack-pull.turned.super-rare {
+  border: 2px solid #d6c4f4;
+  box-shadow: 0 0 17px #b89bdf66;
+  background: linear-gradient(140deg, #443755, #171528);
+}
+.pack-pull.super-rare b {
+  background: linear-gradient(90deg, #f2eaff, #c9aff1, #f7efff);
+  color: #291c37;
+}
+
+/* Keep Solomon in the counter's open background area, with shop controls above him. */
+.shop-compact:not(.relicless-shop) .shop-counter > .secret-shopkeeper {
+  display: block !important;
+  position: absolute !important;
+  left: 8% !important;
+  bottom: var(--shopkeeper-shelf-offset, -26px) !important;
+  width: 66% !important;
+  height: calc(100% - 8px) !important;
+  max-height: 50dvh !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  transform: translateY(var(--shopkeeper-shelf-drop, 0px)) !important;
+}
+.shop-compact:not(.relicless-shop) .shop-counter > .secret-shopkeeper > img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  pointer-events: none !important;
+}
+.shop-compact:not(.relicless-shop) .shop-counter > .shop-balance,
+.shop-compact:not(.relicless-shop)
+  .shop-counter
+  > button:not(.secret-shopkeeper) {
+  z-index: 1 !important;
+}
+@media (orientation: portrait) {
+  .shop-compact:not(.relicless-shop) .shop-counter > .secret-shopkeeper,
+  .shop-compact.relicless-shop .shop-counter > .secret-shopkeeper,
+  .shop-compact.relicless-shop > .secret-shopkeeper {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
+/* Copycat's first loadout and Dueling Engine have no card stock, so their portrait shop has room for Solomon
+   behind the counter (user, 2026-11-21). */
+@media (orientation: portrait) {
+  .shop-compact.relic-only-shop:not(.relicless-shop)
+    .shop-counter
+    > .secret-shopkeeper {
+    display: block !important;
+    visibility: visible !important;
+    left: 7% !important;
+    width: 90% !important;
+  }
+  .shop-compact.relic-only-shop:not(.relicless-shop)
+    .shop-layout
+    > aside
+    > :is(h3, .relics) {
+    position: relative;
+    z-index: 7;
+  }
+  .shop-compact.relic-only-shop.relicless-shop > .secret-shopkeeper {
+    display: block !important;
+    visibility: visible !important;
+  }
+}
+
+/* Duel motion (duel-motion.js). Overlays sit above the board, never take input, and animate transform/opacity only. */
+.duel-fx {
+  position: fixed;
+  z-index: 245;
+  pointer-events: none;
+}
+.moving-card {
+  object-fit: contain;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.land-ring {
+  border: 2px solid var(--fx-color);
+  border-radius: 5px;
+  box-shadow:
+    0 0 10px var(--fx-color),
+    inset 0 0 8px var(--fx-color);
+}
+.shatter-flash {
+  border-radius: 8px;
+  background: radial-gradient(
+    ellipse at 48% 42%,
+    #fffbe8 0%,
+    #ffc066dd 24%,
+    #ff5a2e66 48%,
+    transparent 72%
+  );
+}
+.shatter-card {
+  position: absolute;
+  inset: 0;
+}
+.shatter-card.defense {
+  transform: rotate(90deg) scale(0.85);
+}
+.shatter-card i {
+  position: absolute;
+  inset: 0;
+  background: center/contain no-repeat;
+  filter: drop-shadow(0 0 3px #ff8a3d);
+}
+.tribute-rise {
+  border-radius: 6px;
+  box-shadow:
+    0 0 14px #ffe08a,
+    inset 0 0 18px #fff1ad99;
+}
+.tribute-rise > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: brightness(1.5) sepia(0.35);
+}
+.tribute-rise > img.defense {
+  transform: rotate(90deg) scale(0.85);
+}
+.tribute-rise i {
+  position: absolute;
+  bottom: 12%;
+  width: 3px;
+  height: 42%;
+  border-radius: 2px;
+  background: linear-gradient(transparent, #fff8d7);
+  animation: tribute-mote 0.5s ease-out both;
+}
+.tribute-rise i:nth-of-type(1) {
+  left: 22%;
+}
+.tribute-rise i:nth-of-type(2) {
+  left: 41%;
+  animation-delay: 0.05s;
+}
+.tribute-rise i:nth-of-type(3) {
+  left: 60%;
+  animation-delay: 0.02s;
+}
+.tribute-rise i:nth-of-type(4) {
+  left: 78%;
+  animation-delay: 0.08s;
+}
+@keyframes tribute-mote {
+  from {
+    transform: translateY(25%);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-95%);
+    opacity: 0;
+  }
+}
+.summon-ring {
+  border: 2px solid var(--fx-color);
+  border-radius: 7px;
+  box-shadow:
+    0 0 14px var(--fx-color),
+    inset 0 0 10px var(--fx-color);
+}
+.summon-ring.set {
+  border-width: 1px;
+  box-shadow: 0 0 8px var(--fx-color);
+}
+.summon-pillar {
+  transform-origin: 50% 100%;
+}
+.summon-pillar:before {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: -140%;
+  bottom: 0;
+  border-radius: 50% 50% 6px 6px;
+  background: linear-gradient(
+    to top,
+    var(--fx-color),
+    #ffffffd9 28%,
+    var(--fx-color) 55%,
+    transparent
+  );
+  opacity: 0.7;
+}
+.summon-dust i {
+  position: absolute;
+  bottom: 2%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f1e3c2;
+  box-shadow: 0 0 5px #fff4;
+  animation: summon-dust 0.52s ease-out both;
+}
+.summon-dust i:nth-child(1) {
+  left: 6%;
+  --dx: -18px;
+}
+.summon-dust i:nth-child(2) {
+  left: 24%;
+  --dx: -9px;
+}
+.summon-dust i:nth-child(3) {
+  left: 44%;
+  --dx: -3px;
+}
+.summon-dust i:nth-child(4) {
+  left: 56%;
+  --dx: 3px;
+}
+.summon-dust i:nth-child(5) {
+  left: 74%;
+  --dx: 9px;
+}
+.summon-dust i:nth-child(6) {
+  left: 90%;
+  --dx: 18px;
+}
+@keyframes summon-dust {
+  from {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(var(--dx), -12px) scale(0.35);
+    opacity: 0;
+  }
+}
+.impact-burst {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff 0%,
+    #ffd27acc 20%,
+    #ff6a3a55 42%,
+    transparent 68%
+  );
+}
+.impact-burst i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48%;
+  height: 3px;
+  margin-top: -1.5px;
+  transform-origin: 0 50%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff, #ffb25a00);
+}
+.impact-burst i:nth-child(1) {
+  transform: rotate(-18deg) translateX(22%);
+}
+.impact-burst i:nth-child(2) {
+  transform: rotate(55deg) translateX(22%);
+}
+.impact-burst i:nth-child(3) {
+  transform: rotate(128deg) translateX(22%);
+}
+.impact-burst i:nth-child(4) {
+  transform: rotate(200deg) translateX(22%);
+}
+.impact-burst i:nth-child(5) {
+  transform: rotate(268deg) translateX(22%);
+}
+.zone.attack-source {
+  z-index: 6;
+}
+.life-flash {
+  background: linear-gradient(90deg, #ffffff22, #ffffffcc, #ffffff22);
+}
+.life-flash.heal {
+  background: linear-gradient(90deg, transparent, #c9ffd9dd, transparent);
+}
+.life-edge {
+  background: radial-gradient(
+    ellipse 80% 55% at 50% 100%,
+    #ff2b2b70,
+    transparent 70%
+  );
+}
+.life-edge.enemy {
+  background: radial-gradient(
+    ellipse 80% 55% at 50% 0%,
+    #ff2b2b70,
+    transparent 70%
+  );
+}
+.life-edge.heal {
+  background: radial-gradient(
+    ellipse 80% 55% at 50% 100%,
+    #47ff8a55,
+    transparent 70%
+  );
+}
+.life-edge.enemy.heal {
+  background: radial-gradient(
+    ellipse 80% 55% at 50% 0%,
+    #47ff8a55,
+    transparent 70%
+  );
+}
+.chain-link-badge {
+  position: absolute;
+  z-index: 9;
+  left: -7px;
+  top: -7px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font:
+    700 12px/1 Arial,
+    sans-serif;
+  color: #10202a;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--fx-color) 62%);
+  border: 1px solid #fffa;
+  box-shadow:
+    0 0 8px var(--fx-color),
+    0 1px 3px #000c;
+  pointer-events: none;
+}
+.chain-link-badge.negated {
+  background: radial-gradient(circle at 35% 30%, #fff, #c64552 62%);
+  box-shadow:
+    0 0 8px #ff4458,
+    0 1px 3px #000c;
+}
+.chain-link-badge.quiet {
+  display: none;
+}
+.activation-flare {
+  border: 2px solid var(--fx-color);
+  border-radius: 7px;
+  box-shadow:
+    0 0 18px var(--fx-color),
+    inset 0 0 14px var(--fx-color);
+}
+.activation-flare i {
+  position: absolute;
+  inset: -35%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    var(--fx-color) 0deg 5deg,
+    transparent 5deg 30deg
+  );
+  opacity: 0.4;
+  -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 25%, transparent 68%);
+  animation: flare-turn 0.5s linear both;
+}
+@keyframes flare-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(45deg);
+  }
+}
+.chain-cue img {
+  box-shadow: 0 0 14px var(--fx-color, #fff4bd);
+}
+.negation-slash i {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: #ff3b4f;
+  box-shadow:
+    0 0 8px #ff3b4f,
+    0 0 2px #fff;
+  transform: rotate(52deg);
+}
+.negation-slash i + i {
+  transform: rotate(-52deg);
+}
+.target-lock i {
+  position: absolute;
+  width: 28%;
+  height: 20%;
+  border: 3px solid #ffe36a;
+  filter: drop-shadow(0 0 3px #ffb800);
+}
+.target-lock i:nth-child(1) {
+  left: -6%;
+  top: -6%;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 4px;
+}
+.target-lock i:nth-child(2) {
+  right: -6%;
+  top: -6%;
+  border-left: 0;
+  border-bottom: 0;
+  border-top-right-radius: 4px;
+}
+.target-lock i:nth-child(3) {
+  left: -6%;
+  bottom: -6%;
+  border-right: 0;
+  border-top: 0;
+  border-bottom-left-radius: 4px;
+}
+.target-lock i:nth-child(4) {
+  right: -6%;
+  bottom: -6%;
+  border-left: 0;
+  border-top: 0;
+  border-bottom-right-radius: 4px;
+}
+.link-beam {
+  transform-origin: 0 50%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--fx-color), #fff, var(--fx-color));
+  box-shadow: 0 0 10px var(--fx-color);
+}
+.phase-glint {
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, #fffbd2dd, transparent);
+  box-shadow: 0 0 12px #ffff88;
+}
+.duel-cue.managed-cue {
+  animation: none;
+}
+.duel-cue.turn-cue {
+  overflow: hidden;
+  letter-spacing: 0.06em;
+}
+.duel-cue .cue-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff7b4, transparent);
+  box-shadow: 0 0 8px #fff7b4;
+}
+.float-lp {
+  animation-name: lp-pop;
+}
+@keyframes lp-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  24% {
+    transform: scale(0.97);
+  }
+  32% {
+    transform: scale(1);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
+body.toss-animating
+  :is(
+    .selection-dialog,
+    .field-selection,
+    .return-prompt,
+    .reaction-prompt,
+    .field-reaction,
+    .reaction-picker,
+    .reaction-orb,
+    .prompt,
+    .action-pop,
+    .effect-feedback,
+    .duel-cue
+  ) {
+  display: none !important;
+}
+.compatibility-mode .duel-fx,
+.compatibility-mode .duel-fx *,
+.compatibility-mode .moving-card {
+  filter: none !important;
+}
+.compatibility-mode .moving-card {
+  will-change: auto;
+}
+.performance-mode .summon-dust,
+.performance-mode .activation-flare i,
+.performance-mode .impact-burst i,
+.performance-mode .tribute-rise i {
+  display: none;
+}
+.performance-mode .shatter-card i {
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .duel-fx * {
+    animation: none !important;
+  }
+}

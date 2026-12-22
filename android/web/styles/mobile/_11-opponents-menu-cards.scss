@@ -1,0 +1,1231 @@
+/* Opponent panels end after their action, rather than stretching to the page. */
+.routes {
+  align-items: start;
+}
+.routes .opponent,
+.boss .routes .opponent,
+.tag-routes .tag-opponent {
+  height: max-content;
+  min-height: 0;
+  align-self: start;
+}
+/* Portrait shop keeps every stock section on one screen. */
+@media (orientation: portrait) {
+  .shop-compact > header {
+    min-height: 34px;
+    flex: none;
+    padding: 2px 4px;
+  }
+  .shop-compact .shop-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 3fr) minmax(0, 1.25fr);
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+    padding: 3px 5px 116px;
+    gap: 6px;
+  }
+  .shop-compact .shop-layout > .shop-stock {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 18px minmax(0, 1fr) 18px minmax(0, 1fr) 18px minmax(
+        0,
+        1fr
+      );
+    min-height: 0;
+    overflow: hidden;
+    gap: 3px;
+  }
+  .shop-compact .shop-stock .shelf {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    gap: 3px;
+    margin: 0;
+    padding: 2px;
+    border-bottom-width: 3px;
+    min-height: 0;
+  }
+  .shop-compact .shop-stock .packs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    min-height: 0;
+    height: 100%;
+    margin: 0;
+    gap: 6px;
+  }
+  .shop-compact .shop-layout > aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 18px minmax(0, 1fr) 28px;
+    gap: 3px;
+    min-height: 0;
+    overflow: visible;
+  }
+  .shop-compact .shop-layout > aside > h3 {
+    grid-row: 1;
+    margin: 0;
+  }
+  .shop-compact .shop-layout > aside > .relics {
+    grid-row: 2;
+    grid-auto-rows: auto;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    height: 100%;
+    padding: 3px;
+    border-width: 3px;
+    gap: 3px;
+  }
+  .shop-compact .shop-layout > aside > .shop-reference-buttons {
+    grid-row: 3;
+    min-height: 0;
+  }
+  .shop-compact .shop-product {
+    min-width: 0;
+    min-height: 0;
+    padding: 2px;
+    gap: 2px;
+  }
+  .shop-compact .shop-layout h3 {
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .shop-compact .shop-product small {
+    font-size: 8px;
+    min-height: 0;
+    line-height: 1.1;
+  }
+  .shop-compact .purchase-check {
+    width: 24px;
+    height: 24px;
+    min-height: 24px;
+    line-height: 22px;
+    right: 1px;
+    bottom: 1px;
+  }
+  .shop-compact .price-badge {
+    font-size: 9px;
+    gap: 1px;
+    padding: 2px;
+    left: 1px;
+    top: 1px;
+  }
+  .shop-compact .price-badge img.price-coin,
+  .shop-compact .price-badge img.price-lp {
+    width: 10px;
+    height: 10px;
+  }
+  .shop-compact .shop-counter {
+    height: 112px;
+  }
+  .shop-compact .shop-counter .shop-buy {
+    bottom: 6px;
+    left: 8px;
+    width: 58px;
+    height: 58px;
+  }
+  .shop-compact .shop-counter .shop-edit-deck {
+    bottom: 70px;
+    left: 8px;
+    min-height: 34px;
+    width: 110px;
+  }
+  .shop-compact .shop-counter .shop-next {
+    bottom: 6px;
+    width: 70px;
+    height: 65px;
+  }
+}
+@media (orientation: portrait) and (max-aspect-ratio: 1/2) {
+  .shop-compact .shop-layout {
+    gap: 3px;
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+  .shop-compact .shop-layout > .shop-stock {
+    gap: 2px;
+  }
+  .shop-compact .shop-stock .shelf {
+    gap: 2px;
+    padding: 1px;
+  }
+  .shop-compact .shop-stock .packs {
+    gap: 3px;
+  }
+}
+/* Effect meaning is carried by tinted panels instead of repeated headings. */
+.relic-benefit {
+  background: rgba(24, 94, 57, 0.7);
+  border-left-color: #9ce1b0;
+  border-radius: 4px;
+  color: #f0fff4;
+}
+.relic-drawback {
+  background: rgba(118, 26, 44, 0.7);
+  border-left-color: #ffa1ad;
+  border-radius: 4px;
+  color: #fff1f3;
+}
+@media (orientation: portrait) {
+  .cursed-reward {
+    padding: 10px;
+  }
+  .cursed-reward > header {
+    padding-bottom: 4px;
+  }
+  .cursed-reward > header small {
+    font-size: 10px;
+  }
+  .cursed-reward h1 {
+    font-size: 23px;
+    letter-spacing: 1px;
+    margin: 4px 0;
+  }
+  .cursed-reward > header p {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  .cursed-options {
+    gap: 8px;
+    padding: 6px 0;
+  }
+  .cursed-options article {
+    grid-template-columns: 68px minmax(0, 1fr);
+    padding: 8px;
+    gap: 4px 8px;
+  }
+  .cursed-options article > h2 {
+    font-size: 16px;
+    margin: 0 0 2px;
+  }
+  .cursed-options article > .relic-artwork {
+    width: 68px;
+    height: 66px;
+  }
+  .cursed-options article > .relic-benefit,
+  .cursed-options article > .relic-drawback {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  .cursed-options article p {
+    margin: 0;
+    line-height: 1.3;
+  }
+  .cursed-options article > button {
+    margin-top: 2px;
+    min-height: 40px;
+    padding: 7px;
+  }
+  .cursed-reward > footer {
+    padding: 4px;
+  }
+  .cursed-reward > footer button {
+    min-height: 40px;
+    padding: 7px 14px;
+  }
+}
+
+/* Leave a relic-bar-sized cushion for portrait phone navigation controls. */
+@media (orientation: portrait) {
+  .duel {
+    padding-bottom: calc(36px + var(--safe-bottom));
+  }
+}
+
+/* Keep tag connection actions reachable while portrait character details scroll. */
+@media (orientation: portrait) {
+  .tag-offline-select .char-layout {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    padding-bottom: calc(120px + var(--safe-bottom));
+  }
+  .tag-offline-select .duelist-selection {
+    flex: none;
+    min-height: 440px;
+  }
+  .tag-offline-select .tag-level-label {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(72px + var(--safe-bottom));
+    height: 36px;
+    margin: 0;
+    background: #102c36fa;
+    z-index: 8;
+    border-top: 1px solid #628994;
+  }
+  .tag-offline-select .tag-connect-buttons {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 8px 12px calc(24px + var(--safe-bottom));
+    background: #102c36fa;
+    z-index: 8;
+    height: calc(72px + var(--safe-bottom));
+  }
+  .tag-offline-select .tag-connect-buttons button {
+    min-height: 40px;
+  }
+}
+
+/* Portrait title cards travel vertically, leaving room for the logo and footer. */
+.menu-arrow-vertical {
+  display: none;
+}
+.title {
+  --menu-vh: 1vh;
+  --menu-card-ratio: 0.685;
+}
+@supports (height: 1dvh) {
+  .title {
+    --menu-vh: 1dvh;
+  }
+}
+@media (orientation: portrait) {
+  .title {
+    padding-top: max(8px, var(--safe-top));
+    padding-bottom: calc(22px + var(--safe-bottom));
+  }
+  .title > .game-logo {
+    height: clamp(76px, 15dvh, 140px);
+    max-width: 82vw;
+    margin: 4px auto 12px;
+  }
+  .title .carousel {
+    overflow: hidden;
+    touch-action: pan-x;
+    width: 100%;
+    margin: 6px 0 12px;
+  }
+  .title .menu-card {
+    left: 50% !important;
+    top: calc(50% + var(--menu-offset) * 32%);
+    --portrait-card-width: clamp(130px, calc(23 * var(--menu-vh)), 205px);
+    width: var(--portrait-card-width);
+    height: auto;
+    max-height: none;
+    animation: none;
+    transform: translate(-50%, -50%);
+    transform-origin: 0 0;
+    transition:
+      top 0.3s,
+      scale 0.3s,
+      filter 0.3s;
+  }
+  .title .menu-card[data-distance="2"] {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .title .menu-card h3 {
+    font-size: clamp(15px, 2.2dvh, 20px);
+  }
+  .title .menu-card .art {
+    margin: 7px 2px;
+  }
+  .title .menu-card p {
+    font-size: clamp(10px, 1.5dvh, 13px);
+    padding: 5px;
+  }
+  .title .title-footer {
+    flex: none;
+    padding: 6px 12px;
+    min-height: 48px;
+  }
+  .title .title-footer button {
+    min-width: 42px;
+    min-height: 38px;
+  }
+  .title > small {
+    font-size: 10px;
+    text-align: center;
+    padding: 6px 14px !important;
+  }
+  .menu-arrow-horizontal {
+    display: none;
+  }
+  .menu-arrow-vertical {
+    display: inline;
+  }
+  .title > .web-install-menu {
+    position: static;
+    order: 2;
+    max-width: 85vw;
+    padding: 6px 10px;
+    font-size: 11px;
+    flex: none;
+    margin-top: 4px;
+  }
+}
+
+/* Small menu cards prioritize artwork while retaining their action names. */
+@media (max-width: 600px), (max-height: 500px) {
+  .title .menu-card > p {
+    display: none;
+  }
+}
+
+/* Keep oversized duel hands on-screen by scaling and overlapping cards. */
+.duel .hand {
+  --hand-gap: 4px;
+  justify-content: center;
+  gap: var(--hand-gap);
+  overflow: hidden;
+  min-width: 0;
+  padding-inline: 8px;
+  touch-action: manipulation;
+}
+.duel .hand:has(> button:nth-child(8)) {
+  --hand-gap: 0px;
+  justify-content: center;
+}
+.duel .hand:has(> button:nth-child(8)) > button:not(:first-child) {
+  margin-left: calc(-1 * var(--hand-overlap, 0%));
+}
+.duel .hand button {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: var(--hand-card-width, calc((100% - 6 * var(--hand-gap)) / 7));
+}
+.duel .hand img {
+  object-fit: contain;
+}
+.card-counter {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  z-index: 4;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: #172330eb;
+  color: #ffffff;
+  padding: 2px 4px;
+  font-size: clamp(10px, 1.5vw, 17px);
+  font-weight: bold;
+  box-shadow: none;
+  pointer-events: none;
+}
+.spell-counter {
+  left: auto;
+  right: 3px;
+  color: #a9f7ff;
+  border-color: #83e2ff;
+}
+/* flag Dec 1 (a0d7af0fd6): other counters (Balloon Lizard...) sit top-right, under the Spell Counter badge if both show */
+.other-counter {
+  left: auto;
+  right: 3px;
+  color: #ffffff;
+  border-color: var(--ui-accent);
+}
+.zone .spell-counter ~ .other-counter {
+  top: calc(5px + 1.8em);
+}
+.zone .sword {
+  z-index: 5;
+}
+.zone:has(> .sword) .card-counter {
+  top: calc(44% + 3px);
+}
+@keyframes counter-pop {
+  from {
+    transform: scale(1.5);
+    filter: brightness(2);
+  }
+  to {
+    transform: scale(1);
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-counter {
+    animation: none;
+  }
+}
+
+/* Battery (2026-11-07): the glow animates box-shadow, so every frame re-ran style, layout and paint for the
+   whole shop (an idle shop with one ultra item used 111% CPU against 5% without). Glow and sparkle now step
+   on the shared ambient clock with the duel motes: the same ease-in-out curves, sampled into evenly spaced keyframes.
+   The glow steps every 50 ms (200 ms segments, steps(4)), 60 ms on screen after the game's 1.2x slowdown; the sparkle
+   is a pseudo-element, which the slowdown leaves at full speed, so it steps every 60 ms itself (120 ms segments,
+   steps(2), 2.52 s for 2.5 s). android/test_idle_animations.mjs keeps them on it. */
+.shop-product.shop-ultra {
+  border-color: #fff0a5;
+  box-shadow:
+    0 0 9px #ffd55dbb,
+    inset 0 0 10px #c9903455;
+  isolation: isolate;
+  overflow: clip;
+  overflow-clip-margin: 16px;
+}
+.shop-product.shop-ultra::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    0 0 15px #ffe998ee,
+    inset 0 0 12px #ffd76366;
+  opacity: 0;
+  animation: ultra-glow 3.36s steps(4) infinite;
+}
+.shop-ultra .product-art::after {
+  content: "\2726\2002\00b7\2002\2727";
+  position: absolute;
+  inset: 8% 3%;
+  color: #fff5bf;
+  text-shadow: 0 0 8px gold;
+  font-size: 20px;
+  pointer-events: none;
+  animation: ultra-sparkle 2.52s steps(2) infinite;
+  z-index: 2;
+}
+@keyframes ultra-glow {
+  0% {
+    opacity: 0;
+  }
+  7.1429% {
+    opacity: 0.034;
+  }
+  14.2857% {
+    opacity: 0.136;
+  }
+  21.4286% {
+    opacity: 0.302;
+  }
+  28.5714% {
+    opacity: 0.498;
+  }
+  35.7143% {
+    opacity: 0.664;
+  }
+  42.8571% {
+    opacity: 0.766;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  57.1429% {
+    opacity: 0.766;
+  }
+  64.2857% {
+    opacity: 0.664;
+  }
+  71.4286% {
+    opacity: 0.498;
+  }
+  78.5714% {
+    opacity: 0.302;
+  }
+  85.7143% {
+    opacity: 0.136;
+  }
+  92.8571% {
+    opacity: 0.034;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ultra-sparkle {
+  0% {
+    opacity: 0.2;
+    transform: translateY(5px);
+  }
+  4.7619% {
+    opacity: 0.213;
+    transform: translateY(4.821px);
+  }
+  9.5238% {
+    opacity: 0.255;
+    transform: translateY(4.261px);
+  }
+  14.2857% {
+    opacity: 0.327;
+    transform: translateY(3.303px);
+  }
+  19.0476% {
+    opacity: 0.426;
+    transform: translateY(1.981px);
+  }
+  23.8095% {
+    opacity: 0.544;
+    transform: translateY(0.41px);
+  }
+  28.5714% {
+    opacity: 0.666;
+    transform: translateY(-1.216px);
+  }
+  33.3333% {
+    opacity: 0.776;
+    transform: translateY(-2.682px);
+  }
+  38.0952% {
+    opacity: 0.862;
+    transform: translateY(-3.831px);
+  }
+  42.8571% {
+    opacity: 0.919;
+    transform: translateY(-4.591px);
+  }
+  47.619% {
+    opacity: 0.947;
+    transform: translateY(-4.956px);
+  }
+  52.381% {
+    opacity: 0.947;
+    transform: translateY(-4.956px);
+  }
+  57.1429% {
+    opacity: 0.919;
+    transform: translateY(-4.591px);
+  }
+  61.9048% {
+    opacity: 0.862;
+    transform: translateY(-3.831px);
+  }
+  66.6667% {
+    opacity: 0.776;
+    transform: translateY(-2.682px);
+  }
+  71.4286% {
+    opacity: 0.666;
+    transform: translateY(-1.216px);
+  }
+  76.1905% {
+    opacity: 0.544;
+    transform: translateY(0.41px);
+  }
+  80.9524% {
+    opacity: 0.426;
+    transform: translateY(1.981px);
+  }
+  85.7143% {
+    opacity: 0.327;
+    transform: translateY(3.303px);
+  }
+  90.4762% {
+    opacity: 0.255;
+    transform: translateY(4.261px);
+  }
+  95.2381% {
+    opacity: 0.213;
+    transform: translateY(4.821px);
+  }
+  100% {
+    opacity: 0.2;
+    transform: translateY(5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-product.shop-ultra,
+  .shop-product.shop-ultra::before,
+  .shop-ultra .product-art::after {
+    animation: none;
+  }
+}
+
+.global-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.global-stats-grid h2 {
+  color: var(--ui-accent);
+}
+/* Character Stats: one row per character; the names stay in view while the levels scroll sideways on phones. */
+.character-stats-wrap {
+  overflow: auto;
+  max-width: 100%;
+  margin: 12px 0;
+  border: 1px solid transparent;
+  background: #0c222d66;
+  border-radius: 10px;
+}
+.character-stats-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  min-width: 620px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.character-stats-table th,
+.character-stats-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #26495566;
+  text-align: center;
+  white-space: nowrap;
+}
+.character-stats-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #173a46;
+  color: #ffffff;
+  font-weight: 600;
+}
+.character-stats-table tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, #163a46 85%, #163a4600);
+  text-align: left;
+  font-weight: 600;
+}
+.character-stats-table thead th:first-child {
+  left: 0;
+  z-index: 3;
+  text-align: left;
+}
+.character-stats-table tbody tr:nth-child(even) td {
+  background: #ffffff08;
+}
+.character-stats-table .cs-rate {
+  font-weight: 700;
+  color: #ffffff;
+  border-left: 1px solid #53798466;
+}
+.cs-rate small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: #9fb8c1;
+}
+.cs-w {
+  color: #8fe39b;
+  font-weight: 700;
+}
+.cs-l {
+  color: #ff9a8f;
+  font-weight: 700;
+}
+.cs-sep {
+  color: #7f9aa4;
+  margin: 0 3px;
+}
+.cs-none {
+  color: #5f7a84;
+}
+
+.float-coins {
+  position: fixed;
+  z-index: 255;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #ffe28b;
+  font: bold clamp(16px, 3vw, 25px) Arial;
+  text-shadow: 0 2px 3px #000;
+  pointer-events: none;
+  animation: coin-rise 1.7s ease-out forwards;
+}
+.float-coins img {
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+  filter: drop-shadow(0 0 4px #ffc857);
+}
+@keyframes coin-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.85);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-65px) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-coins {
+    animation: none;
+  }
+}
+
+/* Keep card artwork cropping independent of the portrait menu card height. */
+@media (orientation: portrait) {
+  .title .menu-card {
+    aspect-ratio: auto;
+  }
+  .title .menu-card .art {
+    flex: none;
+    aspect-ratio: 1;
+  }
+  .title .menu-card .art img {
+    width: 131.578947%;
+    height: 250%;
+    max-width: none;
+    object-fit: fill;
+    left: -15.789474%;
+    top: -55%;
+  }
+  .duel-main {
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+}
+.dice-toss {
+  position: absolute;
+  z-index: 260;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 15px;
+  background: #102732f5;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  min-width: 160px;
+  pointer-events: none;
+}
+.die {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 54px;
+  line-height: 1;
+  color: #fff5cd;
+}
+.die b {
+  font-size: 18px;
+}
+.dice-toss strong {
+  flex-basis: 100%;
+  text-align: center;
+}
+.die.rolling {
+  animation: die-roll 0.15s linear infinite;
+}
+@keyframes die-roll {
+  to {
+    transform: rotate(180deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .die.rolling {
+    animation: none;
+  }
+}
+
+.title .menu-card .art img[src$="Meerkat.png"] {
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  object-fit: contain;
+}
+
+@media (orientation: landscape) {
+  .duel.has-field {
+    background-image: var(--active-field-art);
+  }
+}
+@media (orientation: portrait) {
+  .duel.has-field .duel-main {
+    background-image: var(--active-field-art);
+  }
+}
+
+/* Cropped assets share the same geometry in portrait and landscape. */
+.title .menu-card .art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: cover;
+  transform: none;
+}
+img.relic-artwork {
+  display: block;
+  object-fit: contain;
+  object-position: center;
+  aspect-ratio: 76/74;
+}
+.shop .product-art > img.relic-artwork {
+  object-fit: contain;
+  transform: none;
+}
+
+.victory-settlement {
+  position: fixed;
+  z-index: 245;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 28%, #ffd25c35, transparent 70%);
+  animation: victory-arrive 0.5s ease-out both;
+}
+.victory-title {
+  position: absolute;
+  top: 17%;
+  left: 5%;
+  right: 5%;
+  text-align: center;
+  color: #fff0b0;
+  text-shadow:
+    0 3px 6px #000,
+    0 0 24px #d99321;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.victory-title > span {
+  font-size: clamp(12px, 2vw, 20px);
+  letter-spacing: 0.25em;
+}
+.victory-title > strong {
+  font-size: clamp(32px, 6vw, 76px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.victory-title > small {
+  font-size: clamp(12px, 1.6vw, 18px);
+}
+.victory-rays {
+  position: absolute;
+  inset: -70%;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    #ffe39612 0deg 12deg,
+    transparent 12deg 36deg
+  );
+  animation: victory-rays 24s linear infinite;
+}
+@keyframes victory-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes victory-rays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .victory-settlement,
+  .victory-rays {
+    animation: none;
+  }
+}
+
+/* Keep the four reference actions in two short rows beside the duel controls. */
+.duel .duel-bonus-pair [data-do="coin-bonuses"] {
+  flex: 1.65;
+  line-height: 1.15;
+}
+dialog:has(.coin-bonuses) {
+  width: min(620px, 94vw);
+  max-height: 88dvh;
+  overflow: hidden;
+}
+dialog:has(.coin-bonuses) {
+  background: #10232c;
+  border: 1px solid transparent;
+  color: #e8f3f1;
+  box-shadow: 0 18px 60px #000b;
+}
+dialog:has(.coin-bonuses)::backdrop {
+  background: #020910d9;
+  backdrop-filter: blur(3px);
+}
+.coin-bonuses {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(88dvh - 100px);
+}
+.coin-bonus-summary {
+  flex: none;
+  font-size: 13px;
+  padding: 3px 0 10px;
+  color: #f3d57d;
+}
+.coin-bonus-summary p {
+  color: #c9d7dc;
+  margin: 5px 0 0;
+  font-size: 12px;
+}
+.coin-bonus-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  scrollbar-width: thin;
+  padding-right: 3px;
+}
+.coin-bonus-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px;
+  border-bottom: 1px solid #46626c;
+  font-size: 13px;
+}
+.coin-bonus-row > span {
+  min-width: 0;
+}
+.coin-bonus-row small {
+  display: block;
+  color: #a8bbc5;
+  font-size: 11px;
+  margin-top: 3px;
+}
+.coin-bonus-row > b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  color: #f4d775;
+}
+.coin-bonus-row img {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+}
+.coin-bonus-row.earned {
+  background: #254e3c99;
+}
+.coin-bonus-row.earned small {
+  color: #a9ebbd;
+}
+@media (orientation: portrait) {
+  .duel .duel-tools-left > .duel-reference-pair {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+  .duel .duel-bonus-pair button {
+    padding: 3px;
+  }
+}
+
+/* September feedback: stable dialog sizing in Safari and tag layouts. */
+#modal:has(.inspect)[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(850px, calc(100vw - 24px));
+  height: max-content;
+  max-height: calc(100dvh - 24px);
+  box-sizing: border-box;
+  display: block;
+  overflow: auto;
+  transform: none;
+}
+#modal:has(.inspect) .inspect {
+  display: grid;
+  flex: none;
+  max-height: none;
+  overflow: visible;
+  min-width: 0;
+}
+#modal:has(.inspect) .inspect > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tag-duel-banner {
+  position: static;
+  flex: none;
+  max-width: 100%;
+  padding: 3px 8px;
+  font-size: 11px;
+  pointer-events: none;
+}
+.discord-link {
+  position: absolute;
+  top: max(12px, var(--safe-top));
+  left: max(12px, var(--safe-left));
+  z-index: 25;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  color: #c7cbff;
+  background: #111b2ecc;
+  border-radius: 10px;
+  padding: 8px;
+}
+.discord-link svg {
+  width: 100%;
+  height: 100%;
+}
+.run-history-row.run-won {
+  background: #153e37e8;
+  border-color: #75bd8d;
+}
+.run-history-row.run-lost {
+  background: #432535e8;
+  border-color: #cb8194;
+}
+.portrait[data-unlocked-level="1"] {
+  background-color: #284b43;
+}
+.portrait[data-unlocked-level="2"] {
+  background-color: #28486c;
+}
+.portrait[data-unlocked-level="3"] {
+  background-color: #523e74;
+}
+.portrait[data-unlocked-level="4"] {
+  background-color: #713d4e;
+}
+.portrait[data-unlocked-level="5"] {
+  background-color: #75602b;
+}
+.relic-only-shop .shop-stock {
+  display: none;
+}
+.relic-only-shop .shop-layout {
+  grid-template-columns: 1fr;
+}
+.relic-only-shop .shop-edit-deck {
+  display: none;
+}
+.enemy-hand button {
+  pointer-events: auto;
+  background: none;
+  border: 0;
+  padding: 0;
+  height: 100%;
+}
+.view-field-button {
+  float: right;
+  padding: 5px 9px;
+}
+.return-prompt {
+  position: absolute;
+  grid-area: 2/1;
+  bottom: 4px;
+  right: 8px;
+  z-index: 30;
+}
+.sort-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.sort-cards > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sort-cards span {
+  flex: 1;
+}
+.sort-cards img {
+  height: 58px;
+}
+.sort-cards button {
+  padding: 4px;
+}
+.personal-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  padding: 8px;
+}
+.personal-stat-grid article {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.personal-stat-grid strong {
+  font-size: 26px;
+  color: #ffffff;
+}
+@media (orientation: portrait) {
+  #modal:has(.inspect) .inspect {
+    grid-template-columns: 1fr;
+  }
+  #modal:has(.inspect) .inspect > img {
+    width: auto;
+    max-width: 100%;
+    height: 27dvh;
+    max-height: 230px;
+    justify-self: center;
+  }
+  .relic-only-shop .shop-layout {
+    display: block;
+  }
+  .relic-only-shop .relics {
+    min-height: 30dvh;
+  }
+  .tag-duel-banner {
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  .portrait-relics:has(.tag-duel-banner) {
+    flex-wrap: wrap;
+  }
+  .tag-duel-banner {
+    width: 100%;
+  }
+}
+
+@media (orientation: portrait) {
+  .duel.cpu-watch > .inspection {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .cpu-watch .cpu-inspect-card {
+    display: grid;
+    grid-template-columns: 25% minmax(0, 1fr);
+    grid-template-rows: repeat(4, min-content) 1fr;
+    align-content: start;
+    gap: 3px 8px;
+    overflow: auto;
+  }
+  .cpu-watch .cpu-inspect-card > img {
+    grid-column: 1;
+    grid-row: 1/8;
+    max-height: 20dvh;
+    width: 100%;
+    align-self: start;
+  }
+  .cpu-watch .cpu-inspect-card > :not(img) {
+    grid-column: 2;
+    min-width: 0;
+    margin: 0;
+  }
+  .cpu-watch .cpu-playback {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    padding-top: 3px;
+  }
+  .cpu-watch .cpu-playback > button {
+    grid-column: 1;
+  }
+  .cpu-watch .cpu-playback small {
+    grid-column: 2;
+  }
+  .cpu-watch .cpu-playback button,
+  .cpu-watch .cpu-playback select {
+    padding: 4px;
+    min-height: 26px;
+  }
+}

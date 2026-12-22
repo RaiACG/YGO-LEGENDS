@@ -1,0 +1,1089 @@
+/* Slot-machine lights remain inside the existing card footprint. */
+.reward-slot {
+  position: relative;
+  isolation: isolate;
+  border-color: #d5b45e;
+  box-shadow: inset 0 0 12px #d8ad2420;
+}
+.reward-slot::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(circle at 8px 8px, #fff1a7 0 2px, transparent 3px)
+    0 0/19px 19px;
+  opacity: 0.16;
+}
+.reward-slot.spinning {
+  border-color: #fbda70;
+  background: radial-gradient(ellipse at 50% 45%, #572b71, #112438 70%);
+  box-shadow: inset 0 0 20px #c570f655;
+}
+.reward-slot.spinning::before {
+  opacity: 0.55;
+  animation: reward-bulbs 0.85s ease-in-out infinite alternate;
+}
+.reward-card {
+  position: relative;
+  container-type: inline-size;
+}
+.reward-card::after {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    #fff8ccbb 48%,
+    transparent 61%
+  );
+  opacity: 0;
+  transform: translateX(-100%);
+}
+.reward-slot.landed {
+  animation: reward-land 0.6s ease-out;
+}
+.reward-slot.landed .reward-card::after {
+  animation: reward-shine 0.75s ease-out;
+}
+.reward-rarity {
+  display: none;
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 2;
+  padding: 3px 6px;
+  border-radius: 20px;
+  background: linear-gradient(110deg, #794b15, #ffe399, #916321);
+  color: #241003;
+  font-size: clamp(7px, var(--reward-font, 12px), 12px);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  box-shadow: 0 0 12px #ffcf64;
+  pointer-events: none;
+}
+.reward-slot.ultra-reward {
+  border-color: #ffe696;
+  background: radial-gradient(
+    ellipse at 50% 38%,
+    #745731,
+    #352c55 52%,
+    #111c30
+  );
+  box-shadow:
+    inset 0 0 20px #ffd96c55,
+    0 0 7px #ffd96c88;
+  animation: reward-ultra-land 1.2s ease-out;
+}
+.reward-slot.ultra-reward .reward-rarity {
+  display: block;
+}
+.reward-slot.ultra-reward .reward-name {
+  color: #fff0a9;
+  text-shadow: 0 0 7px #ffae4d;
+}
+.reward-slot.ultra-reward .reward-card::after {
+  background: linear-gradient(
+    110deg,
+    transparent 32%,
+    #ffdf76aa 43%,
+    #fff 50%,
+    #9ef5ff88 56%,
+    transparent 67%
+  );
+  animation: reward-shine 1.1s ease-out 2;
+}
+@keyframes reward-lights {
+  from {
+    box-shadow: inset 0 0 13px #f7bc5544;
+    border-color: #f7bc55;
+  }
+  to {
+    box-shadow: inset 0 0 24px #c570f677;
+    border-color: #b9e6ff;
+  }
+}
+@keyframes reward-bulbs {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 0.65;
+  }
+}
+@keyframes reward-shine {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  20% {
+    opacity: 0.8;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+@keyframes reward-land {
+  0% {
+    box-shadow: inset 0 0 35px #ffe88dbb;
+  }
+  100% {
+    box-shadow: inset 0 0 12px #d8ad2420;
+  }
+}
+@keyframes reward-ultra-land {
+  0% {
+    box-shadow:
+      inset 0 0 60px #fff1bacc,
+      0 0 9px #fff1ba;
+  }
+  100% {
+    box-shadow:
+      inset 0 0 20px #ffd96c55,
+      0 0 7px #ffd96c88;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reward-slot.spinning,
+  .reward-slot.spinning::before,
+  .reward-slot.landed,
+  .reward-slot.ultra-reward,
+  .reward-slot.landed .reward-card::after {
+    animation: none;
+  }
+}
+
+.reward-start-label {
+  display: none;
+  position: absolute;
+  inset: auto 4% 12%;
+  padding: 7px 0;
+  white-space: nowrap;
+  text-align: center;
+  line-height: 1.15;
+  border: 0;
+  background: none;
+  color: #fff0b8;
+  font-size: calc(var(--reward-font, 14px) * 1.6);
+  font-size: 18cqw;
+  font-weight: bold;
+  pointer-events: none;
+  text-shadow:
+    0 2px 4px #000,
+    0 0 9px #ffd15c;
+  animation: reward-tap-pulse 2s ease-in-out infinite;
+}
+@keyframes reward-tap-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reward-start-label {
+    animation: none;
+    opacity: 1;
+  }
+}
+.reward-slot.waiting .reward-start-label {
+  display: block;
+}
+.reward-slot.waiting .reward-card img {
+  opacity: 0.65;
+}
+.reward-slot.waiting .reward-card {
+  cursor: pointer;
+}
+
+/* Ultra Rare celebration spans the viewport without affecting layout or taps. */
+.reward-ultra-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: none !important;
+  z-index: 2147483647;
+  display: block;
+  isolation: isolate;
+}
+.reward-ultra-screen::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+.reward-ultra-screen i {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.ultra-beam {
+  left: 50%;
+  top: auto;
+  bottom: -4%;
+  width: min(56vw, 560px);
+  height: 120%;
+  transform-origin: 50% 100%;
+  clip-path: polygon(0 0, 100% 0, 54% 100%, 46% 100%);
+  background: linear-gradient(
+    to top,
+    rgba(var(--ray), 0.52),
+    rgba(var(--ray), 0.24) 42%,
+    transparent
+  );
+  opacity: 0;
+  animation: ultra-ray-sway 2.7s ease-in-out both;
+  will-change: transform, opacity;
+}
+.ultra-beam.beam-one {
+  --ray: 255, 211, 83;
+  --ray-start: -29deg;
+  --ray-mid: -15deg;
+  --ray-end: -25deg;
+}
+.ultra-beam.beam-two {
+  --ray: 255, 104, 191;
+  --ray-start: -9deg;
+  --ray-mid: -20deg;
+  --ray-end: -5deg;
+  animation-delay: 0.04s;
+}
+.ultra-beam.beam-three {
+  --ray: 83, 225, 255;
+  --ray-start: 10deg;
+  --ray-mid: 23deg;
+  --ray-end: 7deg;
+  animation-delay: 0.07s;
+}
+.ultra-beam.beam-four {
+  --ray: 172, 115, 255;
+  --ray-start: 31deg;
+  --ray-mid: 18deg;
+  --ray-end: 29deg;
+  animation-delay: 0.1s;
+}
+.ultra-screen-glow {
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 105%, #fff2b966, transparent 65%);
+  animation: ultra-wide-glow 2.8s ease-out both;
+}
+@keyframes ultra-ray-sway {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) rotate(var(--ray-start)) scaleY(0.3);
+  }
+  15% {
+    opacity: 0.75;
+  }
+  48% {
+    opacity: 0.72;
+    transform: translateX(-50%) rotate(var(--ray-mid)) scaleY(1);
+  }
+  78% {
+    opacity: 0.6;
+    transform: translateX(-50%) rotate(var(--ray-end)) scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) rotate(var(--ray-start)) scaleY(1);
+  }
+}
+@keyframes ultra-wide-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.8;
+  }
+}
+.reward-ultra-screen.reduced .ultra-beam,
+.reward-ultra-screen.reduced .ultra-screen-ring {
+  display: none;
+}
+.reward-ultra-screen.reduced .ultra-screen-glow {
+  animation-duration: 0.65s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reward-ultra-screen .ultra-beam,
+  .reward-ultra-screen .ultra-screen-ring {
+    display: none;
+  }
+  .reward-ultra-screen .ultra-screen-glow {
+    animation-duration: 0.65s;
+  }
+}
+
+.ultra-confetti-sheet {
+  left: 0;
+  top: -100%;
+  width: 100%;
+  height: 300%;
+  background: url("assets/ui/reward-confetti.svg") repeat;
+  background-size: clamp(420px, 100vw, 960px) auto;
+  animation: ultra-confetti-fall 2.8s linear both;
+  will-change: transform, opacity;
+}
+@keyframes ultra-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-20%);
+  }
+  12% {
+    opacity: 0.95;
+  }
+  78% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(42%);
+  }
+}
+.reward-ultra-screen.reduced .ultra-confetti-sheet {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reward-ultra-screen .ultra-confetti-sheet {
+    display: none;
+  }
+}
+
+/* Ultra cards keep a distinct foil finish after the full-screen celebration. */
+.reward-slot.ultra-reward {
+  border: 2px solid #ffe7a0;
+  box-shadow:
+    inset 0 0 25px #ffc94f44,
+    inset 0 0 14px #72efce55,
+    0 0 8px #76e8daa0;
+  background: radial-gradient(
+    ellipse at 50% 38%,
+    #4a8075,
+    #2d5368 52%,
+    #17283d
+  );
+}
+.reward-slot.ultra-reward .reward-card img {
+  filter: drop-shadow(0 0 3px #ffe894) drop-shadow(0 0 7px #86f7d9bb)
+    drop-shadow(0 0 12px #65bde980);
+}
+.reward-slot.ultra-reward .reward-card::before {
+  content: "";
+  position: absolute;
+  inset: 2%;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 2px 10px at 16% 18%, #fff 65%, transparent 100%),
+    radial-gradient(ellipse 10px 2px at 16% 18%, #fff5b7 65%, transparent 100%),
+    radial-gradient(ellipse 2px 8px at 82% 35%, #fff 65%, transparent 100%),
+    radial-gradient(ellipse 8px 2px at 82% 35%, #a9eeff 65%, transparent 100%),
+    radial-gradient(ellipse 2px 10px at 24% 76%, #fff 65%, transparent 100%),
+    radial-gradient(ellipse 10px 2px at 24% 76%, #ffe292 65%, transparent 100%),
+    radial-gradient(ellipse 2px 7px at 72% 86%, #fff 65%, transparent 100%),
+    radial-gradient(ellipse 7px 2px at 72% 86%, #e3b8ff 65%, transparent 100%);
+  animation: ultra-card-sparkles 2.4s ease-in-out infinite alternate;
+}
+.reward-slot.ultra-reward .reward-card::after {
+  z-index: 2;
+  background: linear-gradient(
+    110deg,
+    transparent 32%,
+    #ffd56488 40%,
+    #ffa2dd99 46%,
+    #ffffffc9 50%,
+    #91efffaa 54%,
+    #b9a1ff77 60%,
+    transparent 68%
+  );
+  animation: ultra-card-foil 3.2s ease-in-out infinite;
+}
+.reward-slot.ultra-reward .reward-rarity {
+  border: 1px solid #fff0ac;
+  box-shadow:
+    0 0 8px #ffe398,
+    0 0 16px #fca96188;
+  text-shadow: 0 1px #fff6c5;
+}
+.reward-slot.spinning .reward-card::before {
+  display: none;
+}
+@keyframes ultra-card-sparkles {
+  0% {
+    opacity: 0.25;
+    transform: translateY(2%) scale(0.96);
+  }
+  55% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.45;
+    transform: translateY(-3%) scale(1.02);
+  }
+}
+@keyframes ultra-card-foil {
+  0%,
+  18% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  30% {
+    opacity: 0.75;
+  }
+  58% {
+    opacity: 0.7;
+  }
+  72%,
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reward-slot.ultra-reward .reward-card::before {
+    animation: none;
+    opacity: 0.65;
+  }
+  .reward-slot.ultra-reward .reward-card::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Keep reward labels contained on narrow phones and pause effects offscreen. */
+.reward-screen > header > div {
+  min-width: 0;
+}
+.reward-wallet b {
+  font-size: clamp(14px, 4vw, 28px);
+  overflow-wrap: anywhere;
+}
+.reward-slot {
+  contain: layout paint;
+}
+.reward-screen > footer button {
+  overflow-wrap: anywhere;
+}
+
+/* Dense rewards preserve the artwork; full names remain in Inspect. */
+.reward-slot-grid.compact-cards .reward-slot {
+  padding: 2px;
+  gap: 2px;
+}
+.reward-slot-grid.compact-cards .reward-name {
+  display: none;
+}
+.reward-slot-grid.compact-cards .reward-rarity {
+  left: auto;
+  right: 3px;
+  top: 3px;
+  transform: none;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  font-size: 0;
+  line-height: 12px;
+  text-align: center;
+  border-radius: 50%;
+}
+.reward-slot-grid.compact-cards .reward-rarity::after {
+  content: "\2605";
+  font-size: 9px;
+}
+
+.reward-slot.landed .reward-rarity {
+  display: block;
+}
+.reward-slot.common-reward .reward-rarity {
+  background: #1e3341;
+  color: #d4dfe3;
+  box-shadow: none;
+}
+.reward-slot.rare-reward {
+  border-color: #a6d7ff;
+}
+.reward-slot.rare-reward .reward-rarity {
+  background: linear-gradient(110deg, #355c8b, #b8e9ff, #5384b0);
+  color: #071e36;
+  box-shadow: 0 0 8px #73bdff66;
+}
+
+/* Compact single rewards; confirmation follows the reroll row. */
+dialog:has(> .reward-screen.single-reward) {
+  width: min(380px, calc(100vw - 24px));
+  height: min(640px, calc(var(--modal-viewport-height, 100dvh) - 32px));
+}
+.reward-confirm {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 44px;
+  font-size: 20px;
+  font-weight: 800;
+  padding: 8px 12px;
+  line-height: 1.1;
+}
+.reward-screen > footer {
+  justify-content: center;
+}
+.reward-screen > footer > .reward-shortcuts {
+  flex: 0 0 auto;
+}
+.reward-screen > footer > .reward-spin-all {
+  flex: 1;
+}
+.reward-slot.ultra-reward {
+  border-width: 1px;
+}
+@media (max-height: 440px) {
+  .reward-confirm {
+    min-height: 32px;
+    padding: 5px;
+    font-size: 17px;
+  }
+  dialog:has(> .reward-screen.single-reward) {
+    width: min(420px, calc(100vw - 24px));
+    height: calc(var(--modal-viewport-height, 100dvh) - 16px);
+  }
+}
+@media (orientation: portrait) {
+  .ultra-beam.beam-one {
+    --ray-start: -18deg;
+    --ray-mid: -12deg;
+    --ray-end: -16deg;
+  }
+  .ultra-beam.beam-two {
+    --ray-start: -6deg;
+    --ray-mid: -10deg;
+    --ray-end: -4deg;
+  }
+  .ultra-beam.beam-three {
+    --ray-start: 6deg;
+    --ray-mid: 11deg;
+    --ray-end: 4deg;
+  }
+  .ultra-beam.beam-four {
+    --ray-start: 18deg;
+    --ray-mid: 12deg;
+    --ray-end: 16deg;
+  }
+}
+dialog:has(> .reward-tally) {
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(var(--modal-viewport-height, 100dvh) - 24px);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.reward-tally {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+.reward-tally-total {
+  font-size: clamp(24px, 6vw, 36px);
+  color: #ffe19c;
+  text-align: center;
+}
+.reward-tally-lines {
+  max-height: 45dvh;
+  overflow: auto;
+  min-height: 0;
+}
+.reward-tally > button {
+  flex-shrink: 0;
+  min-height: 44px;
+  font-size: 20px;
+}
+/* Coins and cards are one reward sequence; hide the shop until confirmation. */
+dialog:has(> .reward-tally),
+dialog:has(> .reward-screen) {
+  background: radial-gradient(
+    ellipse at 50% 100%,
+    #443626,
+    #142331 60%,
+    #09121e
+  );
+  border-color: transparent;
+}
+/* Card reward and coin payout: an opaque gradient so nothing behind them shows through (Discord 2026-10-29). */
+dialog:has(.reward-tally)::backdrop,
+dialog:has(.reward-screen)::backdrop {
+  background: radial-gradient(
+    ellipse at 50% 100%,
+    #493725,
+    #142331 55%,
+    #06101c
+  );
+}
+
+.field-character.own[data-do="duel-emotes"] {
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 15;
+}
+.duel-emote-picker {
+  position: fixed;
+  z-index: 3000;
+  bottom: max(12px, var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  width: min(280px, 94vw);
+  padding: 6px;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #102c3bf5;
+  box-shadow: 0 4px 20px #0008;
+}
+.duel-emote-picker button {
+  font-size: clamp(20px, 5vw, 30px);
+  min-width: 0;
+  padding: 4px 0;
+  min-height: 40px;
+  line-height: 1.1;
+}
+.duel-emote {
+  position: fixed;
+  z-index: 2999;
+  font-size: clamp(88px, 24vmin, 180px);
+  line-height: 1.1;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 3px 5px #0009);
+  animation: duel-emote-pop 1.1s ease-out both;
+}
+@keyframes duel-emote-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.65);
+  }
+  12%,
+  77% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .duel-emote {
+    animation: none;
+  }
+}
+
+.collector-prizes .cardbtn {
+  position: relative;
+}
+
+.chain-control.chain-sometimes {
+  background: linear-gradient(90deg, #172d37 50%, #7778 50%);
+}
+.chain-control.chain-sometimes img {
+  filter: grayscale(0.5);
+}
+.chain-control.chain-sometimes span {
+  font-size: clamp(7px, 1.2vmin, 12px);
+  white-space: normal;
+  line-height: 1;
+}
+
+.chain-control.chain-sometimes:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 50%;
+  border-radius: 0 100% 100% 0;
+  background: #8887;
+  backdrop-filter: grayscale(1);
+  pointer-events: none;
+}
+
+/* Completed LVL 5: a persistent gold aura and a slow sheen over the portrait. */
+.character-select-page .portrait.golden-complete {
+  border-color: #ffe182;
+  box-shadow:
+    0 0 9px #ffd15d99,
+    inset 0 0 8px #ffe9a888;
+}
+.character-select-page .portrait.golden-complete::before,
+.character-select-page .portrait.golden-complete::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+.character-select-page .portrait.golden-complete::before {
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 12px 3px #ffdb6ebb;
+  background: linear-gradient(135deg, #ffeaa52b, transparent 45%, #ffc34d22);
+  animation: roster-complete-glow 3.6s ease-in-out infinite;
+}
+.character-select-page .portrait.golden-complete::after {
+  inset: -40% -80%;
+  background: linear-gradient(
+    110deg,
+    transparent 42%,
+    #fff5c92e 47%,
+    #fffbe9b3 50%,
+    #fff5c92e 53%,
+    transparent 58%
+  );
+  transform: translateX(-70%);
+  animation: roster-complete-shine 5.4s ease-in-out infinite;
+}
+.character-select-page .portrait.golden-complete span {
+  z-index: 2;
+}
+.character-select-page .portrait.golden-complete.selected {
+  border-color: #f77eb1;
+  box-shadow:
+    0 0 10px #ffd15d99,
+    0 0 0 1px #f77eb1;
+}
+@keyframes roster-complete-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes roster-complete-shine {
+  0%,
+  18% {
+    transform: translateX(-70%);
+    opacity: 0;
+  }
+  24% {
+    opacity: 0.7;
+  }
+  54% {
+    opacity: 0.7;
+  }
+  62%,
+  100% {
+    transform: translateX(70%);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .character-select-page .portrait.golden-complete::before {
+    animation: none;
+    opacity: 0.7;
+  }
+  .character-select-page .portrait.golden-complete::after {
+    animation: none;
+    display: none;
+  }
+}
+
+.draft-character-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+  gap: 8px;
+}
+.draft-character-grid button {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.draft-character-grid img {
+  width: 100%;
+  height: 110px;
+  object-fit: contain;
+}
+.draft-character-grid span {
+  font-size: 13px;
+}
+.draft-pvp .collector-home {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.shadow-conquered .ultra-beam {
+  animation-duration: 6.5s;
+}
+.shadow-conquered .ultra-confetti-sheet {
+  animation-duration: 6.5s;
+}
+.shadow-conquered .ultra-screen-glow {
+  animation-duration: 6.5s;
+}
+.shadow-victory-banner {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: max(8%, var(--safe-top));
+  padding: clamp(14px, 3vh, 28px) 12px;
+  text-align: center;
+  border-block: 3px solid #fff3b1;
+  background: linear-gradient(
+    100deg,
+    #946a19,
+    #ffe5a0,
+    #bd8d2d,
+    #ffeac0,
+    #946a19
+  );
+  color: #332006;
+  font:
+    bold clamp(20px, 4.5vw, 48px)/1.2 Georgia,
+    serif;
+  text-shadow: 0 1px #fff0c4;
+  box-shadow: 0 0 28px #ffd979;
+  animation: shadow-banner 7s both;
+}
+.shadow-victory-seal {
+  position: absolute;
+  inset: 42% 5% auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  color: #ffe6a1;
+  text-shadow: 0 0 22px #ffc239;
+  font-size: clamp(28px, 5vw, 60px);
+  animation: shadow-banner 7s both;
+}
+.shadow-victory-seal span {
+  font:
+    bold clamp(16px, 4vw, 32px) Georgia,
+    serif;
+}
+@keyframes shadow-banner {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  12%,
+  85% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shadow-victory-banner,
+  .shadow-victory-seal {
+    animation: none;
+  }
+  .shadow-conquered .ultra-screen-glow {
+    animation: none;
+  }
+}
+
+.reward-slot {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  overflow: visible;
+  contain: layout;
+  gap: 6px;
+}
+.reward-slot::before {
+  display: none;
+}
+.reward-slot-frame {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 4px;
+  background: #112438;
+  box-shadow: none;
+}
+.reward-slot-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 8px 8px, #fff1a7 0 2px, transparent 3px)
+    0 0/19px 19px;
+  opacity: 0.18;
+  pointer-events: none;
+}
+.reward-slot.spinning .reward-slot-frame::before {
+  opacity: 0.55;
+  animation: reward-bulbs 0.85s ease-in-out infinite alternate;
+}
+.reward-slot.ultra-reward .reward-slot-frame {
+  border-color: #ffe7a0;
+  background: radial-gradient(
+    ellipse at 50% 38%,
+    #4a8075,
+    #2d5368 52%,
+    #17283d
+  );
+  box-shadow:
+    inset 0 0 20px #72efce55,
+    0 0 7px #76e8daa0;
+}
+.reward-slot > .reward-reroll {
+  flex: none;
+  width: 100%;
+  margin: 0;
+}
+.reward-slot.rare-reward .reward-slot-frame {
+  border-color: #a6d7ff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reward-slot.spinning .reward-slot-frame::before {
+    animation: none;
+  }
+}
+
+.draft-connect-actions {
+  display: flex;
+  gap: 10px;
+  flex: none;
+}
+.draft-connect-actions > .start-run {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  margin: 0;
+}
+.draft-rules {
+  text-align: center;
+  font-size: clamp(11px, 1.5vw, 15px);
+  padding: 4px 8px;
+}
+.draft-rules p {
+  margin: 5px 0;
+}
+.draft-room-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.draft-room-actions button {
+  flex: 1;
+  min-width: 100px;
+}
+.draft-pvp .collector-result {
+  padding: 20px;
+  align-items: center;
+}
+/* Draft uses the campaign picker while reserving room for both connection buttons. */
+.draft-character-select .duelist-selection {
+  min-height: 0;
+}
+.draft-character-select .char-details {
+  min-height: 0;
+}
+.draft-pvp .collector-room .tag-room-players {
+  min-height: 80px;
+}
+.draft-pvp .collector-room {
+  box-sizing: border-box;
+  padding-bottom: 0;
+}
+.draft-pvp .draft-room-actions {
+  flex: none;
+}
+@media (orientation: portrait) {
+  .draft-character-select > header {
+    position: absolute;
+  }
+  .draft-character-select .char-layout {
+    height: 100%;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 40%) minmax(0, 1fr);
+    overflow: hidden;
+    padding-top: 48px;
+    box-sizing: border-box;
+  }
+  .draft-character-select .roster {
+    min-height: 0;
+    max-height: none;
+    grid-template-rows: repeat(var(--roster-rows), minmax(0, 1fr));
+    overflow: hidden;
+  }
+  .draft-character-select .portrait {
+    height: 100%;
+    width: 100%;
+    aspect-ratio: auto;
+  }
+  .draft-character-select .duelist-selection {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    gap: 6px;
+  }
+  .draft-character-select .char-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    overflow: hidden;
+  }
+  .draft-character-select .duelist-hero {
+    flex: 1;
+    min-height: 55px;
+    height: auto;
+    max-height: none;
+  }
+  .draft-character-select .duelist-loadout {
+    flex: none;
+    height: 80px;
+    min-height: 0;
+  }
+  .draft-character-select .loadout-heading {
+    margin: 3px;
+    font-size: 10px;
+  }
+  .draft-character-select .draft-rules {
+    font-size: 10px;
+    padding: 0;
+  }
+  .draft-character-select .draft-rules p {
+    margin: 2px;
+  }
+  .draft-character-select .draft-connect-actions {
+    height: 36px;
+  }
+  .draft-character-select .start-run {
+    min-height: 0;
+    padding: 3px;
+  }
+}

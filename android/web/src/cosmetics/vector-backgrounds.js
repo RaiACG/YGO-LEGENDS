@@ -219,10 +219,7 @@ export function installVectorBackgrounds(app, modal, settings = () => ({})) {
   if (!document.querySelector("link[data-vector-backgrounds]")) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = new URL(
-      "../../vector-backgrounds.css?v=all-videos-14",
-      import.meta.url,
-    ).href;
+    link.href = "vector-backgrounds.css?v=all-videos-14";
     link.dataset.vectorBackgrounds = "";
     document.head.append(link);
   }

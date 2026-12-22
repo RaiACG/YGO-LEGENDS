@@ -1,0 +1,620 @@
+:root {
+  font-family: Arial, sans-serif;
+  color: #e8f3f1;
+  background: #06121a;
+  font-size: 14px;
+  --gold: var(--ui-accent);
+  --border: #628994;
+  --panel: #122934e8;
+  --ui-accent: #bcdff6;
+  --ui-accent-rgb: 188, 223, 246;
+}
+/* UI accent per Duel Look (Dec 1): pastel blue by default, gold for the Egyptian Millennium Stone, the look's own hue elsewhere.
+   Basic-UI rules use var(--ui-accent) / rgba(var(--ui-accent-rgb),a) and --ui-active for filled active states. */
+:root[data-duel-theme="shadow-realm"] {
+  --ui-accent: #d2a8ff;
+  --ui-accent-rgb: 210, 168, 255;
+  --ui-active: #5b2f99;
+}
+:root[data-duel-theme="millennium-stone"] {
+  --ui-accent: #f2d27c;
+  --ui-accent-rgb: 242, 210, 124;
+  --ui-active: #946539;
+}
+:root[data-duel-theme="kaiba-hologram"] {
+  --ui-accent: #4fe1ff;
+  --ui-accent-rgb: 79, 225, 255;
+  --ui-active: #1f6f8c;
+}
+:root[data-duel-theme="pixel-art"] {
+  --ui-accent: #73eff7;
+  --ui-accent-rgb: 115, 239, 247;
+  --ui-active: #3b5dc9;
+}
+.cursed-reward,
+.cursed-options {
+  --ui-accent: #e3bdf3;
+  --ui-accent-rgb: 227, 189, 243;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  color: inherit;
+  background: #183f50;
+  border: 1px solid #537e8b;
+  border-radius: 5px;
+  padding: 9px 14px;
+  touch-action: manipulation;
+}
+button:active {
+  filter: brightness(1.4);
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+button.primary {
+  background: var(--ui-active);
+  border-color: transparent;
+  color: #ffffff;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 12px;
+}
+h1 {
+  letter-spacing: 3px;
+}
+small,
+.muted {
+  color: #b4c5cd;
+}
+img {
+  max-width: 100%;
+  object-fit: contain;
+}
+.loading {
+  height: 100dvh;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: radial-gradient(ellipse, #214d5a, #020b12);
+}
+.loading h1 {
+  font-size: 42px;
+  color: var(--ui-accent);
+}
+.loading progress {
+  width: 100%;
+  margin-top: 25px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  background: #061018d9;
+  border-bottom: 1px solid #668290;
+  min-height: 60px;
+}
+header .tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+header h2 {
+  font-size: 19px;
+  margin: 0;
+}
+header .coins {
+  font-size: 25px;
+  font-weight: bold;
+  color: #ffdc63;
+}
+.page {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    linear-gradient(#04101866, #04101899),
+    url("assets/character-select-background.png") center/cover;
+}
+.scroll {
+  overflow: auto;
+  flex: 1;
+  padding: 15px;
+}
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid transparent;
+  padding: 16px;
+  border-radius: 9px;
+}
+.cardgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 12px;
+}
+.cardbtn {
+  padding: 4px;
+  background: #07171a;
+  position: relative;
+  border: 2px solid #53626d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cardbtn img {
+  width: 100%;
+  aspect-ratio: 0.685;
+}
+.cardbtn span {
+  font-size: 11px;
+  padding: 4px;
+}
+.cardbtn.selected {
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 12px rgba(var(--ui-accent-rgb), 0.33);
+}
+.cardbtn b {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  background: #123b45;
+  padding: 3px 6px;
+  color: #fff;
+}
+.char-layout {
+  display: grid;
+  grid-template-columns: 2.4fr 1fr;
+  gap: 18px;
+  min-height: 0;
+  flex: 1;
+  padding: 16px;
+}
+.roster {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  overflow: auto;
+  align-content: start;
+}
+.portrait {
+  position: relative;
+  padding: 3px;
+  min-height: 88px;
+  background: linear-gradient(#416b73, #071d28);
+  border: 2px solid transparent;
+  border-radius: 14px;
+}
+.portrait img {
+  height: 88px;
+  display: block;
+  margin: auto;
+  object-position: top;
+}
+.portrait.locked img {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+.portrait.locked {
+  background: #333b43;
+}
+.portrait.selected {
+  border: 3px solid #df5287;
+  box-shadow: 0 0 18px #df528777;
+}
+.portrait span {
+  font-size: 10px;
+  display: block;
+}
+.char-details {
+  overflow: auto;
+  text-align: center;
+  background: #15383cdd;
+  border: 1px solid transparent;
+  padding: 14px;
+  border-radius: 20px;
+}
+.char-details > .face {
+  height: 180px;
+}
+.signatures {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.signatures img {
+  width: 72px;
+}
+.char-details p {
+  font-size: 12px;
+}
+.routes {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding: 18px;
+  overflow: auto;
+}
+.opponent {
+  width: 30%;
+  max-width: 330px;
+  text-align: center;
+  background: #102a34ed;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  padding: 14px;
+}
+.opponent > img {
+  height: 150px;
+}
+.opponent .reward {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  margin: 15px 0;
+  min-height: 65px;
+  font-size: 13px;
+}
+.reward img {
+  width: 48px;
+}
+.boss {
+  background:
+    linear-gradient(#40102588, #160b1599),
+    url("assets/character-select-background.png") center/cover;
+}
+.boss .opponent {
+  border-color: transparent;
+  background: #321b29ee;
+}
+.boss-banner {
+  text-align: center;
+  padding: 12px;
+  color: #ffd29b;
+  background: #571d3499;
+}
+.shop {
+  background:
+    linear-gradient(#100d1633, #100d1666),
+    url("assets/shop-background.png") center/cover;
+}
+.shop-layout {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 16px;
+  padding: 16px;
+  overflow: auto;
+  flex: 1;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  border-bottom: 12px solid #686575;
+  margin-bottom: 16px;
+  padding: 10px 10px 0;
+  background: #12232c88;
+}
+.shop-product {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  gap: 6px;
+  padding: 6px;
+  background: #0b172bdd;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+.shop-product img {
+  height: 130px;
+}
+.shop-product button {
+  font-size: 12px;
+  padding: 6px;
+}
+.shop-product small {
+  min-height: 24px;
+}
+.packs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.packs img {
+  height: 145px;
+}
+.keeper {
+  height: 200px;
+  display: block;
+  margin: auto;
+}
+.welcome {
+  background: #e9f5eb;
+  color: #132732;
+  border: 4px solid #101a20;
+  border-radius: 25px;
+  padding: 12px;
+  font-size: 22px;
+  text-align: center;
+  font-weight: bold;
+  max-width: 280px;
+  margin: auto;
+}
+.relics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: #60616c;
+  padding: 12px;
+  border: 7px solid transparent;
+}
+.relics img {
+  height: 66px;
+}
+.relics small {
+  font-size: 10px;
+}
+.pack-reveal {
+  animation: reveal 0.45s ease-out both;
+}
+.pack-art {
+  height: 230px;
+  cursor: pointer;
+  filter: drop-shadow(0 0 30px #d0ac47);
+}
+@keyframes reveal {
+  from {
+    transform: translateY(40px) rotateY(90deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+dialog {
+  color: #eef9f4;
+  background: #102732f7;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  max-width: min(90vw, 850px);
+  max-height: 88dvh;
+  padding: 20px;
+}
+dialog::backdrop {
+  background: #020910b8;
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+  position: sticky;
+  top: -20px;
+  background: #102732;
+  z-index: 2;
+  padding: 10px;
+}
+.modal-head h2 {
+  font-size: 19px;
+  margin: 0;
+}
+.inspect {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 20px;
+}
+.inspect img {
+  max-height: 65dvh;
+}
+.inspect p {
+  white-space: pre-line;
+  line-height: 1.6;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.choices button {
+  flex: 1;
+  min-width: 110px;
+}
+.notice {
+  font-size: 12px;
+  padding: 8px;
+  color: #b8d0d6;
+}
+.achievement {
+  margin-bottom: 12px;
+}
+.achievement progress {
+  width: 100%;
+  accent-color: var(--ui-accent);
+}
+.achievement.complete {
+  border-color: #83c88d;
+}
+.settings label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 20px;
+}
+.settings input {
+  width: 60%;
+}
+#toast {
+  position: fixed;
+  right: 20px;
+  top: 18px;
+  max-width: 340px;
+  background: #183d46;
+  border: 2px solid transparent;
+  color: #ffffff;
+  box-shadow: 0 8px 35px #000a;
+  padding: 16px;
+  border-radius: 9px;
+  z-index: 100;
+  display: none;
+  pointer-events: none;
+}
+#toast.show {
+  display: block;
+  animation: reveal 0.3s ease-out;
+}
+.title {
+  height: 100dvh;
+  background:
+    radial-gradient(ellipse, #123f4688, #020911ee),
+    url("assets/character-select-background.png") center/cover;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+}
+.title h1 {
+  padding-top: 20px;
+  font-size: clamp(22px, 4vw, 48px);
+  text-shadow: 0 0 24px #7dc2b9;
+  color: var(--ui-accent);
+}
+.carousel {
+  flex: 1;
+  width: 100%;
+  position: relative;
+  perspective: 1000px;
+  min-height: 0;
+  touch-action: pan-y;
+} /* Discord Dec 1: the menu cards are card art, so their printed frame keeps its colour (v0.2.51 made it transparent). */
+.menu-card {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: clamp(140px, 22vw, 270px);
+  aspect-ratio: 0.685;
+  border: 9px solid #aa9b60;
+  border-radius: 4px;
+  padding: 8px;
+  color: #211907;
+  background: linear-gradient(120deg, #ecd18a, #b58d40, #e9d598);
+  display: flex;
+  flex-direction: column;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 8px 25px #000b;
+  transition:
+    left 0.3s,
+    scale 0.3s,
+    filter 0.3s;
+  will-change: transform;
+  animation: bob 4s ease-in-out infinite;
+}
+.menu-card.effect {
+  background: linear-gradient(120deg, #e7b779, #b7783d, #e6c294);
+}
+.menu-card.spell {
+  background: linear-gradient(120deg, #71ceb2, #258880, #77bfb3);
+}
+.menu-card.trap {
+  background: linear-gradient(120deg, #d98dc1, #964477, #d392bd);
+}
+.menu-card h3 {
+  font-family: "YGO Card Name", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(15px, 2vw, 26px);
+  border: 2px ridge #ae9661;
+  box-shadow: 0 0 5px #0008;
+  margin: 0;
+  padding: 5px;
+  text-align: left;
+}
+.menu-card .art {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  border: 4px ridge #758990;
+  margin: 12px 3px;
+}
+.menu-card .art img {
+  position: absolute;
+  max-width: none;
+  width: 132%;
+  left: -16%;
+  top: -46%;
+  height: auto;
+  object-fit: fill;
+}
+.menu-card p {
+  font-family: "YGO Card Text", Georgia, serif;
+  font-weight: 500;
+  background: #e8d5a6;
+  border: 3px ridge #968665;
+  padding: 7px;
+  font-size: clamp(10px, 1vw, 14px);
+  margin: 0;
+  min-height: 22%;
+}
+.title-footer {
+  z-index: 2;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  padding: 12px;
+}
+.particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #bceee3;
+  border-radius: 50%;
+  box-shadow: 0 0 9px #80ffff;
+  animation: particle 8s linear infinite;
+  pointer-events: none;
+}
+@keyframes particle {
+  from {
+    transform: translateY(100dvh);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translateY(-4px) rotate(-2deg);
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(5px) rotate(1deg);
+  }
+}

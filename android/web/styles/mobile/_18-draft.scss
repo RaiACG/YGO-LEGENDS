@@ -1,0 +1,430 @@
+/* Keep draft names clear of the packs and the buttons clear of phone edges. */
+.draft-character-select {
+  padding-bottom: calc(12px + var(--safe-bottom));
+  box-sizing: border-box;
+}
+.draft-character-select .duelist-hero {
+  margin-bottom: clamp(34px, 4vh, 42px);
+}
+.draft-character-select .duelist-hero h2 {
+  bottom: -16px;
+  font-size: clamp(16px, 2.5vw, 26px);
+  line-height: 1.1;
+}
+
+/* Presentation polish: no additional layout rows or persistent particle loops. */
+button {
+  transition:
+    filter 0.12s,
+    box-shadow 0.12s,
+    background-color 0.12s,
+    scale 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+button:active:not(:disabled) {
+  filter: brightness(1.2);
+}
+button:disabled {
+  cursor: not-allowed;
+  filter: saturate(0.35);
+  opacity: 0.55;
+}
+.cardbtn,
+.shop-product {
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+.cardbtn > img,
+.shop-product .product-art > img {
+  transition:
+    translate 0.16s,
+    filter 0.16s;
+}
+.cardbtn.selected,
+.shop-product.chosen {
+  border-color: var(--ui-accent);
+  box-shadow:
+    inset 0 0 0 1px var(--ui-accent),
+    0 0 10px rgba(var(--ui-accent-rgb), 0.44);
+}
+.cardbtn.selected > img,
+.shop-product.chosen .product-art > img {
+  translate: 0 -3px;
+}
+.shop-product.sold {
+  box-shadow: none;
+  border-color: #59616a;
+}
+.shop-product.sold .product-art > img {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+.shop-product.sold .price-badge {
+  color: #ccc;
+  background: #18222e;
+}
+.owned-badge {
+  position: absolute;
+  left: 3px;
+  bottom: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #071822cc;
+  color: #b9cdd6;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.owned-badge svg {
+  width: 11px;
+  height: 11px;
+  opacity: 0.8;
+}
+.owned-badge.full {
+  color: #ffffff;
+}
+.shop-compact .owned-badge {
+  font-size: 9px;
+  padding: 1px 3px;
+  left: 1px;
+  bottom: 1px;
+  gap: 2px;
+}
+.shop-compact .owned-badge svg {
+  width: 9px;
+  height: 9px;
+}
+.shop-balance strong,
+.life strong,
+.zone .power {
+  font-variant-numeric: tabular-nums;
+}
+.life,
+.life.enemy {
+  position: relative;
+  isolation: isolate;
+  background: #091324;
+  overflow: hidden;
+}
+.life:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#568ee5, #1b3d7c);
+  transform: scaleX(var(--life-fill, 1));
+  transform-origin: left;
+}
+.life.enemy:before {
+  background: linear-gradient(#bc4f65, #60112d);
+  transform-origin: right;
+}
+.encounter-hero[data-tier] {
+  border: 3px solid #b87c48;
+  box-shadow: inset 0 0 10px #b87c4850;
+}
+.encounter-hero[data-tier="2"] {
+  border-color: #c5d3df;
+  border-style: double;
+  border-width: 4px;
+}
+.encounter-hero[data-tier="3"] {
+  border-color: transparent;
+  outline: 1px solid transparent;
+  outline-offset: -7px;
+  box-shadow: none;
+}
+.encounter-hero[data-tier="4"] {
+  border-color: #b28be8;
+  border-style: double;
+  border-width: 5px;
+  box-shadow:
+    inset 0 0 22px #9c42f570,
+    0 0 10px #773acb70;
+}
+.duel-finish {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2000;
+  border: 0;
+  border-radius: 0;
+  background: #030913b8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  animation: finish-dim 0.3s ease-out;
+  color: #ecd287;
+}
+.duel-finish strong {
+  font:
+    900 clamp(38px, 9vw, 92px) Georgia,
+    serif;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 25px #dfb14888;
+  animation: finish-title 0.45s ease-out;
+}
+.duel-finish.lost {
+  color: #e39aa8;
+}
+.duel-finish small {
+  font-size: 14px;
+  color: #e1e5ec;
+}
+@keyframes finish-dim {
+  from {
+    background: transparent;
+  }
+  to {
+    background: #030913b8;
+  }
+}
+@keyframes finish-title {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .cardbtn,
+  .shop-product,
+  .cardbtn > img,
+  .shop-product .product-art > img {
+    transition: none;
+  }
+  .duel-finish,
+  .duel-finish strong {
+    animation: none;
+  }
+}
+
+.hand button.reaction-available {
+  outline: 3px solid #e8fbff;
+  outline-offset: -3px;
+  box-shadow:
+    0 0 14px 2px var(--ui-accent),
+    inset 0 0 12px rgba(var(--ui-accent-rgb), 0.67);
+  cursor: pointer;
+}
+.hand button.reaction-picked {
+  outline-color: var(--ui-accent);
+  box-shadow:
+    0 0 0 2px var(--ui-accent),
+    0 0 20px var(--ui-accent),
+    inset 0 0 14px rgba(var(--ui-accent-rgb), 0.6);
+}
+
+.effect-target-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  border: 2px solid var(--ui-accent);
+  box-shadow:
+    inset 0 0 8px rgba(var(--ui-accent-rgb), 0.47),
+    0 0 5px var(--ui-accent);
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  color: #ffffff;
+  font-size: clamp(8px, 1vw, 12px);
+  font-weight: bold;
+  text-shadow: 0 1px 3px #000;
+  background: linear-gradient(#342807dd 0 14px, transparent 14px);
+}
+.hand button {
+  position: relative;
+}
+
+.character-entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  overflow: hidden;
+  pointer-events: auto;
+}
+.character-entrance > img {
+  position: absolute;
+  object-fit: contain;
+  max-width: none;
+  max-height: none;
+}
+.zone.attack-source {
+  outline: 3px solid #7af3ff;
+  outline-offset: 2px;
+  box-shadow: 0 0 18px #39dce8 !important;
+}
+.zone.attack-target,
+.life.attack-target {
+  outline: 3px solid #ff695e;
+  outline-offset: 2px;
+  box-shadow: 0 0 18px #ff593b !important;
+}
+
+/* Keep the compact duel header above the opponent hand on every layout. */
+.duel .lpbar {
+  position: relative;
+  z-index: 3;
+  min-height: 0;
+}
+.duel .life {
+  min-height: 0;
+  padding: 1px 6px;
+  border-bottom-width: 2px;
+  gap: 5px;
+}
+.duel .life strong {
+  font-size: clamp(17px, 2vw, 24px);
+  line-height: 1;
+}
+.duel .life span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(10px, 1.1vw, 14px);
+}
+.duel .turn {
+  min-height: 0;
+  padding: 0 2px;
+  font-size: 8px;
+  line-height: 8px;
+  overflow: hidden;
+}
+.duel .turn b {
+  font-size: 14px;
+  line-height: 14px;
+}
+.duel .enemy-hand {
+  top: 2px;
+  max-height: calc(100% - 2px);
+}
+@media (max-height: 550px) {
+  .duel .turn {
+    font-size: 7px;
+    line-height: 8px;
+  }
+  .duel .turn b {
+    font-size: 12px;
+    line-height: 12px;
+  }
+  .duel .life strong {
+    font-size: 18px;
+  }
+}
+
+.duel .turn {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+}
+.duel .turn b {
+  flex: none;
+}
+
+.uc-opponent-tag {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 5;
+  padding: 2px 5px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: #352250;
+  color: #ffffff;
+  font:
+    bold 11px/1.2 Arial,
+    sans-serif;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+  text-shadow: 0 1px 2px #000;
+}
+.duel .uc-field-tag {
+  top: 2%;
+  right: 1px;
+  font-size: 9px;
+  padding: 1px 3px;
+}
+
+.versus-portrait {
+  position: relative;
+}
+
+.reward-start-label {
+  inset: 50% 4% auto;
+  transform: translateY(-50%);
+}
+.effect-target-frame {
+  border-color: #58bdff;
+  box-shadow:
+    inset 0 0 8px #48aaff77,
+    0 0 5px #9cd9ff;
+  color: #e4f6ff;
+  background: linear-gradient(#092a4add 0 14px, transparent 14px);
+}
+:is(.draft-scroll, .tag-deck-scroll, .collector-deck-editor) .cardbtn {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  height: auto;
+}
+:is(.draft-scroll, .tag-deck-scroll, .collector-deck-editor)
+  .cardbtn
+  > span:not([class]) {
+  display: none;
+}
+:is(.draft-scroll, .tag-deck-scroll, .collector-deck-editor) .cardbtn > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  translate: none;
+}
+:is(.draft-scroll, .tag-deck-scroll, .collector-deck-editor)
+  .cardbtn.selected
+  > img {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+  filter: drop-shadow(0 0 3px var(--ui-accent));
+}
+.duel-result {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  pointer-events: auto;
+  z-index: 245;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at 50% 28%, #ffd25c35, transparent 70%);
+}
+.duel-result.lost .victory-title {
+  color: #ffc0cb;
+  text-shadow:
+    0 3px 6px #000,
+    0 0 24px #a62245;
+}
+.duel-result.lost .victory-rays {
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    #ff507512 0deg 12deg,
+    transparent 12deg 36deg
+  );
+}

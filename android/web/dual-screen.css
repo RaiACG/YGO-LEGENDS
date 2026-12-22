@@ -1,3 +1,4 @@
+/* Generated from styles/dual-screen.scss by tools/build_styles.mjs: edit that instead. */
 /* Never stretch the primary WebView or alter controls. The normal layout is restored
    immediately when the companion closes, the user changes tabs, or a prompt opens. */
 @media (orientation: landscape) and (min-height: 501px) {
@@ -13,7 +14,7 @@
     pointer-events: none;
   }
   :root.dual-screen-card-reader #app .duel:not(.cpu-watch) > .duel-main {
-    grid-column: 1 / -1 !important;
+    grid-column: 1/-1 !important;
     min-width: 0;
   }
 }
@@ -26,6 +27,7 @@
   border: 1px solid #55758c;
   border-radius: 12px;
 }
+
 .dual-screen-export textarea {
   width: 100%;
   height: min(42vh, 340px);
@@ -35,9 +37,11 @@
   background: #0a1520;
   color: #f0f7ff;
 }
+
 .dual-screen-export button {
   margin: 10px 10px 0 0;
 }
+
 /* Copy snapshot adds a fifth header icon on solo draft, shop and routes. On narrow portrait screens the icons get a
    little smaller so the title keeps its two lines (412 px: "Build your deck") and the shop bar stays on one row; the
    route map's one-line title ("Loop 1 · Duel 1 / 9") wraps instead of being cut off, and a long Life Points word

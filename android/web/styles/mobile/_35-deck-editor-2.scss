@@ -1,0 +1,1153 @@
+/* Deck editor (Nori, Discord 2026-11-20): windowed grids keep released rows' height in .deck-gap (deck-paging.js); the
+   the next boss's stat curses note. Randomized only is the ? icon in the search window now (user, 2026-11-20), so the
+   split editor hides Deck status again. */
+.cardgrid > .deck-gap {
+  grid-column: 1/-1;
+  pointer-events: none;
+}
+.cardgrid > .deck-more[hidden] {
+  display: none;
+}
+.deck-boss-curses {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: bold;
+  color: #f2a58f;
+}
+.deck-boss-curse-icons {
+  display: inline-flex;
+  gap: 2px;
+}
+.deck-boss-curse-icons img {
+  width: 18px;
+  height: 18px;
+}
+/* Your LP on the solo opponent screen, beside the coins (CITYDRIVER, user 2026-11-20); sized like .route-coins. Phones
+ stack LP over the coins so the header buttons still fit beside Back to shop. */
+.route-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+}
+.route-lp {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  color: #e6f1ef;
+  font-size: 24px;
+  white-space: nowrap;
+  text-shadow: 0 2px 3px #000;
+}
+.route-lp b {
+  font-size: inherit;
+}
+@media (max-width: 650px) {
+  .route-page > header .route-stats {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    line-height: 1.1;
+  }
+  .route-page > header .route-stats > :is(.route-lp, .route-coins) {
+    font-size: 15px;
+    gap: 3px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .route-page > header .route-stats {
+    gap: 8px;
+  }
+  .route-page > header .route-lp {
+    font-size: 17px;
+    gap: 3px;
+  }
+}
+@media (max-width: 340px) {
+  .route-page > header .route-stats > :is(.route-lp, .route-coins) {
+    font-size: 13px;
+  }
+}
+/* Current LP in the deck editor's header (Septarium, Discord 2026-11-28). */
+.route-lp.deck-lp {
+  font-size: 19px;
+  margin-right: 6px;
+}
+@media (max-width: 650px), (orientation: landscape) and (max-height: 500px) {
+  .route-lp.deck-lp {
+    font-size: 14px;
+    gap: 3px;
+    margin-right: 2px;
+  }
+}
+/* Tag trade requests (Nemu, user 2026-11-20): Your cards / Teammate's cards tabs and the gold Requested label. */
+.tag-trade .trade-sides {
+  display: flex;
+  gap: 6px;
+  flex: none;
+  padding: 0 15px 4px;
+}
+.tag-trade .trade-sides button {
+  flex: 1;
+  font-weight: bold;
+}
+.tag-trade .cardbtn small.trade-requested {
+  display: block;
+  margin: 2px auto 0;
+  width: max-content;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--ui-accent);
+  color: #2a1600;
+  font-weight: bold;
+}
+/* ★ Marked Yes and ? Randomized only in the search window (user, 2026-11-20), drawn like the effect icons. */
+.effect-icon-grid .search-flag span {
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin: auto;
+  font: bold 22px/26px serif;
+  color: #ffffff;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* The relic a prompt belongs to, on the prompt itself (Discord, Deds, 2026-11-21): static, no animation, so it stays with Reduce Motion, Performance and Compatibility. */
+.prompt-relic {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 96px);
+  min-width: 0;
+  margin: 0 0 4px;
+  color: #ffffff;
+  line-height: 1.15;
+}
+.prompt-relic img {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 5px;
+  background: #0006;
+}
+.prompt-relic small {
+  flex: none;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+.prompt-relic b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.field-selection-panel .prompt-relic {
+  max-width: 100%;
+  justify-content: center;
+} /* Shadow relic choice after a boss: the VICTORIES band under the header, inset like the portrait shop pill (Discord, Septarium, 2026-11-21). */
+.cursed-reward > .run-strip {
+  width: min(1100px, 100%);
+  margin: 0 auto 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .cursed-reward > .run-strip {
+    margin-bottom: 5px;
+  }
+}
+/* Drag to attack (attack-drag.js, user 2026-11-21). Outlines and transforms only, so a drag stays cheap on old phones. */
+.duel .zone.can-attack,
+.zone.can-attack-next {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.duel .zone.can-attack img,
+.zone.can-attack-next img {
+  -webkit-user-drag: none;
+}
+.attack-drag-arrow {
+  position: fixed;
+  width: 0;
+  height: 0;
+  z-index: 210;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.attack-drag-arrow i {
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 1px;
+  height: 4px;
+  transform-origin: left center;
+  background: #ff8a4c;
+  opacity: 0.55;
+}
+.attack-drag-arrow.on-target i {
+  background: var(--ui-accent);
+  opacity: 0.9;
+}
+/* The lifted card under the finger; its own zone keeps a faint ghost. */
+.attack-drag-card {
+  position: fixed;
+  z-index: 211;
+  pointer-events: none;
+  will-change: transform;
+  border-radius: 3px;
+  box-shadow: 0 8px 18px #000a;
+  transform-origin: 50% 50%;
+}
+.attack-drag-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: inherit;
+  -webkit-user-drag: none;
+}
+.attack-drag-card.on-target {
+  box-shadow:
+    0 0 0 2px var(--ui-accent),
+    0 8px 18px #000a;
+}
+.duel .zone.attack-drag-source img {
+  opacity: 0.3;
+}
+.duel .attack-drag-target {
+  outline: 3px solid #ff8a4c;
+  outline-offset: 2px;
+}
+.duel .attack-drag-direct {
+  outline: 2px dashed var(--ui-accent);
+  outline-offset: 2px;
+}
+.duel .attack-drag-over {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: 2px;
+  filter: brightness(1.2);
+}
+/* Randomized cards in the inspect window and desktop hover (user, 2026-11-22): a big static rainbow title. */
+.randomized-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  color: var(--ui-accent);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .randomized-title {
+    background: linear-gradient(
+      90deg,
+      #ff5c7a,
+      #ffb347,
+      #ffe45c,
+      #5ee08a,
+      #4fc3ff,
+      #b77bff
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+.mouse-details .randomized-title {
+  font-size: 17px;
+}
+/* Fusion hints on piece relics of discovered fusions (user, 2026-11-22: icon, name and "You own N of M"). */
+.fusion-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px auto 4px;
+  padding-top: 7px;
+  border-top: 1px solid #ffffff2a;
+  font-size: 13px;
+  text-align: left;
+  max-width: 340px;
+}
+.fusion-hint img {
+  width: 34px;
+  height: 34px;
+  object-fit: cover;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(var(--ui-accent-rgb), 0.53);
+  flex: none;
+}
+.fusion-hint small {
+  display: block;
+  color: #9fb6bd;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.fusion-hint b {
+  display: block;
+  color: #ffffff;
+}
+.fusion-hint em {
+  display: block;
+  font-style: normal;
+  color: #bfe6c8;
+  font-size: 12px;
+}
+/* An undiscovered fusion: its icon as a black silhouette with a faint gold rim (user 2026-11-23). */
+.fusion-hint.fusion-unknown img {
+  filter: brightness(0) drop-shadow(0 0 1.5px rgba(var(--ui-accent-rgb), 0.8));
+  box-shadow: none;
+  object-fit: contain;
+}
+.fusion-hint.fusion-unknown b {
+  letter-spacing: 0.12em;
+}
+.mouse-details .fusion-hint {
+  justify-content: flex-start;
+  margin: 8px 0 0;
+}
+.cursed-options .fusion-hint small {
+  color: #c9b3bd;
+}
+/* Portrait shadow relic offers (survey, 2026-11-25): the fusion line goes in the text column under the drawback, with the
+   artwork reaching down beside it, instead of its own row squeezed into the 68px artwork column under the button. */
+@media (orientation: portrait) {
+  .cursed-options article > .fusion-hint {
+    grid-column: 2;
+    margin: 0;
+    padding-top: 4px;
+    max-width: none;
+    justify-content: flex-start;
+    gap: 7px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .cursed-options article > .fusion-hint img {
+    width: 28px;
+    height: 28px;
+  }
+  .cursed-options article > .fusion-hint small {
+    display: inline;
+    font-size: 10px;
+  }
+  .cursed-options article > .fusion-hint b {
+    display: inline;
+    margin-left: 5px;
+  }
+  .cursed-options article > .fusion-hint em {
+    font-size: 11px;
+  }
+  .cursed-options article:has(> .fusion-hint) > .relic-artwork {
+    grid-row: 2 / span 3;
+  }
+  .cursed-options article > button {
+    grid-row: auto;
+  }
+}
+/* Deck editor Monster/Spell/Trap counts with card-frame icons (deck-counts.js, user 2026-11-22). */
+.deck-kinds {
+  display: inline-flex;
+  gap: 9px;
+  margin: 0 2px;
+  vertical-align: -2px;
+}
+.deck-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.deck-extra-count {
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
+}
+.deck-kind b {
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.deck-frame-icon {
+  display: inline-block;
+  position: relative;
+  flex: none;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px #0007;
+}
+.deck-frame-icon::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 3px;
+  height: 5px;
+  border-radius: 1px;
+  background: #0a1c24bb;
+}
+.deck-frame-icon.monster {
+  background: #ee7d32;
+}
+.deck-frame-icon.spell {
+  background: #2fa86a;
+}
+.deck-frame-icon.trap {
+  background: #cc3f93;
+}
+.deck-frame-icon.extra {
+  background: #8f52c8;
+}
+/* "★ All" batch marks (mark-all.js, user 2026-11-22): a small <details> menu in the deck editor and the marks editor. */
+.mark-all {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  display: flex;
+}
+.mark-all > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid #628994;
+  background: #173845;
+  color: #ffffff;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+.mark-all > summary::-webkit-details-marker {
+  display: none;
+}
+.mark-all-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  min-width: 220px;
+  max-height: min(70vh, 320px);
+  overflow: auto;
+  background: #0f2630;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px #000a;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mark-all-menu small {
+  color: #9fb6bd;
+  padding: 4px 6px 2px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.mark-all-menu p {
+  margin: 4px 6px;
+  font-size: 13px;
+}
+.mark-all-menu button {
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 0;
+  background: #173845;
+  color: #e8f3f1;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mark-all-menu button b {
+  color: #ffffff;
+  margin-right: 6px;
+}
+.mark-all-menu button.no b {
+  color: #ff8d8d;
+}
+.mark-all-menu button:hover,
+.mark-all-menu button:focus-visible {
+  background: #21495a;
+}
+.mark-all-confirm {
+  display: flex;
+  gap: 6px;
+}
+.mark-all-confirm button {
+  flex: 1;
+  text-align: center;
+}
+.mark-all-confirm .primary {
+  background: var(--ui-active);
+  color: #ffffff;
+}
+/* Locked zones (user, 2026-11-22): every zone no card can use, whatever locks it (a Trap Monster's own Spell & Trap Zone,
+   relics such as Narrow Gate, card effects), is crossed out. Static, drawn only on empty locked zones. */
+.duel .zone.locked-zone {
+  position: relative;
+}
+.duel .zone.locked-zone::after {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  pointer-events: none;
+  opacity: 0.85;
+  background:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 1.5px),
+      #e05a5a calc(50% - 1.5px),
+      #e05a5a calc(50% + 1.5px),
+      transparent calc(50% + 1.5px)
+    ),
+    linear-gradient(
+      to bottom right,
+      transparent calc(50% - 1.5px),
+      #e05a5a calc(50% - 1.5px),
+      #e05a5a calc(50% + 1.5px),
+      transparent calc(50% + 1.5px)
+    );
+}
+/* Drag to play hand cards (hand-drag.js, user 2026-11-22): the attack drag's card copy, an outline on the zone under it. */
+/* The hand never scrolls (its cards shrink to fit), so touch gives every move to the drag (fidget drags, 2026-11-23). */
+.duel .hand [data-hand] {
+  touch-action: none;
+}
+/* Reworked 2026-11-23 (user: "better feedback in hand and on the field ... really make it feel smooth"). The picked-up
+   card's slot stays as a dashed ghost; along the hand the other cards slide apart (a transform transition, only while a
+   drag is on) to show where it goes. The copy's picture lifts, shrinks to a zone's size over a legal zone, dims over the
+   field when it can't be played, and fades while it waits on its zone for tributes. Only legal zones light up; the
+   hovered one tints, and the one a card waits on glows. Transforms, opacity and outlines only. */
+.duel .hand [data-hand].hand-drag-source {
+  outline: 2px dashed rgba(var(--ui-accent-rgb), 0.53);
+  outline-offset: -3px;
+  border-radius: 5px;
+}
+.duel .hand [data-hand].hand-drag-source img {
+  opacity: 0.22;
+}
+.duel .hand.hand-reordering > [data-hand] {
+  transition:
+    transform 0.16s cubic-bezier(0.2, 0.8, 0.3, 1),
+    scale 160ms ease-out;
+}
+.duel .zone.hand-drag-legal {
+  outline: 2px dashed rgba(var(--ui-accent-rgb), 0.8);
+  outline-offset: 1px;
+}
+.duel .zone.hand-drag-over {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: 2px;
+  background-color: #ffe27a24;
+}
+.duel .zone.hand-drag-dest {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: 2px;
+  animation: lesson-glow 1s steps(2, jump-none) infinite;
+}
+.attack-drag-card.hand-drag-card,
+.attack-drag-card.hand-drag-card.on-target {
+  box-shadow: none;
+}
+.hand-drag-card img {
+  transform: scale(1);
+  transition:
+    transform 0.14s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.12s;
+  box-shadow: 0 10px 22px #000b;
+}
+.hand-drag-card.lifted img {
+  transform: scale(1.1);
+}
+.hand-drag-card.over-zone img {
+  transform: scale(var(--zone-scale, 1));
+}
+.hand-drag-card.on-target img {
+  box-shadow:
+    0 0 0 2px var(--ui-accent),
+    0 10px 22px #000b;
+}
+.hand-drag-card.no-play img {
+  opacity: 0.7;
+}
+.hand-drag-card.waiting {
+  opacity: 0.45;
+}
+.hand-drag-card.waiting img {
+  box-shadow: none;
+}
+/* A rearranged hand is shown with CSS order, so 8+ cards overlap by the shown first card, not the DOM's first. */
+.duel .hand.hand-ordered:has(> button:nth-child(8)) > button {
+  margin-left: calc(-1 * var(--hand-overlap, 0%));
+}
+.duel .hand.hand-ordered:has(> button:nth-child(8)) > button.hand-first {
+  margin-left: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hand-drag-card img,
+  .duel .hand.hand-reordering > [data-hand] {
+    transition: none;
+  }
+  .duel .zone.hand-drag-dest {
+    animation: none;
+  }
+}
+/* Watch CPU duel "My decks" tab and the deck editor's deck name dialog (Discord, Nori, 2026-11-22). */
+.cpu-own-empty {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 20px;
+}
+.cpu-own-deck small {
+  font-size: 9px;
+  line-height: 10px;
+  flex-shrink: 0;
+}
+.cpu-own-custom img {
+  object-position: center 22%;
+}
+.cpu-own-pilot small {
+  margin-right: 4px;
+}
+.cde-name form {
+  display: grid;
+  gap: 12px;
+  min-width: min(80vw, 340px);
+}
+.cde-name h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.cde-name input {
+  padding: 9px;
+  font-size: 16px;
+  border-radius: 5px;
+  border: 1px solid #6d93a0;
+  background: #071b24;
+  color: #eef9f4;
+}
+.cde-name form > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* First-visit shop tour (shop-tour.js, 2026-11-23): its "?" button stays narrow beside Coin scorecard and Relics. */
+.shop-reference-buttons .shop-tour-button {
+  flex: 0 0 auto;
+  min-width: 30px;
+  font-weight: bold;
+  font-size: 13px;
+}
+.shop-tour-target {
+  outline: 3px solid var(--ui-accent) !important;
+  outline-offset: 2px;
+  animation: lesson-glow 1s steps(2, jump-none) infinite;
+}
+/* The shop dims around the part a tip is about (one static box-shadow, drawn when the step changes) and a pointing hand
+   bobs beside it, turned to point at the part from whichever side has room (user, 2026-11-23). Neither takes taps. */
+.shop-tour-spot {
+  position: fixed;
+  z-index: 998;
+  pointer-events: none;
+  border-radius: 8px;
+  box-shadow: 0 0 0 200vmax #0009;
+}
+.shop-tour-hand {
+  position: fixed;
+  z-index: 999;
+  width: 52px;
+  height: 60px;
+  pointer-events: none;
+}
+.shop-tour-hand svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: shop-tour-point 0.7s ease-in-out infinite alternate;
+}
+.shop-tour-spot[hidden],
+.shop-tour-hand[hidden] {
+  display: none;
+}
+@keyframes shop-tour-point {
+  from {
+    transform: translateY(5px);
+  }
+  to {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-tour-target,
+  .shop-tour-hand svg {
+    animation: none;
+  }
+}
+/* Payout card: the multiplier beside Glass Shard, Glass Treasury and the Challenge level penalty (2026-11-23). */
+.reward-note {
+  font-size: 0.8em;
+  color: #bcd6dc;
+  font-weight: normal;
+  white-space: nowrap;
+}
+/* The Linux sound help (soundNotice): package names, one distribution per line. */
+.sound-help {
+  white-space: pre-wrap;
+  user-select: text;
+  font:
+    12px/1.5 ui-monospace,
+    Consolas,
+    monospace;
+  background: #0006;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 8px 0 0;
+}
+/* Settings > Hotkeys (2026-11-24): two key buttons and a reset per action; the key being rebound pulses gold. */
+.settings-pane .hotkey-group h3 {
+  margin: 0 0 2px;
+  font:
+    600 16px Georgia,
+    serif;
+  color: var(--ui-accent);
+}
+.settings-v2 .hotkey-row {
+  cursor: default;
+  padding: 9px 0;
+}
+.hotkey-row .set-text {
+  flex: 1 1 auto;
+}
+.hotkey-keys {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.settings-pane .hotkey-key {
+  min-width: 74px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid #537984;
+  border-bottom-width: 3px;
+  background: #0c222d;
+  color: #f2f6f3;
+  font:
+    600 13px ui-monospace,
+    Consolas,
+    monospace;
+  justify-content: center;
+}
+.settings-pane .hotkey-key:hover:not(:disabled) {
+  border-color: var(--ui-accent);
+  background: #173a46;
+}
+.settings-pane .hotkey-key.empty {
+  color: #6d8d97;
+}
+.hotkey-key [data-no-i18n] {
+  font-size: 15px;
+  line-height: 1;
+}
+.settings-pane .hotkey-key:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.settings-pane .hotkey-key.listening {
+  border-color: transparent;
+  color: #ffffff;
+  background: #2b4b57;
+  animation: hotkey-listen 1s steps(20) infinite alternate;
+}
+@keyframes hotkey-listen {
+  to {
+    box-shadow: 0 0 0 3px rgba(var(--ui-accent-rgb), 0.33);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-pane .hotkey-key.listening {
+    animation: none;
+    box-shadow: none;
+  }
+}
+.settings-pane .hotkey-reset {
+  min-width: 34px;
+  min-height: 34px;
+  width: 34px;
+  padding: 0;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+}
+.hotkey-reset svg {
+  width: 17px;
+  height: 17px;
+}
+.settings-pane .hotkey-reset:disabled {
+  opacity: 0.35;
+}
+.hotkey-clash .set-text b,
+.hotkey-clash-note {
+  color: #ffb4a8 !important;
+}
+.settings-pane .hotkey-actions {
+  grid-template-columns: auto;
+  justify-content: start;
+}
+@media (max-width: 560px) {
+  .settings-v2 .hotkey-row {
+    flex-wrap: wrap;
+  }
+  .hotkey-keys {
+    margin-left: auto;
+  }
+}
+/* Split deck editor: the Extra Deck in its own pane under the Deck (Nori, user 2026-11-24; card-search.js splitDeckMarkup). */
+.deck-split-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+.deck-split-side > .deck-pane {
+  flex: 1 1 0;
+  min-height: 110px;
+}
+.deck-split-side > .deck-extra-pane {
+  flex: 0 1 auto;
+  max-height: 44%;
+}
+.deck-split .deck-extra-pane .cardgrid {
+  grid-template-columns: repeat(
+    var(--split-deck, 8),
+    minmax(0, 1fr)
+  ) !important;
+}
+/* Discord Dec 1: Hide/Show folds the Extra Deck pane to its heading (card-search.js), only while the Deck side has 3+
+   columns; a 2-column tablet split keeps the pane open and shows no button. */
+.deck-extra-toggle {
+  margin-left: auto;
+  padding: 3px 10px;
+  min-height: 0;
+  font-size: 12px;
+  line-height: 1.2;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #ffffff;
+  background: #183f50;
+  border: 1px solid rgba(var(--ui-accent-rgb), 0.53);
+  border-radius: 5px;
+}
+.deck-split-pane.deck-extra-pane > h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.deck-split[data-split-deck="2"] .deck-extra-toggle {
+  display: none;
+}
+.deck-split:not([data-split-deck="2"])
+  .deck-split-side.extra-hidden
+  > .deck-extra-pane {
+  flex: none;
+  max-height: none;
+}
+.deck-split:not([data-split-deck="2"])
+  .deck-split-side.extra-hidden
+  > .deck-extra-pane
+  > .deck-split-scroll {
+  display: none;
+}
+.deck-split:not([data-split-deck="2"])
+  .deck-split-side.extra-hidden
+  > .deck-extra-pane
+  > h3 {
+  border-bottom: 0;
+}
+/* Collection › Packs "Cards" filter: matching cards in each pack (pack-summary.js packFilterCount). */
+.pack-match-count {
+  position: absolute;
+  z-index: 3;
+  top: 4px;
+  left: 4px;
+  min-width: 24px;
+  padding: 2px 6px;
+  border: 1px solid #8fd3e8;
+  border-radius: 10px;
+  background: #062a36e6;
+  color: #e9fbff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  box-shadow: 0 2px 6px #0009;
+  pointer-events: none;
+}
+/* Ultimate Collector clock (CITYDRIVER, user 2026-11-24; collector-clock.js): red and larger from a minute left, a
+   gentle opacity pulse while it runs; the pause bar under the reconnect notice; your deck on the prize screen. */
+.duel-portrait-timer.low {
+  background: #5a0a0ef2;
+  border-color: #ff5a5a;
+  color: #fff;
+  font-weight: 800;
+  font-size: clamp(12px, 2vmin, 17px);
+  line-height: 19px;
+}
+.duel-portrait-timer.low.active:not(.paused) {
+  animation: collector-low-time 1s steps(2, jump-none) infinite;
+}
+@keyframes collector-low-time {
+  50% {
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .duel-portrait-timer.low.active {
+    animation: none;
+  }
+}
+.collector-pause {
+  position: fixed;
+  top: calc(max(8px, var(--safe-top)) + 48px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(560px, 92vw);
+  z-index: 9001;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #8dc4cf;
+  border-radius: 10px;
+  background: #0b2430f2;
+  color: #e5f0f4;
+  font-size: clamp(12px, 1.9vw, 16px);
+  text-align: center;
+  box-shadow: 0 4px 14px #0008;
+}
+.collector-pause.asked {
+  border-color: transparent;
+}
+.collector-pause .collector-pause-clock {
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+.collector-pause button {
+  min-height: 34px;
+  padding: 4px 14px;
+}
+.collector-timeout-notice {
+  margin: 6px 0;
+  padding: 6px 10px;
+  border: 1px solid #ff8a7a;
+  border-radius: 8px;
+  background: #3a0f0fcc;
+  color: #ffd9d2;
+}
+.collector-own-toggle {
+  margin: 4px 0 8px;
+}
+.collector-own-deck {
+  margin: 0 0 14px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #071b27b3;
+}
+.collector-own-deck h3 {
+  margin: 6px 0;
+  font-size: 15px;
+}
+.collector-own-deck h3 span {
+  opacity: 0.75;
+}
+.collector-prizes .collector-own-grid {
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)) !important;
+  gap: 5px;
+}
+.collector-own-grid .cardbtn {
+  position: relative;
+  padding: 2px;
+  font-size: 10px;
+}
+.collector-own-grid .cardbtn > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.collector-own-grid .cardbtn > .collector-own-count {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  left: auto;
+  width: auto;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: #000c;
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 18px;
+}
+/* Card marks in the Collector deck editor sit under the limit icon. */
+.collector-deck-editor .cardbtn .collector-limit-icon ~ .card-mark {
+  top: 36px;
+}
+.collector-own-grid .collector-limit-icon {
+  top: 4px;
+  left: 4px;
+  width: 19px;
+  height: 19px;
+  font-size: 12px;
+  border-width: 1.5px;
+}
+/* 10K player survey (survey.js): one grid at a time; a tap only restyles two tiles (no shadows or filters animate). */
+dialog.survey-modal {
+  width: min(820px, 96vw);
+}
+.survey {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.survey h3 {
+  margin: 0;
+  color: var(--ui-accent);
+  font-size: 18px;
+}
+.survey p {
+  margin: 0;
+  line-height: 1.5;
+}
+.survey-intro p {
+  font-size: 16px;
+}
+.survey-count {
+  color: #b4c5cd;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.survey-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  max-height: min(56dvh, max(150px, calc(88dvh - 275px)));
+  overflow: auto;
+  padding: 2px;
+  contain: content;
+}
+.survey-grid.wide {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.survey-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  background: #0a1a20;
+  border: 2px solid #4d6b74;
+  border-radius: 9px;
+  min-height: 0;
+}
+.survey-tile img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #06121a;
+}
+.survey-tile.face img {
+  object-fit: contain;
+  object-position: top;
+}
+.survey-grid.wide .survey-tile img {
+  aspect-ratio: 1.3;
+}
+.survey-tile span {
+  font-size: 11px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.survey-tile.picked {
+  border-color: var(--ui-accent);
+  background: #3a3016;
+}
+.survey-tile[hidden] {
+  display: none;
+}
+.survey-search,
+.survey-country,
+.survey-wish {
+  width: 100%;
+  padding: 9px;
+  border-radius: 6px;
+  border: 1px solid #537e8b;
+  background: #07171a;
+  color: inherit;
+}
+.survey-wish {
+  resize: vertical;
+  min-height: 120px;
+  font: inherit;
+}
+.survey-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.survey-spacer {
+  flex: 1;
+}
+.survey-banner {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: linear-gradient(120deg, #153b56, #14303a);
+}
+.survey-banner h3 {
+  margin: 0 0 4px;
+  color: var(--ui-accent);
+}
+.survey-banner p {
+  margin: 0;
+  font-size: 13px;
+}
+@media (max-width: 520px) {
+  .survey-grid {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  }
+  .survey-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

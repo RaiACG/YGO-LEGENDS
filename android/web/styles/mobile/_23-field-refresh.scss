@@ -1,0 +1,629 @@
+/* Field refresh (2026-10-26). Appearance only: no size, spacing, font size or position changes, so the board
+   resizes exactly as before. <html class="classic-field"> shows the previous look; deleting this block removes it.
+   :where() keeps these at base specificity, so selection, target and attack states still win. */
+:where(html:not(.classic-field)) .zone {
+  border-color: #9ec9cc4d;
+  border-radius: 6px;
+  background:
+    radial-gradient(120% 85% at 50% 0%, #b9a8ff33, transparent 60%),
+    linear-gradient(180deg, #373f778c, #1f2552a6);
+  box-shadow:
+    inset 0 0 0 1px #0006,
+    inset 0 0 12px #a99bff2e,
+    0 2px 5px #0007;
+}
+:where(html:not(.classic-field)) .zone:where([data-zone*=",4,"]) {
+  background:
+    radial-gradient(120% 85% at 50% 0%, #b9a8ff33, transparent 60%),
+    linear-gradient(180deg, #373f778c, #1f2552a6);
+}
+:where(html:not(.classic-field)) .zone:where([data-zone*=",8,"]) {
+  background:
+    radial-gradient(120% 85% at 50% 0%, #8fb4ff33, transparent 60%),
+    linear-gradient(180deg, #1a46668c, #0d2c47a6);
+}
+:where(html:not(.classic-field)) .zone.pile {
+  border-color: transparent;
+  background:
+    radial-gradient(120% 85% at 50% 0%, #b9a8ff33, transparent 60%),
+    linear-gradient(180deg, #373f778c, #1f2552a6);
+  box-shadow:
+    inset 0 0 0 1px #0006,
+    inset 0 0 12px #a99bff2e,
+    0 2px 5px #0007;
+}
+/* Zone labels stay hidden from view; screen readers still read them. */
+:where(html:not(.classic-field)) .zone .zone-name {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* A deck with more than 10 cards shows a thick stack of card edges (the pile renderer adds .stacked). Drop shadows follow
+   the card itself; the top card shrinks slightly so the stack stays inside its zone. No filters in compatibility mode. */
+:where(html:not(.classic-field):not(.compatibility-mode))
+  .zone.pile.stacked
+  > img {
+  transform: translate(-1px, -2px) scale(0.95);
+  filter: drop-shadow(1px 1px 0 #e9dcbf) drop-shadow(1px 1px 0 #3b2414)
+    drop-shadow(1px 1px 0 #e9dcbf) drop-shadow(1px 1px 0 #3b2414)
+    drop-shadow(1px 1px 0 #e9dcbf) drop-shadow(0 2px 3px #000c);
+}
+/* The phase timeline: dark segments on a gold track; the current phase lights up. */
+:where(html:not(.classic-field)) .phases {
+  background: linear-gradient(
+      90deg,
+      transparent,
+      #d9bd6666 10%,
+      #d9bd6666 90%,
+      transparent
+    )
+    center/100% 1px no-repeat;
+}
+:where(html:not(.classic-field)) .phases button {
+  border-color: #4f7f8c;
+  border-radius: 9px;
+  background: linear-gradient(#173a48, #0a1d26);
+  color: #a9cfd6;
+  text-shadow: 0 1px 1px #000a;
+  box-shadow:
+    inset 0 1px 0 #ffffff14,
+    0 1px 3px #0009;
+  letter-spacing: 0.04em;
+}
+:where(html:not(.classic-field)) .phases button.active {
+  border-color: var(--ui-accent);
+  background: linear-gradient(#edf6fd, #bfdff6);
+  color: #203a2a;
+  text-shadow: none;
+  box-shadow:
+    0 0 10px rgba(var(--ui-accent-rgb), 0.6),
+    inset 0 1px 0 #fffc;
+}
+@media (hover: hover) {
+  :where(html:not(.classic-field))
+    .phases
+    button:not(:disabled, .active):hover {
+    border-color: var(--ui-accent);
+    color: var(--ui-accent);
+  }
+}
+.run-card {
+  margin: 8px auto 0;
+  max-width: 560px;
+}
+.run-card-canvas,
+.run-card-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1080/1350;
+  border-radius: 10px;
+  background: #06121a;
+  box-shadow: 0 10px 28px #0009;
+}
+.run-card-share {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 12px 0 4px;
+}
+.run-card-share .run-card-status {
+  flex-basis: 100%;
+}
+.run-card-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 180px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.run-card-copy svg {
+  width: 18px;
+  height: 18px;
+}
+.run-card-status {
+  min-height: 18px;
+  margin: 0;
+  text-align: center;
+  color: #b9d7c4;
+}
+/* Discord Dec 11 (Iceberg): a lost run's Decklist button (run-card.js) gets a row of its own under Copy and Download. */
+.run-card-share .run-card-deck[hidden] {
+  display: none;
+}
+.run-card-share .run-card-copy.run-card-deck {
+  flex: 1 1 100%;
+}
+/* Run end screen "Add to saved decks" (Dec 14): its own row; its name window uses the deck editor's (.cde-name). */
+.run-card-share .run-card-copy.run-save-deck {
+  flex: 1 1 100%;
+}
+.run-deck-name p {
+  margin: 0;
+  max-width: 340px;
+  font-size: 14px;
+  color: #bcdff6;
+}
+
+/* Menu feel: shared press, hover and focus states, then dialog, overlay and toast transitions.
+   Compositor-only properties. :where() keeps these below any button's own filter or scale,
+   hover needs a fine pointer so touch never sticks, and the duel board keeps its own feedback.
+   Screen entrances are in menu-feel.js; it also sets --press so every button sinks about 5 px. */
+:where(button:not(:disabled, .duel *)):active {
+  scale: var(--press, 0.96);
+  transition-duration: 0.06s;
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(button:not(:disabled, .duel *)):hover {
+    filter: brightness(1.15);
+  }
+}
+:where(
+  button,
+  a,
+  summary,
+  select,
+  input,
+  textarea,
+  [tabindex]:not([tabindex="-1"])
+):focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+#modal {
+  --modal-in-scale: 0.96;
+  --modal-in-shift: 0 8px;
+  --modal-out-scale: 0.98;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(button):active {
+    scale: none;
+  }
+  #modal {
+    --modal-in-scale: none;
+    --modal-in-shift: none;
+    --modal-out-scale: none;
+  }
+}
+/* Fixed overlays inside the dialog would follow a scaling box, so those dialogs only fade. */
+#modal.golden-choice-modal,
+.performance-mode #modal {
+  --modal-in-scale: none;
+  --modal-in-shift: none;
+  --modal-out-scale: none;
+}
+#modal:has(> .floating-chain-control, .deck-preview-overlay) {
+  --modal-in-scale: none;
+  --modal-in-shift: none;
+  --modal-out-scale: none;
+}
+/* The dialog closes at once for input and code; only its picture fades out. */
+@supports (overlay: auto) {
+  #modal {
+    transition:
+      opacity 0.16s ease-out,
+      scale 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.15),
+      translate 0.2s cubic-bezier(0.2, 0.9, 0.3, 1),
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  #modal:not([open]) {
+    opacity: 0;
+    scale: var(--modal-out-scale);
+    pointer-events: none;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-in;
+  }
+  #modal::backdrop {
+    transition:
+      opacity 0.16s ease-out,
+      overlay 0.16s allow-discrete,
+      display 0.16s allow-discrete;
+  }
+  #modal:not([open])::backdrop {
+    opacity: 0;
+    transition-duration: 0.12s;
+  }
+  @starting-style {
+    #modal[open] {
+      opacity: 0;
+      scale: var(--modal-in-scale);
+      translate: var(--modal-in-shift);
+    }
+    #modal[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  /* The fade-out costs one extra frame on software rendering; Performance Mode closes at once. */
+  .performance-mode #modal:not([open]),
+  .performance-mode #modal:not([open])::backdrop {
+    transition: none;
+  }
+}
+@supports not (overlay: auto) {
+  #modal[open],
+  #modal[open]::backdrop {
+    animation: modal-fade 0.16s ease-out;
+  }
+}
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+}
+.reward-overlay {
+  animation: overlay-rise 0.18s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+@keyframes overlay-rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+.performance-mode .reward-overlay {
+  animation-name: modal-fade;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reward-overlay {
+    animation-name: modal-fade;
+  }
+}
+@supports (transition-behavior: allow-discrete) {
+  #toast {
+    transition:
+      opacity 0.22s ease-in,
+      translate 0.22s ease-in,
+      display 0.22s allow-discrete;
+  }
+  #toast:not(.show) {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+/* Shop coin scorecard (coin-scorecard.js). */
+.scorecard {
+  display: grid;
+  gap: 14px;
+  width: min(880px, 100%);
+  margin: 0 auto;
+  padding: 2px 2px 6px;
+  color: #e8f3f1;
+}
+.scorecard > *,
+.sc-groups > *,
+.sc-milestones {
+  min-width: 0;
+}
+.sc-hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.sc-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 12px 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: linear-gradient(#183c4a, #0c222d);
+  box-shadow: inset 0 1px 0 #ffffff14;
+}
+.sc-stat b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 28px;
+  line-height: 1;
+  color: #ffdc75;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 0 #0009;
+}
+.sc-stat b img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+.sc-stat span {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a9c6cf;
+  text-align: center;
+}
+.sc-stat.last {
+  border-color: transparent;
+  background: linear-gradient(#3b3317, #1b190d);
+}
+.sc-legend {
+  margin: -4px 0 0;
+  font-size: 12px;
+  color: #9fbac3;
+  text-align: center;
+}
+.sc-earned {
+  white-space: nowrap;
+}
+.sc-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 4px 0 6px;
+  border-radius: 3px;
+  background: var(--ui-accent);
+  vertical-align: -1px;
+}
+.scorecard h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ui-accent);
+}
+.scorecard h3 small {
+  font-size: 12px;
+  font-weight: normal;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #8fb0bb;
+}
+.scorecard h3 .sc-col {
+  margin-left: auto;
+  font-size: 11px;
+}
+.sc-pace,
+.sc-group {
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #0a1d27d9;
+}
+.sc-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(62px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sc-track li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #12303c;
+}
+.sc-track li b {
+  font-size: 18px;
+  color: #ffdc75;
+  font-variant-numeric: tabular-nums;
+}
+.sc-track li span {
+  font-size: 11px;
+  color: #a9c6cf;
+  text-align: center;
+}
+.sc-track li.got {
+  border-color: var(--ui-accent);
+  background: #2e2812;
+}
+.sc-track li.slow {
+  border-color: #6d2a39;
+  background: #2a1018;
+}
+.sc-track li.slow b {
+  color: #ff8a92;
+}
+.sc-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #9fbac3;
+}
+.sc-milestones > input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.sc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.sc-tabs label {
+  padding: 6px 13px;
+  border: 1px solid #2e4f5b;
+  border-radius: 999px;
+  background: #10262f;
+  color: #cfe2e7;
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+.sc-tabs label:hover {
+  border-color: #628994;
+}
+#sc-tab-all:checked ~ .sc-tabs [for="sc-tab-all"],
+#sc-tab-summon:checked ~ .sc-tabs [for="sc-tab-summon"],
+#sc-tab-battle:checked ~ .sc-tabs [for="sc-tab-battle"],
+#sc-tab-cards:checked ~ .sc-tabs [for="sc-tab-cards"],
+#sc-tab-feats:checked ~ .sc-tabs [for="sc-tab-feats"] {
+  border-color: var(--ui-accent);
+  background: var(--ui-accent);
+  color: #1b1407;
+  font-weight: bold;
+}
+#sc-tab-all:focus-visible ~ .sc-tabs [for="sc-tab-all"],
+#sc-tab-summon:focus-visible ~ .sc-tabs [for="sc-tab-summon"],
+#sc-tab-battle:focus-visible ~ .sc-tabs [for="sc-tab-battle"],
+#sc-tab-cards:focus-visible ~ .sc-tabs [for="sc-tab-cards"],
+#sc-tab-feats:focus-visible ~ .sc-tabs [for="sc-tab-feats"] {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+#sc-tab-summon:checked ~ .sc-groups .sc-group:not(.g-summon),
+#sc-tab-battle:checked ~ .sc-groups .sc-group:not(.g-battle),
+#sc-tab-cards:checked ~ .sc-groups .sc-group:not(.g-cards),
+#sc-tab-feats:checked ~ .sc-groups .sc-group:not(.g-feats) {
+  display: none;
+}
+.sc-groups {
+  display: grid;
+  gap: 12px;
+}
+.sc-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+.sc-row + .sc-row {
+  border-top: 1px solid #ffffff12;
+}
+.sc-name {
+  font-size: 14px;
+}
+.sc-row.got .sc-name {
+  color: #ffffff;
+}
+.sc-tiers {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sc-tiers li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 46px;
+  padding: 3px 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #12303c;
+  line-height: 1.15;
+}
+.sc-tiers i {
+  font-size: 10px;
+  font-style: normal;
+  color: #9fbac3;
+  font-variant-numeric: tabular-nums;
+}
+.sc-tiers b {
+  font-size: 13px;
+  color: #ffdc75;
+  font-variant-numeric: tabular-nums;
+}
+.sc-tiers li.got {
+  border-color: var(--ui-accent);
+  background: var(--ui-accent);
+}
+.sc-tiers li.got i,
+.sc-tiers li.got b {
+  color: #1b1407;
+}
+.sc-total {
+  font-size: 12px;
+  color: #8fb0bb;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sc-feats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sc-feat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #12303c;
+}
+.sc-feat b {
+  min-width: 42px;
+  font-size: 18px;
+  color: #ffdc75;
+  font-variant-numeric: tabular-nums;
+}
+.sc-feat span {
+  font-size: 13px;
+}
+.sc-feat em {
+  margin-left: auto;
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8fb0bb;
+  white-space: nowrap;
+}
+.sc-feat.got {
+  border-color: var(--ui-accent);
+  background: #2e2812;
+}
+@media (max-width: 640px) {
+  .sc-hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sc-stat b {
+    font-size: 22px;
+  }
+  .sc-stat b img {
+    width: 18px;
+    height: 18px;
+  }
+  .sc-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sc-row .sc-tiers {
+    grid-column: 1/-1;
+    order: 3;
+  }
+  .sc-tiers li {
+    flex: 1;
+    min-width: 0;
+  }
+  .sc-pace,
+  .sc-group {
+    padding: 10px;
+  }
+  .sc-track {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .sc-track li {
+    padding: 6px 2px;
+  }
+  .sc-track li b {
+    font-size: 15px;
+  }
+  .sc-track li span {
+    font-size: 10px;
+  }
+}

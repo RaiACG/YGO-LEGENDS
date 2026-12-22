@@ -1,0 +1,379 @@
+/* Discord Dec 11 (Prunk44, unfolded phone): on wide screens a full hand reached under these corner buttons, so the last
+   card was partly covered. In landscape the hand row stops before the button column (phones in landscape keep their card
+   size: there the cards are sized by the row's height). */
+@media (orientation: landscape) {
+  .duel .hand {
+    padding-inline-end: calc(clamp(34px, 6.4vmin, 46px) + 8px);
+  }
+}
+/* Dec 11 review (ui2): in portrait the stacked Log button reached up over the last hand card's lower-right corner
+   (412x915, 360x800). There the buttons sit side by side in the strip under the hand (Options keeps the corner), so the
+   cards keep their full width. */
+@media (orientation: portrait) {
+  .duel .duel-tools.duel-tools-right {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+}
+.duel .duel-tools.duel-tools-right > .duel-room-code {
+  padding: 2px 0;
+  font-size: 11px;
+}
+/* Effect chooser (2026-11-29): one Activate opens this list of the card's effects, each with its own text. An action pop. */
+.action-pop.effect-chooser {
+  width: min(380px, calc(100vw - 24px));
+  max-height: calc(100dvh - 16px);
+  gap: 5px;
+  padding: 7px;
+}
+.effect-chooser .effect-chooser-title {
+  margin: 0 2px 2px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ui-accent);
+}
+.effect-chooser .effect-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  white-space: normal;
+}
+.effect-chooser .effect-choice b {
+  font-size: 13px;
+}
+.effect-chooser .effect-choice small {
+  font-size: 11px;
+  color: #ffffff;
+}
+.effect-chooser .effect-choice span {
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 400;
+  opacity: 0.92;
+}
+/* Many effects at once (Deds, Dec 18: ~30 relic effects): two columns where there is room, each text cut to 3 lines. */
+.action-pop.effect-chooser.many-effects {
+  width: min(760px, calc(100vw - 24px));
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+.action-pop.effect-chooser.many-effects > .effect-chooser-title,
+.action-pop.effect-chooser.many-effects > .effect-chooser-cancel {
+  grid-column: 1/-1;
+}
+.effect-chooser.many-effects .effect-choice span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.effect-chooser .effect-chooser-cancel {
+  text-align: center;
+}
+/* The core's summoning-procedure question (2026-11-29): one row per condition, with its source and text. */
+.choices.procedure-choices,
+.choices.option-choices {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.choices.procedure-choices button.effect-choice,
+.choices.option-choices button.effect-choice {
+  flex: none;
+  min-width: 0;
+  text-align: left;
+  padding: 7px 9px;
+}
+/* The core's option question (2026-12-10): Kunai with Chain's "both" lists its two bullets on two lines; the lines before
+   the bullets (who chooses, when) sit above the options. Long texts scroll with the prompt. */
+.choices.option-choices .effect-choice span {
+  white-space: pre-line;
+}
+.prompt .option-context {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  opacity: 0.92;
+  text-align: left;
+}
+/* Online chat, phase 1 (user, 2026-11-30): one speech-bubble button per room (online-chat.js), placed per screen
+   by data-place; the duel draws its own square in the Log/Options stack. Static shadow only, no animation. */
+.online-chat-button {
+  position: fixed;
+  z-index: 960;
+  left: calc(var(--screen-left) + 6px);
+  bottom: calc(var(--screen-bottom) + 6px);
+  box-shadow: 0 2px 8px #000a;
+}
+.online-chat-button[hidden] {
+  display: none;
+}
+.online-chat-button[data-host="overlay"] {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  bottom: auto;
+  right: auto;
+}
+.online-chat-button,
+.duel .duel-tools.duel-tools-right > .online-chat-duel {
+  overflow: visible;
+}
+.duel .duel-tools.duel-tools-right > .online-chat-duel {
+  position: relative;
+}
+.online-chat-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: #d8343a;
+  color: #fff;
+  font:
+    700 11px/18px system-ui,
+    sans-serif;
+  text-align: center;
+  box-shadow: 0 0 0 2px #0b1d26;
+  pointer-events: none;
+}
+.online-chat-badge[hidden] {
+  display: none;
+}
+.online-chat-window {
+  position: fixed;
+  z-index: 1050;
+  right: calc(var(--screen-right) + 8px);
+  bottom: calc(var(--screen-bottom) + 8px);
+  width: min(360px, calc(100vw - 16px));
+  height: min(440px, calc(100dvh - 16px));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: #0a1d27f5;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px #000b;
+  color: #eef6f8;
+  overflow: hidden;
+}
+.online-chat-window[data-host="overlay"] {
+  position: absolute;
+}
+@media (orientation: portrait) {
+  .online-chat-window {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    height: min(62dvh, 480px);
+  }
+}
+.online-chat-window > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 4px 4px 14px;
+  border-bottom: 1px solid #8fb6c044;
+  flex: none;
+}
+.online-chat-window > header h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.online-chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 10px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overscroll-behavior: contain;
+}
+.online-chat-messages li {
+  max-width: 85%;
+  align-self: flex-start;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: #17364c;
+  font-size: 14px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.online-chat-messages li.mine {
+  align-self: flex-end;
+  background: #57461b;
+}
+.online-chat-messages li b {
+  display: block;
+  font-size: 11px;
+  color: #ffffff;
+}
+.online-chat-messages li.system {
+  align-self: center;
+  background: none;
+  color: #9fbac3;
+  font-size: 12px;
+}
+.online-chat-note {
+  margin: 0;
+  padding: 2px 12px;
+  font-size: 11px;
+  color: #9fbac3;
+  flex: none;
+}
+.online-chat-form {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid #8fb6c044;
+  flex: none;
+}
+.online-chat-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+.online-chat-form button {
+  min-height: 42px;
+  min-width: 72px;
+}
+@media (orientation: portrait) {
+  .online-chat-button[data-place="shop"] {
+    left: calc(50% - 22px);
+    bottom: calc(var(--screen-bottom) + 59px);
+  }
+}
+.online-chat-slot {
+  display: contents;
+}
+.online-chat-button[data-host="header"] {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  z-index: auto;
+  box-shadow: none;
+}
+/* Draft and Collector deck editors: next to the title (the compact deck summary covers the right of the header). */
+.draft-deck-page > header > .online-chat-slot > .online-chat-button {
+  margin: 0 auto 0 4px;
+  flex: none;
+  min-width: 38px;
+  min-height: 38px;
+  width: 38px;
+  height: 38px;
+  padding: 6px;
+}
+@media (max-height: 500px) {
+  .draft-deck-page:has(> header .online-chat-button)
+    .draft-scroll
+    > .draft-summary {
+    left: 196px;
+  }
+  .collector-deck-editor:has(> header .online-chat-button)
+    .draft-scroll
+    > .draft-summary {
+    left: 236px;
+  }
+  .draft-deck-page > header > .online-chat-slot > .online-chat-button {
+    min-width: 34px;
+    min-height: 34px;
+    width: 34px;
+    height: 34px;
+    padding: 5px;
+  }
+}
+.online-chat-button[data-host="row"] {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  z-index: auto;
+  color: #ffffff;
+}
+
+.online-chat-button[data-host="pack"] {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  z-index: auto;
+  margin-left: auto;
+  margin-right: 8px;
+}
+.online-chat-button[data-host="pack-corner"] {
+  position: absolute;
+  left: calc(50% - 22px);
+  top: auto;
+  right: auto;
+  bottom: calc(58px + var(--safe-bottom));
+  z-index: 5;
+}
+/* Chat v2 (user, 2026-11-30): Collector lobby portrait beside the room code's copy button; Tag opponent pick portrait
+   first in the lock-in footer; Tag shop landscape as a square at the left end of the Coin scorecard / Relics / Reroll row. */
+.room-code-chat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (orientation: landscape) {
+  .shop-reference-buttons:has(> .online-chat-slot > .online-chat-button) {
+    grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  }
+}
+.shop-reference-buttons .online-chat-button[data-host="header"] {
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  align-self: stretch;
+  aspect-ratio: 1;
+  padding: 3px;
+}
+.shop-reference-buttons
+  .online-chat-button[data-host="header"]
+  > .navigation-icon {
+  width: 20px;
+  height: 20px;
+}
+/* Chat phase 2: Report, mute buttons, sending state, status line, badge pulse (transform only, at most every 10 s). */
+.online-chat-window > header .online-chat-report {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.online-chat-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 10px 0;
+  flex: none;
+}
+.online-chat-people[hidden] {
+  display: none;
+}
+.online-chat-mute {
+  min-height: 30px;
+  padding: 3px 9px;
+  font-size: 12px;
+  border-radius: 14px;
+}
+.online-chat-mute[aria-pressed="true"] {
+  opacity: 0.75;
+  text-decoration: line-through;
+}
