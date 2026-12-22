@@ -34,6 +34,8 @@ def sources() -> Iterator[tuple[Path, PurePosixPath]]:
             continue
         path = served(source)
         if path in seen:
-            raise RuntimeError(f"{source} and {seen[path]} would both be served at assets/{path}")
+            raise RuntimeError(
+                f"{source} and {seen[path]} would both be served at assets/{path}"
+            )
         seen[path] = source
         yield source, path

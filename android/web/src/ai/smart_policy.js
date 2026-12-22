@@ -140,7 +140,7 @@ export const FLIP_LOOPERS = [
 ];
 // The relic kinds relicAttack/relicDefense below count: their case labels. The hand's "On the field" forecast adds the
 // core's Lua forecast only for the other relics (mobile.js summonedStats; every relic's effects are tagged since Dec 22,
-// relic_stats.py). tests/web/relic-table-kinds.test.js keeps this list equal to the switches: it was once read from this
+// relic_stats.py). tests/js/relic-table-kinds.test.mjs keeps this list equal to the switches: it was once read from this
 // function's own source, which formatting or minifying the file breaks.
 const TABLE_KINDS = new Set([
   "def",

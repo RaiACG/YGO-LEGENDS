@@ -18,5 +18,7 @@ def test_textures_named_only_by_modules_are_packaged(tmp_path):
         (tmp_path / "public/textures").mkdir(parents=True, exist_ok=True)
         (tmp_path / "public/textures" / name).write_bytes(b"")
     (tmp_path / "src/duel").mkdir(parents=True)
-    (tmp_path / "src/duel/field.js").write_text('image("textures/used.png")', encoding="utf8")
+    (tmp_path / "src/duel/field.js").write_text(
+        'image("textures/used.png")', encoding="utf8"
+    )
     assert package_assets.unused_textures(tmp_path) == {"textures/unused.png"}

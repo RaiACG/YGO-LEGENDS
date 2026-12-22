@@ -11,13 +11,19 @@ def bundle(folder: Path) -> None:
     """Replace the modules in a release folder (mobile.js, src/...) with their bundle."""
     node = ROOT / "runtime/ai/node.exe"
     subprocess.run(
-        [str(node) if node.exists() else "node", str(ROOT / "tools/bundle_client.mjs"), str(folder)],
+        [
+            str(node) if node.exists() else "node",
+            str(ROOT / "tools/bundle_client.mjs"),
+            str(folder),
+        ],
         check=True,
         cwd=ROOT,
     )
 
 
-def bundled_files(files: list[tuple[Path, Path | bytes]], work: Path) -> list[tuple[Path, Path | bytes]]:
+def bundled_files(
+    files: list[tuple[Path, Path | bytes]], work: Path
+) -> list[tuple[Path, Path | bytes]]:
     """packaged_files()'s [(path in the app, source)] with the modules replaced by their bundle, made in work."""
     shutil.rmtree(work, ignore_errors=True)
     is_module = lambda p: p.as_posix() == "mobile.js" or p.parts[0] == "src"

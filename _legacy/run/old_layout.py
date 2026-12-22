@@ -57,11 +57,15 @@ TEXT = os.environ.get("LEGACY_TEXT")
 CODE = (".js", ".mjs", ".cjs", ".css", ".py", ".html")
 
 
+OLD_NAMES = {new: old for old, new in FILES.items()}
+
+
 def old_text(path):
     if TEXT and isinstance(path, (str, os.PathLike)):
         full = str(os.path.abspath(os.fspath(path)))
         if full.lower().startswith(ROOT.lower() + os.sep) and full.endswith(CODE):
-            old = os.path.join(TEXT, full[len(ROOT) + 1 :])
+            place = full[len(ROOT) + 1 :].replace("\\", "/")
+            old = os.path.join(TEXT, OLD_NAMES.get(place, place))
             if _exists(old):
                 return old
     return locate(path)
@@ -93,9 +97,13 @@ def python_command(args):
     at = next((i for i, a in enumerate(args[1:], 1) if not str(a).startswith("-")), None)
     if name.startswith("python") and at and str(args[at]).endswith(".py") and "-c" not in args[:at] and "-m" not in args[:at]:
         return args[:at] + [os.path.join(HERE, "old_layout.py")] + args[at:]
+    if any("node_modules" in str(a) for a in args[1:]):  # vitest and vite: today's programs, not the tests' own
+        return args
     if name.startswith("node") and at and str(args[at]).endswith(("js",)):
         layer = Path(HERE, "old-layout.mjs").as_uri()
         return [locate(args[0]), "--import", layer] + args[1:at] + [os.path.join(HERE, "launch.mjs")] + args[at:]
+    if name.startswith("node") and ("-e" in args or "--input-type=module" in args):
+        return [locate(args[0]), "--import", Path(HERE, "old-layout.mjs").as_uri()] + args[1:]
     return args
 
 
@@ -125,14 +133,41 @@ def install():
         popen(self, python_command(args), *rest, **kwargs)
 
     subprocess.Popen.__init__ = start
-    game = os.path.join(ROOT, "game")
+    # Worker processes would look for the test under its old name; what they run lives in the tools' modules.
+    from multiprocessing import spawn
+
+    prepare = spawn.get_preparation_data
+
+    def preparation(name):
+        data = prepare(name)
+        data.pop("init_main_from_path", None)
+        return data
+
+    spawn.get_preparation_data = preparation
+    # inspect.getsource(module) reads the source as text too.
+    import inspect
+
+    getsource = inspect.getsource
+
+    def source(item):
+        if TEXT and inspect.ismodule(item):
+            with io.open(item.__file__, encoding="utf-8-sig") as f:
+                return f.read()
+        return getsource(item)
+
+    inspect.getsource = source
+    # A test that wrote its own copy of the campaign (a mod merged into it) names that folder: its modules are the ones
+    # to run, and its saves/ the ones to write. Running the project's instead would test nothing of the mod.
+    copies = [a for a in sys.argv[1:] if _exists(os.path.join(a, "game", "game_path.py"))]
+    root = os.path.abspath(copies[0]) if copies else ROOT
+    game = os.path.join(root, "game")
     if _exists(game):
-        sys.path[:0] = [game, ROOT]
+        sys.path[:0] = [game, root]
         import game_path
 
         game_path.install()
-        # The old root folder, where `import content` used to look, no longer holds the modules: nothing to shadow.
-        # Some tests put android/ and tools/ on the path themselves.
+        # Tests that import a helper from another test.
+        sys.path += [os.path.join(ROOT, "_legacy", "tests", d) for d in ("game", "tools")]
 
 
 def main():

@@ -591,13 +591,75 @@ export function deckStats(card, run, index, info) {
   if (varies[0] || varies[1]) out.varies = varies;
   return out;
 }
-// The relic kinds deckStats' own chain counts (its k==='...' tests, read once from the function itself so the set never
-// drifts from the chain): those keep their hand-tuned numbers; every other relic uses its detected stats.
-let tunedKinds = null;
+// The relic kinds deckStats' own chain counts (its k === "..." tests): those keep their hand-tuned numbers; every other
+// relic uses its detected stats. tests/js/hand-tuned-kinds.test.mjs keeps this list equal to the chain: it was once read
+// from the function's own source, which formatting or minifying the file breaks.
+const HAND_TUNED_KINDS = new Set([
+  "sword_and_shield",
+  "magic_mirror",
+  "atk",
+  "def",
+  "both",
+  "normal",
+  "tribute",
+  "small",
+  "variant_chitin_carapace",
+  "variant_village_banner",
+  "approved_ritual_vestment",
+  "approved_fusion_insignia",
+  "approved_blood_crown",
+  "approved_brittle_armor",
+  "approved_cracked_sword",
+  "approved_ashen_nursery",
+  "approved_reckless_spear",
+  "approved_giants_oath",
+  "approved_commoners_chain",
+  "approved_zombies_bargain",
+  "approved_warriors_vow",
+  "approved_ritual_scar",
+  "approved_fusion_fever",
+  "variant_swordsman_oath",
+  "approved_golden_grave",
+  "approved_iron_silence",
+  "fused_gaia_plate",
+  "fused_masterwork_blade",
+  "fused_giant_killers_cradle",
+  "fused_titans_covenant",
+  "fused_commoners_crown",
+  "fused_undying_legion",
+  "fused_immortal_dark_magic",
+  "fused_my_pride_and_soul",
+  "fused_grand_ritual_altar",
+  "fused_spirit_sanctuary",
+  "fused_chaos_orb",
+  "fused_dark_rulers_court",
+  "fused_banner_of_the_vanguard",
+  "fused_inferno_crown",
+  "fused_maelstrom",
+  "fused_cyclone_crown",
+  "fused_gaias_bulwark",
+  "fused_wildfire",
+  "fused_apex_predator",
+  "fused_harpie_nest",
+  "fused_amazoness_village",
+  "fused_zaloog_hideout",
+  "fused_necrovalley_throne",
+  "fused_level_up_chain",
+  "fused_gadget_gadget",
+  "fused_toon_kingdom",
+  "fused_insect_swarm",
+  "fused_eternal_garden",
+  "fused_pack_of_tyrants",
+  "fused_perfect_adaptation",
+  "fused_machine_kings_coating",
+  "fused_storm_conduit",
+  "fused_ocean_dominion",
+  "fused_living_monolith",
+  "fused_rallying_banner",
+  "fused_labyrinth_bastion",
+]);
 export function handTunedKinds() {
-  return (tunedKinds ??= new Set(
-    [...String(deckStats).matchAll(/\bk==='(\w+)'/g)].map((m) => m[1]),
-  ));
+  return HAND_TUNED_KINDS;
 }
 
 // A stat a relic changes in ways only the Duel can tell (relicStatTotals) gets a * and says so.

@@ -64,13 +64,21 @@ def main():
     def call(action, value=None):
         random.seed(f"{args.seed}:{len(log)}:{action}")
         try:
-            reply = json.loads(backend.dispatch(json.dumps(dict(action=action, value=value))))
+            reply = json.loads(
+                backend.dispatch(json.dumps(dict(action=action, value=value)))
+            )
         except ValueError as refused:
             log.append([action, value, f"refused: {refused}"])
             return None
         except Exception as error:
             where = traceback.extract_tb(error.__traceback__)[-1]
-            log.append([action, value, f"error: {type(error).__name__}: {error} in {where.name}"])
+            log.append(
+                [
+                    action,
+                    value,
+                    f"error: {type(error).__name__}: {error} in {where.name}",
+                ]
+            )
             return None
         log.append([action, value, reply])
         return reply
@@ -83,7 +91,15 @@ def main():
         # Every duelist can be picked.
         call("cheat", "heartofthecards")
         character, _, variant = args.new.partition(":")
-        call("new", dict(character=int(character), variant=int(variant or 0), slot=args.slot, replace=True))
+        call(
+            "new",
+            dict(
+                character=int(character),
+                variant=int(variant or 0),
+                slot=args.slot,
+                replace=True,
+            ),
+        )
     for turn in range(args.duels):
         run = backend.run
         if not run:
@@ -92,7 +108,10 @@ def main():
         for i in range(min(3, len(shop))):
             call("buy", i)
         call("shop-reroll")
-        call("relic-pick", next(iter((run.get("relic_choice") or {}).get("options") or []), ""))
+        call(
+            "relic-pick",
+            next(iter((run.get("relic_choice") or {}).get("options") or []), ""),
+        )
         call("cursed-skip")
         call("mark", [run["pool"][0], 1])
         call("auto")
@@ -114,12 +133,24 @@ def main():
         for p in sorted(storage.ROOT.iterdir())
         if p.suffix in (".json", ".bak")
     }
-    args.out.write_text(json.dumps(dict(log=log, files=files), ensure_ascii=False), encoding="utf8")
+    args.out.write_text(
+        json.dumps(dict(log=log, files=files), ensure_ascii=False), encoding="utf8"
+    )
     counts = {}
     for action, _, reply in log:
         kind = "ok" if not isinstance(reply, str) else reply.split(":")[0]
         counts[kind] = counts.get(kind, 0) + 1
-    print(args.out.name, counts, sorted({f"{a}: {r}"[:150] for a, _, r in log if isinstance(r, str) and r.startswith("error")}))
+    print(
+        args.out.name,
+        counts,
+        sorted(
+            {
+                f"{a}: {r}"[:150]
+                for a, _, r in log
+                if isinstance(r, str) and r.startswith("error")
+            }
+        ),
+    )
 
 
 if __name__ == "__main__":
