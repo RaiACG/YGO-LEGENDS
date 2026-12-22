@@ -48,7 +48,7 @@ Duel.Recover=function(p,val,...) if p==0 then val=math.floor(val*{factor}) if va
  local r=Effect.GlobalEffect() r:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) r:SetCode(EVENT_REMOVE)
  r:SetOperation(function(e,tp,eg) if #eg>0 then Duel.Hint(HINT_MESSAGE,0,1600000000+#eg) end end) Duel.RegisterEffect(r,0)
 end""")
- from approved_relic_effects import battle_rules,ominous_clock,effect_reverser,shield_breaker,no_specials,hand_limiter,miller,relic_hand_limit
+ from approved_relic_effects import battle_rules,ominous_clock,effect_reverser,shield_breaker,no_specials,hand_limiter,miller,relic_hand_limit,relic_hand_limit_change,hand_limit_value
  from approved_relics import has
  relic_hint=lambda key:f'Duel.Hint(HINT_MESSAGE,0,{1800000000+list(ART_INFO).index(key)}) '
  # Faulty Printer misprints. The core applies Type/Attribute changes in registration order, so a misprint's own
@@ -127,7 +127,7 @@ Duel.RegisterEffect(e,0) end''')
   if kind=='fused_undying_legion':
    undying_copies+=1;expanded=expanded.replace('UNDYING_LEGION_HALVINGS','UNDYING_LEGION_TOTAL' if undying_copies==1 else '0')
   limit_marker={'approved_empty_hand_pact':4,'approved_starving_library':3,'approved_crowded_crypt':2,'approved_deep_pockets':9,'fused_endless_archive':8,'fused_mass_grave':4}.get(kind)
-  if limit_marker:expanded=expanded.replace(f'e:SetValue({limit_marker})',f'e:SetValue({relic_hand_limit(run)})')
+  if limit_marker:expanded=expanded.replace(f'e:SetValue({limit_marker})',f'e:SetValue({hand_limit_value(relic_hand_limit(run),relic_hand_limit_change(run))})')
   if expanded is not None:
    lines.append(feedback(expanded));continue
   if kind=='echo':

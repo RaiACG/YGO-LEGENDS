@@ -744,9 +744,24 @@ def relic_hand_limit(run):
  from approved_relics import has,copies
  return max(0,(3 if has(run,'cursed_starving_library') else 6)+3*copies(run,'deep_pockets')+2*copies(run,'endless_archive')-2*copies(run,'mass_grave')-2*copies(run,'cursed_empty_hand_pact')-4*copies(run,'cursed_crowded_crypt'))
 
+def relic_hand_limit_change(run):
+ from approved_relics import copies
+ return 3*copies(run,'deep_pockets')-2*copies(run,'mass_grave')-2*copies(run,'cursed_empty_hand_pact')-4*copies(run,'cursed_crowded_crypt')
+
+def hand_limit_value(fixed,change):
+ """The value the relics' and curses' hand limit effects write. A card that makes a hand size limit "become" a number
+ (Hieroglyph Lithograph, Finite Cards, Enervating Mist, randomized cards) does so later than the relics, so it replaces
+ Starving Library's 3 and Divine Archive's 8 and the relics' and curses' increases and reductions apply to it: Lithograph
+ with Crowded Crypt is 3 (flag f3aab84a, review Dec 22). The core reads the relic's conditioned effect over the card's,
+ which kept the relic's own limit (2) before."""
+ return (f"function(e) local v=nil for _,x in ipairs({{Duel.GetPlayerEffect(e:GetOwnerPlayer(),EFFECT_HAND_LIMIT)}}) do local h=x:GetHandler() "
+  f"if x~=e and h and h:GetOriginalCode()>0 then local n=x:GetValue() if type(n)=='number' then v=n end end end "
+  f"if v then return math.max(0,v+({change})) end return {fixed} end")
+
 def hand_limiter(run,scale):
  # The core uses the last hand limit registered, so this one starts from any relic's limit.
- return player_rule('EFFECT_HAND_LIMIT',max(0,relic_hand_limit(run)-(3 if scale>=2 else 2)*run['curses'].count('hand_limiter')))
+ cut=(3 if scale>=2 else 2)*run['curses'].count('hand_limiter')
+ return player_rule('EFFECT_HAND_LIMIT',hand_limit_value(max(0,relic_hand_limit(run)-cut),relic_hand_limit_change(run)-cut))
 
 def miller(scale):
  count='math.floor(Duel.GetFieldGroupCount(0,LOCATION_DECK,0)/2)' if scale>=2 else '10'
