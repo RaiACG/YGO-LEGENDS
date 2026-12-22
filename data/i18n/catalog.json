@@ -37228,5 +37228,17 @@
   "en": "Plant monsters you control gain 800 ATK. Each time a face-up non-Token Plant monster you control is destroyed: Gain LP equal to the ATK it had on the field, then Special Summon 1 \"Dandelion Token\" (Plant/EARTH/Level 3/ATK 1000/DEF 1000).",
   "kind": "exact",
   "ctx": "relic effect (eternal_garden)"
+ },
+ {
+  "group": "ui",
+  "en": "A card turned shiny!",
+  "kind": "exact",
+  "ctx": "Dec 22: window after a duel that shows the card that turned shiny in it"
+ },
+ {
+  "group": "ui",
+  "en": "It keeps its shine for good.",
+  "kind": "exact",
+  "ctx": "Dec 22: window after a duel that shows the card that turned shiny in it"
  }
 ]

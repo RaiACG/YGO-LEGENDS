@@ -17,7 +17,7 @@ import {pageRect,pageWidth,pageHeight,unzoom} from './ui-zoom.js';
 import {typeChoicePending,closeStaleTypeChoice} from './type-choice.js';
 import {CARD_BACK,allSleeves,sleevePayload,chosenSleeve,chosenSleeveImage,sleeveCondition,sleeveImage,sleeveName,sleeveTier,sleeveUnlocked} from './sleeves.js';
 import {SLEEVE_SORTS,sortSleeves,savedSleeveSort,saveSleeveSort} from './sleeve-sort.js';
-import {shinyFoil,setShinySources,shinyPayload} from './shiny-cards.js';
+import {shinyFoil,setShinySources,shinyPayload,duelShiny,showShinyPopup} from './shiny-cards.js';
 import {activeEffectsMarkup,changesStats,mergeStatSources} from './active-effects.js';
 import {loadingTip} from './loading-tips.js';
 import {relicEyeIcon} from './relic-eye-icon.js';
@@ -2562,6 +2562,8 @@ setShinySources(()=>state.profile,()=>{const tag=snapshot?.tag;return tag?.pvp&&
 function shinySide(c,player,loc,seq){const owner=c?.owner===0||c?.owner===1?c.owner:player;if(owner===1)return 1;const tag=snapshot?.tag;if(!tag||tag.pvp||!tagUI)return 0;const seat=(owner===player&&loc!=null?tag.fieldSeats?.[loc+':'+seq]:undefined)??tag.activeSeats?.[0]??tag.localSeat;return seat===tag.localSeat?0:2}
 // Told before the duel when the 1 in 100 roll at "begin" made a card of the deck shiny.
 function announceShiny(code){if(!code||!card(code))return;toast(`✦ ${card(code).name} turned shiny! It keeps its shine for good.`)}
+// After the duel (user, Dec 22): the window that shows the card that turned shiny in it (shiny-cards.js).
+function shinyPopup(code){if(code&&card(code))showShinyPopup({code,name:card(code).name,src:image(code),sound:()=>playUISound('inspect-open')})}
 // Card sleeves (sleeves.js, 2026-11-12): your face-down cards and piles show your sleeve. In a Tag duel a teammate's
 // cards show theirs: the partner who put the card on the field, else (piles, flights) the partner whose turn it is.
 // The opponent's cards, CPU or human, always show the normal back.
@@ -3542,14 +3544,14 @@ let duelEnding=false;
 // mod's line, picture, sound or coin feat) is skipped, after 20 seconds at most, so the result is always sent; a result
 // that fails lets Surrender and the menus work again instead of leaving the finished duel on screen.
 async function endStep(step,ms=20000){let timer;try{await Promise.race([Promise.resolve().then(step),new Promise(resolve=>{timer=setTimeout(()=>{console.warn('Duel end: a step took over '+ms+' ms and was skipped');resolve()},ms)})])}catch(error){console.error('Duel end step failed:',error)}finally{clearTimeout(timer)}}
-async function completeDuel(winner){if(duelEnding)return;duelEnding=true;setLiveRitualSummons(0);await waitForInspection();clearTimeout(aiTimer);if(winner===0)await endStep(()=>updateCoinMilestones());await endStep(()=>finishDuelAnimations(engine));if(isCardWin(snapshot.finished)){removeActions();if(modal.open)modal.close();engine.visuals=[];await endStep(()=>playCardWin(snapshot.finished),60000)}else if(winner===0){duelSound('specialsummon',.6);await duelDelay(1150)}await endStep(()=>renderDuel());await endStep(()=>modDuelEndLine(content,state.run,winner));await endStep(()=>duelFinish(winner));const shopSecret=state.run.secret_challenge==='relicless';try{await command('finish',{winner,lp:snapshot.lp[0],reason:snapshot.finished?.reason??0,events:engine.summary()})}catch(error){duelEnding=false;throw error}if(winner!==0)track('defeat');engine.destroy();snapshot=null;clearInterval(backgroundAnimationTimer);backgroundAnimationTimer=null;if(state.run.secret_challenge){go('title');return}// Beating the shopkeeper's secret hands back the run from before it, relics included (user, 2026-11-23).
-if(shopSecret){go('shop');toast('Angry Grandpa is beaten! Your run continues with your relics.');await notices();return}
+async function completeDuel(winner){if(duelEnding)return;duelEnding=true;setLiveRitualSummons(0);await waitForInspection();clearTimeout(aiTimer);if(winner===0)await endStep(()=>updateCoinMilestones());await endStep(()=>finishDuelAnimations(engine));if(isCardWin(snapshot.finished)){removeActions();if(modal.open)modal.close();engine.visuals=[];await endStep(()=>playCardWin(snapshot.finished),60000)}else if(winner===0){duelSound('specialsummon',.6);await duelDelay(1150)}await endStep(()=>renderDuel());await endStep(()=>modDuelEndLine(content,state.run,winner));await endStep(()=>duelFinish(winner));const shopSecret=state.run.secret_challenge==='relicless',shinyCode=duelShiny(state.run.mobile_duel);try{await command('finish',{winner,lp:snapshot.lp[0],reason:snapshot.finished?.reason??0,events:engine.summary()})}catch(error){duelEnding=false;throw error}if(winner!==0)track('defeat');engine.destroy();snapshot=null;clearInterval(backgroundAnimationTimer);backgroundAnimationTimer=null;if(state.run.secret_challenge){go('title');shinyPopup(shinyCode);return}// Beating the shopkeeper's secret hands back the run from before it, relics included (user, 2026-11-23).
+if(shopSecret){go('shop');toast('Angry Grandpa is beaten! Your run continues with your relics.');shinyPopup(shinyCode);await notices();return}
  // Losing an Opening Duel unlocks Shadow Betting (user, 2026-11-29): the meerkats first, then the end screen lists it.
  if(state.run?.content_unlocks_earned?.includes('feature:shadow-betting')&&!secretPlaying){secretPlaying=true;try{await meerkatSecretAnimation()}finally{secretPlaying=false}}
  // Endless Mode (user, Dec 19): beating the loop challenger goes straight to the next loop's shop, not the end screen
  // (the end screen stays for the final loop, and still offers "Next Endless loop" if this step fails).
  const r=state.run;if(winner===0&&r?.stage==='complete'&&r.encore_won&&!r.final_loop&&!r.secret_challenge&&endlessAllowed(r,content)){try{await command('next-loop')}catch(error){console.error('Next Endless loop failed:',error)}}
- go(state.run.stage==='shop'?'shop':'ending');if(winner===0&&!modal.querySelector('.reward-screen,.reward-tally'))showVictoryReceipt();await notices()}
+ go(state.run.stage==='shop'?'shop':'ending');if(winner===0&&!modal.querySelector('.reward-screen,.reward-tally'))showVictoryReceipt();shinyPopup(shinyCode);await notices()}
 
 let rewardPresentation=null;
 let rewardDeckReturn=false;

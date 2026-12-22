@@ -5929,6 +5929,8 @@ button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px 
 .performance-mode .shiny-foil>b::after{display:none}
 @media(prefers-reduced-motion:reduce){.shiny-foil>b::after{display:none}}
 .reward-card img[style*="visibility: hidden"]+.shiny-foil{visibility:hidden}
+/* After a duel, the window that shows the card that turned shiny in it (user, Dec 22; showShinyPopup in shiny-cards.js). */
+.shiny-popup form{display:grid;justify-items:center;gap:8px;min-width:min(80vw,300px);text-align:center}.shiny-popup h2{margin:0;font-size:19px;color:#bcdff6}.shiny-popup-card{position:relative;width:min(52vw,210px,34dvh)}.shiny-popup-card>img{display:block;width:100%;height:auto;aspect-ratio:59/86;object-fit:contain}.shiny-popup strong{font-size:16px;color:#fff}.shiny-popup p{margin:0;opacity:.85}.shiny-popup button{min-width:110px;margin-top:4px}
 
 /* Card lookup (user, Dec 19; card-lookup.js): a side panel in landscape, a sheet from the bottom in portrait.
    Pastel blue accents, never gold (basic UI rule). Rows are plain flex boxes; pack thumbnails are small lazy images. */

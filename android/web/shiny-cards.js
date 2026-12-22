@@ -30,3 +30,13 @@ export function isShiny(id,owner=0){const n=Number(id);if(!n)return false;return
 export function shinyFoil(id,owner=0){if(!isShiny(id,owner))return '';placeFoils();return SHINY_FOIL}
 // What an online opponent receives (rooms POST and Tag hello).
 export function shinyPayload(profile){return cleanShiny(profile?.shiny_cards).slice(-300)}
+// After a duel (user, Dec 22): a small window shows the card that turned shiny in it. The roll happens at "begin"
+// (storage.roll_shiny never picks a card that is already shiny) and run.mobile_duel.new_shiny keeps it until "finish",
+// so mobile.js reads it right before "finish" and opens this after the result screen. Each duel shows it once.
+const shownShiny=new Set();
+export function duelShiny(duel,seen=shownShiny){const code=cleanShiny([duel?.new_shiny])[0];if(!code)return 0;const key=(duel.seed??'')+':'+code;if(seen.has(key))return 0;seen.add(key);return code}
+const escText=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+export function showShinyPopup({code,name,src,sound}={}){if(!code||typeof document==='undefined')return null;
+ const d=document.createElement('dialog');d.className='shiny-popup';d.setAttribute('aria-label','A card turned shiny!');
+ d.innerHTML=`<form method="dialog"><h2>A card turned shiny!</h2><div class="shiny-popup-card"><img draggable="false" src="${escText(src)}" alt="${escText(name||'Card')}">${SHINY_FOIL}</div><strong>${escText(name||'Card')}</strong><p>It keeps its shine for good.</p><button class="primary" autofocus>OK</button></form>`;
+ document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();placeFoils();sound?.();return d}
