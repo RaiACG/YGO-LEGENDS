@@ -7,11 +7,16 @@ python tools/randomizer_cards.py blocks <out.json> <per block> [seed] [block ...
     (all unique-mechanic blocks when none are named): the block's weight is raised so it is rolled, nothing else changes
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 import randomizer as R
 
 mode, out = sys.argv[1], Path(sys.argv[2])

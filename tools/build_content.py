@@ -1,10 +1,19 @@
 """Rebuild offline pack data from YGOJSON's public, versioned data export."""
 
-import json, sys, urllib.request, concurrent.futures, re, sqlite3
+import concurrent.futures
+import json
+import re
+import sqlite3
+import sys
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 sys.stdout.reconfigure(encoding="utf8")
 old = json.loads((ROOT / "data/cards.json").read_text(encoding="utf-8-sig"))
 cards = {c["id"]: c for c in old if c["date"] <= "2004-03-31"}
@@ -91,7 +100,9 @@ def import_card(c, date):
                     else (
                         "Normal Monster"
                         if typ & 1
-                        else "Spell Card" if typ & 2 else "Trap Card"
+                        else "Spell Card"
+                        if typ & 2
+                        else "Trap Card"
                     )
                 )
             ),
@@ -266,7 +277,9 @@ def _spell_trap_race(t):
                     else (
                         "Continuous"
                         if t & 0x20000
-                        else "Quick-Play" if t & 0x10000 else "Normal"
+                        else "Quick-Play"
+                        if t & 0x10000
+                        else "Normal"
                     )
                 )
             )

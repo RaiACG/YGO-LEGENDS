@@ -1,7 +1,8 @@
 """Write Android release metadata; native desktop releases are retired."""
 
+import json
+import zipfile
 from pathlib import Path
-import json, zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -10,7 +11,8 @@ def finalize():
     p = ROOT / "releases/YGO-Rogue-Android.apk"
     with zipfile.ZipFile(p) as z:
         version = json.loads(z.read("assets/web/build.json"))["version"]
-    from android_delta import digest as file_digest, generate
+    from android_delta import digest as file_digest
+    from android_delta import generate
 
     raw = file_digest(p)
     digest = raw.hex()

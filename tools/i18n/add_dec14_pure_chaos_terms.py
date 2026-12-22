@@ -3,10 +3,12 @@
 for its subject phrase (a Type, Attribute, archetype or card kind, in the form the sentence needs) or a card name, and
 {1} for a number; the subject phrases have their own entries (archetypes: '"{0}" monsters' patterns, the archetype name
 then comes from the card bundle's set names). Translations in dec14_pure_chaos_terms.json ({lang: {English: text}}).
-tools/test_pure_chaos_i18n.py checks that every rolled effect translates whole. Never overwrites an existing
+_legacy/tests/game/test_pure_chaos_i18n.py checks that every rolled effect translates whole. Never overwrites an existing
 translation. Pass a folder to write into another copy of data/i18n."""
 
-import json, runpy, sys
+import json
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

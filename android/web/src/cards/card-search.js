@@ -1,9 +1,9 @@
 import { GENRES, TYPES, CARD_GENRES } from "./card-genres.js";
-import { pagedGrid } from "./deck-paging.js";
-import { isRandomId } from "./collector-rules.js";
+import { pagedGrid } from "../deck/deck-paging.js";
+import { isRandomId } from "../collector/collector-rules.js";
 import { cardMark } from "./card-marks.js";
-import { cardMatchesQuery } from "./i18n.js";
-import { matchesDeckFilters } from "./deck-filters.js";
+import { cardMatchesQuery } from "../core/i18n.js";
+import { matchesDeckFilters } from "../deck/deck-filters.js";
 // Every monster Type in the game's card pool (50K survey, Dec 10: Plant and Reptile looked missing because the list only
 // held Types the player already owned). Types a mod adds still join from the cards given.
 export const MONSTER_RACES = [
@@ -370,7 +370,7 @@ export function splitDeckMarkup(
   );
 }
 // Fusion, Synchro, Xyz and Link: the cards the split's Extra Deck pane holds (extra-deck.js, the game's one rule).
-export { EXTRA_DECK_TYPES, isExtraDeckCard } from "./extra-deck.js";
+export { EXTRA_DECK_TYPES, isExtraDeckCard } from "../engine/extra-deck.js";
 // Real counts per pane when stacks fold copies into one tile; `deck` and `rest` are the unfolded lists.
 export function splitCounts(deck, rest, isExtra) {
   let n = 0;

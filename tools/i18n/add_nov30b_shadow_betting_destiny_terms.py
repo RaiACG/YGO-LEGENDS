@@ -5,7 +5,8 @@ of the screen. Make the tutorial explain how to open it"), in the 8 game languag
 already exist. Names follow add_nov29b_shadow_betting_terms.py (Schicksalsduell, Zeitzauberer...). Existing translations are
 never overwritten. Run once; running it again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

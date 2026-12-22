@@ -3,7 +3,8 @@ release is refused, and one network flooding requests is told to wait. The clien
 languages; never overwrites an existing translation. SELF-HOSTING.md is a file name and stays as is.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -2,7 +2,8 @@
 you, as its ingredient Demonic Pact recovered half. The relic's new text in 8 languages. Existing translations are never
 overwritten. Run once; running it again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

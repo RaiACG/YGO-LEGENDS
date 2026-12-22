@@ -15,7 +15,9 @@ tools/build_android.py --sync-only (content.json, campaign files, Draft/collecto
 means a rooms Worker deploy at release.
 """
 
-import json, runpy, sys
+import json
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

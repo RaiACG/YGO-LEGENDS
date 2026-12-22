@@ -2,7 +2,8 @@
 Green every Spell, Red every Trap, Yellow every monster, Purple every card. Existing translations are never overwritten.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

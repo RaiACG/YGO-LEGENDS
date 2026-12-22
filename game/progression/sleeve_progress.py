@@ -1,15 +1,15 @@
 """Card-art sleeves (2026-11-12): unlock rules for data/card-sleeves.json.
 
-A duel's 'sleeve_metrics' event (android/web/sleeve-metrics.js) gives one-duel feats and per-duel counts. duel() keeps
+A duel's 'sleeve_metrics' event (android/web/src/cosmetics/sleeve-metrics.js) gives one-duel feats and per-duel counts. duel() keeps
 them on the run; observe() credits the run's counts to the profile with a watermark, so repeated profile updates never
 count twice, then adds every sleeve whose rule is met to profile['sleeves_earned']. Sleeves never lock again.
 """
 
 import json
-from pathlib import Path
+import game_path
 
 SLEEVES = json.loads(
-    (Path(__file__).parent / "data/card-sleeves.json").read_text(encoding="utf8")
+    (game_path.ROOT / "data/card-sleeves.json").read_text(encoding="utf8")
 )["sleeves"]
 # Per-duel counts from the duel event that add up across runs.
 DUEL_TOTALS = (
@@ -364,7 +364,8 @@ def _duelists_at(profile, level):
 
 
 def _slug(name):
-    import re, unicodedata
+    import re
+    import unicodedata
 
     return re.sub(
         r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", str(name).lower())
@@ -449,9 +450,10 @@ def achievements(profile):
             if rule["key"] in RUNS_WON_KEYS and rule["key"] not in stats:
                 value = len(_runs_won_with(profile, rule["key"]))
         elif kind == "lifetime_all":
-            value, target = sum(
-                min(stats.get(k, 0), v) for k, v in rule["keys"].items()
-            ), sum(rule["keys"].values())
+            value, target = (
+                sum(min(stats.get(k, 0), v) for k, v in rule["keys"].items()),
+                sum(rule["keys"].values()),
+            )
         elif kind == "duelists":
             value, target = duelists, rule["min"]
         elif kind == "level6_all":

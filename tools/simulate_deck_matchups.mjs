@@ -3,9 +3,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { MobileDuel, M, R, I, B } from "../android/web/duel.js";
-import { shuffleCPUDeck } from "../android/web/cpu-deck-model.js";
-import { replayVersion } from "../android/web/replay-version.js";
+import { MobileDuel, M, R, I, B } from "../android/web/src/engine/duel.js";
+import { shuffleCPUDeck } from "../android/web/src/ai/cpu-deck-model.js";
+import { replayVersion } from "../android/web/src/generated/replay-version.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_OUT_ROOT = path.join(ROOT, "simulations", "deck-matchups");
@@ -341,7 +341,7 @@ function currentMatchups(meta) {
   );
   if (!all.length)
     throw new Error(
-      "No T1, T2, or T3 CPU decks were found in android/web/content.json.",
+      "No T1, T2, or T3 CPU decks were found in android/web/public/content.json.",
     );
   return all;
 }
@@ -563,7 +563,7 @@ async function main() {
     throw new Error("--seed must be an integer.");
   const seed =
     args.seed === undefined ? Date.now() >>> 0 : Number(args.seed) >>> 0;
-  const contentPath = path.join(ROOT, "android", "web", "content.json");
+  const contentPath = path.join(ROOT, "android", "web", "public", "content.json");
   const meta = JSON.parse(fs.readFileSync(contentPath, "utf8"));
   const allCards = [...(meta.cards || []), ...(meta.tokenCards || [])];
   const lookup = makeCardLookup(allCards);
@@ -595,7 +595,7 @@ async function main() {
     for (const id of [...matchup.main, ...matchup.extra]) {
       if (!lookup.byId.has(Number(id)))
         throw new Error(
-          `${matchup.character} T${matchup.tier} (${matchup.deckId}) contains unknown card ID ${id}. Rebuild android/web/content.json before simulating.`,
+          `${matchup.character} T${matchup.tier} (${matchup.deckId}) contains unknown card ID ${id}. Rebuild android/web/public/content.json before simulating.`,
         );
     }
   const deckName = path.basename(inputPath, path.extname(inputPath));
@@ -645,13 +645,13 @@ async function main() {
   const resources = [
     JSON.parse(
       fs.readFileSync(
-        path.join(ROOT, "android", "web", "engine-data.json"),
+        path.join(ROOT, "android", "web", "public", "engine-data.json"),
         "utf8",
       ),
     ),
     JSON.parse(
       fs.readFileSync(
-        path.join(ROOT, "android", "web", "scripts.json"),
+        path.join(ROOT, "android", "web", "public", "scripts.json"),
         "utf8",
       ),
     ),

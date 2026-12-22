@@ -3,9 +3,11 @@ Never overwrites an existing translation.
 
 Dark Sage's new line, "(This card is always treated as a "Dark Magician" card.)", is card text, not interface text:
 its 8 translations live in data/card-archetype-rules.json, and tools/i18n/build_bundles.py adds them after the card's
-translated text in android/web/i18n/<lang>.json. Nothing for it here."""
+translated text in android/web/public/i18n/<lang>.json. Nothing for it here."""
 
-import json, runpy, sys
+import json
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -69,6 +71,10 @@ TERMS = {
 
 def main():
     sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(ROOT / "game"))
+    import game_path
+
+    game_path.install()
     import content
 
     # The keys must be exactly the game's English texts.

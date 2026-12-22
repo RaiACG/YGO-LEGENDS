@@ -1,4 +1,4 @@
-import { pageRect, pageWidth, pageHeight } from "./ui-zoom.js";
+import { pageRect, pageWidth, pageHeight } from "../ui/ui-zoom.js";
 // Delegated pointer events keep touch taps/dragging and existing click handlers unchanged.
 // showTip can turn the tooltip off while the hovered card still grows.
 export function installMouseDetails(root, describe, showTip = () => true) {

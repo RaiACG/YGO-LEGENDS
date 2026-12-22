@@ -1,10 +1,10 @@
 // Shareable end-of-run tablet, drawn on canvas so the on-screen card and the copied PNG are identical.
 // Stone and crack textures: Poly Haven "Grey Plaster 02" and "Cracked Concrete" (CC0), see assets/CREDITS.md.
 // Easy frame flowers: Microsoft Fluent Emoji "Cherry blossom" and "Blossom" (MIT), see assets/CREDITS.md.
-import { replayVersion } from "./replay-version.js";
-import { t as tr, currentLocale } from "./i18n.js";
-import { saveDeckImage } from "./save-deck-image.js";
-import { curseIconFile } from "./experience-ui.js";
+import { replayVersion } from "../generated/replay-version.js";
+import { t as tr, currentLocale } from "../core/i18n.js";
+import { saveDeckImage } from "../deck/save-deck-image.js";
+import { curseIconFile } from "../packs/experience-ui.js";
 export const RUN_CARD_SIZE = { width: 1080, height: 1350 };
 const W = 1080,
   H = 1350,
@@ -1572,7 +1572,7 @@ export function drawRunCard(canvas, d) {
 
 const count = (n) => Number(n || 0).toLocaleString("en-US");
 // Discord 2026-12-08 (thewildlink: "119 hours"): Run time is the run's active playtime (run.active_seconds, counted by
-// run-playtime.js like the device's active hours; android/mobile_backend.py 'finish'). Runs saved before it have only
+// run-playtime.js like the device's active hours; game/core/mobile_backend.py 'finish'). Runs saved before it have only
 // their start and end: the wall clock is shown only when it could be one sitting (at most 4 hours); a longer one spans
 // sessions and is left out, as there is no record of how long was actually played.
 export const LEGACY_RUN_TIME_MAX = 4 * 3600;

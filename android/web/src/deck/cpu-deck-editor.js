@@ -1,18 +1,18 @@
-import { playUISound } from "./ui-sounds.js";
+import { playUISound } from "../audio/ui-sounds.js";
 import {
   isRandomId,
   isSavedRandomId,
   SAVED_RANDOM_FIRST,
   SAVED_RANDOM_END,
-} from "./collector-rules.js";
+} from "../collector/collector-rules.js";
 import {
   cloneDeck,
   fingerprint,
   deckIssues,
   textDeck,
   compareCards,
-} from "./cpu-deck-model.js";
-import { isExtraDeckCard } from "./extra-deck.js";
+} from "../ai/cpu-deck-model.js";
+import { isExtraDeckCard } from "../engine/extra-deck.js";
 import { saveDeckImage } from "./save-deck-image.js";
 import { renderDeckImage } from "./deck-image.js";
 import {
@@ -20,7 +20,7 @@ import {
   matchesSearch,
   searches,
   clearSearch,
-} from "./card-search.js";
+} from "../cards/card-search.js";
 import {
   deckBarBoxes,
   deckBarClear,

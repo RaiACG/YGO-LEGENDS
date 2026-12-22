@@ -1,11 +1,17 @@
-"""Tag trade-request screen fixtures from a real TagCampaign, for android/test_tag_trade_requests.cjs.
+"""Tag trade-request screen fixtures from a real TagCampaign, for _legacy/tests/android/test_tag_trade_requests.cjs.
 Usage: tag_trade_fixtures.py <out.json>"""
 
-import sys, json, uuid
+import json
+import sys
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 import storage
 from tag_campaign import TagCampaign
 

@@ -1,4 +1,4 @@
-import { bufferedEffects } from "./audio-balance.js";
+import { bufferedEffects } from "../audio/audio-balance.js";
 // Duel sounds reuse the buffers decoded during startup and may overlap one another.
 // Offsets skip each file's silent lead-in so a sound lands with its animation; caps
 // fade long tails out instead of cutting them (a 200 ms cut left Destroy nearly silent).

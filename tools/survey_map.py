@@ -11,7 +11,9 @@ Antarctica left out, simplified to whole-ish pixels at 1000 px wide. Countries t
 also get a dot so they can be hovered or tapped. tools/survey_report.py embeds it in the page.
 """
 
-import json, math, sys
+import json
+import math
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

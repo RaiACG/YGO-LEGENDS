@@ -5,7 +5,8 @@ languages. Wording follows the existing shop terms (reroll: Aktualisierung / ren
 リロール / 리롤 / 刷新). Existing translations are never overwritten; running it again changes nothing.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

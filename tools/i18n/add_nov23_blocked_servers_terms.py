@@ -1,10 +1,11 @@
 """Online failures that never reach the servers while GitHub answers (Discord, 2026-11-23: Windows app player whose cloud
-save and Tag never connected). android/web/online-status.js blockedMessage(): one text for the Windows app, which
+save and Tag never connected). android/web/src/multiplayer/online-status.js blockedMessage(): one text for the Windows app, which
 connects through msedgewebview2.exe, and one for every other device. All 8 languages (ui table, keyed by English);
 the closing sentence reuses each language's existing "Your progress on this device is safe.".
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -4,7 +4,9 @@ row. It starts with Machine Duplication, which is already translated (the user: 
 an existing translation. Each file is read right before it is written, and only if it round-trips unchanged, because
 other sessions edit these files too."""
 
-import json, runpy, sys
+import json
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,9 +31,9 @@ LOADOUTS = (
 def rewrite(path, change):
     raw = path.read_text(encoding="utf-8-sig")
     value = json.loads(raw)
-    assert (
-        json.dumps(value, ensure_ascii=False, indent=1) + "\n" == raw
-    ), f"{path} does not round-trip; edit it by hand"
+    assert json.dumps(value, ensure_ascii=False, indent=1) + "\n" == raw, (
+        f"{path} does not round-trip; edit it by hand"
+    )
     change(value)
     path.write_text(
         json.dumps(value, ensure_ascii=False, indent=1) + "\n",
@@ -41,12 +43,12 @@ def rewrite(path, change):
 
 
 def bundle(path, lang):
-    """android/web/i18n/<lang>.json (tools/i18n/build_bundles.py format): the name goes in its ui table."""
+    """android/web/public/i18n/<lang>.json (tools/i18n/build_bundles.py format): the name goes in its ui table."""
     raw = path.read_bytes().decode("utf8")
     value = json.loads(raw)
-    assert (
-        json.dumps(value, ensure_ascii=False, separators=(",", ":")) == raw
-    ), f"{path} does not round-trip"
+    assert json.dumps(value, ensure_ascii=False, separators=(",", ":")) == raw, (
+        f"{path} does not round-trip"
+    )
     value["ui"].setdefault(LOADOUT, LOADOUTS[LANGS.index(lang)])
     new = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
     if new != raw:
@@ -59,7 +61,7 @@ def main():
             ROOT / f"data/i18n/ui/{lang}.json",
             lambda table: table.setdefault(LOADOUT, LOADOUTS[i]),
         )
-        bundle(ROOT / f"android/web/i18n/{lang}.json", lang)
+        bundle(ROOT / f"android/web/public/i18n/{lang}.json", lang)
 
     def catalog(rows):
         if ("character", LOADOUT) not in {(r["group"], r["en"]) for r in rows}:

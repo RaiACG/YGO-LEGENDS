@@ -2,10 +2,10 @@
 build_phone_apk.py --stage-only) on http://127.0.0.1:4186/ (or $PORT), like the app serves it on the phone.
 """
 
+import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import os
 
 SITE = Path(__file__).resolve().parents[3] / "temp" / "deck-sim-phone" / "site"
 

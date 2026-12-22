@@ -7,7 +7,8 @@ Insect Evolution's additions stay there (they are Insect cards for his main load
 Usage: python tools/add_nov24_weevil_plant_loadout.py   (re-running changes nothing)
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

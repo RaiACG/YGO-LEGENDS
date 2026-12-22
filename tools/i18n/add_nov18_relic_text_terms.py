@@ -1,7 +1,8 @@
 """Stars Aligned (needs a monster in your GY) and Berserker's Pact (1 more attack than the card has) texts, changed by the
 user on 2026-11-18, in all 8 languages. Never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

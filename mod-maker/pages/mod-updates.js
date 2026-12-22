@@ -1,4 +1,4 @@
-// Mod info page: patch notes and updates (the game's android/web/mod-updates.js, user 2026-12-09).
+// Mod info page: patch notes and updates (the game's android/web/src/mods/mod-updates.js, user 2026-12-09).
 // mod.json "changelog" ([{version, date, notes: [...]}]) is shown in the game's "What's new in <mod> v<version>" window
 // after an update. "updateUrl" must be on GitHub (user 2026-12-09: "Keep GitHub only"; the game's CSP reaches
 // api.github.com and gh-proxy.org only): the mod's repository (the game reads its latest release: tag = version,

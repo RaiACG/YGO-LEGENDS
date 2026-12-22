@@ -1,10 +1,10 @@
 """Combine duplicate booster pools while retaining retired-ID compatibility."""
 
-from copy import deepcopy
 import json
-from pathlib import Path
+from copy import deepcopy
+import game_path
 
-_MANIFEST = Path(__file__).resolve().parent / "data" / "pack-merges.json"
+_MANIFEST = game_path.ROOT / "data" / "pack-merges.json"
 MERGE_GROUPS = json.loads(_MANIFEST.read_text(encoding="utf8"))
 
 
@@ -50,7 +50,7 @@ def _merge_group(canonical, members):
     if rarity_map:
         canonical["rarities"] = rarity_map
 
-    # Rarities mods name beyond Common/Rare (android/web/mod-merge.js markRarity, Dec 10): the pack opening's labels.
+    # Rarities mods name beyond Common/Rare (android/web/src/mods/mod-merge.js markRarity, Dec 10): the pack opening's labels.
     mod_rarity = {}
     for pack in members:
         mod_rarity.update(pack.get("mod_rarity") or {})

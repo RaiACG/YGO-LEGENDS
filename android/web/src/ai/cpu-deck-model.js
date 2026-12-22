@@ -1,5 +1,5 @@
-import { LIMITS } from "./collector-rules.js";
-import { isExtraDeckCard } from "./extra-deck.js";
+import { LIMITS } from "../collector/collector-rules.js";
+import { isExtraDeckCard } from "../engine/extra-deck.js";
 export const cloneDeck = (d) => ({
   main: [...d.main],
   extra: [...(d.extra || [])],

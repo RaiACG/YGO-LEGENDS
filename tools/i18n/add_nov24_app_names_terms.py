@@ -2,7 +2,8 @@
 and advised as "Android", because they provide the same ShadowNative bridge. All 8 languages; never overwrites an
 existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

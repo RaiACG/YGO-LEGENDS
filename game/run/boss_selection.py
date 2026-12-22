@@ -1,8 +1,9 @@
 """Saved boss draws and run-wide reroll prices."""
 
 import random
-import approved_relics as ar
 from copy import deepcopy
+
+import approved_relics as ar
 
 
 def reveal_price(run):

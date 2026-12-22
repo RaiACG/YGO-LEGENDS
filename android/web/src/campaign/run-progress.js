@@ -3,7 +3,7 @@
 // bosses as diamonds, the next duel ringed in gold, on a track filled up to the next duel.
 import { runDuels } from "./run-card.js";
 import { runLength, isBossDuel, nextBossRound } from "./run-shape.js";
-import { curseDescription, curseIconFile } from "./experience-ui.js";
+import { curseDescription, curseIconFile } from "../packs/experience-ui.js";
 
 const esc = (s) =>
   String(s ?? "").replace(

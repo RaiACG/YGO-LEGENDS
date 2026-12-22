@@ -14,14 +14,22 @@ only cards marked full) and writes data/randomizer-templates.json, which ships w
 randomizer.py turns on every template except those in TEMPLATE_OFF (each one is tested in the duel engine first).
   python/python.exe tools/build_randomizer_templates.py"""
 
-import json, re, sys, collections
+import collections
+import json
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 sys.path.insert(0, str(ROOT / "tools"))
-from safe_write import write_bytes
 import os
+
+from safe_write import write_bytes
 
 os.environ["RANDOMIZER_RAW_TEXT"] = (
     "1"  # the deck is built from the blocks' own texts, not the reworded ones
@@ -280,7 +288,9 @@ def build_deck(cards, named):
         c["id"]: (
             "monster"
             if c["data"]["type"] & 1
-            else "spell" if c["data"]["type"] & 2 else "trap"
+            else "spell"
+            if c["data"]["type"] & 2
+            else "trap"
         )
         for c in json_era
     }
@@ -852,7 +862,7 @@ def main():
         ),
     )
     print(
-        f"{len(full)} real effect cards; {len(templates)} template blocks ({sum(len(v) for v in templates.values())} uses); {path.stat().st_size//1024} KB"
+        f"{len(full)} real effect cards; {len(templates)} template blocks ({sum(len(v) for v in templates.values())} uses); {path.stat().st_size // 1024} KB"
     )
     for slot, s in sorted(structure.items()):
         print(" ", slot, s)

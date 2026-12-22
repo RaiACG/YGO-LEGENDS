@@ -1,7 +1,7 @@
 // Webapp entry point. Before booting, a quick online check compares this copy with the live deployment.
 // An offline-download worker keeps serving the old copy on a normal refresh, so a newer version is
 // applied first (only changed files download) and the page reloads into it. Offline players skip the check.
-import { replayVersion } from "./replay-version.js";
+import { replayVersion } from "./src/generated/replay-version.js";
 const ATTEMPT = "ygo-update-attempt";
 const say = (status, detail = "") => {
   const s = document.querySelector("#loading-status"),

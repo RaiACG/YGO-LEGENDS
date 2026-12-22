@@ -1,9 +1,10 @@
 """ "Could not start" after the automatic retry (2026-11-19): what the player should do, all 8 languages.
-Python still failed after the retry's unpacked standard library (android/web/boot-diagnostics.js). The technical error
+Python still failed after the retry's unpacked standard library (android/web/src/python/boot-diagnostics.js). The technical error
 stays in Details, in English, for Discord reports. Never overwrites an existing translation.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

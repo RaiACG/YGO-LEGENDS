@@ -3,7 +3,7 @@
 It is a separate app (com.shadowrun.decksim), not part of the game's APK, webapp or releases: game
 updates never touch it, and it is never published. It bundles:
   - the PC tool's page (tools/deck-sim/ui.html) and the shared sim code (sim_shared.mjs, image_pages.mjs),
-  - the game's duel engine and CPU (android/web/duel.js and everything it imports),
+  - the game's duel engine and CPU (android/web/src/engine/duel.js and everything it imports),
   - the active T1-T3 opponent decks at build time (list_active_decks.py, like the PC tool's live mode),
   - character portraits, backgrounds and card thumbnails for the result images.
 Rebuild it after deck or CPU changes; installing the new APK over the old one keeps saved runs.
@@ -14,9 +14,17 @@ Usage: python/python.exe tools/deck-sim/phone/build_phone_apk.py [--stage-only] 
 Output: exports/deck-sim-phone/YGO-Deck-Sim.apk
 """
 
-from pathlib import Path
-import json, os, re, shutil, subprocess, sys, time, zipfile
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import zipfile
 from datetime import datetime
+from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
@@ -94,15 +102,16 @@ def stage():
     (SITE / "index.html").write_text(ui, encoding="utf8")
 
     # The game's engine and CPU, the shared sim code and the phone files.
-    modules = module_closure(["duel.js", "cpu-deck-model.js"])
+    modules = module_closure(["src/engine/duel.js", "src/ai/cpu-deck-model.js"])
     for rel in modules:
         copy(WEB / rel, rel)
     for name in ("sim_shared.mjs", "image_pages.mjs"):
         copy(SIM / name, name)
     for p in (HERE / "web").iterdir():
         copy(p, p.name)
-    for name in ("content.json", "engine-data.json", "scripts.json", "mobile.css"):
-        copy(WEB / name, name)
+    for name in ("content.json", "engine-data.json", "scripts.json"):
+        copy(WEB / "public" / name, name)
+    copy(WEB / "mobile.css", "mobile.css")
     copy(ROOT / "data" / "card-aliases.json", "card-aliases.json")
     log(f"Engine: {len(modules)} modules")
 
@@ -121,8 +130,8 @@ def stage():
         "assets/time-wizard.png",
     }
     for rel in sorted(page_assets):
-        if (WEB / rel).is_file():
-            copy(WEB / rel, rel)
+        if (WEB / "public" / rel).is_file():
+            copy(WEB / "public" / rel, rel)
         else:
             log(f"  (not in android/web: {rel})")
 
@@ -136,13 +145,13 @@ def stage():
         check=True,
     ).stdout
     decks = json.loads(out)["decks"]
-    meta = json.loads((WEB / "content.json").read_text(encoding="utf8"))
+    meta = json.loads((WEB / "public" / "content.json").read_text(encoding="utf8"))
     known = {int(c["id"]) for c in meta["cards"] + meta.get("tokenCards", [])}
     for d in decks:
         unknown = [i for i in d["main"] + d.get("extra", []) if int(i) not in known]
         if unknown:
             raise SystemExit(
-                f"{d['character']} T{d['tier']} ({d['deckId']}) has card {unknown[0]}, which android/web/content.json does not know. Rebuild the game's web files first (tools/build_android.py --sync-only)."
+                f"{d['character']} T{d['tier']} ({d['deckId']}) has card {unknown[0]}, which android/web/public/content.json does not know. Rebuild the game's web files first (tools/build_android.py --sync-only)."
             )
     built = datetime.now()
     source = f"active campaign decks as of {built.strftime('%b %d, %H:%M').replace(' 0', ' ')} (content.py + data/decks/*.ydk)"
@@ -155,16 +164,20 @@ def stage():
     # Image art at the size the result images draw it (portraits 186 px, faces 40 px, key cards 74 px).
     files = set()
     for i, c in enumerate(meta["characters"]):
-        if c.get("sprite") and (WEB / "assets" / c["sprite"]).is_file():
-            shrink(WEB / "assets" / c["sprite"], f"assets/{c['sprite']}", (320, 320))
+        if c.get("sprite") and (WEB / "public" / "assets" / c["sprite"]).is_file():
+            shrink(
+                WEB / "public" / "assets" / c["sprite"],
+                f"assets/{c['sprite']}",
+                (320, 320),
+            )
             files.add(f"assets/{c['sprite']}")
         bg = c.get("background") or f"character-backgrounds/{i}.jpg"
-        if (WEB / "assets" / bg).is_file():
-            shrink(WEB / "assets" / bg, f"assets/{bg}", (360, 360))
+        if (WEB / "public" / "assets" / bg).is_file():
+            shrink(WEB / "public" / "assets" / bg, f"assets/{bg}", (360, 360))
             files.add(f"assets/{bg}")
     for c in meta["cards"]:
         rel = f"assets/cards-thumb/{c['id']}.jpg"
-        thumb, full = WEB / rel, WEB / "assets" / "cards" / f"{c['id']}.jpg"
+        thumb, full = WEB / rel, WEB / "public" / "assets" / "cards" / f"{c['id']}.jpg"
         if thumb.is_file():
             copy(thumb, rel)
             files.add(rel)
@@ -208,7 +221,8 @@ def icon(dest):
     band.rectangle([0, int(h * 0.7), w, h], fill=(122, 31, 31, 235))
     try:
         font = ImageFont.truetype(
-            str(WEB / "assets" / "fonts" / "BebasNeue-Regular.ttf"), int(h * 0.26)
+            str(WEB / "public" / "assets" / "fonts" / "BebasNeue-Regular.ttf"),
+            int(h * 0.26),
         )
     except OSError:
         font = ImageFont.load_default()

@@ -1,4 +1,4 @@
-import { isUltra } from "./ultra-rarity.js";
+import { isUltra } from "../packs/ultra-rarity.js";
 const seen = new Set();
 export function isShopUltra(item, cards) {
   return (

@@ -7,17 +7,17 @@
 // Self-contained: mobile.js only opens it (openDuelBets) and gives it the content and a volume reader.
 import * as M from "./idle-bets-model.js";
 import { DuelSupply } from "./idle-bets-library.js";
-import { assetURL } from "./startup-assets.js";
+import { assetURL } from "../core/startup-assets.js";
 // The phone app (WebView on appassets.androidplatform.net, or any Android WebView) never runs in the background.
 const IS_APP =
   location.hostname === "appassets.androidplatform.net" ||
   /; wv\)/.test(navigator.userAgent);
-import { balancedVolume } from "./audio-balance.js";
+import { balancedVolume } from "../audio/audio-balance.js";
 // ATK, DEF and damage show ∞ at the 1,000,000 cap (stat-cap.js, 2026-12-01).
-import { statText } from "./stat-cap.js";
+import { statText } from "../engine/stat-cap.js";
 import * as N from "./idle-bets-notes.js";
 // The main game's card sleeves, bought with Shadow Betting money for roster characters (2026-12-01, M.buySleeve).
-import { sleeveImage, sleeveName } from "./sleeves.js";
+import { sleeveImage, sleeveName } from "../cosmetics/sleeves.js";
 
 const esc = (s) =>
   String(s ?? "").replace(
@@ -4062,7 +4062,7 @@ class PlayScreen {
   }
   async start() {
     const [{ MobileDuel }, P] = await Promise.all([
-      import("./duel.js"),
+      import("../engine/duel.js"),
       import("./idle-bets-play.js"),
     ]);
     if (this.dead) return;
@@ -6640,8 +6640,8 @@ class Bracket {
     this.hideViews();
   }
 }
-// For android/test_idle_bets_feedback.mjs (the Destiny Duel skip button).
+// For _legacy/tests/android/test_idle_bets_feedback.mjs (the Destiny Duel skip button).
 export { DestinyDuel };
-// For android/test_idle_bets_feedback_dec1.mjs (Fair Fight, the board's win amount).
+// For _legacy/tests/android/test_idle_bets_feedback_dec1.mjs (Fair Fight, the board's win amount).
 export { Replay, Board };
-export { BoardView }; // tests (android/test_idle_bets_perf_dec1.mjs)
+export { BoardView }; // tests (_legacy/tests/android/test_idle_bets_perf_dec1.mjs)

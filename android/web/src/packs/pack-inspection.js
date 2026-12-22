@@ -1,4 +1,4 @@
-import { cardFrame } from "./cpu-deck-model.js";
+import { cardFrame } from "../ai/cpu-deck-model.js";
 // The Millennium Puzzle packs (content.py _fill_millennium_puzzles): Green every Spell, Red every Trap,
 // Yellow every monster, Purple every card. Whole sentences so each translates as one string.
 const ALL_CARD_PACKS = {

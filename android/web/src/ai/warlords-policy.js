@@ -2,7 +2,7 @@
 // (Attribute) of face-up monster and send the rest to the GY. The CPU used to declare the first Type the engine listed
 // (Spellcaster before Dragon, Fiend before Beast-Warrior), keeping Lord of D. over Blue-Eyes and a 1500 Fiend over Vorse
 // Raider. Keep the Type/Attribute whose face-up monsters are worth the most instead.
-import { OcgRace, OcgAttribute } from "./vendor/package/dist/index.js";
+import { OcgRace, OcgAttribute } from "../../vendor/package/dist/index.js";
 const CARD = {
   race: { name: "Rivalry of Warlords", values: OcgRace, field: "race" },
   attribute: { name: "Gozen Match", values: OcgAttribute, field: "attribute" },

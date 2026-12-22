@@ -4,7 +4,8 @@ Duel Links does not list him. European languages keep the English name, so the n
 add_nov19_character_names.py). Existing translations are never overwritten. Run once; re-running changes nothing.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

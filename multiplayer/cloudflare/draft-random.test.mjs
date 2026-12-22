@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DraftRegistry } from "./collector.mjs";
 import { draftOffer, RANDOM_PACK, DRAFT_PACKS } from "./draft-pool.mjs";
-import { randomBlock } from "../../android/web/collector-rules.js";
+import { randomBlock } from "../../android/web/src/collector/collector-rules.js";
 import catalog from "./draft-catalog.json" with { type: "json" };
 import cards from "./collector-cards.json" with { type: "json" };
 const byId = new Map(cards.map((c) => [c.id, c]));

@@ -3,7 +3,10 @@
 f-strings become patterns with {0}, {1}... placeholders. Usage: python tools/i18n/extract_py_strings.py <out.json>
 """
 
-import ast, json, re, sys
+import ast
+import json
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,7 +44,7 @@ def literal(node):
 
 
 found = {}
-for path in sorted(ROOT.glob("*.py")):
+for path in sorted((ROOT / "game").rglob("*.py")):
     if SKIP.match(path.name):
         continue
     tree = ast.parse(path.read_text(encoding="utf8"))

@@ -1,8 +1,9 @@
 """Apply the requested 75% card-art dimensions once, with an audit manifest."""
 
-from pathlib import Path
-from PIL import Image
 import json
+from pathlib import Path
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 manifest = ROOT / "temp/card-art-75-percent.json"
@@ -11,7 +12,7 @@ before = after = changed = 0
 for folder in [
     "assets/cards",
     "runtime/pics",
-    "android/web/assets/cards",
+    "android/web/public/assets/cards",
     "ios/ShadowRun/web/assets/cards",
 ]:
     for path in (ROOT / folder).glob("*.jpg"):
@@ -41,6 +42,6 @@ for folder in [
             manifest.write_text(json.dumps(records), encoding="utf-8")
 manifest.write_text(json.dumps(records), encoding="utf-8")
 print(
-    f"Resized {changed} images: {before/1048576:.1f} -> {after/1048576:.1f} MiB; saved {(before-after)/1048576:.1f} MiB",
+    f"Resized {changed} images: {before / 1048576:.1f} -> {after / 1048576:.1f} MiB; saved {(before - after) / 1048576:.1f} MiB",
     flush=True,
 )

@@ -2,7 +2,8 @@
 official "Destiny Board" and "Spirit Message" names (data/i18n/cards 94212438, 31893528). Never overwrites a translation.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

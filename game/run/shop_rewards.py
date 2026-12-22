@@ -1,11 +1,15 @@
-import card_rarity, functools, random, re
+import functools
+import random
+import re
+
+import card_rarity
 
 """Opponent rewards specify card properties, not just monster races.
 
 Every opponent draws its shop theme from one shared list (see reward_keys);
 there is no longer a per-opponent theme table.
 """
-from content import CHARACTERS, PACK_BY_ID, ART_INFO
+from content import ART_INFO, CHARACTERS, PACK_BY_ID
 
 # Reviewed against the card text in era-cards.json: these can remove opposing
 # back row already on the field, including conditional and general-card removal.
@@ -1003,13 +1007,15 @@ def tag_featured(cards, rewards, rng, boost=None):
         i = order[depth]
         available = [c for c in slots[i] if c["id"] not in used]
         available.sort(
-            key=lambda c: rng.random()
-            ** (
-                1
-                / (
-                    card_rarity.weight(c["id"])
-                    * focus_weight(c, keys[i])
-                    * (boost.get(c["id"], 1.0) if weighted[i] else 1.0)
+            key=lambda c: (
+                rng.random()
+                ** (
+                    1
+                    / (
+                        card_rarity.weight(c["id"])
+                        * focus_weight(c, keys[i])
+                        * (boost.get(c["id"], 1.0) if weighted[i] else 1.0)
+                    )
                 )
             ),
             reverse=True,
@@ -2082,7 +2088,7 @@ CATEGORY_TIERS_SHARE = {"strong": 1.0, "medium": 0.5, "light": 0.25}
 # Shop relics (archetype_relics.SHOP_RELICS: Dice Jar, Morphing Jar #2...) are in no category: nothing about the Deck may
 # change their weight (user, 2026-11-29). Fused relics are never offered, so no category lists them.
 # Every relic below is strong in its category; CATEGORY_TIERS (strong, medium, light) covers the Type, Attribute, archetype and
-# subtype categories. tools/test_relic_category_tiers.py checks every Type/Attribute/archetype/subtype relic has a category.
+# subtype categories. _legacy/tests/game/test_relic_category_tiers.py checks every Type/Attribute/archetype/subtype relic has a category.
 # The user's relic picks of 2026-12-09 (relics_dec9.py) sit in their Type/Attribute plus bounce, Spell/Trap removal and Equip.
 # The second batch (relics_dec9b.py) follows the sheet's notes: Ninja, the 3 Beast Types, Knights, Fusion, Ritual, Agents.
 CATEGORY_RELICS = {
@@ -2461,6 +2467,7 @@ def description(index, reward=None):
 
 def _tied_pack(deck, rng=None):
     from collections import Counter
+
     from content import PACKS
 
     frequency = Counter(deck)
@@ -2485,6 +2492,7 @@ def _tied_pack(deck, rng=None):
 def reward_from_deck(deck, byid, rng, options=None):
     # Choose a real concentration in the opponent list, including spells and effects.
     from collections import Counter
+
     from content import PACKS
 
     cards = [byid[cid] for cid in deck if cid in byid]
@@ -2534,8 +2542,8 @@ def pack_offered(pack, rng):
 
 def random_reward(rng, profile=None):
     """Draw one reward without taking an opponent or deck as input."""
-    from content import PACKS
     import unlocks
+    from content import PACKS
 
     keys = reward_keys()
     key = rng.choices(keys, weights=reward_weights(keys), k=1)[0]
@@ -2583,8 +2591,8 @@ def category_weights(keys, runs):
 
 def route_rewards(routes, rng, profile=None, runs=None):
     """Rewards for one encounter screen: no repeated theme and no repeated pack."""
-    from content import PACKS
     import unlocks
+    from content import PACKS
 
     order = list(routes)
     count = len(order)
@@ -2656,7 +2664,8 @@ def route_relics(keys, weighted, runs, rng):
 
 
 def _route_relics(keys, weighted, runs, rng):
-    import campaign as g, archetype_relics
+    import archetype_relics
+    import campaign as g
 
     if not hasattr(g, "shop_relic_pool"):
         return [None] * len(keys)
@@ -2771,10 +2780,8 @@ SHELF_MONSTER_TYPE = {"spirit": 0x200, "union": 0x400}
 def guarantee_type(offers, pool, key, rng, slots=None):
     """Put one monster of a Spirit or Union shelf's kind in place of its last other card when the shelf has none."""
     bit = SHELF_MONSTER_TYPE.get(RETIRED_THEMES.get(key, key))
-    kind = (
-        lambda c: bool(bit)
-        and bool(c["data"]["type"] & 1)
-        and bool(c["data"]["type"] & bit)
+    kind = lambda c: (
+        bool(bit) and bool(c["data"]["type"] & 1) and bool(c["data"]["type"] & bit)
     )
     slots = (
         list(range(len(offers)))
@@ -2861,7 +2868,8 @@ def category_cards(key, profile=None):
     same pool restock() draws the category's shelf from, one entry per printing. Card ids only: the list never says which
     relics a category favours or how anything is weighted (SECRET, see CATEGORY_RELICS).
     """
-    import campaign as g, unlocks
+    import campaign as g
+    import unlocks
 
     key = str(key or "")
     if not key:
@@ -2891,8 +2899,10 @@ def limit_key(cid):
 
 def maxed_identities(run):
     """Copy-limit names (limit_key) the run's card pool already holds at their limit; set() under Broken Limiter."""
-    import approved_relics as ar, relic_affinity
     from collections import Counter
+
+    import approved_relics as ar
+    import relic_affinity
 
     out = None
     for member in relic_affinity.team(run):
@@ -2932,7 +2942,8 @@ def fusion_support(c):
 
 def fusion_deck(run):
     """Whether the run's Deck (relic_affinity.deck_cards) is fusion-heavy enough for POLY_BOOST."""
-    import campaign as g, relic_affinity
+    import campaign as g
+    import relic_affinity
 
     for member in relic_affinity.team(run):
         fusions = cards = 0

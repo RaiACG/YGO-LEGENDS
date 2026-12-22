@@ -4,11 +4,18 @@ so they always match the game's text. Also the card-choice prompts of Set It Up 
 relic screen parts (UI only, no catalog rows). Never overwrites an existing translation (Arabic included).
 Archetype and card names follow the game's localized card database (data/i18n/cards)."""
 
-import json, re, runpy, sys
+import json
+import re
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 runpy.run_path(str(ROOT / "tools/safe_write.py"))["install"]()
 import relics_dec9b
 
@@ -633,9 +640,9 @@ TERMS.update(EXTRA)
 
 def main():
     assert set(BY_KEY) == set(NAME), sorted(set(NAME) ^ set(BY_KEY))
-    assert (
-        SET_UP_HEAD != TEXT["cursed_set_it_up"]
-    ), "Set It Up text no longer ends with its drawback"
+    assert SET_UP_HEAD != TEXT["cursed_set_it_up"], (
+        "Set It Up text no longer ends with its drawback"
+    )
     assert all(len(v) == len(LANGS) for v in TERMS.values())
     for i, lang in enumerate(LANGS):
         path = ROOT / f"data/i18n/ui/{lang}.json"

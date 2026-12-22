@@ -1,6 +1,7 @@
 """Curated bonus-stock relics; weights are relative to an ordinary relic."""
 
 import re
+import game_path
 
 DEFINITIONS = [
     (
@@ -406,15 +407,14 @@ def loadout_relics(run):
     global _loadout_relics
     if _loadout_relics is None:
         import json
-        from pathlib import Path
 
         try:
             _loadout_relics = {
                 k: set(v)
                 for k, v in json.loads(
-                    (Path(__file__).parent / "data/loadout-relics.json").read_text(
-                        encoding="utf8"
-                    )
+                    (
+                        game_path.ROOT / "data/loadout-relics.json"
+                    ).read_text(encoding="utf8")
                 ).items()
                 if not k.startswith("_")
             }
@@ -535,8 +535,9 @@ def offer_weights(options, run, favored=(), favor=1, prices=None, shop=False):
     # Family relics: each Deck adds half of its family weight (the rest of the base, rarity and shop modifiers, is the host's).
     family = [k for k in mine if k in FAMILY]
     if family:
-        m, t = relic_affinity.details(family, run), relic_affinity.details(
-            family, other
+        m, t = (
+            relic_affinity.details(family, run),
+            relic_affinity.details(family, other),
         )
         # A fixed-Deck player (flat_weights) adds no family weight of its own: x1 for its half.
         fw = lambda r, d, k: 1.0 if flat_weights(r) else family_weight(d[k][1])
@@ -1019,9 +1020,12 @@ CARD_THEMES.update(
 )
 # Harpie's Call (user, 2026-12-01): "Harpie Lady" and the cards always treated as it (alias: Harpie Lady 1/2/3, Cyber Harpie
 # Lady). Its card list sits inside Harpie Feather's, so it joins the Harpie theme (relic_affinity.theme_groups).
-CARD_THEMES["harpies_call"] = lambda c: 76812113 in (
-    c["id"],
-    c.get("data", {}).get("alias"),
+CARD_THEMES["harpies_call"] = lambda c: (
+    76812113
+    in (
+        c["id"],
+        c.get("data", {}).get("alias"),
+    )
 )
 # Ninja, Knights and Agents relics of the second 2026-12-09 batch (relics_dec9b.THEMES).
 from relics_dec9b import THEMES as _DEC9B_THEMES
@@ -1093,10 +1097,13 @@ def member_test(key, run):
     # Since 2026-12-07 by the full set codes: "Magnet Warrior" 0x3066 and "Magna Warrior" 0x1066. The 0x66 low bits also caught
     # Panther Warrior and Ryu Senshi (0x2066), which the relic itself ignores (variant_relics.py).
     elif effect == "variant_field_of_attraction":
-        test = lambda c: bool(c["data"]["type"] & 1) and any(
-            _in_set(code, int(x))
-            for code in (0x3066, 0x1066)
-            for x in c.get("data", {}).get("setcodes", [])
+        test = lambda c: (
+            bool(c["data"]["type"] & 1)
+            and any(
+                _in_set(code, int(x))
+                for code in (0x3066, 0x1066)
+                for x in c.get("data", {}).get("setcodes", [])
+            )
         )
     # Metal Coating (Bandit Keith's Metalmorph loadout): Metalmorph, the monsters it turns into, and what they Tribute.
     elif effect == "variant_metal_coating":
@@ -1109,8 +1116,9 @@ def member_test(key, run):
             if effect == "variant_swordsman_oath"
             else int(info.get("filter") or "0", 16)
         )
-        test = lambda c: bool(c["data"]["type"] & 1) and (
-            _setcode(c, code) or (code == 0x1A and c["name"] == "Don Zaloog")
+        test = lambda c: (
+            bool(c["data"]["type"] & 1)
+            and (_setcode(c, code) or (code == 0x1A and c["name"] == "Don Zaloog"))
         )
     else:
         return None

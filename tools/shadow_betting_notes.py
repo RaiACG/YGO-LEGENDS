@@ -1,7 +1,7 @@
 """Shadow Betting's part of the game's patch notes (user, 2026-11-29: in the full game the Shadow Betting updates "should
 just be part of the normal patchnotes").
 
-The notes have one source, android/web/idle-bets-notes.json, the list the bell shows in Shadow Betting. Each game release adds a
+The notes have one source, android/web/public/idle-bets-notes.json, the list the bell shows in Shadow Betting. Each game release adds a
 Shadow Betting section to its patch notes page with the entries since the last release. This prints that section for
 one language as an HTML block, ready to paste into the release page (temp/patchnotes-<version>[-<lang>].html) before
 `tools/patch_notes.py import`. It uses the page's own `big` and `lead` section classes, so the import scopes it like the rest.
@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTES = ROOT / "android/web/idle-bets-notes.json"
+NOTES = ROOT / "android/web/public/idle-bets-notes.json"
 LANGS = ("en", "de", "es", "fr", "it", "ja", "ko", "pt", "zh")
 HEADING = {
     "en": "What's new",
@@ -40,7 +40,7 @@ def entries(after=None):
         versions = [e["version"] for e in items]
         if after not in versions:
             raise SystemExit(
-                f'No Shadow Betting entry {after}; known: {", ".join(versions)}'
+                f"No Shadow Betting entry {after}; known: {', '.join(versions)}"
             )
         items = items[: versions.index(after)]
     return items

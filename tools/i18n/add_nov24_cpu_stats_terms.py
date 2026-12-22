@@ -3,7 +3,8 @@ one CPU's record against each duelist (mobile.js renderCpuStats). All 8 language
 translation. "Tier 1"-"Tier 3", "Ultimate Collectors", "Opponent", "Character", "Back", "Retry", "Since {0}",
 "Search characters" and "No matching characters." already exist."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

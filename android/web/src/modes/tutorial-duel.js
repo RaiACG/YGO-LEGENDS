@@ -2,7 +2,7 @@
 // This file is the script only (no DOM): the staged decks, the opponent's fixed moves, the player's guided steps
 // ("beats") and every line of text. tutorial-coach.js draws it; mobile.js starts it and asks before each response.
 // The duel is staged with Debug.AddCard, so no deck is shuffled and it always plays the same.
-import { M, R, I, B, L } from "./engine.js";
+import { M, R, I, B, L } from "../engine/engine.js";
 
 export const CARD = {
   celtic: 91152256,
@@ -22,7 +22,7 @@ export const LESSON_PLAYER = 13,
   LESSON_OPPONENT = 23,
   LESSON_LP = 8000,
   LESSON_SEED = 271828;
-// Time Wizard's toss is fixed by the seed; the guide asks for the call that wins it (android/test_tutorial_duel.mjs).
+// Time Wizard's toss is fixed by the seed; the guide asks for the call that wins it (_legacy/tests/android/test_tutorial_duel.mjs).
 export const WINNING_CALL = "tails";
 
 // Decks are listed top card first. The opening hand has four cards; the first Draw Phase adds Fissure.

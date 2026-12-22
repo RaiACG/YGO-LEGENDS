@@ -13,7 +13,7 @@ mod-merge.js writes mods/shop.json: [{"mod": name, "id": mod id, "data": shop.js
       items in the shop can also open a menu and be free to access ... a button to the shop that lets them trade cards
       for money or random other cards"). The menu's buttons give and cost things (mod_events.reward, _pay).
   "prices": {"single": 1, "pack": 1, "deck": 1, "relic": 1, "reroll": 1}   price multipliers (several mods multiply)
-  "ui": {...}   looks only, read by the game's shop screen (android/web/mod-shop-ui.js)
+  "ui": {...}   looks only, read by the game's shop screen (android/web/src/mods/mod-shop-ui.js)
 Code (hooks.py of a trusted mod, mod_hooks.run):
   on_shop_stocked(run, items, rng)          a new stock was made: change, add or remove items (dicts) in place
   on_shop_item_bought(run, item, rng, obtained)   any item was bought; obtained is the list of card ids it gave
@@ -21,9 +21,9 @@ Code (hooks.py of a trusted mod, mod_hooks.run):
 
 import json
 import random
-from pathlib import Path
+import game_path
 
-ROOT = Path(__file__).parent
+ROOT = game_path.ROOT
 KINDS = ("single", "pack", "deck", "relic", "reroll")
 _loaded = None
 
@@ -68,7 +68,7 @@ def _load():
             if not isinstance(raw, dict) or not raw.get("id") or not raw.get("name"):
                 _problem(f'{name}: a shop item needs an "id" and a "name"')
                 continue
-            item = dict(raw, key=f'{mid}:{raw["id"]}', mod=name)
+            item = dict(raw, key=f"{mid}:{raw['id']}", mod=name)
             try:
                 item["price"] = max(0, int(raw.get("price", 30)))
                 item["chance"] = max(0.0, min(1.0, float(raw.get("chance", 1))))

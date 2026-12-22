@@ -1,9 +1,9 @@
 """Shared rarity weighting; ordinary Rare/Common relative weights stay unchanged."""
 
 import json
-from pathlib import Path
+import game_path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = game_path.ROOT
 ULTRA = set(
     json.loads((ROOT / "data/champion-ultra.json").read_text(encoding="utf8"))["cards"]
 )
@@ -32,7 +32,9 @@ def weight(cid):
     w = (
         ANCIENT_TREASURE_WEIGHT
         if cid == 190000050
-        else ULTRA_WEIGHT if cid in ULTRA else 1.0
+        else ULTRA_WEIGHT
+        if cid in ULTRA
+        else 1.0
     )
     if cid in EXODIA_IDS:
         w *= EXODIA_WEIGHT

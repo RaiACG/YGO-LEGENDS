@@ -4,7 +4,8 @@ save slot strings (Slot {0}, Start here, Last played: {0}, Loop {0} · Duel {1}/
 overwritten; REMOVED drops the two strings of the first version's Resume window, which never shipped. Running it again
 changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

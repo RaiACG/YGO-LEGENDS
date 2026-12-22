@@ -1,8 +1,9 @@
-"""Room list (android/web/room-list.js, 2026-11-27, for the release after v0.2.47) in all 8 languages: the host's
+"""Room list (android/web/src/multiplayer/room-list.js, 2026-11-27, for the release after v0.2.47) in all 8 languages: the host's
 "Show in room list" option and name box, and the open rooms on every Join screen. Never overwrites a translation.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

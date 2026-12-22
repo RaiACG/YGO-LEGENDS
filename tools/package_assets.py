@@ -12,9 +12,14 @@
 Encoded images are cached in temp/build/packaged-assets, keyed by the source bytes.
 """
 
-from pathlib import Path
+import base64
+import hashlib
+import io
+import json
+import os
+import re
 from concurrent.futures import ProcessPoolExecutor
-import base64, hashlib, io, json, os, re
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "temp/build/packaged-assets"
@@ -162,8 +167,8 @@ def duel_card_ids(web, engine_data, scripts):
     web = Path(web)
     seeds = set()
     for path in [
-        web / "content.json",
-        web / "campaign-files.json",
+        web / "public" / "content.json",
+        web / "public" / "campaign-files.json",
         *web.glob("*.js"),
         *(ROOT / "data/decks").glob("*.ydk"),
         *(ROOT / "multiplayer/cloudflare").glob("*.json"),
@@ -191,8 +196,10 @@ def duel_card_ids(web, engine_data, scripts):
 def pruned_engine_files(web):
     """Return (scripts, engine_data, kept card IDs) restricted to cards a duel can reach."""
     web = Path(web)
-    scripts = json.loads((web / "scripts.json").read_text(encoding="utf8"))
-    engine_data = json.loads((web / "engine-data.json").read_text(encoding="utf8"))
+    scripts = json.loads((web / "public" / "scripts.json").read_text(encoding="utf8"))
+    engine_data = json.loads(
+        (web / "public" / "engine-data.json").read_text(encoding="utf8")
+    )
     keep = duel_card_ids(web, engine_data, scripts)
     card_script = re.compile(r"c(\d+)\.lua")
     pruned_scripts = {
@@ -206,7 +213,7 @@ def pruned_engine_files(web):
 
 # The cards pruned_engine_files leaves out, for mods (Discord, Dec 11: a mod's Elemental HERO cards added from EDOPro
 # by the Mod Maker had no effects in the released game; the Maker counts on the game shipping EDOPro's official script
-# for every card, which only the full android/web/scripts.json does). Their scripts and duel data go in EXTRA_BUCKETS
+# for every card, which only the full android/web/public/scripts.json does). Their scripts and duel data go in EXTRA_BUCKETS
 # files under EXTRA_DIR, by card ID % EXTRA_BUCKETS, plus index.json listing the IDs. Only mod-loader.js reads them,
 # and only for the cards active mods add, so a game without mods loads nothing more.
 EXTRA_DIR = "edopro-cards"
@@ -216,8 +223,10 @@ EXTRA_BUCKETS = 64
 def extra_engine_files(web, keep=None):
     """{relative path: bytes} of the left-out cards' scripts and data (see EXTRA_DIR)."""
     web = Path(web)
-    scripts = json.loads((web / "scripts.json").read_text(encoding="utf8"))
-    engine_data = json.loads((web / "engine-data.json").read_text(encoding="utf8"))
+    scripts = json.loads((web / "public" / "scripts.json").read_text(encoding="utf8"))
+    engine_data = json.loads(
+        (web / "public" / "engine-data.json").read_text(encoding="utf8")
+    )
     if keep is None:
         keep = duel_card_ids(web, engine_data, scripts)
     buckets = [dict(s={}, d={}) for _ in range(EXTRA_BUCKETS)]
@@ -249,12 +258,14 @@ def unused_textures(web):
     web = Path(web)
     sources = "".join(
         p.read_text(encoding="utf8", errors="ignore")
-        for p in [*web.glob("*.js"), *web.glob("*.css"), *web.glob("*.html")]
+        for folder in (web, web / "public")
+        for p in [*folder.glob("*.js"), *folder.glob("*.css"), *folder.glob("*.html")]
         if p.name not in ("scripts.json", "engine-data.json")
     )
+    # Paths in the app: public/ ships at its root.
     return {
-        p.relative_to(web).as_posix()
-        for p in (web / "textures").glob("*")
+        p.relative_to(web / "public").as_posix()
+        for p in (web / "public" / "textures").glob("*")
         if p.is_file() and p.suffix.lower() != ".txt" and p.name not in sources
     }  # keep credit notices
 

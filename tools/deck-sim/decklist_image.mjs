@@ -27,7 +27,7 @@ const esc = (s) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
   );
 const meta = JSON.parse(
-  fs.readFileSync(path.join(WEB, "content.json"), "utf8"),
+  fs.readFileSync(path.join(WEB, "public", "content.json"), "utf8"),
 );
 const cards = new Map(
   [...meta.cards, ...meta.tokenCards].map((c) => [Number(c.id), c]),
@@ -59,7 +59,7 @@ function readYdk(file) {
 }
 function cardImg(id) {
   for (const x of [id, canon(id)])
-    if (fs.existsSync(path.join(WEB, "assets", "cards", `${x}.jpg`)))
+    if (fs.existsSync(path.join(WEB, "public", "assets", "cards", `${x}.jpg`)))
       return asset(`assets/cards/${x}.jpg`);
   return asset("assets/card-back.jpg");
 }

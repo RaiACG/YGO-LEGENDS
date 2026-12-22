@@ -1,7 +1,8 @@
 """Open all packs (2026-11-14): the "Open all (N)" button under OPEN PACK and the one-grid summary of every remaining
 pack (pack-opening.js). All 8 languages. Existing translations are never overwritten."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

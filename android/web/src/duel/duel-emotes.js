@@ -1,5 +1,5 @@
-import { pageRect, pageWidth, pageHeight } from "./ui-zoom.js";
-import { bufferedEffects } from "./audio-balance.js";
+import { pageRect, pageWidth, pageHeight } from "../ui/ui-zoom.js";
+import { bufferedEffects } from "../audio/audio-balance.js";
 export const EMOTES = ["❤️", "😜", "🍆"];
 export const validEmote = (emoji) => EMOTES.includes(emoji);
 // Mod emotes (events.json "emotes", mod-events.js, 2026-12-07): a short text or a picture, with an optional sound. They join

@@ -6,7 +6,8 @@ Chasing a Bird" is not, so it gets its own translations. Existing translations a
 tools/i18n/build_bundles.py (or the release sync). Run once; running it again changes nothing.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

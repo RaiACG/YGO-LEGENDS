@@ -15,7 +15,10 @@ The launcher does not contain the game, so these files only change when launcher
   python/python.exe tools/linux_release.py        # checks releases/linux and releases/web-<VERSION>.zip
 """
 
-import gzip, json, tarfile, sys
+import gzip
+import json
+import sys
+import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,12 +45,12 @@ def elf(data):
 def check_archive(path):
     """Raises AssertionError when installed launchers could not update from this archive, or players could not run it."""
     path = Path(path)
-    assert (
-        path.is_file()
-    ), f"Missing {path}: build it with build.ps1 -CopyToRelease in the Linux launcher folder"
-    assert (
-        path.stat().st_size <= MAX_LAUNCHER
-    ), "Linux archive is over the launcher limit"
+    assert path.is_file(), (
+        f"Missing {path}: build it with build.ps1 -CopyToRelease in the Linux launcher folder"
+    )
+    assert path.stat().st_size <= MAX_LAUNCHER, (
+        "Linux archive is over the launcher limit"
+    )
     with tarfile.open(path, "r:gz") as tar:
         member = tar.getmember(ENTRY)
         assert member.isreg(), ENTRY + " must be a regular file"
@@ -66,12 +69,12 @@ def check_appimage(path):
 
 def build_number():
     manifest = FOLDER / MANIFEST_NAME
-    assert (
-        manifest.is_file()
-    ), f"Missing {manifest}: rebuild with build.ps1 -CopyToRelease"
-    assert (
-        manifest.stat().st_mtime >= (FOLDER / ARCHIVE_NAME).stat().st_mtime - 120
-    ), "linux-launcher.json is older than the archive: rebuild with build.ps1 -CopyToRelease"
+    assert manifest.is_file(), (
+        f"Missing {manifest}: rebuild with build.ps1 -CopyToRelease"
+    )
+    assert manifest.stat().st_mtime >= (FOLDER / ARCHIVE_NAME).stat().st_mtime - 120, (
+        "linux-launcher.json is older than the archive: rebuild with build.ps1 -CopyToRelease"
+    )
     build = json.loads(manifest.read_text())["build"]
     assert isinstance(build, int) and 1 <= build <= 1_000_000, "Bad launcher build"
     return build
@@ -97,7 +100,7 @@ if __name__ == "__main__":
     print(
         ARCHIVE_NAME,
         "OK,",
-        f"{size/1e6:.1f} MB launcher, build",
+        f"{size / 1e6:.1f} MB launcher, build",
         build_number(),
         "+ AppImage" if (FOLDER / APPIMAGE_NAME).exists() else "(no AppImage)",
     )

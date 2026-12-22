@@ -3,7 +3,8 @@ Sphinx, name and rules text in all 8 languages. Card names are each language's o
 53569894, Andro Sphinx 15013468, Sphinx Teleia 51402177); the "Sphinx" archetype follows Exxod's official text. Never
 overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -93,8 +94,9 @@ TERMS = {
         "Esfinge Quimera",
         "奇美拉斯芬克斯",
     ),
-    PYRAMID["en"]
-    + CHIMERA_REST["en"]: tuple(PYRAMID[l] + CHIMERA_REST[l] for l in LANGS),
+    PYRAMID["en"] + CHIMERA_REST["en"]: tuple(
+        PYRAMID[l] + CHIMERA_REST[l] for l in LANGS
+    ),
 }
 
 

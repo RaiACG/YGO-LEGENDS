@@ -5,7 +5,9 @@ New relic texts are written here. Changed texts reuse the translation of the old
 the wording stays as it was. Existing translations are never overwritten. Run once; re-running changes nothing.
 """
 
-import json, re, sys
+import json
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

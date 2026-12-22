@@ -1,7 +1,7 @@
 """Saved decks within a run (TheLarvi on Discord; design picked by the user 2026-11-27).
 
 Three slots in the run save, for this run only. Each slot is None or a list of [pool index, card id] pairs, so a
-misprinted copy (card_mods are keyed by pool index) loads as that same copy. android/web/deck-slots.js builds the
+misprinted copy (card_mods are keyed by pool index) loads as that same copy. android/web/src/deck/deck-slots.js builds the
 pairs and turns a slot back into pool indices; this module only checks what the client sends.
 """
 

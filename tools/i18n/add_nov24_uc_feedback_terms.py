@@ -3,7 +3,8 @@ turn-timeout notice between duels, View your deck on the prize screen, and the H
 (collector-introduction.js). All 8 languages; never overwrites an existing translation. Terms follow docs/i18n/TERMS.md
 (Set = setzen / Colocar / Poser / Posizionare / Baixar / セット / 세트 / 盖放)."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

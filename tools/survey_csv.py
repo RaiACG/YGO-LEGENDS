@@ -5,7 +5,9 @@ returns the CSV row; `append()` adds it to a file unless that response ID is alr
 tools/serve_qa.py records the local demo with it.
 """
 
-import csv, io, re
+import csv
+import io
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 

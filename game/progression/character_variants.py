@@ -1,15 +1,19 @@
 """Alternate loadouts share character identity, progress, and booster pools."""
 
 import json
-from pathlib import Path
+import game_path
 
 DATA = json.loads(
-    (Path(__file__).parent / "data/character-variants.json").read_text(encoding="utf8")
+    (game_path.ROOT / "data/character-variants.json").read_text(
+        encoding="utf8"
+    )
 )
 VARIANTS = DATA["variants"]
 # Main loadout names, shown instead of "Standard" (user, 2026-11-27).
 MAIN_NAMES = json.loads(
-    (Path(__file__).parent / "data/loadout-names.json").read_text(encoding="utf8")
+    (game_path.ROOT / "data/loadout-names.json").read_text(
+        encoding="utf8"
+    )
 )["names"]
 
 
@@ -138,6 +142,6 @@ def loadout(characters, index, variant, profile):
         )
     if not extra_unlocked(profile, index, row):
         raise ValueError(
-            f"Beat Challenge LVL {row.get('unlock_level',DATA['unlock_level'])} with this character to unlock this loadout."
+            f"Beat Challenge LVL {row.get('unlock_level', DATA['unlock_level'])} with this character to unlock this loadout."
         )
     return {**c, **row, "name": c["name"], "more_starting_relics": own_more(c, row)}

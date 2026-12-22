@@ -2,7 +2,7 @@
 // against two CPU opponents. It is the online Tag duel's engine (tag-duel.js: EDOPro's extra duelists, one shared LP per
 // team, the core's turn order and hand swaps), played on this device only like any Free Duel: mobile.js startSandbox
 // starts it, and the CPU answers the partner's prompts the same way it answers the opponents'.
-import { TagDuel } from "./tag-duel.js";
+import { TagDuel } from "../engine/tag-duel.js";
 export class FreeTagDuel extends TagDuel {
   // The duel screen draws it like a solo duel (there is no Tag room, tagUI), so the snapshot leaves out the room's `tag`
   // block and carries only who is acting and the four names.

@@ -1,13 +1,14 @@
 """Dec 12 (survey reveal): the 50K survey results reveal and its Higher or Lower minigame (user, Dec 12: "work on a
 higher or lower minigame based on the results of this survey for the next update as a part of the reveal of who won
 what"): the "results are in" popup, the minigame's questions and score, the most asked-for things with my replies, and
-the bell card (android/web/survey-50k-results.js, android/web/survey-50k.js), in every language. Arabic also gets the
+the bell card (android/web/src/survey/survey-50k-results.js, android/web/src/survey/survey-50k.js), in every language. Arabic also gets the
 results page lines the 10K reveal had in 8 languages only.
 
 After this, run tools/i18n/build_bundles.py. Existing translations are never overwritten. Re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

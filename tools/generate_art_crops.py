@@ -1,10 +1,19 @@
+import io
+import json
+import shutil
+import sys
 from pathlib import Path
+
 from PIL import Image
-import sys, shutil, json, io
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import content, campaign
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
+import campaign
+import content
 
 
 def save_if_changed(image, dest, **options):
@@ -39,9 +48,9 @@ def generate():
     custom = json.loads((ROOT / "data/relic-custom-art.json").read_text())
     for key, v in content.ART_INFO.items():
         if v["art"] not in campaign.BY_NAME:
-            assert (
-                key in custom and (ROOT / "assets/relics" / custom[key]).is_file()
-            ), f"Missing custom artwork: {key}"
+            assert key in custom and (ROOT / "assets/relics" / custom[key]).is_file(), (
+                f"Missing custom artwork: {key}"
+            )
     # Only relics shown with their card's art get a crop: one with custom art never shows its card (user, 2026-12-10:
     # unused relic pictures are removed from the game files to avoid confusion).
     relics = {

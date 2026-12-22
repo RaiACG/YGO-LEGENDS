@@ -13,15 +13,15 @@
 // The numbers are a frozen snapshot (survey-50k-results.json from tools/survey_50k_results_snapshot.py); nothing is
 // fetched from a server and nothing is sent. Low-end phones: one screen in the DOM at a time, lazy images, only
 // transform/opacity animate, and the count-up touches one text node per frame for under a second.
-import { t, currentLocale, currentLanguage } from "./i18n.js";
-import { relicImage } from "./ui-art.js";
-import { COLLECTOR_MENU_CARD } from "./collector-roster.js";
-import { copyRunCard, saveRunCard, displayFont } from "./run-card.js";
-import { replayVersion } from "./replay-version.js";
+import { t, currentLocale, currentLanguage } from "../core/i18n.js";
+import { relicImage } from "../cosmetics/ui-art.js";
+import { COLLECTOR_MENU_CARD } from "../collector/collector-roster.js";
+import { copyRunCard, saveRunCard, displayFont } from "../campaign/run-card.js";
+import { replayVersion } from "../generated/replay-version.js";
 // juice.js plays at the game's volumes; it touches the page when loaded, so it loads with the first sound.
 let juice = null;
 const effectSound = (path, gain) => {
-  (juice ??= import("./juice.js"))
+  (juice ??= import("../duel/juice.js"))
     .then((m) => m.effectSound(path, gain))
     .catch(() => {});
 };

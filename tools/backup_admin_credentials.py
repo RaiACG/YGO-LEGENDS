@@ -1,6 +1,8 @@
 """Windows-user encrypted admin credential. Never bundled with the game."""
 
-import base64, ctypes, os
+import base64
+import ctypes
+import os
 from ctypes import wintypes
 
 

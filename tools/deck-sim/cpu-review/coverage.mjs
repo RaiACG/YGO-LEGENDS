@@ -23,25 +23,25 @@ const deck = file.endsWith(".json")
   : parseYdk(decklistToYdk(raw) ?? raw, path.basename(file), cardCatalog());
 const web = path.join(ROOT, "android", "web");
 const meta = JSON.parse(
-  fs.readFileSync(path.join(web, "content.json"), "utf8"),
+  fs.readFileSync(path.join(web, "public", "content.json"), "utf8"),
 );
 const cards = new Map(meta.cards.map((c) => [Number(c.id), c]));
 const scripts = JSON.parse(
-  fs.readFileSync(path.join(web, "scripts.json"), "utf8"),
+  fs.readFileSync(path.join(web, "public", "scripts.json"), "utf8"),
 );
 const limits = JSON.parse(
   fs.readFileSync(path.join(ROOT, "data", "collector-banlist.json"), "utf8"),
 ).names;
 const POLICY = [
-  "smart_policy.js",
-  "deck_policy.js",
-  "cpu-combos.js",
-  "cpu-card-plans.js",
-  "duel.js",
-  "battle-planner.js",
+  "src/ai/smart_policy.js",
+  "src/ai/deck_policy.js",
+  "src/ai/cpu-combos.js",
+  "src/ai/cpu-card-plans.js",
+  "src/engine/duel.js",
+  "src/ai/battle-planner.js",
 ];
 const sources = Object.fromEntries(
-  POLICY.map((f) => [f, fs.readFileSync(path.join(web, f), "utf8")]),
+  POLICY.map((f) => [path.basename(f), fs.readFileSync(path.join(web, f), "utf8")]),
 );
 const count = (text, n) => text.split(n).length - 1;
 
@@ -67,7 +67,7 @@ const rows = [...copies]
     const c = cards.get(id) || {},
       t = Number(c.data?.type) || 0;
     const hits = Object.fromEntries(
-      POLICY.map((f) => [f, count(sources[f], c.name)]).filter(([, v]) => v),
+      POLICY.map((f) => path.basename(f)).map((f) => [f, count(sources[f], c.name)]).filter(([, v]) => v),
     );
     const total = Object.values(hits).reduce((a, b) => a + b, 0);
     return {

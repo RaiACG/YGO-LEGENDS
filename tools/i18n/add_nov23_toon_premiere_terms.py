@@ -2,7 +2,8 @@
 "Toon World" name (data/i18n/cards 15259703). Never overwrites an existing translation.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

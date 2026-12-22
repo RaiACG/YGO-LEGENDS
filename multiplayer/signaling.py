@@ -1,6 +1,14 @@
 """Room discovery only. Game data travels over the peers' encrypted RTC channel."""
 
-import argparse, base64, hashlib, hmac, json, os, secrets, threading, time
+import argparse
+import base64
+import hashlib
+import hmac
+import json
+import os
+import secrets
+import threading
+import time
 from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path

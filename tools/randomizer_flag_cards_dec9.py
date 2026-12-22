@@ -1,4 +1,4 @@
-"""Randomized cards for android/test_randomizer_flags_dec9.mjs (flag Dec 9). The flagged replays do not store their
+"""Randomized cards for _legacy/tests/android/test_randomizer_flags_dec9.mjs (flag Dec 9). The flagged replays do not store their
 randomized cards (only their ids), so the test rebuilds the flagged kinds of cards: dealt ones (a seed range and a
 shape, kept when the text matches) and hand-made ones (a slot and its effects, as a dealt card stores them).
 
@@ -8,11 +8,17 @@ spec: {"deal": [{"seeds": [first, last], "shape": ["spell", "Equip"], "match": "
        "cards": [{"slot": "m_main", "name": "...", "effects": [...], "atk": 0, "level": 6}]}
 out: {"deal": [[{card, script}, ...] per deal entry], "cards": [{card, script}, ...]}"""
 
-import json, re, sys
+import json
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 import randomizer as R
 
 SHAPES = {

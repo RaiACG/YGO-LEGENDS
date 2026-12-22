@@ -4,7 +4,8 @@ your Battle Phase, if able." The joined relic text (approved_relics.py), the sha
 forcedBattleNotice), in the 9 game languages. Each translation builds on the relic's existing text, so its terms stay the
 same. Existing translations are never overwritten; running it again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

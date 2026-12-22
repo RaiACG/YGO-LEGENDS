@@ -1,15 +1,19 @@
 """Validate the real-card recreation batches against the local era pool."""
 
 import argparse
-from collections import Counter, defaultdict
 import copy
 import csv
 import json
-from pathlib import Path
 import sys
+from collections import Counter, defaultdict
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 import randomizer as r
 
 RECREATE = ROOT / "temp/recreate"

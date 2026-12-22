@@ -1,8 +1,9 @@
-"""Saved decks within a run (user, 2026-11-27): the floppy icon's window on the deck screen (android/web/deck-slots.js).
+"""Saved decks within a run (user, 2026-11-27): the floppy icon's window on the deck screen (android/web/src/deck/deck-slots.js).
 All 8 languages, using each language's existing Deck / Main Deck / Extra Deck / Save / Cancel wording. Never overwrites an
 existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

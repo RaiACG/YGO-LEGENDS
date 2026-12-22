@@ -155,7 +155,7 @@ if (isMainThread) {
   );
 } else {
   const web = pathToFileURL(root + "android/web/").href,
-    { DuelEngine } = await import(web + "engine.js");
+    { DuelEngine } = await import(web + "src/engine/engine.js");
   const read = (name) =>
       JSON.parse(fs.readFileSync(root + "android/web/" + name, "utf8")),
     meta = read("content.json");

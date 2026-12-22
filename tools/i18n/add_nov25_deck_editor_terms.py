@@ -1,7 +1,8 @@
 """Deck editor pass (user, 2026-11-25): "+ New Deck" in My decks and a clear Save button. All 8 languages, matching each
 language's existing "My decks" wording. Never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -42,7 +42,10 @@ def group_odds(groups):
 
 
 def inspect_pack(pid, profile):
-    import campaign as g, content, unlocks, card_rarity
+    import campaign as g
+    import card_rarity
+    import content
+    import unlocks
 
     p = content.PACK_BY_ID[pid]
     # A mod pack with its own slots or size (mod_shop.py): the chances come from seeded opens of that pack.

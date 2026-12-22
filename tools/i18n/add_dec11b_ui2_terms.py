@@ -1,13 +1,14 @@
 """Dec 11 evening (ui2), in every language:
 - Endless "Buy all" also buys structure decks (Discord Dec 11, Qetali), so its tooltip (android/web/mobile.js
   buy-all-stock) names decks too. The old tooltip's translations stay.
-- A lost run's card can show its final deck (Discord Dec 11, Iceberg; android/web/run-card.js runCardDeckButton): the
+- A lost run's card can show its final deck (Discord Dec 11, Iceberg; android/web/src/campaign/run-card.js runCardDeckButton): the
   button reads "Decklist" (already translated) and then "Cause of defeat".
 
 After this, run tools/i18n/build_bundles.py. Existing translations are never overwritten. Re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

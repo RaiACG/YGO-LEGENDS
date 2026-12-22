@@ -8,13 +8,15 @@ Usage:
   python -B tools/survey_quiz_shapes.py <ne_10m_admin_0_countries.geojson>
 
 Source: Natural Earth 1:10m Admin 0 countries (public domain), github.com/nvkelso/natural-earth-vector. Writes
-android/web/survey-50k-shapes.json: {"shapes": {ISO2: [w, h, d]}} for every place in survey-50k-results.json (rerun it
+android/web/public/survey-50k-shapes.json: {"shapes": {ISO2: [w, h, d]}} for every place in survey-50k-results.json (rerun it
 after the snapshot). Each shape is drawn in the Miller projection (like most world maps, without Mercator's far-north stretch),
 scaled to SIZE units on its long side. Only the main landmass and the islands near it are kept: far-off parts (Alaska and
 Hawaii, French Guiana, the Canaries, Svalbard...) would shrink the country to a speck.
 """
 
-import json, math, sys
+import json
+import math
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,8 +25,8 @@ from safe_write import (
     write_text,
 )  # a plain write fails while a scanner maps the file (Errno 22)
 
-RESULTS = ROOT / "android/web/survey-50k-results.json"
-OUT = ROOT / "android/web/survey-50k-shapes.json"
+RESULTS = ROOT / "android/web/public/survey-50k-results.json"
+OUT = ROOT / "android/web/public/survey-50k-shapes.json"
 # Outlines only, kept small (user, 2026-12-12: "you just need the outlines, they shouldn't be as big. Compress it more if
 # possible"): no lakes or other holes, whole-number points on a SIZE grid written as relative moves (SVG "m"/"l").
 SIZE = 160  # units on the long side (a card draws it about 160 px wide)
@@ -150,8 +152,9 @@ def shape(code, feature):
                 grew = True
     x0, y0, x1, y1 = box
     scale = SIZE / max(x1 - x0, y1 - y0)
-    w, h = min(SIZE, math.ceil((x1 - x0) * scale)), min(
-        SIZE, math.ceil((y1 - y0) * scale)
+    w, h = (
+        min(SIZE, math.ceil((x1 - x0) * scale)),
+        min(SIZE, math.ceil((y1 - y0) * scale)),
     )
     d, at = [], (0, 0)
     for _, rings in kept:

@@ -8,7 +8,8 @@ official token: the relics set them. Its text comes from data/custom-tokens.json
 Usage: python tools/make_clone_token_art.py   (writes assets/cards/190000059.jpg)
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

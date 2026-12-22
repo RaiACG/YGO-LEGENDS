@@ -1,9 +1,10 @@
-"""Settings > Hotkeys (2026-11-24): the rebinding window, every action of the keymap (android/web/hotkeys.js), its
+"""Settings > Hotkeys (2026-11-24): the rebinding window, every action of the keymap (android/web/src/ui/hotkeys.js), its
 hints and messages. All 8 languages; never overwrites an existing translation. Rules terms follow docs/i18n/TERMS.md
 (Battle Phase, Main Phase 2, Chain) and the words the game already uses (Chain mode, Duel log, Reroll, Edit deck).
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

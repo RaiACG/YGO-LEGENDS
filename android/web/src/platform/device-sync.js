@@ -2,7 +2,7 @@ import {
   quotaExhausted,
   pauseForQuota,
   clearQuotaPause,
-} from "./quota-pause.js";
+} from "../core/quota-pause.js";
 const STATUS_KEY = "ygo-device-sync-status";
 export function syncStatus() {
   try {

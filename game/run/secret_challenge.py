@@ -64,6 +64,7 @@ def create(game):
 
 def relicless(game, current):
     from copy import deepcopy
+
     import challenge_levels
 
     if not current or current.get("stage") != "shop":
@@ -96,7 +97,10 @@ def relicless(game, current):
     run.pop("mobile_duel", None)
     run.pop("faulty", None)
     # Its opponent needs a reward entry like any route; the copied run's entries were for other opponents (Discord, 2026-11-16).
-    import endless, shop_rewards, random
+    import random
+
+    import endless
+    import shop_rewards
 
     run["route_rewards"] = {
         "0": shop_rewards.reward_from_deck(endless.CHAMPION["main"], game.BY_ID, random)

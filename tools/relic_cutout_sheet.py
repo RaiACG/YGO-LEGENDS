@@ -7,13 +7,20 @@ No fused relic recipes or other secrets are shown.
   python/python.exe -B tools/relic_cutout_sheet.py exports/relic-cutouts-dec13/relic-cutouts-status.png
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import content, campaign
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
+import campaign
+import content
 
 SAME_ART = [
     ("Sealed Fate", "Final Message", "Destiny Hourglass"),
@@ -109,7 +116,7 @@ def main(out):
     d.text((PAD * 2, 30), "Relic cutouts: status after Dec 13", fill=WHITE, font=FT)
     d.text(
         (PAD * 2, 84),
-        f"{len(keys)} relics · {len(keys)-len(missing)} with their own art · {len(missing)} still a square card crop · {len(groups)} groups share one artwork",
+        f"{len(keys)} relics · {len(keys) - len(missing)} with their own art · {len(missing)} still a square card crop · {len(groups)} groups share one artwork",
         fill=GREY,
         font=font(18),
     )
@@ -136,7 +143,7 @@ def main(out):
     y += h1 + 30
     d.text(
         (PAD * 2, y),
-        f"2. Relics using the same artwork as another relic ({len(groups)} groups, {sum(map(len,groups))} relics)  ·  red = no cutout yet",
+        f"2. Relics using the same artwork as another relic ({len(groups)} groups, {sum(map(len, groups))} relics)  ·  red = no cutout yet",
         fill=BLUE,
         font=FH,
     )

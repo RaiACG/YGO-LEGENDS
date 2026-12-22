@@ -51,7 +51,10 @@ def edits():
     for lang in TEXT:
         out.append((f"data/i18n/ui/{lang}.json", lambda t, lang=lang: ui_text(t, lang)))
         out.append(
-            (f"android/web/i18n/{lang}.json", lambda t, lang=lang: bundle_text(t, lang))
+            (
+                f"android/web/public/i18n/{lang}.json",
+                lambda t, lang=lang: bundle_text(t, lang),
+            )
         )
     return out
 

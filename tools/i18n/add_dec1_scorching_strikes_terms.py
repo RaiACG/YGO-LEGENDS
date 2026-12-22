@@ -4,7 +4,8 @@ Reverser curse. The full text and the new sentence in the 8 game languages, word
 translations (pt says PV). Existing translations are never overwritten. Run once; running it again changes nothing.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

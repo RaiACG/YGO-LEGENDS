@@ -1,9 +1,9 @@
 import { rewardAudio } from "./reward-slot-audio.js";
-import { isShiny, SHINY_FOIL, placeFoils } from "./shiny-cards.js";
+import { isShiny, SHINY_FOIL, placeFoils } from "../cosmetics/shiny-cards.js";
 import { deckRewardRarities } from "./reward-rarity.js";
-import { coinLabel } from "./coin-label.js";
-import { relicEyeIcon } from "./relic-eye-icon.js";
-import { pageRect } from "./ui-zoom.js";
+import { coinLabel } from "../shop/coin-label.js";
+import { relicEyeIcon } from "../relics/relic-eye-icon.js";
+import { pageRect } from "../ui/ui-zoom.js";
 // Line icon in the deck editor's style (2026-11-05, replaces the old cut-out deck image).
 const DECK_ICON =
   '<svg class="navigation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="2.5" width="12" height="16" rx="1.8"/><path d="M5 6v13.5A2 2 0 0 0 7 21.5h9"/><path d="m11.5 9.5 2.5-2.5 2.5 2.5-2.5 2.5Z"/></svg>';

@@ -1,6 +1,6 @@
 // Signs this build's ID for the official servers (multiplayer/shared/official-build.mjs, 2026-11-24).
 //
-//   node tools/sign_build.mjs              write android/web/official-build.js: the build ID (VERSION + a hash of the
+//   node tools/sign_build.mjs              write android/web/src/generated/official-build.js: the build ID (VERSION + a hash of the
 //                                          game data) and its Ed25519 signature. Without the private key (any fork,
 //                                          any other machine) the signature is empty: such builds work with their own
 //                                          servers, not the official ones. tools/build_android.py runs this.
@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const KEY = path.join(root, "android/signing/build-signing-key.pem");
-const OUT = path.join(root, "android/web/official-build.js");
+const OUT = path.join(root, "android/web/src/generated/official-build.js");
 // The files that make the game what it is: cards, card scripts, engine data and the campaign's Python.
 const DATA = [
   "content.json",
@@ -28,7 +28,7 @@ export function buildId() {
   const version = fs.readFileSync(path.join(root, "VERSION"), "utf8").trim();
   const hash = crypto.createHash("sha256");
   for (const name of DATA) {
-    const file = path.join(root, "android/web", name);
+    const file = path.join(root, "android/web/public", name);
     if (fs.existsSync(file)) {
       hash.update(name + "\0");
       hash.update(fs.readFileSync(file));
@@ -117,7 +117,7 @@ if (arg === "--new-key") {
       .toString("base64url");
   const config = JSON.parse(
     fs.readFileSync(
-      path.join(root, "android/web/multiplayer-config.json"),
+      path.join(root, "android/web/public/multiplayer-config.json"),
       "utf8",
     ),
   );

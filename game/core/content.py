@@ -1,10 +1,10 @@
 """Offline campaign content. Published WCT 2004 opponent lists."""
 
 import json
-from pathlib import Path
+import game_path
 
 PACKS = json.loads(
-    (Path(__file__).parent / "data/packs.json").read_text(encoding="utf8")
+    (game_path.ROOT / "data/packs.json").read_text(encoding="utf8")
 )
 import custom_cards
 
@@ -13,7 +13,9 @@ from pack_merges import merge_pack_catalog
 
 PACKS, MERGED_PACK_ALIASES = merge_pack_catalog(PACKS)
 FIXED_OPPONENTS = json.loads(
-    (Path(__file__).parent / "data/fixed-opponents.json").read_text(encoding="utf8")
+    (game_path.ROOT / "data/fixed-opponents.json").read_text(
+        encoding="utf8"
+    )
 )["opponents"]
 GAME_DECKS = {int(k): v for k, v in FIXED_OPPONENTS.items()}
 PACK_BY_ID = {p["id"]: p for p in PACKS}
@@ -38,7 +40,7 @@ PACK_BY_ID.update({old: PACK_BY_ID[new] for old, new in PACK_ALIASES.items()})
 # Spell, Red every Trap, Yellow every monster, Purple every card. A card is Rare here if any pack prints it Rare,
 # and one printing per card (card-aliases.json) keeps alternate arts from doubling its odds.
 def _fill_millennium_puzzles():
-    root = Path(__file__).parent
+    root = game_path.ROOT
     rows = json.loads((root / "data/era-cards.json").read_text(encoding="utf8"))
     era = {c["id"]: c["type"] for c in rows}
     names = {c["id"]: c["name"] for c in rows}
@@ -286,7 +288,9 @@ for name, pack, sprite, race, a, b in [
     )
 # Fixed starters mix four themed boosters; characters may share packs.
 DRAFTS = json.loads(
-    (Path(__file__).parent / "data/character-drafts.json").read_text(encoding="utf8")
+    (game_path.ROOT / "data/character-drafts.json").read_text(
+        encoding="utf8"
+    )
 )
 for index, packs in DRAFTS.items():
     CHARACTERS[int(index)]["pack"] = packs[0]
@@ -425,7 +429,7 @@ for key, name, art, race in [
         key,
         name,
         70,
-        f"Your {race + ' and Beast-Warrior' if race in ('Warrior','Beast') else race} monsters gain 300 ATK in every duel.",
+        f"Your {race + ' and Beast-Warrior' if race in ('Warrior', 'Beast') else race} monsters gain 300 ATK in every duel.",
         art,
         "atk",
         300,
@@ -973,10 +977,10 @@ OPPONENT_TIERS = FIXED_OPPONENTS
 
 
 def opponent_record(round_index, index, loop=0):
-    from deck_files import read
-
     # A deck a mod gives this opponent in this duel (mod_hooks.py run.json duels.<n>.decks).
-    import mod_hooks, run_timeline
+    import mod_hooks
+    import run_timeline
+    from deck_files import read
 
     # A duel stop of a run timeline names the deck first ("decks"; run_timeline.deck_for).
     override = (
@@ -1004,7 +1008,7 @@ def opponent_record(round_index, index, loop=0):
             if index not in eligible_opponents(round_index, loop):
                 raise ValueError("Opponent is not eligible for this duel tier.")
             row4 = json.loads(
-                (Path(__file__).parent / "data/tier4-decks.json").read_text(
+                (game_path.ROOT / "data/tier4-decks.json").read_text(
                     encoding="utf8"
                 )
             ).get(str(index))
@@ -1024,7 +1028,9 @@ def opponent_record(round_index, index, loop=0):
         )
     row = (
         json.loads(
-            (Path(__file__).parent / "data/tier4-decks.json").read_text(encoding="utf8")
+            (game_path.ROOT / "data/tier4-decks.json").read_text(
+                encoding="utf8"
+            )
         )[str(index)]
         if loop >= 1
         else OPPONENT_TIERS[str(index)][min(2, round_index // 3)]
@@ -1299,7 +1305,7 @@ for i, character in enumerate(CHARACTERS):
     character["starting_relic"] = STARTING_RELICS[i]
 
 # Reload in-place so modules that imported these dictionaries see edits immediately.
-_tuning_path = Path(__file__).parent / "data/tuning.json"
+_tuning_path = game_path.ROOT / "data/tuning.json"
 _tuning_stamp = None
 _BASE_ARTIFACTS = ARTIFACTS.copy()
 _BASE_INFO = {k: dict(v) for k, v in ART_INFO.items()}
@@ -1330,7 +1336,7 @@ def reload_tuning(force=False):
         infos[key] = {k: row[k] for k in ("art", "effect", "amount", "tag", "filter")}
         infos[key]["parameters"] = row.get("parameters", {})
     for key, art in json.loads(
-        (Path(__file__).parent / "data/relic-art-overrides.json").read_text(
+        (game_path.ROOT / "data/relic-art-overrides.json").read_text(
             encoding="utf8"
         )
     ).items():
@@ -1368,7 +1374,9 @@ def reload_tuning(force=False):
     )
     install_relic_fusions(artifact, new=True)
     # Mod relics (mod_hooks.py, 2026-12-07) after every game relic, again on each reload.
-    import mod_hooks, sys as _sys
+    import sys as _sys
+
+    import mod_hooks
 
     mod_hooks.relics_reloaded(_sys.modules[__name__])
     _tuning_stamp = stamp
@@ -1379,13 +1387,15 @@ reload_tuning()
 
 # Editable identity metadata shared by both frontends.
 for index, identity in json.loads(
-    (Path(__file__).parent / "data/character-themes.json").read_text(encoding="utf8")
+    (game_path.ROOT / "data/character-themes.json").read_text(
+        encoding="utf8"
+    )
 )["characters"].items():
     CHARACTERS[int(index)].update(identity)
 
 # Shared, editable character progression and exclusive starting relic assignments.
 PROGRESSION = json.loads(
-    (Path(__file__).parent / "data/character-progression.json").read_text(
+    (game_path.ROOT / "data/character-progression.json").read_text(
         encoding="utf8"
     )
 )
@@ -1394,7 +1404,7 @@ for _id, _relic in PROGRESSION["starting_relics"].items():
 
 # Approved signature cards; list order and duplicate copies are intentional.
 for _id, _cards in json.loads(
-    (Path(__file__).parent / "data/character-signatures.json").read_text(
+    (game_path.ROOT / "data/character-signatures.json").read_text(
         encoding="utf8"
     )
 ).items():
@@ -1408,7 +1418,7 @@ install_character_variants(CHARACTERS)
 TIER_EXCLUSIVE_OPPONENTS = {
     row["character"]: row
     for row in json.loads(
-        (Path(__file__).parent / "data/tier-exclusive-opponents.json").read_text(
+        (game_path.ROOT / "data/tier-exclusive-opponents.json").read_text(
             encoding="utf8"
         )
     )["opponents"]
@@ -1416,7 +1426,7 @@ TIER_EXCLUSIVE_OPPONENTS = {
 TUTORIAL_OPPONENTS = {
     int(k): v
     for k, v in json.loads(
-        (Path(__file__).parent / "data/tutorial-opponents.json").read_text(
+        (game_path.ROOT / "data/tutorial-opponents.json").read_text(
             encoding="utf8"
         )
     ).items()
@@ -1448,7 +1458,9 @@ def eligible_opponents(round_index, loop=0):
     tier = min(3, round_index // 3 + 1)
     if loop:
         tier4 = json.loads(
-            (Path(__file__).parent / "data/tier4-decks.json").read_text(encoding="utf8")
+            (game_path.ROOT / "data/tier4-decks.json").read_text(
+                encoding="utf8"
+            )
         )
         tier4_only = [
             i
@@ -1473,7 +1485,7 @@ def eligible_opponents(round_index, loop=0):
 UC_OPPONENTS = {
     row["opponent_id"]: row
     for row in json.loads(
-        (Path(__file__).parent / "data/fallen-collectors.json").read_text(
+        (game_path.ROOT / "data/fallen-collectors.json").read_text(
             encoding="utf8"
         )
     )["opponents"]
@@ -1521,6 +1533,8 @@ for _id in sorted(set(TIER_EXCLUSIVE_OPPONENTS) | set(UC_OPPONENTS)):
 
 normalize_pack_references(CHARACTERS)
 # Mods (mod_hooks.py, 2026-12-01): a trusted mod's Python may change characters, packs and relics here.
-import mod_hooks, sys as _sys
+import sys as _sys
+
+import mod_hooks
 
 mod_hooks.content_loaded(_sys.modules[__name__])

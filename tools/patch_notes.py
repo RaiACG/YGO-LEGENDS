@@ -6,7 +6,7 @@ its CSS scoped to .patch-notes-sheet, file:/// asset links made relative (assets
 with its own art and an update only downloads a few KB of text. Images that aren't game assets are refused, because
 shipping them would add megabytes to every update; swap them for game art or pass --drop-images to leave them out.
 
-`build` copies every fragment into android/web/patch-notes/ with index.json (newest version first);
+`build` copies every fragment into android/web/public/patch-notes/ with index.json (newest version first);
 tools/build_android.py runs it. The first version with notes is 0.2.36; every release adds all 9 languages.
 
   python tools/patch_notes.py import temp/patchnotes-0236.html --version 0.2.36 --lang en
@@ -14,22 +14,24 @@ tools/build_android.py runs it. The first version with notes is 0.2.36; every re
   python tools/patch_notes.py build
 """
 
-from contextlib import contextmanager
 import argparse
 import html as htmllib
 import json
-import re
 import os
+import re
 import shutil
 import subprocess
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import quote, unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data/patch-notes"
-OUT = ROOT / "android/web/patch-notes"
+# The client's public/ folder ships at the app's root: the game's assets/ and patch-notes/ are both in it.
+PUBLIC = ROOT / "android/web/public"
+OUT = ROOT / "android/web/public/patch-notes"
 LANGS = ("en", "de", "es", "fr", "it", "ja", "ko", "pt", "zh", "ar", "tr", "id")
 # The first release each later language is built in for: Turkish 0.2.64, Indonesian (BauDarah's mod, Dec 21) 0.2.66.
 # Older releases can use the translated archive or English fallback.
@@ -80,7 +82,7 @@ def scope_css(css):
             else:
                 selectors.append(f"{SCOPE} {sel}")
         if selectors:
-            rules.append(f'{",".join(selectors)}{{{body}}}')
+            rules.append(f"{','.join(selectors)}{{{body}}}")
     return "\n".join(rules)
 
 
@@ -91,7 +93,7 @@ def _asset_path(url):
     return (
         match.group(1)
         if match
-        and (ROOT / "android/web" / match.group(1)).exists()
+        and (PUBLIC / match.group(1)).exists()
         or match
         and (ROOT / match.group(1)).exists()
         else None
@@ -186,7 +188,7 @@ def prefix_fragment(text, version):
         names = [_name(n, t) for n in m.group(2).split()]
         if "patch-notes-sheet" in names and t not in names:
             names.append(t)
-        return f'class={m.group(1)}{" ".join(names)}{m.group(1)}'
+        return f"class={m.group(1)}{' '.join(names)}{m.group(1)}"
 
     return CLASS_ATTR.sub(attr, text)
 
@@ -216,7 +218,7 @@ def card_inner(page):
 
 def import_page(path, version, lang, drop_images=False):
     if lang not in LANGS:
-        raise SystemExit(f'Language must be one of {", ".join(LANGS)}.')
+        raise SystemExit(f"Language must be one of {', '.join(LANGS)}.")
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise SystemExit("Version looks like 0.2.36.")
     page = Path(path).read_text(encoding="utf8")
@@ -261,7 +263,7 @@ def build():
                 missing = [l for l in required_languages(folder.name) if l not in langs]
                 if missing:
                     print(
-                        f'patch notes {folder.name}: no {", ".join(missing)} (English is shown instead)'
+                        f"patch notes {folder.name}: no {', '.join(missing)} (English is shown instead)"
                     )
     versions.sort(reverse=True)
     if OUT.exists():
@@ -335,7 +337,7 @@ def _measure(edge, page, folder):
             str(edge),
             "--headless=new",
             "--disable-gpu",
-            f'--user-data-dir={folder / "profile"}',
+            f"--user-data-dir={folder / 'profile'}",
             "--window-size=1600,3000",
             "--allow-file-access-from-files",
             "--virtual-time-budget=8000",
@@ -401,13 +403,13 @@ def _compare(a, b):
     problems = [f"broken image {src}" for src in sorted(set(a["broken"] + b["broken"]))]
     if len(a["boxes"]) != len(b["boxes"]):
         return problems + [
-            f'{len(a["boxes"])} elements alone, {len(b["boxes"])} in the game'
+            f"{len(a['boxes'])} elements alone, {len(b['boxes'])} in the game"
         ]
     # The game's window may zoom the whole sheet (it fits 1400 px into the window): compare at the same scale.
     k = b["size"][0] / a["size"][0] if a["size"][0] else 1
     if abs(a["size"][1] * k - b["size"][1]) > 3:
         problems.append(
-            f'sheet is {a["size"][0]:.0f}x{a["size"][1]:.0f} alone, {b["size"][0]:.0f}x{b["size"][1]:.0f} in the game'
+            f"sheet is {a['size'][0]:.0f}x{a['size'][1]:.0f} alone, {b['size'][0]:.0f}x{b['size'][1]:.0f} in the game"
         )
     moved = [
         (x, y)
@@ -423,10 +425,11 @@ def _compare(a, b):
 
 def render_check(stack, measure, alone_cache):
     """Draw the window's stack of sheets [(name, fragment)] inside the game's CSS, and each sheet alone; list the differences."""
-    base = (ROOT / "android/web").as_uri() + "/"
+    # Sheets link assets/... as the app sees them (public/ at its root); the stylesheets stay in android/web.
+    base = PUBLIC.as_uri() + "/"
     head = f'<!doctype html><html><head><meta charset="utf-8"><base href="{base}">'
     game = (
-        f'{head}<link rel="stylesheet" href="mobile.css"><link rel="stylesheet" href="vector-backgrounds.css"></head><body>'
+        f'{head}<link rel="stylesheet" href="../mobile.css"><link rel="stylesheet" href="../vector-backgrounds.css"></head><body>'
         f'<dialog id="modal" class="patch-notes-modal" open><div class="modal-head"><h2>Patch notes</h2><button>Close</button></div>'
         f'<div class="patch-notes" data-no-i18n>{"".join(f for _, f in stack)}</div></dialog>{MEASURE}</body></html>'
     )
@@ -475,7 +478,7 @@ def check(render=True, version=None):
             if not (versions[0] / f"{lang}.html").exists()
         ]
         if missing:
-            problems.append(f'{version}: no sheet for {", ".join(missing)}')
+            problems.append(f"{version}: no sheet for {', '.join(missing)}")
     shipped = {}
     for folder in versions:
         for page in sorted(folder.glob("*.html")):
@@ -488,7 +491,7 @@ def check(render=True, version=None):
             for link in re.findall(r"""(?:src="|url\(')([^"']+)""", text):
                 if (
                     not link.startswith("data:")
-                    and not (ROOT / "android/web" / unquote(link)).is_file()
+                    and not (PUBLIC / unquote(link)).is_file()
                 ):
                     problems.append(f"{name}: missing asset {link}")
             problems += [
@@ -540,7 +543,9 @@ def main():
         action="store_true",
         help="leave out images that are not game assets",
     )
-    sub.add_parser("build", help="copy every version into android/web/patch-notes/")
+    sub.add_parser(
+        "build", help="copy every version into android/web/public/patch-notes/"
+    )
     chk = sub.add_parser("check", help="refuse broken sheets before a release push")
     chk.add_argument(
         "--no-render",
@@ -560,7 +565,7 @@ def main():
         import_page(args.page, args.version, args.lang, args.drop_images)
     else:
         index = build()
-        print(f'{len(index["versions"])} version(s) in {OUT.relative_to(ROOT)}')
+        print(f"{len(index['versions'])} version(s) in {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

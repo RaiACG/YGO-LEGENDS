@@ -2,10 +2,14 @@
 
 The mirrors relay GitHub's release files, so nothing is uploaded to them: publishing on GitHub publishes there too.
 The list lives in android/src/com/shadowrun/game/UpdatePolicy.java (MIRRORS); the web check uses the CORS ones
-(android/web/android-update.js MANIFEST_MIRRORS). Usage: python tools/china_mirrors.py [VERSION]
+(android/web/src/platform/android-update.js MANIFEST_MIRRORS). Usage: python tools/china_mirrors.py [VERSION]
 """
 
-import json, re, sys, time, urllib.request
+import json
+import re
+import sys
+import time
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

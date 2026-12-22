@@ -244,7 +244,7 @@ const shots = [];
     });
     await shot("14-first", "After siding — choose who starts");
     await page.evaluate(async () => {
-      const { TagDuel } = await import("./tag-duel.js");
+      const { TagDuel } = await import("./src/engine/tag-duel.js");
       u.mode = "duel";
       u.session.connected = true;
       u.session.code = "PREVW";

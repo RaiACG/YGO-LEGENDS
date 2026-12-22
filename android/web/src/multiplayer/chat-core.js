@@ -1,6 +1,6 @@
 // Online chat rules without the page (user, 2026-11-30): cleaning, frame checks, the send rate and the room's message
 // list. online-chat.js draws it; tag-session.js and collector-ui.js carry it. The rooms Worker repeats the same rules
-// (multiplayer/cloudflare/hub.mjs cleanChat); android/test_online_chat_nov30.mjs checks that both agree.
+// (multiplayer/cloudflare/hub.mjs cleanChat); _legacy/tests/android/test_online_chat_nov30.mjs checks that both agree.
 // Security (user: "make sure the chat can't be used for injecting code"): chat text is only ever data. Every field is
 // checked for type and length, only known fields are copied out of a frame, and nothing from a frame becomes an object
 // key, class, id, attribute name or URL. The text is drawn as a text node (online-chat.js).
@@ -201,7 +201,7 @@ export class ChatUnread {
 // A chat report rides the behaviour-flag channel (replays.js uploadBehaviour → replays Worker /v1/replays). That
 // channel takes replay records only, so the report is an empty replay (no decks, no responses) whose behaviourReport
 // holds the payload: {kind:'chat-report', via, room, reporter, muted, messages:[{seat,name,mine,text,at}]} as plain
-// JSON strings. multiplayer/replays/worker.mjs validate() accepts it (android/test_online_chat_nov30.mjs).
+// JSON strings. multiplayer/replays/worker.mjs validate() accepts it (_legacy/tests/android/test_online_chat_nov30.mjs).
 export function chatReportRecord(build = "") {
   return {
     record: {

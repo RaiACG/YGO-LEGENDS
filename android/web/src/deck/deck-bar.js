@@ -4,7 +4,7 @@
 // the old search window, the card links and the editors' caches all see the same state.
 // A host (deckBarHost) tells the bar which cards its editor holds and how to redraw it.
 // Cost: markup only; one click and one input listener for the whole page; a grid window is built when a box is tapped.
-import { searches, LEVEL_FILTERS, MONSTER_RACES } from "./card-search.js";
+import { searches, LEVEL_FILTERS, MONSTER_RACES } from "../cards/card-search.js";
 import {
   frameChoices,
   subtypeChoices,
@@ -13,8 +13,8 @@ import {
   isCardSubtype,
   hasInitial,
 } from "./deck-filters.js";
-import { TYPES } from "./card-genres.js";
-import { t } from "./i18n.js";
+import { TYPES } from "../cards/card-genres.js";
+import { t } from "../core/i18n.js";
 
 const esc = (s) =>
   String(s ?? "").replace(

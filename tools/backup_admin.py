@@ -1,8 +1,13 @@
 """Private local backup browser: --key-file <DPAPI file> [--port 4450]."""
 
-import argparse, json, secrets, urllib.request, urllib.parse
-from pathlib import Path
+import argparse
+import json
+import secrets
+import urllib.parse
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
 from backup_admin_credentials import load_key
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,9 +17,9 @@ p.add_argument("--port", type=int, default=4450)
 args = p.parse_args()
 key = load_key(args.key_file)
 session = secrets.token_urlsafe(32)
-endpoint = json.loads((ROOT / "android/web/multiplayer-config.json").read_text())[
-    "signalingUrl"
-].rstrip("/")
+endpoint = json.loads(
+    (ROOT / "android/web/public/multiplayer-config.json").read_text()
+)["signalingUrl"].rstrip("/")
 
 
 def api(op, body):

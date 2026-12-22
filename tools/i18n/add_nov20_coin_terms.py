@@ -3,7 +3,8 @@
 'Beat them with their own monster' is a victory-only battle bonus rule (jerichoholic, duel_rewards.RULES).
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

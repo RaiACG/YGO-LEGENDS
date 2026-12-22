@@ -127,23 +127,21 @@ const source = fs.readFileSync(
   path.join(root, "android", "web", "mobile.js"),
   "utf8",
 );
+// build_pwa.route_saves_through_web_storage is the web build's own patch of mobile.js.
 const patched = execFileSync(
   process.env.PYTHON || "python",
   [
     "-c",
-    `
-import sys,pathlib
+    `import sys,pathlib
+sys.path[:0]=['tools','game']
+import game_path;game_path.install()
+import build_pwa
 text=pathlib.Path(sys.argv[1]).read_text(encoding='utf8')
-src=pathlib.Path(sys.argv[2]).read_text(encoding='utf8')
-start=src.index(' # Every save and load must go through webStorage');end=src.index("assert \\"'shadow-run-mobile'\\" not in text")
-end=src.index('\\n',end)
-exec(src[start:end].replace('\\n ','\\n').strip())
-sys.stdout.buffer.write(text.encode('utf8'))
+sys.stdout.buffer.write(build_pwa.route_saves_through_web_storage(text).encode('utf8'))
 `,
     path.join(root, "android", "web", "mobile.js"),
-    path.join(root, "tools", "build_pwa.py"),
   ],
-  { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+  { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
 );
 assert.ok(source.includes("localStorage.setItem('shadow-run-mobile'"));
 assert.ok(

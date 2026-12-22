@@ -1,11 +1,12 @@
 """The Mod Maker's data for sleeves, music, opponent lines and Duel Looks (tools/export_mod_maker_data.py "cosmetics").
 
-The formats are in android/web/mod-cosmetics.js; its LOOK_SETTINGS list is read here as JSON (between /*json*/ and
+The formats are in android/web/src/mods/mod-cosmetics.js; its LOOK_SETTINGS list is read here as JSON (between /*json*/ and
 /*end*/), and each base Look's own values for those settings come from the CSS variables in android/web/mobile.css, so
 the Maker can show what a setting is before a mod changes it.
 """
 
-import json, re
+import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,12 +14,12 @@ WEB = ROOT / "android/web"
 
 
 def look_settings():
-    text = (WEB / "mod-cosmetics.js").read_text(encoding="utf8")
+    text = (WEB / "src/mods/mod-cosmetics.js").read_text(encoding="utf8")
     return json.loads(text.split("/*json*/", 1)[1].split("/*end*/", 1)[0])
 
 
 def _bases():
-    text = (WEB / "mod-cosmetics.js").read_text(encoding="utf8")
+    text = (WEB / "src/mods/mod-cosmetics.js").read_text(encoding="utf8")
     pairs = re.search(r"export const BASE_LOOKS=(\[.*?\]);", text).group(1)
     return json.loads(pairs.replace("'", '"'))
 
@@ -101,7 +102,7 @@ def cosmetics():
         r"(\w+):",
         re.search(
             r"export const LOOK_FONTS=\{(.*?)\};",
-            (WEB / "mod-cosmetics.js").read_text(encoding="utf8"),
+            (WEB / "src/mods/mod-cosmetics.js").read_text(encoding="utf8"),
         ).group(1),
     )
     return dict(
@@ -124,4 +125,8 @@ if __name__ == "__main__":
     import sys
 
     sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(ROOT / "game"))
+    import game_path
+
+    game_path.install()
     print(json.dumps(cosmetics(), indent=1)[:3000])

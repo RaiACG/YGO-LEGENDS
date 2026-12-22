@@ -1,5 +1,5 @@
 import { downloadBlob } from "./asset-download.js";
-import { modAssetURL } from "./mod-loader.js";
+import { modAssetURL } from "../mods/mod-loader.js";
 // Retain compressed audio and relic artwork; never allocate a player for every song.
 const assetURLs = new Map(),
   originalPaths = new Map();

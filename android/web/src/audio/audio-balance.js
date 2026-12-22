@@ -2,7 +2,7 @@ import {
   assetURL,
   originalAssetPath,
   fetchedMediaURL,
-} from "./startup-assets.js";
+} from "../core/startup-assets.js";
 import { audioGains } from "./audio-gains.js";
 // Master Volume (Settings › Sound, user 2026-11-14) scales everything after the compressor, so every slider below it
 // keeps its own balance. Without Web Audio it scales the element volume instead.

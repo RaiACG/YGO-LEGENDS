@@ -11,7 +11,7 @@
 // Any failure replies {"error":"..."} and keeps the bridge running.
 import fs from "node:fs";
 import readline from "node:readline";
-import { EdoproAI } from "../android/web/edopro-adapter.js";
+import { EdoproAI } from "../android/web/src/engine/edopro-adapter.js";
 
 const option = (name, fallback) => {
   const i = process.argv.indexOf(name);
@@ -25,7 +25,7 @@ const json = (path) =>
 // saw them as "Card <id>" and never played them (an outside network benchmark of 2,450 Tier 3 duels, 2026-11-28).
 const cards = json(option("--cards", new URL("data/era-cards.json", root)));
 const engineData = json(
-  option("--engine-data", new URL("android/web/engine-data.json", root)),
+  option("--engine-data", new URL("android/web/public/engine-data.json", root)),
 );
 const known = new Set(cards.map((card) => card.id));
 

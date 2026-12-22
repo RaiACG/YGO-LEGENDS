@@ -2,7 +2,8 @@
 text in all 8 languages. Never overwrites an existing translation. Then rebuild the bundles with build_bundles.py.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

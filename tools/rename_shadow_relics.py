@@ -2,7 +2,10 @@
 Renames the player-facing English text and every translation of it. Code ids (cursed_*, cursed-reward, file names) stay.
 Safe to run again."""
 
-import json, re, runpy, sys
+import json
+import re
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,25 +25,25 @@ def english(text):
 
 
 FILES = [
-    "android/web/activation-reasons.js",
-    "android/web/duel-presentation.js",
-    "android/web/duel.js",
+    "android/web/src/duel/activation-reasons.js",
+    "android/web/src/duel/duel-presentation.js",
+    "android/web/src/engine/duel.js",
     "android/web/mobile.css",
     "android/web/mobile.js",
-    "android/web/relic-collection.js",
-    "android/web/relic-inspect.js",
-    "android/web/run-card.js",
-    "android/web/tag-ui.js",
-    "approved_relic_effects.py",
-    "approved_relics.py",
-    "artifact_text.py",
-    "campaign_expansion.py",
-    "content.py",
-    "cursed_relics.py",
-    "debug_codes.py",
-    "draft_relics.py",
-    "payment.py",
-    "relic_fusions.py",
+    "android/web/src/relics/relic-collection.js",
+    "android/web/src/relics/relic-inspect.js",
+    "android/web/src/campaign/run-card.js",
+    "android/web/src/multiplayer/tag-ui.js",
+    "game/relics/approved_relic_effects.py",
+    "game/relics/approved_relics.py",
+    "game/relics/artifact_text.py",
+    "game/run/campaign_expansion.py",
+    "game/core/content.py",
+    "game/relics/cursed_relics.py",
+    "game/core/debug_codes.py",
+    "game/relics/draft_relics.py",
+    "game/run/payment.py",
+    "game/relics/relic_fusions.py",
     "data/tuning.json",
     "data/tutorial.json",
     "android/test_spell_sanctuary.mjs",
@@ -78,8 +81,9 @@ LANG = {
     "pt": [
         (
             re.compile(r"([Rr]elíquias?) ([Aa])maldiçoadas?"),
-            lambda m: m.group(1)
-            + (" das Sombras" if m.group(2) == "A" else " das sombras"),
+            lambda m: (
+                m.group(1) + (" das Sombras" if m.group(2) == "A" else " das sombras")
+            ),
         )
     ],
     "ja": [(re.compile("呪いのレリック"), lambda m: "影のレリック")],

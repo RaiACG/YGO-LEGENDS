@@ -1,6 +1,6 @@
 // Monster / Spell / Trap counts in the deck editors' summary line (Septarium, Discord 2026-11-22; the user picked the
 // summary line, with small card-frame icons instead of words). Shared by the solo, Tag and Draft deck editors.
-import { attributeIconSrc, typeIconSrc } from "./feedback-ui.js";
+import { attributeIconSrc, typeIconSrc } from "../relics/feedback-ui.js";
 const KINDS = [
   ["monster", "Monsters"],
   ["spell", "Spells"],

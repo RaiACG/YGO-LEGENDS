@@ -3,7 +3,9 @@ the fused Eternal Garden and its Dandelion Token. Name and text in all 8 languag
 keeps its names from tools/i18n/add_nov23_moth_lv_terms.py. The ten real Plant cards take their official texts from
 tools/add_nov24_plant_cards.py. Never overwrites an existing translation."""
 
-import json, re, runpy
+import json
+import re
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

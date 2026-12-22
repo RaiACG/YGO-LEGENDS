@@ -1,7 +1,13 @@
 """Audit token-producing era scripts and cache every token variant they create."""
 
-import sys, json, re, sqlite3, urllib.request, shutil
+import json
+import re
+import shutil
+import sqlite3
+import sys
+import urllib.request
 from pathlib import Path
+
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,7 +36,7 @@ SUMMONERS = {
 def audit(cards):
     # The client only has a name and art for catalogued tokens; any other token looks like an empty zone.
     for card in cards:
-        path = ROOT / "runtime/script/official" / f'c{card["id"]}.lua'
+        path = ROOT / "runtime/script/official" / f"c{card['id']}.lua"
         if path.exists() and "Duel.CreateToken" in path.read_text(encoding="utf8"):
             assert card["id"] in SUMMONERS, (
                 "Uncatalogued token summoner",
@@ -88,7 +94,7 @@ def manifest():
 if __name__ == "__main__":
     tokens = manifest()
     for t in tokens:
-        path = ROOT / "assets/cards" / f'{t["id"]}.jpg'
+        path = ROOT / "assets/cards" / f"{t['id']}.jpg"
         dest = ROOT / "runtime/pics" / path.name
         if not path.exists():
             data = urllib.request.urlopen(t["image"], timeout=20).read()

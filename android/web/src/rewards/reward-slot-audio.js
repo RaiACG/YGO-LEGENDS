@@ -1,4 +1,4 @@
-import { bufferedEffects } from "./audio-balance.js";
+import { bufferedEffects } from "../audio/audio-balance.js";
 // Reuse a bounded voice pool across reward screens; never accumulate audio nodes.
 const paths = {
   reel: "assets/sfx/reward-reel.wav",

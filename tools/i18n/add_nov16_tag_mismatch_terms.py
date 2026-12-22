@@ -1,4 +1,4 @@
-"""Tag version mismatch messages that name the out-of-date side (android/web/tag-session.js mismatchMessage,
+"""Tag version mismatch messages that name the out-of-date side (android/web/src/multiplayer/tag-session.js mismatchMessage,
 Discord 2026-11-16), all 8 languages. Never overwrites an existing translation."""
 
 import json
@@ -66,7 +66,7 @@ def main():
             newline="\n",
         )
         # The client bundle (tools/i18n/build_bundles.py writes it in full at build time).
-        bundle_path = ROOT / f"android/web/i18n/{lang}.json"
+        bundle_path = ROOT / f"android/web/public/i18n/{lang}.json"
         bundle = json.loads(bundle_path.read_text(encoding="utf8"))
         for en in TERMS:
             bundle["ui"].setdefault(en, table[en])

@@ -343,9 +343,10 @@ def table():
         mz, st, opp = ui["Monster Zone"], ui["Spell & Trap Zone"], ui["Opponent"]
         for kind, zone in (("monster", mz), ("spell / trap", st)):
             if lang in ("ja", "zh"):
-                you, them = ("自分の" if lang == "ja" else "自己的") + zone + "{0}", (
-                    "相手の" if lang == "ja" else "对方的"
-                ) + zone + "{0}"
+                you, them = (
+                    ("自分の" if lang == "ja" else "自己的") + zone + "{0}",
+                    ("相手の" if lang == "ja" else "对方的") + zone + "{0}",
+                )
             elif lang == "ko":
                 you, them = f"자신의 {zone} {{0}}", f"상대의 {zone} {{0}}"
             else:
@@ -378,9 +379,9 @@ def table():
             "zh": f"把3只「{token}」特殊召唤",
         }[lang]
     rows["es"].update(ES_ONLY)
-    rows["es"][
-        'Special Summon 1 "Bubonic Vermin" from your Deck?'
-    ] = f'¿Invocar de Modo Especial 1 "{card_name("es", 6104968)}" de tu Deck?'
+    rows["es"]['Special Summon 1 "Bubonic Vermin" from your Deck?'] = (
+        f'¿Invocar de Modo Especial 1 "{card_name("es", 6104968)}" de tu Deck?'
+    )
     return rows
 
 

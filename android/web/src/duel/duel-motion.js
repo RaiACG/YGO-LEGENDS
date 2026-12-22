@@ -1,5 +1,5 @@
-import { effectOn } from "./effect-options.js";
-import { pageRect } from "./ui-zoom.js";
+import { effectOn } from "../ui/effect-options.js";
+import { pageRect } from "../ui/ui-zoom.js";
 // Duel motion effects. Helpers own their overlay nodes and remove them when finished.
 // Only transform and opacity animate, so the Android WebView stays on the compositor.
 // Callers decide what blocks the duel: helpers never wait on game state.

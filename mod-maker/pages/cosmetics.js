@@ -1,4 +1,4 @@
-// "Looks & sound" pages (game: android/web/mod-cosmetics.js, docs/modding/MODDING.md): card sleeves (sleeves.json),
+// "Looks & sound" pages (game: android/web/src/mods/mod-cosmetics.js, docs/modding/MODDING.md): card sleeves (sleeves.json),
 // music (music.json), opponent lines (lines.json) and Duel Looks (looks.json). The game data comes from
 // game.cosmetics (tools/mod_cosmetics_data.py in the game); the formats and checks from lib/mod-cosmetics.js, the
 // game's own file.

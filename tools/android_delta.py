@@ -2,8 +2,12 @@
 The reconstructed signed APK must be byte-for-byte identical to the release.
 """
 
+import gzip
+import hashlib
+import json
+import struct
+import zipfile
 from pathlib import Path
-import gzip, hashlib, json, struct, zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MAGIC = b"YGODLT01"
@@ -39,9 +43,13 @@ def create(base, target, output, base_hash=None, target_hash=None, new=None):
     old = segments(base)
     new = new or segments(target)
     size = target.stat().st_size
-    with open(target, "rb") as src, open(output, "wb") as raw, gzip.GzipFile(
-        filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=6
-    ) as out:
+    with (
+        open(target, "rb") as src,
+        open(output, "wb") as raw,
+        gzip.GzipFile(
+            filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=6
+        ) as out,
+    ):
         out.write(
             MAGIC
             + struct.pack(">Q", base.stat().st_size)

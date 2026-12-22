@@ -26,9 +26,9 @@ Later mods win. Everything here is read once, when the game modules load; with n
 """
 
 import json
-from pathlib import Path
+import game_path
 
-ROOT = Path(__file__).parent
+ROOT = game_path.ROOT
 # Every number of the shop weighting a mod may change, by module.
 TUNING = {
     "relic_affinity": (
@@ -152,7 +152,7 @@ def data():
                 for t in themes or []:
                     if t.get("kind", "narrow") not in KINDS:
                         raise ValueError(
-                            f'relic {key}: theme kind must be one of {", ".join(KINDS)}'
+                            f"relic {key}: theme kind must be one of {', '.join(KINDS)}"
                         )
                     cats = [str(c) for c in t.get("categories") or [] if c]
                     if cats:
@@ -182,7 +182,7 @@ def data():
                 _data["tuning"][name] = float(value)
         except (ValueError, TypeError, AttributeError) as error:
             problems.append(
-                f'{entry.get("mod", "A mod")}: its weights could not be read ({error}).'
+                f"{entry.get('mod', 'A mod')}: its weights could not be read ({error})."
             )
     return _data
 

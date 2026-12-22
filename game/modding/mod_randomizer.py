@@ -17,11 +17,12 @@ the settings together break the randomizer (a test batch of cards fails), they a
 The game's own values are what tools/export_mod_maker_data.py gives the Mod Maker (catalogue()).
 """
 
-import json, re
+import json
+import re
 from collections import Counter
-from pathlib import Path
+import game_path
 
-ROOT = Path(__file__).parent
+ROOT = game_path.ROOT
 problems = []
 _data = None
 _C = "random_cards"
@@ -646,7 +647,7 @@ def _check(section, key, value):
             )
             if extra:
                 raise ValueError(
-                    f'{k}: {", ".join(sorted(extra))} is not a placeholder of this block (it has {", ".join(sorted(set(re.findall(r"{\w+}", meta[field])))) or "none"})'
+                    f"{k}: {', '.join(sorted(extra))} is not a placeholder of this block (it has {', '.join(sorted(set(re.findall(r'{\w+}', meta[field])))) or 'none'})"
                 )
             out[k] = text.strip()
         return out
@@ -684,7 +685,9 @@ def _all_cards():
                 kind = (
                     "spell"
                     if r.get("type") == "Spell Card"
-                    else "trap" if r.get("type") == "Trap Card" else "monster"
+                    else "trap"
+                    if r.get("type") == "Trap Card"
+                    else "monster"
                 )
                 if "Token" in str(r.get("type", "")):
                     continue
@@ -1055,7 +1058,8 @@ def _plain(value):
 def catalogue():
     """Every setting with its label, help, bounds and the game's value, the blocks with how often real cards use them,
     for the Maker's Randomizer pages."""
-    import randomizer as R, random_cards as C
+    import random_cards as C
+    import randomizer as R
 
     mods = {_R: R, _C: C}
     knobs = []

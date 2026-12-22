@@ -1,12 +1,12 @@
-import { pageRect, pageWidth, pageHeight } from "./ui-zoom.js";
-import { explainOnlineError, campaignMessage } from "./online-status.js";
-import { isRandomCard } from "./random-cards.js";
-import { playUISound } from "./ui-sounds.js";
-import { play3DToss } from "./toss-3d.js";
-import { roomCodeControl } from "./room-code.js";
-import { deckReadyFeedback } from "./selection-feedback.js";
-import { validEmote, showDuelEmote, clearDuelEmotes } from "./duel-emotes.js";
-import { lastPlayed } from "./experience-ui.js";
+import { pageRect, pageWidth, pageHeight } from "../ui/ui-zoom.js";
+import { explainOnlineError, campaignMessage } from "../multiplayer/online-status.js";
+import { isRandomCard } from "../cards/random-cards.js";
+import { playUISound } from "../audio/ui-sounds.js";
+import { play3DToss } from "../duel/toss-3d.js";
+import { roomCodeControl } from "../multiplayer/room-code.js";
+import { deckReadyFeedback } from "../duel/selection-feedback.js";
+import { validEmote, showDuelEmote, clearDuelEmotes } from "../duel/duel-emotes.js";
+import { lastPlayed } from "../packs/experience-ui.js";
 import {
   collectorIntroductionMarkup,
   collectorLanding,
@@ -23,21 +23,21 @@ import {
   duelMap,
   turnLimitWinner,
 } from "./collector-rules.js";
-import { decode } from "./tag-session.js";
-import { showAdminText } from "./room-admin.js";
-import { TagDuel } from "./tag-duel.js";
-import { replayVersion } from "./replay-version.js";
-import { roomVersion } from "./mod-loader.js";
-import { HubSocket } from "./hub-socket.js";
-import { partnerSleeve } from "./sleeves.js";
+import { decode } from "../multiplayer/tag-session.js";
+import { showAdminText } from "../multiplayer/room-admin.js";
+import { TagDuel } from "../engine/tag-duel.js";
+import { replayVersion } from "../generated/replay-version.js";
+import { roomVersion } from "../mods/mod-loader.js";
+import { HubSocket } from "../multiplayer/hub-socket.js";
+import { partnerSleeve } from "../cosmetics/sleeves.js";
 import {
   syncOnlineChat,
   setChatPlace,
   chatSlot,
   receiveChatFrame,
-} from "./online-chat.js";
-import { CHAT_FRAME_MAX, CHAT_HISTORY, hubChatSender } from "./chat-core.js";
-import { parseRemote } from "./safe-json.js";
+} from "../multiplayer/online-chat.js";
+import { CHAT_FRAME_MAX, CHAT_HISTORY, hubChatSender } from "../multiplayer/chat-core.js";
+import { parseRemote } from "../core/safe-json.js";
 import {
   deckOrder,
   deckToolbar,
@@ -46,10 +46,10 @@ import {
   wireDeckToolbar,
   resetDeckFilters,
   updateDeckSplit,
-} from "./deck-editor-view.js";
-import { savedDeckSort, savedDeckStatus } from "./deck-sort-preference.js";
-import { saveDeckScroll, restoreDeckScroll } from "./card-search.js";
-import { tapIntent, applyTaps, steadyTap } from "./deck-stacks.js";
+} from "../deck/deck-editor-view.js";
+import { savedDeckSort, savedDeckStatus } from "../deck/deck-sort-preference.js";
+import { saveDeckScroll, restoreDeckScroll } from "../cards/card-search.js";
+import { tapIntent, applyTaps, steadyTap } from "../deck/deck-stacks.js";
 import {
   zonesFor,
   deckFromZones,
@@ -66,17 +66,17 @@ import {
   pauseBarMarkup,
   ownDeckMarkup,
 } from "./collector-clock.js";
-import { cardMark, nextMark, markTile, paintMarks } from "./card-marks.js";
-import { searchMarks } from "./card-search.js";
-import { isExtraDeckCard } from "./extra-deck.js";
+import { cardMark, nextMark, markTile, paintMarks } from "../cards/card-marks.js";
+import { searchMarks } from "../cards/card-search.js";
+import { isExtraDeckCard } from "../engine/extra-deck.js";
 import {
   listingFields,
   listingBody,
   RoomBrowser,
   LIST_REFRESH,
-} from "./room-list.js";
-import { noteRoomResults } from "./online-record.js";
-import { QuickMatch } from "./quick-match.js";
+} from "../multiplayer/room-list.js";
+import { noteRoomResults } from "../multiplayer/online-record.js";
+import { QuickMatch } from "../multiplayer/quick-match.js";
 // With the room hub open, polls only guard against a missed nudge.
 // Same sorts as Draft Duels; the saved Sort and Deck status are shared with solo and Tag (deck-sort-preference.js).
 const COLLECTOR_DECK_SORTS = [

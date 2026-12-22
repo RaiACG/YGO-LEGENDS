@@ -1,7 +1,8 @@
 """Once-per-Duel relics grey out after acting (user 2026-11-24): their relic bar label adds "Used this duel." All 8
 languages; never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

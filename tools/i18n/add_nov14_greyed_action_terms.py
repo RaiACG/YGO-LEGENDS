@@ -1,8 +1,9 @@
 """ "Why can't I?" (2026-11-14): the reasons a greyed Activate gives in a card's action menu when your Spell or Trap
-cannot be activated (android/web/activation-reasons.js). All 8 languages. Existing translations are never overwritten.
+cannot be activated (android/web/src/duel/activation-reasons.js). All 8 languages. Existing translations are never overwritten.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

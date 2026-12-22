@@ -2,8 +2,8 @@
 // already merged with the tested mod (its cards, scripts and cpu.json hints). Like idle-bets-worker.js, the page sends
 // the utility scripts plus the scripts the two decks use; any other card script (a token, a card an effect makes) is
 // asked for and joins from the next duel on (each duel waits a tick, so the answer arrives in between).
-import { MobileDuel } from "./duel.js";
-import { shuffleCPUDeck } from "./cpu-deck-model.js";
+import { MobileDuel } from "../engine/duel.js";
+import { shuffleCPUDeck } from "../ai/cpu-deck-model.js";
 import { playDeckGame, summarize, LIMITS } from "./mod-deck-test-core.js";
 
 let engine = null,

@@ -6,7 +6,8 @@ reuses the existing translation of "This relic appears less often than other rel
 overwritten. Run once; re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

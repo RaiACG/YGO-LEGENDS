@@ -5,10 +5,12 @@ boss (boss_preview.ensure_opponent) and Tag's fill-ups (tag_campaign). A draw wi
 rng.sample / rng.choice exactly as before, so seeded runs without one are unchanged."""
 
 import json
-from pathlib import Path
+import game_path
 
 _DATA = json.loads(
-    (Path(__file__).parent / "data/stall-opponents.json").read_text(encoding="utf8")
+    (game_path.ROOT / "data/stall-opponents.json").read_text(
+        encoding="utf8"
+    )
 )
 WEIGHT = float(_DATA.get("weight", 0.5))
 STALL = {

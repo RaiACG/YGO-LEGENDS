@@ -5,7 +5,8 @@
   and a confirmation before an Easy run.
 Existing translations are never overwritten. Re-running changes nothing."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

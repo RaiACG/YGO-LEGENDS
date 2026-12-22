@@ -60,6 +60,10 @@ function serve() {
       res.writeHead(403).end();
       return;
     }
+    // android/web/public (Vite's publicDir) ships at the app's root.
+    const fromPublic = path.join(WEB, "public", relative);
+    if (!fs.existsSync(file) && fromPublic.startsWith(WEB) && fs.existsSync(fromPublic))
+      file = fromPublic;
     if (OVERLAY) {
       const r = path.join(OVERLAY, relative);
       if (r.startsWith(OVERLAY) && fs.existsSync(r) && fs.statSync(r).isFile())
@@ -204,7 +208,7 @@ async function heap(cdp) {
       };
       if (DUEL) {
         result.duelLoadMs = await page.evaluate(async () => {
-          const { loadDuelResources } = await import("./engine.js");
+          const { loadDuelResources } = await import("./src/engine/engine.js");
           const s = performance.now();
           await loadDuelResources();
           return Math.round(performance.now() - s);

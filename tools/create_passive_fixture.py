@@ -1,10 +1,14 @@
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from passives import script
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 from content import ARTIFACTS
+from passives import script
 
 r = {"artifacts": list(ARTIFACTS), "curses": ["frailty", "hunger", "tax", "mercy"]}
 lua = (

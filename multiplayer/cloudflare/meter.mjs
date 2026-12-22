@@ -2,7 +2,7 @@
 // which has no spending cap). Each Worker isolate counts its own requests in memory and reports them in batches to one
 // RequestMeter object, so the meter adds about one object request per FLUSH requests (or per FLUSH_MS) and a handful of row writes per day.
 // Once the day's total reaches DAILY_REQUEST_CAP, the Worker refuses online calls until 00:00 UTC, the same way the free
-// plan does, and players see the "servers at today's limit" message (android/web/online-status.js).
+// plan does, and players see the "servers at today's limit" message (android/web/src/multiplayer/online-status.js).
 // Not counted: WebSocket messages inside an open Tag/match/relay connection (Cloudflare bills those at 1/20 of a request)
 // and the separate global-stats Worker.
 // Reports every 1000 requests or 30 minutes per isolate (was 250 / 60 s, which cost ~16k object requests a day on the free

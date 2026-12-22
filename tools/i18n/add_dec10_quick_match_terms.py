@@ -1,11 +1,12 @@
 """Dec 10, Quick Match (user: "introducing matchmaking for Draft duels, Ultimate collector and tag duels, add it as a
-third option next to host and join"). The button and the searching window of android/web/quick-match.js, the Tag
+third option next to host and join"). The button and the searching window of android/web/src/multiplayer/quick-match.js, the Tag
 "all slots full" window (tag-ui.js), in every language.
 
 After this, run tools/i18n/build_bundles.py. Existing translations are never overwritten. Re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -261,7 +262,7 @@ TERMS = {
     ),
 }
 assert all(len(v) == len(LANGS) for v in TERMS.values())
-CTX = "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+CTX = "Dec 10, Quick Match window and button (android/web/src/multiplayer/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
 
 
 def main():

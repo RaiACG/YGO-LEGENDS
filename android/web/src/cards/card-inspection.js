@@ -1,5 +1,5 @@
 import { typeIcon, genreIcons } from "./card-search.js";
-import { statText } from "./stat-cap.js";
+import { statText } from "../engine/stat-cap.js";
 const esc = (s) =>
   String(s ?? "").replace(
     /[&<>"']/g,

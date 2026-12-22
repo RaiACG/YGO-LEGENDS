@@ -4,13 +4,17 @@ Usage: python tools/i18n/lookup.py <lang> <English words or regex> [max]
 Prints game cards whose English name or text matches, with that language's official name and text.
 """
 
-import json, re, sys
+import json
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 lang, pattern = sys.argv[1], sys.argv[2]
 limit = int(sys.argv[3]) if len(sys.argv) > 3 else 6
-content = json.loads((ROOT / "android/web/content.json").read_text(encoding="utf8"))
+content = json.loads(
+    (ROOT / "android/web/public/content.json").read_text(encoding="utf8")
+)
 loc = json.loads((ROOT / f"data/i18n/cards/{lang}.json").read_text(encoding="utf8"))
 rx = re.compile(pattern, re.I)
 shown = 0

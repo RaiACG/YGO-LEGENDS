@@ -1,5 +1,5 @@
 """Card sleeve sort data (user, 2026-12-09: "add sorting options for sleeves by monster, design, color and some more,
-keep the default as is"). android/web/sleeve-sort.js sorts the Cosmetics picker with it; build_android.py puts it in
+keep the default as is"). android/web/src/cosmetics/sleeve-sort.js sorts the Cosmetics picker with it; build_android.py puts it in
 content.json as `sleeveSort`, one entry per sleeve key (a duelist index as a string, or a card sleeve id).
 
 Everything is worked out here, once, so a phone never analyses a picture:
@@ -21,8 +21,14 @@ commit that added it (used once to fill the cache, 2026-12-09).
   python tools/sleeve_sort_table.py [--dates-from-git] [--json]   refreshes the cache, prints a summary (or the table)
 """
 
+import colorsys
+import datetime
+import hashlib
+import json
+import sqlite3
+import subprocess
+import sys
 from pathlib import Path
-import colorsys, datetime, hashlib, json, sqlite3, subprocess, sys
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "tools/sleeve-art/sleeve-sort.json"
@@ -72,16 +78,17 @@ UNLOCK = [
 
 
 def slug(name):
-    import unicodedata, re
+    import re
+    import unicodedata
 
     s = unicodedata.normalize("NFKD", str(name or "").lower())
     return re.sub(r"^-|-$", "", re.sub(r"[^a-z0-9]+", "-", s))
 
 
 def picture(key, sleeve=None):
-    """The sleeve's picture, as android/web/sleeves.js sleeveImage names it (source first, then the web copy)."""
+    """The sleeve's picture, as android/web/src/cosmetics/sleeves.js sleeveImage names it (source first, then the web copy)."""
     rel = f"sleeves/cards/{key}.jpg" if sleeve is not None else f"sleeves/{key}.jpg"
-    for base in (ROOT / "assets", ROOT / "android/web/assets"):
+    for base in (ROOT / "assets", ROOT / "android/web/public/assets"):
         if (base / rel).exists():
             return base / rel
     return None
@@ -307,6 +314,10 @@ def table(characters=None, playable=None, dates_from_git=False):
     """{key: sort data} for every duelist sleeve and card sleeve (see the module text)."""
     if characters is None:
         sys.path.insert(0, str(ROOT))
+        sys.path.insert(0, str(ROOT / "game"))
+        import game_path
+
+        game_path.install()
         import content
 
         characters, playable = content.CHARACTERS, content.PLAYABLE_IDS
@@ -353,7 +364,7 @@ if __name__ == "__main__":
     result = table(dates_from_git="--dates-from-git" in sys.argv)
     if (
         "--json" in sys.argv
-    ):  # android/test_sleeve_sort_dec9.mjs reads the table this way
+    ):  # _legacy/tests/android/test_sleeve_sort_dec9.mjs reads the table this way
         sys.stdout.reconfigure(encoding="utf8")
         print(json.dumps(result, ensure_ascii=False))
         sys.exit(0)

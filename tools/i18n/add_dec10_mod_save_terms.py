@@ -1,12 +1,13 @@
 """Dec 10, mod loader (user): "allow player to decide if they want to make a new save for a mod or not", then "remove a
 lot of the explainer text from the mod loader, just explain that you need to select a zip file to import". The Mods
-window's save choice (android/web/mod-manager.js chooseSave and the "Plays on ..." line of each mod), its one line of
+window's save choice (android/web/src/mods/mod-manager.js chooseSave and the "Plays on ..." line of each mod), its one line of
 help and its main buttons, in every language.
 
 After this, run tools/i18n/build_bundles.py. Existing translations are never overwritten. Re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

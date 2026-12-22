@@ -17,10 +17,11 @@ events and achievements read it with the condition {"mode": "..."}. With no mod 
 game's own behaviour.
 """
 
-import json, re
-from pathlib import Path
+import json
+import re
+import game_path
 
-ROOT = Path(__file__).parent
+ROOT = game_path.ROOT
 MODE_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{1,39}$")
 RESERVED = ("normal", "easy", "endless", "tag", "solo", "draft", "sandbox")
 EASY_KEYS = (
@@ -146,7 +147,8 @@ def _check_common(spec, where, out):
 
 
 def _check_mode(raw, mod, lua):
-    import mod_hooks, mod_relic_blocks
+    import mod_hooks
+    import mod_relic_blocks
 
     mid = str(raw.get("id", ""))
     if not MODE_ID.match(mid) or mid in RESERVED:
@@ -156,7 +158,7 @@ def _check_mode(raw, mod, lua):
     where = f'the mode "{mid}"'
     unknown = [k for k in raw if k not in MODE_KEYS and not str(k).startswith("_")]
     if unknown:
-        raise ValueError(f'{where} has unknown fields: {", ".join(map(str, unknown))}')
+        raise ValueError(f"{where} has unknown fields: {', '.join(map(str, unknown))}")
     if not str(raw.get("name") or "").strip():
         raise ValueError(f'{where} needs a "name"')
     out = dict(id=mid, mod=mod, name="", description="")
@@ -351,7 +353,7 @@ def easy_description(t):
     removal = len(t.get("removal", ()))
     if removal:
         parts.append(
-            f'Starts with {removal} removal card{"s" if removal != 1 else ""}.'
+            f"Starts with {removal} removal card{'s' if removal != 1 else ''}."
         )
     parts.append(
         "Easy runs earn no achievements or unlocks."
@@ -364,7 +366,8 @@ def easy_description(t):
 def content_loaded():
     """Sets easy_mode.py's and endless.py's numbers from the mods' tuning."""
     d = data()
-    import easy_mode, endless
+    import easy_mode
+    import endless
 
     global _EASY_TEXT
     if _EASY_TEXT is None:
@@ -488,7 +491,8 @@ def start(r, mode, g, fits=lambda run, cid: True, fixed=False):
     if not m:
         return r
     r["mode"] = m["id"]
-    import mod_hooks, content
+    import content
+    import mod_hooks
 
     if "lp" in m:
         r["lp"] = max(1, int(mod_hooks._apply(r["lp"], m["lp"])))
@@ -507,7 +511,7 @@ def start(r, mode, g, fits=lambda run, cid: True, fixed=False):
         try:
             cid = _resolve_card(g, ref, f'the mode "{m["id"]}"')
         except ValueError as error:
-            _problem(f'{m["mod"]}: {error}')
+            _problem(f"{m['mod']}: {error}")
             continue
         ok = not fixed and fits(r, cid)
         r["pool"].append(cid)
@@ -601,7 +605,7 @@ def count_run(run, won):
     if not m:
         return
     counts = run.setdefault("mod_counts", {})
-    for name in [f'mode_{m["id"]}_runs'] + ([f'mode_{m["id"]}_wins'] if won else []):
+    for name in [f"mode_{m['id']}_runs"] + ([f"mode_{m['id']}_wins"] if won else []):
         counts[name] = counts.get(name, 0) + 1
 
 
@@ -609,7 +613,8 @@ def counters_only(run, won):
     """update_profile of a run that earns no achievements: a mod mode's own counters (and its mods' run_won / run_lost
     counters) still go into the profile, so the mode's own achievements can count them. Easy runs touch nothing.
     """
-    import storage, mod_hooks
+    import mod_hooks
+    import storage
 
     # Nothing to write: no mode, or a mode run that is not over and has no duel counters waiting (mod_hooks.run_over).
     if not spec(run) or not (mod_hooks.run_over(run) or run.get("mod_counts")):
@@ -653,7 +658,8 @@ def add_rules(rules):
     """Called at the end of mod_hooks._rule_files: each mode's rules (with "if": {"mode": id}) and achievements join the
     mods' own; a mode's player blocks with shop or after-duel effects turn on mod_hooks.LEVEL_PASSIVES.
     """
-    import mod_hooks, mod_relic_blocks
+    import mod_hooks
+    import mod_relic_blocks
 
     for m in modes().values():
         rules["rules"].extend(m["rules"])
@@ -679,7 +685,7 @@ def duel_lua(run):
     import mod_relic_blocks
 
     return [
-        f'-- mod mode {m["id"]} ({m["mod"]}), {who}\n'
+        f"-- mod mode {m['id']} ({m['mod']}), {who}\n"
         + mod_relic_blocks.lua(m[key], owner)
         for key, owner, who in (
             ("blocks", 0, "player"),
@@ -709,7 +715,8 @@ def modifier_rows(run):
 
 def defaults():
     """The game's own Easy and Endless numbers, for the Mod Maker's Modes page (tools/export_mod_maker_data.py)."""
-    import easy_mode, endless
+    import easy_mode
+    import endless
 
     return dict(
         easy=dict(
@@ -736,7 +743,8 @@ def defaults():
 
 def ui():
     """content.modModes (mod_hooks.ui_content_json): what the New run window, the run end and Tag show."""
-    import easy_mode, endless
+    import easy_mode
+    import endless
 
     d = data()
     return dict(

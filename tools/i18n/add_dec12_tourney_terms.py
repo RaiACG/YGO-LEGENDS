@@ -1,12 +1,13 @@
 """Dec 12 (tourney): the Watch CPU duel tournament settings (user, Dec 12: "Add a settings icon to the tournaments that
 adds "tournament settings" ... single or double elimination and how many duels are in a match, Life points, a turn
 limit, etc."): the settings window, the rules line, double elimination's match names, best-of and turn-limit notes
-(android/web/cpu-tournament.js, android/web/cpu-viewer.js, the playback bar in android/web/mobile.js), in every language.
+(android/web/src/replays/cpu-tournament.js, android/web/src/replays/cpu-viewer.js, the playback bar in android/web/mobile.js), in every language.
 
 After this, run tools/i18n/build_bundles.py. Existing translations are never overwritten. Re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

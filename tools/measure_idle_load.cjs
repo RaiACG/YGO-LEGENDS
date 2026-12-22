@@ -25,7 +25,7 @@
 // each endless loop's start against the ambient clock's 60 ms ticks, --eval prints an expression on each screen.
 // Results on 2026-11-07, before -> after the ambient clock (cpu %): idle duel 159 -> 64-70, shop with an ultra item
 // 106 -> 31, title 51 -> 22, selection prompt 187 -> 87-93, unopened pack 105 -> 33-39, revealed pack 139 -> 57,
-// opponent screen 3.4 -> 3.6. See android/test_idle_animations.mjs and android/web/ambient-clock.js.
+// opponent screen 3.4 -> 3.6. See _legacy/tests/android/test_idle_animations.mjs and android/web/ambient-clock.js.
 const fs = require("node:fs"),
   path = require("node:path"),
   http = require("node:http");
@@ -93,6 +93,10 @@ function serve() {
       res.writeHead(403).end();
       return;
     }
+    // android/web/public (Vite's publicDir) ships at the app's root.
+    const fromPublic = path.join(WEB, "public", relative);
+    if (!fs.existsSync(file) && fromPublic.startsWith(WEB) && fs.existsSync(fromPublic))
+      file = fromPublic;
     if (OVERLAY) {
       const replaced = path.join(OVERLAY, relative);
       if (
@@ -279,7 +283,7 @@ const GOTO = {
   },
   async duel(page, flames = false) {
     await page.evaluate(async (deck) => {
-      const mod = await import("./duel.js"),
+      const mod = await import("./src/engine/duel.js"),
         meta = await fetch("content.json").then((r) => r.json()),
         id = (n) => meta.cards.find((c) => c.name === n).id,
         ids = deck.map(id);
@@ -343,8 +347,8 @@ async function openPack(page, reveal) {
   await GOTO.shop(page);
   await page.evaluate(async () => {
     const [{ openPacks }, { forcedUltra }, content] = await Promise.all([
-      import("./pack-opening.js"),
-      import("./ultra-rarity.js"),
+      import("./src/packs/pack-opening.js"),
+      import("./src/packs/ultra-rarity.js"),
       fetch("content.json").then((r) => r.json()),
     ]);
     const known = new Set(content.cards.map((c) => c.id)),

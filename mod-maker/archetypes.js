@@ -1,5 +1,5 @@
 // Archetypes by name (user, Dec 11: "archetypes should work with names only", "it should also work with new archetypes").
-// The same rules as the game (android/web/mod-merge.js nameHas, archetypeCode, cardSetcodes): a card is in every archetype
+// The same rules as the game (android/web/src/mods/mod-merge.js nameHas, archetypeCode, cardSetcodes): a card is in every archetype
 // its name says (data/archetypes.json rows [code, name, 1] from tools/archetype_names.py), every one it picks, and the mod's own
 // new archetypes, which are names EDOPro does not have; each gets a set code of its own (0xa00 to 0xfff).
 import { project } from "./store.js";

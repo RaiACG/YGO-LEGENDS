@@ -14,7 +14,7 @@ import {
   randomBlock,
   randomBooster,
   isRandomId,
-} from "../../android/web/collector-rules.js";
+} from "../../android/web/src/collector/collector-rules.js";
 import cards from "./collector-cards.json" with { type: "json" };
 const byId = new Map(cards.map((c) => [c.id, c]));
 function deckOf(pool, n) {

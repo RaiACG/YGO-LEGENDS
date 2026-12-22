@@ -9,7 +9,7 @@
 // starts, this moves its start back by under one tick onto the page's shared on-screen ticks, so every loop changes
 // on the same ticks: about 17 redraws a second in all, however many are running. Moving the start back (never
 // forward) keeps a loop that has just begun from dropping out of its active phase.
-// android/test_idle_animations.mjs checks the CSS side; tools/measure_idle_load.cjs measures the result.
+// _legacy/tests/android/test_idle_animations.mjs checks the CSS side; tools/measure_idle_load.cjs measures the result.
 export const TICK = 50;
 // One tick on screen, in ms of the document timeline.
 export const screenTick = () =>

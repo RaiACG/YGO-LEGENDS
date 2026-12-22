@@ -5,7 +5,8 @@ rooms automatically makes you a spectator"), in every language:
   a duel, and its messages (room full, too many spectators, other version or mods, match over).
 Existing translations are never overwritten. Re-running changes nothing."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

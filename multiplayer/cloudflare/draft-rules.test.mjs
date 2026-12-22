@@ -6,7 +6,7 @@ import cards from "./collector-cards.json" with { type: "json" };
 import {
   validateDraftDeck,
   validateDeck,
-} from "../../android/web/collector-rules.js";
+} from "../../android/web/src/collector/collector-rules.js";
 test("every character gets double boosters plus every signature copy and a buildable pool", () => {
   for (const c of catalog.characters.filter(
     (c) => !c.copycat && !c.engine_deck,

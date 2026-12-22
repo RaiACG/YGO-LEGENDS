@@ -1,11 +1,11 @@
-import { replayVersion } from "./replay-version.js";
+import { replayVersion } from "../generated/replay-version.js";
 import {
   quotaExhausted,
   retryLater,
   pauseForQuota,
   quotaPausedUntil,
   clearQuotaPause,
-} from "./quota-pause.js";
+} from "../core/quota-pause.js";
 const SERVER_GAP = 21000;
 const OPT_IN = "ygo-cloud-saves-enabled";
 export function hasEarnedUnlock(profile) {

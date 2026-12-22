@@ -2,11 +2,11 @@
 gap-relic second sets): 12 relics, 5 shadow relics and 6 fused relics, with the user's changes to each. Recipes and shop
 categories are secret: never in patch notes or in-game.
 
-Art: every one uses a card illustration no other relic uses; tools/test_relics_dec9b.py checks it.
+Art: every one uses a card illustration no other relic uses; _legacy/tests/game/test_relics_dec9b.py checks it.
 
 Campaign-side pieces: Resupply (campaign_expansion.reroll_shop), Structured Approach (restock's deck chance), Speed Duelist
 (the victory tally), Set It Up and Lucky Loot (a card choice like the Golden Card Sleeve's: pending_choice/choose below,
-android/mobile_backend.py 'relic-card', tag_campaign.py and mobile.js offerGoldenCards), Oblivion Fusion Destruction's
+game/core/mobile_backend.py 'relic-card', tag_campaign.py and mobile.js offerGoldenCards), Oblivion Fusion Destruction's
 Fusion Chamber slot (restock's bonus stock).
 """
 
@@ -230,16 +230,22 @@ KNIGHTS = (25652259, 64788463, 90876561)  # Queen's Knight, King's Knight, Jack'
 JACK = 90876561
 # Shop offers: an archetype relic only once the card pool holds one of its cards (archetype_relics.CARD_THEMES).
 THEMES = {
-    "substitution_jutsu": lambda c: bool(c["data"]["type"] & 1)
-    and NINJA in [int(x) & 0xFFF for x in c.get("data", {}).get("setcodes", [])],
+    "substitution_jutsu": lambda c: (
+        bool(c["data"]["type"] & 1)
+        and NINJA in [int(x) & 0xFFF for x in c.get("data", {}).get("setcodes", [])]
+    ),
     "court_audience": lambda c: c["id"] in KNIGHTS,
-    "divine_knowledge": lambda c: c["id"] == SANCTUARY
-    or (
+    "divine_knowledge": lambda c: (
+        c["id"] == SANCTUARY
+        or (
+            bool(c["data"]["type"] & 1)
+            and AGENT in [int(x) & 0xFFF for x in c.get("data", {}).get("setcodes", [])]
+        )
+    ),
+    "blessing_of_mars": lambda c: (
         bool(c["data"]["type"] & 1)
         and AGENT in [int(x) & 0xFFF for x in c.get("data", {}).get("setcodes", [])]
     ),
-    "blessing_of_mars": lambda c: bool(c["data"]["type"] & 1)
-    and AGENT in [int(x) & 0xFFF for x in c.get("data", {}).get("setcodes", [])],
 }
 # Relics whose effect lives outside the duel, or asks for a campaign choice: never in Draft (draft_relics.NOT_IN_DUEL).
 NOT_IN_DUEL = ("cursed_set_it_up", "cursed_speed_duelist")
@@ -311,7 +317,7 @@ for _,code in ipairs({{EVENT_SUMMON_SUCCESS,EVENT_SPSUMMON_SUCCESS}}) do
  local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(code)
  e:SetCondition(function(e,tp,eg) return eg:IsExists(theirs,1,nil) end)
  e:SetOperation(function(e,tp,eg) local g=eg:Filter(theirs,nil) local on=Duel.GetMatchingGroupCount({beast},0,LOCATION_MZONE,0,nil)>={beasts}
-  for c in g:Iter() do weak[c]=on end if not on then return end --[[relic-hint]] {_boost('g',-loss)} end)
+  for c in g:Iter() do weak[c]=on end if not on then return end --[[relic-hint]] {_boost("g", -loss)} end)
  Duel.RegisterEffect(e,0) end
 TERRITORY_WEAK=weak end"""
 
@@ -328,7 +334,7 @@ def court_audience():
     # spent first, while Queen's and King's Knight could take the extra Summon at any time). Flag 0x7f34c1 marks it used.
     # Description 91 ("Use your additional Normal Summon?") names the extra Summon when the core asks which Summon to use.
     return f"""do local e=Effect.GlobalEffect() e:SetDescription(91) e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_EXTRA_SUMMON_COUNT) e:SetTargetRange(LOCATION_HAND|LOCATION_MZONE,0)
-e:SetTarget(function(e,c) return c:IsCode({','.join(map(str,KNIGHTS))}) end) Duel.RegisterEffect(e,0)
+e:SetTarget(function(e,c) return c:IsCode({",".join(map(str, KNIGHTS))}) end) Duel.RegisterEffect(e,0)
 {start}
  local p=Effect.CreateEffect(c) p:SetDescription(90) p:SetType(EFFECT_TYPE_SINGLE) p:SetCode(EFFECT_SUMMON_PROC) p:SetProperty(EFFECT_FLAG_UNCOPYABLE)
  p:SetCondition(function(e,c,minc) if c==nil then return true end local tp=c:GetControler()
@@ -436,7 +442,7 @@ def ritual_archive(any_monster):
     return f"""do local G=(_G and _G.Duel) or Duel
 local function mine(rp) return rp==0 end
 local base=Ritual.Filter
-Ritual.Filter=function(c,filter,_type,e,tp,...) if {'true' if any_monster else 'false'} and mine(tp) then filter=nil end return base(c,filter,_type,e,tp,...) end
+Ritual.Filter=function(c,filter,_type,e,tp,...) if {"true" if any_monster else "false"} and mine(tp) then filter=nil end return base(c,filter,_type,e,tp,...) end
 local wrapped=setmetatable({{}},{{__mode='k'}})
 local nv=aux.NecroValleyFilter
 aux.NecroValleyFilter=function(f,...) local r=nv(f,...) if f==Ritual.Filter then wrapped[r]=true end return r end
@@ -625,7 +631,7 @@ def effect(kind):
 
 def fused(key):
     """The fused relics' rules (relic_fusions.effect hands their keys here)."""
-    from approved_relic_effects import stat, event, phase
+    from approved_relic_effects import event, phase, stat
 
     if key == "apex_predator":
         beast = "function(c) return c:IsFaceup() and c:IsRace(RACE_BEAST) end"
@@ -706,7 +712,7 @@ local function mats(tp) return Duel.GetMatchingGroup(function(c) return c:IsMons
   if not sg or #sg==0 then return false end sg:KeepAlive() e:SetLabelObject(sg) return true end)
  e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,c)
   local sg=e:GetLabelObject() if not sg then return end used=true --[[relic-hint]]
-  c:SetMaterial(sg) Duel.Remove(sg,POS_FACEUP,REASON_MATERIAL|REASON_FUSION) sg:DeleteGroup() e:SetLabelObject(nil) {'Duel.ShuffleDeck(tp)' if where=='LOCATION_DECK' else ''} end)
+  c:SetMaterial(sg) Duel.Remove(sg,POS_FACEUP,REASON_MATERIAL|REASON_FUSION) sg:DeleteGroup() e:SetLabelObject(nil) {"Duel.ShuffleDeck(tp)" if where == "LOCATION_DECK" else ""} end)
  fc:RegisterEffect(e){finish} end"""
 
 
@@ -760,7 +766,7 @@ Duel.RegisterEffect(e,0) end"""
     crush = event(
         "EVENT_BATTLE_DESTROYING",
         f"""for c in eg:Filter({slayer},nil):Iter() do local t=c:GetBattleTarget() local v=math.max(t:GetBaseAttack(),0)
- --[[relic-hint]] if v>0 then Duel.Damage(1,v,REASON_EFFECT) end {_boost(big7,500,defense=False)} end""",
+ --[[relic-hint]] if v>0 then Duel.Damage(1,v,REASON_EFFECT) end {_boost(big7, 500, defense=False)} end""",
         f"eg:IsExists({slayer},1,nil)",
     )
     return "\n".join((first, guard, crush))

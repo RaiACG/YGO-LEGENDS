@@ -4,11 +4,16 @@ Duel action labels come from engine.js, which the string extractor skips; card k
 come from card data. Existing translations are never overwritten. Run once; re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 LANGS = ("de", "es", "fr", "it", "pt", "ja", "ko", "zh")
 TERMS = {
     # Duel action labels (engine.js choices: "Summon · <card>", shown as "Summon").

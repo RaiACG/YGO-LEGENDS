@@ -1,6 +1,6 @@
 """Rare-slot cards of character Draft packs that showed no "RARE" shine, Dec 13.
 
-android/web/ultra-rarity.js shineOf() shines a pulled card as RARE only when it is in the pack's rare_display (or
+android/web/src/packs/ultra-rarity.js shineOf() shines a pulled card as RARE only when it is in the pack's rare_display (or
 super_rare_display). tools/complete_character_pack_references.py and data/character-pack-coverage-additions.json put
 these cards in the rare slot (rare pull odds) without rare_display, so they looked Common when pulled (a player thought
 Victory Dragon was Common in Rebecca's pack; Rebecca was fixed in tools/rework_dec13_rebecca_pack.py).

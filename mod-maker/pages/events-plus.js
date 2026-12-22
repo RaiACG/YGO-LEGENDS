@@ -1,6 +1,6 @@
 // Mod Maker fields for the game's Mod Maker batch 2, group B (2026-12-09): rewards in events, menu buttons and run
 // rules; more moments and in-duel events; more conditions; mod options; duel feats; boss intros; boss and Challenge
-// Level curses. schemas.js builds its pages with these (game: mod_events.py, mod_feats.py, android/web/mod-events.js).
+// Level curses. schemas.js builds its pages with these (game: mod_events.py, mod_feats.py, android/web/src/mods/mod-events.js).
 // deps: {el, range, amount, picture, sound, changed, project, game, relics, packs}
 export function eventsPlus(d) {
   const { el } = d;

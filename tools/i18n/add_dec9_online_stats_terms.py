@@ -1,11 +1,12 @@
-"""Stats > Device stats > Online (Discord Dec 9, mango; android/web/online-record.js onlineRecordMarkup): the tab's
+"""Stats > Device stats > Online (Discord Dec 9, mango; android/web/src/multiplayer/online-record.js onlineRecordMarkup): the tab's
 heading, its line, the empty state and the online mode names, in the 8 languages plus Arabic. The mode names build on
 each language's existing "Tag Duels" / "Draft Duels" and final-duel terms, so they match the menus. "Online",
 "Ultimate Collector" and "{0} win rate" already exist everywhere. After this, run tools/i18n/build_bundles.py.
 Existing translations (Arabic included) are never overwritten; running it again changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

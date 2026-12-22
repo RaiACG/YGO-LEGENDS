@@ -1,4 +1,4 @@
-"""Settings -> UI Scale (android/web/display-options.js + mobile.js, user 2026-11-15), all 8 languages. Never overwrites an
+"""Settings -> UI Scale (android/web/src/ui/display-options.js + mobile.js, user 2026-11-15), all 8 languages. Never overwrites an
 existing translation, so running it again changes nothing."""
 
 import json

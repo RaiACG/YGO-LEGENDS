@@ -40,10 +40,11 @@ of a timeline plays the opponents and decks of its tier (0 the opening duel's tu
 Endless loops play Tier 4 as usual): tier_round() is the game round with that tier, which picks the opponent pool, the
 decks and the opponent's LP."""
 
-import json, re
-from pathlib import Path
+import json
+import re
+import game_path
 
-ROOT = Path(__file__).parent
+ROOT = game_path.ROOT
 RUN_LENGTH = 9
 BOSS_EVERY = 3
 MAX_DUELS = 60
@@ -114,7 +115,7 @@ def _int(value, where, lo, hi):
 def _check_duel(raw, where, index):
     unknown = [k for k in raw if k not in DUEL_KEYS and not str(k).startswith("_")]
     if unknown:
-        raise ValueError(f'{where} has unknown fields: {", ".join(map(str, unknown))}')
+        raise ValueError(f"{where} has unknown fields: {', '.join(map(str, unknown))}")
     out = {k: v for k, v in raw.items() if not str(k).startswith("_")}
     out["type"] = "duel"
     out["boss"] = bool(raw.get("boss", False))
@@ -178,7 +179,9 @@ def _check_stop(raw, where, duels, first=False):
         actions = (
             actions
             if isinstance(actions, list)
-            else [actions] if isinstance(actions, dict) else None
+            else [actions]
+            if isinstance(actions, dict)
+            else None
         )
         if (
             actions is None
@@ -227,7 +230,7 @@ def check(raw, mod="a mod"):
     where = f'the timeline "{tid}"'
     unknown = [k for k in raw if k not in TIMELINE_KEYS and not str(k).startswith("_")]
     if unknown:
-        raise ValueError(f'{where} has unknown fields: {", ".join(map(str, unknown))}')
+        raise ValueError(f"{where} has unknown fields: {', '.join(map(str, unknown))}")
     stops = raw.get("stops")
     if not isinstance(stops, list) or not stops:
         raise ValueError(f'{where} needs "stops": a list of duels, events and menus')
@@ -310,12 +313,12 @@ def data():
                     f"{mod}: {error}. This timeline is left out (runs that would play it play the game's own run)."
                 )
                 continue
-            src = f'{mid}:{t["id"]}'
+            src = f"{mid}:{t['id']}"
             t.update(src=src, mod_id=mid)
             _data["timelines"][src] = t
             _data["lua"][src] = entry.get("lua") or {}
         if raw.get("default"):
-            src = f'{mid}:{raw["default"]}'
+            src = f"{mid}:{raw['default']}"
             if src in _data["timelines"]:
                 _data["default"] = src  # the last mod in load order wins
             else:
@@ -677,8 +680,9 @@ def reach(run, value):
     """mobile_backend 'timeline-stop' {"stop": n}: the client reached stop n (any stop between duels): its "python" file's
     apply(run, info) runs, once per run and loop. info: {"when": "stop", "stop", "type", "name", "code", "timeline",
     "duel" (the duel ahead, 1-based), "loop"}."""
-    t, n = timeline(run), (
-        (value or {}).get("stop") if isinstance(value, dict) else value
+    t, n = (
+        timeline(run),
+        ((value or {}).get("stop") if isinstance(value, dict) else value),
     )
     if (
         not t

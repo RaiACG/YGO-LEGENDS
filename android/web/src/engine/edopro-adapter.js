@@ -6,7 +6,7 @@ import {
   decodeNativeMessage,
   decodeNativeQuery,
   encodeNativeResponse,
-} from "./vendor/package/dist/index.js";
+} from "../../vendor/package/dist/index.js";
 
 // Locations the host should query for both players on every decision.
 export const QUERY_LOCATIONS = [1, 2, 4, 8, 16, 32, 64]; // deck, hand, monster zone, spell/trap zone, grave, banished, extra

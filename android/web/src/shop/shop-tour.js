@@ -7,7 +7,7 @@
 // beside it points at it. The tips name the real gestures: a tap ticks an item, a hold (right-click) reads it.
 // Cheap: three fixed elements, placed only when the step changes, the shop redraws or the window resizes; the dim is
 // one static box-shadow and the hand bobs with a transform; no timers, no listeners while idle.
-import { pageRect, pageWidth, pageHeight } from "./ui-zoom.js";
+import { pageRect, pageWidth, pageHeight } from "../ui/ui-zoom.js";
 
 // Its own glow class: the duel tutorial's lesson-target sets position:relative, which moves the shop's absolutely placed
 // REROLL and Edit deck buttons.

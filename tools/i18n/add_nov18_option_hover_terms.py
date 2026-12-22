@@ -12,7 +12,9 @@ entry here only when:
 HOVER texts are title attributes; they also get catalog rows (group ui).
 """
 
-import json, re, runpy
+import json
+import re
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -997,7 +999,9 @@ HOVER = {
 
 def official_map(lang, ui):
     """English card string -> official string, the way i18n.js buildCardMaps() builds it (first card wins)."""
-    content = json.loads((ROOT / "android/web/content.json").read_text(encoding="utf8"))
+    content = json.loads(
+        (ROOT / "android/web/public/content.json").read_text(encoding="utf8")
+    )
     out = {}
     for c in content["cards"] + content["tokenCards"]:
         local = cards_loc[lang].get(str(c["id"]))

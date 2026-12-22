@@ -1,7 +1,8 @@
 """Sandbox duels (survey answers, 2026-11-25): menu card, setup screen, relic picker, duel options and result.
 All 8 languages. Never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

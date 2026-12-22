@@ -7,11 +7,16 @@ deck_files.read(). Tier N is the duel stage (N-1)*3+1. Tier 4 is the Endless loo
 left out unless --tier4 is given, which adds that pool as tier 4 (stage 9, loop 1).
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 import os
 
 os.chdir(ROOT)

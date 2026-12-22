@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
 import worker, { validate, MAX_REPLAY_BYTES } from "./worker.mjs";
-import { sendReplayBatch } from "../../android/web/replays.js";
+import { sendReplayBatch } from "../../android/web/src/replays/replays.js";
 const bytes = gzipSync(
   JSON.stringify({
     format: "ygo-replay",

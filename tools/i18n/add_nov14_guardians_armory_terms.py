@@ -4,7 +4,8 @@ the opponent's card effects, so your own Equip Spells can still target it (Disco
 The relic had no translations before. Existing translations are never overwritten. Run once; re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

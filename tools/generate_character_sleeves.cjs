@@ -13,7 +13,7 @@ const { chromium } = require("./require-module.cjs").requireModule(
 const root = path.resolve(__dirname, ".."),
   out = path.join(root, "assets/sleeves");
 const content = JSON.parse(
-  fs.readFileSync(path.join(root, "android/web/content.json"), "utf8"),
+  fs.readFileSync(path.join(root, "android/web/public/content.json"), "utf8"),
 );
 const packArt = JSON.parse(
   fs.readFileSync(path.join(root, "data/character-pack-art.json"), "utf8"),

@@ -1,12 +1,12 @@
 // Prompts for relics that ask for a choice when acquired: Relic Picker, Card Picker, Name Changer and the weighted relics.
 // The run holds the pending choice (choice_relics.py); these only draw it. Lists stay short so typing stays smooth.
-import { safe } from "./experience-ui.js";
+import { safe } from "../packs/experience-ui.js";
 import { fusionHint, pureChaosMarkup } from "./relic-inspect.js";
-import { cardMatchesQuery, localCardText, foldSearch } from "./i18n.js";
+import { cardMatchesQuery, localCardText, foldSearch } from "../core/i18n.js";
 // Randomized cards (Random Pack) are not real cards: the Card Picker never offers them (Discord, 2026-11-17).
-import { isRandomId } from "./collector-rules.js";
+import { isRandomId } from "../collector/collector-rules.js";
 // 50K survey, Dec 10: the deck editor's filters, and the chosen card's text under the list.
-import { searches, searchButton, matchesSearch } from "./card-search.js";
+import { searches, searchButton, matchesSearch } from "../cards/card-search.js";
 
 const ANCIENT_TREASURE = 190000050,
   RESULTS = 60;

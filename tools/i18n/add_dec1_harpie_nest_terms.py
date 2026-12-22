@@ -2,7 +2,8 @@
 survives once per turn. New relic text in 8 languages (wording follows the old translations). Never overwrites; reruns
 change nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

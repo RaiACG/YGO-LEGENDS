@@ -1,16 +1,16 @@
 // Run History playback: rebuilds a stored duel from its start and replays the recorded core responses
 // on the Watch CPU duel board. The core is deterministic, as duel resume already relies on.
 import { CPUViewer } from "./cpu-viewer.js";
-import { loadDuelResources } from "./engine.js";
-import { MobileDuel } from "./duel.js";
+import { loadDuelResources } from "../engine/engine.js";
+import { MobileDuel } from "../engine/duel.js";
 import { installRandomCards } from "./replays.js";
-import { replayVersion } from "./replay-version.js";
-import { relicArtwork, relicImage } from "./ui-art.js";
+import { replayVersion } from "../generated/replay-version.js";
+import { relicArtwork, relicImage } from "../cosmetics/ui-art.js";
 import {
   curseIconFile,
   curseStacks,
   curseCountBadge,
-} from "./experience-ui.js";
+} from "../packs/experience-ui.js";
 const esc = (s) =>
   String(s ?? "").replace(
     /[&<>"']/g,

@@ -5,16 +5,16 @@
 // main thread) and stop under reduced motion and Performance Mode. Compatibility mode never moves
 // board elements. Callers keep their own pacing: nothing here blocks a duel cue.
 import { shake, wallMs as wall } from "./duel-motion.js";
-import { assetURL } from "./startup-assets.js";
-import { effectOn } from "./effect-options.js";
+import { assetURL } from "../core/startup-assets.js";
+import { effectOn } from "../ui/effect-options.js";
 import {
   rewardWeight,
   rewardTextSpot,
   rewardTier,
-} from "./reward-text-layout.js";
-import { pageRect, pageWidth, pageHeight } from "./ui-zoom.js";
+} from "../rewards/reward-text-layout.js";
+import { pageRect, pageWidth, pageHeight } from "../ui/ui-zoom.js";
 // ATK and damage numbers show ∞ at the 1,000,000 cap (stat-cap.js, 2026-12-01).
-import { statText } from "./stat-cap.js";
+import { statText } from "../engine/stat-cap.js";
 
 const html = document.documentElement;
 const prefs = () => {

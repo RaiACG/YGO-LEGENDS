@@ -1,4 +1,4 @@
-import { pageZoom, pageWidth, pageHeight } from "./ui-zoom.js";
+import { pageZoom, pageWidth, pageHeight } from "../ui/ui-zoom.js";
 // One finite entrance at a time; cancellation never leaves an input blocker behind.
 let active, finishHidden;
 export function cancelCharacterEntrance() {

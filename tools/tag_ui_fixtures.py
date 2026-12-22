@@ -1,10 +1,16 @@
-"""Tag screen fixtures from a real TagCampaign, for android/test_tag_offline_ui.cjs. Usage: tag_ui_fixtures.py <out.json>"""
+"""Tag screen fixtures from a real TagCampaign, for _legacy/tests/android/test_tag_offline_ui.cjs. Usage: tag_ui_fixtures.py <out.json>"""
 
-import sys, json, uuid
+import json
+import sys
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 import storage
 from tag_campaign import TagCampaign
 

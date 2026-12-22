@@ -2,7 +2,8 @@
 Terms follow docs/i18n/TERMS.md: shadow relics (never cursed), fused relics, Tag Duels, Draft Duels.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -2,7 +2,8 @@
 stays as it is everywhere. Never overwrites an existing translation (a name that is also a card name keeps that entry).
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

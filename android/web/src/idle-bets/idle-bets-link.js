@@ -7,7 +7,7 @@
 // over all runs, then bets placed) is kept, and a device whose save is replaced keeps its old one under BEFORE_LINK_KEY.
 // A Reset on a linked device starts a new generation (epoch) of the link's save, so the other devices follow the reset.
 // mobile.js loads this module only on linked devices; the standalone has no device linking.
-import { cloudKeys, sealSave, openSave } from "./device-backup.js";
+import { cloudKeys, sealSave, openSave } from "../platform/device-backup.js";
 
 // idle-bets-model.js SAVE_KEY and idle-bets-cloud.js SAVE_FORMAT (not imported, so the menu never loads the minigame).
 export const SAVE_KEY = "ygo-duel-bets-v1",

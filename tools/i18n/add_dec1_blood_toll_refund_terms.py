@@ -4,7 +4,8 @@ The full text and the benefit half the shadow relic screen shows on its own (exp
 languages, worded like the relic's existing translations (pt says PV). Existing translations are never overwritten. Run once;
 running it again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

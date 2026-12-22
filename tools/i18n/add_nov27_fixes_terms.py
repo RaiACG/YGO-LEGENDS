@@ -1,7 +1,8 @@
 """Nov 27 Discord/flag fixes in all 8 languages: the fixed-count material picker count, the outdated WebView2 notice
 (online-status.js) and the booster window's ★ count. Never overwrites a translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

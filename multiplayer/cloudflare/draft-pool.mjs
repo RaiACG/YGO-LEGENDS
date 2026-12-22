@@ -2,7 +2,7 @@ import catalog from "./draft-catalog.json" with { type: "json" };
 import draftRelics from "./draft-relics.json" with { type: "json" };
 import draftFusions from "./draft-fusions.json" with { type: "json" };
 import cards from "./collector-cards.json" with { type: "json" };
-import { isExtraDeckCard } from "../../android/web/extra-deck.js";
+import { isExtraDeckCard } from "../../android/web/src/engine/extra-deck.js";
 const byId = new Map(cards.map((c) => [c.id, c]));
 const pick = (xs, random) => xs[Math.floor(random() * xs.length)];
 // over: the pack's own rarity_weights (e.g. Sanctuary in the Sky x3), on top of the card's global weight, as in

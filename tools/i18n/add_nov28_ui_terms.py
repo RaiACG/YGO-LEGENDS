@@ -5,7 +5,8 @@ Challenge LV2+ curse texts (curseDescription) and Final Message's text had none 
 language, reusing each table's wording for the full texts. Never overwrites a translation.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

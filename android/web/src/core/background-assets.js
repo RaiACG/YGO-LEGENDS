@@ -1,5 +1,5 @@
 import { downloadBlob } from "./asset-download.js";
-import { duelScenes } from "./opponent-backgrounds.js";
+import { duelScenes } from "../cosmetics/opponent-backgrounds.js";
 // Fixed set of compressed background files, preloaded once at startup.
 // Only the visible scene creates a video decoder; no hidden players are retained.
 const loaded = new Map(),

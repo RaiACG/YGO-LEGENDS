@@ -1,6 +1,7 @@
 """Randomized card button labels from randomizer.py ACTS (2026-11-19 release). Never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

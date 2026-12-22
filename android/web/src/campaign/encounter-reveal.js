@@ -1,12 +1,12 @@
-import { freeJarUse, revealPrice } from "./jar-relics.js";
+import { freeJarUse, revealPrice } from "../relics/jar-relics.js";
 import { isBossRound, duelTier } from "./run-shape.js";
-import { rewardIcon } from "./reward-icons.js";
-import { coinLabel } from "./coin-label.js";
-import { isFavouritePack } from "./pack-favourites.js";
-import { pageRect } from "./ui-zoom.js";
-import { relicImage } from "./ui-art.js";
-import { modBossIntro, showModBossIntro, INTRO_MS } from "./mod-boss-intro.js";
-import { packStarMark } from "./card-marks.js";
+import { rewardIcon } from "../rewards/reward-icons.js";
+import { coinLabel } from "../shop/coin-label.js";
+import { isFavouritePack } from "../packs/pack-favourites.js";
+import { pageRect } from "../ui/ui-zoom.js";
+import { relicImage } from "../cosmetics/ui-art.js";
+import { modBossIntro, showModBossIntro, INTRO_MS } from "../mods/mod-boss-intro.js";
+import { packStarMark } from "../cards/card-marks.js";
 // Favourite packs show a star on the opponent's guaranteed pack (Discord, Nov 15: players opened each pack to check).
 export const favouriteMark = (id) =>
   isFavouritePack(id)

@@ -1,8 +1,8 @@
 // Duel runner for the phone deck sim: the game's MobileDuel and the PC tool's duel loop
 // (sim_shared.mjs playPairing), so a phone duel plays exactly like a PC one. Used inside
 // sim-worker.js, and on the page itself when this WebView cannot start workers.
-import { MobileDuel } from "./duel.js";
-import { shuffleCPUDeck } from "./cpu-deck-model.js";
+import { MobileDuel } from "./src/engine/duel.js";
+import { shuffleCPUDeck } from "./src/ai/cpu-deck-model.js";
 import { playGame, playPairing } from "./sim_shared.mjs";
 
 // Sync request, so a script can load in the middle of a duel (the core asks for it synchronously).

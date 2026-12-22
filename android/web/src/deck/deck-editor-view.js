@@ -9,8 +9,8 @@ import {
   attributeOrder,
   statOrder,
   deckStatsKey,
-} from "./feedback-ui.js";
-import { shinyFoil } from "./shiny-cards.js";
+} from "../relics/feedback-ui.js";
+import { shinyFoil } from "../cosmetics/shiny-cards.js";
 import {
   searches,
   matchesSearch,
@@ -24,7 +24,7 @@ import {
   deckSplitColumns,
   isExtraDeckCard,
   splitCounts,
-} from "./card-search.js";
+} from "../cards/card-search.js";
 import {
   DEFAULT_DECK_SORT,
   DEFAULT_DECK_STATUS,
@@ -37,7 +37,7 @@ import {
   steadyStackOrder,
 } from "./deck-stacks.js";
 import { pagedGrid } from "./deck-paging.js";
-import { cardMarkVersion, noMarksLast, yesMarksFirst } from "./card-marks.js";
+import { cardMarkVersion, noMarksLast, yesMarksFirst } from "../cards/card-marks.js";
 import {
   deckBarRow,
   deckBarFiltered,

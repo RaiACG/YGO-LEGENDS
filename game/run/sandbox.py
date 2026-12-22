@@ -5,8 +5,15 @@ replay, coin or achievement is written. This module only builds the duel's relic
 do (draft_relics.duel_setup), and the list of relics the sandbox offers (shipped in content.json as sandboxRelics).
 """
 
-import json, random, re
-import content, passives, approved_relics as ar, relic_fusions, draft_relics
+import json
+import random
+import re
+
+import approved_relics as ar
+import content
+import draft_relics
+import passives
+import relic_fusions
 
 # Relics per side. Duplicates are not offered.
 LIMIT = 30

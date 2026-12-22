@@ -1,5 +1,5 @@
 // DNA Surgery uses the original deck composition, never the opponent's hidden cards.
-import { OcgRace } from "./vendor/package/dist/index.js";
+import { OcgRace } from "../../vendor/package/dist/index.js";
 export function dnaSurgeryRace(e, p, L, available) {
   const races = [
     ...new Set(

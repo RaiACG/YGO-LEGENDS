@@ -4,7 +4,8 @@ themes and Types, with the count of matching cards on each pack). All 8 language
 translation. Rerun tools/i18n/add_nov18_pack_summary_terms.mjs afterwards: the pack summaries name the new themes.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

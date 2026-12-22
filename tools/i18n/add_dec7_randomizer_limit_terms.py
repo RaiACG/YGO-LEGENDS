@@ -3,7 +3,8 @@ writes "Level 2 or lower Spellcaster monster" and "monster with 1500 or less ATK
 so these clauses are new in the clause table (data/i18n/random/<lang>.json). Existing translations are never replaced.
   python/python.exe -B tools/i18n/add_dec7_randomizer_limit_terms.py"""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

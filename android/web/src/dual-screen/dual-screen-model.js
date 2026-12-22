@@ -216,7 +216,7 @@ export function formatSnapshot(c) {
 }
 
 // The second screen's own texts (dual-screen-panel.html/.js). The game sends their translations with each update
-// (dual-screen-host.js), so the panel needs no dictionary of its own. android/test_dual_screen_web.mjs checks this list
+// (dual-screen-host.js), so the panel needs no dictionary of its own. _legacy/tests/android/test_dual_screen_web.mjs checks this list
 // against the panel's L()/F() calls and data-label attributes.
 export const PANEL_TEXT = [
   "Second screen",

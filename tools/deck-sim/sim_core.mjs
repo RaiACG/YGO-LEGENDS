@@ -36,7 +36,7 @@ export const ROOT = path.resolve(HERE, "..", "..");
 export const SETTINGS_FILE = path.join(HERE, "settings.json");
 export const DEFAULT_SETTINGS = {
   // true: read the campaign's active opponent decks (Python content + data/decks/*.ydk) on every run.
-  // false: use the packaged catalog in android/web/content.json (what the last build shipped).
+  // false: use the packaged catalog in android/web/public/content.json (what the last build shipped).
   useActiveGameDecks: true,
   // Full list only: also play the Tier 4 (Endless) pool, its 55 decks against each other (user, 2026-11-24).
   includeTier4: false,
@@ -101,7 +101,7 @@ export function loadOpponentDecks(settings, { tier4 = false } = {}) {
     };
   }
   const meta = JSON.parse(
-    fs.readFileSync(path.join(ROOT, "android", "web", "content.json"), "utf8"),
+    fs.readFileSync(path.join(ROOT, "android", "web", "public", "content.json"), "utf8"),
   );
   const decks = [];
   for (const [id, rows] of Object.entries(meta.cpuWatchDecks || {}))
@@ -129,12 +129,12 @@ export function loadOpponentDecks(settings, { tier4 = false } = {}) {
         extra: row.extra || [],
       });
     }
-  return { source: "packaged catalog (android/web/content.json)", decks };
+  return { source: "packaged catalog (android/web/public/content.json)", decks };
 }
 
 export function cardCatalog() {
   const meta = JSON.parse(
-    fs.readFileSync(path.join(ROOT, "android", "web", "content.json"), "utf8"),
+    fs.readFileSync(path.join(ROOT, "android", "web", "public", "content.json"), "utf8"),
   );
   return new Map(
     [...(meta.cards || []), ...(meta.tokenCards || [])].map((card) => [
@@ -156,7 +156,7 @@ function checkDecks(decks, catalog) {
     for (const id of [...deck.main, ...deck.extra]) {
       if (!catalog.has(Number(id)))
         throw new Error(
-          `${deck.character} T${deck.tier} (${deck.deckId}) has card ${id}, which android/web/content.json does not know. Rebuild content.json first.`,
+          `${deck.character} T${deck.tier} (${deck.deckId}) has card ${id}, which android/web/public/content.json does not know. Rebuild content.json first.`,
         );
     }
 }
@@ -179,7 +179,7 @@ function scriptsFor(decks) {
   return pruneScripts(
     JSON.parse(
       fs.readFileSync(
-        path.join(ROOT, "android", "web", "scripts.json"),
+        path.join(ROOT, "android", "web", "public", "scripts.json"),
         "utf8",
       ),
     ),

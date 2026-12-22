@@ -1,5 +1,5 @@
 """Card pictures for the Moth LV line (user design, 2026-11-23): Moth LV1/LV2/LV6/LV8, Cocoon of Evolution - S and
-the Moth Token. Each is put together from real scans the way android/web/randomized-card-art.js draws randomized
+the Moth Token. Each is put together from real scans the way android/web/src/cards/randomized-card-art.js draws randomized
 cards (same layout fractions): a donor of the right frame, Level and Attribute gives the frame, stars and orb; the
 moth card gives the illustration; the name, type line, text and ATK/DEF are painted over and written fresh. No rainbow
 marks: these are custom cards, not randomized ones. The Moth Token is Petit Moth turned into a token card (user).
@@ -9,6 +9,7 @@ Usage: python tools/make_moth_lv_card_art.py   (writes assets/cards/<id>.jpg; ca
 
 import json
 from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]

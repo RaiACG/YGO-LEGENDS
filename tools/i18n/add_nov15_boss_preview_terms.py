@@ -2,7 +2,8 @@
 Uses each language's existing words for boss, curse, duel and loop. Existing translations are never overwritten;
 re-running changes nothing."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

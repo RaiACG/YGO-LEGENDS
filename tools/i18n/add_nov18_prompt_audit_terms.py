@@ -8,7 +8,8 @@ in the other languages, found with tools/i18n/check_coverage.mjs and the extract
 Never overwrites an existing translation. Run through tools/safe_write.py (Errno 22), then tools/i18n/build_bundles.py.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

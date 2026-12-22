@@ -4,12 +4,19 @@ starter deck (one tutorial deck per opening opponent), 1-3 the run tiers, 4 the 
 Collectors). Also prints the starting relic of every playable character and loadout. Output: JSON on stdout.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import campaign as g, content, encounters
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
+import campaign as g
+import content
+import encounters
 from deck_files import read
 
 decks = []

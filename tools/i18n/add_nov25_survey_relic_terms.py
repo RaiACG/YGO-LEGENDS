@@ -2,7 +2,9 @@
 Strikes. Name and text in all 8 languages, plus the catalog rows. Card names follow data/i18n/cards/<lang>.json.
 Never overwrites an existing translation."""
 
-import json, re, runpy
+import json
+import re
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

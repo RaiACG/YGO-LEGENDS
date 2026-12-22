@@ -3,7 +3,8 @@ in all 8 languages. Made from the translation of Mokuba's previous summary, whic
 language's own Type and archetype words (the same words its other summaries use). Never overwrites a translation.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -13,17 +14,20 @@ SUPPORT = (
     "Support: Ritual Summoning, Fusion Summoning, removal and control, LP recovery, card draw, Equip Spells, Staples. "
     "{0} different cards. Click to inspect."
 )
-summary = (
-    lambda types, archetypes: f'Main monster types: {", ".join(types)}. Archetypes: {", ".join(archetypes)}. {SUPPORT}'
+summary = lambda types, archetypes: (
+    f"Main monster types: {', '.join(types)}. Archetypes: {', '.join(archetypes)}. {SUPPORT}"
 )
-OLD_TYPES, OLD_ARCHETYPES = ["Dragon", "Aqua", "Spellcaster"], [
-    "Archfiend",
-    "Blue-Eyes",
-    "Horus LV",
-    "Red-Eyes",
-    "Toon",
-    "Union",
-]
+OLD_TYPES, OLD_ARCHETYPES = (
+    ["Dragon", "Aqua", "Spellcaster"],
+    [
+        "Archfiend",
+        "Blue-Eyes",
+        "Horus LV",
+        "Red-Eyes",
+        "Toon",
+        "Union",
+    ],
+)
 NEW = [
     (["Dragon", "Thunder", "Aqua"], OLD_ARCHETYPES),  # DRAFT-MOKUBA-KAIBA
     (["Fairy", "Dragon", "Spellcaster"], ["Archfiend", "Harpie", "Red-Eyes", "Spirit"]),
@@ -42,8 +46,9 @@ def main():
             for s in (", ", "、", "，")
             if s.join(word(w) for w in OLD_TYPES) in template
         )
-        old_types, old_archetypes = sep.join(word(w) for w in OLD_TYPES), sep.join(
-            word(w) for w in OLD_ARCHETYPES
+        old_types, old_archetypes = (
+            sep.join(word(w) for w in OLD_TYPES),
+            sep.join(word(w) for w in OLD_ARCHETYPES),
         )
         assert template.count(old_types) == 1 and template.count(old_archetypes) == 1, (
             lang,

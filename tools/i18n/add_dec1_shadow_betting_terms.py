@@ -3,7 +3,8 @@ Automation upgrades, and the win range on boards. Strings live in the shadow-bet
 come from the branch session's sb-dec1-strings.json, copied here. Existing translations are never overwritten. Run once;
 running it again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -4,11 +4,18 @@ translations, the new first sentence follows Metal Coating's wording with each l
 (data/i18n/cards). Never overwrites an existing translation. Pass a folder to write into another copy of data/i18n.
 """
 
-import json, re, runpy, sys
+import json
+import re
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 runpy.run_path(str(ROOT / "tools/safe_write.py"))["install"]()
 import relic_fusions
 

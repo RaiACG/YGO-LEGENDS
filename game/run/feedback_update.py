@@ -85,9 +85,8 @@ def ritual_curse_block(deck, challenge_level=0):
         return set()
     import campaign
 
-    ritual_spell = (
-        lambda cid: campaign.BY_ID.get(cid, {}).get("data", {}).get("type", 0) & 0x82
-        == 0x82
+    ritual_spell = lambda cid: (
+        campaign.BY_ID.get(cid, {}).get("data", {}).get("type", 0) & 0x82 == 0x82
     )
     return {"no_specials"} if any(ritual_spell(cid) for cid in deck) else set()
 
@@ -110,10 +109,9 @@ CLASHES = {
 def draw_curses(
     rng, count, challenge_level=0, existing=(), distinct=False, excluded=()
 ):
-    from content import CURSES
-
     # Curses a mod removes are never drawn (mod_hooks.REMOVED_CURSES); mod curses are in CURSES like the game's.
     import mod_hooks
+    from content import CURSES
 
     if mod_hooks.REMOVED_CURSES:
         excluded = set(excluded) | mod_hooks.REMOVED_CURSES
@@ -185,7 +183,7 @@ def type_script(run):
         return ""
     return f"""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_CHANGE_RACE)
 e:SetTargetRange(LOCATION_ALL,0) e:SetTarget(function(e,c) return c:IsMonster() end)
-e:SetValue({RACE_VALUES[run['monster_type']]}) Duel.RegisterEffect(e,0) end"""
+e:SetValue({RACE_VALUES[run["monster_type"]]}) Duel.RegisterEffect(e,0) end"""
 
 
 def opponent_relic(run):
@@ -201,14 +199,15 @@ def opponent_relic(run):
         and "opponent_cards" not in run
     ):
         return None
-    from content import CHARACTERS, ART_INFO
-    import campaign as g
     from collections import Counter
+
+    import campaign as g
+    from content import ART_INFO, CHARACTERS
 
     # Use the opponent's actual deck, including opponents without playable variants.
     try:
-        from content import opponent_record
         import endless
+        from content import opponent_record
 
         deck = (
             endless.encore_record(run)
@@ -267,4 +266,4 @@ def opponent_script(run):
     condition = f"c:IsRace({mask})" if mask else "true"
     return f"""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_UPDATE_ATTACK)
 e:SetTargetRange(LOCATION_MZONE,0) e:SetTarget(function(e,c) return {condition} end)
-e:SetValue({info['amount']}) Duel.RegisterEffect(e,1) end"""
+e:SetValue({info["amount"]}) Duel.RegisterEffect(e,1) end"""

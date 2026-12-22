@@ -2,7 +2,7 @@
 // for an opponent shows a picture and a line in the boss reveal (encounter-reveal.js) once the reel lands, and plays a
 // sound. Python resolves the opponent refs (mod_events.ui_data -> content.modBossIntros). Boss music is elsewhere.
 import { modAssetURL } from "./mod-loader.js";
-import * as juice from "./juice.js";
+import * as juice from "../duel/juice.js";
 
 export const INTRO_MS = 2200;
 const url = (path) => modAssetURL(path) || "";

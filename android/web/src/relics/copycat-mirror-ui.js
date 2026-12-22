@@ -1,7 +1,7 @@
 // Copycat Mirror (fused relic, user Dec 11): before each Duel the player chooses 1 other relic it copies for that Duel.
 // The same rules as relics_dec10_b.pending: each other owned relic once, never a mirror, Blank Relic, a run-wide deck
 // rule or a choice relic; one option needs no question (the server takes it). The pick is sent as 'relic-card'.
-import { safe } from "./experience-ui.js";
+import { safe } from "../packs/experience-ui.js";
 
 const KEY = "copycat_mirror";
 const NOT_COPIED = new Set([

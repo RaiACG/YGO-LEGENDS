@@ -2,8 +2,8 @@
 // every screen. It opens this panel, which does to your own run what the developer room tool does to a live room
 // (tools/room-admin): coins, run LP, duel LP, cards to hand or deck, relics and curses. No messages or emotes.
 // Solo runs, and the host in Tag Duels. The panel is built only when opened, so it costs nothing otherwise.
-import { relicImage } from "./ui-art.js";
-import { curseIconFile } from "./experience-ui.js";
+import { relicImage } from "../cosmetics/ui-art.js";
+import { curseIconFile } from "../packs/experience-ui.js";
 
 const esc = (v) =>
   String(v ?? "").replace(

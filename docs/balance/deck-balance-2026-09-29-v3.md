@@ -402,6 +402,6 @@ Spirit/Creature Swap synergy replaces upkeep and an off-theme body; retain the o
 
 Project evidence: `temp/deck-rebalance-v3/` contains both raw paired runs, job lists, rankings, baseline snapshots and SHA256 manifest. Earlier benchmark directories are preserved.
 
-Run the fixed-seed regression with `node android/test_trap_return.mjs`. The existing benchmark worker accepts `--content` to select the preserved baseline content. Use fresh output paths when validating another revision.
+Run the fixed-seed regression with `node _legacy/tests/android/test_trap_return.mjs`. The existing benchmark worker accepts `--content` to select the preserved baseline content. Use fresh output paths when validating another revision.
 
-Core diagnosis was checked against the bundled source’s `Processors::Adjust` control-return retry and `Processors::GetControl` zone checks/rule-destruction fallback. The compatibility fix is in `android/web/trap-return-compat.js`; `android/web/engine.js` loads it per duel.
+Core diagnosis was checked against the bundled source’s `Processors::Adjust` control-return retry and `Processors::GetControl` zone checks/rule-destruction fallback. The compatibility fix is in `android/web/src/engine/trap-return-compat.js`; `android/web/src/engine/engine.js` loads it per duel.

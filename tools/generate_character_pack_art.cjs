@@ -6,7 +6,7 @@ const { chromium } = require("./require-module.cjs").requireModule(
 );
 const root = path.resolve(__dirname, "..");
 const content = JSON.parse(
-  fs.readFileSync(path.join(root, "android/web/content.json"), "utf8"),
+  fs.readFileSync(path.join(root, "android/web/public/content.json"), "utf8"),
 );
 const themes = {
   "Yami Yugi": "#ac79d8",

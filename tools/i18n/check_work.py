@@ -4,7 +4,9 @@ Usage: python tools/i18n/check_work.py <work dir> <lang>
 Reads <work>/<lang>/chunk-NN.json and out-NN.json; prints problems and exits 1 if any.
 """
 
-import json, re, sys
+import json
+import re
+import sys
 from pathlib import Path
 
 work, lang = Path(sys.argv[1]), sys.argv[2]
@@ -26,10 +28,10 @@ for chunk in sorted(folder.glob("chunk-*.json")):
         total += 1
         t = done.get(e["en"])
         if not isinstance(t, str) or not t.strip():
-            problems.append(f'{out.name}: missing or empty: {e["en"][:70]}')
+            problems.append(f"{out.name}: missing or empty: {e['en'][:70]}")
         elif slots(t) != slots(e["en"]):
             problems.append(
-                f'{out.name}: placeholders {slots(e["en"])} -> {slots(t)}: {e["en"][:70]}'
+                f"{out.name}: placeholders {slots(e['en'])} -> {slots(t)}: {e['en'][:70]}"
             )
         elif t == e["en"] and len(e["en"]) > 12 and re.search(r"[a-z]{3}", e["en"]):
             same += 1

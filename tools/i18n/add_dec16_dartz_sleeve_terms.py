@@ -5,7 +5,8 @@ every ui file and in the catalog; the new wording follows each language's "Win 5
 After this, run tools/i18n/build_bundles.py (the release build does). Re-running changes nothing.
 usage: add_dec16_dartz_sleeve_terms.py [root]   (root defaults to the repository)"""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

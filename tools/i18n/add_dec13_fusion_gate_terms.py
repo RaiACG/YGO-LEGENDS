@@ -3,11 +3,18 @@ ja, ko, pt, zh, zh-tw and ar, plus its catalog row. The English key is read from
 sentence keeps its existing translations, and the Fusion Monster wording follows Fusion Weapon's. Never overwrites an
 existing translation. Pass a folder to write into another copy of data/i18n."""
 
-import json, re, runpy, sys
+import json
+import re
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 runpy.run_path(str(ROOT / "tools/safe_write.py"))["install"]()
 import relic_fusions
 

@@ -4,7 +4,7 @@
 // Each result carries a key (mode, room code, duel number and end time or seed). The backend's online-result command
 // (storage.add_online_results) remembers the keys in the profile, so a reconnect, a reload or a repeated poll of the
 // same room never counts a duel twice; the set below only spares the backend repeated calls in one session.
-import { teamOf, roomSize } from "./collector-rules.js";
+import { teamOf, roomSize } from "../collector/collector-rules.js";
 
 export const ONLINE_MODES = Object.freeze([
   ["tag", "Tag Duels"],

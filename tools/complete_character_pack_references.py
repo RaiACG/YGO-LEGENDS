@@ -1,11 +1,17 @@
 """Audit or complete exact named-card references in character packs."""
 
-import json, re, sys
-from pathlib import Path
+import json
+import re
+import sys
 from collections import Counter
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 import campaign as g
 
 

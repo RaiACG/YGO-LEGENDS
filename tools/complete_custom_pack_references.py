@@ -1,12 +1,18 @@
 """Audit or complete custom packs: named-card references and whole archetypes."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 sys.path.insert(0, str(ROOT / "tools"))
-import campaign as g, card_rarity
+import campaign as g
+import card_rarity
 from complete_character_pack_references import references
 
 ANCIENT_TREASURE = 190000050  # Stays exclusive to the All Spells pack.
@@ -111,10 +117,10 @@ if __name__ == "__main__":
         p = next(
             x for x in packs if x["name"] == pack and x["id"].startswith("CUSTOM-")
         )
-        print(f"\n{pack}: +{len(rows)} -> {len(set(p['common']+p['rare']))}")
+        print(f"\n{pack}: +{len(rows)} -> {len(set(p['common'] + p['rare']))}")
         print(
             "; ".join(
-                f"{r['card']}{'*' if r['pool']=='rare' else ''} <{r['requiredBy']}>"
+                f"{r['card']}{'*' if r['pool'] == 'rare' else ''} <{r['requiredBy']}>"
                 for r in rows
             )
         )

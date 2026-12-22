@@ -5,8 +5,8 @@ import { applyPatch, readJSON } from "./mod-format.js";
 import { patchEventFiles } from "./mod-events-merge.js";
 import { attachCpuHints, cpuHintProblems } from "./mod-cpu.js";
 import { patchSleeveFile, patchCosmeticsContent } from "./mod-cosmetics.js";
-import { ARCHETYPES } from "./archetype-names.js";
-import { isExtraType } from "./extra-deck.js";
+import { ARCHETYPES } from "../generated/archetype-names.js";
+import { isExtraType } from "../engine/extra-deck.js";
 
 const decoder = new TextDecoder(),
   utf8 = (b) => decoder.decode(b).replace(/^﻿/, "");
@@ -1050,7 +1050,7 @@ export function addToDeck(text, id, copies, section) {
 }
 
 // ---- The interface's content.json ------------------------------------------------------------------------------------
-// The shop screen's looks of every mod's shop.json "ui" (android/web/mod-shop-ui.js draws them): later mods' values win,
+// The shop screen's looks of every mod's shop.json "ui" (android/web/src/mods/mod-shop-ui.js draws them): later mods' values win,
 // "hide" lists add up.
 const SHOP_HIDE = [
   "reroll",

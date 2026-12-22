@@ -1,11 +1,12 @@
 """Dec 10, mod loader (user): "allow players to choose in which directory their mods are installed". The Mods window's
-folder buttons (android/web/mod-manager.js): "Open mods folder" (never translated before), "Change mods folder…" and
+folder buttons (android/web/src/mods/mod-manager.js): "Open mods folder" (never translated before), "Change mods folder…" and
 "Default mods folder", in every language.
 
 After this, run tools/i18n/build_bundles.py. Existing translations are never overwritten. Re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -1,5 +1,5 @@
 import { purchaseCoins } from "./counter-audio.js";
-import { assetURL } from "./startup-assets.js";
+import { assetURL } from "../core/startup-assets.js";
 import { balancedVolume } from "./audio-balance.js";
 let volume = () => 0,
   voiceVolume = () => 0,

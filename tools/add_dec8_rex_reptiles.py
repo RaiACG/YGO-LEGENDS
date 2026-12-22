@@ -10,7 +10,8 @@ Dinosaur loadout's list stays as it was.
 Usage: python tools/add_dec8_rex_reptiles.py   (re-running changes nothing)
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,9 +73,9 @@ def main():
         for n in LOADOUT["pack_additions"]
         if ids[n] not in pack["common"] and ids[n] not in pack["rare"]
     ]
-    assert (
-        not missing
-    ), f"Not in Rex Raptor's pack (run tools/rework_dec8_rex_pack.py): {missing}"
+    assert not missing, (
+        f"Not in Rex Raptor's pack (run tools/rework_dec8_rex_pack.py): {missing}"
+    )
 
 
 if __name__ == "__main__":

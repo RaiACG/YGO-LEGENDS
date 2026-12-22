@@ -70,6 +70,10 @@ def save(path, data, ensure_ascii):
 
 def main(target):
     sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(ROOT / "game"))
+    import game_path
+
+    game_path.install()
     import campaign as g
 
     name_of = lambda cid: g.BY_ID.get(cid, {}).get("name")

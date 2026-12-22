@@ -3,7 +3,9 @@ Underwood" kept the English name in Italian while the roster says "Bruchido Haga
 contains a character's English name gets that character's own translation (the official names added 2026-11-18/19).
 Only values whose English key also contains that name are touched. Safe to run again."""
 
-import json, runpy, sys
+import json
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -13,7 +15,7 @@ LANGS = ["de", "es", "fr", "it", "ja", "ko", "pt", "zh"]
 
 def main():
     meta = json.loads(
-        (ROOT / "android/web/content.json").read_text(encoding="utf-8-sig")
+        (ROOT / "android/web/public/content.json").read_text(encoding="utf-8-sig")
     )
     names = sorted({c["name"] for c in meta["characters"]}, key=len, reverse=True)
     for lang in LANGS:

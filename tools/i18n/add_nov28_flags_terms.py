@@ -1,8 +1,9 @@
 """Nov 28 behaviour-flag additions in all 8 languages: effect names the card database leaves blank (Second Goblin's
-position change and Kiryu's direct attack, android/web/engine.js EFFECT_TEXT). Never overwrites a translation.
+position change and Kiryu's direct attack, android/web/src/engine/engine.js EFFECT_TEXT). Never overwrites a translation.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

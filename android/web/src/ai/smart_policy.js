@@ -4,7 +4,7 @@ import { coinSpellValue } from "./custom-card-policy.js";
 import { acceptedReplayRules } from "./replay-rules.js";
 import { deckPolicy } from "./deck_policy.js";
 import { cpuHints, hasCpuHints } from "./cpu-hints.js";
-import { STAT_CAP } from "./stat-cap.js";
+import { STAT_CAP } from "../engine/stat-cap.js";
 import { humanRule, ruleFired, humanTimingHold } from "./human-rules.js";
 // Shared vintage policy. Adapted decision principles from the supplied Classic2004SmartExecutor
 // and WindBot DefaultExecutor; see data/ai-source for attribution and the original source.

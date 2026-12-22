@@ -1,12 +1,12 @@
 """Freeze the 50K player survey's results into the client for the results reveal (user, 2026-12-12: "work on a higher
 or lower minigame based on the results of this survey for the next update as a part of the reveal of who won what").
-android/web/survey-50k-results.js reads the file this writes; nothing is fetched from a server in the game.
+android/web/src/survey/survey-50k-results.js reads the file this writes; nothing is fetched from a server in the game.
 
 Usage:
   python -B tools/survey_50k_results_snapshot.py                 download every answer from the stats Worker
   python -B tools/survey_50k_results_snapshot.py answers.csv     build from a CSV (tools/export_survey.mjs --50k)
 
-Writes android/web/survey-50k-results.json: per question the English answer names and how many players picked each,
+Writes android/web/public/survey-50k-results.json: per question the English answer names and how many players picked each,
 the number of players, the places (ISO codes), and how many answers asked for each of the most popular wish themes
 (tools/survey_report.py WISH_THEMES, the same rules as the results site's "Most asked-for things" chart). Free-text
 wishes are never copied, nor response IDs, times or anything else about one player. Places with fewer than MIN_PLACE
@@ -14,7 +14,11 @@ players are listed by code only, without a count. Also copies tools/survey-map.j
 Rerun it right after the stats Worker closes the survey (SURVEY_50K_CLOSED) so the snapshot holds every answer.
 """
 
-import csv, io, json, shutil, sys
+import csv
+import io
+import json
+import shutil
+import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,8 +34,8 @@ from safe_write import (
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "android/web"
-OUT = WEB / "survey-50k-results.json"
-MAP_SOURCE, MAP_OUT = ROOT / "tools/survey-map.json", WEB / "survey-map.json"
+OUT = WEB / "public" / "survey-50k-results.json"
+MAP_SOURCE, MAP_OUT = ROOT / "tools/survey-map.json", WEB / "public" / "survey-map.json"
 QUESTIONS = [key for key, _ in survey_report.QUESTIONS]
 # Places with fewer players are listed without a count (the map tints them as "1 player"; the minigame leaves them
 # out: user, 2026-12-12: "ignore countries with only 1 player").
@@ -54,7 +58,7 @@ LEFT_OUT = {"Soul Hunter"}
 
 def known_names():
     """Every English name the game can show a picture for (characters, relics), to flag answers it no longer knows."""
-    content = json.loads((WEB / "content.json").read_text(encoding="utf8"))
+    content = json.loads((WEB / "public" / "content.json").read_text(encoding="utf8"))
     names = {c["name"] for c in content.get("characters", []) if c and c.get("name")}
     names |= {row[0] for row in content.get("artifacts", {}).values()}
     return names
@@ -129,7 +133,7 @@ def main():
     )
     shutil.copyfile(MAP_SOURCE, MAP_OUT)
     print(
-        f'Wrote {OUT.relative_to(ROOT)} ({data["players"]} players, {OUT.stat().st_size // 1024} KB) and {MAP_OUT.relative_to(ROOT)}'
+        f"Wrote {OUT.relative_to(ROOT)} ({data['players']} players, {OUT.stat().st_size // 1024} KB) and {MAP_OUT.relative_to(ROOT)}"
     )
     for key, name, n in dropped:
         print(
@@ -138,7 +142,7 @@ def main():
     for key in QUESTIONS:
         q = data["questions"][key]
         print(
-            f'  {key}: {q["answered"]} answers, {len(q["counts"])} picked, top: '
+            f"  {key}: {q['answered']} answers, {len(q['counts'])} picked, top: "
             + ", ".join(f"{n} {c}" for n, c in q["counts"][:3])
         )
         unknown = [
@@ -146,14 +150,14 @@ def main():
         ]
         if unknown:
             print(
-                f'    not in content.json (no picture or translation): {", ".join(unknown)}'
+                f"    not in content.json (no picture or translation): {', '.join(unknown)}"
             )
     p = data["places"]
     print(
-        f'  places: {p["answered"]} answers, {len(p["top"])} with {MIN_PLACE}+ players, {len(p["few"])} with fewer'
+        f"  places: {p['answered']} answers, {len(p['top'])} with {MIN_PLACE}+ players, {len(p['few'])} with fewer"
     )
     # The places question draws each place's own outline (tools/survey_quiz_shapes.py, run after this).
-    shapes_file = WEB / "survey-50k-shapes.json"
+    shapes_file = WEB / "public" / "survey-50k-shapes.json"
     own = (
         json.loads(shapes_file.read_text(encoding="utf8"))["shapes"]
         if shapes_file.exists()
@@ -164,7 +168,7 @@ def main():
             "  places without an outline: run tools/survey_quiz_shapes.py <ne_10m_admin_0_countries.geojson>"
         )
     print(
-        f'  wish themes ({data["wishes"]["answered"]} wishes): '
+        f"  wish themes ({data['wishes']['answered']} wishes): "
         + "; ".join(f"{label} {n}" for label, n in data["wishes"]["themes"])
     )
 

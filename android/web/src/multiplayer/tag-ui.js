@@ -1,11 +1,11 @@
-import { rewardIcon } from "./reward-icons.js";
+import { rewardIcon } from "../rewards/reward-icons.js";
 import {
   loadoutCharacter,
   loadoutUnlocked,
   loadoutSelector,
-} from "./loadouts.js";
-import { RANDOM_PACK } from "./random-cards.js";
-import { relicEyeIcon } from "./relic-eye-icon.js";
+} from "../campaign/loadouts.js";
+import { RANDOM_PACK } from "../cards/random-cards.js";
+import { relicEyeIcon } from "../relics/relic-eye-icon.js";
 import {
   floppyIcon,
   deckSlots,
@@ -14,7 +14,7 @@ import {
   withSlot,
   deckSlotsMarkup,
   saveOverMarkup,
-} from "./deck-slots.js";
+} from "../deck/deck-slots.js";
 import {
   randomCharacterButton,
   pickRandomCharacter,
@@ -24,8 +24,8 @@ import {
   deckCardMarkup,
   deckStats,
   attributeOrder,
-} from "./feedback-ui.js";
-import { bountyBanner } from "./bounty-banner.js";
+} from "../relics/feedback-ui.js";
+import { bountyBanner } from "../campaign/bounty-banner.js";
 import {
   deckOrder,
   deckToolbar,
@@ -33,8 +33,8 @@ import {
   wireDeckToolbar,
   resetDeckFilters,
   updateDeckSplit,
-} from "./deck-editor-view.js";
-import { revealPrice } from "./jar-relics.js";
+} from "../deck/deck-editor-view.js";
+import { revealPrice } from "../relics/jar-relics.js";
 
 import {
   deckMinimum,
@@ -43,11 +43,11 @@ import {
   overCopyLimit,
   tapLimit,
   copyLimitToast,
-} from "./deck-minimum.js";
-import { tapIntent, applyTaps, steadyTap } from "./deck-stacks.js";
+} from "../deck/deck-minimum.js";
+import { tapIntent, applyTaps, steadyTap } from "../deck/deck-stacks.js";
 
-import { playUISound, playRerollSound } from "./ui-sounds.js";
-import { bossNameVoice } from "./juice.js";
+import { playUISound, playRerollSound } from "../audio/ui-sounds.js";
+import { bossNameVoice } from "../duel/juice.js";
 
 import { roomCodeControl } from "./room-code.js";
 
@@ -55,21 +55,21 @@ import {
   characterEntrance,
   captureCharacterEntrance,
   cancelCharacterEntrance,
-} from "./character-entrance.js";
+} from "../campaign/character-entrance.js";
 
-import { deckReadyFeedback } from "./selection-feedback.js";
+import { deckReadyFeedback } from "../duel/selection-feedback.js";
 
-import { purchaseCoins } from "./counter-audio.js";
+import { purchaseCoins } from "../audio/counter-audio.js";
 
-import { polishShop } from "./presentation-polish.js";
-import { coinLabel } from "./coin-label.js";
+import { polishShop } from "../duel/presentation-polish.js";
+import { coinLabel } from "../shop/coin-label.js";
 
 import {
   rememberedLevel,
   alternateUnlocked,
   unlockedLevel,
-} from "./difficulty-preference.js";
-import { tagModeOptions, canSkipShadow } from "./mod-modes-ui.js";
+} from "../campaign/difficulty-preference.js";
+import { tagModeOptions, canSkipShadow } from "../mods/mod-modes-ui.js";
 
 import {
   encounterPortrait,
@@ -84,18 +84,18 @@ import {
   revealCost,
   revealCostLabel,
   swordsIcon,
-} from "./encounter-reveal.js";
+} from "../campaign/encounter-reveal.js";
 
-import { shopRerollPrice, lastPlayed } from "./experience-ui.js";
+import { shopRerollPrice, lastPlayed } from "../packs/experience-ui.js";
 
-import { isShopUltra, announceShopUltra } from "./shop-ultra.js";
+import { isShopUltra, announceShopUltra } from "../shop/shop-ultra.js";
 
 import {
   curseIcons,
   curseDescription,
   curseInfoMarkup,
   cursedMarkup,
-} from "./experience-ui.js";
+} from "../packs/experience-ui.js";
 
 import {
   savedDeckSort,
@@ -103,7 +103,7 @@ import {
   rememberDeckSort,
   DEFAULT_DECK_SORT,
   DEFAULT_DECK_STATUS,
-} from "./deck-sort-preference.js";
+} from "../deck/deck-sort-preference.js";
 import {
   searches,
   matchesSearch,
@@ -117,16 +117,16 @@ import {
   restoreDeckScroll,
   deckSplitColumns,
   splitStyle,
-} from "./card-search.js";
+} from "../cards/card-search.js";
 
-import { relicImage, relicArtwork } from "./ui-art.js";
+import { relicImage, relicArtwork } from "../cosmetics/ui-art.js";
 import {
   relicCard,
   relicLedger,
   permanentCurseEntries,
   fusionHint,
-} from "./relic-inspect.js";
-import { pendingRelicChoice } from "./choice-relics-ui.js";
+} from "../relics/relic-inspect.js";
+import { pendingRelicChoice } from "../relics/choice-relics-ui.js";
 
 import { TagSession } from "./tag-session.js";
 import {
@@ -135,36 +135,36 @@ import {
   RoomBrowser,
   LIST_REFRESH,
 } from "./room-list.js";
-import { replayVersion } from "./replay-version.js";
-import { roomVersion } from "./mod-loader.js";
+import { replayVersion } from "../generated/replay-version.js";
+import { roomVersion } from "../mods/mod-loader.js";
 import { QuickMatch, deviceQueueId } from "./quick-match.js";
-import * as juice from "./juice.js";
-import * as keeperTalk from "./shopkeeper-talk.js";
-import { ownedBadge } from "./shop-badges.js";
+import * as juice from "../duel/juice.js";
+import * as keeperTalk from "../shop/shopkeeper-talk.js";
+import { ownedBadge } from "../shop/shop-badges.js";
 import {
   isFavouritePack,
   favouritesFirst,
   packStar,
   favouritesInStock,
   favouritesClear,
-} from "./pack-favourites.js";
+} from "../packs/pack-favourites.js";
 import {
   relicLockButton,
   relicLockClass,
   relicBanishButton,
   relicBanishPrice,
   relicBanishRequest,
-} from "./relic-lock.js";
+} from "../relics/relic-lock.js";
 import {
   cardMark,
   nextMark,
   markTile,
   paintMarks,
   packStarMark,
-} from "./card-marks.js";
-import { searchMarks } from "./card-search.js";
-import { isExtraDeckCard } from "./extra-deck.js";
-import { mountRunProgress } from "./run-progress.js";
+} from "../cards/card-marks.js";
+import { searchMarks } from "../cards/card-search.js";
+import { isExtraDeckCard } from "../engine/extra-deck.js";
+import { mountRunProgress } from "../campaign/run-progress.js";
 import {
   mountRunCard,
   copyRunCard,
@@ -173,15 +173,15 @@ import {
   runCardDeckButton,
   offerRunCardDeck,
   toggleRunCardDeck,
-} from "./run-card.js";
-import { assetURL } from "./startup-assets.js";
-import { fitButtonLabels } from "./label-fit.js";
+} from "../campaign/run-card.js";
+import { assetURL } from "../core/startup-assets.js";
+import { fitButtonLabels } from "../shop/label-fit.js";
 import {
   deckKindsMarkup,
   extraDeckMarkup,
   deckTraitsLine,
-} from "./deck-counts.js"; // 50K survey, Dec 10: deckTraitsLine
-import { ownedBefore } from "./pack-opening.js";
+} from "../deck/deck-counts.js"; // 50K survey, Dec 10: deckTraitsLine
+import { ownedBefore } from "../packs/pack-opening.js";
 import { explainOnlineError } from "./online-status.js";
 import { syncOnlineChat, setChatPlace, chatSlot } from "./online-chat.js";
 

@@ -2,11 +2,13 @@
 Never overwrites an existing translation.
 
 "Blue-Eyes White Dragon" is the official card name in each language, read from the card bundles
-(android/web/i18n/<lang>.json, built by tools/i18n/build_bundles.py), so the text quotes exactly what the card shows.
+(android/web/public/i18n/<lang>.json, built by tools/i18n/build_bundles.py), so the text quotes exactly what the card shows.
 The "Blue-Eyes" archetype and the Type, Attribute and phase words follow Twin Eyes', Dragon's Claws' and the other relics'
 existing translations."""
 
-import json, runpy, sys
+import json
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -73,7 +75,7 @@ TEXTS = (
 
 def card_name(lang):
     bundle = json.loads(
-        (ROOT / f"android/web/i18n/{lang}.json").read_text(encoding="utf-8-sig")
+        (ROOT / f"android/web/public/i18n/{lang}.json").read_text(encoding="utf-8-sig")
     )
     name = bundle["cards"][BEWD][0]
     assert name and name != "Blue-Eyes White Dragon", (lang, name)
@@ -82,6 +84,10 @@ def card_name(lang):
 
 def main():
     sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(ROOT / "game"))
+    import game_path
+
+    game_path.install()
     import content
 
     # The keys must be exactly the game's English texts.

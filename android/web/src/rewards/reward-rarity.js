@@ -1,4 +1,4 @@
-import { isUltra } from "./ultra-rarity.js";
+import { isUltra } from "../packs/ultra-rarity.js";
 // Classify deck copies, never roll rewards. Identical cards keep the same tier.
 export function deckRewardRarities(source, card = () => null) {
   const counts = new Map();

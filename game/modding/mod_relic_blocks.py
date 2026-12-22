@@ -15,6 +15,7 @@ a way to be Special Summoned, the game's own method for Blue-Eyes Radiance (appr
 costs are "if" blocks (cost_*), paid as the summon starts; "it" blocks (it_*) act on the summoned monster, and on the
 monster of a "When ... is Summoned" moment.
 """
+import game_path
 
 RACE_CONST = {
     "Warrior": "RACE_WARRIOR",
@@ -55,13 +56,12 @@ _edopro_archetypes = None
 
 def archetypes():
     import json
-    from pathlib import Path
 
     global _edopro_archetypes
     if _edopro_archetypes is None:
         try:
             rows = json.loads(
-                (Path(__file__).parent / "data/archetype-names.json").read_text(
+                (game_path.ROOT / "data/archetype-names.json").read_text(
                     encoding="utf8"
                 )
             )["archetypes"]
@@ -70,7 +70,9 @@ def archetypes():
             _edopro_archetypes = {}
     try:
         rows = json.loads(
-            (Path(__file__).parent / "data/archetypes.json").read_text(encoding="utf8")
+            (game_path.ROOT / "data/archetypes.json").read_text(
+                encoding="utf8"
+            )
         )["archetypes"]
     except (OSError, ValueError, KeyError):
         rows = []
@@ -88,13 +90,12 @@ def archetypes():
 # are in, and a relic may name any other EDOPro archetype.
 def _game_archetypes():
     import json
-    from pathlib import Path
 
     try:
         return [
             a["name"]
             for a in json.loads(
-                (Path(__file__).parent / "data/archetypes.json").read_text(
+                (game_path.ROOT / "data/archetypes.json").read_text(
                     encoding="utf8"
                 )
             )["archetypes"]
@@ -124,13 +125,12 @@ def card_codes():
         pass
     if _names is None:
         import json
-        from pathlib import Path
 
         _names = {}
         for name in ("era-cards", "custom-cards"):
             try:
                 for c in json.loads(
-                    (Path(__file__).parent / f"data/{name}.json").read_text(
+                    (game_path.ROOT / f"data/{name}.json").read_text(
                         encoding="utf8"
                     )
                 ):
@@ -913,16 +913,17 @@ def _token_name(t):
         return str(t["token_name"])
     try:
         import json
-        from pathlib import Path
 
         for row in json.loads(
-            (Path(__file__).parent / "data/tokens.json").read_text(encoding="utf8")
+            (game_path.ROOT / "data/tokens.json").read_text(
+                encoding="utf8"
+            )
         ):
             if row["id"] == t["token"]:
                 return row["name"]
     except (OSError, ValueError, KeyError):
         pass
-    return f'Token {t["token"]}'
+    return f"Token {t['token']}"
 
 
 def _token_text(block):
@@ -949,8 +950,8 @@ def _token_text(block):
             dynamic.append(
                 f"{word} {MULTIPLIERS[mult][0]} {STAT_FROM[src][0].format(stat=word)}"
             )
-    what = f'{n} Token{"" if n == 1 else "s"}' if plain else f'{n} "{name}"'
-    out = f"Special Summon {what}" + (f' ({"/".join(props)})' if props else "")
+    what = f"{n} Token{'' if n == 1 else 's'}" if plain else f'{n} "{name}"'
+    out = f"Special Summon {what}" + (f" ({'/'.join(props)})" if props else "")
     out += (
         " in Attack Position" if t["position"] == "attack" else " in Defense Position"
     )
@@ -985,7 +986,7 @@ def _token_stat(t, stat, me, op):
     else:  # event
         v = f"(evc and {get}(evc) or 0)"
     expr = MULTIPLIERS[mult][1]
-    return f'(function(v) return math.max(0,{expr or "v"}) end)({v})'
+    return f"(function(v) return math.max(0,{expr or 'v'}) end)({v})"
 
 
 def _token_lua(block, me, op):
@@ -996,11 +997,11 @@ def _token_lua(block, me, op):
     event = "event" in (t["atk_from"], t["def_from"])
     sets = []
     if t["race"] != "own":
-        sets.append(f'set(tk,EFFECT_CHANGE_RACE,{RACE_CONST[t["race"]]})')
+        sets.append(f"set(tk,EFFECT_CHANGE_RACE,{RACE_CONST[t['race']]})")
     if t["attr"] != "own":
-        sets.append(f'set(tk,EFFECT_CHANGE_ATTRIBUTE,ATTRIBUTE_{t["attr"]})')
+        sets.append(f"set(tk,EFFECT_CHANGE_ATTRIBUTE,ATTRIBUTE_{t['attr']})")
     if t["level"]:
-        sets.append(f'set(tk,EFFECT_CHANGE_LEVEL,{t["level"]})')
+        sets.append(f"set(tk,EFFECT_CHANGE_LEVEL,{t['level']})")
     return (
         "do local ft=math.min("
         + str(t["n"])
@@ -1021,8 +1022,8 @@ def _token_lua(block, me, op):
         )
         + f"for i=1,ft do local tk=Duel.CreateToken({me},{code}) "
         f"if Duel.SpecialSummonStep(tk,0,{me},{me},false,false,{pos}) then "
-        f'local atk={_token_stat(t, "atk", me, op)} if atk then set(tk,EFFECT_SET_BASE_ATTACK,atk) end '
-        f'local def={_token_stat(t, "def", me, op)} if def then set(tk,EFFECT_SET_BASE_DEFENSE,def) end '
+        f"local atk={_token_stat(t, 'atk', me, op)} if atk then set(tk,EFFECT_SET_BASE_ATTACK,atk) end "
+        f"local def={_token_stat(t, 'def', me, op)} if def then set(tk,EFFECT_SET_BASE_DEFENSE,def) end "
         + " ".join(sets)
         + " end end Duel.SpecialSummonComplete() end end"
     )
@@ -1317,10 +1318,10 @@ IT_ATK = (
 def _it_condition(block):
     k = block["k"]
     pred = {
-        "it_level_at_least": f'c:IsLevelAbove({block.get("n")})',
-        "it_level_at_most": f'c:IsLevelBelow({block.get("n")})',
-        "it_atk_at_least": f'itatk(c)>={block.get("n")}',
-        "it_is": f'c:IsMonster() and {_monster_filter(block.get("monster"))}',
+        "it_level_at_least": f"c:IsLevelAbove({block.get('n')})",
+        "it_level_at_most": f"c:IsLevelBelow({block.get('n')})",
+        "it_atk_at_least": f"itatk(c)>={block.get('n')}",
+        "it_is": f"c:IsMonster() and {_monster_filter(block.get('monster'))}",
     }[k]
     return f"(function() {IT_ATK}return it:IsExists(function(c) return {pred} end,1,nil) end)()"
 
@@ -1382,7 +1383,7 @@ def _new_action(block, me, op):
             else f"Duel.Recover({me},v,REASON_EFFECT)"
         )
         return (
-            f'do {IT_ATK}local v=0 for c in it:Iter() do v=math.max(v,itatk(c)) end v={MULT_LUA[_choice(block, "mult")]} '
+            f"do {IT_ATK}local v=0 for c in it:Iter() do v=math.max(v,itatk(c)) end v={MULT_LUA[_choice(block, 'mult')]} "
             f"if v>0 then {how} end end"
         )
     if k == "it_copy_from_deck":
@@ -1424,12 +1425,12 @@ def _new_action(block, me, op):
             if k == "gain_lp_event"
             else f"Duel.Damage({op},v,REASON_EFFECT)"
         )
-        return f'do local v=ev or 0 v={MULT_LUA[_choice(block, "mult")]} if v>0 then {how} end end'
+        return f"do local v=ev or 0 v={MULT_LUA[_choice(block, 'mult')]} if v>0 then {how} end end"
     if k in PER_ACTIONS:
         count = COUNT_LUA[_choice(block, "count")].format(me=me, op=op)
         if k == "boost_atk_per":
-            return f'do local ct={count} if ct>0 then {_stat("EFFECT_UPDATE_ATTACK", f"ct*{n}", me, _monster_filter(block.get("monster")))} end end'
-        return f'do local ct={count} if ct>0 then {_stat("EFFECT_UPDATE_ATTACK", f"-ct*{n}", op, "true")} end end'
+            return f"do local ct={count} if ct>0 then {_stat('EFFECT_UPDATE_ATTACK', f'ct*{n}', me, _monster_filter(block.get('monster')))} end end"
+        return f"do local ct={count} if ct>0 then {_stat('EFFECT_UPDATE_ATTACK', f'-ct*{n}', op, 'true')} end end"
     if k == "gain_lp_difference":
         return f"do local v=math.floor(math.abs(Duel.GetLP({me})-Duel.GetLP({op}))/2) if v>0 then Duel.Recover({me},v,REASON_EFFECT) end end"
     if k == "hand_refresh":
@@ -1489,13 +1490,12 @@ def card_blocks():
     global _card_blocks
     if _card_blocks is None:
         import json
-        from pathlib import Path
 
         try:
             data = json.loads(
-                (Path(__file__).parent / "data/relic-card-blocks.json").read_text(
-                    encoding="utf8"
-                )
+                (
+                    game_path.ROOT / "data/relic-card-blocks.json"
+                ).read_text(encoding="utf8")
             )
             _card_blocks = {
                 "do": set(data.get("acts", [])),
@@ -1514,6 +1514,7 @@ def _piece(block):
     """The card piece of a "c:" block: its key without "c:" and its settings, Types and Attributes as the Lua reads them
     (randomizer._deal_script does the same for cards)."""
     import json
+
     import randomizer
 
     p = json.loads(json.dumps(dict(block, k=block["k"][len(CARD) :])))
@@ -1580,12 +1581,12 @@ def _check(block, part):
     if _is_card(block):
         if part == "when" or block["k"][len(CARD) :] not in card_blocks()[part]:
             raise ValueError(
-                f'the card block {block["k"][len(CARD):]} cannot be used in a relic\'s "{part}"'
+                f'the card block {block["k"][len(CARD) :]} cannot be used in a relic\'s "{part}"'
             )
         return CATALOGUE[part].get("chance")
     if not isinstance(block, dict) or block.get("k") not in CATALOGUE[part]:
         raise ValueError(
-            f'unknown {part} block {block.get("k") if isinstance(block, dict) else block!r}'
+            f"unknown {part} block {block.get('k') if isinstance(block, dict) else block!r}"
         )
     spec = CATALOGUE[part][block["k"]]
     if block["k"] == "token":
@@ -1739,7 +1740,7 @@ def text(effects):
                 body = "toss a coin, and if it is heads, " + body
             elif b["k"] == "dice_at_least":
                 body = (
-                    f'roll a six-sided die, and if the result is {b.get("n")} or higher, '
+                    f"roll a six-sided die, and if the result is {b.get('n')} or higher, "
                     + body
                 )
         # "if you choose to" (you_choose): the relic asks first, so the text offers it ("you can draw 1 card").
@@ -1824,35 +1825,35 @@ def _condition(block, me, op):
         "opponent_lp_at_most": f"Duel.GetLP({op})<={n}",
         "opponent_lp_at_least": f"Duel.GetLP({op})>={n}",
         "lp_lower": f"Duel.GetLP({me})<Duel.GetLP({op})",
-        "monsters_at_least": f'{count(me, "LOCATION_MZONE")}>={n}',
-        "monsters_at_most": f'{count(me, "LOCATION_MZONE")}<={n}',
-        "opponent_monsters_at_least": f'{count(op, "LOCATION_MZONE")}>={n}',
-        "opponent_monsters_at_most": f'{count(op, "LOCATION_MZONE")}<={n}',
-        "opponent_more_monsters": f'{count(op, "LOCATION_MZONE")}>{count(me, "LOCATION_MZONE")}',
-        "control_monster": f'Duel.IsExistingMatchingCard(function(c) return c:IsFaceup() and {_monster_filter(block.get("monster"))} end,{me},LOCATION_MZONE,0,1,nil)',
-        "no_spell_trap": f'{count(me, "LOCATION_SZONE")}==0',
-        "hand_at_most": f'{count(me, "LOCATION_HAND")}<={n}',
-        "hand_at_least": f'{count(me, "LOCATION_HAND")}>={n}',
-        "gy_at_least": f'{count(me, "LOCATION_GRAVE")}>={n}',
-        "deck_at_most": f'{count(me, "LOCATION_DECK")}<={n}',
+        "monsters_at_least": f"{count(me, 'LOCATION_MZONE')}>={n}",
+        "monsters_at_most": f"{count(me, 'LOCATION_MZONE')}<={n}",
+        "opponent_monsters_at_least": f"{count(op, 'LOCATION_MZONE')}>={n}",
+        "opponent_monsters_at_most": f"{count(op, 'LOCATION_MZONE')}<={n}",
+        "opponent_more_monsters": f"{count(op, 'LOCATION_MZONE')}>{count(me, 'LOCATION_MZONE')}",
+        "control_monster": f"Duel.IsExistingMatchingCard(function(c) return c:IsFaceup() and {_monster_filter(block.get('monster'))} end,{me},LOCATION_MZONE,0,1,nil)",
+        "no_spell_trap": f"{count(me, 'LOCATION_SZONE')}==0",
+        "hand_at_most": f"{count(me, 'LOCATION_HAND')}<={n}",
+        "hand_at_least": f"{count(me, 'LOCATION_HAND')}>={n}",
+        "gy_at_least": f"{count(me, 'LOCATION_GRAVE')}>={n}",
+        "deck_at_most": f"{count(me, 'LOCATION_DECK')}<={n}",
         "turn_at_least": f"Duel.GetTurnCount()>={n}",
         "turn_at_most": f"Duel.GetTurnCount()<={n}",
         "your_turn": f"Duel.GetTurnPlayer()=={me}",
         "lp_higher": f"Duel.GetLP({me})>Duel.GetLP({op})",
-        "opponent_hand_at_most": f'{count(op, "LOCATION_HAND")}<={n}',
-        "opponent_hand_at_least": f'{count(op, "LOCATION_HAND")}>={n}',
-        "spell_trap_at_least": f'{count(me, "LOCATION_SZONE")}>={n}',
-        "opponent_spell_trap_at_least": f'{count(op, "LOCATION_SZONE")}>={n}',
-        "opponent_gy_at_least": f'{count(op, "LOCATION_GRAVE")}>={n}',
-        "banished_at_least": f'{count(me, "LOCATION_REMOVED")}>={n}',
+        "opponent_hand_at_most": f"{count(op, 'LOCATION_HAND')}<={n}",
+        "opponent_hand_at_least": f"{count(op, 'LOCATION_HAND')}>={n}",
+        "spell_trap_at_least": f"{count(me, 'LOCATION_SZONE')}>={n}",
+        "opponent_spell_trap_at_least": f"{count(op, 'LOCATION_SZONE')}>={n}",
+        "opponent_gy_at_least": f"{count(op, 'LOCATION_GRAVE')}>={n}",
+        "banished_at_least": f"{count(me, 'LOCATION_REMOVED')}>={n}",
         "control_atk_at_least": f"Duel.IsExistingMatchingCard(function(c) return c:IsFaceup() and c:IsAttackAbove({n}) end,{me},LOCATION_MZONE,0,1,nil)",
         "opponent_control_atk_at_least": f"Duel.IsExistingMatchingCard(function(c) return c:IsFaceup() and c:IsAttackAbove({n}) end,{op},LOCATION_MZONE,0,1,nil)",
         "opponent_turn": f"Duel.GetTurnPlayer()=={op}",
-        "control_card": f'Duel.IsExistingMatchingCard(function(c) return c:IsFaceup() and c:IsCode({card_code(block.get("card")) if k == "control_card" else 0}) end,{me},LOCATION_ONFIELD,0,1,nil)',
-        "card_in_gy": f'Duel.IsExistingMatchingCard(Card.IsCode,{me},LOCATION_GRAVE,0,1,nil,{card_code(block.get("card")) if k == "card_in_gy" else 0})',
-        "card_in_hand": f'Duel.IsExistingMatchingCard(Card.IsCode,{me},LOCATION_HAND,0,1,nil,{card_code(block.get("card")) if k == "card_in_hand" else 0})',
-        "control_monsters_of": f'Duel.GetMatchingGroupCount(function(c) return c:IsFaceup() and {_monster_filter(block.get("monster"))} end,{me},LOCATION_MZONE,0,nil)>={n}',
-        "gy_monsters_at_least": f'Duel.GetMatchingGroupCount(function(c) return c:IsType(TYPE_MONSTER) and {_monster_filter(block.get("monster"))} end,{me},LOCATION_GRAVE,0,nil)>={n}',
+        "control_card": f"Duel.IsExistingMatchingCard(function(c) return c:IsFaceup() and c:IsCode({card_code(block.get('card')) if k == 'control_card' else 0}) end,{me},LOCATION_ONFIELD,0,1,nil)",
+        "card_in_gy": f"Duel.IsExistingMatchingCard(Card.IsCode,{me},LOCATION_GRAVE,0,1,nil,{card_code(block.get('card')) if k == 'card_in_gy' else 0})",
+        "card_in_hand": f"Duel.IsExistingMatchingCard(Card.IsCode,{me},LOCATION_HAND,0,1,nil,{card_code(block.get('card')) if k == 'card_in_hand' else 0})",
+        "control_monsters_of": f"Duel.GetMatchingGroupCount(function(c) return c:IsFaceup() and {_monster_filter(block.get('monster'))} end,{me},LOCATION_MZONE,0,nil)>={n}",
+        "gy_monsters_at_least": f"Duel.GetMatchingGroupCount(function(c) return c:IsType(TYPE_MONSTER) and {_monster_filter(block.get('monster'))} end,{me},LOCATION_GRAVE,0,nil)>={n}",
         "control_level_at_least": f"Duel.IsExistingMatchingCard(function(c) return c:IsFaceup() and c:IsLevelAbove({n}) end,{me},LOCATION_MZONE,0,1,nil)",
         "field_spell": "Duel.IsExistingMatchingCard(function(c) return c:IsFaceup() and c:IsType(TYPE_FIELD) end,0,LOCATION_FZONE,LOCATION_FZONE,1,nil)",
         "battle_phase_now": "Duel.GetCurrentPhase()>=PHASE_BATTLE_START and Duel.GetCurrentPhase()<=PHASE_BATTLE",
@@ -2337,7 +2338,7 @@ def _event_lines(when, me, op):
             "EVENT_DAMAGE_STEP_END"
         ], f"Duel.GetAttacker() and Duel.GetAttacker():IsControler({p})"
     if k == "battle_damage":
-        return ["EVENT_BATTLE_DAMAGE"], f'ep=={op if side == "you" else me}'
+        return ["EVENT_BATTLE_DAMAGE"], f"ep=={op if side == 'you' else me}"
     if k == "battle_destroyed":
         return [
             "EVENT_BATTLE_DESTROYED"
@@ -2563,7 +2564,7 @@ def _always(b, conds, me, op):
         return (
             f"do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode({code}) e:SetTargetRange({rng}) "
             f"e:SetTarget(function(e,c) return {flt if filtered else 'true'} end) {cond}"
-            f'e:SetValue({sign * b["n"]}) Duel.RegisterEffect(e,{me}) end'
+            f"e:SetValue({sign * b['n']}) Duel.RegisterEffect(e,{me}) end"
         )
     if k == "pierce":
         return (
@@ -2606,7 +2607,7 @@ def _always(b, conds, me, op):
         )
         return (
             f"do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_UPDATE_ATTACK) e:SetTargetRange({rng}) "
-            f'e:SetTarget(function(e,c) return {flt2} end) {cond}e:SetValue(function() return {sign}*{b["n"]}*{count} end) Duel.RegisterEffect(e,{me}) end'
+            f"e:SetTarget(function(e,c) return {flt2} end) {cond}e:SetValue(function() return {sign}*{b['n']}*{count} end) Duel.RegisterEffect(e,{me}) end"
         )
     if k == "double_battle_damage_taken":
         return (
@@ -2637,7 +2638,7 @@ def _always(b, conds, me, op):
     if k == "extra_draw":
         return (
             f"do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_DRAW_COUNT) "
-            f'e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(1,0) {cond}e:SetValue({1 + b["n"]}) Duel.RegisterEffect(e,{me}) end'
+            f"e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(1,0) {cond}e:SetValue({1 + b['n']}) Duel.RegisterEffect(e,{me}) end"
         )
     single = {
         "extra_attack": "EFFECT_EXTRA_ATTACK",
@@ -2684,7 +2685,7 @@ def lua(effects, owner=0):
         ]
         if it_conds:
             conds.append(
-                f'(function() local it={_it_group(e["when"], me, op)} return {" and ".join(it_conds)} end)()'
+                f"(function() local it={_it_group(e['when'], me, op)} return {' and '.join(it_conds)} end)()"
             )
         chance = next((b["n"] for b in e.get("if", []) if b["k"] == "chance"), None)
         # A coin toss or a die roll, after the picture (and the question): the actions only on heads / a high roll.
@@ -2692,7 +2693,7 @@ def lua(effects, owner=0):
             (
                 f"if Duel.TossCoin({me},1)~=COIN_HEADS then return end "
                 if b["k"] == "coin_heads"
-                else f'if Duel.TossDice({me},1)<{b["n"]} then return end '
+                else f"if Duel.TossDice({me},1)<{b['n']} then return end "
             )
             for b in e.get("if", [])
             if b["k"] in ROLLS
@@ -2712,7 +2713,7 @@ def lua(effects, owner=0):
         acts = " ".join(_action(b, me, op) for b in e["do"])
         if any(b["k"] in IT_ACTIONS or b["k"] == "foe_move" for b in e["do"]):
             p = me if e["when"].get("side", "you") == "you" else op
-            acts = f'local it={_it_group(e["when"], me, op)} local it_side={p} local it_reset=RESET_EVENT|RESETS_STANDARD {acts}'
+            acts = f"local it={_it_group(e['when'], me, op)} local it_side={p} local it_reset=RESET_EVENT|RESETS_STANDARD {acts}"
         roll = (
             f"if Duel.GetRandomNumber(1,100)>{chance} then return end "
             if chance
@@ -2754,7 +2755,7 @@ def lua(effects, owner=0):
             f"local function op(e,tp,eg,ep,ev,re,r,rp) started=true "
             + (f"{skip}{roll}{show}{ask}" if ask else "")
             + f"used=true last_turn=Duel.GetTurnCount() "
-            f'if use_turn~=last_turn then use_turn,uses=last_turn,0 end uses=uses+1 {"" if ask else roll + show}{toss}busy=true {acts} busy=false end '
+            f"if use_turn~=last_turn then use_turn,uses=last_turn,0 end uses=uses+1 {'' if ask else roll + show}{toss}busy=true {acts} busy=false end "
         )
         regs = " ".join(
             f"local e{i}=Effect.GlobalEffect() e{i}:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS) "
@@ -2814,7 +2815,7 @@ def _forecast(e, me, op):
     checks.append(f"not (use_turn==Duel.GetTurnCount() and uses>={USES_PER_TURN})")
     return (
         "local F=Relic and Relic.Forecast or Curse and Curse.Forecast if F then F(function(c,how) local it=Group.FromCards(c) "
-        f'if {" and ".join(checks)} then return {atk},{df} end end) end '
+        f"if {' and '.join(checks)} then return {atk},{df} end end) end "
     )
 
 
@@ -2824,7 +2825,7 @@ def _cost(b):
     flt = _monster_filter(b.get("monster")).replace("c:", "x:")
     if k in ("cost_send", "cost_send_monster"):
         what = (
-            f'x:IsCode({card_code(b["card"])})'
+            f"x:IsCode({card_code(b['card'])})"
             if k == "cost_send"
             else f"x:IsMonster() and {flt}"
         )
@@ -2919,7 +2920,7 @@ def _procedure(e, me, op):
     can = "true" if ignoring else "c:IsCanBeSpecialSummoned(e,0,tp,false,false)"
     cond = " and ".join(conds) or "true"
     return (
-        f'do local D=(_G and _G.Duel) or Duel local used,last_turn,parts=false,-1,{{}} {" ".join(lines)} '
+        f"do local D=(_G and _G.Duel) or Duel local used,last_turn,parts=false,-1,{{}} {' '.join(lines)} "
         f"local given={{}} local function give() for c in D.GetMatchingGroup(function(c) return c:GetOriginalCode()=={code} or c:IsCode({code}) end,{me},"
         f"LOCATION_HAND|LOCATION_DECK|LOCATION_GRAVE|LOCATION_REMOVED,0,nil):Iter() do if not given[c] then given[c]=true "
         f"local e=Effect.CreateEffect(c) e:SetDescription(1104) e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_SPSUMMON_PROC) "
@@ -2927,9 +2928,9 @@ def _procedure(e, me, op):
         f"e:SetCondition(function(e,c) if c==nil then return true end local tp=c:GetControler() if tp~={me} then return false end "
         f"return {cond} and {can} and {enough} and (D.GetLocationCount(tp,LOCATION_MZONE)>0 or {frees}) end) "
         f"e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,c) parts={{}} local taken=Group.CreateGroup() local zone=D.GetLocationCount(tp,LOCATION_MZONE) "
-        f'{" ".join(pick)} taken:KeepAlive() e:SetLabelObject(taken) return true end) '
+        f"{' '.join(pick)} taken:KeepAlive() e:SetLabelObject(taken) return true end) "
         f"e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,c) local taken=e:GetLabelObject() if taken then taken:DeleteGroup() e:SetLabelObject(nil) end "
-        f'used=true last_turn=Duel.GetTurnCount() if Relic then Relic.Show() end --[[relic-hint]] {f"Duel.PayLPCost(tp,{lp}) " if lp else ""}{pay} parts={{}} '
+        f"used=true last_turn=Duel.GetTurnCount() if Relic then Relic.Show() end --[[relic-hint]] {f'Duel.PayLPCost(tp,{lp}) ' if lp else ''}{pay} parts={{}} "
         f"local it=Group.FromCards(c) local it_reset=RESET_EVENT|(RESETS_STANDARD&~RESET_TOFIELD) {after} end) "
         f"c:RegisterEffect(e) end end end give() "
         f"local again=Effect.GlobalEffect() again:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) again:SetCode(EVENT_PHASE_START|PHASE_DRAW) "

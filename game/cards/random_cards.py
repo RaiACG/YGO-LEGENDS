@@ -14,7 +14,12 @@ Copycat's Randomizer loadout makes RANDOMIZER_POOL cards when the run starts ("R
 pack and single in its shop comes from them. Other runs make 9 new cards whenever they open a Random Pack.
 """
 
-import base64, json, random, uuid, zlib
+import base64
+import json
+import random
+import uuid
+import zlib
+
 import campaign as g
 import randomizer
 
@@ -330,7 +335,7 @@ def bundle_of(run, cid):
 
 def client_key(run):
     store = (run or {}).get("random_cards")
-    return f"{store['key']}:{store.get('count',0)}" if store else ""
+    return f"{store['key']}:{store.get('count', 0)}" if store else ""
 
 
 def client_cards():

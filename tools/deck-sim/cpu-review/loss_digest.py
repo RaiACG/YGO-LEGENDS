@@ -3,7 +3,10 @@ selections, the opponent's summons/chains and every damage line. Read the losses
 Usage: python loss_digest.py <run dir> [glob, default *LOSS*.txt] > digest.txt
 """
 
-import glob, re, sys, os
+import glob
+import os
+import re
+import sys
 
 os.chdir(sys.argv[1])
 pattern = sys.argv[2] if len(sys.argv) > 2 else "*LOSS*.txt"
@@ -27,7 +30,7 @@ for f in sorted(glob.glob(pattern)):
                 print(f"   {ch[3:]:<40} | hand: {hand[:110]}")
             elif ch in ("=> 6", "=> 7"):
                 print(
-                    f'   [{"to battle" if ch == "=> 6" else "end"}] {me[:120]}  VS  {opp[5:125]}'
+                    f"   [{'to battle' if ch == '=> 6' else 'end'}] {me[:120]}  VS  {opp[5:125]}"
                 )
         elif l.startswith("  [BATTLE]"):
             ch = l.split("=>")[1].strip()

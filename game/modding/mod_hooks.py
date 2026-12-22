@@ -1,6 +1,6 @@
 """Mod hooks (docs/modding/DESIGN.md, 2026-12-01).
 
-The game's mod loader (android/web/mod-loader.js) writes /game/mods/enabled.json and, for mods the player trusted, each
+The game's mod loader (android/web/src/mods/mod-loader.js) writes /game/mods/enabled.json and, for mods the player trusted, each
 mod's Python files to /game/mods/<package>/. The campaign calls run(point, ...) at fixed points; a mod's hooks.py may
 define on_<point>(**context) for any of them. With no mods (or in build tools) every call does nothing.
 
@@ -9,10 +9,14 @@ Points so far:
   cards_installed(game)     the card pool is built (game.CARDS, game.BY_ID, game.BY_NAME)
 """
 
-import importlib, json, re, sys, traceback
-from pathlib import Path
+import importlib
+import json
+import re
+import sys
+import traceback
+import game_path
 
-ROOT = Path(__file__).parent
+ROOT = game_path.ROOT
 _enabled = None
 _modules = None
 problems = []
@@ -123,7 +127,7 @@ def command(action, value):
     if module is None:
         if not (ROOT / "mods" / mod["package"] / "commands.py").exists():
             return {
-                "result": {"error": f'{mod["name"]} has no code/python/commands.py'},
+                "result": {"error": f"{mod['name']} has no code/python/commands.py"},
                 "saved": False,
             }
         try:
@@ -135,7 +139,7 @@ def command(action, value):
                 f"{mod['name']}: commands.py failed to load.\n{traceback.format_exc(limit=3)}"
             )
             return {
-                "result": {"error": f'{mod["name"]}: commands.py failed to load'},
+                "result": {"error": f"{mod['name']}: commands.py failed to load"},
                 "saved": False,
             }
     save = ModSave(mod_id)
@@ -146,7 +150,7 @@ def command(action, value):
         problems.append(
             f"{mod['name']}: the command {name} failed.\n{traceback.format_exc(limit=3)}"
         )
-        result = {"error": f'{mod["name"]}: {name} failed ({error})'}
+        result = {"error": f"{mod['name']}: {name} failed ({error})"}
     return {"result": result, "saved": save.written}
 
 
@@ -181,7 +185,7 @@ def _character_ref(content, ref):
     raise ValueError(f'there is no character "{ref}"')
 
 
-# The eight duel backdrops (android/web/opponent-backgrounds.js); any other value is a picture of the mod.
+# The eight duel backdrops (android/web/src/cosmetics/opponent-backgrounds.js); any other value is a picture of the mod.
 DUEL_SCENES = (
     "duel",
     "duel-summoning",
@@ -203,7 +207,7 @@ def _duel_background(value, where):
     if _DUEL_PICTURE.match(path) and ".." not in path.split("/"):
         return path
     raise ValueError(
-        f'{where}\'s duel background "{value}" is neither one of the game\'s ({", ".join(DUEL_SCENES)}) '
+        f"{where}'s duel background \"{value}\" is neither one of the game's ({', '.join(DUEL_SCENES)}) "
         f"nor a picture of the mod (.png, .jpg, .webp)"
     )
 
@@ -211,7 +215,7 @@ def _duel_background(value, where):
 def _check_packs(content, packs, where):
     missing = [p for p in packs if p not in content.PACK_BY_ID]
     if missing:
-        raise ValueError(f'{where} names packs that do not exist: {", ".join(missing)}')
+        raise ValueError(f"{where} names packs that do not exist: {', '.join(missing)}")
 
 
 def _own_pack(packs, pack):
@@ -278,7 +282,7 @@ def _add_character(content, raw):
     )
     if not pack:
         raise ValueError(
-            f'{raw.get("name") or key} needs a Character pack: its starting packs open "the duelist\'s '
+            f"{raw.get('name') or key} needs a Character pack: its starting packs open \"the duelist's "
             f'character pack". Pick one in the Mod Maker (Duelists, Character pack)'
         )
     raw = dict(raw, pack=pack)
@@ -322,7 +326,7 @@ def _add_character(content, raw):
         )
         if len(decks) != 3:
             raise ValueError(
-                f'{c["name"]} as an opponent needs 3 decks (tiers 1, 2 and 3)'
+                f"{c['name']} as an opponent needs 3 decks (tiers 1, 2 and 3)"
             )
         index = json.loads((ROOT / "data/decks/index.json").read_text(encoding="utf8"))
         missing = [
@@ -332,7 +336,7 @@ def _add_character(content, raw):
         ]
         if missing:
             raise ValueError(
-                f'{c["name"]} names decks that do not exist: {", ".join(missing)}'
+                f"{c['name']} names decks that do not exist: {', '.join(missing)}"
             )
         rows = [
             dict(character=cid, name=c["name"], tier=t + 1, deck=d)
@@ -373,7 +377,7 @@ def _add_loadouts(content, cid, rows):
     room = character_variants.MAX_LOADOUTS - 2 - len(extra)
     if len(rows) > room:
         raise ValueError(
-            f'{c["name"]} can have {character_variants.MAX_LOADOUTS} loadouts at most'
+            f"{c['name']} can have {character_variants.MAX_LOADOUTS} loadouts at most"
         )
     for raw in rows:
         if not raw.get("name"):
@@ -386,9 +390,9 @@ def _add_loadouts(content, cid, rows):
         if len(row["starting_packs"]) < 4:
             row["starting_packs"] = (row["starting_packs"] + [c["pack"]] * 4)[:4]
         _check_packs(
-            content, row["starting_packs"], f'{c["name"]}\'s loadout {row["name"]}'
+            content, row["starting_packs"], f"{c['name']}'s loadout {row['name']}"
         )
-        _starting_relics(content, row, f'{c["name"]}\'s loadout {row["name"]}')
+        _starting_relics(content, row, f"{c['name']}'s loadout {row['name']}")
         content.normalize_pack_references(row)
         extra.append(row)
 
@@ -419,7 +423,7 @@ def _check_cards(names, where):
         # because of "unknown signature cards Speed Magician Girl"); a card renamed after it was picked is the usual cause.
         names[:] = [n for n in names if n in known]
         problems.append(
-            f'{where}: unknown signature cards {", ".join(missing)} (left out: no card has that name; '
+            f"{where}: unknown signature cards {', '.join(missing)} (left out: no card has that name; "
             "pick them again in the Mod Maker)"
         )
 
@@ -431,7 +435,7 @@ def _change_loadout(content, c, variant, row):
     unknown = [k for k in row if k not in LOADOUT_FIELDS]
     if unknown:
         raise ValueError(
-            f'{c["name"]}, loadout {variant + 1}: unknown fields {", ".join(unknown)}'
+            f"{c['name']}, loadout {variant + 1}: unknown fields {', '.join(unknown)}"
         )
     if variant == 0:
         target = c
@@ -439,14 +443,14 @@ def _change_loadout(content, c, variant, row):
             row["loadout_name"] = row.pop("name")
     elif variant == 1:
         if not c.get("alternate"):
-            raise ValueError(f'{c["name"]} has no second loadout')
+            raise ValueError(f"{c['name']} has no second loadout")
         target = c["alternate"]
     else:
         extra = c.get("extra_loadouts") or []
         if variant - 2 >= len(extra):
-            raise ValueError(f'{c["name"]} has no loadout {variant + 1}')
+            raise ValueError(f"{c['name']} has no loadout {variant + 1}")
         target = extra[variant - 2]
-    where = f'{c["name"]}, loadout {variant + 1}'
+    where = f"{c['name']}, loadout {variant + 1}"
     if "cards" in row:
         _check_cards(row["cards"], where)
     if "supporting_packs" in row and "starting_packs" not in row:
@@ -465,7 +469,7 @@ def _hide_loadouts(c, variants):
     """
     hide = {int(v) for v in variants}
     if 0 in hide:
-        raise ValueError(f'{c["name"]}: the main loadout cannot be hidden')
+        raise ValueError(f"{c['name']}: the main loadout cannot be hidden")
     if 1 in hide:
         c.pop("alternate", None)
     if c.get("extra_loadouts"):
@@ -635,7 +639,8 @@ def content_loaded(content):
         )
     # Packs and loadouts locked behind achievements (mod_unlocks.py), and packs' own shop fields (mod_shop.py).
     try:
-        import mod_unlocks, mod_shop
+        import mod_shop
+        import mod_unlocks
 
         mod_unlocks.content_loaded(content)
         mod_shop.packs_loaded(content)
@@ -740,7 +745,7 @@ def install_fusions(content):
         if bad or len(pieces) < 2:
             msg = (
                 f'{MOD_RELICS.get(key, "A mod")}: the fused relic "{key}" needs 2 or more existing relics to fuse from'
-                + (f' ({", ".join(bad)} do not exist)' if bad else "")
+                + (f" ({', '.join(bad)} do not exist)" if bad else "")
             )
             if msg not in problems:
                 problems.append(msg)
@@ -1260,7 +1265,7 @@ def relic_amount(run, kind):
 
 
 def _relic_py_failed(key, name):
-    msg = f'{MOD_RELICS.get(key) or "A mod"}: {name} of relics/{key}.py failed.\n{traceback.format_exc(limit=3)}'
+    msg = f"{MOD_RELICS.get(key) or 'A mod'}: {name} of relics/{key}.py failed.\n{traceback.format_exc(limit=3)}"
     if msg not in problems:
         problems.append(msg)
 
@@ -1277,10 +1282,11 @@ def relic_moment(run, when, rng=None, only=None, item=None):
     if not RELIC_BLOCKS and not RELIC_PY and not level_passives():
         return
     import random
+
     import mod_relic_blocks
 
     rng = rng or random
-    for key in ([only] if only else _owned(run)):
+    for key in [only] if only else _owned(run):
         if key in RELIC_BLOCKS:
             mod_relic_blocks.apply_campaign(RELIC_BLOCKS[key], when, run, rng)
         fn = RELIC_PY.get(key, {}).get("on_" + when)
@@ -1320,7 +1326,8 @@ def item_bought(run, item, rng=None):
 
 def relic_ui():
     """content.json's artifacts / artifactInfo entries for relics mods added or changed (art as a card id or file)."""
-    import content, campaign as g
+    import campaign as g
+    import content
 
     out_a, out_i = {}, {}
     for key in list(MOD_RELICS) + sorted(CHANGED_RELICS - set(MOD_RELICS)):
@@ -1435,7 +1442,7 @@ def shop_categories(apply):
             apply(data.get("shop_categories"), data.get("shop_category_boost"))
         except (ValueError, TypeError, AttributeError) as error:
             problems.append(
-                f'{entry["mod"]}: its shop categories could not be read ({error}).'
+                f"{entry['mod']}: its shop categories could not be read ({error})."
             )
 
 
@@ -1791,13 +1798,13 @@ def _code(rule, run, info):
         key = (rule["mod"], path)
         if key not in _compiled:
             scope = {"__name__": "mod_rule"}
-            exec(compile(rule["py_text"], f'{rule["mod"]}/{path}', "exec"), scope)
+            exec(compile(rule["py_text"], f"{rule['mod']}/{path}", "exec"), scope)
             _compiled[key] = scope.get("apply")
         if _compiled[key]:
             _compiled[key](run, info)
     except Exception:
         problems.append(
-            f'{rule["mod"]}: {path} failed.\n{traceback.format_exc(limit=3)}'
+            f"{rule['mod']}: {path} failed.\n{traceback.format_exc(limit=3)}"
         )
 
 
@@ -1916,7 +1923,7 @@ def duel_lua(run):
         for spec in _rule_files()["level_blocks"]:
             if level >= spec["level"]:
                 lines.append(
-                    f'-- mod Challenge Level {spec["level"]} ({spec["mod"]})\n'
+                    f"-- mod Challenge Level {spec['level']} ({spec['mod']})\n"
                     + mod_relic_blocks.lua(spec["effects"], spec["owner"])
                 )
     import mod_modes  # the run's mod mode: its player and opponent blocks (modes.json)
@@ -1939,7 +1946,7 @@ def duel_lua(run):
             if key in do:
                 lines.append(_stat_lua(code, do[key], mine))
         if rule.get("lua_text"):
-            lines.append(f'-- mod rule ({rule["mod"]})\n' + rule["lua_text"])
+            lines.append(f"-- mod rule ({rule['mod']})\n" + rule["lua_text"])
     return lines
 
 
@@ -2101,7 +2108,8 @@ def route_override(run, choices, boss):
         choices = _route_spec(spec, choices)
     for spec in duels.get(str(int(run.get("round", 0)) + 1), []):
         choices = _route_spec(spec, choices)
-    import mod_modes, run_timeline  # the run's mod mode: its "duels" and fixed "order" (modes.json)
+    import mod_modes  # the run's mod mode: its "duels" and fixed "order" (modes.json)
+    import run_timeline
 
     choices = mod_modes.route_override(run, choices, boss)
     return run_timeline.route_override(
@@ -2214,8 +2222,9 @@ def apply_route_rewards(run, screen):
         spec = fixed.get(opponent)
         if not spec:
             continue
-        mod, reward = spec.get("mod") or "", dict(
-            (run.get("route_rewards") or {}).get(str(opponent)) or {}
+        mod, reward = (
+            spec.get("mod") or "",
+            dict((run.get("route_rewards") or {}).get(str(opponent)) or {}),
         )
         if spec.get("category"):
             key = (
@@ -2364,7 +2373,9 @@ def card_slot(card):
     return (
         "m_fusion"
         if "Fusion" in card["type"]
-        else "m_ritual" if "Ritual" in card["type"] else "m_main"
+        else "m_ritual"
+        if "Ritual" in card["type"]
+        else "m_main"
     )
 
 
@@ -2372,7 +2383,7 @@ def block_problem(card, randomizer):
     """Why a block card cannot be built (an unknown block or effect kind), or None."""
     for n, effect in enumerate(card["effects"], 1):
         if effect.get("kind", "activated") not in ("activated", "continuous", "rule"):
-            return f"effect {n} has an unknown kind \"{effect.get('kind')}\""
+            return f'effect {n} has an unknown kind "{effect.get("kind")}"'
         for key in EFFECT_KEYS:
             for piece in effect.get(key, []):
                 if (
@@ -2644,7 +2655,7 @@ def summon_spec(card, spec, game, randomizer):
             else None
         )
         if not monster or "Ritual" not in (monster.get("type") or ""):
-            return f'the Ritual Monster it summons ({card["ritual_for"]}) is not a Ritual Monster'
+            return f"the Ritual Monster it summons ({card['ritual_for']}) is not a Ritual Monster"
         spec["ritual_for"], spec["ritual_level"], spec["ritual_monster"] = (
             int(monster["id"]),
             int(monster.get("level") or 0),
@@ -2856,7 +2867,8 @@ def ui_content_json():
         for k in MOD_FUSIONS
         if k in relic_fusions.RECIPES
     }
-    import mod_events, mod_feats  # in-duel events checked now; the mods' duel feats for the coin lists (user 2026-12-09)
+    import mod_events  # in-duel events checked now; the mods' duel feats for the coin lists (user 2026-12-09)
+    import mod_feats
 
     boss_intros = mod_events.ui_data()
     coin_rules = mod_feats.ui()

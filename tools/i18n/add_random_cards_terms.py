@@ -2,7 +2,8 @@
 Randomizer loadout. All 8 languages. Existing translations are never overwritten. Card texts of randomized cards
 stay in English for now (their templates are not translated yet)."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -1,22 +1,39 @@
 """Rebuild the offline Android APK from the current desktop campaign and assets."""
 
+import hashlib
+import json
+import os
+import shutil
+import sqlite3
+import subprocess
+import sys
+import time
+import zipfile
 from pathlib import Path
-import sys, json, shutil, zipfile, subprocess, hashlib, time, os, sqlite3
-from PIL import Image
-from mobile_bundle import web_files
+
 import safe_write
+from mobile_bundle import web_files
+from PIL import Image
 
 safe_write.install()
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 BUILD_TEMP = ROOT / "temp/build"
 BUILD_TEMP.mkdir(parents=True, exist_ok=True)
 os.environ["TMP"] = os.environ["TEMP"] = str(BUILD_TEMP)
 
-import campaign as game, content, approved_relics
+import approved_relics
+import campaign as game
+import content
 
 A = ROOT / "android"
 WEB = A / "web"
+# Static and generated files the client fetches by path (Vite's publicDir): they ship at the app's root.
+PUBLIC = WEB / "public"
 BUILD = A / "build"
 DEP = ROOT / "dependencies/android"
 SLEEVE_HEIGHT = 307  # shipped card sleeve height (sync below)
@@ -38,8 +55,9 @@ def sync():
     from generate_art_crops import generate
 
     generate()
-    WEB.mkdir(exist_ok=True)
-    (WEB / "replay-version.js").write_text(
+    GENERATED = WEB / "src/generated"
+    GENERATED.mkdir(parents=True, exist_ok=True)
+    (GENERATED / "replay-version.js").write_text(
         "export const replayVersion="
         + json.dumps((ROOT / "VERSION").read_text().strip())
         + ";\n",
@@ -48,7 +66,7 @@ def sync():
     champion_ids = json.loads(
         (ROOT / "data/champion-ultra.json").read_text(encoding="utf8")
     )["cards"]
-    (WEB / "champion-cards.js").write_text(
+    (GENERATED / "champion-cards.js").write_text(
         "export const championCards=" + json.dumps(champion_ids) + ";\n",
         encoding="utf8",
     )
@@ -73,128 +91,26 @@ def sync():
             if not k.startswith("_")
         }
     )
-    (WEB / "system-strings.js").write_text(
+    (GENERATED / "system-strings.js").write_text(
         "export const systemStrings="
         + json.dumps(system_strings, ensure_ascii=False)
         + ";\n",
         encoding="utf8",
     )
-    shared = [
-        "debug_codes.py",
-        "feedback_update.py",
-        "campaign_catalog.py",
-        "character_variants.py",
-        "variant_relics.py",
-        "archetype_relics.py",
-        "pack_odds.py",
-        "fallen_collectors.py",
-        "collector.py",
-        "approved_relics.py",
-        "relic_fusions.py",
-        "approved_relic_effects.py",
-        "choice_relics.py",
-        "payment.py",
-        "cursed_relics.py",
-        "artifact_effects.py",
-        "artifact_text.py",
-        "artifact_expansion.py",
-        "tag_campaign.py",
-        "draft_relics.py",
-        "secret_challenge.py",
-        "deck_view.py",
-        "character_progression.py",
-        "challenge_levels.py",
-        "loss_reason.py",
-        "campaign.py",
-        "campaign_expansion.py",
-        "content.py",
-        "storage.py",
-        "shop_rewards.py",
-        "unlocks.py",
-        "passives.py",
-        "duel_rewards.py",
-        "achievement_model.py",
-        "encounters.py",
-        "endless.py",
-        "deck_files.py",
-    ]
-    shared.extend(
-        [
-            "randomizer.py",
-            "random_cards.py",
-            "reward_slots.py",
-            "boss_selection.py",
-            "boss_preview.py",
-            "progress_sync.py",
-            "golden_cards.py",
-            "relic_affinity.py",
-            "card_rarity.py",
-            "custom_cards.py",
-            "pack_merges.py",
-            "sleeve_progress.py",
-            "easy_mode.py",
-            "sandbox.py",
-            "deck_slots.py",
-            "mod_hooks.py",
-            "mod_relic_blocks.py",
-            "mod_weights.py",
-        ]
-    )
-    shared.append(
-        "mod_randomizer.py"
-    )  # randomizer.json mods (randomizer.py and random_cards.py import it), 2026-12-09
-    # Discord Dec 9 review: content.py imports relics_dec9 (bfbfadf9); without it the web build stops at "Could not start".
-    shared.append("relics_dec9.py")
-    shared.append(
-        "relics_dec9b.py"
-    )  # content.py imports it too: the second batch of the user's Dec 9 relic picks
-    shared.append(
-        "relics_dec10.py"
-    )  # relic_fusions imports it: the user's Dec 10 fused relic picks
-    shared.append(
-        "relics_dec13.py"
-    )  # relic_fusions imports it: the user's Dec 13 fused relic (Grandmaster's Scroll)
-    shared += [
-        "relics_dec10_a.py",
-        "relics_dec10_b.py",
-        "relics_dec10_c.py",
-    ]  # relics_dec10.PARTS: duel scripts of the Dec 11 picks
-    shared.extend(
-        ["mod_events.py", "mod_feats.py"]
-    )  # mod events, rewards, moments, options, boss curses and duel feats (2026-12-09)
-    shared.extend(
-        ["mod_deck_rules.py", "mod_unlocks.py", "mod_shop.py"]
-    )  # mod deck rules, unlocks tied to achievements, pack/relic shop fields (2026-12-09)
-    shared.extend(
-        ["mod_modes.py"]
-    )  # modes.json: Easy / Endless tuning and new modes (2026-12-09)
-    shared.append(
-        "mod_shop_items.py"
-    )  # shop.json: mods' shop items, price changes and shop hooks (2026-12-10)
-    shared.append(
-        "mod_saves.py"
-    )  # mod duelists' progress follows their numbers (mod_hooks imports it, 2026-12-12)
-    shared.append(
-        "run_timeline.py"
-    )  # timeline.json: mods' run timelines (content and the campaign import it, 2026-12-13)
-    shared.append(
-        "relic_stats.py"
-    )  # mod_hooks imports it: mod relics' stat changes read from their Lua (2026-12-22)
-    shared.append(
-        "pure_chaos.py"
-    )  # content.py imports it: Pure Chaos, the randomized relic (2026-12-14)
-    shared.append(
-        "stall_weights.py"
-    )  # campaign_expansion, boss_preview and tag_campaign import it: stall decks drawn half as often (2026-12-15)
-    files = {name: (ROOT / name).read_text(encoding="utf8") for name in shared}
-    files["mobile_backend.py"] = (A / "mobile_backend.py").read_text(encoding="utf8")
+    # Every module in game/ ships, in its folder: the page writes them under /game/game/, and mobile.js puts that folder
+    # on sys.path and runs game_path.install() for the folders in it.
+    files = {
+        "game/" + p.relative_to(ROOT / "game").as_posix(): p.read_text(encoding="utf8")
+        for p in sorted((ROOT / "game").rglob("*.py"))
+        if "__pycache__" not in p.parts
+    }
     # data/cards.json is not read by the game: campaign_expansion loads the pool from data/era-cards.json.
     for p in (ROOT / "data").glob("*.json"):
         if p.name != "cards.json":
             files["data/" + p.name] = p.read_text(encoding="utf8")
     for p in (ROOT / "data/decks").glob("*"):
         files["data/decks/" + p.name] = p.read_text(encoding="utf8")
-    (WEB / "campaign-files.json").write_text(
+    (PUBLIC / "campaign-files.json").write_text(
         json.dumps(files, ensure_ascii=False), encoding="utf8"
     )
     from cache_tokens import audit
@@ -299,7 +215,7 @@ def sync():
         cards=game.CARDS,
         tokenCards=token_cards,
     )
-    from duel_rewards import RULES, VICTORY_ONLY, SECRET, SECRET_HINTS
+    from duel_rewards import RULES, SECRET, SECRET_HINTS, VICTORY_ONLY
 
     # Hidden coin feats (2026-11-20) stay out of every public list; the shop Coin scorecard shows the ones a player found.
     meta["battleBonusLabels"] = [
@@ -347,14 +263,14 @@ def sync():
     meta["bossDeckNames"] = json.loads(
         (ROOT / "data/boss-deck-names.json").read_text(encoding="utf8")
     )["names"]
-    # Card-art sleeves (android/web/sleeves.js); the unlock rules stay in sleeve_progress.py.
+    # Card-art sleeves (android/web/src/cosmetics/sleeves.js); the unlock rules stay in sleeve_progress.py.
     meta["cardSleeves"] = [
         {k: s[k] for k in ("id", "art", "text", "tier") if k in s}
         for s in json.loads(
             (ROOT / "data/card-sleeves.json").read_text(encoding="utf8")
         )["sleeves"]
     ]
-    # Sleeve sorts (user, 2026-12-09, android/web/sleeve-sort.js): hue, card, design, unlock group and date per sleeve, worked
+    # Sleeve sorts (user, 2026-12-09, android/web/src/cosmetics/sleeve-sort.js): hue, card, design, unlock group and date per sleeve, worked
     # out here so phones never analyse pictures; only new or changed sleeve pictures are measured (tools/sleeve_sort_table.py).
     import sleeve_sort_table
 
@@ -382,7 +298,7 @@ def sync():
         if voices.exists()
         else []
     )
-    # Duel-loss taunts (android/web/juice.js defeatVoice), one picked at random with the original you-lose.wav.
+    # Duel-loss taunts (android/web/src/duel/juice.js defeatVoice), one picked at random with the original you-lose.wav.
     lose = ROOT / "assets/sfx/lose"
     meta["loseVoices"] = (
         sorted(p.name for p in lose.iterdir() if p.suffix in (".mp3", ".wav"))
@@ -413,15 +329,15 @@ def sync():
 
     meta.update(watch_catalog())
 
-    (WEB / "content.json").write_text(
+    (PUBLIC / "content.json").write_text(
         json.dumps(meta, ensure_ascii=False), encoding="utf8"
     )
-    # Interface languages: card texts and translations loaded by android/web/i18n.js (tools/i18n/README.md).
+    # Interface languages: card texts and translations loaded by android/web/src/core/i18n.js (tools/i18n/README.md).
     sys.path.insert(0, str(ROOT / "tools/i18n"))
     from build_bundles import build as build_language_bundles
 
     build_language_bundles()
-    # In-game patch notes (tools/patch_notes.py): data/patch-notes/<version>/<lang>.html into android/web/patch-notes/.
+    # In-game patch notes (tools/patch_notes.py): data/patch-notes/<version>/<lang>.html into android/web/public/patch-notes/.
     sys.path.insert(0, str(ROOT / "tools"))
     from patch_notes import build as build_patch_notes
 
@@ -442,11 +358,11 @@ def sync():
 
     card_scripts.sync_runtime()
     card_scripts.write_bundle()
-    if not (WEB / "engine-data.json").exists():
-        copy(old / "engine-data.json", WEB / "engine-data.json")
+    if not (PUBLIC / "engine-data.json").exists():
+        copy(old / "engine-data.json", PUBLIC / "engine-data.json")
     import custom_cards
 
-    engine_data = json.loads((WEB / "engine-data.json").read_text(encoding="utf8"))
+    engine_data = json.loads((PUBLIC / "engine-data.json").read_text(encoding="utf8"))
     for card in custom_cards.CARDS:
         engine_data[str(card["id"])] = card["data"]
     # Custom tokens (data/custom-tokens.json, Moth Token 2026-11-23) have engine data but no script and are not pool cards.
@@ -458,7 +374,7 @@ def sync():
         (ROOT / "data/card-archetype-rules.json").read_text(encoding="utf8")
     )["cards"]:
         engine_data[cid]["setcodes"] = list(game.BY_ID[int(cid)]["data"]["setcodes"])
-    (WEB / "engine-data.json").write_text(
+    (PUBLIC / "engine-data.json").write_text(
         json.dumps(engine_data, ensure_ascii=False), encoding="utf8"
     )
     # Card assets include all pool cards, every token and the menu's decorative cards.
@@ -496,7 +412,7 @@ def sync():
             continue
         if relative.parts[0] == "cards" and int(source.stem) not in ids:
             continue
-        dest = WEB / "assets" / relative
+        dest = PUBLIC / "assets" / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
         variant_icon = relative.parts[0] == "relics" and source.name.startswith(
             "variant-"
@@ -552,7 +468,9 @@ def sync():
                             else (
                                 (512, 512)
                                 if variant_icon or meerkat
-                                else (300, 600) if pack else (1280, 900)
+                                else (300, 600)
+                                if pack
+                                else (1280, 900)
                             )
                         ),
                         Image.Resampling.LANCZOS,
@@ -568,8 +486,8 @@ def sync():
             copy(source, dest)
     for card in game.CARDS:
         if card["data"]["type"] & 0x80000:
-            source = ROOT / "assets/cards" / f'{card["id"]}.jpg'
-            dest = WEB / "assets/fields" / source.name
+            source = ROOT / "assets/cards" / f"{card['id']}.jpg"
+            dest = PUBLIC / "assets/fields" / source.name
             dest.parent.mkdir(exist_ok=True)
             if not dest.exists() or source.stat().st_mtime > dest.stat().st_mtime:
                 with Image.open(source) as im:
@@ -580,8 +498,10 @@ def sync():
     for folder in ["textures", "sound"]:
         for p in (ROOT / "runtime" / folder).glob("*"):
             if p.is_file():
-                copy(p, WEB / folder / p.name)
-    missing = [cid for cid in ids if not (WEB / "assets/cards" / f"{cid}.jpg").exists()]
+                copy(p, PUBLIC / folder / p.name)
+    missing = [
+        cid for cid in ids if not (PUBLIC / "assets/cards" / f"{cid}.jpg").exists()
+    ]
     if missing:
         raise RuntimeError("Missing offline card images: " + str(missing))
     # Enumerate only assets shipped by the shared Android/web packaging policy.
@@ -602,11 +522,11 @@ def sync():
         if p.suffix.lower() in (".jpg", ".png", ".webp", ".gif", ".svg")
         and p.parts[:2] != ("assets", "cards")
     ]
-    (WEB / "startup-assets.json").write_text(
+    (PUBLIC / "startup-assets.json").write_text(
         json.dumps(dict(audio=audio, images=images)), encoding="utf8"
     )
     digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
-    (WEB / "build.json").write_text(
+    (PUBLIC / "build.json").write_text(
         json.dumps(
             dict(
                 version=(ROOT / "VERSION").read_text().strip(),
@@ -629,14 +549,14 @@ def sync():
 
 
 def servers_and_signature():
-    """The online servers come from one file, android/web/multiplayer-config.json (SELF-HOSTING.md, 2026-11-24): the page's
+    """The online servers come from one file, android/web/public/multiplayer-config.json (SELF-HOSTING.md, 2026-11-24): the page's
     content security policy is written from it, then tools/sign_build.mjs signs this build's ID for the official servers
     (an empty signature without the maintainer's key, which only the official servers refuse).
     """
     import re
     from urllib.parse import urlsplit
 
-    config = json.loads((WEB / "multiplayer-config.json").read_text(encoding="utf8"))
+    config = json.loads((PUBLIC / "multiplayer-config.json").read_text(encoding="utf8"))
     origins = []
     for key in ("signalingUrl", "replaysUrl", "statsUrl"):
         url = urlsplit(str(config.get(key) or ""))
@@ -878,7 +798,7 @@ def build():
             raise RuntimeError(
                 "Signed APK resource table is compressed; refusing to publish an un-installable APK"
             )
-    (release / "build.json").write_text((WEB / "build.json").read_text())
+    (release / "build.json").write_text((PUBLIC / "build.json").read_text())
     print(
         "APK:", apk, "-", round(apk.stat().st_size / 1024 / 1024, 1), "MiB", flush=True
     )

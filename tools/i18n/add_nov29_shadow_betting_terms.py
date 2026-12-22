@@ -4,7 +4,8 @@ English name in European languages, as the game's other mode names do; ja/ko/zh 
 screen is English-only and marked data-no-i18n. Existing translations are never overwritten. Run once; running it again
 changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

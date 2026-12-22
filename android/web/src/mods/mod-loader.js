@@ -22,7 +22,7 @@ import {
 const isStandalone = () =>
   globalThis.SHADOW_BETTING_APP === true ||
   new URLSearchParams(globalThis.location?.search || "").has("shadow-betting");
-import { cardImages, artCacheRules } from "./card-assets.js";
+import { cardImages, artCacheRules } from "../core/card-assets.js";
 import { guardSave, applyPendingRestore } from "./mod-save-backup.js";
 import { modCardPicture } from "./mod-card-picture.js";
 import {
@@ -31,8 +31,8 @@ import {
   downloadable,
 } from "./mod-card-pictures.js";
 import { patchRandomTable } from "./mod-randomizer.js";
-import { keepEnglish, addLanguage, isModLanguage } from "./i18n.js";
-import { levelText } from "./challenge-level.js";
+import { keepEnglish, addLanguage, isModLanguage } from "../core/i18n.js";
+import { levelText } from "../campaign/challenge-level.js";
 import { optionValues } from "./mod-options.js";
 import {
   testRequested,

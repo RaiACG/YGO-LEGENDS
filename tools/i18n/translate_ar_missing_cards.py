@@ -46,7 +46,7 @@ def translate_all(texts, cache):
 
 
 def main():
-    content = tr.load(ROOT / "android/web/content.json", {})
+    content = tr.load(ROOT / "android/web/public/content.json", {})
     cards = tr.load(CARDS, {})
     cache = tr.load(CACHE, {})
     overrides = tr.load(tr.OVERRIDES, {})

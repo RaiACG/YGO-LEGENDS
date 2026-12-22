@@ -1,18 +1,20 @@
 """Explicit custom-card content and fixed campaign-currency rewards."""
 
 import json
-from pathlib import Path
+import game_path
 
 ANCIENT_TREASURE = 190000050
 GATE_GUARDIAN_F = 190000051
 gate_guardian_id = 25833572
 CARDS = json.loads(
-    (Path(__file__).parent / "data/custom-cards.json").read_text(encoding="utf8")
+    (game_path.ROOT / "data/custom-cards.json").read_text(encoding="utf8")
 )
 IDS = {c["id"] for c in CARDS}
 # Tokens summoned by custom cards (Moth Token, 2026-11-23): engine data and art only, never pool or pack cards.
 TOKENS = json.loads(
-    (Path(__file__).parent / "data/custom-tokens.json").read_text(encoding="utf8")
+    (game_path.ROOT / "data/custom-tokens.json").read_text(
+        encoding="utf8"
+    )
 )
 
 
@@ -44,7 +46,7 @@ def install_packs(packs):
                 pack["rarities"].setdefault(
                     str(new), list(pack["rarities"][str(original)])
                 )
-        # A custom pack holds every card its cards name (tools/test_custom_packs.py): the next stage of each Moth LV in it.
+        # A custom pack holds every card its cards name (_legacy/tests/game/test_custom_packs.py): the next stage of each Moth LV in it.
         if pack["id"].startswith("CUSTOM-"):
             chain = [190000052, 190000053, 190000054, 190000055]
             for here, nxt in zip(chain, chain[1:]):

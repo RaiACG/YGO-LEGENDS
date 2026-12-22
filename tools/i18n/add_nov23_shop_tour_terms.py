@@ -1,8 +1,9 @@
-"""First-visit shop tour (user, 2026-11-23; android/web/shop-tour.js). Button names follow each language's existing
+"""First-visit shop tour (user, 2026-11-23; android/web/src/shop/shop-tour.js). Button names follow each language's existing
 shop labels (Buy, Reroll, Booster packs, Relics, Edit deck). All 8 languages. Never overwrites an existing translation.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -2,7 +2,9 @@
 new Moth Brood relic and the fused Insect Swarm make a "Moth Token" (names from tools/i18n/add_nov23_moth_lv_terms.py). Name and text in all 8
 languages, plus the catalog rows. Never overwrites an existing translation."""
 
-import json, re, runpy
+import json
+import re
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

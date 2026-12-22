@@ -3,6 +3,7 @@ the card-sleeve size, written to both sleeve folders. Replaces the earlier embos
 """
 
 from pathlib import Path
+
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,7 +38,7 @@ def render():
 
 if __name__ == "__main__":
     im = render()
-    for base in ("assets", "android/web/assets"):
+    for base in ("assets", "android/web/public/assets"):
         out = ROOT / base / "sleeves/cards/solid-gold.jpg"
         im.save(out, "JPEG", quality=92)
         print("wrote", out)

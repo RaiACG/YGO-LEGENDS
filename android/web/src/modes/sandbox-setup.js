@@ -1,9 +1,9 @@
 // Sandbox setup (survey answers, 2026-11-25): any deck (a saved deck from the Deck editor, or any character's deck from
 // any tier) against any CPU deck, with relics chosen for each side. It is the Watch CPU duel screen (cpu-viewer.js)
 // with "You" and "Opponent" seats and a relic picker; mobile.js plays the duel (startSandbox) and saves nothing.
-import { CPUViewer } from "./cpu-viewer.js";
-import { relicImage, relicArtwork } from "./ui-art.js";
-import { relicCard } from "./relic-inspect.js";
+import { CPUViewer } from "../replays/cpu-viewer.js";
+import { relicImage, relicArtwork } from "../cosmetics/ui-art.js";
+import { relicCard } from "../relics/relic-inspect.js";
 import { randomSeat } from "./free-tag-duel.js";
 import {
   loadTournament,
@@ -23,7 +23,7 @@ import {
   fillRandomTiers,
   entryName,
   FREE_SETTINGS_KEY,
-} from "./cpu-tournament.js";
+} from "../replays/cpu-tournament.js";
 const esc = (s) =>
   String(s ?? "").replace(
     /[&<>"']/g,

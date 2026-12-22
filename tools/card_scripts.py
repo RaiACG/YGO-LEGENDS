@@ -9,14 +9,14 @@ Where the scripts come from:
 
 What is generated from them (never edit these by hand; they are not in git):
 - runtime/script: upstream with card-scripts/ laid over it. The Python tools and tests read card scripts here.
-- android/web/scripts.json: the scripts the game's engine runs: upstream's root and official/ scripts with
+- android/web/public/scripts.json: the scripts the game's engine runs: upstream's root and official/ scripts with
   card-scripts/ applied, plus the pre-errata cards, custom cards and the randomizer's shared library.
 
 To move to a newer EDOPro version: `git -C third_party/CardScripts fetch` and check out the new commit, run this tool,
 then compare each changed upstream file with its card-scripts/ copy (`git -C third_party/CardScripts diff OLD NEW --
 <path>`) and carry the upstream fix into our copy where it applies.
 
-Usage: py -3 tools/card_scripts.py   (writes runtime/script and android/web/scripts.json)
+Usage: py -3 tools/card_scripts.py   (writes runtime/script and android/web/public/scripts.json)
 """
 
 import json
@@ -104,8 +104,12 @@ def sync_runtime():
 
 
 def bundle():
-    """{script name: text} the engine runs, in a fixed order (android/web/scripts.json)."""
+    """{script name: text} the engine runs, in a fixed order (android/web/public/scripts.json)."""
     sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(ROOT / "game"))
+    import game_path
+
+    game_path.install()
     import custom_cards
 
     combined = sources()
@@ -133,15 +137,15 @@ def bundle():
         scripts[f"c{card}.lua"] = text
     # The game's own cards (custom_cards.py) keep their scripts in card-scripts/custom/.
     for card in custom_cards.CARDS:
-        scripts[f'c{card["id"]}.lua'] = _text(OURS / f'custom/c{card["id"]}.lua')
+        scripts[f"c{card['id']}.lua"] = _text(OURS / f"custom/c{card['id']}.lua")
     return scripts
 
 
 def write_bundle():
-    """Writes android/web/scripts.json (only when it changed) and returns how many scripts it holds."""
+    """Writes android/web/public/scripts.json (only when it changed) and returns how many scripts it holds."""
     scripts = bundle()
     data = json.dumps(scripts, ensure_ascii=False).encode("utf8")
-    target = WEB / "scripts.json"
+    target = WEB / "public" / "scripts.json"
     if not target.is_file() or target.read_bytes() != data:
         target.write_bytes(data)
     return len(scripts)
@@ -150,4 +154,4 @@ def write_bundle():
 if __name__ == "__main__":
     written, removed = sync_runtime()
     print(f"runtime/script: {written} files written, {removed} removed")
-    print(f"android/web/scripts.json: {write_bundle()} scripts")
+    print(f"android/web/public/scripts.json: {write_bundle()} scripts")

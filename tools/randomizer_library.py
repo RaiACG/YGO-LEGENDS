@@ -18,11 +18,17 @@ Which blocks (user's choice, 2026-12-08: all 9,555 single-piece blocks, a small 
   - not in SKIP (blocks the engine test found broken: tools/tests/test_randomizer_library.mjs).
 """
 
-import json, re, sys
+import json
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 OUT = ROOT / "data/randomizer"
 GAME_ZONES = {"deck", "hand", "gy", "banished", "deck_gy", "deck_hand", "deck_hand_gy"}
 # randomizer.lua's local helpers the library's Lua uses: randomizer.lua exports them as Randomizer.L.

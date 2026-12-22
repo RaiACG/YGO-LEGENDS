@@ -1,4 +1,4 @@
-import { matches, capturing } from "./hotkeys.js";
+import { matches, capturing } from "../ui/hotkeys.js";
 // Previous / Next in the card window, and the card's art full screen (user, 2026-11-14).
 // The window steps through the list the card was opened from, in the order the player sees it. The list is read
 // from the page: the tiles of that list in document order, so the deck editors' filters, search, sort and stacked

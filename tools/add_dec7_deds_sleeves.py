@@ -10,8 +10,10 @@ assets/sleeves/cards/<id>.jpg. Usage: python tools/add_dec7_deds_sleeves.py <fol
 Rows that already exist are skipped, so it is safe to run again. Then:
 runtime/ai/node.exe tools/generate_card_sleeves.cjs --only <ids printed>."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
+
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -868,7 +870,7 @@ def main():
     folder = Path(sys.argv[1])
     assert len(ROWS) == 121 and len({r[0] for r in ROWS}) == 121
     content = json.loads(
-        (ROOT / "android/web/content.json").read_text(encoding="utf-8-sig")
+        (ROOT / "android/web/public/content.json").read_text(encoding="utf-8-sig")
     )
     by_name = {c["name"]: c["id"] for c in content["cards"]}
     path = ROOT / "data/card-sleeves.json"

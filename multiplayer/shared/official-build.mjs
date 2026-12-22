@@ -2,7 +2,7 @@
 // while keeping mine safe and only accessible through my public releases"). The whole game is public, so a URL or a
 // shared key in the client can never be secret. Instead each release build signs its build ID (version + a hash of
 // the game data, tools/sign_build.mjs) with a private Ed25519 key that never leaves the maintainer's PC, and the client
-// sends both as the `b` and `s` query parameters on every request (android/web/servers.js). These Workers check the
+// sends both as the `b` and `s` query parameters on every request (android/web/src/core/servers.js). These Workers check the
 // signature with BUILD_PUBLIC_KEY (wrangler.jsonc). A fork or a modified build can't sign its own ID, so it is refused;
 // someone who copies an official build's pair gets in, which is why the daily caps and per-address limits exist too.
 //

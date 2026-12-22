@@ -1,5 +1,5 @@
-import { alternateUnlocked } from "./difficulty-preference.js";
-import { randomCharacterButton } from "./random-character.js";
+import { alternateUnlocked } from "../campaign/difficulty-preference.js";
+import { randomCharacterButton } from "../multiplayer/random-character.js";
 const esc = (s) =>
   String(s ?? "").replace(
     /[&<>"']/g,

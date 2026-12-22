@@ -13,7 +13,11 @@ Usage: python tools/survey_live.py [port]          (opens the page in your brows
        python tools/survey_live.py --50k              the 50K survey (its own answers), on 127.0.0.1:4241
 """
 
-import runpy, sys, threading, time, webbrowser
+import runpy
+import sys
+import threading
+import time
+import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -27,9 +31,7 @@ AUTO_RELOAD = f"""<script>(()=>{{const k='survey-live-scroll',s=+sessionStorage.
 if(s)addEventListener('load',()=>scrollTo(0,s));const end=Date.now()+{AUTO_RELOAD_SECONDS}e3,m=document.getElementById('meta'),base=m?m.textContent:'';
 const tick=()=>{{const left=Math.max(0,Math.round((end-Date.now())/1e3));if(m)m.textContent=`${{base}} · next update in ${{Math.floor(left/60)}}:${{String(left%60).padStart(2,'0')}}`;
 if(!left){{sessionStorage.setItem(k,String(scrollY));location.reload();return}}setTimeout(tick,1e3)}};tick()}})()</script>
-</body>""".encode(
-    "utf8"
-)
+</body>""".encode("utf8")
 _lock = threading.Lock()
 _cache = {"at": 0.0, "csv": None, "page": b""}
 
@@ -41,9 +43,12 @@ def page():
             text = report["download"]()
             _cache["at"] = time.time()
             if text != _cache["csv"]:
-                _cache["csv"], _cache["page"] = text, report["build"](text).encode(
-                    "utf8"
-                ).replace(b"</body>", AUTO_RELOAD, 1)
+                _cache["csv"], _cache["page"] = (
+                    text,
+                    report["build"](text)
+                    .encode("utf8")
+                    .replace(b"</body>", AUTO_RELOAD, 1),
+                )
         return _cache["page"]
 
 

@@ -2,7 +2,7 @@
 
 data/i18n/random/units.json is every clause a randomized card's text can be built from.
 This writes data/i18n/random/ar.json ({units: {English clause: Arabic}}), which
-tools/i18n/add_nov29_randomizer_terms.py turns into android/web/i18n/random/ar.json.
+tools/i18n/add_nov29_randomizer_terms.py turns into android/web/public/i18n/random/ar.json.
 The cache lives under local/ (git-ignored), so a rerun resumes after an interruption.
 """
 
@@ -105,7 +105,7 @@ def main():
     if limit:
         todo = todo[:limit]
     print(
-        f'{len(keys)} clauses, {len(todo)} to translate, {len(current["units"])} done, {len(cache)} cached',
+        f"{len(keys)} clauses, {len(todo)} to translate, {len(current['units'])} done, {len(cache)} cached",
         flush=True,
     )
 
@@ -150,7 +150,7 @@ def main():
     save(OUT, out)
     missing = len(keys) - len(out["units"])
     print(
-        f'Wrote {OUT} with {len(out["units"])} clauses ({missing} missing)', flush=True
+        f"Wrote {OUT} with {len(out['units'])} clauses ({missing} missing)", flush=True
     )
 
 

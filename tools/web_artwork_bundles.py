@@ -1,6 +1,7 @@
 """Lossless, bounded-size JPEG bundles for the web and itch.io build only."""
 
-import hashlib, re
+import hashlib
+import re
 
 
 def pack_artwork(out, templates):
@@ -54,23 +55,24 @@ def pack_artwork(out, templates):
     page = out / "index.html"
     text = page.read_text(encoding="utf8")
     text, n = re.subn(
-        r'<script type="module" src="mobile\.js(?:\?[^"]*)?"></script><script type="module" src="pwa\.js"></script>',
+        r'<script type="module" src="mobile\.js(?:\?[^"]*)?"></script>\s*<script type="module" src="pwa\.js"></script>',
         '<script type="module" src="bundle-boot.js"></script>',
         text,
     )
     assert n == 1, "Expected one mobile.js + pwa.js entrypoint pair"
     page.write_text(text, encoding="utf8")
     (out / "bundle-boot.js").write_bytes((templates / "bundle-boot.js").read_bytes())
-    page = out / "card-assets.js"
+    page = out / "src/core/card-assets.js"
     text = page.read_text(encoding="utf8")
-    start = text.index(" const cache=")
+    # card-assets.js is formatted with Prettier: find its statements by pattern, not by one exact spelling.
+    start = re.search(r"\bconst cache\s*=", text).start()
     end = text.index(";", start)
-    text = text[:start] + " const cache=null" + text[end:]
-    old = "const ids=[...new Set(cards.map(c=>Number(c.id)))];"
-    assert old in text
-    text = text.replace(
-        old,
-        "const ids=[...new Set(cards.map(c=>Number(c.id)))].sort((a,b)=>String(a).localeCompare(String(b)));",
+    text = text[:start] + "const cache = null" + text[end:]
+    text, n = re.subn(
+        r"(const ids\s*=\s*\[\.\.\.new Set\(cards\.map\(\(?c\)?\s*=>\s*Number\(c\.id\)\)\)\])\s*;",
+        r"\1.sort((a, b) => String(a).localeCompare(String(b)));",
+        text,
     )
+    assert n == 1, "card-assets.js card ids not found"
     page.write_text(text, encoding="utf8")
     return entries, packs

@@ -1,10 +1,13 @@
 """Present the engine's result, never infer an unseen winning card."""
 
-import json, re
-from pathlib import Path
+import json
+import re
+import game_path
 
 REASONS = json.loads(
-    (Path(__file__).parent / "data/victory-reasons.json").read_text(encoding="utf8")
+    (game_path.ROOT / "data/victory-reasons.json").read_text(
+        encoding="utf8"
+    )
 )
 
 

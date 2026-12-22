@@ -4,7 +4,8 @@ Summoned not coming back from the GY, and the first-print Spiritual Energy Settl
 data/card-dev-notes.json in all 8 languages, with each language's official "Harpie Lady" name; never overwrites a note.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

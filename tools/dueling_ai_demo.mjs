@@ -3,8 +3,8 @@
 // See docs/DUELING-AI.md. Usage:
 //   node tools/dueling_ai_demo.mjs [deck-a.ydk] [deck-b.ydk] [seed]
 import fs from "node:fs";
-import { MobileDuel } from "../android/web/duel.js";
-import { shuffleCPUDeck } from "../android/web/cpu-deck-model.js";
+import { MobileDuel } from "../android/web/src/engine/duel.js";
+import { shuffleCPUDeck } from "../android/web/src/ai/cpu-deck-model.js";
 
 const root = new URL("../", import.meta.url);
 const readJson = (path) =>
@@ -46,8 +46,8 @@ if (missing.length)
 
 // 2. Engine resources: per-card engine data and the Lua card scripts.
 const resources = [
-  readJson("android/web/engine-data.json"),
-  readJson("android/web/scripts.json"),
+  readJson("android/web/public/engine-data.json"),
+  readJson("android/web/public/scripts.json"),
 ];
 const duel = await new MobileDuel(cards).init(resources);
 

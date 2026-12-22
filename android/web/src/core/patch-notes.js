@@ -4,12 +4,12 @@
 // sheet opens once on the main menu; the bell beside the Discord button shows every sheet, newest first, back to the
 // first one added to the game (v0.2.36). Fragments are already in the player's language, so i18n.js skips them.
 import { currentLanguage } from "./i18n.js";
-import { replayVersion } from "./replay-version.js";
+import { replayVersion } from "../generated/replay-version.js";
 import {
   surveyBanner50k,
   maybeShowSurvey50k,
   queueSurvey50k,
-} from "./survey-50k.js";
+} from "../survey/survey-50k.js";
 const SEEN_KEY = "ygo-patch-notes-seen";
 // The sheets are laid out 1400 px wide, like the image; the window zooms them to fit.
 const SHEET_WIDTH = 1400;

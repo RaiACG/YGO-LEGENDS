@@ -297,7 +297,7 @@ def install(artifact):
 def effect(kind):
     if not kind.startswith("variant_"):
         return None
-    from approved_relic_effects import stat, event
+    from approved_relic_effects import event, stat
 
     key = kind[8:]
     if key == "chitin_carapace":

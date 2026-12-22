@@ -6,16 +6,18 @@ The 15-turn text is the 1st-turn text of add_dec8_curse_terms.py with 20 turned 
 language's card name. After this, run tools/i18n/build_bundles.py. Existing translations are never overwritten. Re-running
 changes nothing."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools/i18n"))
+from add_dec8_curse_terms import AR as AR8
+from add_dec8_curse_terms import FC, FC_TEXT, LANGS
 from safe_write import (
     write_text,
 )  # a plain write fails while a scanner maps the file (Errno 22)
-from add_dec8_curse_terms import LANGS, FC, FC_TEXT, AR as AR8
 
 FC15_TEXT = FC_TEXT.format("1st").replace("after 20 turns", "after 15 turns")
 assert FC15_TEXT != FC_TEXT.format("1st")

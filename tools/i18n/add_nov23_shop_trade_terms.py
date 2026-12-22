@@ -2,7 +2,8 @@
 first duel. Existing translations are never overwritten. Run once; re-running changes nothing.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

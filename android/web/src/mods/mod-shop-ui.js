@@ -9,7 +9,7 @@
 //          "hide": ["reroll", "buy_all", "singles", "packs", "relics", "balance", "scorecard", "relic_ledger", "tour", "keeper"]}
 // Several mods: later mods' values win, "hide" lists add up (mod-merge.js mergeShopLooks).
 import { modAssetURL, modEvents } from "./mod-loader.js";
-import { setLines } from "./shopkeeper-talk.js";
+import { setLines } from "../shop/shopkeeper-talk.js";
 import { openModMenu } from "./mod-events.js";
 
 const esc = (s) =>

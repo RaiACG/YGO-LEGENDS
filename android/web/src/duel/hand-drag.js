@@ -22,7 +22,7 @@
 // Like attack-drag.js: a drop never invents a response, it replays the taps. While dragging, only transforms move (and
 // CSS transitions slide the hand), and every rect is read once at the start.
 import { DRAG_START_PX } from "./attack-drag.js";
-import { pageZoom } from "./ui-zoom.js";
+import { pageZoom } from "../ui/ui-zoom.js";
 
 const inside = (r, x, y) =>
   !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;

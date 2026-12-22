@@ -2,7 +2,8 @@
 setting (user, 2026-11-23), in all 8 languages. Never overwrites an existing translation.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

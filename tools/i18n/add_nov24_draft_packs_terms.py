@@ -3,7 +3,8 @@ a Draft Screen pick gives three boosters (was two). Builds each language's new t
 the old help, replacing only the changed phrases. All 8 languages; never overwrites an existing translation.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -2,7 +2,8 @@
 The deck-order prompt (Big Eye, behaviour flag 2026-11-19) now says to press ✓, the confirm button the player missed.
 The old Windows launcher's reinstall notice (user, 2026-11-19)."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

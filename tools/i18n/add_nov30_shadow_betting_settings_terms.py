@@ -5,7 +5,8 @@ better", "make linking devices also link shadow betting progress"), in the 8 gam
 (Schicksalsduell, Duelo del Destino, Duel du Destin...). Existing translations are never overwritten. Run once; running it
 again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

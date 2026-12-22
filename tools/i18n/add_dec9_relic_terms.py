@@ -2,11 +2,18 @@
 ja, ko, pt, zh and ar, plus the catalog rows. The English keys are read from relics_dec9.py, so they always match the
 game's text. Never overwrites an existing translation (Arabic included)."""
 
-import json, re, runpy, sys
+import json
+import re
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 runpy.run_path(str(ROOT / "tools/safe_write.py"))["install"]()
 import relics_dec9
 

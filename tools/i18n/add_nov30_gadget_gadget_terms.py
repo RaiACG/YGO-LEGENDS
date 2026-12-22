@@ -3,7 +3,8 @@ Its new text is the old starting-hand sentence (2026-11-13) followed by its exis
 translations already in data/i18n/ui (French uses the fused text's « » quotes for the whole text). Existing translations
 are never overwritten. Run once; running it again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

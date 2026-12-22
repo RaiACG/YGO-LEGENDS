@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { statsUrl } = JSON.parse(
   fs.readFileSync(
-    path.join(root, "android/web/multiplayer-config.json"),
+    path.join(root, "android/web/public/multiplayer-config.json"),
     "utf8",
   ),
 );

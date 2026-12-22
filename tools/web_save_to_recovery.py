@@ -4,10 +4,12 @@
   python/python.exe tools/web_save_to_recovery.py <export.json> [output.json]
 
 The output is written next to the export as <name>-recovery.json unless a path is given. The checks match
-validateRecovery in android/web/device-backup.js, so a file this tool writes is one the app will take.
+validateRecovery in android/web/src/platform/device-backup.js, so a file this tool writes is one the app will take.
 """
 
-import json, re, sys
+import json
+import re
+import sys
 from pathlib import Path
 
 

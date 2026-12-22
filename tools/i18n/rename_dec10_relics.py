@@ -4,7 +4,8 @@ relic name: the new English key gets the translation and the old key goes. The c
 
 After this, run tools/i18n/build_bundles.py. Re-running changes nothing."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

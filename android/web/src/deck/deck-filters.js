@@ -4,7 +4,7 @@
 //   subtype  the line under it: Flip, Toon, Spirit, Union, and each Spell and Trap kind
 //   letter   the first letter of the card's name ("#" for a digit or a symbol)
 // Pure functions over the type bits and the name, so the editors, the tests and the deck sim share them.
-import { localCardText } from "./i18n.js";
+import { localCardText } from "../core/i18n.js";
 const MON = 1,
   SPELL = 2,
   TRAP = 4,

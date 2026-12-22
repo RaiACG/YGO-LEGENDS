@@ -3,7 +3,8 @@ Discord player asked what loops are for. The texts and buttons go in every langu
 word for a loop and its existing "Endless" wording. Existing translations are never overwritten. Run once; running it
 again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -3,7 +3,7 @@ WATER, WIND and EARTH decks, and ten fused relics (Fiend, Warrior, Fairy, banish
 user's changes to each. Recipes and shop categories are secret: never in patch notes or in-game.
 
 Art: every one uses a card illustration no other relic uses (user: "even if the existing ones only use a cutout");
-tools/test_relics_dec9.py checks it.
+_legacy/tests/game/test_relics_dec9.py checks it.
 """
 
 # key, name, price, rules text, illustration (card name), Type/Attribute filter, tag
@@ -249,7 +249,7 @@ def warrior_call(level4, position):
     """
     from approved_relic_effects import event
 
-    can = f'function(c,e) return c:IsMonster() and c:IsRace(RACE_WARRIOR){" and c:IsLevelBelow(4)" if level4 else ""} and c:IsCanBeSpecialSummoned(e,0,0,false,false,{position}) end'
+    can = f"function(c,e) return c:IsMonster() and c:IsRace(RACE_WARRIOR){' and c:IsLevelBelow(4)' if level4 else ''} and c:IsCanBeSpecialSummoned(e,0,0,false,false,{position}) end"
     warrior = "eg:IsExists(function(c) return c:IsControler(0) and c:IsFaceup() and c:IsRace(RACE_WARRIOR) end,1,nil)"
     return (
         "do local used=-1 "
@@ -289,11 +289,11 @@ local a=Effect.GlobalEffect() a:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS
 a:SetCondition(function() return #waiting>0 and Duel.GetCurrentChain()==0 end)
 a:SetOperation(function(e) local list=waiting waiting={{}}
  for _,q in ipairs(list) do
-  if {'used==Duel.GetTurnCount()' if once_per_turn else 'false'} then return end
+  if {"used==Duel.GetTurnCount()" if once_per_turn else "false"} then return end
   local g=Duel.GetMatchingGroup(function(m) return m:IsFaceup() and q:CheckEquipTarget(m) end,0,LOCATION_MZONE,0,nil)
   if q:IsLocation(LOCATION_GRAVE) and #g>0 and Duel.GetLocationCount(0,LOCATION_SZONE)>0 then
    Duel.Hint(HINT_CARD,0,q:GetOriginalCode()) --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_EQUIP) local s=g:Select(0,0,1,nil)
-   if #s>0 then {'used=Duel.GetTurnCount() ' if once_per_turn else ''}--[[relic-hint]] Duel.Equip(0,q,s:GetFirst()) end
+   if #s>0 then {"used=Duel.GetTurnCount() " if once_per_turn else ""}--[[relic-hint]] Duel.Equip(0,q,s:GetFirst()) end
   end
  end end) Duel.RegisterEffect(a,0) end"""
 
@@ -316,8 +316,8 @@ def water_return(once_per_duel):
 local function killer(eg) for c in eg:Iter() do if c:IsPreviousControler(0) and c:IsPreviousLocation(LOCATION_MZONE) and (c:GetPreviousAttributeOnField()&ATTRIBUTE_WATER)~=0 then
  local rc=c:GetReasonCard() if rc and rc:IsLocation(LOCATION_MZONE) and rc:IsControler(1) and rc:IsAbleToHand() then return rc end end end end
 local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_BATTLE_DESTROYED)
-e:SetCondition(function(e,tp,eg) return {'not used and ' if once_per_duel else ''}killer(eg)~=nil end)
-e:SetOperation(function(e,tp,eg) local rc=killer(eg) if not rc then return end {'used=true ' if once_per_duel else ''}--[[relic-hint]] Duel.SendtoHand(rc,nil,REASON_EFFECT) end)
+e:SetCondition(function(e,tp,eg) return {"not used and " if once_per_duel else ""}killer(eg)~=nil end)
+e:SetOperation(function(e,tp,eg) local rc=killer(eg) if not rc then return end {"used=true " if once_per_duel else ""}--[[relic-hint]] Duel.SendtoHand(rc,nil,REASON_EFFECT) end)
 Duel.RegisterEffect(e,0) end"""
 
 
@@ -380,12 +380,10 @@ def effect(kind):
 
 def fused(key):
     """The fused relics' rules (relic_fusions.effect hands their keys here)."""
-    from approved_relic_effects import stat, event, phase, summon_proc
+    from approved_relic_effects import event, phase, stat, summon_proc
 
-    both = (
-        lambda v, t: stat("EFFECT_UPDATE_ATTACK", v, t)
-        + "\n"
-        + stat("EFFECT_UPDATE_DEFENSE", v, t)
+    both = lambda v, t: (
+        stat("EFFECT_UPDATE_ATTACK", v, t) + "\n" + stat("EFFECT_UPDATE_DEFENSE", v, t)
     )
     if key == "dark_rulers_court":
         return "\n".join(

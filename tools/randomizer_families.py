@@ -4,11 +4,17 @@ effect, gambles for one, should be more common than on real cards). Families are
   python/python.exe tools/randomizer_families.py --calibrate  tune randomizer.FAMILY_FACTORS in a few rounds and write
                                                               them into randomizer.py"""
 
-import sys, json, re
+import json
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 sys.path.insert(0, str(ROOT / "tools"))
 import randomizer as R
 from safe_write import write_bytes
@@ -53,9 +59,11 @@ def generated(seed=7, n=6000):
 
 
 def report(gen):
-    print(f'{"effect family":18} {"real":>6} {"generated":>9}  ratio')
+    print(f"{'effect family':18} {'real':>6} {'generated':>9}  ratio")
     for f in R.EFFECT_FAMILIES:
-        print(f"{f:18} {REAL[f]:6.1%} {gen[f]:9.1%}  {gen[f]/max(REAL[f],1e-9):5.2f}")
+        print(
+            f"{f:18} {REAL[f]:6.1%} {gen[f]:9.1%}  {gen[f] / max(REAL[f], 1e-9):5.2f}"
+        )
 
 
 def calibrate(rounds=5):
@@ -69,7 +77,7 @@ def calibrate(rounds=5):
             for f in R.EFFECT_FAMILIES
             if REAL[f] >= 0.01
         )
-        print(f"round {r+1}: worst family off by {worst:.0%}")
+        print(f"round {r + 1}: worst family off by {worst:.0%}")
         for f in R.EFFECT_FAMILIES:
             if REAL[f] < 0.005 or gen[f] <= 0:
                 continue
@@ -78,14 +86,14 @@ def calibrate(rounds=5):
             )
     R.FAMILY_FACTORS.clear()
     R.FAMILY_FACTORS.update(factors)
-    s = (ROOT / "randomizer.py").read_text(encoding="utf8")
+    s = (ROOT / "game/cards/randomizer.py").read_text(encoding="utf8")
     new = (
         "FAMILY_FACTORS="
         + json.dumps(factors)
         + "   # calibrated by tools/randomizer_families.py --calibrate"
     )
     s = re.sub(r"^FAMILY_FACTORS=.*$", lambda m: new, s, count=1, flags=re.M)
-    write_bytes(ROOT / "randomizer.py", s.encode("utf8"))
+    write_bytes(ROOT / "game/cards/randomizer.py", s.encode("utf8"))
     print("wrote", new)
 
 

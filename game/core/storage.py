@@ -1,9 +1,14 @@
 """Versioned JSON, atomic replacement, fsync and last-known-good backup."""
 
-import hashlib, json, os, shutil, uuid
+import hashlib
+import json
+import os
+import shutil
+import uuid
 from pathlib import Path
+import game_path
 
-ROOT = Path(__file__).parent / "saves"
+ROOT = game_path.ROOT / "saves"
 
 
 def encoded(value):
@@ -215,7 +220,7 @@ def character_settings(raw):
 
 
 # Rebound keyboard hotkeys (Settings > Hotkeys, user 2026-11-24): {action id: [key, key]}, only the actions the player
-# changed. android/web/hotkeys.js owns the action list and drops unknown ids and reserved keys itself; this keeps the
+# changed. android/web/src/ui/hotkeys.js owns the action list and drops unknown ids and reserved keys itself; this keeps the
 # shape and the size bounded. '' is an empty slot.
 def hotkeys_setting(raw):
     import re
@@ -452,7 +457,7 @@ def sleeve_setting(value):
 
 def migrate_previous_install():
     """Keep progress when the installer creates a newer versioned folder on D:."""
-    app = Path(__file__).parent
+    app = game_path.ROOT
     if not app.name.startswith("Shadow Run Playable ") or any(
         (ROOT / n).exists() for n in ("run.json", "profile.json", "settings.json")
     ):
@@ -1043,7 +1048,9 @@ _registration_migrated = None
 _collection_aliases = {
     int(k): v
     for k, v in json.loads(
-        (Path(__file__).parent / "data/card-aliases.json").read_text(encoding="utf8")
+        (game_path.ROOT / "data/card-aliases.json").read_text(
+            encoding="utf8"
+        )
     ).items()
 }
 

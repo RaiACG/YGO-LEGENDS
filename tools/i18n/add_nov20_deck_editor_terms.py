@@ -2,7 +2,8 @@
 Boss curses in the deck stats: the note under the deck count when the next boss's curses are counted.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

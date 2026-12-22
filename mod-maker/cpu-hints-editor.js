@@ -1,6 +1,6 @@
 // "How the CPU plays it" (user 2026-12-09: CPU hints for mod cards, and game cards a mod changes): cpu.json in the mod,
 // {"cards": {"<id>": hint}, "combos": [{"name", "with": [ids], "play": [ids]}]}. The game reads it in
-// android/web/mod-cpu.js (checks) and cpu-hints.js (the CPU's decisions); the format is in MODDING.md "CPU hints".
+// android/web/src/mods/mod-cpu.js (checks) and cpu-hints.js (the CPU's decisions); the format is in MODDING.md "CPU hints".
 // Shown on every card in the card studio and on the deck builder page (for any card, the game's too).
 import { project, saveSoon, CHECKS } from "./store.js";
 import { el } from "./form.js";

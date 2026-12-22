@@ -1,5 +1,8 @@
+import math
+import random
+import struct
+import wave
 from pathlib import Path
-import math, random, struct, wave
 
 ROOT = Path(__file__).resolve().parents[1]
 RATE = 44100
@@ -46,7 +49,7 @@ def generate():
         name = "coin-pickup" + ("" if index == 1 else "-" + str(index)) + ".wav"
         for target in [
             ROOT / "runtime/sound" / name,
-            ROOT / "android/web/sound" / name,
+            ROOT / "android/web/public/sound" / name,
         ]:
             with wave.open(str(target), "wb") as output:
                 output.setparams((1, 2, RATE, len(samples), "NONE", "not compressed"))

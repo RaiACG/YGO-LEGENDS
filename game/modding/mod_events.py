@@ -5,7 +5,7 @@ mod-merge.js (mod-events-merge.js) writes for Python:
   mods/events.json   [{"mod": name, "id", "index": load-order index, "events": [...], "menus": {...}}]
   mods/options.json  {"<mod id>": {"<option id>": value}}   (mod.json "options", set in the game's Mod Manager)
 
-Rewards: an event or a menu button the client runs (android/web/mod-events.js) asks for its reward with the action
+Rewards: an event or a menu button the client runs (android/web/src/mods/mod-events.js) asks for its reward with the action
 'mod-event' (mobile_backend). Only the reference travels ("event:<mod id>:<n>" or "menu:<mod id>:<menu>:<item>" and the
 action's index); the reward is read here from the merged mod data, never from the client. Run rules (run.json) give the
 same rewards at every moment (apply_rewards).
@@ -16,10 +16,12 @@ play the same. Each one sends the hint HINT + mod index * 1000 + event index; du
 shows the event's banners, bubbles, sounds and pictures. Their duel effects (lp, atk, def, draw, blocks) are in the Lua.
 """
 
-import json, random, traceback
-from pathlib import Path
+import json
+import random
+import traceback
+import game_path
 
-ROOT = Path(__file__).parent
+ROOT = game_path.ROOT
 HINT = 3800000000000
 DUEL_ONS = ("turn_start", "lp_below", "card_played", "monster_destroyed")
 REWARD_KEYS = (
@@ -83,7 +85,7 @@ def options():
 
 # ---- Variables (mod.json "variables"; 电狗 on Discord, Dec 11: "variables for the modmaker") -------------------------
 # Numbers a mod keeps: this run's in run['mod_vars'], kept ones ("keep": true) in the profile's mod_vars, both keyed
-# "<mod id>:<name>". Undeclared names are this run's, starting at 0. android/web/mod-options.js reads the same values.
+# "<mod id>:<name>". Undeclared names are this run's, starting at 0. android/web/src/mods/mod-options.js reads the same values.
 def variables():
     global _variables
     if _variables is None:
@@ -723,7 +725,7 @@ def _duel_actions(actions):
                     f"x:SetTargetRange(LOCATION_MZONE,0) x:SetValue({int(a[key])}) Duel.RegisterEffect(x,{p}) end"
                 )
         if "draw" in a and int(a["draw"]) > 0:
-            out.append(f'Duel.Draw({p},{min(5, int(a["draw"]))},REASON_EFFECT)')
+            out.append(f"Duel.Draw({p},{min(5, int(a['draw']))},REASON_EFFECT)")
         for b in a.get("blocks") or []:
             mrb._check(b, "do")
             if b["k"] in mrb.CONTINUOUS_ONLY | mrb.CAMPAIGN_ACTIONS | set(
@@ -739,8 +741,8 @@ def _duel_actions(actions):
 def _turn_lua(spec):
     if isinstance(spec, dict):
         parts = [
-            f'Duel.GetTurnCount()>={int(spec["min"])}' if "min" in spec else "",
-            f'Duel.GetTurnCount()<={int(spec["max"])}' if "max" in spec else "",
+            f"Duel.GetTurnCount()>={int(spec['min'])}" if "min" in spec else "",
+            f"Duel.GetTurnCount()<={int(spec['max'])}" if "max" in spec else "",
         ]
         return " and ".join(p for p in parts if p) or "true"
     if isinstance(spec, list):
@@ -792,7 +794,8 @@ def event_lua(e, hint):
 
 def duel_lua(run):
     """Lua of the in-duel events whose run conditions hold in this duel (mod_hooks.duel_lua -> passives.script)."""
-    import mod_hooks, content
+    import content
+    import mod_hooks
 
     entries = events_files()
     if not entries:
@@ -821,11 +824,11 @@ def duel_lua(run):
                 ):
                     continue
                 lines.append(
-                    f'-- mod event {entry.get("mod")} #{n}\n'
+                    f"-- mod event {entry.get('mod')} #{n}\n"
                     + event_lua(e, HINT + int(entry.get("index", 0)) * 1000 + n)
                 )
             except (ValueError, TypeError, KeyError) as error:
-                _problem(f'{entry.get("mod")}: in-duel event {n + 1}: {error}')
+                _problem(f"{entry.get('mod')}: in-duel event {n + 1}: {error}")
     return lines
 
 
@@ -837,7 +840,7 @@ def check_events():
                 try:
                     event_lua(e, HINT)
                 except (ValueError, TypeError, KeyError) as error:
-                    _problem(f'{entry.get("mod")}: in-duel event {n + 1}: {error}')
+                    _problem(f"{entry.get('mod')}: in-duel event {n + 1}: {error}")
 
 
 # ---- Curses per Challenge Level and per boss (item 17) --------------------------------------------------------------
@@ -933,7 +936,8 @@ def ui_data():
     """For ui_content_json: the in-duel events and curse names are checked (problems), and the boss intros of mods
     (bosses.json "intro": {"image", "line", "sound"}) go to the boss reveal ({opponent id: intro}).
     """
-    import content, mod_hooks
+    import content
+    import mod_hooks
 
     try:
         check_events()

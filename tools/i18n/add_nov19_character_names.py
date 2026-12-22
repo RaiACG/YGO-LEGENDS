@@ -21,10 +21,11 @@ English, as in every other ja/ko/zh string that names it. Player-made names stay
 English-only Capsule Monsters) has no official name in these languages and stays English.
 
 No catalog rows: proper names stay out of data/i18n/catalog.json (see add_nov18_names_terms.py), because
-android/test_i18n.mjs requires every catalog key in all 8 languages and the European ones keep the English name.
+_legacy/tests/android/test_i18n.mjs requires every catalog key in all 8 languages and the European ones keep the English name.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -125,7 +126,9 @@ TRADITIONAL = set("遊戲馬瀨內龍兒蟲貝爾亞達絲廣靜雙場們禮盜�
 
 
 def main():
-    content = json.loads((ROOT / "android/web/content.json").read_text(encoding="utf8"))
+    content = json.loads(
+        (ROOT / "android/web/public/content.json").read_text(encoding="utf8")
+    )
     characters = {c["name"] for c in content["characters"]}
     cards = {c["name"]: c["id"] for c in content["cards"] + content["tokenCards"]}
     for en, row in NAMES.items():

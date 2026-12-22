@@ -5,10 +5,11 @@ The six Attribute Orb relics are 500 px cut-outs; pickers show them at ~50 px, s
 (label on top, white kanji in the middle).
 
   python/python.exe tools/make_attribute_orb_icons.py
-then run tools/build_android.py --sync-only to copy them into android/web/assets.
+then run tools/build_android.py --sync-only to copy them into android/web/public/assets.
 """
 
 from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]

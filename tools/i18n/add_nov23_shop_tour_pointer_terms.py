@@ -1,8 +1,9 @@
-"""Shop tour rework (user, 2026-11-23; android/web/shop-tour.js): one part per step, and the tips name the real gestures
+"""Shop tour rework (user, 2026-11-23; android/web/src/shop/shop-tour.js): one part per step, and the tips name the real gestures
 (a tap ticks an item, a hold or right-click reads it). Button names follow add_nov23_shop_tour_terms.py (BUY, REROLL,
 Relics). All 8 languages. Never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -1,11 +1,12 @@
 """Dec 11 evening (dec11c, ui3): the Watch CPU duel tournament counts the empty slots (Araw, Discord Dec 11: on a phone
-the right half of a 16 or 32 bracket starts off screen; android/web/cpu-tournament.js), and the Firefox notice's
+the right half of a 16 or 32 bracket starts off screen; android/web/src/replays/cpu-tournament.js), and the Firefox notice's
 "Don't show this again" box (cynoid, Discord Dec 11; android/web/mobile.js firefoxNotice), in every language.
 
 After this, run tools/i18n/build_bundles.py. Existing translations are never overwritten. Re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

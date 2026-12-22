@@ -2,7 +2,10 @@
 Usage: python empty_field_turns.py <run dir> [glob, default *LOSS*.txt]
 """
 
-import glob, re, sys, os
+import glob
+import os
+import re
+import sys
 
 os.chdir(sys.argv[1])
 pattern = sys.argv[2] if len(sys.argv) > 2 else "*LOSS*.txt"

@@ -2,7 +2,8 @@
 run history and run card labels, the end screen note and the temporary Testing Code toasts. All 8 languages; never
 overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

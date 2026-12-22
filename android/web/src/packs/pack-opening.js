@@ -1,8 +1,8 @@
 import { forcedUltra as ULTRA_RARE, shineOf } from "./ultra-rarity.js";
-import { shinyFoil } from "./shiny-cards.js";
+import { shinyFoil } from "../cosmetics/shiny-cards.js";
 const shineClass = (s) =>
   `${s.rare ? "rare" : ""} ${s.superRare ? "super-rare" : ""} ${s.ultra ? "ultra" : ""} ${s.secret ? "secret" : ""}`;
-import { buzz } from "./juice.js";
+import { buzz } from "../duel/juice.js";
 let active = null,
   rainReady = null;
 const cardIndexes = new WeakMap();

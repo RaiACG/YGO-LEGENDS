@@ -4,7 +4,8 @@ Existing translations are kept unless the work folder has a newer one for the sa
 Usage: python tools/i18n/merge_work.py <work dir> [lang ...]
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

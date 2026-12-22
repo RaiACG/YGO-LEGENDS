@@ -1,7 +1,7 @@
 // The campaign's Python (Pyodide) and its in-memory files, behind a few async calls (perf, 2026-12-08). python-host.js
 // runs this in python-worker.js, off the main thread, so a long Python step (a duel's finish, the shop restock, start-up)
 // no longer freezes the screen; when a worker cannot start it runs the same code on the page, as before.
-import { loadPyodide } from "./pyodide/pyodide.mjs";
+import { loadPyodide } from "../../pyodide/pyodide.mjs";
 import { asciiTimeZoneNames, prepareStdlib } from "./boot-diagnostics.js";
 import { installMemfsRenameCleanup } from "./memfs-cleanup.js";
 

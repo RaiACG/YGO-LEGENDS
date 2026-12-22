@@ -8,7 +8,7 @@
 // tapping keeps working exactly as before. Nothing runs until a press lands on a zone marked .can-attack; while
 // dragging, the only per-frame work is one transform on the arrow, and every rect is read once when the drag starts.
 
-import { pageZoom } from "./ui-zoom.js";
+import { pageZoom } from "../ui/ui-zoom.js";
 
 export const DRAG_START_PX = 12;
 

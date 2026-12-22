@@ -14,7 +14,7 @@ import {
   draftStarter,
   loadoutStarter,
   dealStarter,
-} from "../../android/web/draft-starters.js";
+} from "../../android/web/src/draft/draft-starters.js";
 import {
   validateDeck,
   validateDraftDeck,
@@ -32,9 +32,9 @@ import {
   autoDraftDeck,
   DECK_TIME_GRACE,
   ALLOWANCES,
-} from "../../android/web/collector-rules.js";
+} from "../../android/web/src/collector/collector-rules.js";
 import cards from "./collector-cards.json" with { type: "json" };
-import { isDuelAdmin, isShowAdmin } from "../../android/web/room-admin.js";
+import { isDuelAdmin, isShowAdmin } from "../../android/web/src/multiplayer/room-admin.js";
 import {
   cleanRoomName,
   LIST_LIMIT,
@@ -120,7 +120,7 @@ export function shuffleCollectorDeck(
   }
   return result;
 }
-// Card sleeve (android/web/sleeves.js, 2026-11-12): a cosmetic the opponent's client draws on this player's face-down
+// Card sleeve (android/web/src/cosmetics/sleeves.js, 2026-11-12): a cosmetic the opponent's client draws on this player's face-down
 // cards. Kept to its key and the one unlock that proves it (the client checks it like a Tag partner's); never trusted
 // for anything else. Older clients send none and keep the standard back.
 // Shiny cards (android/web/shiny-cards.js, 2026-12-19): the passcodes the opponent's client draws with a foil. Only
@@ -1583,7 +1583,7 @@ export class DraftRegistry extends CollectorRegistry {
     });
   }
   // "Starter relics" rooms (user, 2026-12-01): when the draft starts, each player's loadout brings its starter relic, or the
-  // duel relic that replaces a starter acting outside duels (android/web/draft-starters.js). Drawn once here (Ryou Bakura's
+  // duel relic that replaces a starter acting outside duels (android/web/src/draft/draft-starters.js). Drawn once here (Ryou Bakura's
   // random one too), so every client reads the same relics from room.relics; room.starters keeps them apart from picks.
   dealStarters(
     room,

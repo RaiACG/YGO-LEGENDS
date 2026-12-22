@@ -3,11 +3,18 @@ catalog rows. The English keys are read from relics_dec10.py, so they always mat
 pieces' existing translations (Ominous Clock, Fire Extinguisher). Never overwrites an existing translation.
 """
 
-import json, re, runpy, sys
+import json
+import re
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 runpy.run_path(str(ROOT / "tools/safe_write.py"))["install"]()
 import relics_dec10
 
@@ -212,7 +219,7 @@ TERMS = {}
 for key, (names, texts) in BY_KEY.items():
     TERMS[NAME[key]] = names
     TERMS[TEXT[key]] = texts
-# Copycat Mirror's pick window (android/web/copycat-mirror-ui.js).
+# Copycat Mirror's pick window (android/web/src/relics/copycat-mirror-ui.js).
 TERMS[
     "Choose 1 other relic you own. Copycat Mirror copies its effects during your next Duel."
 ] = (

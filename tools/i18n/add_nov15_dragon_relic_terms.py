@@ -5,7 +5,8 @@ game's own card translations (data/i18n/cards). Every file is read fresh; existi
 re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

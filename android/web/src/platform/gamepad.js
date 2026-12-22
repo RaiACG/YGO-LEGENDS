@@ -40,7 +40,7 @@ const MENU_EVERY = 260,
 
 // "Xbox Wireless Controller" matched the Sony test and showed PlayStation glyphs (found 2026-11-15).
 const sony = (id) => SONY.test(id) && !/xbox|045e/i.test(id);
-import { pageZoom } from "./ui-zoom.js";
+import { pageZoom } from "../ui/ui-zoom.js";
 export function padKind(id = "") {
   return sony(id)
     ? /0ce6|0df2|dualsense/i.test(id)

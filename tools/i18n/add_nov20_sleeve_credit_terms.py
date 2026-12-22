@@ -2,7 +2,8 @@
 Deds, a Discord player, drew the reworked Level 6 and card-art sleeves (user, 2026-11-20); his name stays as written.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

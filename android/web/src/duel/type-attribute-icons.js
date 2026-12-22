@@ -1,8 +1,8 @@
 // Icon choices for every Type or Attribute picker: DNA Rewrite's run Type and the duel's
 // "declare a Type/Attribute" prompts. Only Types and Attributes some card in the game has are
 // offered; duel prompts also keep to what the engine allows.
-import { TYPES } from "./card-genres.js";
-import { monsterTypes, attributes } from "./feedback-ui.js";
+import { TYPES } from "../cards/card-genres.js";
+import { monsterTypes, attributes } from "../relics/feedback-ui.js";
 
 // Both lists are in the engine's bit order: Warrior is bit 0, EARTH is bit 0.
 export const ATTRIBUTE_NAMES = Object.values(attributes);

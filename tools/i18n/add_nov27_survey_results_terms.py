@@ -10,7 +10,8 @@ the local version of that show; if a language has no local version, keep Family 
  pt Tem ou Não Tem (TV Globo)       zh 家庭赛乐赛 (Dragon TV)
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

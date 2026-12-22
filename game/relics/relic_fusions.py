@@ -478,19 +478,23 @@ FUSED = [
     ),
 ]
 # The user's picks of 2026-12-09 (Fiend, Warrior, Fairy, banish, FIRE, WATER, WIND, EARTH, Pyro): relics_dec9.py.
-from relics_dec9 import FUSED as _DEC9_FUSED, FUSED_KEYS as DEC9_KEYS
+from relics_dec9 import FUSED as _DEC9_FUSED
+from relics_dec9 import FUSED_KEYS as DEC9_KEYS
 
 FUSED += _DEC9_FUSED
 # The user's second batch of 2026-12-09 picks (Beasts, Fusion, Ritual, Level 7+, Lucky Loot, Agents): relics_dec9b.py.
-from relics_dec9b import FUSED as _DEC9B_FUSED, FUSED_KEYS as DEC9B_KEYS
+from relics_dec9b import FUSED as _DEC9B_FUSED
+from relics_dec9b import FUSED_KEYS as DEC9B_KEYS
 
 FUSED += _DEC9B_FUSED
 # The user's picks from the Dec 10 fused relic idea sheet (Doomsday Clock): relics_dec10.py.
-from relics_dec10 import FUSED as _DEC10_FUSED, FUSED_KEYS as DEC10_KEYS
+from relics_dec10 import FUSED as _DEC10_FUSED
+from relics_dec10 import FUSED_KEYS as DEC10_KEYS
 
 FUSED += _DEC10_FUSED
 # The user's Dec 13 fused relic (Grandmaster's Scroll): relics_dec13.py.
-from relics_dec13 import FUSED as _DEC13_FUSED, FUSED_KEYS as DEC13_KEYS
+from relics_dec13 import FUSED as _DEC13_FUSED
+from relics_dec13 import FUSED_KEYS as DEC13_KEYS
 
 FUSED += _DEC13_FUSED
 RECIPES = {key: pieces for key, _, _, _, pieces in FUSED}
@@ -581,7 +585,7 @@ def have(artifacts, key):
 
 
 def install(artifact, new=False):
-    from content import ARTIFACTS, ART_INFO
+    from content import ART_INFO, ARTIFACTS
 
     for key, name, text, art, pieces in FUSED:
         if (key in NEW_KEYS) != new:
@@ -609,10 +613,13 @@ def absorbed(run, key):
     owned = run.get("artifacts", [])
     sets = [fused for fused, pieces in RECIPES.items() if key in pieces]
     # A set with fixed pieces (Unstable DNA) only keeps its optional pieces wanted once all its fixed pieces are owned.
-    closed = lambda fused: have(owned, fused) or (
-        fused in REQUIRED
-        and key not in REQUIRED[fused]
-        and not all(p in owned for p in REQUIRED[fused])
+    closed = lambda fused: (
+        have(owned, fused)
+        or (
+            fused in REQUIRED
+            and key not in REQUIRED[fused]
+            and not all(p in owned for p in REQUIRED[fused])
+        )
     )
     return bool(sets) and all(closed(fused) for fused in sets)
 
@@ -727,13 +734,11 @@ def unstable_races():
 def effect(kind):
     if not kind.startswith("fused_"):
         return None
-    from approved_relic_effects import stat, phase, event, player_rule, STRONGHOLD
+    from approved_relic_effects import STRONGHOLD, event, phase, player_rule, stat
 
     key = kind[6:]
-    both = (
-        lambda v, t="true": stat("EFFECT_UPDATE_ATTACK", v, t)
-        + "\n"
-        + stat("EFFECT_UPDATE_DEFENSE", v, t)
+    both = lambda v, t="true": (
+        stat("EFFECT_UPDATE_ATTACK", v, t) + "\n" + stat("EFFECT_UPDATE_DEFENSE", v, t)
     )
     if key == "chaos_orb":
         return both(
@@ -991,11 +996,11 @@ end"""
         # Anubis' Level 4 without its condition; and on a Normal or Tribute Summon of a "Sphinx", 1 Sphinx monster (or Exxod) from
         # the Deck ignoring its Summoning conditions, as the Toon Kingdom keep and Gadget Gadget's Summon do.
         from artifact_effects import (
-            effect as base,
-            SET_SPHINX,
             PYRAMID_OF_LIGHT,
+            SET_SPHINX,
             SPHINX_MONSTER_MENTIONS,
         )
+        from artifact_effects import effect as base
 
         keep = f"""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) e:SetTargetRange(LOCATION_SZONE,0) e:SetTarget(function(e,c) return c:IsFaceup() and c:IsCode({PYRAMID_OF_LIGHT}) end) e:SetValue(1) Duel.RegisterEffect(e,0) end"""
         can = f"function(c,e) return c:IsMonster() and (c:IsSetCard({SET_SPHINX}) or c:IsCode({SPHINX_MONSTER_MENTIONS})) and c:IsCanBeSpecialSummoned(e,0,0,true,false) end"
@@ -1229,8 +1234,8 @@ Duel.RegisterEffect(e,0) end"""
 end"""
         )
     if key == "spirit_sanctuary":
-        from artifact_effects import effect as base
         from approved_relic_effects import spirit_tribute
+        from artifact_effects import effect as base
 
         return "\n".join(
             [
@@ -1331,7 +1336,9 @@ do local function gate(c) return c:IsCode("""
 
         return my_pride_and_soul()
     if key == "guardians_armory":
-        return stat("EFFECT_UPDATE_ATTACK", 500, "#c:GetEquipGroup()>0") + """
+        return (
+            stat("EFFECT_UPDATE_ATTACK", 500, "#c:GetEquipGroup()>0")
+            + """
 do local pairs={{73544866,68427465},{10755153,95638658},{74367458,69243953},
                 {47150851,32022366},{9633505,95515060},{46037213,21900719}}
  local function protected(e,c)
@@ -1364,6 +1371,7 @@ do local pairs={{73544866,68427465},{10755153,95638658},{74367458,69243953},
   Duel.ShuffleDeck(0)
  end) Duel.RegisterEffect(s,0)
 end"""
+        )
     if key == "gadget_gadget":
         # Up to 2 Gadgets, as many as there are free zones; the Stronghold is added even when no Gadget can come out.
         gadget = "function(c,e,p) return c:IsMonster() and c:IsSetCard(SET_GADGET) and c:IsCanBeSpecialSummoned(e,0,p,false,false) end"
@@ -1431,13 +1439,11 @@ def _metalmorph_monsters():
 
 def nov29(key):
     """The fused relics the user picked on 2026-11-29 (their own effects); None for every other key."""
-    from approved_relic_effects import stat, phase, event, each_card
+    from approved_relic_effects import each_card, event, phase, stat
     from artifact_effects import effect as base
 
-    both = (
-        lambda v, t="true": stat("EFFECT_UPDATE_ATTACK", v, t)
-        + "\n"
-        + stat("EFFECT_UPDATE_DEFENSE", v, t)
+    both = lambda v, t="true": (
+        stat("EFFECT_UPDATE_ATTACK", v, t) + "\n" + stat("EFFECT_UPDATE_DEFENSE", v, t)
     )
     if key == "grimoire_of_greed":
         # Asked at the first Draw Phase of the Duel, whoever goes first, like Unstable DNA's choice (prompts need a running Duel).
@@ -1636,8 +1642,8 @@ def dec8(key):
     """Rex Raptor's fused relics (user, 2026-12-08). The second attack and the GY copy are Stampede's and Mimicry's own code
     (variant_relics.py); Perfect Adaptation copies onto every Reptile you control and keeps it while they stay face-up.
     """
-    from approved_relic_effects import stat, event
-    from variant_relics import second_attack, gy_copy_ignition
+    from approved_relic_effects import event, stat
+    from variant_relics import gy_copy_ignition, second_attack
 
     if key == "pack_of_tyrants":
         # Optional, once for each Dinosaur that destroys a monster (no once per turn in the user's text). Scales and Claws's +300

@@ -5,7 +5,8 @@ The character info itself (gallery-character-info.json) stays English for now. E
 overwritten, Arabic included. After this, run tools/i18n/build_bundles.py (take temp/i18n.lock first). Re-running changes
 nothing."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

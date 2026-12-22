@@ -1,6 +1,7 @@
 """Shared, finite, small duel milestones. No character ID changes the payout."""
 
 from collections import Counter
+import game_path
 
 RULES = []
 
@@ -92,10 +93,9 @@ for metric, label, coins in [
 ]:
     RULES.append((metric, 1, label, coins))
 # Reproducible calibration from the 100-duel audit; unseen events keep a bounded reward.
-from pathlib import Path
 import json
 
-_calibration = Path(__file__).resolve().parent / "data/reward-rarity.json"
+_calibration = game_path.ROOT / "data/reward-rarity.json"
 if _calibration.exists():
     _payouts = json.loads(_calibration.read_text(encoding="utf8")).get("payouts", {})
     RULES[:] = [(m, t, l, int(_payouts.get(l, c))) for m, t, l, c in RULES]
@@ -187,7 +187,7 @@ EXODIA_ARMS = {"Right Arm of the Forbidden One", "Left Arm of the Forbidden One"
 
 
 def secret_metrics(m, e, by_id, run):
-    """The hidden feats read from the duel's sleeve_metrics summary (android/web/sleeve-metrics.js)."""
+    """The hidden feats read from the duel's sleeve_metrics summary (android/web/src/cosmetics/sleeve-metrics.js)."""
     lp_win = e.get("winReason") in (None, 1)
     finisher = by_id.get(e.get("finisher"))
     m["forbidden_slap"] = int(
@@ -456,7 +456,7 @@ def progress(run, events, by_id, victory=False):
 
     bonus = coins(events)
     for i in range(bonus // 50):
-        out["Ancient Treasure" + (f" · {i+1}" if i else "")] = 50
+        out["Ancient Treasure" + (f" · {i + 1}" if i else "")] = 50
     return out
 
 

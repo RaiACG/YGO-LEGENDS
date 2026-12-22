@@ -3,11 +3,11 @@
 // Opened from the gear on the character select portrait, and from the Character tab of Settings during a duel.
 // The data lives in settings.json (storage.character_settings). Since 2026-11-21 (magna98) each character also keeps its own
 // favourite packs (row.packs), which replaced the one device-wide settings.favoritePacks list.
-import { MARKS } from "./card-marks.js";
-import { markAllMarkup } from "./mark-all.js";
-import { cardMatchesQuery } from "./i18n.js";
-import { matchesSearch } from "./card-search.js";
-import { deckBarRow, deckQuickTypes, deckBarFiltered } from "./deck-bar.js";
+import { MARKS } from "../cards/card-marks.js";
+import { markAllMarkup } from "../cards/mark-all.js";
+import { cardMatchesQuery } from "../core/i18n.js";
+import { matchesSearch } from "../cards/card-search.js";
+import { deckBarRow, deckQuickTypes, deckBarFiltered } from "../deck/deck-bar.js";
 // The marks editor's filter row is the deck editor's own (Dean, Discord Dec 18; user, Dec 19: "add the same filter options
 // as in the deck builder to the markings thing"); its state lives under this card-search key.
 export const MARKS_KEY = "char-marks";

@@ -4,7 +4,7 @@
 // The duels use the mod's cards, their scripts (block cards' Lua from Python included) and its cpu.json hints, because
 // the duel data and scripts come from engine.js loadDuelResources, which the mod loader has already merged.
 //   job: {id, name, deck: {main, extra}, opponent: {name, main, extra}, games (1-100), seed, maxTurns}
-import { loadDuelResources } from "./engine.js";
+import { loadDuelResources } from "../engine/engine.js";
 import { currentTest } from "./mod-test.js";
 import {
   deckProblems,
@@ -182,8 +182,8 @@ export async function runDeckTest(raw, cards = null) {
     return;
   }
   // No module workers (old WebViews): on this page, one duel per tick so the screen keeps drawing.
-  const { MobileDuel } = await import("./duel.js"),
-    { shuffleCPUDeck } = await import("./cpu-deck-model.js");
+  const { MobileDuel } = await import("../engine/duel.js"),
+    { shuffleCPUDeck } = await import("../ai/cpu-deck-model.js");
   const engine = await new MobileDuel(pool).init([data, scripts]);
   for (let g = 0; g < job.games; g++) {
     await new Promise((resolve) => setTimeout(resolve, 0));

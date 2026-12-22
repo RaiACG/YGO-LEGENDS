@@ -1,4 +1,4 @@
-// The clauses of randomized card texts, for their translation table (2026-11-29; android/web/random-text.js).
+// The clauses of randomized card texts, for their translation table (2026-11-29; android/web/src/cards/random-text.js).
 //   python/python.exe -B tools/i18n/random_corpus.py 100000 <corpus.json>
 //   runtime/ai/node.exe tools/i18n/random_units.mjs <corpus.json> [more corpora...]
 // Writes data/i18n/random/units.json: [{key, count, example}] most used first, every clause the corpora hold (Normal
@@ -14,7 +14,7 @@ const ROOT = path.join(
   "..",
 );
 const { clauses } = await import(
-  pathToFileURL(path.join(ROOT, "android/web/random-text.js")).href
+  pathToFileURL(path.join(ROOT, "android/web/src/cards/random-text.js")).href
 );
 const OUT = path.join(ROOT, "data/i18n/random/units.json");
 

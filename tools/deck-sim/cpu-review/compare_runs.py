@@ -3,7 +3,9 @@ each watched card's use changed. A flipped duel is where a policy change mattere
 Usage: python compare_runs.py <before run dir> <after run dir>
 """
 
-import json, sys, os
+import json
+import os
+import sys
 
 a = json.load(open(os.path.join(sys.argv[1], "summary.json"), encoding="utf8"))
 b = json.load(open(os.path.join(sys.argv[2], "summary.json"), encoding="utf8"))

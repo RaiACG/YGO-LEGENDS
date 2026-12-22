@@ -8,7 +8,8 @@ keeps the first two sentences of the old Gaia's Bulwark translation and Barbaria
 The old English key keeps its old translation. After this, run tools/i18n/build_bundles.py. Existing translations are never
 overwritten; re-running changes nothing."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -85,4 +86,8 @@ def main():
 
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(ROOT / "game"))
+    import game_path
+
+    game_path.install()
     main()

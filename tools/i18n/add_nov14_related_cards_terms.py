@@ -1,7 +1,8 @@
 """Related Cards tab in the card details window (Discord, 2026-11-14): its strings in all 8 languages.
 Existing translations are never overwritten."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

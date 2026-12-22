@@ -6,14 +6,18 @@ Usage: python tools/i18n/prepare_work.py <work dir> [chunk size]
 The work directory must contain mycard-en-US-strings.conf from mycard/ygopro-database.
 """
 
-import json, re, sys
+import json
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 work = Path(sys.argv[1])
 size = int(sys.argv[2]) if len(sys.argv) > 2 else 250
 catalog = json.loads((ROOT / "data/i18n/catalog.json").read_text(encoding="utf8"))
-content = json.loads((ROOT / "android/web/content.json").read_text(encoding="utf8"))
+content = json.loads(
+    (ROOT / "android/web/public/content.json").read_text(encoding="utf8")
+)
 by_name = {c["name"]: str(c["id"]) for c in content["cards"] + content["tokenCards"]}
 game_system = {}
 for line in (

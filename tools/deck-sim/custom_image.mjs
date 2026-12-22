@@ -19,13 +19,13 @@ const WEB = path.join(HERE, "..", "..", "android", "web");
 
 function lookups() {
   const meta = JSON.parse(
-    fs.readFileSync(path.join(WEB, "content.json"), "utf8"),
+    fs.readFileSync(path.join(WEB, "public", "content.json"), "utf8"),
   );
   const byName = new Map(
     Object.entries(meta.characters || {}).map(([id, c]) => [c.name, id]),
   );
   const cards = new Map((meta.cards || []).map((c) => [c.id, c]));
-  const exists = (rel) => fs.existsSync(path.join(WEB, rel));
+  const exists = (rel) => fs.existsSync(path.join(WEB, "public", rel));
   // Older reports have no characterId on opponent rows, so fall back to the character's name.
   const portrait = (row) => {
     const p = portraitPaths(

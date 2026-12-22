@@ -64,7 +64,7 @@ if (!oldDirArg || !outDirArg) {
 const oldDir = path.resolve(oldDirArg),
   outDir = path.resolve(outDirArg);
 const meta = JSON.parse(
-  fs.readFileSync(path.join(WEB, "content.json"), "utf8"),
+  fs.readFileSync(path.join(WEB, "public", "content.json"), "utf8"),
 );
 const cards = new Map(
   [...meta.cards, ...meta.tokenCards].map((c) => [Number(c.id), c]),
@@ -136,8 +136,8 @@ const minus = (a, b) =>
   );
 
 function cardImg(id) {
-  const file = path.join(WEB, "assets", "cards", `${id}.jpg`),
-    alt = path.join(WEB, "assets", "cards", `${canon(id)}.jpg`);
+  const file = path.join(WEB, "public", "assets", "cards", `${id}.jpg`),
+    alt = path.join(WEB, "public", "assets", "cards", `${canon(id)}.jpg`);
   return fs.existsSync(file)
     ? asset(`assets/cards/${id}.jpg`)
     : fs.existsSync(alt)

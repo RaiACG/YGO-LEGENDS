@@ -5,7 +5,8 @@ Dimension Jar is the original print (masterkast39, #feedback, 2026-11-20): data/
 other official texts say "cards" (the later errata), so the pre-errata text gets the monster wording everywhere.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

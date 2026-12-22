@@ -1,5 +1,5 @@
 import { HubSocket } from "./hub-socket.js";
-import { parseRemote } from "./safe-json.js";
+import { parseRemote } from "../core/safe-json.js";
 // Reliable partner link. Frames start on the room hub, so play begins as soon as both players are there, and move to a
 // direct WebRTC channel when one opens. Numbered, acknowledged frames survive any change of route or a dropped socket.
 const DIRECT_PING = 2000,

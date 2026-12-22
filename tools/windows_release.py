@@ -14,7 +14,10 @@ never ships a ZIP that every Windows player would reject.
   python/python.exe tools/windows_release.py            # checks releases/web-<VERSION>.zip
 """
 
-import json, re, sys, zipfile
+import json
+import re
+import sys
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,14 +107,12 @@ def check_web_zip(path, version):
                     and SEGMENT.match(p)
                     and not p.endswith((".", " "))
                     and not DEVICE.match(p.split(".")[0].rstrip())
-                ), ("Unsafe entry " + rel)
+                ), "Unsafe entry " + rel
             assert ((e.external_attr >> 16) & 0xF000) in (
                 0,
                 0x4000,
                 0x8000,
-            ) and not e.external_attr & 0x400, (
-                "Linked entry " + rel
-            )
+            ) and not e.external_attr & 0x400, "Linked entry " + rel
             if e.is_dir():
                 continue
             ext = Path(rel).suffix.lower()
@@ -124,31 +125,31 @@ def check_web_zip(path, version):
         assert total <= MAX_EXPANDED, "Expanded bundle too large"
         missing = [n for n in REQUIRED if n not in names]
         assert not missing, f"Missing {missing}"
-        assert (
-            json.loads(z.read("live-version.json"))["version"] == version
-        ), "live-version.json does not match VERSION"
-        assert "web-boot.js" in z.read("index.html").decode(
-            "utf8"
-        ), "index.html must boot through web-boot.js (hosted build, not --bundle-artwork)"
-        assert (
-            "startup-assets.json" in names
-        ), "startup-assets.json missing (launcher artwork preload)"
+        assert json.loads(z.read("live-version.json"))["version"] == version, (
+            "live-version.json does not match VERSION"
+        )
+        assert "web-boot.js" in z.read("index.html").decode("utf8"), (
+            "index.html must boot through web-boot.js (hosted build, not --bundle-artwork)"
+        )
+        assert "startup-assets.json" in names, (
+            "startup-assets.json missing (launcher artwork preload)"
+        )
         if "replays.js" in names:
-            assert REPLAY_ANCHOR in z.read("replays.js").decode(
-                "utf8"
-            ), "replays.js changed: the launcher can no longer save replay files (update REPLAY_ANCHOR and the launcher)"
+            assert REPLAY_ANCHOR in z.read("replays.js").decode("utf8"), (
+                "replays.js changed: the launcher can no longer save replay files (update REPLAY_ANCHOR and the launcher)"
+            )
     return len(names)
 
 
 def assets(version):
     """{release asset name: local file} the Windows app needs on every release."""
     assert INSTALLER.is_file(), f"Missing Windows installer {INSTALLER}"
-    assert (
-        LAUNCHER_MANIFEST.is_file()
-    ), f"Missing {LAUNCHER_MANIFEST}: rebuild Setup with build.ps1 -CopyToRelease"
-    assert (
-        LAUNCHER_MANIFEST.stat().st_mtime >= INSTALLER.stat().st_mtime - 120
-    ), "windows-launcher.json is older than the installer: rebuild with build.ps1 -CopyToRelease"
+    assert LAUNCHER_MANIFEST.is_file(), (
+        f"Missing {LAUNCHER_MANIFEST}: rebuild Setup with build.ps1 -CopyToRelease"
+    )
+    assert LAUNCHER_MANIFEST.stat().st_mtime >= INSTALLER.stat().st_mtime - 120, (
+        "windows-launcher.json is older than the installer: rebuild with build.ps1 -CopyToRelease"
+    )
     json.loads(LAUNCHER_MANIFEST.read_text())["build"]
     check_web_zip(web_zip(version), version)
     return {

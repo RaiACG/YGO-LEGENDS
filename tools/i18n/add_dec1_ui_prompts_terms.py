@@ -4,7 +4,8 @@ top-right toast, and Ghost Destruction's banish gets a Random button. The new st
 the game's existing terms (Battle Phase stays "Battle Phase" in de/es/fr/it, as the phase button does). Existing
 translations are never overwritten. Run once; running it again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

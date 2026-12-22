@@ -1,9 +1,9 @@
 """Campaign rules independent of Tk and the native EDOPro presentation."""
 
 from collections import Counter
-from pathlib import Path
+import game_path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = game_path.ROOT
 RUNTIME = ROOT / "runtime"
 SAVE = ROOT / "saves/run.json"
 # The card pool (data/era-cards.json) is loaded by campaign_expansion.install() at the end of this module.
@@ -19,7 +19,7 @@ def deck(run):
 
 
 # Fusion, Synchro, Xyz and Link Monsters go in the Extra Deck; every other card, a Pendulum Monster included, in the Main
-# Deck (android/web/extra-deck.js, the game's one rule; user, Dec 15). Ritual Monsters stay Main Deck cards: Thousand-Hand
+# Deck (android/web/src/engine/extra-deck.js, the game's one rule; user, Dec 15). Ritual Monsters stay Main Deck cards: Thousand-Hand
 # Rite moves them aside in the Duel only (relics_dec10_c.py).
 EXTRA_DECK_TYPES = 0x40 | 0x2000 | 0x800000 | 0x4000000
 
@@ -66,10 +66,9 @@ def validate(run):
     cards = deck(run)
     main = sum(not is_extra(c) for c in cards)
     extra = len(cards) - main
-    from approved_relics import minimum
-
     # Mods' deck rules (mod_deck_rules.py): the Main Deck maximum, Extra Deck size and a Forbidden/Limited list.
     import mod_deck_rules
+    from approved_relics import minimum
 
     most, extra_most = mod_deck_rules.main_max(run), mod_deck_rules.extra_max(run)
     if main < minimum(run) or main > most:
@@ -78,7 +77,7 @@ def validate(run):
         CHARACTERS[run["character"]].get("copycat") and run.get("encore_active")
     ):
         return f"Your Extra Deck can contain at most {extra_most} cards."
-    from approved_relics import copy_limit, card_limit
+    from approved_relics import card_limit, copy_limit
 
     limit = copy_limit(run)
     if mod_deck_rules.current(run).get("limits"):
@@ -98,12 +97,12 @@ def validate(run):
         # Name the card (Discord, 2026-11-15: four Fire Princess blocked a Tag lock-in and the message did not say which).
         if over is not None:
             return (
-                f"You have {counts[limit_identity(over)]} copies of {BY_ID.get(BY_ID[over]['data'].get('alias',0),BY_ID[over])['name']}. You can use at most three copies of a card."
+                f"You have {counts[limit_identity(over)]} copies of {BY_ID.get(BY_ID[over]['data'].get('alias', 0), BY_ID[over])['name']}. You can use at most three copies of a card."
                 if limit == 3
                 else (
                     "Singleton Pact: your Deck can contain only 1 copy of each card."
                     if "cursed_singleton_pact" in run.get("artifacts", [])
-                    else f"You have {counts[limit_identity(over)]} copies of {BY_ID.get(BY_ID[over]['data'].get('alias',0),BY_ID[over])['name']}. You can use at most {limit}."
+                    else f"You have {counts[limit_identity(over)]} copies of {BY_ID.get(BY_ID[over]['data'].get('alias', 0), BY_ID[over])['name']}. You can use at most {limit}."
                 )
             )
     return None
@@ -115,8 +114,9 @@ def auto_deck(run):
     if fixed_deck(run):
         return
     # Every signature card stays in the deck; they fill the first pool slots (the Deck Assembler variant has none).
-    chosen, counts = list(range(len(run["guaranteed"]))), Counter(
-        limit_identity(c) for c in run["guaranteed"]
+    chosen, counts = (
+        list(range(len(run["guaranteed"]))),
+        Counter(limit_identity(c) for c in run["guaranteed"]),
     )
     options = list(range(len(chosen), len(run["pool"])))
     score = lambda i: auto_score(run, i)
@@ -150,8 +150,8 @@ def auto_score(run, i):
 # Auto-fill (user, 2026-11-23): the pool indices that bring the Main Deck up to its minimum, best first by auto_deck's
 # score, keeping every card already chosen and the copy limit. The deck editor's arrow previews them, then adds them.
 def fill_picks(run):
-    from content import fixed_deck, copies_deck
     from approved_relics import card_limit, minimum
+    from content import copies_deck, fixed_deck
 
     if fixed_deck(run) or copies_deck(run):
         return []
@@ -183,6 +183,7 @@ def rewards(run, events):
 
 
 import sys
+
 from campaign_expansion import install
 
 install(sys.modules[__name__])

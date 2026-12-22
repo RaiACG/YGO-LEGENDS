@@ -1,12 +1,13 @@
 """Dec 12 (mod links): the Mods window installs a mod from a GitHub link instead of a .zip file, and the Mod catalogue
 is gone (user, Dec 12: "remove the mod catalogue and just allow for importing mods with a github link instead of a zip
-file"). The link row, its button and field label, and the messages of android/web/mod-link.js and mod-manager.js, in
+file"). The link row, its button and field label, and the messages of android/web/src/mods/mod-link.js and mod-manager.js, in
 every language.
 
 After this, run tools/i18n/build_bundles.py. Existing translations are never overwritten. Re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -10,14 +10,20 @@ replace the scorpion emblem, do replace the rest". Scorpion Emblem keeps Don Zal
 Same fit as the earlier rounds (500x500, longest side 486, centred).
   python/python.exe -B tools/add_dec15_relic_picks.py <Discord export images folder>"""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 sys.path.insert(0, str(ROOT / "tools"))
-import content, campaign
 import add_dec13_relic_cutouts as dec13
+import campaign
+import content
 
 # relic key -> (artist, Discord image file '<message id>-<attachment index>')
 PICKS = {
@@ -34,6 +40,7 @@ PICKS = {
 
 def main(images):
     import urllib.parse
+
     from safe_write import write_bytes
 
     path = ROOT / "data/relic-custom-art.json"
@@ -63,7 +70,7 @@ def main(images):
             ):
                 crop.unlink()
             link = "relics/" + urllib.parse.quote(custom[key])
-            for folder in ("data/patch-notes", "android/web/patch-notes"):
+            for folder in ("data/patch-notes", "android/web/public/patch-notes"):
                 for page in (ROOT / folder).rglob("*.html"):
                     s = page.read_text(encoding="utf8")
                     if f"relics/{cid}.jpg" in s:

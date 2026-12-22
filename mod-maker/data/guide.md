@@ -1080,11 +1080,18 @@ Example: `examples/relic-sample`.
   optional:
 
   ```python
-  def amount(run, kind):          # adds to a total the game reads outside duels: 'discount', 'gold', 'interest'...
-      return 20 if kind == 'discount' else 0
+  def amount(
+      run, kind
+  ):  # adds to a total the game reads outside duels: 'discount', 'gold', 'interest'...
+      return 20 if kind == "discount" else 0
 
-  def on_duel_won(run, info):     # also on_boss_won, on_duel_lost, on_acquired, on_shop_opened, on_shop_rerolled,
-      run['gold'] += 10           # on_item_bought, on_relic_bought, on_pack_bought, on_single_bought
+
+  def on_duel_won(
+      run, info
+  ):  # also on_boss_won, on_duel_lost, on_acquired, on_shop_opened, on_shop_rerolled,
+      run["gold"] += (
+          10  # on_item_bought, on_relic_bought, on_pack_bought, on_single_bought
+      )
   ```
 
   `run` is the run's save (`run['gold']`, `run['lp']`, `run['shop_rerolls']`...); `info` has `rng` (random

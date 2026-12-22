@@ -4,7 +4,7 @@
 // highlights in card text were turned down on 2026-11-03.
 // i18n.js translates whole text nodes and links split them, so the text is translated here and marked data-no-i18n.
 // Terms are matched in the shown language; the search always gets the English value it filters by.
-import { t, currentLanguage } from "./i18n.js";
+import { t, currentLanguage } from "../core/i18n.js";
 import { TYPES } from "./card-genres.js";
 const esc = (s) =>
   String(s ?? "").replace(

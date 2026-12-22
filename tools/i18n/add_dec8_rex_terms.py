@@ -3,13 +3,21 @@ Perfect Adaptation, and his Reptile loadout "Cold-Blooded Survivors". Name and t
 rows. The English keys are read from variant_relics.py and relic_fusions.py, so they always match the game's text.
 Never overwrites an existing translation."""
 
-import json, re, runpy, sys
+import json
+import re
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 runpy.run_path(str(ROOT / "tools/safe_write.py"))["install"]()
-import variant_relics, relic_fusions
+import relic_fusions
+import variant_relics
 
 LANGS = ["de", "es", "fr", "it", "ja", "ko", "pt", "zh"]
 TEXT = {k: t for k, _, _, t, _, _ in variant_relics.ROWS} | {

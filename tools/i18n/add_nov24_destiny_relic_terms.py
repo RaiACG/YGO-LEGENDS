@@ -2,7 +2,9 @@
 translations; the new one adds a sentence), and the fused Final Message (Destiny Hourglass + Sealed Fate). Name and text
 in all 8 languages, plus the catalog rows. Never overwrites an existing translation."""
 
-import json, re, runpy
+import json
+import re
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

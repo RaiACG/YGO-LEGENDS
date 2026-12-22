@@ -7,7 +7,8 @@ overwritten. Phase 2 (same day) sends messages for real: REMOVED drops the previ
 Report, Mute/Unmute, connection and rate notes, and the Settings "Online chat" toggle. Running it again changes
 nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

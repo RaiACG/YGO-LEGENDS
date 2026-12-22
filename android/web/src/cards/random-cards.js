@@ -13,7 +13,7 @@ import {
   currentLanguage,
   currentLocale,
   t,
-} from "./i18n.js";
+} from "../core/i18n.js";
 
 export const RANDOM_PACK = {
   id: "RANDOM-PACK",

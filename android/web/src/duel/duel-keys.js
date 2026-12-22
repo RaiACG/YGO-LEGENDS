@@ -1,6 +1,6 @@
 // Duel shortcuts press the same buttons a click would, so every guard on those buttons still applies.
 // Which key does what comes from the keymap (hotkeys.js, rebindable in Settings > Hotkeys).
-import { ACTIONS, current, eventKey, typing } from "./hotkeys.js";
+import { ACTIONS, current, eventKey, typing } from "../ui/hotkeys.js";
 const usable = (button) =>
   !!button && !button.disabled && button.checkVisibility();
 // A button reached with Tab keeps its own Enter and Space; one left focused by a click does not.

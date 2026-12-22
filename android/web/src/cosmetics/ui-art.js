@@ -1,4 +1,4 @@
-import { assetURL } from "./startup-assets.js";
+import { assetURL } from "../core/startup-assets.js";
 // Use pre-cropped artwork files so responsive layouts never expose card frames.
 // Apostrophes and brackets are escaped too (Eriko, Discord 2026-11-29): encodeURIComponent keeps them, and in a CSS
 // url('…') (the route rows' shop relic) "Duelist's Catalogue.png" ended the string, so the art vanished whenever the

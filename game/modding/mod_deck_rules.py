@@ -18,9 +18,9 @@ Burden +10, Deck Thinning -10, Singleton Pact 1 copy, Broken Limiter no copy lim
 """
 
 import json
-from pathlib import Path
+import game_path
 
-ROOT = Path(__file__).parent
+ROOT = game_path.ROOT
 FIELDS = ("min", "max", "extra", "copies")
 EVERY = ("duel", "boss", "level", "loop")
 MAIN_MAX, EXTRA_MAX = 60, 15

@@ -13,7 +13,12 @@ The page password is the Pages secret SURVEY_PAGE_PASSWORD (Preview environment)
   cd multiplayer/cloudflare; ..\\..\\runtime\\ai\\node.exe node_modules/wrangler/bin/wrangler.js pages secret put SURVEY_PAGE_PASSWORD --project-name ygo-rogue --env preview
 """
 
-import hashlib, json, runpy, shutil, subprocess, sys
+import hashlib
+import json
+import runpy
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,7 +66,9 @@ def build():
     template = report["page_template"]()
     config = {
         "stats": json.loads(
-            (ROOT / "android/web/multiplayer-config.json").read_text(encoding="utf8")
+            (ROOT / "android/web/public/multiplayer-config.json").read_text(
+                encoding="utf8"
+            )
         )["statsUrl"],
         "route": report["SURVEY"]["route"],
         "questions": report["QUESTIONS"],

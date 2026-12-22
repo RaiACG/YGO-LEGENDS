@@ -1,12 +1,13 @@
 """Dec 13 (free tourney): tournaments in Free Duels, where the player is in the bracket and plays their own matches
-(android/web/cpu-tournament.js player mode, android/web/cpu-viewer.js, android/web/sandbox-setup.js, the result window
+(android/web/src/replays/cpu-tournament.js player mode, android/web/src/replays/cpu-viewer.js, android/web/src/modes/sandbox-setup.js, the result window
 and Options in android/web/mobile.js), in every language. Arabic also gets the Watch CPU duel tournament screen's
 strings it lacked, since the same screen is shown here.
 
 After this, run tools/i18n/build_bundles.py. Existing translations are never overwritten. Re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

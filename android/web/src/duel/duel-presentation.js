@@ -2,7 +2,7 @@ import {
   OcgHintTiming as Timing,
   OcgMessageType as Message,
   OcgResponseType as Response,
-} from "./vendor/package/dist/index.js";
+} from "../../vendor/package/dist/index.js";
 import { toss3DMarkup } from "./toss-3d.js";
 import { wheelMarkup } from "./time-wizard-wheel.js";
 // The moments a mod card can ask in on Chain sometimes (cards/cards.json "chain_ask": ["summon", "attack", ...];

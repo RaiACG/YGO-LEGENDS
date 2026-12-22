@@ -4,8 +4,8 @@ import {
   backgroundSpec,
   preloadBackground,
   setActiveBackground,
-} from "./background-assets.js";
-import { pageRect } from "./ui-zoom.js";
+} from "../core/background-assets.js";
+import { pageRect } from "../ui/ui-zoom.js";
 let root = null,
   stage = null,
   host = null,
@@ -220,7 +220,7 @@ export function installVectorBackgrounds(app, modal, settings = () => ({})) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = new URL(
-      "./vector-backgrounds.css?v=all-videos-14",
+      "../../vector-backgrounds.css?v=all-videos-14",
       import.meta.url,
     ).href;
     link.dataset.vectorBackgrounds = "";

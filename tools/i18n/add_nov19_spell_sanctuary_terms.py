@@ -1,9 +1,11 @@
 """Spell Sanctuary, the user's cursed relic (2026-11-19): its name, its text, the two halves the cursed relic screen shows,
-and the greyed Activate reasons it adds (android/web/activation-reasons.js), all 8 languages. Never overwrites an
-existing translation. Then rebuilds the language bundles (android/web/i18n/<lang>.json) through tools/safe_write.py.
+and the greyed Activate reasons it adds (android/web/src/duel/activation-reasons.js), all 8 languages. Never overwrites an
+existing translation. Then rebuilds the language bundles (android/web/public/i18n/<lang>.json) through tools/safe_write.py.
 """
 
-import json, runpy, sys
+import json
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -2,6 +2,7 @@
 
 import copy
 from collections import Counter
+import game_path
 
 
 def sanitize(rows):
@@ -52,10 +53,9 @@ def sanitize(rows):
 def candidates():
     # Release data is identical on every device and never reads the player's save.
     import json
-    from pathlib import Path
 
     rows = json.loads(
-        (Path(__file__).parent / "data/fallen-collectors.json").read_text(
+        (game_path.ROOT / "data/fallen-collectors.json").read_text(
             encoding="utf8"
         )
     )["opponents"]

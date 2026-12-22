@@ -1,4 +1,4 @@
-import { runLength, isBossRound } from "./run-shape.js";
+import { runLength, isBossRound } from "../campaign/run-shape.js";
 import { relicStatTotals } from "./relic-stat-effects.js";
 // Ritual Scar / Grand Ritual Altar count Ritual Summons across Duels. The run's count only grows when a Duel ends, so the
 // current Duel's own summons are added while it runs (DrogarMythos, 2026-11-26: the card said -300 while it had -200).

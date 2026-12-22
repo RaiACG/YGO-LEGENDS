@@ -15,9 +15,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)),
   ROOT = path.resolve(HERE, "..", "..", "..");
 const webUrl = (f) =>
   new URL(`../../../android/web/${f}`, import.meta.url).href;
-const { MobileDuel, M, I, B, L } = await import(webUrl("duel.js"));
-const { smartContext } = await import(webUrl("smart_policy.js"));
-const { shuffleCPUDeck } = await import(webUrl("cpu-deck-model.js"));
+const { MobileDuel, M, I, B, L } = await import(webUrl("src/engine/duel.js"));
+const { smartContext } = await import(webUrl("src/ai/smart_policy.js"));
+const { shuffleCPUDeck } = await import(webUrl("src/ai/cpu-deck-model.js"));
 const { decklistToYdk, parseYdk, cardCatalog } = await import(
   new URL("../sim_core.mjs", import.meta.url).href
 );
@@ -44,7 +44,7 @@ if (!deckFile || !outDir) {
 }
 
 const web = path.join(ROOT, "android", "web"),
-  rj = (n) => JSON.parse(fs.readFileSync(path.join(web, n), "utf8"));
+  rj = (n) => JSON.parse(fs.readFileSync(path.join(web, "public", n), "utf8"));
 const meta = rj("content.json");
 const cards = new Map(
   [...meta.cards, ...meta.tokenCards].map((c) => [Number(c.id), c]),

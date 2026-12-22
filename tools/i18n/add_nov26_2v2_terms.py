@@ -2,7 +2,8 @@
 the coin toss, the reconnect line, the match end and the rooms Worker's 2v2 errors. Never overwrites a translation.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

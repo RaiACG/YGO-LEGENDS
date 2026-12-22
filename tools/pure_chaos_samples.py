@@ -16,8 +16,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import storage
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 import campaign as g
+import storage
 
 TMP = Path(tempfile.mkdtemp(prefix="pure-chaos-"))
 storage.ROOT = TMP
@@ -96,13 +100,13 @@ def main(out, seed=1214):
     for i, (label, deck, effect) in enumerate(rows, 1):
         names = touched(effect, deck)
         lines += [
-            f'## {i}. {effect["text"]}',
+            f"## {i}. {effect['text']}",
             "",
             f"- **Deck:** {label} ({len(deck)} cards)",
-            f'- **Kind:** `{effect["template"]}`',
+            f"- **Kind:** `{effect['template']}`",
             f"- **Touches {sum(n for _, n in names)} of {len(deck)} cards:** "
             + ", ".join(f"{n} ×{k}" if k > 1 else n for n, k in names),
-            f'- **Blocks:** `{effect["blocks"]}`',
+            f"- **Blocks:** `{effect['blocks']}`",
             "",
         ]
     # The kinds the 20 did not show: one example each, from the first of these Decks that can roll it.
@@ -121,7 +125,7 @@ def main(out, seed=1214):
             )
             if effect:
                 lines.append(
-                    f'- `{key}`: {effect["text"]} *({label}; touches {len(effect["touches"])} card(s))*'
+                    f"- `{key}`: {effect['text']} *({label}; touches {len(effect['touches'])} card(s))*"
                 )
                 break
     lines += [
@@ -144,7 +148,7 @@ def main(out, seed=1214):
     cards = "".join(
         f'<article><b>{i}</b><p class="fx">{html.escape(e["text"])}</p><p class="deck">{html.escape(label)}</p>'
         f'<p class="hits">{html.escape(", ".join(f"{n} ×{k}" if k > 1 else n for n, k in touched(e, deck)[:8]))}'
-        f'{" …" if len(e["touches"]) > 8 else ""}</p></article>'
+        f"{' …' if len(e['touches']) > 8 else ''}</p></article>"
         for i, (label, deck, e) in enumerate(rows, 1)
     )
     (out / "sheet.html").write_text(
@@ -161,7 +165,7 @@ article b{{position:absolute;top:10px;right:12px;color:#bcdff6;font-size:18px}}
     )
     for i, (label, deck, effect) in enumerate(rows, 1):
         print(
-            f'{i:2}. [{effect["template"]}] {effect["text"]}\n    {label}: {len(effect["touches"])} card(s)'
+            f"{i:2}. [{effect['template']}] {effect['text']}\n    {label}: {len(effect['touches'])} card(s)"
         )
 
 

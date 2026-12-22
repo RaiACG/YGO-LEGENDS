@@ -1,7 +1,15 @@
 """Thin mobile transport over the shared campaign rules."""
 
-import json, random, re
-import campaign as g, content, storage, achievement_model, passives, random_cards
+import json
+import random
+import re
+
+import achievement_model
+import campaign as g
+import content
+import passives
+import random_cards
+import storage
 
 run = None
 tag_session = None
@@ -112,7 +120,9 @@ def set_aside(path):
 
 def restore_run():
     """The active slot's run for 'init', and whether a run had to be set aside."""
-    import secret_challenge, traceback
+    import traceback
+
+    import secret_challenge
 
     path = storage.run_path()
     for attempt in (0, 1):
@@ -436,7 +446,9 @@ def dispatch(raw):
         profile.setdefault("character_last_levels", {})[str(character)] = level
         storage.write(storage.ROOT / "profile.json", profile)
     elif action == "init":
-        import collector, traceback
+        import traceback
+
+        import collector
 
         # An unreadable Ultimate Collector file shows up when the Collector opens, not as a game that never starts.
         try:
@@ -585,7 +597,7 @@ def dispatch(raw):
         from approved_relics import card_limit
 
         selected = list(run["selected"])
-        for index in (value if isinstance(value, list) else [value]):
+        for index in value if isinstance(value, list) else [value]:
             index = int(index)
             if index < 0 or index >= len(run["pool"]):
                 raise ValueError("Unknown card")
@@ -612,7 +624,7 @@ def dispatch(raw):
                         else (
                             "This card is Forbidden."
                             if limit == 0
-                            else f'Maximum {limit} {"copy" if limit==1 else "copies"} of this card.'
+                            else f"Maximum {limit} {'copy' if limit == 1 else 'copies'} of this card."
                         )
                     )
                 )
@@ -683,7 +695,7 @@ def dispatch(raw):
             events=value.get("events", []),
         )
         # Run card "Run time" (Discord 2026-12-08, thewildlink): the client's active playtime since the last finished duel
-        # (android/web/run-playtime.js), not the wall clock between the run's start and end. At most a day per duel. A run that
+        # (android/web/src/campaign/run-playtime.js), not the wall clock between the run's start and end. At most a day per duel. A run that
         # had finished duels before this existed is not counted (it would show only part of its time).
         played = value.get("active_seconds")
         played = (

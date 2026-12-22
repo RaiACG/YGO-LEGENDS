@@ -1,7 +1,8 @@
 """CPU Stats layout C (user, 2026-11-25): the opponent list's sort buttons, duel counts and the detail heading in all
 8 languages. Never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

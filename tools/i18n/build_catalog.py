@@ -9,7 +9,10 @@ Usage: python tools/i18n/build_catalog.py <mycard locales dir> [<ui-raw.json> <p
 - data/i18n/system/<lang>.json: engine system strings by id, plus official archetype (setname) names by setcode.
 """
 
-import json, re, sqlite3, sys
+import json
+import re
+import sqlite3
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,7 +27,9 @@ LANGS = {
     "ko": "ko-KR",
     "zh": "zh-CN",
 }
-content = json.loads((ROOT / "android/web/content.json").read_text(encoding="utf8"))
+content = json.loads(
+    (ROOT / "android/web/public/content.json").read_text(encoding="utf8")
+)
 cards = content["cards"] + content["tokenCards"]
 card_names = {c["name"] for c in cards}
 proper = (

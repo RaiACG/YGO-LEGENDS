@@ -1,7 +1,7 @@
 """Generate real core field effects for the run's artifacts and boss curses."""
 
-from content import ART_INFO
 from artifact_effects import effect as expanded_effect
+from content import ART_INFO
 
 RACES = {
     "Warrior": "RACE_WARRIOR",
@@ -46,8 +46,8 @@ def ai_modifiers(run):
     from approved_relics import duel_run
 
     run = duel_run(run)
-    from endless import LOOP
     from approved_relics import has
+    from endless import LOOP
     from feedback_update import opponent_relic
 
     enemy = opponent_relic(run)
@@ -153,20 +153,20 @@ Duel.Recover=function(p,val,...) if p==0 then val=math.floor(val*{factor}) if va
 end""")
     from approved_relic_effects import (
         battle_rules,
-        ominous_clock,
         effect_reverser,
-        shield_breaker,
-        no_specials,
         hand_limiter,
         miller,
+        no_specials,
+        ominous_clock,
         relic_hand_limit,
+        shield_breaker,
         relic_hand_limit_change,
         hand_limit_value,
     )
     from approved_relics import has
 
-    relic_hint = (
-        lambda key: f"Duel.Hint(HINT_MESSAGE,0,{1800000000+list(ART_INFO).index(key)}) "
+    relic_hint = lambda key: (
+        f"Duel.Hint(HINT_MESSAGE,0,{1800000000 + list(ART_INFO).index(key)}) "
     )
     # Faulty Printer misprints. The core applies Type/Attribute changes in registration order, so a misprint's own
     # Type and Attribute go in before every relic: Genetic Override, Attribute Mutation and the like still add to it
@@ -177,7 +177,7 @@ end""")
         race, attribute = int(mod.get("race", 0)), int(mod.get("attribute", 0))
         if race > 0 or attribute > 0:
             lines.append(
-                f"""do local c=Duel.GetFieldCard(0,LOCATION_{mod['location']},{int(mod['sequence'])}) if c then
+                f"""do local c=Duel.GetFieldCard(0,LOCATION_{mod["location"]},{int(mod["sequence"])}) if c then
 local r=Effect.CreateEffect(c) r:SetType(EFFECT_TYPE_SINGLE) r:SetProperty(EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE) r:SetCode(EFFECT_CHANGE_RACE) r:SetValue({race}) if {race}>0 then c:RegisterEffect(r) end
 local t=r:Clone() t:SetCode(EFFECT_CHANGE_ATTRIBUTE) t:SetValue({attribute}) if {attribute}>0 then c:RegisterEffect(t) end end end"""
             )
@@ -192,16 +192,16 @@ local t=r:Clone() t:SetCode(EFFECT_CHANGE_ATTRIBUTE) t:SetValue({attribute}) if 
             return text
         import re
 
-        hint = f"Duel.Hint(HINT_MESSAGE,0,{1800000000+list(ART_INFO).index(current_relic)}) "
+        hint = f"Duel.Hint(HINT_MESSAGE,0,{1800000000 + list(ART_INFO).index(current_relic)}) "
         text = text.replace("--[[relic-hint]]", hint)
         # A prompt of the relic's own: the client shows the relic's art first (visual only).
         text = text.replace(
             "--[[relic-ask]]",
-            f"Duel.Hint(HINT_MESSAGE,0,{1850000000+list(ART_INFO).index(current_relic)}) ",
+            f"Duel.Hint(HINT_MESSAGE,0,{1850000000 + list(ART_INFO).index(current_relic)}) ",
         )
         # Every other prompt of the relic gets a name-only hint, so the client's prompt names the relic (duel.js
         # trackPromptRelic; Discord, Deds, 2026-11-21). Prompts follow a selection hint or are a yes/no in an if.
-        label = f"Duel.Hint(HINT_MESSAGE,0,{1860000000+list(ART_INFO).index(current_relic)}) "
+        label = f"Duel.Hint(HINT_MESSAGE,0,{1860000000 + list(ART_INFO).index(current_relic)}) "
         text = re.sub(
             r"(?<!"
             + re.escape(label)
@@ -241,7 +241,7 @@ local t=r:Clone() t:SetCode(EFFECT_CHANGE_ATTRIBUTE) t:SetValue({attribute}) if 
         lines.append(f"""do local e=Effect.GlobalEffect()
 e:SetType(EFFECT_TYPE_FIELD)
 e:SetCode({code})
-e:SetTargetRange({'0,LOCATION_MZONE' if enemy else 'LOCATION_MZONE,0'})
+e:SetTargetRange({"0,LOCATION_MZONE" if enemy else "LOCATION_MZONE,0"})
 e:SetTarget(function(e,c) return {condition} end)
 e:SetValue({value})
 Duel.RegisterEffect(e,0) end""")
@@ -286,7 +286,7 @@ Duel.RegisterEffect(e,0) end""")
             surgery.append(filter)
             continue
         if filter in RACES:
-            condition = f"c:IsRace({RACES[filter] + ('|RACE_BEASTWARRIOR' if filter in ('Warrior','Beast') else '')})"
+            condition = f"c:IsRace({RACES[filter] + ('|RACE_BEASTWARRIOR' if filter in ('Warrior', 'Beast') else '')})"
         elif filter:
             condition = f"c:IsAttribute(ATTRIBUTE_{filter})"
         expanded = expanded_effect(kind, amount, filter)
@@ -338,7 +338,7 @@ Duel.RegisterEffect(e,0) local special=e:Clone() special:SetCode(EVENT_SPSUMMON_
             # Magician Staff: "Dark Magician" monsters (approved_relic_effects.DARK_MAGICIANS) gain a second bonus.
             if params.get("dark_magician"):
                 # Name Changer's "Dark Magician" pick counts too (Septarium, Discord 2026-11-26), as for the other Dark Magician relics.
-                from approved_relic_effects import DARK_MAGICIANS, DARK_MAGICIAN_SET
+                from approved_relic_effects import DARK_MAGICIAN_SET, DARK_MAGICIANS
 
                 magician = (
                     "(c:IsCode("
@@ -381,12 +381,12 @@ Duel.RegisterEffect(e,0) local special=e:Clone() special:SetCode(EVENT_SPSUMMON_
         elif kind == "diversity":
             stat(
                 "EFFECT_UPDATE_ATTACK",
-                f'function(e,c) local races={{}} local g=Duel.GetMatchingGroup(Card.IsFaceup,0,LOCATION_MZONE,0,nil) for m in g:Iter() do races[m:GetRace()]=true end local n=0 for _ in pairs(races) do n=n+1 end return math.min({params.get("cap",500)},n*{amount}) end',
+                f"function(e,c) local races={{}} local g=Duel.GetMatchingGroup(Card.IsFaceup,0,LOCATION_MZONE,0,nil) for m in g:Iter() do races[m:GetRace()]=true end local n=0 for _ in pairs(races) do n=n+1 end return math.min({params.get('cap', 500)},n*{amount}) end",
             )
         elif kind == "normal_grave":
             stat(
                 "EFFECT_UPDATE_ATTACK",
-                f'function(e,c) return math.min({params.get("cap",600)},{amount}*Duel.GetMatchingGroupCount(function(m) return m:IsType(TYPE_MONSTER) and m:IsType(TYPE_NORMAL) end,0,LOCATION_GRAVE,0,nil)) end',
+                f"function(e,c) return math.min({params.get('cap', 600)},{amount}*Duel.GetMatchingGroupCount(function(m) return m:IsType(TYPE_MONSTER) and m:IsType(TYPE_NORMAL) end,0,LOCATION_GRAVE,0,nil)) end",
             )
         elif kind == "eclipse":
             condition = "Duel.IsExistingMatchingCard(function(m) return m:IsMonster() and m:IsAttribute(ATTRIBUTE_LIGHT) end,0,LOCATION_GRAVE,0,1,nil) and Duel.IsExistingMatchingCard(function(m) return m:IsMonster() and m:IsAttribute(ATTRIBUTE_DARK) end,0,LOCATION_GRAVE,0,1,nil)"
@@ -455,7 +455,7 @@ Duel.RegisterEffect(e,0) end""")
 shield:SetType(EFFECT_TYPE_FIELD) shield:SetCode(EFFECT_CANNOT_LOSE_LP) shield:SetProperty(EFFECT_FLAG_PLAYER_TARGET) shield:SetTargetRange(1,0) shield:SetCondition(function() return not used end) Duel.RegisterEffect(shield,0)
 local e=Effect.GlobalEffect()
 e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_ADJUST)
-e:SetOperation(function() if not used and Duel.GetLP(0)<=0 then Duel.SetLP(0,{int(amount)}) used=true {('Duel.Hint(HINT_MESSAGE,0,900000001) ' if telemetry else '')}end end)
+e:SetOperation(function() if not used and Duel.GetLP(0)<=0 then Duel.SetLP(0,{int(amount)}) used=true {("Duel.Hint(HINT_MESSAGE,0,900000001) " if telemetry else "")}end end)
 Duel.RegisterEffect(e,0) end""")
         for pos in range(line_start, len(lines)):
             lines[pos] = feedback(lines[pos])
@@ -486,9 +486,9 @@ Duel.RegisterEffect(e,0) end""")
         lines.append("do local misprinted={} local previous={{},{}}")
     for mod in misprints:
         lines.append(
-            f"""do local c=Duel.GetFieldCard(0,LOCATION_{mod['location']},{int(mod['sequence'])}) if c then misprinted[c]={{{int(mod["atk"])},{int(mod["defense"])}}}
-local a=Effect.CreateEffect(c) a:SetType(EFFECT_TYPE_SINGLE) a:SetCode(EFFECT_SET_BASE_ATTACK) a:SetProperty(EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE) a:SetValue({int(mod['atk'])}) c:RegisterEffect(a)
-local d=a:Clone() d:SetCode(EFFECT_SET_BASE_DEFENSE) d:SetValue({int(mod['defense'])}) c:RegisterEffect(d) end end"""
+            f"""do local c=Duel.GetFieldCard(0,LOCATION_{mod["location"]},{int(mod["sequence"])}) if c then misprinted[c]={{{int(mod["atk"])},{int(mod["defense"])}}}
+local a=Effect.CreateEffect(c) a:SetType(EFFECT_TYPE_SINGLE) a:SetCode(EFFECT_SET_BASE_ATTACK) a:SetProperty(EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE) a:SetValue({int(mod["atk"])}) c:RegisterEffect(a)
+local d=a:Clone() d:SetCode(EFFECT_SET_BASE_DEFENSE) d:SetValue({int(mod["defense"])}) c:RegisterEffect(d) end end"""
         )
     if misprints:
         lines.append("""
@@ -562,7 +562,7 @@ end
         elif curse == "tax":
             event(
                 "EVENT_PHASE|PHASE_END",
-                f"Duel.Damage(0,{500 if scale>=2 else 200},REASON_EFFECT)",
+                f"Duel.Damage(0,{500 if scale >= 2 else 200},REASON_EFFECT)",
             )
         elif curse == "brittle":
             stat("EFFECT_UPDATE_ATTACK", -100 * scale)
@@ -576,13 +576,13 @@ end
         if jammed:
             lines.append(
                 f"""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_ACTIVATE_COST) e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(1,0)
-e:SetTarget(function(e,te,tp) return {jammed} end) e:SetCost(function(e,te,tp) return Duel.CheckLPCost(tp,{300*scale}) end) e:SetOperation(function(e,tp) Duel.PayLPCost(tp,{300*scale}) end) Duel.RegisterEffect(e,0) end"""
+e:SetTarget(function(e,te,tp) return {jammed} end) e:SetCost(function(e,te,tp) return Duel.CheckLPCost(tp,{300 * scale}) end) e:SetOperation(function(e,tp) Duel.PayLPCost(tp,{300 * scale}) end) Duel.RegisterEffect(e,0) end"""
             )
         # Rain of Mercy: the opponent heals at the start of each of their Standby Phases.
         # flag Nov 30: an opponent already at 0 LP (Ominous Clock + Static Coil in the same Standby) is not healed back.
         if curse == "rain_of_mercy":
             lines.append(
-                f"do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY) e:SetCountLimit(1) e:SetCondition(function() return Duel.GetTurnPlayer()==1 end) e:SetOperation(function() if Duel.GetLP(1)>0 then Duel.Recover(1,{400*scale},REASON_EFFECT) end end) Duel.RegisterEffect(e,0) end"
+                f"do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY) e:SetCountLimit(1) e:SetCondition(function() return Duel.GetTurnPlayer()==1 end) e:SetOperation(function() if Duel.GetLP(1)>0 then Duel.Recover(1,{400 * scale},REASON_EFFECT) end end) Duel.RegisterEffect(e,0) end"
             )
         if curse == "mirror_stats":
             target_range = (
@@ -630,7 +630,7 @@ Duel.RegisterEffect(e,0) end""")
     if "miller" in run.get("curses", []):
         lines.append(miller(scale))
     # Time Limit, Junk and Tribute Payment (2026-12-08): see approved_relic_effects. Time Limit never stacks (feedback_update).
-    from approved_relic_effects import time_limit, junk, tribute_payment
+    from approved_relic_effects import junk, time_limit, tribute_payment
 
     if "time_limit" in run.get("curses", []):
         lines.append(time_limit(scale))
@@ -658,7 +658,7 @@ Duel.RegisterEffect(e,0) end""")
 e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
 e:SetCode({code}) e:SetCountLimit(1)
 e:SetCondition(function() return Duel.GetTurnPlayer()==0 end)
-e:SetOperation(function() {'; '.join(operations)} end)
+e:SetOperation(function() {"; ".join(operations)} end)
 Duel.RegisterEffect(e,0) end""")
     if run.get("first_player") == 1:
         lines.append(
@@ -696,8 +696,9 @@ def mirror_relics(run):
     """Relics Relic Mirror gives the opponent this duel. Sealed relics have nothing to copy."""
     if "relic_mirror" not in run.get("curses", []):
         return []
-    from approved_relics import duel_run
     import random
+
+    from approved_relics import duel_run
 
     sealed = duel_run(run)
     copy = sealed.get("mirror_copy")
@@ -727,7 +728,7 @@ def mirror_relics(run):
             and not (key == "magic_mirror" and copy == "cursed_defense_proficiency")
         ]
     rng = random.Random(
-        f"{run.get('started_at')}:{run.get('loop',0)}:{run.get('round',0)}:relic-mirror"
+        f"{run.get('started_at')}:{run.get('loop', 0)}:{run.get('round', 0)}:relic-mirror"
     )
     # Amplified (LVL 2+): 4 random relics, duplicates counting, instead of all of them (user, 2026-11-05).
     if run.get("challenge_level", 0) >= 2:

@@ -2,7 +2,9 @@
 8 languages, plus the catalog rows. Card names and wording follow each language's Sanctuary Hymn and Black Chaos Rite
 texts. Never overwrites an existing translation."""
 
-import json, re, runpy
+import json
+import re
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -10,10 +12,13 @@ runpy.run_path(str(ROOT / "tools/safe_write.py"))["install"]()
 LANGS = ["de", "es", "fr", "it", "ja", "ko", "pt", "zh"]
 
 ZERA = "Zera's Sanctuary"
-HERALD, HERALD_TEXT = "Herald of Heaven", (
-    'Once per Duel, while "The Sanctuary in the Sky" is face-up on the field: You can Tribute 1 '
-    "Fairy monster; Special Summon 1 Level 7 or higher Fairy monster from your hand or Deck, "
-    "ignoring its Summoning conditions."
+HERALD, HERALD_TEXT = (
+    "Herald of Heaven",
+    (
+        'Once per Duel, while "The Sanctuary in the Sky" is face-up on the field: You can Tribute 1 '
+        "Fairy monster; Special Summon 1 Level 7 or higher Fairy monster from your hand or Deck, "
+        "ignoring its Summoning conditions."
+    ),
 )
 TERMS = {
     ZERA: (

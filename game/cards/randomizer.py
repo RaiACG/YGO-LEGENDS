@@ -4,18 +4,20 @@ Type, Attribute and Level, takes ATK from one monster and DEF from another monst
 effect assembled from building blocks: conditions (a timing is a condition), costs, effects, restrictions and
 others (coin tosses, dice, upkeep costs). Each category rolls 0-2 blocks, then the rules below drop parts until
 the card is valid. The blocks are written once in data/randomizer/randomizer.lua; a card's script is one line
-of data, so every card that passes these rules runs on the same tested code. tools/test_randomizer_engine.mjs
+of data, so every card that passes these rules runs on the same tested code. tools/randomizer_engine.mjs
 plays the cards in the real engine.
 
 Everything is seeded, so the same seed always builds the same cards (Tag partners, Draft opponents, replays).
 English text only for now; each block's template gets translated once, like the relic texts.
 """
 
-import json, random, re
+import json
+import random
+import re
 from collections import Counter, defaultdict
-from pathlib import Path
+import game_path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = game_path.ROOT
 FIRST_ID = (
     191000000  # clear of real codes (<100,000,000) and the 1900000xx custom cards
 )
@@ -82,9 +84,9 @@ TRAP_TYPES = {"Normal": 0, "Continuous": TYPE_CONTINUOUS, "Counter": TYPE_COUNTE
 
 def _load_pool():
     rows = json.loads((ROOT / "data/era-cards.json").read_text(encoding="utf8"))
-    art = ROOT / "android/web/assets/cards"
+    art = ROOT / "android/web/public/assets/cards"
     # Real cards with a local scan only: no Tokens, no custom cards, nothing an earlier roll made. In the game (Pyodide)
-    # the scans are not in the Python file system; every era card has one (checked by tools/test_random_cards.py).
+    # the scans are not in the Python file system; every era card has one (checked by _legacy/tests/game/test_random_cards.py).
     has_art = (
         (lambda r: (art / f"{r['id']}.jpg").exists())
         if art.is_dir()
@@ -159,7 +161,11 @@ def _frame_of(c):
     return (
         "fusion"
         if t & TYPE_FUSION
-        else "ritual" if t & TYPE_RITUAL else "effect" if t & TYPE_EFFECT else "normal"
+        else "ritual"
+        if t & TYPE_RITUAL
+        else "effect"
+        if t & TYPE_EFFECT
+        else "normal"
     )
 
 
@@ -10608,9 +10614,12 @@ def _roll_block(rng, cat, key, card):
         uses = [u for u in meta["templates"] if u[0] == slot] or meta["templates"]
         if FAMILY_FACTORS and len(uses) > 1:
             if (
-                key,
-                slot,
-            ) not in _USE_WEIGHTS:  # worked out once per block and slot (phones make 1,000 cards at run start)
+                (
+                    key,
+                    slot,
+                )
+                not in _USE_WEIGHTS
+            ):  # worked out once per block and slot (phones make 1,000 cards at run start)
                 base = (
                     meta.get("tclause", "")
                     + " "
@@ -12343,8 +12352,8 @@ def _split(rng, parts, log):
             log.append("splitter: die bands 1-2, 3-6 (bundle)")
             return
         # A second effect that hurts you ("destroy this card") is the low roll, never the best one (Lord of Zemia, Nov 19).
-        harm = lambda a: a["k"] in SELF_HARM or (
-            "self" in a["k"] and "destroy" in a["k"]
+        harm = lambda a: (
+            a["k"] in SELF_HARM or ("self" in a["k"] and "destroy" in a["k"])
         )
         if len(acts) == 2 and harm(acts[1]):
             w["bands"] = [
@@ -12767,7 +12776,9 @@ def _or(items):
     return (
         items[0]
         if len(items) == 1
-        else ", ".join(items[:-1]) + " or " + items[-1] if items else ""
+        else ", ".join(items[:-1]) + " or " + items[-1]
+        if items
+        else ""
     )
 
 
@@ -12796,8 +12807,8 @@ def _fmt_extra(p):
     )
     n = p.get("n")
     payoff = {
-        "damage": f"inflict {n} damage to {'its controller' if p.get('player')=='controller' else 'your opponent'}",
-        "recover": f"{'your opponent gains' if p.get('player')=='opp' else 'you gain'} {n} LP",
+        "damage": f"inflict {n} damage to {'its controller' if p.get('player') == 'controller' else 'your opponent'}",
+        "recover": f"{'your opponent gains' if p.get('player') == 'opp' else 'you gain'} {n} LP",
     }.get(p.get("payoff"), "")
     ct = p.get("card_type") or p.get("active") or p.get("kind")
     rname = lambda v, t: (
@@ -12876,7 +12887,9 @@ def _type_filter(p):
     level = (
         f"Level {p['level_max']} or lower "
         if p.get("level_max")
-        else f"Level {p['level_min']} or higher " if p.get("level_min") else ""
+        else f"Level {p['level_min']} or higher "
+        if p.get("level_min")
+        else ""
     )
     atk = f" with {p['atk_max']} or less ATK" if p.get("atk_max") else ""
     return (
@@ -12903,7 +12916,9 @@ def _stat_effect_text(p):
     return (
         f"it gains {n} {stat}"
         if n > 0
-        else f"it loses {abs(n)} {stat}" if n < 0 else "changes its stats"
+        else f"it loses {abs(n)} {stat}"
+        if n < 0
+        else "changes its stats"
     )
 
 
@@ -12980,7 +12995,7 @@ def _token_text(out, p):
     rname = lambda v, table: (
         next((k for k, x in table.items() if x == v), v) if isinstance(v, int) else v
     )
-    stats = f"{rname(p.get('tk_race',''),RACES)}/{rname(p.get('tk_attr',''),ATTRIBUTES)}/Level {p.get('tk_level',1)}/ATK {p.get('tk_atk',0)}/DEF {p.get('tk_def',0)}"
+    stats = f"{rname(p.get('tk_race', ''), RACES)}/{rname(p.get('tk_attr', ''), ATTRIBUTES)}/Level {p.get('tk_level', 1)}/ATK {p.get('tk_atk', 0)}/DEF {p.get('tk_def', 0)}"
     return re.sub(spec["text"], lambda m: f'"{p["tk_name"]}" ({stats})', out, count=1)
 
 
@@ -13185,7 +13200,9 @@ def _wrap_text(w, effects, card=None):
         when = (
             "both are Heads"
             if c == need == 2
-            else f"all {c} are Heads" if need == c else f"at least {need} are Heads"
+            else f"all {c} are Heads"
+            if need == c
+            else f"at least {need} are Heads"
         )
         return f"toss {c} coins. If {when}: {cap(effects)}. Otherwise: {cap(lose or _tails_text(w))}"
     if w["k"] == "coin":
@@ -13259,9 +13276,7 @@ def _band_text(b, what, card):
 def _dice_text(w, acts, card):
     cap = lambda t: t[:1].upper() + t[1:]
     if not w.get("bands"):
-        return (
-            f"1-3: {cap(_act_text(acts[0],card))}. 4-6: {cap(_act_text(acts[1],card))}"
-        )
+        return f"1-3: {cap(_act_text(acts[0], card))}. 4-6: {cap(_act_text(acts[1], card))}"
     out = []
     for b in w["bands"]:
         what = (
@@ -13273,7 +13288,7 @@ def _dice_text(w, acts, card):
             what = "you skip your next turn"
         what, once = _band_text(b, what, card)
         out.append(
-            f"{b['lo']}{'' if b['lo']==b['hi'] else '-'+str(b['hi'])}{once}: {cap(what)}"
+            f"{b['lo']}{'' if b['lo'] == b['hi'] else '-' + str(b['hi'])}{once}: {cap(what)}"
         )
     return ". ".join(out)
 
@@ -13420,8 +13435,9 @@ def say_no_attack(cards):
             if not isinstance(p, dict) or not p.get("no_attack"):
                 continue
             try:
-                old, new = _act_text(p, card, no_attack_clause=False), _act_text(
-                    p, card
+                old, new = (
+                    _act_text(p, card, no_attack_clause=False),
+                    _act_text(p, card),
                 )
             except Exception:
                 continue
@@ -13569,7 +13585,7 @@ def effect_text(card):
         eo = next((p for p in limits if p["k"] == "equip_only"), None)
         if slot == "s_equip":
             body = (
-                f"Equip only to {eo.get('filter','a face-up monster') if eo else 'a face-up monster'}. "
+                f"Equip only to {eo.get('filter', 'a face-up monster') if eo else 'a face-up monster'}. "
                 + body
             )
         lines.append(body)
@@ -13750,10 +13766,9 @@ def _tidy(text):
     # cannot attack this turn" read the Summon as a cost (second 500-card audit, Dec 14)
     text = re.sub(
         r"(Special Summon[^;.:]*); (it|they) cannot attack this turn\b",
-        lambda m: m.group(1)
-        + ". "
-        + m.group(2).capitalize()
-        + " cannot attack this turn",
+        lambda m: (
+            m.group(1) + ". " + m.group(2).capitalize() + " cannot attack this turn"
+        ),
         text,
     )
     # Mystik Wok's cost and its own action both said the LP (Discord, Dec 17): the action says it once
@@ -13871,9 +13886,11 @@ def _tidy(text):
     )  # "Your Beast monsters you control"
     text = re.sub(
         r"\b(increase|decrease)(s?) (\d+) (ATK|DEF)\b",
-        lambda m: ("gain" if m.group(1) == "increase" else "lose")
-        + m.group(2)
-        + f" {m.group(3)} {m.group(4)}",
+        lambda m: (
+            ("gain" if m.group(1) == "increase" else "lose")
+            + m.group(2)
+            + f" {m.group(3)} {m.group(4)}"
+        ),
         text,
     )
     if _ARCH_RX:
@@ -13887,9 +13904,9 @@ def _tidy(text):
     # 500-card review (Nov 24)
     text = re.sub(
         r"\b(you control|controls) ((?:face-up )?[A-Z][\w-]*(?: [A-Z][\w-]*)? monster)\b(?!s)",
-        lambda m: m.group(1)
-        + (" an " if m.group(2)[0] in "AEIOU" else " a ")
-        + m.group(2),
+        lambda m: (
+            m.group(1) + (" an " if m.group(2)[0] in "AEIOU" else " a ") + m.group(2)
+        ),
         text,
     )  # "if you control Spellcaster monster"
     text = re.sub(
@@ -14043,11 +14060,7 @@ def _refer_back(text):
             lambda m: "" if m.group(1) in lead else m.group(0),
             body,
         )
-        for (
-            when
-        ) in (
-            _SAME_TIME
-        ):  # "During your End Phase: ... change this card to Defense Position during your End Phase"
+        for when in _SAME_TIME:  # "During your End Phase: ... change this card to Defense Position during your End Phase"
             if when.lower() in lead.lower():
                 body = re.sub(rf"\s+{when}(?=[.;,]|$)", "", body, flags=re.I)
         out.append(lead + sep + body)
@@ -14099,12 +14112,12 @@ def _net_equipped(sents):
                     tot[s] += int(n) * (1 if verb == "gains" else -1)
             j += 1
         a, d = tot["ATK"], tot["DEF"]
-        word = lambda v, s: f"{'gains' if v>0 else 'loses'} {abs(v)} {s}"
+        word = lambda v, s: f"{'gains' if v > 0 else 'loses'} {abs(v)} {s}"
         if a and a == d:
-            out.append(f'The equipped monster {word(a,"ATK and DEF")}.')
+            out.append(f"The equipped monster {word(a, 'ATK and DEF')}.")
         elif a and d and (a > 0) == (d > 0):
             out.append(
-                f"The equipped monster {'gains' if a>0 else 'loses'} {abs(a)} ATK and {abs(d)} DEF."
+                f"The equipped monster {'gains' if a > 0 else 'loses'} {abs(a)} ATK and {abs(d)} DEF."
             )
         elif a or d:
             out.append(
@@ -14129,7 +14142,7 @@ def _sum_plain(sents):
             else None
         )
         if m and n and m.group(1, 3) == n.group(1, 3):
-            out[-1] = f"{m.group(1)} {int(m.group(2))+int(n.group(2))} {m.group(3)}."
+            out[-1] = f"{m.group(1)} {int(m.group(2)) + int(n.group(2))} {m.group(3)}."
         else:
             out.append(s)
     return out
@@ -14240,9 +14253,7 @@ def _fusion_materials(rng, race=None):
         kind = rng.choices(
             ["race", "attr", "low", "high", "normal", "code"],
             [4, 3, 2, 1, 1, 2 * NAMED_KEEP],
-        )[
-            0
-        ]  # one named card: rare (Dec 13)
+        )[0]  # one named card: rare (Dec 13)
         if kind == "race":
             ok = MATERIAL_RACES
             # Usually the Fusion's own Type, like real Fusions (a Dragon made from Dragons).
@@ -14352,7 +14363,7 @@ def add_missing_upkeep(cards):
             for p in e.get("others", []):
                 if p.get("k") != "upkeep":
                     continue
-                line = f"During your Standby Phase, pay {p.get('n',500)} LP or destroy this card."
+                line = f"During your Standby Phase, pay {p.get('n', 500)} LP or destroy this card."
                 if line not in (card.get("desc") or ""):
                     card["desc"] = (
                         (card.get("desc") or "").rstrip() + " " + line
@@ -14369,7 +14380,9 @@ def rename_win_pieces(cards):
             group = (
                 MONSTERS
                 if c.get("kind") == "monster"
-                else SPELLS if c.get("kind") == "spell" else TRAPS
+                else SPELLS
+                if c.get("kind") == "spell"
+                else TRAPS
             )
             if c["name"] not in swap:
                 new = _safe_name(
@@ -14486,7 +14499,7 @@ def bootleg_names(batch, seed, taken):
             or name_setcodes(c)
         ):
             continue
-        if c.get("name_from") and re.search(rf'\b{int(c["name_from"])}\b', refs):
+        if c.get("name_from") and re.search(rf"\b{int(c['name_from'])}\b", refs):
             continue
         free = [n for n in BOOTLEG_NAMES if n not in taken]
         if not free:
@@ -14679,14 +14692,15 @@ def _deal_script(card):
         ]
     # a mod's Ritual Spell names its monster (mod_hooks.summon_spec); randomizer.lua R.Build makes it Ritual Summon it
     if card.get("ritual_for"):
-        rand["ritual_for"], rand["ritual_level"] = card["ritual_for"], card.get(
-            "ritual_level", 0
+        rand["ritual_for"], rand["ritual_level"] = (
+            card["ritual_for"],
+            card.get("ritual_level", 0),
         )
     if card.get("monster_kind") == "union" and card.get("union"):
         rand["kind"] = "union"
         rand["union"] = {"race": RACES[card["union"]["race"]], "n": card["union"]["n"]}
     return (
-        f'--{card["name"]} (randomized card, dealt by randomizer.py)\n'
+        f"--{card['name']} (randomized card, dealt by randomizer.py)\n"
         'if not Randomizer then Duel.LoadScript("randomizer.lua") end\n'
         "local s,id=GetID()\n"
         f"s.rand={_lua(rand)}\n"
@@ -14734,7 +14748,7 @@ def _roll_script(card):
     if card.get("union"):
         rand["union"] = {"race": RACES[card["union"]["race"]], "n": card["union"]["n"]}
     return (
-        f'--{card["name"]} (randomized card, built by randomizer.py)\n'
+        f"--{card['name']} (randomized card, built by randomizer.py)\n"
         'if not Randomizer then Duel.LoadScript("randomizer.lua") end\n'
         "local s,id=GetID()\n"
         f"s.rand={_lua(rand)}\n"
@@ -14763,8 +14777,9 @@ def _match_type(rng, card, log):
             )
             card[field] = named[0]
             # The other half of the pair follows, unless the effect names it too (a Dragon is then likelier LIGHT or DARK).
-            other, okey = "attribute" if field == "race" else "race", (
-                "attr" if field == "race" else "race"
+            other, okey = (
+                "attribute" if field == "race" else "race",
+                ("attr" if field == "race" else "race"),
             )
             if not any(okey in p for cat in card["parts"].values() for p in cat):
                 pairs = {
@@ -14841,8 +14856,8 @@ def _kind_text(card):
     if kind == "union":
         u = card["union"]
         return (
-            f'Once per turn, you can either: Target 1 {u["race"]} monster you control; equip this card to that target, OR: Unequip this '
-            f'card and Special Summon it. While equipped by this effect, the equipped monster gains {u["n"]} ATK/DEF. If the equipped '
+            f"Once per turn, you can either: Target 1 {u['race']} monster you control; equip this card to that target, OR: Unequip this "
+            f"card and Special Summon it. While equipped by this effect, the equipped monster gains {u['n']} ATK/DEF. If the equipped "
             "monster would be destroyed by battle or card effect, destroy this card instead."
         )
     if kind == "spirit":
@@ -15078,7 +15093,9 @@ def _roll_card(rng, next_id, used, kind=None, frame=None, sub=None, log=None):
                 + (
                     ["Fusion"]
                     if frame == "fusion"
-                    else ["Ritual"] if frame == "ritual" else []
+                    else ["Ritual"]
+                    if frame == "ritual"
+                    else []
                 )
                 + (
                     [card["monster_kind"].capitalize()]
@@ -15155,7 +15172,7 @@ def _roll_card(rng, next_id, used, kind=None, frame=None, sub=None, log=None):
         )[sub]
         card["type"] = "Spell Card" if kind == "spell" else "Trap Card"
         card["type_line"] = (
-            f"[{'Spell' if kind=='spell' else 'Trap'} Card{'' if sub=='Normal' else ' / '+sub}]"
+            f"[{'Spell' if kind == 'spell' else 'Trap'} Card{'' if sub == 'Normal' else ' / ' + sub}]"
         )
         extra = _make_set(rng, next_id, used, card)
         card["desc"] = effect_text(card)
@@ -15300,7 +15317,7 @@ def ritual_text(spell, monster):
     ]
     if states:
         lines.append(f"Activate only if {_join(states)}.")
-    tribute = f'Tribute monsters from your hand or field whose total Levels equal {monster["level"]} or more'
+    tribute = f"Tribute monsters from your hand or field whose total Levels equal {monster['level']} or more"
     cost = (
         _join([_fmt(COSTS[p["k"]]["text"], p, spell) for p in costs]) if costs else ""
     )
@@ -15347,7 +15364,7 @@ def _strings(card):
             "Activate",
         )
     )
-    out = [label, f"Pay LP to keep \"{card['name']}\"?"] + [""] * 14
+    out = [label, f'Pay LP to keep "{card["name"]}"?'] + [""] * 14
     # flag Dec 9: a dealt card's 2nd to 15th effects each use their own string (randomizer.lua R.BuildReal: effect k, string k),
     # so the effect chooser can tell them apart and show each one's own text (as_game_card: randomized.effect_texts)
     for k, e in enumerate(card.get("effects") or [], 1):
@@ -15944,8 +15961,8 @@ def _event_need(acts):
 
 
 # Effect categories (Discord Nov 27, dev: "i need to make the randomized effects stop relying on so many different
-# types", about a card with 5 category icons). The icons are android/web/card-search.js genres(): these are its text
-# patterns (android/web/card-genres.js GENRES; tools/test_randomizer_nov28.mjs checks they match). A randomized card's
+# types", about a card with 5 category icons). The icons are android/web/src/cards/card-search.js genres(): these are its text
+# patterns (android/web/src/cards/card-genres.js GENRES; _legacy/tests/frontend/test_randomizer_nov28.mjs checks they match). A randomized card's
 # text may show at most GENRE_CAP of them. Icons that only say what kind of card it is (Spirit, Union, Toon, Equip,
 # Fusion, Ritual, Flip) do not count. The effects a dealt card keeps whole from its real card are never cut: what is
 # added to them may bring no new category once the card is at the cap.
@@ -16296,7 +16313,7 @@ def _gy_back(p, slot):
 def _gy_back_any(acts, slot):
     """An action takes a card back from the GY, or one action names the GY and another adds or Summons ("shuffle 1
     Spell/Trap in your GY into the Deck, then Special Summon 1 monster from your Deck", read the same way by
-    tools/test_randomizer_wording_nov24.py, Dec 13)."""
+    _legacy/tests/game/test_randomizer_wording_nov24.py, Dec 13)."""
     if any(_gy_back(p, slot) for p in acts):
         return True
     t = " ".join(_piece_text("acts", p, slot) for p in acts)
@@ -16327,9 +16344,11 @@ def _deal_effect(d, slot, sk, card_id, no_self_ss=False, used_sigs=(), genres=No
         for _ in range(n["o"]):
             q = grab(
                 f"{kind}|others",
-                lambda q: not (
-                    OTHERS.get(q["k"], {}).get("wrap")
-                    and any(OTHERS.get(x["k"], {}).get("wrap") for x in others)
+                lambda q: (
+                    not (
+                        OTHERS.get(q["k"], {}).get("wrap")
+                        and any(OTHERS.get(x["k"], {}).get("wrap") for x in others)
+                    )
                 ),
             )
             if q:
@@ -16375,7 +16394,7 @@ def _deal_effect(d, slot, sk, card_id, no_self_ss=False, used_sigs=(), genres=No
             key = (
                 f"{kind}|costs"
                 if cat == "costs"
-                else f"{kind}|conds|{'event' if CONDS[need]['kind']=='event' else 'state'}"
+                else f"{kind}|conds|{'event' if CONDS[need]['kind'] == 'event' else 'state'}"
             )
             q = grab(key, lambda q, need=need: q["k"] == need)
             # none left in the bag: the effect still works, with the block's lowest amount (a bare lp_gap had no amount and
@@ -16388,9 +16407,12 @@ def _deal_effect(d, slot, sk, card_id, no_self_ss=False, used_sigs=(), genres=No
                 elif isinstance(rng_n, int):
                     q["n"] = rng_n
             with_.append((cat, q))
-        free = lambda q: q["k"] in FREE_IN_DEAL or not CATEGORIES[
-            "conds" if q["k"] in CONDS else "costs"
-        ].get(q["k"], {}).get("needed")
+        free = lambda q: (
+            q["k"] in FREE_IN_DEAL
+            or not CATEGORIES["conds" if q["k"] in CONDS else "costs"]
+            .get(q["k"], {})
+            .get("needed")
+        )
         need = _event_need(acts)
         ev = None
         glued = next((a["_ev"] for a in acts if a.get("_ev")), None)
@@ -16658,17 +16680,20 @@ def _whimsy(
                 "cond": f"{kind}|conds|state",
             }[twist]
             if twist == "act":
-                pred = (
-                    lambda q: act_ok(q)
+                pred = lambda q: (
+                    act_ok(q)
                     and not q.get("_ev")
                     and not q.get("_cost")
                     and _event_need([q]) in (None, _event(new))
                     and not _drawback_only(q)
                 )
             else:
-                pred = lambda q: not CATEGORIES[
-                    "conds" if twist == "cond" else "costs"
-                ].get(q["k"], {}).get("needed") and _fair_twist(q, twist, new, slot)
+                pred = lambda q: (
+                    not CATEGORIES["conds" if twist == "cond" else "costs"]
+                    .get(q["k"], {})
+                    .get("needed")
+                    and _fair_twist(q, twist, new, slot)
+                )
             took = d.take(key, slot, pred)
             if took is None:
                 continue
@@ -16920,7 +16945,7 @@ def _rule_text(e, card):
         ]
         return (
             "".join(lims)
-            + f'If {_join(states)}, you can {t if t.startswith("Special Summon this card from your hand") and len(t)<160 else "Special Summon this card from your hand"}.'
+            + f"If {_join(states)}, you can {t if t.startswith('Special Summon this card from your hand') and len(t) < 160 else 'Special Summon this card from your hand'}."
         )
     for p in e.get("limits", []):
         t = LIMITS.get(p["k"], {}).get("text")
@@ -17026,7 +17051,7 @@ def _rule_text(e, card):
     for p in e.get("others", []):
         if p.get("k") == "upkeep":
             out.append(
-                f"During your Standby Phase, pay {p.get('n',500)} LP or destroy this card."
+                f"During your Standby Phase, pay {p.get('n', 500)} LP or destroy this card."
             )
     return " ".join(out)
 
@@ -17575,7 +17600,9 @@ def _deal_card(d, rng, next_id, used, kind=None, frame=None, sub=None, log=None)
                 + (
                     ["Fusion"]
                     if fr == "fusion"
-                    else ["Ritual"] if fr == "ritual" else []
+                    else ["Ritual"]
+                    if fr == "ritual"
+                    else []
                 )
                 + ([mk.capitalize()] if mk else [])
                 + (["Flip"] if flip else [])
@@ -17653,7 +17680,7 @@ def _deal_card(d, rng, next_id, used, kind=None, frame=None, sub=None, log=None)
         )[sb]
         card["type"] = "Spell Card" if kd == "spell" else "Trap Card"
         card["type_line"] = (
-            f"[{'Spell' if kd=='spell' else 'Trap'} Card{'' if sb=='Normal' else ' / '+sb}]"
+            f"[{'Spell' if kd == 'spell' else 'Trap'} Card{'' if sb == 'Normal' else ' / ' + sb}]"
         )
         card["desc"] = _deal_text(card)
         out = [card]
@@ -17767,16 +17794,16 @@ if not _os.environ.get("RANDOMIZER_RAW_TEXT"):
     # it read "Summons 1 face-up monster with 1000 or more ATK: target 1 face-up monster with 1000 or more ATK")
     ACTS["move_summoned"]["tclause"] = "target {summoned_ref}"
     # its Lua takes the dealt card (p.code) or the Type (p.race); the text named Summoned Skull and Thunder (Nov 24)
-    ACTS["destroy_def_below_target"][
-        "tclause"
-    ] = "target 1 face-up {names_or} or {race} monster you control"
+    ACTS["destroy_def_below_target"]["tclause"] = (
+        "target 1 face-up {names_or} or {race} monster you control"
+    )
     # its target is a clause, so a cost reads "Tribute 1 Reptile monster, then target 1 face-up monster; it gains ..."
     # (it read "Tribute ...; target ...; it gains ...", Nov 24)
     ACTS["stat_mod_target"]["tclause"] = "target {filter}"
     ACTS["reveal_destroy_st"]["tclause"] = "target {filter}"
-    ACTS["reveal_destroy_st"][
-        "text"
-    ] = "reveal it if it is Set, and if it is a {card_type_name} Card, destroy it"
+    ACTS["reveal_destroy_st"]["text"] = (
+        "reveal it if it is Set, and if it is a {card_type_name} Card, destroy it"
+    )
 
 # Pandemonium's two halves (user, Nov 19). Lua R.Rule blocks, dealt as always-on effects: any archetype (setcode,
 # filter = its name), on any card that stays on the field.
@@ -17797,9 +17824,7 @@ for _k in ("archetype_no_standby_cost", "archetype_destroyed_search"):
 
 # ---------------------------------------------------------------- mods (randomizer.json; user, 2026-12-09)
 # mod_randomizer.py sets these (and the tables above) once, when this module loads; with no mod they change nothing.
-BLOCK_FACTORS = (
-    {}
-)  # block key -> how much likelier a mod makes it (rolled weights and the deal's bags)
+BLOCK_FACTORS = {}  # block key -> how much likelier a mod makes it (rolled weights and the deal's bags)
 BLOCKS_OFF = (
     set()
 )  # blocks a mod turned off: never rolled, never dealt, no shell that keeps one whole
@@ -17809,14 +17834,10 @@ KINDS_OFF = (
 SHAPE_PICK = False  # a mod set card kind / frame / Spell / Trap weights: dealt cards follow them too
 PAIR_PICK = False  # a mod set Type / Attribute weights: dealt monsters follow them too
 LEVEL_PICK = set()  # frames whose dealt Levels follow LEVELS (a mod set them)
-EFFECT_CHANCE_MOD = (
-    {}
-)  # slot -> a mod's chance that a Fusion / Ritual Monster or Ritual Spell has an effect
+EFFECT_CHANCE_MOD = {}  # slot -> a mod's chance that a Fusion / Ritual Monster or Ritual Spell has an effect
 NAME_POOLS = {}
 ART_POOLS = {}
-ART_BY_RACE = (
-    {}
-)  # id(MONSTERS / SPELLS / TRAPS) or Type -> the cards names and art come from
+ART_BY_RACE = {}  # id(MONSTERS / SPELLS / TRAPS) or Type -> the cards names and art come from
 
 
 def _names_of(group):

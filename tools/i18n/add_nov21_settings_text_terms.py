@@ -2,7 +2,8 @@
 8 languages. Reduce Motion now ignores the device setting and has no description. Never overwrites an existing
 translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

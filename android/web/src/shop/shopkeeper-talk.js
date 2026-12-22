@@ -1,4 +1,4 @@
-import { pageRect, pageWidth } from "./ui-zoom.js";
+import { pageRect, pageWidth } from "../ui/ui-zoom.js";
 // The shopkeeper talks: one line at a time in a pixel-art speech bubble above his head, for 4 seconds.
 // A new line replaces the old one. Lines wait while a dialog (receipt, purchases, pack opening) covers the
 // shop, so they are seen. Landscape only: mobile.css hides the bubble in portrait, where he is hidden too,

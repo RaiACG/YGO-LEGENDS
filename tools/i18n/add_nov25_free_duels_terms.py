@@ -2,7 +2,8 @@
 Never overwrites an existing translation; the old "Sandbox" keys stay harmlessly unused.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -4,7 +4,8 @@ Marshmallow texts were the models; "Moth" follows each language's Petit Moth nam
 dictionary, like Gate Guardian-F. The English keys come from data/custom-cards.json and data/custom-tokens.json, so they
 always match the game text. Never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

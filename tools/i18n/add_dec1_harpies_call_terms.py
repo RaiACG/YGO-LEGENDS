@@ -5,7 +5,8 @@ Lady Arpia / Lady Harpia / ハーピィ・レディ / 해피 레이디 / 鹰身�
 My Pride and Soul's start-of-Duel Special Summon. The Nest's old sentences reuse its existing translation. Existing
 translations are never overwritten; running it again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

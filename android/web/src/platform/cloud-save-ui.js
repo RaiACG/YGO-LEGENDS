@@ -1,6 +1,6 @@
 // Cloud save screens (2026-10-29): one code to save on your PC, restore by typing it in. The save is encrypted on
 // the device with that code (device-backup.js), so the wording promises only what the design guarantees.
-import { saveDeckImage } from "./save-deck-image.js";
+import { saveDeckImage } from "../deck/save-deck-image.js";
 
 const PRIVACY =
   "<p>Cloud save is off unless you turn it on.</p><p>Your save is encrypted on this device with your code before it is uploaded. The server only keeps that encrypted file and when it was last updated: no name, email or account. It cannot read your save or work out your code.</p><p>Only someone with your code can open your save, so keep it private. If you lose it, nobody can recover your cloud save for you, not even the developer.</p><p>A cloud save that has not been updated for a year is deleted. You can delete yours at any time under Reset Progress.</p>";

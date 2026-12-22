@@ -2,16 +2,26 @@
   python/python.exe tools/build_randomizer_templates.py     (refresh data/randomizer-templates.json)
   python/python.exe tools/randomizer_template_gate.py [out-dir] [cards per block] [duels per group]
 Each enabled template block is forced onto cards of the kinds real cards use it on; their text is checked, then they play
-in the duel engine (tools/test_randomizer_engine.mjs). A block fails on: an error while making the card, text with a
+in the duel engine (tools/randomizer_engine.mjs). A block fails on: an error while making the card, text with a
 gap or placeholder, text that is a whole sentence where a piece belongs, or that describes the recreation ("listed",
 "mapped"), a Lua error, an activated block never used, an always-on block never on the field. The failures are
 printed as a set to add to TEMPLATE_OFF in randomizer.py."""
 
-import sys, json, random, re, collections, subprocess, traceback
+import collections
+import json
+import random
+import re
+import subprocess
+import sys
+import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 import randomizer as R
 
 R.DEAL_MODE = False  # the gate forces blocks onto rolled cards
@@ -157,14 +167,14 @@ def main():
     out = out_dir / "gate.json"
     gate = make(out, per)
     print(
-        f'{len(gate)} enabled template blocks; {sum(g["cards"] for g in gate.values())} card sets; playing them in the duel engine...',
+        f"{len(gate)} enabled template blocks; {sum(g['cards'] for g in gate.values())} card sets; playing them in the duel engine...",
         flush=True,
     )
     node = ROOT / "runtime/ai/node.exe"
     subprocess.run(
         [
-            str(node),
-            str(ROOT / "tools/test_randomizer_engine.mjs"),
+            str(node) if node.exists() else "node",
+            str(ROOT / "tools/randomizer_engine.mjs"),
             str(out),
             duels,
             "12",

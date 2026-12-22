@@ -1,4 +1,4 @@
-"""Draft Duels loop: Draft Screen, match point and growing deck minimum (android/web/draft-ui.js, rooms Worker
+"""Draft Duels loop: Draft Screen, match point and growing deck minimum (android/web/src/draft/draft-ui.js, rooms Worker
 DraftRegistry, user 2026-11-13), all 8 languages. Never overwrites an existing translation.
 """
 

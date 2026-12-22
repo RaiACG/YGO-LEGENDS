@@ -2,7 +2,7 @@
 // check (multiplayer/shared/official-build.mjs, 2026-11-24). Done here once for fetch and WebSocket, so no caller can
 // forget it; requests to any other host are untouched. Query parameters keep the requests "simple" for CORS (a custom
 // header would add a preflight request to each call). Import this module before anything that goes online.
-import { officialBuild, servers } from "./official-build.js";
+import { officialBuild, servers } from "../generated/official-build.js";
 export { servers };
 
 const hosts = new Set(Object.values(servers).map((url) => new URL(url).host));

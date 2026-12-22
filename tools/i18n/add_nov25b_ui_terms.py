@@ -2,7 +2,8 @@
 ended run are refused with a plain sentence instead of a Python traceback. Run words follow each language's existing
 "Select this run" entry. All 8 languages; never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

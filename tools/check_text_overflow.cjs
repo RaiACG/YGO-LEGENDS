@@ -374,8 +374,8 @@ async function bootPage(context, base, scenario) {
 async function setMode(page, lang, look) {
   await page.evaluate(
     async ({ lang, look }) => {
-      const i18n = await import("./i18n.js"),
-        display = await import("./display-options.js");
+      const i18n = await import("./src/core/i18n.js"),
+        display = await import("./src/ui/display-options.js");
       await i18n.setLanguage(lang, { remember: false });
       const settings = window.shadowTest.state().settings || {};
       display.applyDisplayOptions({
@@ -424,7 +424,7 @@ async function openScreen(page, s) {
       const app = document.querySelector("#app");
       app.querySelector(".startup-choice")?.remove();
       localStorage.removeItem("ygo-preload-visuals");
-      const m = await import("./startup-choice.js");
+      const m = await import("./src/core/startup-choice.js");
       window.__choice = m.chooseStartupPreload(app);
       localStorage.setItem("ygo-preload-visuals", "sounds");
     });

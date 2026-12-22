@@ -14,7 +14,8 @@ never overwritten, except a new Court Audience text that still carries the old t
 the English from relics_dec9b.py, so running it first would file the new text under the old wording). Re-running changes
 nothing."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

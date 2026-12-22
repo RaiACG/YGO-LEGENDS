@@ -17,7 +17,7 @@ WORD = (
     "Níveis {0}-{1}",
     "等级{0}~{1}",
 )
-RANGES = ((1, 4), (5, 6), (7, 8), (9, 12))  # android/web/card-search.js LEVEL_RANGES
+RANGES = ((1, 4), (5, 6), (7, 8), (9, 12))  # android/web/src/cards/card-search.js LEVEL_RANGES
 TERMS = {f"Levels {a}-{b}": tuple(w.format(a, b) for w in WORD) for a, b in RANGES}
 
 
@@ -33,7 +33,7 @@ def main():
             newline="\n",
         )
         # The client bundle (tools/i18n/build_bundles.py writes it in full at build time).
-        bundle_path = ROOT / f"android/web/i18n/{lang}.json"
+        bundle_path = ROOT / f"android/web/public/i18n/{lang}.json"
         bundle = json.loads(bundle_path.read_text(encoding="utf8"))
         for en, local in TERMS.items():
             bundle["ui"].setdefault(en, table[en])

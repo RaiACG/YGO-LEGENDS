@@ -1,4 +1,4 @@
-import { setPixelArt } from "./pixel-art.js";
+import { setPixelArt } from "../cosmetics/pixel-art.js";
 // Settings → Display. Must load before any module that asks about reduced motion.
 // Reduce Motion stands in for the device setting, so the existing motion checks in code and CSS need no second path.
 // Only the game's own Reduce Motion setting counts (user, 2026-11-21): many players had a Windows or phone animation

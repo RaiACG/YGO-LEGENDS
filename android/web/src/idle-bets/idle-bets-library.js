@@ -1,7 +1,7 @@
 // Duel Bets: the duel supply. A worker records real CPU duels (idle-bets-worker.js); each one is kept in
 // IndexedDB (up to LIBRARY_CAP) so a phone that can't record as fast as nine boards play reuses older duels,
 // and every recorded result feeds the per-deck stats that settle unwatched bracket duels.
-import { loadDuelResources } from "./engine.js";
+import { loadDuelResources } from "../engine/engine.js";
 export const LIBRARY_CAP = 300;
 const sig = (tl) =>
   tl.seed + ":" + tl.seats.map((s) => s.id + "." + s.tier).join(":");

@@ -1,7 +1,8 @@
 """Build supported Android and web releases only."""
 
+import subprocess
+import sys
 from pathlib import Path
-import subprocess, sys
 
 ROOT = Path(__file__).resolve().parents[1]
 # The in-game patch notes are drawn inside the game's own CSS; refuse a release whose sheets break there (user,

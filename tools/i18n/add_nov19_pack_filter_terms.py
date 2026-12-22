@@ -3,7 +3,8 @@ existing translation. The summary's Types, Attributes, archetypes and Support th
 packSummaryHtml); a click shows only that pack's cards of the term, with a "Showing only" chip and ✕ (mobile.js
 inspectPack)."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

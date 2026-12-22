@@ -1,6 +1,6 @@
 // The shop's coin scorecard: every way a victory pays, grouped, with last duel's earnings in gold.
 // The rules come from duel_rewards.py through content.battleCoinRules; this module only lays them out.
-import { safe } from "./experience-ui.js";
+import { safe } from "../packs/experience-ui.js";
 
 // duel_rewards.score: the victory award, the payout cap and the slow-duel brackets of pace_penalty. Since 2026-12-10 the
 // cap counts only these feat lines; relic coins come on top (campaign_expansion rewards).

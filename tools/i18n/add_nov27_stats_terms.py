@@ -2,7 +2,8 @@
 (global-stats.js winLossText; CITYDRIVER, Discord 2026-11-27). Never overwrites a translation.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

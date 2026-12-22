@@ -3,7 +3,8 @@ rules text. Card names use each language's official card name (data/i18n/cards).
 overwritten. Run once; re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -74,6 +75,10 @@ TERMS = {
 
 def main():
     sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(ROOT / "game"))
+    import game_path
+
+    game_path.install()
     import content
 
     # The keys must be exactly the game's English texts.

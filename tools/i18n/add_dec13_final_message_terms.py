@@ -5,7 +5,8 @@ language. Each translation is that sentence followed by the relic's earlier text
 After this, run tools/i18n/build_bundles.py. Existing translations are never overwritten. Re-running changes nothing.
 Pass a folder to work on its data/i18n files instead of this checkout's."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]

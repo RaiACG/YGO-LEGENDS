@@ -8,7 +8,8 @@ the game's own terms (shadow relic, fused relic, archetype, run, deck). Never ov
 Run: python -B tools/i18n/add_dec12_survey_replies_terms.py, then tools/i18n/build_bundles.py.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

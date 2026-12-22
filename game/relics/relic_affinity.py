@@ -3,6 +3,7 @@ weights. Relic offer weights themselves live in archetype_relics.offer_weights."
 
 import re
 from collections import Counter
+import game_path
 
 # Single cards and shop categories gain more the more specific their feature is (user, 2026-11-13): a ceiling from the share
 # of the game's cards with that feature (monster-only tags such as Types and Attributes are measured among monsters): 30%
@@ -11,7 +12,6 @@ CEILING_MIN, CEILING_MAX, CEILING_BASE_SHARE, CEILING_SLOPE = 2.0, 8.0, 0.30, 1.
 # Archetype features (set codes, archetype categories) share Amazoness's ceiling (user, 2026-11-13).
 ARCHETYPE_CEILING = 7.5
 MONSTER_TAGS = ("race:", "attr:", "level:", "normal", "spirit", "union", "flip")
-from pathlib import Path
 import json
 
 
@@ -512,7 +512,7 @@ CARD_TAG_SKIP = (
 NEUTRAL_CARD_CAP = 2.0
 DEAD_CARD = 0.4
 CARD_BOOST_CAP = 10.0
-CARD_CEILINGS_FILE = Path(__file__).parent / "data/card-tag-ceilings.json"
+CARD_CEILINGS_FILE = game_path.ROOT / "data/card-tag-ceilings.json"
 try:
     _card_ceilings = {
         k: float(v)
@@ -580,6 +580,7 @@ def _tag_threshold(tag):
 def compute_card_ceilings():
     """{tag: ceiling} for every single-card weight tag, from how common it is (monster tags among monsters)."""
     import math
+
     import campaign as g
 
     monsters = [c for c in g.CARDS if c["data"]["type"] & 1]
@@ -715,7 +716,7 @@ def _card_multipliers_one(cards, run, memo=None):
     return out
 
 
-# The same links as the Related Cards tab (android/web/related-cards.js): a quoted card name, or a quoted archetype name
+# The same links as the Related Cards tab (android/web/src/cards/related-cards.js): a quoted card name, or a quoted archetype name
 # standing for its every member; alternate arts count as one card.
 RELATED_BOOST = 2.0
 _related_index = None
@@ -730,6 +731,7 @@ def related_index():
     if _related_index is not None:
         return _related_index
     import re
+
     import campaign as g
 
     by_name = {}
@@ -743,7 +745,7 @@ def related_index():
         sets = {
             a["name"].strip().lower(): int(a["setcode"])
             for a in json.loads(
-                (Path(__file__).parent / "data/archetypes.json").read_text(
+                (game_path.ROOT / "data/archetypes.json").read_text(
                     encoding="utf8"
                 )
             )["archetypes"]
@@ -815,7 +817,7 @@ ARCHETYPE_CATEGORIES = frozenset(
         "lv",
     }
 )
-CATEGORY_CEILINGS_FILE = Path(__file__).parent / "data/category-ceilings.json"
+CATEGORY_CEILINGS_FILE = game_path.ROOT / "data/category-ceilings.json"
 try:
     _category_ceilings = {
         k: float(v)
@@ -835,7 +837,9 @@ def _broad_category(key):
 
 def compute_category_ceilings():
     import math
-    import campaign as g, shop_rewards
+
+    import campaign as g
+    import shop_rewards
 
     monsters = [c for c in g.CARDS if c["data"]["type"] & 1]
     out = {}
@@ -862,7 +866,8 @@ def compute_category_ceilings():
 def category_multipliers(keys, run):
     """{category key: deck multiplier} for one run."""
     global _category_ceilings
-    import campaign as g, shop_rewards
+    import campaign as g
+    import shop_rewards
 
     if _category_ceilings is None:
         _category_ceilings = compute_category_ceilings()
@@ -987,7 +992,7 @@ def theme_groups():
 
 
 # Each archetype relic's card list, written by the build (write_ceilings) so a phone never scans every card for it.
-THEMES_FILE = Path(__file__).parent / "data/relic-theme-cards.json"
+THEMES_FILE = game_path.ROOT / "data/relic-theme-cards.json"
 
 
 def compute_theme_card_lists():

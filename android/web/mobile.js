@@ -1,5 +1,5 @@
 // Before anything: window.localStorage never reads as null (storage-guard.js, Discord Dec 9).
-import "./storage-guard.js";
+import "./src/core/storage-guard.js";
 // Before anything else: the enabled mods are read and merged into the game's files as they load (mod-loader.js).
 import {
   modsReleased,
@@ -18,7 +18,7 @@ import {
   modTestScenario,
   cloudSlot,
   modAssetURL,
-} from "./mod-loader.js";
+} from "./src/mods/mod-loader.js";
 // Full-screen pages and duels for code mods (mod-pages.js, user 2026-12-11).
 import {
   registerPage,
@@ -27,7 +27,7 @@ import {
   drawPage,
   duelSetup,
   duelResult,
-} from "./mod-pages.js";
+} from "./src/mods/mod-pages.js";
 import {
   setRouteScreenHost,
   startRouteScreenMods,
@@ -35,7 +35,7 @@ import {
   routeChooseAllowed,
   hasRouteAddons,
   hasRouteChooseHooks,
-} from "./mod-opponent-select.js";
+} from "./src/mods/mod-opponent-select.js";
 import {
   deckBarHost,
   deckBarBoxes,
@@ -46,7 +46,7 @@ import {
   deckBarFiltered,
   deckPaneClear,
   deckQuickTypes,
-} from "./deck-bar.js";
+} from "./src/deck/deck-bar.js";
 import {
   setDeckBuilderHost,
   startDeckBuilderMods,
@@ -60,8 +60,8 @@ import {
   modDeckFilter,
   modDeckSort,
   runModDeckButton,
-} from "./mod-deck-builder.js";
-import { openModManager } from "./mod-manager.js";
+} from "./src/mods/mod-deck-builder.js";
+import { openModManager } from "./src/mods/mod-manager.js";
 import {
   easyRowMarkup,
   modeRowsMarkup,
@@ -69,10 +69,10 @@ import {
   canSkipShadow,
   endlessAllowed,
   endlessLoopText,
-} from "./mod-modes-ui.js";
-import { startModUpdates } from "./mod-updates.js";
+} from "./src/mods/mod-modes-ui.js";
+import { startModUpdates } from "./src/mods/mod-updates.js";
 // First: every request to the online servers carries the signed build ID (servers.js).
-import "./servers.js";
+import "./src/core/servers.js";
 import {
   applyDisplayOptions,
   DECK_COLUMNS_MIN,
@@ -81,9 +81,9 @@ import {
   duelLookPreview,
   autoUiScale,
   uiScaleValue,
-} from "./display-options.js";
-import { pageRect, pageWidth, pageHeight, unzoom } from "./ui-zoom.js";
-import { typeChoicePending, closeStaleTypeChoice } from "./type-choice.js";
+} from "./src/ui/display-options.js";
+import { pageRect, pageWidth, pageHeight, unzoom } from "./src/ui/ui-zoom.js";
+import { typeChoicePending, closeStaleTypeChoice } from "./src/multiplayer/type-choice.js";
 import {
   CARD_BACK,
   allSleeves,
@@ -95,41 +95,41 @@ import {
   sleeveName,
   sleeveTier,
   sleeveUnlocked,
-} from "./sleeves.js";
+} from "./src/cosmetics/sleeves.js";
 import {
   SLEEVE_SORTS,
   sortSleeves,
   savedSleeveSort,
   saveSleeveSort,
-} from "./sleeve-sort.js";
+} from "./src/cosmetics/sleeve-sort.js";
 import {
   shinyFoil,
   setShinySources,
   shinyPayload,
   duelShiny,
   showShinyPopup,
-} from "./shiny-cards.js";
+} from "./src/cosmetics/shiny-cards.js";
 import {
   activeEffectsMarkup,
   changesStats,
   mergeStatSources,
-} from "./active-effects.js";
-import { loadingTip } from "./loading-tips.js";
-import { relicEyeIcon } from "./relic-eye-icon.js";
-import { CREDITS_HTML } from "./credits.js";
-import { replayVersion } from "./replay-version.js";
+} from "./src/cards/active-effects.js";
+import { loadingTip } from "./src/core/loading-tips.js";
+import { relicEyeIcon } from "./src/relics/relic-eye-icon.js";
+import { CREDITS_HTML } from "./src/core/credits.js";
+import { replayVersion } from "./src/generated/replay-version.js";
 import {
   loadEngineData,
   engineErrorText,
   isCoreCrash,
   isCoreTrap,
   dropSharedCore,
-} from "./engine.js";
+} from "./src/engine/engine.js";
 import {
   setLiveRitualSummons,
   ritualScarCount,
   unsealedArtifacts,
-} from "./feedback-ui.js";
+} from "./src/relics/feedback-ui.js";
 import {
   frameLevelName,
   deckCardMarkup,
@@ -141,12 +141,12 @@ import {
   bossCurseNote,
   statOrder,
   deckStatsKey,
-} from "./feedback-ui.js";
-import { iconChoices, iconChoiceGrid } from "./type-attribute-icons.js";
+} from "./src/relics/feedback-ui.js";
+import { iconChoices, iconChoiceGrid } from "./src/duel/type-attribute-icons.js";
 
-import { openDeckPreview } from "./deck-preview.js";
+import { openDeckPreview } from "./src/deck/deck-preview.js";
 
-import { releaseEmbeddedOrientation } from "./embedded-orientation.js";
+import { releaseEmbeddedOrientation } from "./src/platform/embedded-orientation.js";
 
 releaseEmbeddedOrientation();
 
@@ -154,9 +154,9 @@ import {
   sortRelicCollection,
   isShadowRelic,
   relicKinds,
-} from "./relic-collection.js";
+} from "./src/relics/relic-collection.js";
 
-import { applyCommandUpdate, phaseCheckpoint } from "./state-update.js";
+import { applyCommandUpdate, phaseCheckpoint } from "./src/core/state-update.js";
 
 import {
   deckMinimum,
@@ -170,61 +170,61 @@ import {
   deckMaximum,
   copyLimitToast,
   banMark,
-} from "./deck-minimum.js";
-import { modLockText } from "./mod-unlocks.js";
+} from "./src/deck/deck-minimum.js";
+import { modLockText } from "./src/mods/mod-unlocks.js";
 
 import {
   chooseStartupPreload,
   preloadVisualPreference,
   setPreloadVisualPreference,
   assetsAreLocal,
-} from "./startup-choice.js";
+} from "./src/core/startup-choice.js";
 
-import { installEscapeInspection } from "./escape-inspection.js";
-import { installDuelKeys, nextPhaseButton } from "./duel-keys.js";
-import * as hotkeys from "./hotkeys.js";
-import { hotkeysPane, hotkeyAction } from "./hotkeys-ui.js";
-import { installGamepad } from "./gamepad.js";
+import { installEscapeInspection } from "./src/cards/escape-inspection.js";
+import { installDuelKeys, nextPhaseButton } from "./src/duel/duel-keys.js";
+import * as hotkeys from "./src/ui/hotkeys.js";
+import { hotkeysPane, hotkeyAction } from "./src/ui/hotkeys-ui.js";
+import { installGamepad } from "./src/platform/gamepad.js";
 
-import { installHandHover } from "./hand-hover.js";
+import { installHandHover } from "./src/duel/hand-hover.js";
 
 import {
   setUISoundVolume,
   playUISound,
   stopUISounds,
   playRerollSound,
-} from "./ui-sounds.js";
+} from "./src/audio/ui-sounds.js";
 
-import { installMouseDetails } from "./mouse-details.js";
+import { installMouseDetails } from "./src/cards/mouse-details.js";
 
 import {
   preloadStartupAssets,
   assetURL,
   originalAssetPath,
-} from "./startup-assets.js";
+} from "./src/core/startup-assets.js";
 
 import {
   deckRewardMarkup,
   mountDeckRewards,
-} from "./engine-rewards.js?v=reward-persistent-1";
+} from "./src/rewards/engine-rewards.js?v=reward-persistent-1";
 
 import {
   preloadAllBackgrounds,
   preloadBackground,
   backgroundSpec,
-} from "./background-assets.js";
+} from "./src/core/background-assets.js";
 
-import { renderDuelDOM, clearDuelDOM } from "./duel-dom.js";
+import { renderDuelDOM, clearDuelDOM } from "./src/duel/duel-dom.js";
 
-import { installVectorBackgrounds } from "./vector-backgrounds.js";
-import { installAmbientClock } from "./ambient-clock.js";
+import { installVectorBackgrounds } from "./src/cosmetics/vector-backgrounds.js";
+import { installAmbientClock } from "./src/audio/ambient-clock.js";
 
-import { play3DToss, tossPair, diceOwners } from "./toss-3d.js";
+import { play3DToss, tossPair, diceOwners } from "./src/duel/toss-3d.js";
 import {
   playWheelSpin,
   coinCallLabel,
   isCoinCall,
-} from "./time-wizard-wheel.js";
+} from "./src/duel/time-wizard-wheel.js";
 
 import {
   deviceBackup,
@@ -233,18 +233,18 @@ import {
   recoveryFromFile,
   noteLocalSave,
   storeWithRoom,
-} from "./device-backup.js";
-import { createStorageWatch } from "./storage-watch.js";
-import { readSaveFiles } from "./save-files.js";
+} from "./src/platform/device-backup.js";
+import { createStorageWatch } from "./src/core/storage-watch.js";
+import { readSaveFiles } from "./src/core/save-files.js";
 import {
   startRunPlaytime,
   runPlayId,
   pendingRunSeconds,
   clearRunSeconds,
-} from "./run-playtime.js";
+} from "./src/campaign/run-playtime.js";
 // Shadow Betting's standalone app and site run this game in Shadow Betting mode (user, 2026-11-30 hotfix): straight into the
 // minigame, no main menu; Destiny Duels and the secret Free Duels use the game's own duel screen (idle-bets-standalone.js).
-import { isStandalone, standaloneOptions } from "./idle-bets-standalone.js";
+import { isStandalone, standaloneOptions } from "./src/idle-bets/idle-bets-standalone.js";
 const SB_MODE = isStandalone();
 import {
   cloudSettingsMarkup,
@@ -255,12 +255,12 @@ import {
   cloudSyncMarkup,
   copyCloudCode,
   saveCloudCode,
-} from "./cloud-save-ui.js";
+} from "./src/platform/cloud-save-ui.js";
 
 import {
   characterEntrance,
   cancelCharacterEntrance,
-} from "./character-entrance.js";
+} from "./src/campaign/character-entrance.js";
 
 import {
   decorateEffectTargets,
@@ -270,32 +270,32 @@ import {
   deckReadyFeedback,
   cardPlace,
   forcedSourceArt,
-} from "./selection-feedback.js";
-import { compactLifeBursts } from "./lp-cue-burst.js";
+} from "./src/duel/selection-feedback.js";
+import { compactLifeBursts } from "./src/duel/lp-cue-burst.js";
 
 import {
   configureCounterAudio,
   stopCounterAudio,
   purchaseCoins,
   stopPurchaseCoins,
-} from "./counter-audio.js";
+} from "./src/audio/counter-audio.js";
 
-import { remindReplayUpload } from "./replay-upload-reminder.js";
+import { remindReplayUpload } from "./src/replays/replay-upload-reminder.js";
 
-import { polishDuel, polishShop, duelFinish } from "./presentation-polish.js";
-import { coinLabel } from "./coin-label.js";
-import * as juice from "./juice.js";
-import { installRerollTapLock } from "./reroll-tap-lock.js";
+import { polishDuel, polishShop, duelFinish } from "./src/duel/presentation-polish.js";
+import { coinLabel } from "./src/shop/coin-label.js";
+import * as juice from "./src/duel/juice.js";
+import { installRerollTapLock } from "./src/shop/reroll-tap-lock.js";
 installRerollTapLock();
-import * as keeperTalk from "./shopkeeper-talk.js";
+import * as keeperTalk from "./src/shop/shopkeeper-talk.js";
 import {
   opponentScene,
   duelScenes,
   duelBackgroundOf,
-} from "./opponent-backgrounds.js";
-import { ownedBadge } from "./shop-badges.js";
+} from "./src/cosmetics/opponent-backgrounds.js";
+import { ownedBadge } from "./src/shop/shop-badges.js";
 
-import { showShadowVictory, clearShadowVictory } from "./shadow-victory.js";
+import { showShadowVictory, clearShadowVictory } from "./src/duel/shadow-victory.js";
 import {
   mountRunCard,
   copyRunCard,
@@ -304,25 +304,25 @@ import {
   runCardDeckButton,
   offerRunCardDeck,
   toggleRunCardDeck,
-} from "./run-card.js";
-import { fitButtonLabels } from "./label-fit.js";
-import { bountyBanner } from "./bounty-banner.js";
+} from "./src/campaign/run-card.js";
+import { fitButtonLabels } from "./src/shop/label-fit.js";
+import { bountyBanner } from "./src/campaign/bounty-banner.js";
 import {
   activationBlock,
   attackBlock,
   SET_TURN_TEXT,
   ATTACK_BLOCK_TEXT,
-} from "./activation-reasons.js";
-import { explainOnlineError, explainNetworkError } from "./online-status.js";
-import { mountRunProgress } from "./run-progress.js";
+} from "./src/duel/activation-reasons.js";
+import { explainOnlineError, explainNetworkError } from "./src/multiplayer/online-status.js";
+import { mountRunProgress } from "./src/campaign/run-progress.js";
 // A mod's run timeline (timeline.json, run_timeline.py): the run's length, bosses, duel names and closed shops.
-import { runLength, isBossRound, duelName, shopOpen } from "./run-shape.js";
-import { coinScorecardMarkup } from "./coin-scorecard.js";
+import { runLength, isBossRound, duelName, shopOpen } from "./src/campaign/run-shape.js";
+import { coinScorecardMarkup } from "./src/shop/coin-scorecard.js";
 // Copycat Mirror's relic for the next Duel (relics_dec10_b, user Dec 11).
 import {
   pendingCopycatChoice,
   copycatChoiceMarkup,
-} from "./copycat-mirror-ui.js";
+} from "./src/relics/copycat-mirror-ui.js";
 import {
   pendingRelicChoice,
   pendingCardChoice,
@@ -334,10 +334,10 @@ import {
   namePick,
   namePickMarkup,
   namePickResults,
-} from "./choice-relics-ui.js";
+} from "./src/relics/choice-relics-ui.js";
 
-import { DraftUI } from "./draft-ui.js";
-import { setOnlineResultSink, onlineRecordMarkup } from "./online-record.js";
+import { DraftUI } from "./src/draft/draft-ui.js";
+import { setOnlineResultSink, onlineRecordMarkup } from "./src/multiplayer/online-record.js";
 
 import {
   openEmotePicker,
@@ -346,7 +346,7 @@ import {
   setEmoteVolumeReader,
   positionDuelEmotes,
   showSpeechBubble,
-} from "./duel-emotes.js";
+} from "./src/duel/duel-emotes.js";
 import {
   setupModUI,
   observe as observeModEvents,
@@ -355,22 +355,22 @@ import {
   noteModCommand,
   modDuelEvent,
   afterTimelineStops,
-} from "./mod-events.js";
+} from "./src/mods/mod-events.js";
 import {
   modTrackPath,
   modDuelMusic,
   modDuelStartLine,
   modDuelEndLine,
-} from "./mod-cosmetics-ui.js";
+} from "./src/mods/mod-cosmetics-ui.js";
 
 import {
   rewardMarkup,
   mountRewardSlots,
-} from "./reward-slots.js?v=reward-persistent-1";
+} from "./src/rewards/reward-slots.js?v=reward-persistent-1";
 
-import { duelLogMarkup } from "./duel-log-ui.js";
+import { duelLogMarkup } from "./src/duel/duel-log-ui.js";
 
-import { equippedTarget } from "./equip-target.js";
+import { equippedTarget } from "./src/duel/equip-target.js";
 
 import {
   rememberedLevel,
@@ -380,13 +380,13 @@ import {
   sharedStart,
   sharedBeaten,
   unlockedLevel,
-} from "./difficulty-preference.js";
+} from "./src/campaign/difficulty-preference.js";
 import {
   loadoutCharacter,
   loadoutUnlocked,
   loadoutSelector,
   randomDuelist,
-} from "./loadouts.js";
+} from "./src/campaign/loadouts.js";
 
 import {
   encounterCard,
@@ -399,12 +399,12 @@ import {
   revealCost,
   revealCostLabel,
   hasSpyglass,
-} from "./encounter-reveal.js";
+} from "./src/campaign/encounter-reveal.js";
 
-import { playLegendarySummon } from "./legendary-summon.js";
+import { playLegendarySummon } from "./src/duel/legendary-summon.js";
 
-import { DeviceSync } from "./device-sync.js";
-import { quotaPausedUntil } from "./quota-pause.js";
+import { DeviceSync } from "./src/platform/device-sync.js";
+import { quotaPausedUntil } from "./src/core/quota-pause.js";
 // Cloud save that cannot upload says so on the main menu (Discord, 2026-11-16: a player on a browser that clears its data
 // lost hours of progress while the servers were at their daily limit).
 // Windows app (user, 2026-11-19): launchers from before the self-updater (no ShadowDesktop.launcherBuild) can't install
@@ -429,7 +429,7 @@ function cloudSaveNotice() {
   }
 }
 
-import { checkAndroidUpdate, startupAndroidUpdate } from "./android-update.js";
+import { checkAndroidUpdate, startupAndroidUpdate } from "./src/platform/android-update.js";
 // The update window follows the game's language; Chinese also downloads through GitHub mirrors first (Discord, 2026-11-21).
 const updateLanguage = () => savedLanguage() || browserLanguage();
 function openAndroidUpdate() {
@@ -438,8 +438,8 @@ function openAndroidUpdate() {
   else native.openUpdate();
 }
 
-import { showNetStatus, hideNetStatus } from "./net-status.js";
-import { decorateShop, modShopItem, modShopInfo } from "./mod-shop-ui.js";
+import { showNetStatus, hideNetStatus } from "./src/multiplayer/net-status.js";
+import { decorateShop, modShopItem, modShopInfo } from "./src/mods/mod-shop-ui.js";
 import {
   collectorResponseOverlay,
   automaticChainResponse,
@@ -451,16 +451,16 @@ import {
   revealInPick,
   relicTriggerIndex,
   questionHidesGrave,
-} from "./duel-presentation.js";
-import { smartContext, relicTableKinds } from "./smart_policy.js";
+} from "./src/duel/duel-presentation.js";
+import { smartContext, relicTableKinds } from "./src/ai/smart_policy.js";
 
-import { playlists, duelTheme } from "./music-config.js";
+import { playlists, duelTheme } from "./src/audio/music-config.js";
 
 import {
   allCardsPackDescription,
   formatPackChance,
   sortPackCards,
-} from "./pack-inspection.js";
+} from "./src/packs/pack-inspection.js";
 
 import {
   balancedVolume,
@@ -468,10 +468,10 @@ import {
   preloadSoundEffects,
   setMasterVolume,
   setAudioSilent,
-} from "./audio-balance.js";
+} from "./src/audio/audio-balance.js";
 
-import { searches as deckSearches } from "./card-search.js";
-import { searchMarks } from "./card-search.js";
+import { searches as deckSearches } from "./src/cards/card-search.js";
+import { searchMarks } from "./src/cards/card-search.js";
 // ★ in the solo deck editor's search window keeps cards marked Yes in this run (user, 2026-11-20).
 searchMarks("draft", () => state.run);
 import {
@@ -479,16 +479,16 @@ import {
   linkSearch,
   packSummaryHtml,
   translateWith,
-} from "./card-links.js";
+} from "./src/cards/card-links.js";
 import {
   packSummaryParts,
   packTermMatcher,
   packFilterOptions,
   packFilterCount,
   parsePackFilter,
-} from "./pack-summary.js";
-import { pagedGrid, redrawKeepingImages } from "./deck-paging.js";
-import { autoMore } from "./auto-more.js";
+} from "./src/packs/pack-summary.js";
+import { pagedGrid, redrawKeepingImages } from "./src/deck/deck-paging.js";
+import { autoMore } from "./src/ui/auto-more.js";
 import {
   MARKS,
   cardMark,
@@ -498,7 +498,7 @@ import {
   paintMarks,
   onMarkTap,
   yesMarksFirst,
-} from "./card-marks.js";
+} from "./src/cards/card-marks.js";
 import {
   characterSettings,
   setSavedMark,
@@ -520,27 +520,27 @@ import {
   allFavouritePacks,
   favouriteCharacters,
   migrateFavouritePacks,
-} from "./character-settings.js";
-import { openPatchNotes, maybeShowNewPatchNotes } from "./patch-notes.js";
-import { initSurvey50k } from "./survey-50k.js";
+} from "./src/campaign/character-settings.js";
+import { openPatchNotes, maybeShowNewPatchNotes } from "./src/core/patch-notes.js";
+import { initSurvey50k } from "./src/survey/survey-50k.js";
 import {
   savedDeckSort,
   savedDeckStatus,
   rememberDeckSort,
   DEFAULT_DECK_SORT,
   DEFAULT_DECK_STATUS,
-} from "./deck-sort-preference.js";
+} from "./src/deck/deck-sort-preference.js";
 
-import { rankFor, isRandomId } from "./collector-rules.js";
+import { rankFor, isRandomId } from "./src/collector/collector-rules.js";
 
-import { CollectorUI } from "./collector-ui.js";
+import { CollectorUI } from "./src/collector/collector-ui.js";
 import {
   syncOnlineChat,
   chatDuelButton,
   configureChat,
   setChatPlace,
-} from "./online-chat.js";
-import { chatReportRecord } from "./chat-core.js";
+} from "./src/multiplayer/online-chat.js";
+import { chatReportRecord } from "./src/multiplayer/chat-core.js";
 // Online chat (2026-11-30): the "Online chat" setting, the arrival sound, and reports through the behaviour-flag channel.
 configureChat({
   enabled: () => state?.settings?.onlineChat !== false,
@@ -551,23 +551,23 @@ configureChat({
   },
 });
 
-import { COLLECTOR_MENU_CARD } from "./collector-roster.js";
+import { COLLECTOR_MENU_CARD } from "./src/collector/collector-roster.js";
 
 import {
   collectorIntroduction,
   collectorIntroductionMarkup,
-} from "./collector-introduction.js";
+} from "./src/collector/collector-introduction.js";
 
-import { shopRerollPrice } from "./experience-ui.js";
+import { shopRerollPrice } from "./src/packs/experience-ui.js";
 
-import { mountMenuMotion } from "./menu-motion.js?v=online-wrap-duplicate-2";
-import { mountMenuFeel } from "./menu-feel.js";
+import { mountMenuMotion } from "./src/ui/menu-motion.js?v=online-wrap-duplicate-2";
+import { mountMenuFeel } from "./src/ui/menu-feel.js";
 
 import {
   playEffectFeedback,
   removalKind,
   playRemovalFeedback,
-} from "./effect-feedback.js";
+} from "./src/duel/effect-feedback.js";
 
 import {
   motionPreferences,
@@ -590,9 +590,9 @@ import {
   phaseGlint,
   showBanner,
   fadeOutWithin,
-} from "./duel-motion.js";
+} from "./src/duel/duel-motion.js";
 
-import { createDuelSounds, duelSoundPath } from "./duel-sfx.js";
+import { createDuelSounds, duelSoundPath } from "./src/duel/duel-sfx.js";
 
 import {
   VISUAL_EFFECTS,
@@ -601,7 +601,7 @@ import {
   applyEffectOptions,
   PERFORMANCE_OFF,
   setForcedEffectsOff,
-} from "./effect-options.js";
+} from "./src/ui/effect-options.js";
 import {
   uploadReplays,
   replayRows,
@@ -611,14 +611,14 @@ import {
   sendUnsentFlags,
   runReplayIndex,
   loadReplay,
-} from "./replays.js";
+} from "./src/replays/replays.js";
 import {
   SLOW_MS,
   promptKind,
   decisionCard,
   noteSlowDecision,
-} from "./cpu-slow-report.js";
-import { ReplayViewer } from "./duel-replay-viewer.js";
+} from "./src/ai/cpu-slow-report.js";
+import { ReplayViewer } from "./src/replays/duel-replay-viewer.js";
 
 import {
   setUploadRules,
@@ -634,15 +634,15 @@ import {
   setStatsEnabled,
   winLossText,
   winLossAttrs,
-} from "./global-stats.js";
+} from "./src/core/global-stats.js";
 // Modded play sends only the worldwide counters; results that name duelists need looks-only mods (user, 2026-12-08).
 setUploadRules({
   counts: () => uploadAllowed("stats"),
   results: resultsAllowed,
 });
 
-import { isShopUltra, announceShopUltra } from "./shop-ultra.js";
-import { playRelicFusion } from "./relic-fusion-fx.js";
+import { isShopUltra, announceShopUltra } from "./src/shop/shop-ultra.js";
+import { playRelicFusion } from "./src/relics/relic-fusion-fx.js";
 
 import {
   typeIcon,
@@ -662,17 +662,17 @@ import {
   splitStyle,
   isExtraDeckCard,
   splitCounts,
-} from "./card-search.js";
+} from "./src/cards/card-search.js";
 
-import { cardFacts, displayCardText } from "./card-inspection.js";
+import { cardFacts, displayCardText } from "./src/cards/card-inspection.js";
 import {
   effectChoices,
   procedureChoices,
   optionChoices,
-} from "./effect-chooser.js";
-import { systemStrings } from "./system-strings.js";
+} from "./src/duel/effect-chooser.js";
+import { systemStrings } from "./src/generated/system-strings.js";
 
-import { installShopGestures } from "./shop-gestures.js";
+import { installShopGestures } from "./src/shop/shop-gestures.js";
 
 import {
   victoryRewardsMarkup,
@@ -686,33 +686,33 @@ import {
   matchesFilters,
   EFFECT_FILTERS,
   materialStatus,
-} from "./experience-ui.js";
+} from "./src/packs/experience-ui.js";
 
-import { openPacks } from "./pack-opening.js";
+import { openPacks } from "./src/packs/pack-opening.js";
 
-import { isCardWin, playCardWin } from "./exodia-finale.js";
+import { isCardWin, playCardWin } from "./src/duel/exodia-finale.js";
 
-import { installDesktopStorage } from "./desktop-storage.js";
+import { installDesktopStorage } from "./src/platform/desktop-storage.js";
 
-import { CPUViewer } from "./cpu-viewer.js";
+import { CPUViewer } from "./src/replays/cpu-viewer.js";
 import {
   SandboxSetup,
   loadSandboxSetup,
   recordFreeTournamentDuel,
-} from "./sandbox-setup.js";
+} from "./src/modes/sandbox-setup.js";
 import {
   turnLimitResult,
   entryName as tournamentEntryName,
-} from "./cpu-tournament.js";
-import { shuffleCPUMainDecks } from "./cpu-deck-model.js";
+} from "./src/replays/cpu-tournament.js";
+import { shuffleCPUMainDecks } from "./src/ai/cpu-deck-model.js";
 import {
   addSavedCPUDeck,
   savedRunDeck,
   setSavedDeckScope,
   savedRandomCards,
-} from "./cpu-deck-editor.js";
+} from "./src/deck/cpu-deck-editor.js";
 
-import { relicImage, relicArtwork, activeTagCharacters } from "./ui-art.js";
+import { relicImage, relicArtwork, activeTagCharacters } from "./src/cosmetics/ui-art.js";
 import {
   relicCard,
   relicLedger,
@@ -721,47 +721,47 @@ import {
   setFusionState,
   setPureChaosText,
   pureChaosMarkup,
-} from "./relic-inspect.js";
-import { usableRelicsCached } from "./relic-usable.js";
+} from "./src/relics/relic-inspect.js";
+import { usableRelicsCached } from "./src/relics/relic-usable.js";
 import {
   deckKindsMarkup,
   extraDeckMarkup,
   deckTraitsMarkup,
   useDeckTraits,
-} from "./deck-counts.js";
+} from "./src/deck/deck-counts.js";
 // 50K survey, Dec 10: the Tag and Draft deck editors read the same "Deck Attribute and Type Counts" toggle.
 useDeckTraits(() => !!state?.settings?.deckTraitCounts);
 import {
   markAllMarkup,
   handleMarkAllClick,
   closeMarkAllMenus,
-} from "./mark-all.js";
-import { levelText, levelBadge, relicFreeText } from "./challenge-level.js";
+} from "./src/cards/mark-all.js";
+import { levelText, levelBadge, relicFreeText } from "./src/campaign/challenge-level.js";
 
-import { promptContext } from "./prompt-context.js";
+import { promptContext } from "./src/engine/prompt-context.js";
 
-import { TagUI } from "./tag-ui.js";
-import { FreeTagDuel, freeTagTeams, freeTagActive } from "./free-tag-duel.js";
-import { hotseatEngine } from "./hotseat-duel.js";
-import { setTestDuelStarter } from "./mod-test.js";
-import { SpectateUI } from "./spectate-ui.js";
+import { TagUI } from "./src/multiplayer/tag-ui.js";
+import { FreeTagDuel, freeTagTeams, freeTagActive } from "./src/modes/free-tag-duel.js";
+import { hotseatEngine } from "./src/modes/hotseat-duel.js";
+import { setTestDuelStarter } from "./src/mods/mod-test.js";
+import { SpectateUI } from "./src/multiplayer/spectate-ui.js";
 import {
   watchSnapshot,
   watchCues,
   watchDelay,
   watchFast,
   watchBarMarkup,
-} from "./watch-duel.js";
-import { yataSurrender } from "./yata-lock.js";
+} from "./src/replays/watch-duel.js";
+import { yataSurrender } from "./src/ai/yata-lock.js";
 
-import { cardImages, preloadCards } from "./card-assets.js";
+import { cardImages, preloadCards } from "./src/core/card-assets.js";
 import {
   setupLocalizedCards,
   resetLocalizedCards,
   localizedImage,
   warmLocalizedCards,
   prioritizeLocalizedCard,
-} from "./localized-cards.js";
+} from "./src/cards/localized-cards.js";
 import {
   RANDOM_PACK,
   RANDOM_PACK_TEXT,
@@ -775,9 +775,9 @@ import {
   addDraftRandomCards,
   addSavedRandomCards,
   randomCardEntry,
-} from "./random-cards.js";
+} from "./src/cards/random-cards.js";
 
-import { startPython } from "./python-host.js";
+import { startPython } from "./src/python/python-host.js";
 import {
   stderrTail,
   details as bootDetails,
@@ -785,12 +785,12 @@ import {
   clearRetry,
   retryOnce,
   copyText,
-} from "./boot-diagnostics.js";
+} from "./src/python/boot-diagnostics.js";
 // Startup stage and Python diagnostics for the "Could not start" screen (boot-diagnostics.js).
 let bootDiag = null;
 
-import { MobileDuel, M, R, I, B, L, P } from "./duel.js";
-import { japaneseNames } from "./character-names.js";
+import { MobileDuel, M, R, I, B, L, P } from "./src/engine/duel.js";
+import { japaneseNames } from "./src/campaign/character-names.js";
 import {
   LANGUAGES,
   savedLanguage,
@@ -807,7 +807,7 @@ import {
   localCardText,
   currentLocale,
   t as tr,
-} from "./i18n.js";
+} from "./src/core/i18n.js";
 import {
   loadFavouritePacks,
   isFavouritePack,
@@ -817,21 +817,21 @@ import {
   packFavouriteToggle,
   favouritesInStock,
   favouritesClear,
-} from "./pack-favourites.js";
+} from "./src/packs/pack-favourites.js";
 import {
   relicLockButton,
   relicLockClass,
   relicBanishButton,
   relicBanishPrice,
   shopRelicPrice,
-} from "./relic-lock.js";
+} from "./src/relics/relic-lock.js";
 let banishArmed = null;
 import {
   relatedIndex,
   relatedCards,
   relatedCount,
   mountRelated,
-} from "./related-cards.js";
+} from "./src/cards/related-cards.js";
 import {
   Lesson,
   startLessonDuel,
@@ -840,8 +840,8 @@ import {
   LESSON_POOL,
   LESSON_LP,
   FINISH,
-} from "./tutorial-duel.js";
-import { LessonCoach } from "./tutorial-coach.js";
+} from "./src/modes/tutorial-duel.js";
+import { LessonCoach } from "./src/modes/tutorial-coach.js";
 import {
   stacksOn,
   setStacks,
@@ -852,33 +852,33 @@ import {
   applyTaps,
   steadyTap,
   steadyStackOrder,
-} from "./deck-stacks.js";
+} from "./src/deck/deck-stacks.js";
 bindStackSettings(
   () => state?.settings,
   () => {
     if (state?.settings) command("settings", state.settings);
   },
 );
-import { installAttackDrag } from "./attack-drag.js";
+import { installAttackDrag } from "./src/duel/attack-drag.js";
 import {
   shopTourAfterRender,
   startShopTour,
   closeShopTour,
-} from "./shop-tour.js";
-import { installHandDrag, resetHandDrag } from "./hand-drag.js";
-import { installHoldToRead, rightClickCard } from "./hold-to-read.js";
-import { restartPress } from "./restart-presses.js";
-import { relicSkipAsks } from "./relic-skip.js";
+} from "./src/shop/shop-tour.js";
+import { installHandDrag, resetHandDrag } from "./src/duel/hand-drag.js";
+import { installHoldToRead, rightClickCard } from "./src/cards/hold-to-read.js";
+import { restartPress } from "./src/campaign/restart-presses.js";
+import { relicSkipAsks } from "./src/relics/relic-skip.js";
 import {
   installCardNav,
   cardNavAttach,
   closeCardArt,
   noteCardNavSource,
-} from "./card-nav.js";
-import { lpText } from "./lp-cap.js";
+} from "./src/cards/card-nav.js";
+import { lpText } from "./src/engine/lp-cap.js";
 // ATK, DEF and damage show ∞ at the 1,000,000 cap (stat-cap.js, 2026-12-01).
-import { statText, signedStatText } from "./stat-cap.js";
-import { adminAction, isDuelAdmin, showAdminText } from "./room-admin.js";
+import { statText, signedStatText } from "./src/engine/stat-cap.js";
+import { adminAction, isDuelAdmin, showAdminText } from "./src/multiplayer/room-admin.js";
 import {
   cheatModeOn,
   cheatButton,
@@ -887,7 +887,7 @@ import {
   setRelicFilter,
   wireCheatPanel,
   syncRelicGroups,
-} from "./cheat-mode.js";
+} from "./src/core/cheat-mode.js";
 import {
   floppyIcon,
   deckSlots,
@@ -896,7 +896,7 @@ import {
   withSlot,
   deckSlotsMarkup,
   saveOverMarkup,
-} from "./deck-slots.js";
+} from "./src/deck/deck-slots.js";
 
 import {
   cardRecord,
@@ -904,10 +904,10 @@ import {
   duelProjection,
   archetypeNames,
   visibleInspection,
-} from "./dual-screen-model.js";
-import { installDualScreen, showSnapshotExport } from "./dual-screen-host.js";
-import { createWebBridge } from "./dual-screen-web.js";
-import { openCardLookup, cardLookupOpen, lookupButton } from "./card-lookup.js";
+} from "./src/dual-screen/dual-screen-model.js";
+import { installDualScreen, showSnapshotExport } from "./src/dual-screen/dual-screen-host.js";
+import { createWebBridge } from "./src/dual-screen/dual-screen-web.js";
+import { openCardLookup, cardLookupOpen, lookupButton } from "./src/cards/card-lookup.js";
 
 const app = document.querySelector("#app"),
   modal = document.querySelector("#modal");
@@ -8518,13 +8518,13 @@ async function restartTestDuel(scenario) {
 async function startTestDuel(scenario) {
   // The Maker's deck builder "Test against…" (mod-deck-test.js): CPU-against-CPU duels in a worker, no duel screen.
   if (scenario.deckTest) {
-    const { runDeckTest } = await import("./mod-deck-test.js");
+    const { runDeckTest } = await import("./src/mods/mod-deck-test.js");
     return runDeckTest(scenario.deckTest, [
       ...content.cards,
       ...(content.tokenCards || []),
     ]);
   }
-  const { testDuelSetup } = await import("./mod-test-duel.js");
+  const { testDuelSetup } = await import("./src/mods/mod-test-duel.js");
   const seed = (crypto.getRandomValues(new Uint32Array(1))[0] % 2147483646) + 1,
     s = testDuelSetup(
       scenario,
@@ -11092,7 +11092,7 @@ async function playFusionSummonAnimation(cue, field, owner) {
   }
 }
 // Wall-clock time each cue holds the duel; these values set duel pace. Effects that
-// outlast them run in the background (android/test_duel_cue_pacing.cjs guards this).
+// outlast them run in the background (_legacy/tests/android/test_duel_cue_pacing.cjs guards this).
 // Every action plays at the opponent's pace; with Faster Animations your own actions use
 // the quicker pace (quick), never slower than the opponent's.
 function cueWindow(cue, quick) {
@@ -11498,7 +11498,7 @@ async function playDuelCue(
   // Every relic that acts shows its picture over the board, game and mod relics alike, the opponent's copies too (user,
   // Dec 12: "make every relic that "activates" display it's image when it activates. Make this a rule for all relics that
   // activate"; mod relics since earlier that day). A relic acts when its script sends the relic hint (passives.feedback;
-  // tools/test_relic_art_every_activation_dec12.py keeps every acting relic sending one). Once a second at most, so one
+  // _legacy/tests/game/test_relic_art_every_activation_dec12.py keeps every acting relic sending one). Once a second at most, so one
   // activation never shows it twice, and a relic whose prompt just showed its picture does not show it again as it acts.
   if (cue.kind === "relic") {
     const enemy = cue.player === 1,
@@ -17707,7 +17707,8 @@ async function boot() {
       "Step 4 of 6 · Restoring campaign…";
 
     await py.run(
-      "import sys\nsys.path.insert(0,'/game')\nimport mobile_backend",
+      // game_path puts the folders of game/ on sys.path; /game itself holds the installed mods' Python (mods.<name>).
+      "import sys\nsys.path[:0]=['/game/game','/game']\nimport game_path\ngame_path.install()\nimport mobile_backend",
     );
     await refreshContentFromPython(py, content);
     const bootRestore = await command("init");
@@ -18803,7 +18804,7 @@ async function openDuelBets(extra = {}) {
     gate = false;
     if (screen !== "duel-bets") return;
   }
-  const { DuelBets } = await import("./idle-bets.js");
+  const { DuelBets } = await import("./src/idle-bets/idle-bets.js");
   if (screen !== "duel-bets") return;
   // debug: Infinite money in Shadow Betting's Settings while the secret cheat mode is on (user, 2026-12-01). onLifetime: the
   // Solid Gold card sleeve (100T earned in Shadow Betting, sleeve_progress.shadow_betting); the standalone has no sleeves.
@@ -20703,7 +20704,7 @@ const sbClosed = () =>
 async function sbLinkSync({ link = deviceSync.link, adopt = sbClosed } = {}) {
   if (SB_MODE || !link?.group) return null;
   try {
-    sbLink ??= (await import("./idle-bets-link.js")).createSbLink();
+    sbLink ??= (await import("./src/idle-bets/idle-bets-link.js")).createSbLink();
     const result = await sbLink.sync(link, { adopt });
     // A save on the link means a linked device has Shadow Betting, so this one gets it too (older Workers drop that unlock).
     if (

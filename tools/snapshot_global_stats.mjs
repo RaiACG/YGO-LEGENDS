@@ -13,7 +13,7 @@ if (!/^D:[\\/]/i.test(target)) throw Error("Snapshot must be on D:");
 // The stats Worker serves official builds only (multiplayer/shared/official-build.mjs): send this checkout's signed build ID.
 const signed = await fs
   .readFile(
-    new URL("../android/web/official-build.js", import.meta.url),
+    new URL("../android/web/src/generated/official-build.js", import.meta.url),
     "utf8",
   )
   .catch(() => "");

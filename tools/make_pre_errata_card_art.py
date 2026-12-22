@@ -2,7 +2,7 @@
 plays its original "pay 500 LP" effect, activated whenever, but its picture said "During your Main Phase or your
 opponent's Battle Phase"; user, 2026-12-08: repaint all of them, monsters included). The effect text is lifted off the
 scan and written again with the text the game plays (data/pre-errata.json). Other languages redraw the text box from
-this picture with their translation (android/web/localized-cards.js), so they need nothing here.
+this picture with their translation (android/web/src/cards/localized-cards.js), so they need nothing here.
 
 The scan's look is kept: only the dark text pixels are removed and filled from the surrounding paper (its mottled
 texture stays), and the new text is set like the printed card: Spectral (old-style figures, as on the scans) squeezed
@@ -23,6 +23,7 @@ import json
 import struct
 import sys
 from pathlib import Path
+
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -285,7 +286,7 @@ def repaint(cid, entry, monster):
             thumb, format="JPEG", quality=88, optimize=True
         )
     print(
-        f'Wrote {cid} {entry["name"]} (size x{fit[0]:.2f}, width x{fit[1]:.2f}, {fit[2]} lines)'
+        f"Wrote {cid} {entry['name']} (size x{fit[0]:.2f}, width x{fit[1]:.2f}, {fit[2]} lines)"
     )
 
 

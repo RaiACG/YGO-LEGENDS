@@ -2,12 +2,14 @@
 languages. Each new text is the Nov 13 translation with its countdown clause removed. Never overwrites a translation.
 """
 
-import json, re, sys
+import json
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/i18n"))
-from add_nov13_online_status_terms import LANGS, LIMIT, UNREACH, TERMS
+from add_nov13_online_status_terms import LANGS, LIMIT, TERMS, UNREACH
 
 # The countdown clause as written in each language.
 CLAUSE = {

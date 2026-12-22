@@ -1,7 +1,8 @@
 """Nov 27 (evening) client additions in all 8 languages: Cancel attack, the Duel Music setting and the endless shop's
 Buy all button. Never overwrites a translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

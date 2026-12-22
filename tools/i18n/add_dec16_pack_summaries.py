@@ -4,7 +4,10 @@ Support clause by swapping in the language's own Type and archetype words and th
 add_nov26_loadout_pack_summaries.py does. Never overwrites a translation; a language missing a word is skipped and
 reported (it then shows English)."""
 
-import json, re, runpy, sys
+import json
+import re
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

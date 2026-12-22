@@ -4,7 +4,7 @@
 // The index is built once, on the first inspect, in one pass over the card texts (a few ms on a low-end phone).
 // In a deck editor each related card the player owns gets − / + to take a copy out of or put one into the deck.
 
-import { isRandomId } from "./collector-rules.js";
+import { isRandomId } from "../collector/collector-rules.js";
 
 const QUOTED = /["“”]([^"“”]{2,60})["“”]/g;
 const key = (s) => String(s).trim().toLowerCase();

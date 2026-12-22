@@ -10,7 +10,7 @@ import {
   cloudKeys,
   sealSave,
   openSave,
-} from "./device-backup.js";
+} from "../platform/device-backup.js";
 import { SAVE_KEY } from "./idle-bets-model.js";
 
 export const CLOUD_KEYS = {

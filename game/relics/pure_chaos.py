@@ -313,13 +313,13 @@ def _amount(rng, share, narrow, mid, broad):
 # (rng, deck, pick) -> (effects as relic blocks, card text, Deck card ids it touches). Text follows card templating.
 MAIN = lambda c: not _extra(c)
 SUMMONABLE = lambda c: MAIN(c) and not _nomi(c)
-LOW_SUMMON = (
-    lambda c: SUMMONABLE(c)
+LOW_SUMMON = lambda c: (
+    SUMMONABLE(c)
     and 0 < int(c.get("level") or 0) <= 4
     and "Cannot be Special Summoned" not in (c.get("desc") or "")
 )
-REVIVABLE = (
-    lambda c: not _nomi(c)
+REVIVABLE = lambda c: (
+    not _nomi(c)
     or bool(_type(c) & TYPE_FUSION)
     and "must first be Fusion Summoned" not in (c.get("desc") or "")
 )
@@ -444,7 +444,7 @@ def _untargetable(rng, deck, s):
 def _extra_summon(rng, deck, s):
     return (
         [{"do": [{"k": "extra_normal_summon", "monster": s.param}]}],
-        f'You can Normal Summon 1 {s.single[s.single.index(" ") + 1:]} in addition to your Normal Summon/Set. '
+        f"You can Normal Summon 1 {s.single[s.single.index(' ') + 1 :]} in addition to your Normal Summon/Set. "
         "(You can only gain this effect once per turn.)",
         s.cards(SUMMONABLE),
     )
@@ -484,7 +484,7 @@ def _while_weaken(rng, deck, s):
                 "do": [{"k": "weaken_atk", "n": n}],
             }
         ],
-        f'While you control a face-up {s.single[s.single.index(" ") + 1:]}, monsters your opponent controls lose {n} ATK.',
+        f"While you control a face-up {s.single[s.single.index(' ') + 1 :]}, monsters your opponent controls lose {n} ATK.",
         s.members,
     )
 
@@ -519,7 +519,7 @@ def _open_search(rng, deck, s):
                 "do": [{"k": "search_choose", "monster": s.param}],
             }
         ],
-        f'At the start of the Duel: Add 1 {s.single[s.single.index(" ") + 1:]} from your Deck to your hand.',
+        f"At the start of the Duel: Add 1 {s.single[s.single.index(' ') + 1 :]} from your Deck to your hand.",
         s.cards(MAIN),
     )
 
@@ -581,7 +581,7 @@ def _standby_draw(rng, deck, s):
                 "do": [{"k": "draw", "n": 1}],
             }
         ],
-        f'During your Standby Phase, if you control a face-up {s.single[s.single.index(" ") + 1:]}: Draw 1 card.',
+        f"During your Standby Phase, if you control a face-up {s.single[s.single.index(' ') + 1 :]}: Draw 1 card.",
         s.members,
     )
 
@@ -693,7 +693,7 @@ def _revive(rng, deck, s):
             }
         ],
         f"Once per Duel, at the start of your Main Phase 1, if {s.single} is in your GY: You can Special Summon 1 "
-        f'{s.single[s.single.index(" ") + 1:]} from your GY.',
+        f"{s.single[s.single.index(' ') + 1 :]} from your GY.",
         s.cards(REVIVABLE),
     )
 
@@ -814,7 +814,7 @@ def _end_heal(rng, deck, s):
                 "do": [{"k": "gain_lp", "n": n}],
             }
         ],
-        f'During your End Phase, if you control a face-up {s.single[s.single.index(" ") + 1:]}: Gain {n} LP.',
+        f"During your End Phase, if you control a face-up {s.single[s.single.index(' ') + 1 :]}: Gain {n} LP.",
         s.members,
     )
 
@@ -828,7 +828,9 @@ def _weight(pick, deck):
         kind = (
             2.5
             if pick.param.startswith("set:")
-            else 0.6 if pick.param.startswith("kind:") else 1.0
+            else 0.6
+            if pick.param.startswith("kind:")
+            else 1.0
         )
         return kind * math.sqrt(len(pick.members))
     if isinstance(pick, list):

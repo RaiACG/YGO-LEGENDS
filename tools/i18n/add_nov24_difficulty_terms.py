@@ -2,7 +2,8 @@
 never overwrites an existing translation ("Normal" and the no-achievements line already exist).
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

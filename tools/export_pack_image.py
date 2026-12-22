@@ -1,14 +1,19 @@
 """Render a contact sheet PNG of every card in a pack. Usage: export_pack_image.py PACK-ID"""
 
-import sys, os
+import os
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 os.chdir(ROOT)
-from PIL import Image, ImageDraw, ImageFont
 import campaign as g
 import content
+from PIL import Image, ImageDraw, ImageFont
 
 pack_id = sys.argv[1] if len(sys.argv) > 1 else "DRAFT-ODION"
 p = content.PACK_BY_ID[pack_id]

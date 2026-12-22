@@ -11,8 +11,8 @@ import { gameURL } from "./test-in-game.js";
 // Every rarity a card can have in a pack (user, Dec 10: "add more rarity options to packs"). Common cards come from the
 // pack's common slot, all others from its rare slot; the name is the card's label when the pack opens, and its kind
 // the look: Super, Ultra (also Ultimate, Gold, Platinum) or Secret (also Ghost, Starlight, Collector's, Quarter
-// Century) shine (android/web/ultra-rarity.js shineOf). Rarer kinds are also pulled less often: RARITY_ODDS is each
-// one's chance against a Rare's (user, Dec 10), the game's own table (android/web/mod-merge.js RARITY_ODDS).
+// Century) shine (android/web/src/packs/ultra-rarity.js shineOf). Rarer kinds are also pulled less often: RARITY_ODDS is each
+// one's chance against a Rare's (user, Dec 10), the game's own table (android/web/src/mods/mod-merge.js RARITY_ODDS).
 export const RARITIES = [
   "Common",
   "Rare",

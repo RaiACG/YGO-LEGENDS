@@ -3,7 +3,8 @@ My decks delete button and its storage error (cpu-viewer.js), in the 8 game lang
 'Delete "{0}"? This can't be undone.' already exist. Extra Deck follows the existing table entries. Existing translations
 are never overwritten. Run once; running it again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

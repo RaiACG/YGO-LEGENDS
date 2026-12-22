@@ -6,7 +6,7 @@ import {
   summonWayCard,
 } from "./prompt-sources.js";
 import { statCapRules, statText } from "./stat-cap.js";
-import { startRecording, recordResponse, saveRecording } from "./replays.js";
+import { startRecording, recordResponse, saveRecording } from "../replays/replays.js";
 import createCore, {
   OcgDuelMode as D,
   OcgLocation as L,
@@ -20,8 +20,8 @@ import createCore, {
   OcgRace,
   OcgAttribute,
   ocgMessageTypeStrings,
-} from "./vendor/package/dist/index.js";
-import { systemStrings } from "./system-strings.js";
+} from "../../vendor/package/dist/index.js";
+import { systemStrings } from "../generated/system-strings.js";
 export { M, R, I, B, L, P };
 // Effect names the card database leaves blank, where one card offers two effects from the same zone and the menu could only
 // say "Activate" (flag def16c3d, 2026-11-28: Second Goblin's position change beside its Union unequip). Keyed code:string.

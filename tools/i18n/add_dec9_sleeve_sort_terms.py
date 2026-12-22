@@ -1,10 +1,11 @@
-"""Cosmetics > Card Sleeve > Sort (user, 2026-12-09, android/web/sleeve-sort.js): the two new sort names, in the 8
+"""Cosmetics > Card Sleeve > Sort (user, 2026-12-09, android/web/src/cosmetics/sleeve-sort.js): the two new sort names, in the 8
 languages plus Arabic. The other sort names ("Sort", "Default", "Monster", "Monster Type", "Color", "Name", "Newest",
 "Duelist") already exist everywhere and are left as they are. After this, run tools/i18n/build_bundles.py.
 Existing translations (Arabic included) are never overwritten; running it again changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

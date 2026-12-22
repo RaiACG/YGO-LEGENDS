@@ -1,6 +1,7 @@
 """Shared unlock observations; reads results without modifying duel gameplay."""
 
 from collections import Counter
+
 import duel_rewards
 
 
@@ -112,7 +113,9 @@ def free_tournament_duel(game, profile, value):
     sleeves. Hidden coin feats are not touched (they come from a run's duel rewards). Watched CPU duels, ordinary Free
     Duels and profiles in cheat mode never get here or count. Returns the achievements completed now; new ones also go to
     the profile's notices, like a run's."""
-    import achievement_model, sleeve_progress, content
+    import achievement_model
+    import content
+    import sleeve_progress
 
     if profile.get("cheat_mode"):
         return dict(counted=False, completed=[])

@@ -2,11 +2,11 @@
 
 import json
 from copy import deepcopy
-from pathlib import Path
+import game_path
 
-ROOT = Path(__file__).parent
-from deck_files import read
+ROOT = game_path.ROOT
 import content
+from deck_files import read
 
 CHAMPION = read(
     "world-champion-2004",
@@ -55,7 +55,9 @@ def challenge(g, run):
         boss_curse=None,
         curses=[],
     )
-    import shop_rewards, random
+    import random
+
+    import shop_rewards
 
     run["route_rewards"] = {
         str(opponent): shop_rewards.reward_from_deck(record["main"], g.BY_ID, random)

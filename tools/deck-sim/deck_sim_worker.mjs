@@ -5,14 +5,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parentPort, workerData } from "node:worker_threads";
-import { MobileDuel } from "../../android/web/duel.js";
-import { shuffleCPUDeck } from "../../android/web/cpu-deck-model.js";
+import { MobileDuel } from "../../android/web/src/engine/duel.js";
+import { shuffleCPUDeck } from "../../android/web/src/ai/cpu-deck-model.js";
 import { playPairing } from "./sim_shared.mjs";
 
 const { root, decks, maxTurns, maxDecisions } = workerData;
 const web = path.join(root, "android", "web");
 const readJson = (name) =>
-  JSON.parse(fs.readFileSync(path.join(web, name), "utf8"));
+  JSON.parse(fs.readFileSync(path.join(web, "public", name), "utf8"));
 const meta = readJson("content.json");
 // workerData.scripts holds the shared utility scripts and the card scripts these decks use
 // (sim_core.mjs prunes them once), so a worker never parses the 33 MB scripts.json and more

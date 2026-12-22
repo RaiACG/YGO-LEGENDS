@@ -1,14 +1,14 @@
-import { rankedDecision } from "./cpu-ranking.js";
-import { tributeSelection } from "./cpu-card-plans.js";
-import { trackEffectTargets } from "./selection-feedback.js";
+import { rankedDecision } from "../ai/cpu-ranking.js";
+import { tributeSelection } from "../ai/cpu-card-plans.js";
+import { trackEffectTargets } from "../duel/selection-feedback.js";
 import { forcedSourceCode, battleLockState } from "./prompt-sources.js";
-import { relicGrants } from "./effect-chooser.js";
-import { dnaSurgeryRace } from "./dna-surgery-policy.js";
-import { warlordsKeep } from "./warlords-policy.js";
-import { effectMessageCue, effectChoiceCue } from "./effect-feedback.js";
-import { planBattle } from "./battle-planner.js";
-import { FieldKnowledge } from "./field-knowledge.js";
-import { MaskedMonsters, maskedChance } from "./masked-monsters.js";
+import { relicGrants } from "../duel/effect-chooser.js";
+import { dnaSurgeryRace } from "../ai/dna-surgery-policy.js";
+import { warlordsKeep } from "../ai/warlords-policy.js";
+import { effectMessageCue, effectChoiceCue } from "../duel/effect-feedback.js";
+import { planBattle } from "../ai/battle-planner.js";
+import { FieldKnowledge } from "../ai/field-knowledge.js";
+import { MaskedMonsters, maskedChance } from "../duel/masked-monsters.js";
 import {
   smartContext,
   exodiaPieces,
@@ -16,10 +16,10 @@ import {
   preferredSelectionCount,
   swapParity,
   diceJarOdds,
-} from "./smart_policy.js";
+} from "../ai/smart_policy.js";
 import { DuelEngine, M, R, I, B, L, P } from "./engine.js";
-import { observeSleeveMessage, sleeveMetricsEvent } from "./sleeve-metrics.js";
-import { withGrowth, GROWTH_HINT } from "./time-wizard-growth.js";
+import { observeSleeveMessage, sleeveMetricsEvent } from "../cosmetics/sleeve-metrics.js";
+import { withGrowth, GROWTH_HINT } from "../duel/time-wizard-growth.js";
 import { statText } from "./stat-cap.js";
 export { M, R, I, B, L, P };
 // Prompts a relic's own code can open (MobileDuel.trackPromptRelic). Turn flow and chain prompts are never a relic's.

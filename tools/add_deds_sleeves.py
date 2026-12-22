@@ -4,8 +4,10 @@ tools/generate_card_sleeves.cjs. Source: Deds' folder on the user's Desktop. Row
 is safe to run again. Then: runtime/ai/node.exe tools/generate_card_sleeves.cjs --only <ids>.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
+
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -536,7 +538,7 @@ ROWS = [
 def main():
     assert len(ROWS) == 74 and len({r[0] for r in ROWS}) == 74
     content = json.loads(
-        (ROOT / "android/web/content.json").read_text(encoding="utf-8-sig")
+        (ROOT / "android/web/public/content.json").read_text(encoding="utf-8-sig")
     )
     by_name = {c["name"]: c["id"] for c in content["cards"]}
     path = ROOT / "data/card-sleeves.json"

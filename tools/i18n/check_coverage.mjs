@@ -35,7 +35,7 @@ const norm = (s) => String(s).replace(/\s+/g, " ").trim();
 const LETTER = /[A-Za-z]/;
 
 // ---- Option strings -------------------------------------------------------------------------------------------------
-const content = JSON.parse(read("android/web/content.json"));
+const content = JSON.parse(read("android/web/public/content.json"));
 const cards = [...content.cards, ...content.tokenCards];
 const cardStrings = new Map();
 for (const c of cards)
@@ -317,11 +317,19 @@ function scanMarkup(markup, exprs, where) {
 }
 // Run cards keep their heading in a canvas field named title (run-card.js d.title), not a hover text.
 const NOT_HOVER = /^(d|r|v|row|entry|item|meta|opts|options)\.title$/;
-const files = fs
-  .readdirSync(web)
-  .filter((f) => f.endsWith(".js") && f !== "i18n.js");
-for (const f of files) {
-  const src = fs.readFileSync(path.join(web, f), "utf8");
+// The client's modules: the mobile.js entry and everything under src/ (paths relative to android/web). Labels use the
+// file name alone, as they did before the modules moved into src/<feature>/.
+const clientModules = () => [
+  "mobile.js",
+  ...fs
+    .readdirSync(path.join(web, "src"), { recursive: true })
+    .filter((f) => f.endsWith(".js"))
+    .map((f) => path.join("src", f)),
+];
+const files = clientModules().filter((f) => path.basename(f) !== "i18n.js");
+for (const file of files) {
+  const f = path.basename(file);
+  const src = fs.readFileSync(path.join(web, file), "utf8");
   for (const tok of scan(src)) {
     const markup = markupOf(tok);
     if (/\btitle\s*=\s*"/.test(markup)) scanMarkup(markup, tok.exprs, f);
@@ -356,7 +364,7 @@ const html = read("android/web/index.html").replace(
 );
 scanMarkup(html, [], "index.html");
 // engine.js choice labels: the literals passed to add()/addlist() in choices().
-const engineSrc = read("android/web/engine.js");
+const engineSrc = read("android/web/src/engine/engine.js");
 const choicesSrc = engineSrc.slice(
   engineSrc.indexOf("choices(m=this.pending)"),
   engineSrc.indexOf("auto(m=this.pending)"),
@@ -438,7 +446,7 @@ for (const [s, where, parts] of DYNAMIC)
 // champion, loop) with the imports stubbed and a recording canvas, and check every string it draws.
 const canvasText = new Map();
 {
-  const src = read("android/web/run-card.js")
+  const src = read("android/web/src/campaign/run-card.js")
     .replace(/^import .*$/gm, "")
     .replace(
       /^/,
@@ -612,7 +620,7 @@ const randomizedPrompts = new Map(
     .map(([k, v]) => [v, `prompt-strings.json ${k}`]),
 );
 {
-  const py = read("randomizer.py");
+  const py = read("game/cards/randomizer.py");
   for (const m of py.matchAll(/\blabel='([^']+)'/g))
     randomizedPrompts.set(m[1], "randomizer.py ACTS label");
   randomizedPrompts.set('Pay LP to keep "{0}"?', "randomizer.py _strings");
@@ -683,7 +691,7 @@ const lossReasons = new Map();
     "Defeated by the effect of",
     "Decked out by the effect of",
   ])
-    lossReasons.set(s, "loss_reason.py");
+    lossReasons.set(s, "game/core/loss_reason.py");
   // Action Field and Deck Masters rules never run in this game.
   for (const [id, s] of Object.entries(
     JSON.parse(read("data/victory-reasons.json")),
@@ -699,7 +707,7 @@ const lossReasons = new Map();
 // (add_nov18_pack_summary_terms.mjs). A pack whose cards changed needs that script rerun; this names it.
 // Imported as a module: packSummary reads its pieces from pack-summary.js (2026-11-19).
 const { packSummary } = await import(
-  pathToFileURL(path.join(web, "experience-ui.js")).href
+  pathToFileURL(path.join(web, "src/packs/experience-ui.js")).href
 );
 const packSummaries = new Map(
   content.packs
@@ -740,12 +748,12 @@ globalThis.fetch = async (p) => {
   return m
     ? {
         ok: true,
-        json: async () => JSON.parse(read(`android/web/i18n/${m[1]}.json`)),
+        json: async () => JSON.parse(read(`android/web/public/i18n/${m[1]}.json`)),
       }
     : { ok: false, status: 404 };
 };
 const i18n = await import(
-  `data:text/javascript;base64,${Buffer.from(read("android/web/i18n.js")).toString("base64")}`
+  `data:text/javascript;base64,${Buffer.from(read("android/web/src/core/i18n.js")).toString("base64")}`
 );
 
 const groups = {
@@ -769,7 +777,7 @@ const problems = [];
 for (const lang of LANGS) {
   await i18n.setLanguage(lang, { remember: false });
   i18n.attachContent(content);
-  const ui = JSON.parse(read(`android/web/i18n/${lang}.json`)).ui;
+  const ui = JSON.parse(read(`android/web/public/i18n/${lang}.json`)).ui;
   // The language keeps this English word itself: its own translation contains it, or an identity entry.
   const keeps = (p) => {
     const v = i18n.t(p);

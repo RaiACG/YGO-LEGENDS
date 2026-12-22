@@ -1,11 +1,11 @@
-"""Randomized cards in every language (2026-11-29): the clause table that android/web/random-text.js translates a
+"""Randomized cards in every language (2026-11-29): the clause table that android/web/src/cards/random-text.js translates a
 randomized card's text with.
 
 Sources (kept in the repo):
   data/i18n/random/units.json    every clause randomized texts are made of, most used first (tools/i18n/random_units.mjs
                                  from a corpus of tools/i18n/random_corpus.py)
   data/i18n/random/<lang>.json   {"units": {English clause: translation}} per language
-Writes android/web/i18n/random/<lang>.json, the file i18n.js loads once a randomized card is shown:
+Writes android/web/public/i18n/random/<lang>.json, the file i18n.js loads once a randomized card is shown:
   {"join": "" or " ", "digits": "fullwidth" (Japanese), "types": {...}, "attributes": {...}, "units": {...}}
 Types and Attributes come from each language's own UI dictionary (data/i18n/ui/<lang>.json), so card text and the rest
 of the game name them alike. A translation whose placeholders differ from its clause is left out (and reported).
@@ -16,7 +16,9 @@ of the game name them alike. A translation whose placeholders differ from its cl
 tools/i18n/build_bundles.py calls build(), so tools/build_android.py refreshes these files too.
 """
 
-import json, re, sys
+import json
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -91,11 +93,11 @@ def merge(folder):
                     added += 1
         source["units"] = dict(sorted(source["units"].items()))
         _dump(path, source)
-        print(f'{lang}: +{added} ({len(source["units"])} clauses)')
+        print(f"{lang}: +{added} ({len(source['units'])} clauses)")
 
 
 def build(out_dir=None):
-    out_dir = Path(out_dir or ROOT / "android/web/i18n/random")
+    out_dir = Path(out_dir or ROOT / "android/web/public/i18n/random")
     keys = [u["key"] for u in _read(SOURCE / "units.json", [])]
     report = {}
     for lang in LANGS:

@@ -1,10 +1,10 @@
 """EDOPro-editable authoritative opponent deck files. Re-read before each duel."""
 
-from pathlib import Path
 import json
 from collections import Counter
+import game_path
 
-ROOT = Path(__file__).parent / "data/decks"
+ROOT = game_path.ROOT / "data/decks"
 _ERA_CARDS = {}
 
 

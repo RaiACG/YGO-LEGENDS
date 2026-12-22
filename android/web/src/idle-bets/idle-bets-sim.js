@@ -11,7 +11,7 @@
 //   · ['n',p,monster] card set · ['b',owner] card banished · ['c',p,code,kind]
 //   activation (kind 1 monster, 2 spell, 4 trap) · ['p',phase] new phase (1 DP, 2 SP, 4 MP1, 8-128 BP, 256 MP2, 512 EP)
 //   · ['d',p,[values]] dice roll · ['o',p,[1 heads / 0 tails, …]] coin toss
-import { shuffleCPUDeck as shuffle } from "./cpu-deck-model.js";
+import { shuffleCPUDeck as shuffle } from "../ai/cpu-deck-model.js";
 export const TIMELINE_VERSION = 4;
 const NEUTRAL_PASSIVES =
   "-- SHADOW_RUN_RNG 2\nif Duel.EnableRogueAntiStreak then Duel.EnableRogueAntiStreak() end";

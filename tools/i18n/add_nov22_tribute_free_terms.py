@@ -2,7 +2,8 @@
 included (user, 2026-11-22, Discord: Gods still needed 3). Their text says "1 less Tribute" in all 8 languages.
 Never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

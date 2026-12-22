@@ -38,7 +38,7 @@ Optional settings (all in `wrangler.jsonc` or as `npx wrangler secret put <NAME>
 
 ## 2. Point your build at them
 
-All three addresses live in **one file**, `android/web/multiplayer-config.json`:
+All three addresses live in **one file**, `android/web/public/multiplayer-config.json`:
 
 ```json
 {
@@ -48,7 +48,7 @@ All three addresses live in **one file**, `android/web/multiplayer-config.json`:
 }
 ```
 
-Then rebuild, which writes the page's security policy and `android/web/official-build.js` from that file:
+Then rebuild, which writes the page's security policy and `android/web/src/generated/official-build.js` from that file:
 
 ```sh
 python tools/build_android.py --sync-only

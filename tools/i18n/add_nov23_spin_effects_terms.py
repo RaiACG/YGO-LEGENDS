@@ -1,7 +1,8 @@
 """The Spin/Slots Effects setting (user, 2026-11-23): turned off, the boss and reward slot reels show their result
 without spinning. All 8 languages; never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

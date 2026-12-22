@@ -1,7 +1,7 @@
 // Duel Bets: plays whole CPU vs CPU duels off the main thread and posts back each recorded timeline
 // (idle-bets-sim.js). The page sends the duel data and only the card scripts the CPU decks use (the web build
 // splits scripts.json into chunks, so the page's own loader, engine.js loadDuelResources, reads them).
-import { MobileDuel } from "./duel.js";
+import { MobileDuel } from "../engine/duel.js";
 import { recordDuel } from "./idle-bets-sim.js";
 
 let engine = null,

@@ -4,7 +4,8 @@ names of Gradius and Gradius' Option). The name itself is the English one everyw
 has no official name in any language. Ethan Shark's added Tier 1 deck uses his existing theme. Existing translations
 are never overwritten. Run once; running it again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -3,7 +3,7 @@
 // deck_slots.py) and end with it. A slot is a list of [pool index, card id] pairs, so a misprinted copy loads as the same
 // copy; a card whose index moved (a Tag trade renumbers the pool) is found again by its id. Nothing runs while the window
 // is closed. Solo: mobile.js; Tag: tag-ui.js.
-import { isExtraDeckCard } from "./extra-deck.js";
+import { isExtraDeckCard } from "../engine/extra-deck.js";
 export const DECK_SLOTS = 3;
 export const floppyIcon =
   '<path d="M5.5 4h10.5l3.5 3.5v11a1.5 1.5 0 0 1-1.5 1.5h-12a1.5 1.5 0 0 1-1.5-1.5v-13a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8 4v4.5h7V4"/><path d="M8 20v-6h8v6"/>';

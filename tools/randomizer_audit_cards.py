@@ -1,15 +1,22 @@
 """A fixed-seed batch of randomized cards made the way a run makes them (random_cards._make_bundles: randomizer.make_card,
-whole bundles, randomizer.bootleg_names), for the text-versus-engine audit (tools/test_randomizer_audit.mjs, Dec 13).
+whole bundles, randomizer.bootleg_names), for the text-versus-engine audit (_legacy/tests/frontend/test_randomizer_audit.mjs, Dec 13).
 
   python/python.exe -B tools/randomizer_audit_cards.py <out.json> [count=500] [seed=20261213]
 
 out: {"cards": [{card, script, effects, parts, cond_kinds}, ...]} in id order."""
 
-import json, random, re, sys
+import json
+import random
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 import randomizer as R
 
 

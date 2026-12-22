@@ -307,11 +307,19 @@ function segment(part, exprs, file) {
   }
   flush();
 }
-const files = fs
-  .readdirSync(web)
-  .filter((f) => f.endsWith(".js") && !SKIP.has(f));
-for (const f of files) {
-  const src = fs.readFileSync(path.join(web, f), "utf8");
+// The client's modules: the mobile.js entry and everything under src/ (paths relative to android/web). Labels use the
+// file name alone, as they did before the modules moved into src/<feature>/.
+const clientModules = () => [
+  "mobile.js",
+  ...fs
+    .readdirSync(path.join(web, "src"), { recursive: true })
+    .filter((f) => f.endsWith(".js"))
+    .map((f) => path.join("src", f)),
+];
+const files = clientModules().filter((f) => !SKIP.has(path.basename(f)));
+for (const file of files) {
+  const f = path.basename(file);
+  const src = fs.readFileSync(path.join(web, file), "utf8");
   for (const tok of scan(src)) {
     if (tok.type === "str") {
       const v = unescapeJs(tok.value);

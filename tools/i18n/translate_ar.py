@@ -72,7 +72,7 @@ def latin_pattern(text):
 
 def card_pairs():
     """English card and archetype names with their Arabic names, longest first."""
-    content = load(ROOT / "android/web/content.json", {})
+    content = load(ROOT / "android/web/public/content.json", {})
     cards = load(ROOT / "data/i18n/cards/ar.json", {})
     system = load(ROOT / "data/i18n/system/ar.json", {})
     pairs = []

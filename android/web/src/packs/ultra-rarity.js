@@ -1,5 +1,5 @@
-import { LIMITS } from "./collector-rules.js";
-import { championCards } from "./champion-cards.js";
+import { LIMITS } from "../collector/collector-rules.js";
+import { championCards } from "../generated/champion-cards.js";
 export const forcedUltra = new Set([
   ...championCards,
   ...Object.entries(LIMITS)

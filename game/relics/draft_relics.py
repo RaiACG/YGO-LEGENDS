@@ -6,7 +6,12 @@ room data, so their engines stay identical. The rules follow the Tag final duel 
 """
 
 import random
-import campaign as g, content, passives, approved_relics as ar, relic_fusions
+
+import approved_relics as ar
+import campaign as g
+import content
+import passives
+import relic_fusions
 
 # Opening-hand relics act through the draw count, not the script, so the script test below misses them.
 OPENING = ("rulebook",)

@@ -18,9 +18,9 @@ import {
   deckQuickTypes,
   deckBarHost,
   deckBarFiltered,
-} from "./deck-bar.js";
-import { pagedGrid } from "./deck-paging.js";
-import { frameLevelName } from "./feedback-ui.js";
+} from "../deck/deck-bar.js";
+import { pagedGrid } from "../deck/deck-paging.js";
+import { frameLevelName } from "../relics/feedback-ui.js";
 
 export const LOOKUP_KEY = "card-lookup";
 const SORTS = ["Default", "Name", "Type", "Attribute", "ATK", "DEF", "Level"];

@@ -1,4 +1,4 @@
-"""Adds the tutorial duel's texts (2026-11-11, android/web/tutorial-duel.js) to every language.
+"""Adds the tutorial duel's texts (2026-11-11, android/web/src/modes/tutorial-duel.js) to every language.
 
 The translations are in tutorial_duel_terms.json beside this file: {English: {lang: text}}. Existing translations are
 never overwritten. Run once; re-running changes nothing. Then run build_bundles.py (tools/build_android.py does).

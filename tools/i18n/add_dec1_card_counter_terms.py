@@ -3,7 +3,8 @@ Counters...) now show on the card in the duel, with the hover text "{0} Counters
 "{0} Spell Counters" pattern in the 8 game languages. Existing translations are never overwritten. Run once; running it
 again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

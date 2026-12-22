@@ -4,7 +4,8 @@ kept as it is. Shadow Betting's name follows add_nov29b_shadow_betting_terms.py 
 The debug Infinite money option is deliberately not translated: only the secret cheat mode shows it. Existing translations
 are never overwritten. Run once; running it again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

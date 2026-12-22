@@ -1,5 +1,5 @@
 // Continuous, cyclic menu movement shared by touch, mouse, arrows and keyboard.
-import { snapToClock } from "./ambient-clock.js";
+import { snapToClock } from "../audio/ambient-clock.js";
 export function mountMenuMotion(root, count, initial, onSelect) {
   const cards = [...root.querySelectorAll("[data-menu]")];
   const duplicates =

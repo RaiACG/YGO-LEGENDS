@@ -2,7 +2,8 @@
 approved_relic_effects.py), not the fourth and fifth. Wording follows the earlier translation of the same text.
 All 8 languages. Never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

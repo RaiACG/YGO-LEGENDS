@@ -816,7 +816,8 @@ CURSED = [
     ),
 ]
 # The user's second batch of 2026-12-09 picks: Sands of Time, Barbarian's Rage, Heartstrings, Set It Up, Speed Duelist.
-from relics_dec9b import CURSED as _DEC9B_CURSED, CURSED_PARTS as _DEC9B_PARTS
+from relics_dec9b import CURSED as _DEC9B_CURSED
+from relics_dec9b import CURSED_PARTS as _DEC9B_PARTS
 
 CURSED += _DEC9B_CURSED
 CURSED_IDS = tuple("cursed_" + r[1] for r in CURSED)
@@ -1031,8 +1032,9 @@ def trim_to_copy_limit(run):
     """Drop deck copies over copy_limit, keeping the first of each card (Discord 2026-11-24: copies already in the Deck stayed
     there after Singleton Pact). Owned cards stay in the pool. Returns how many copies left the Deck.
     """
-    import campaign
     from collections import Counter
+
+    import campaign
 
     limit = copy_limit(run)
     import mod_deck_rules
@@ -1143,13 +1145,14 @@ def eligible(run, key):
     if key in REMOVED or key in run.get("blocked_cursed", []):
         return False
     # Shadow relics a mod locks behind an achievement (mod_unlocks.py) and its "never_for" duelists (mod_shop.py).
-    import mod_unlocks, mod_shop
+    import mod_shop
+    import mod_unlocks
 
     if mod_unlocks.LOCKS and not mod_unlocks.available("relic", key):
         return False
     if not mod_shop.relic_for(run, key):
         return False
-    from content import CHARACTERS, fixed_deck, copies_deck
+    from content import CHARACTERS, copies_deck, fixed_deck
 
     fixed = CHARACTERS[run.get("character", 0)]
     if (copies_deck(run) or fixed.get("engine_deck")) and key in {
@@ -1168,8 +1171,9 @@ def eligible(run, key):
         # Never impose an impossible minimum on the two characters with fixed decks.
         if fixed_deck(run):
             return False
-        import campaign
         from collections import Counter
+
+        import campaign
 
         if (
             sum(
@@ -1351,7 +1355,7 @@ def seal_pick(run):
     order = sorted(
         range(n),
         key=lambda i: (
-            _seal_hash(f"seal:{start}:{run.get('loop',0)}:{run.get('round',0)}:{i}"),
+            _seal_hash(f"seal:{start}:{run.get('loop', 0)}:{run.get('round', 0)}:{i}"),
             i,
         ),
     )

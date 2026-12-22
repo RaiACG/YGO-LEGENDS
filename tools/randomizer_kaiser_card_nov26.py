@@ -1,12 +1,18 @@
 """Builds a randomized Continuous Spell whose effect is kaiser_colosseum ("While you control a monster, your opponent cannot
-control more monsters than you control; they send any extra ones to the GY.") for tools/test_randomizer_kaiser_nov26.mjs.
+control more monsters than you control; they send any extra ones to the GY.") for _legacy/tests/frontend/test_randomizer_kaiser_nov26.mjs.
   python/python.exe tools/randomizer_kaiser_card_nov26.py <out.json>"""
 
-import json, random, sys
+import json
+import random
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 import randomizer as R
 
 ids = iter(range(R.FIRST_ID + 980000, R.FIRST_ID + 989999))

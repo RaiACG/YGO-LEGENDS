@@ -8,18 +8,29 @@ Challenge Level texts and the profile numbers achievements can count.
 
 Mod makers see everything about how the game works (user, 2026-12-07): fused relics, shop category relics, the loadout
 relic lists and every shop weight are in it. Never in it: hidden coin feats, cheat mode and debug codes, secret duels,
-the Time Wizard secret. tools/tests/test_mod_maker_data.py checks the file for them.
+the Time Wizard secret. _legacy/tests/tools/test_mod_maker_data.py checks the file for them.
 """
 
-import glob, json, os, re, sys
+import glob
+import json
+import os
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 os.chdir(ROOT)
 
 import campaign as g  # noqa: E402
-import content, relic_fusions, randomizer, challenge_levels  # noqa: E402
+import challenge_levels
+import content  # noqa: E402
+import randomizer
+import relic_fusions
 from artifact_text import description  # noqa: E402
 
 # Relic effect kinds that work from data alone (passives.py, campaign_expansion.amount): a mod relic may use these.
@@ -87,7 +98,7 @@ def tokens():
 
     root = Path(__file__).resolve().parents[1]
     engine = json.loads(
-        (root / "android/web/engine-data.json").read_text(encoding="utf8")
+        (root / "android/web/public/engine-data.json").read_text(encoding="utf8")
     )
     rows = json.loads(
         (root / "data/tokens.json").read_text(encoding="utf8")
@@ -215,12 +226,12 @@ def _outside():
 
     kinds, keys = set(), set()
     for name in (
-        "campaign_expansion.py",
-        "campaign.py",
-        "shop_rewards.py",
-        "reward_slots.py",
-        "cursed_relics.py",
-        "choice_relics.py",
+        "game/run/campaign_expansion.py",
+        "game/core/campaign.py",
+        "game/run/shop_rewards.py",
+        "game/run/reward_slots.py",
+        "game/relics/cursed_relics.py",
+        "game/relics/choice_relics.py",
     ):
         path = ROOT / name
         if not path.exists():
@@ -405,7 +416,11 @@ def weights():
     """Everything that weighs the shop (mod_weights.py): card categories with their cards, the relics following them,
     loadout relics, named cards, rarity, relic groups and the tuning numbers. Mod makers see all of it (user, 2026-12-07).
     """
-    import relic_affinity as ra, archetype_relics as ar, shop_rewards, card_rarity, mod_weights
+    import archetype_relics as ar
+    import card_rarity
+    import mod_weights
+    import relic_affinity as ra
+    import shop_rewards
     from content import ARTIFACTS, RETIRED_ARTIFACTS
 
     tags, sets = {}, {}
@@ -432,7 +447,9 @@ def weights():
         return (
             "narrow"
             if t.startswith("set:")
-            else "broad" if t.startswith(("race:", "attr:")) else "narrow"
+            else "broad"
+            if t.startswith(("race:", "attr:"))
+            else "narrow"
         )
 
     for t, ids in sorted(tags.items()):
@@ -441,14 +458,18 @@ def weights():
         name = TAG_NAMES.get(t) or (
             t[5:] + " monsters"
             if t.startswith("race:")
-            else t[5:] + " monsters" if t.startswith("attr:") else t
+            else t[5:] + " monsters"
+            if t.startswith("attr:")
+            else t
         )
         cats[t] = dict(
             name=name,
             group=(
                 "type"
                 if t.startswith("race:")
-                else "attribute" if t.startswith("attr:") else "feature"
+                else "attribute"
+                if t.startswith("attr:")
+                else "feature"
             ),
             kind=default_kind(t),
             ceiling=ceilings.get(t),
@@ -944,7 +965,7 @@ def edopro_cards():
     "Add cards" window and its EDOPro export. Rows: [id, name, desc, type, race, attribute, level, atk, def, setcodes
     (the 16-bit codes packed in EDOPro's 64-bit setcode, as a list: JavaScript numbers cannot hold all 64 bits), alias,
     ot, category, strings (the 16 str columns, trailing empty ones left out), script (1: the game ships the card's
-    official script in android/web/scripts.json, itself or for the card it is an alternate art of; 0: it does not, so
+    official script in android/web/public/scripts.json, itself or for the card it is an alternate art of; 0: it does not, so
     the Maker fetches it from Project Ignis's CardScripts when the card has an effect), and, only for a card whose
     script makes tokens, tokens (their IDs: edopro_token_ids)]. A mod adds such a card by its own ID; with script 1 it
     needs no script of its own (a mod's card script would ask players to trust it).
@@ -954,7 +975,9 @@ def edopro_cards():
     import sqlite3
 
     have = {c["id"] for c in g.CARDS}
-    scripts = json.loads((ROOT / "android/web/scripts.json").read_text(encoding="utf8"))
+    scripts = json.loads(
+        (ROOT / "android/web/public/scripts.json").read_text(encoding="utf8")
+    )
     # EDOPro's newer cards come in its delta database, which wins over the base one, as in EDOPro (KooriJoufu on Discord,
     # Dec 11: "Add cards" found nothing for 70405001, Black Luster Soldier - Soldier of Light and Darkness).
     datas, texts = {}, {}
@@ -1237,7 +1260,7 @@ def main(target):
         weights=weights(),
         # The card randomizer's settings with the game's values, and its blocks (mod_randomizer.py, randomizer.json).
         randomizer=__import__("mod_randomizer").catalogue(),
-        # Sleeves, music, opponent lines and Duel Looks (tools/mod_cosmetics_data.py, android/web/mod-cosmetics.js).
+        # Sleeves, music, opponent lines and Duel Looks (tools/mod_cosmetics_data.py, android/web/src/mods/mod-cosmetics.js).
         cosmetics=__import__("mod_cosmetics_data").cosmetics(),
         # Easy and Endless numbers for the Modes page (modes.json; mod_modes.py), 2026-12-09.
         modes=__import__("mod_modes").defaults(),
@@ -1256,7 +1279,9 @@ def main(target):
     )
     # The game's helper for cards made from blocks (Randomizer.BuildReal): the Maker's EDOPro export ships it beside the
     # card scripts, which load it (randomizer._deal_script).
-    scripts = json.loads((ROOT / "android/web/scripts.json").read_text(encoding="utf8"))
+    scripts = json.loads(
+        (ROOT / "android/web/public/scripts.json").read_text(encoding="utf8")
+    )
     lua = Path(target).parent.parent / "game/lua"
     lua.mkdir(parents=True, exist_ok=True)
     (lua / "randomizer.lua").write_text(scripts["randomizer.lua"], encoding="utf8")
@@ -1301,7 +1326,7 @@ def main(target):
 
     sync_mod_maker_lib.sync()
     print(
-        f'Wrote {target}: {len(data["cards"])} cards, {len(data["relics"])} relics, {len(data["recreations"])} real-card effects'
+        f"Wrote {target}: {len(data['cards'])} cards, {len(data['relics'])} relics, {len(data['recreations'])} real-card effects"
     )
 
 

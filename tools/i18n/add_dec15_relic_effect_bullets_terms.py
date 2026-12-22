@@ -10,11 +10,13 @@ spaces (i18n.js and build_catalog.py collapse whitespace), so the catalog row an
 and each translation carries its own line breaks. "●" follows each language's card texts (no space in ja/zh/zh-tw).
 
 The catalog rows of the old texts get the new English; every language gets its translation, from the old translation's
-own wording. With --bundles the language bundles (android/web/i18n) get the new keys too, so the game shows them before the
+own wording. With --bundles the language bundles (android/web/public/i18n) get the new keys too, so the game shows them before the
 next full build (tools/i18n/build_bundles.py writes the same). Existing translations are never overwritten. Re-running
 changes nothing."""
 
-import json, re, sys
+import json
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -139,6 +141,10 @@ RELICS = {
 def new_texts():
     """{key: the relic's text in the Python data (with its line breaks)}."""
     sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(ROOT / "game"))
+    import game_path
+
+    game_path.install()
     import content
 
     return {key: content.ARTIFACTS[key][2] for key in RELICS}
@@ -184,9 +190,9 @@ def dump(data):
 def main(bundles=False):
     texts = new_texts()
     for key, text in texts.items():
-        assert (
-            "\n●" in text and norm(text) != RELICS[key][0]
-        ), f"{key}: the Python text is not the new one"
+        assert "\n●" in text and norm(text) != RELICS[key][0], (
+            f"{key}: the Python text is not the new one"
+        )
     added = {}
     for lang in LANGS:
         path = ROOT / f"data/i18n/ui/{lang}.json"
@@ -195,7 +201,7 @@ def main(bundles=False):
         if added[lang]:
             write_text(path, dump(table), encoding="utf8", newline="\n")
         if bundles:
-            path = ROOT / f"android/web/i18n/{lang}.json"
+            path = ROOT / f"android/web/public/i18n/{lang}.json"
             bundle = json.loads(path.read_text(encoding="utf8"))
             if update_table(bundle["ui"], lang, texts):
                 write_text(

@@ -5,7 +5,8 @@ do), and their names in the languages that write them in their own script. Exist
 After this, run tools/i18n/build_bundles.py (or the release sync). Run once; running it again changes nothing.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

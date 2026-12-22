@@ -11,7 +11,8 @@
 Usage: python tools/add_nov26_loadout_changes.py   (re-running changes nothing)
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -4,7 +4,8 @@ Undying Legion keeps Restless Dead's Standby Phase revive, with no empty-field c
 Tag trade requests: the Teammate’s cards tab and Requested labels (Nemu).
 The ? (Randomized only) icon in the card search window."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

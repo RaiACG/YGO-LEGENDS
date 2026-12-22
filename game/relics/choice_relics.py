@@ -4,10 +4,12 @@ Pending choices live on the run (relic_offer/relic_picks, card_picks, name_chang
 or another device shows the same prompt until it is answered.
 """
 
-import json, random
-from pathlib import Path
+import json
+import random
+
 import approved_relics as ar
 import archetype_relics
+import game_path
 
 ANCIENT_TREASURE = 190000050  # The 50-coin card stays exclusive to the All Spells pack.
 VERY_RARE = ("almighty", "the_creator", "dimensional_rift")
@@ -20,15 +22,17 @@ WEIGHTED = {
 
 def archetypes():
     return json.loads(
-        (Path(__file__).parent / "data/archetypes.json").read_text(encoding="utf8")
+        (game_path.ROOT / "data/archetypes.json").read_text(
+            encoding="utf8"
+        )
     )["archetypes"]
 
 
 def relic_pool(run, exclude=()):
     """Regular relics a Relic Picker may offer: shop-eligible, unowned, and never another choice relic. Very rare relics are as likely as any other here."""
-    from content import ARTIFACTS, RETIRED_ARTIFACTS
-    from campaign_expansion import shop_relic_eligible
     import cursed_relics
+    from campaign_expansion import shop_relic_eligible
+    from content import ARTIFACTS, RETIRED_ARTIFACTS
 
     cursed = set(cursed_relics.approved())
     return [

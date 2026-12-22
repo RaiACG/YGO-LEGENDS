@@ -3,7 +3,9 @@ Ascension and Solar Covenant. Name and text in all
 8 languages, plus the catalog rows. Desert Sunlight takes each language's official name of the card "Desert Sunlight".
 Never overwrites an existing translation."""
 
-import json, re, runpy
+import json
+import re
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -14,23 +16,35 @@ JUDGE, JUDGE_TEXT = (
     "Sun's Judgment",
     "Each time you pay LP for an effect, inflict damage to your opponent equal to half the LP you paid (rounded down).",
 )
-SUN, SUN_TEXT = "Desert Sunlight", (
-    "Once per turn, during your Standby Phase, if you control a face-up Divine-Beast monster: "
-    "Gain 1,000 LP for each face-up Divine-Beast monster you control."
+SUN, SUN_TEXT = (
+    "Desert Sunlight",
+    (
+        "Once per turn, during your Standby Phase, if you control a face-up Divine-Beast monster: "
+        "Gain 1,000 LP for each face-up Divine-Beast monster you control."
+    ),
 )
-SEAL, SEAL_TEXT = "Seal of the Sun", (
-    "Each time a Divine-Beast monster is Summoned to your field, it cannot be destroyed by card "
-    "effects until the end of your next Standby Phase."
+SEAL, SEAL_TEXT = (
+    "Seal of the Sun",
+    (
+        "Each time a Divine-Beast monster is Summoned to your field, it cannot be destroyed by card "
+        "effects until the end of your next Standby Phase."
+    ),
 )
-ASCEND, ASCEND_TEXT = "Sun God's Ascension", (
-    "Divine-Beast monsters you control gain 1,500 ATK and cannot be destroyed by card effects. "
-    "Once per turn, during your Standby Phase, if you control a face-up Divine-Beast monster: "
-    "Gain 1,000 LP for each face-up Divine-Beast monster you control."
+ASCEND, ASCEND_TEXT = (
+    "Sun God's Ascension",
+    (
+        "Divine-Beast monsters you control gain 1,500 ATK and cannot be destroyed by card effects. "
+        "Once per turn, during your Standby Phase, if you control a face-up Divine-Beast monster: "
+        "Gain 1,000 LP for each face-up Divine-Beast monster you control."
+    ),
 )
-COVENANT, COVENANT_TEXT = "Solar Covenant", (
-    "Each time you pay LP for an effect, inflict damage to your opponent equal to half the LP "
-    "you paid (rounded down), then gain LP equal to half the LP you paid (rounded down). "
-    "The first time you pay LP each Duel, gain LP equal to all the LP you paid instead."
+COVENANT, COVENANT_TEXT = (
+    "Solar Covenant",
+    (
+        "Each time you pay LP for an effect, inflict damage to your opponent equal to half the LP "
+        "you paid (rounded down), then gain LP equal to half the LP you paid (rounded down). "
+        "The first time you pay LP each Duel, gain LP equal to all the LP you paid instead."
+    ),
 )
 TERMS = {
     ASCEND: (

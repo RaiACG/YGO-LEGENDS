@@ -3,7 +3,9 @@ protection; dev on Discord), the Copycat secret duel refusing to overwrite a sav
 shop, and cloud save on its own device's code before the first upload. Never overwrites a translation.
 """
 
-import json, re, runpy
+import json
+import re
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

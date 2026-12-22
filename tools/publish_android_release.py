@@ -1,6 +1,10 @@
-import json, subprocess, urllib.request, urllib.error, hashlib
-from pathlib import Path
 import argparse
+import hashlib
+import json
+import subprocess
+import urllib.error
+import urllib.request
+from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(
@@ -27,7 +31,7 @@ subprocess.run(
     cwd=root,
     check=True,
 )
-for sheet in (root / "android/web/patch-notes").rglob("*.html"):
+for sheet in (root / "android/web/public/patch-notes").rglob("*.html"):
     shipped = (
         root / "releases" / ("web-" + version) / sheet.relative_to(root / "android/web")
     )
@@ -57,7 +61,7 @@ shipped_build = root / "releases" / ("web-" + version) / "official-build.js"
 assert (
     shipped_build.exists()
     and shipped_build.read_bytes()
-    == (root / "android/web/official-build.js").read_bytes()
+    == (root / "android/web/src/generated/official-build.js").read_bytes()
 ), f"{shipped_build} is missing or differs from the signed build: rebuild the release"
 from finalize_releases import finalize
 

@@ -1,10 +1,13 @@
 """Current campaign decks and collection sources; never read retired deck files."""
 
-import content, random
+import random
+
+import content
 
 
 def watch_catalog():
-    import campaign as g, endless
+    import campaign as g
+    import endless
 
     decks = {}
 

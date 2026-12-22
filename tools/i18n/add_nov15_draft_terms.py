@@ -1,4 +1,4 @@
-"""Draft Duels "No relics" rooms (android/web/draft-ui.js, draft-character-select.js and the rooms Worker DraftRegistry,
+"""Draft Duels "No relics" rooms (android/web/src/draft/draft-ui.js, draft-character-select.js and the rooms Worker DraftRegistry,
 user 2026-11-15), all 8 languages. Never overwrites an existing translation, so running it again changes nothing.
 """
 

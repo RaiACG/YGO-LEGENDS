@@ -10,19 +10,27 @@ from contextlib import contextmanager
 
 TAG_DUPLICATE_RELIC_COINS = 50
 
+import json
+import random
+import re
+import uuid
 from copy import deepcopy
-
 from pathlib import Path
 
-import json, random, re, uuid
-
-import campaign as game, storage, content, passives, challenge_levels, shop_rewards, encounters, easy_mode, mod_modes
-
-import cursed_relics, approved_relics as ar
+import approved_relics as ar
+import campaign as game
+import challenge_levels
+import content
+import cursed_relics
+import easy_mode
+import encounters
+import mod_modes
+import passives
+import shop_rewards
+import storage
 
 
 class TagCampaign:
-
     def __init__(
         self,
         characters,
@@ -73,7 +81,6 @@ class TagCampaign:
             raise ValueError("The host has not unlocked this level.")
 
         for seat, character in enumerate(characters):
-
             # Copycat's Randomizer is solo only: randomized cards are made on one device and not shared (random_cards.py).
             variant = (
                 0
@@ -97,7 +104,6 @@ class TagCampaign:
             run["challenge_level"] = level
 
             if level == -1:
-
                 run["lp"] = 8000
 
                 if (
@@ -157,9 +163,7 @@ class TagCampaign:
         self.start_choices()
 
         if not lobby:
-
             for seat in (0, 1):
-
                 with self.scope(seat):
                     storage.record_run_start(self.players[seat])
 
@@ -265,7 +269,6 @@ class TagCampaign:
         live = []
 
         for r in self.shopping.get("banishes") or []:
-
             i = r.get("index")
 
             if (
@@ -290,7 +293,8 @@ class TagCampaign:
 
         run = self.players[seat]
 
-        import relics_dec9b, choice_relics
+        import choice_relics
+        import relics_dec9b
 
         return run.get("challenge_level") != -1 and bool(
             pending(run)
@@ -345,7 +349,6 @@ class TagCampaign:
         other = self.shopping["carts"][1 - seat]
 
         for i in items:
-
             if not 0 <= i < len(shop) or shop[i].get("sold"):
                 raise ValueError("That item is no longer for sale.")
 
@@ -378,7 +381,6 @@ class TagCampaign:
         locks = self.shopping["locks"]
 
         if intent == "buy":
-
             if value.get("cartRev") != self.shopping["cart_rev"]:
                 raise ValueError("The carts changed. Check them and press Buy again.")
 
@@ -404,7 +406,6 @@ class TagCampaign:
         locks[seat] = intent
 
         if intent and locks[1 - seat] == intent:
-
             if intent == "buy":
                 return self.buy_carts()
 
@@ -441,7 +442,6 @@ class TagCampaign:
         expected = [[(shop[i]["kind"], shop[i]["id"]) for i in cart] for cart in carts]
 
         for seat in (0, 1):
-
             if not carts[seat]:
                 continue
 
@@ -523,7 +523,6 @@ class TagCampaign:
         ar.reconcile_turn_order(self.shared)
 
         for run in self.players:
-
             # The team's loop (2026-11-12): Tag runs can loop after the final duel, like solo runs after the champion.
             run.update(
                 loop=self.shared.get("loop", 0), encore_active=False, encore_won=False
@@ -556,7 +555,6 @@ class TagCampaign:
         self.shared["revealed_opponents"] = []
 
         if self.shared["round"] >= content.RUN_LENGTH:
-
             for run in self.players:
                 run["routes"] = []
                 run["opponent"] = None
@@ -577,7 +575,6 @@ class TagCampaign:
         shared = dict(routes=[], route_curses={}, tutorial_variants={})
 
         for seat, run in enumerate(self.players):
-
             if seat and not boss:
                 break
 
@@ -615,7 +612,6 @@ class TagCampaign:
                 min(max(0, count - len(run["routes"])), len(choices)),
                 stall_weights.tier(run),
             ):
-
                 run["routes"].append(opponent)
 
                 variant = (
@@ -650,7 +646,6 @@ class TagCampaign:
                         and run.get("challenge_level", 0) >= 6
                     )
                 ):
-
                     from feedback_update import draw_curses, ritual_curse_block
 
                     run["route_curses"][str(opponent)] = draw_curses(
@@ -689,7 +684,6 @@ class TagCampaign:
         )
 
         for seat, run in enumerate(self.players):
-
             run["routes"] = shared["routes"][:]
             run["route_curses"] = deepcopy(shared["route_curses"])
             run["route_rewards"] = deepcopy(rewards)
@@ -781,7 +775,6 @@ class TagCampaign:
         reward = candidate["route_rewards"][str(new)]
 
         for _ in range(12):
-
             if all(
                 reward["key"] != o.get("key")
                 and reward["pack"] != o.get("pack")
@@ -795,7 +788,6 @@ class TagCampaign:
             )[str(new)]
 
         for run in self.players:
-
             run["routes"] = [new if i == old else i for i in run["routes"]]
 
             run.setdefault("route_curses", {}).pop(str(old), None)
@@ -830,7 +822,6 @@ class TagCampaign:
             run["partner_next_boss"] = deepcopy(partner_boss)
 
         if self.duel and self.duel.get("mode") == "pvp":
-
             run["opponent"] = self.players[1 - seat]["character"]
 
             run["artifacts"] = deepcopy(
@@ -951,7 +942,6 @@ class TagCampaign:
             )
 
         if action == "trade-vote":
-
             if t["status"] != "idle" or type(value.get("ready")) != bool:
                 raise ValueError("The trade has already started.")
 
@@ -964,7 +954,6 @@ class TagCampaign:
             return
 
         if action == "trade-send":
-
             if t["status"] != "select" or t["sent"][seat]:
                 raise ValueError("Your cards have already been submitted.")
 
@@ -1013,7 +1002,6 @@ class TagCampaign:
             self.trade = self.new_trade()
             return
         if action == "trade-ack":
-
             if t["status"] != "received":
                 raise ValueError("Wait until both players have sent their cards.")
 
@@ -1034,13 +1022,10 @@ class TagCampaign:
         outgoing = []
 
         for seat, run in enumerate(self.players):
-
             mods = run.setdefault("card_mods", {})
 
             if run.get("faulty"):
-
                 for i, cid in enumerate(run["pool"]):
-
                     if str(cid) in run["faulty"]:
                         mods.setdefault(str(i), deepcopy(run["faulty"][str(cid)]))
 
@@ -1054,7 +1039,6 @@ class TagCampaign:
             )
 
         for seat, run in enumerate(self.players):
-
             removed = set(t["offers"][seat])
             kept = [i for i in range(len(run["pool"])) if i not in removed]
             remap = {old: new for new, old in enumerate(kept)}
@@ -1071,7 +1055,6 @@ class TagCampaign:
             run["selected"] = [remap[i] for i in run["selected"] if i in remap]
 
             for cid, mod in outgoing[1 - seat]:
-
                 if mod is not None:
                     run["card_mods"][str(len(run["pool"]))] = mod
 
@@ -1109,7 +1092,6 @@ class TagCampaign:
         self.duel["responses"].append(deepcopy(entry))
 
         if entry.get("id"):
-
             # Keep response receipts after the duel ends too. Losing the victory receipt
 
             # must not turn a successful response into a second action after reconnecting.
@@ -1196,7 +1178,6 @@ class TagCampaign:
         offer = self.shared.get("cursed_offer")
 
         if offer and any(k in ar.REMOVED for k in offer["options"]):
-
             with self.scope(0):
                 cursed_relics.create_offer(self.players[0], self.rng)
             self.shared["cursed_offer"] = deepcopy(self.players[0].get("cursed_offer"))
@@ -1212,7 +1193,6 @@ class TagCampaign:
         if self.phase == "draft" and any(
             run.get("reward_rules") != 5 for run in self.players
         ):
-
             rewards = shop_rewards.route_rewards(
                 self.players[0]["routes"], self.rng, self.profiles[0], self.players
             )
@@ -1292,7 +1272,6 @@ class TagCampaign:
         before = self.checkpoint()
 
         try:
-
             result = self.apply(seat, request["action"], request.get("value"))
             self.revision += 1
 
@@ -1304,7 +1283,6 @@ class TagCampaign:
             return deepcopy(receipt)
 
         except Exception:
-
             restored = self.restore(before)
             self.__dict__.update(restored.__dict__)
             raise
@@ -1327,14 +1305,12 @@ class TagCampaign:
         # A player's saved Character settings marks, sent once when the run starts (user, 2026-11-18). Marks already set in
         # this run win, so a resend never undoes a tap.
         if action == "marks":
-
             if not isinstance(value, dict):
                 raise ValueError("Unknown card")
 
             marks = {}
 
             for cid, mark in list(value.items())[:5000]:
-
                 try:
                     cid, mark = int(cid), int(mark)
 
@@ -1349,7 +1325,6 @@ class TagCampaign:
             return
 
         if action == "mark":
-
             try:
                 cid, mark = int(value[0]), int(value[1])
 
@@ -1376,7 +1351,6 @@ class TagCampaign:
             return
 
         if action == "reveal-opponent":
-
             import boss_selection
 
             if self.phase != "draft":
@@ -1390,7 +1364,6 @@ class TagCampaign:
             return cost
 
         if action == "boss-reroll":
-
             import boss_selection
 
             if self.phase != "draft" or (self.shared["round"] + 1) % 3:
@@ -1428,7 +1401,6 @@ class TagCampaign:
             return dict(cost=cost, old=old, new=new)
 
         if action == "peek-deck":
-
             if not ar.has(run, "deck_spyglass") or int(value) not in run["routes"]:
                 raise ValueError("Deck Spyglass is required.")
 
@@ -1472,7 +1444,6 @@ class TagCampaign:
                 self.next_loop()
             return
         if action in ("finale-vote", "finale-skip"):
-
             if self.phase != "complete" or self.finale["status"] != "available":
                 raise ValueError("The optional final duel is not available.")
 
@@ -1492,7 +1463,6 @@ class TagCampaign:
             return
 
         if action == "finale-mode":
-
             if self.phase != "complete" or self.finale["status"] != "choosing":
                 raise ValueError("Choose a mode after both players agree to duel.")
 
@@ -1504,7 +1474,6 @@ class TagCampaign:
             votes = self.finale["mode_votes"]
 
             if all(votes):
-
                 if votes[0] == votes[1]:
                     self.choose_finale_mode(votes[0])
 
@@ -1514,7 +1483,6 @@ class TagCampaign:
             return
 
         if action == "finale-resolve":
-
             if (
                 seat != 0
                 or self.phase != "complete"
@@ -1527,7 +1495,6 @@ class TagCampaign:
             return
 
         if action == "finale-pick":
-
             f = self.finale
 
             if (
@@ -1550,26 +1517,22 @@ class TagCampaign:
             return
 
         if self.phase == "lobby":
-
             if action != "start" or seat != 0:
                 raise ValueError("Only the host can start the run.")
 
             self.phase = "draft"
 
             for player in (0, 1):
-
                 with self.scope(player):
                     storage.record_run_start(self.players[player])
 
             return
 
         if action in ("cursed-choose", "cursed-reroll", "cursed-skip"):
-
             if self.phase != "shop" or seat != 0:
                 raise ValueError("The host chooses the shared boss relic.")
 
             with self.scope(seat):
-
                 if action == "cursed-choose":
                     cursed_relics.choose(run, value, self.rng)
 
@@ -1592,11 +1555,9 @@ class TagCampaign:
             return
 
         if action in ("reward-reroll", "reward-accept"):
-
             import reward_slots
 
             if action == "reward-accept":
-
                 reward_slots.accept(run, value)
 
                 with self.scope(seat):
@@ -1634,7 +1595,6 @@ class TagCampaign:
             return result
 
         if action == "shop-cart":
-
             self.require_shop(run)
             self.shopping["carts"][seat] = self.valid_cart(seat, value)
             self.shopping["cart_rev"] += 1
@@ -1736,7 +1696,6 @@ class TagCampaign:
             return result
 
         if action == "choose-monster-type":
-
             from feedback_update import choose_type
 
             if self.phase != "shop":
@@ -1758,7 +1717,6 @@ class TagCampaign:
             return
 
         if action == "golden-card":
-
             from golden_cards import choose
 
             choose(run, value)
@@ -1769,7 +1727,6 @@ class TagCampaign:
 
         # Lucky Loot's pick (relics_dec9b, 2026-12-09); Set It Up is never offered in Tag.
         if action == "relic-card":
-
             import relics_dec9b
 
             # Copycat Mirror's relic for the next Duel (relics_dec10_b, user Dec 11) comes the same way.
@@ -1793,15 +1750,12 @@ class TagCampaign:
             "name-change",
             "weight-pick",
         ):
-
             import choice_relics
 
             other = self.players[1 - seat]
 
             with self.scope(seat):
-
                 if action == "relic-pick":
-
                     key = choice_relics.choose_relic(run, str(value), self.rng)
 
                     for field in (
@@ -1826,7 +1780,6 @@ class TagCampaign:
                     other["name_changes"] = list(run["name_changes"])
 
                 else:
-
                     field = (
                         choice_relics.WEIGHTED[run["weight_picks"][0]][0]
                         if run.get("weight_picks")
@@ -1840,7 +1793,6 @@ class TagCampaign:
 
             # The teammate's own Relic Picker offer never keeps a relic the team now has.
             if action == "relic-pick":
-
                 with self.scope(1 - seat):
                     choice_relics.relic_gained(other, key, self.rng)
 
@@ -1849,7 +1801,6 @@ class TagCampaign:
 
         # The deck editor opens from the shop as well (user, 2026-11-08). The duel uses the deck locked in at opponent select.
         if action == "deck" and self.phase == "shop":
-
             if content.fixed_deck(run):
                 raise ValueError("This character uses a fixed deck.")
 
@@ -1880,7 +1831,6 @@ class TagCampaign:
             return
 
         if action == "deck":
-
             if content.fixed_deck(run):
                 raise ValueError("This character uses a fixed deck.")
 
@@ -1896,14 +1846,12 @@ class TagCampaign:
             return
 
         if action == "choose":
-
             if value not in run["routes"]:
                 raise ValueError("Choose an offered opponent.")
 
             run["opponent"] = value
 
             with self.scope(seat):
-
                 if content.CHARACTERS[run["character"]].get("copycat"):
                     game.copy_deck(run, self.rng)
 
@@ -1913,13 +1861,11 @@ class TagCampaign:
             return
 
         if action == "ready":
-
             # Commit the final local draft atomically; intermediate edits never travel.
 
             self.ready[seat] = False
 
             if value is not None:
-
                 if not isinstance(value, dict):
                     raise ValueError("Invalid final deck.")
 
@@ -1963,13 +1909,11 @@ class TagCampaign:
         import reward_slots
 
         for seat, run in enumerate(self.players):
-
             # A deck choice left open by an older room (saved before reward_waiting) takes the first offered deck, so the duel
             # starts instead of refusing both players.
             reward_slots.settle(run)
 
             with self.scope(seat):
-
                 game.prepare_duel(run, self.rng)
                 lua = (game.RUNTIME / "puzzles/shadow-run.lua").read_text(
                     encoding="utf8"
@@ -2062,7 +2006,6 @@ class TagCampaign:
             self.finale["status"] = "drafting"
 
         else:
-
             self.finale["picks"] = [pool[:], pool[:]] if mode == "all" else [[], []]
 
             self.prepare_finale()
@@ -2120,7 +2063,6 @@ class TagCampaign:
         runs = deepcopy(self.players)
 
         for run in runs:
-
             pairs = [(i, run["pool"][i]) for i in sorted(run["selected"])]
 
             main = [x for x in pairs if not game.is_extra(x[1])]
@@ -2138,11 +2080,8 @@ class TagCampaign:
             run["duel_modifications"] = []
 
             for location, items in [("DECK", main), ("EXTRA", extra)]:
-
                 for sequence, (i, cid) in enumerate(items):
-
                     if str(i) in run.get("card_mods", {}):
-
                         mod = run["card_mods"][str(i)]
                         a, d = mod[:2]
                         card = game.BY_ID[cid]
@@ -2169,9 +2108,7 @@ class TagCampaign:
         originals = deepcopy(decks)
 
         for seat, run in enumerate(runs):
-
             if content.CHARACTERS[run["character"]].get("copycat"):
-
                 decks[seat] = deepcopy(originals[1 - seat])
                 decks[seat]["main"].append(game.BY_NAME["Copycat"]["id"])
                 self.rng.shuffle(decks[seat]["main"])
@@ -2182,7 +2119,6 @@ class TagCampaign:
         seen = []
 
         for seat, run in enumerate(runs):
-
             artifacts = self.finale.get(
                 "picks", [self.shared["artifacts"][:], self.shared["artifacts"][:]]
             )[seat][:]
@@ -2321,7 +2257,6 @@ class TagCampaign:
             raise ValueError("No active tag duel.")
 
         if self.duel and self.duel.get("mode") == "pvp":
-
             self.finale.update(
                 status="finished", winner=winner if winner in (0, 1) else None
             )
@@ -2364,7 +2299,6 @@ class TagCampaign:
         )
 
         for seat, run in enumerate(self.players):
-
             run["blocked_cursed"] = (
                 [] if burden_allowed else ["cursed_collectors_burden"]
             )
@@ -2424,8 +2358,6 @@ class TagCampaign:
         # finish_duel saved each player's history row before the team's coins, LP and relics came from the host.
 
         if self.phase in ("complete", "gameover"):
-
             for seat, run in enumerate(self.players):
-
                 with self.scope(seat):
                     storage.archive_run(run)

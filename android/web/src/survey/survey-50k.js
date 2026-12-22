@@ -13,10 +13,10 @@
 // Closed for the results reveal (user, 2026-12-12: "a higher or lower minigame based on the results of this survey for
 // the next update as a part of the reveal of who won what"): a "results are in" popup opens once on the main menu, and
 // the bell card offers the Higher or Lower minigame and the results (survey-50k-results.js, loaded only when opened).
-import { currentLanguage, t as translate, foldSearch } from "./i18n.js";
-import { servers } from "./servers.js";
-import { relicImage } from "./ui-art.js";
-import { COLLECTOR_MENU_CARD } from "./collector-roster.js";
+import { currentLanguage, t as translate, foldSearch } from "../core/i18n.js";
+import { servers } from "../core/servers.js";
+import { relicImage } from "../cosmetics/ui-art.js";
+import { COLLECTOR_MENU_CARD } from "../collector/collector-roster.js";
 export const SURVEY_ID = "50k-2026";
 const SEEN = "ygo-survey-50k-seen",
   DRAFT = "ygo-survey-50k-draft",

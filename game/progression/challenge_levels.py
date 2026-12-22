@@ -28,7 +28,7 @@ def highest(profile, character):
 # Shared Challenge Level starts (user, 2026-11-26): once 3 different characters have beaten Level X, every character can
 # start at X, up to 5 (Level 6 is never shared). This only unlocks levels: character_levels still holds each character's
 # own clears, which the roster colours, "Completed" marks, sleeves and alternates read (user: colours change only when that
-# character beats a run). android/web/difficulty-preference.js sharedStart mirrors this.
+# character beats a run). android/web/src/campaign/difficulty-preference.js sharedStart mirrors this.
 SHARED_CHARACTERS, SHARED_CAP = 3, 5
 
 
@@ -75,7 +75,7 @@ def award(profile, run):
     new = max(before, level)
     levels = profile.setdefault("character_levels", {})
     levels[str(run["character"])] = new
-    # Level 6 cleared for the first time: this character's card sleeve (android/web/sleeves.js).
+    # Level 6 cleared for the first time: this character's card sleeve (android/web/src/cosmetics/sleeves.js).
     if new >= 6 > before:
         run["sleeve_unlocked"] = True
     if new > before and new + 1 <= top():
@@ -166,8 +166,8 @@ def active_modifiers(run):
                 kind="level", name="LVL " + str(level), description=DESCRIPTIONS[level]
             )
         )
-    from feedback_update import opponent_relic
     from content import ARTIFACTS
+    from feedback_update import opponent_relic
 
     key = opponent_relic(run)
     copied = run.get("mirrored_relics", []) if "relic_mirror" in keys else []

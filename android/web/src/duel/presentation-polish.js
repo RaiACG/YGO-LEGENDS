@@ -1,10 +1,10 @@
-import { counterTick, stopCounterAudio } from "./counter-audio.js";
-import { coinLabel } from "./coin-label.js";
+import { counterTick, stopCounterAudio } from "../audio/counter-audio.js";
+import { coinLabel } from "../shop/coin-label.js";
 import { lpDanger, lpGhost, statPop, defeatVoice } from "./juice.js";
 // The LP count shows ∞ once a player reaches the 10,000,000 LP cap (lp-cap.js, 2026-11-23).
-import { lpText } from "./lp-cap.js";
+import { lpText } from "../engine/lp-cap.js";
 // ATK and DEF show ∞ at the 1,000,000 cap (stat-cap.js, 2026-12-01).
-import { statText, STAT_CAP } from "./stat-cap.js";
+import { statText, STAT_CAP } from "../engine/stat-cap.js";
 // Finite, shared animation scheduler; detached nodes never retain a frame loop.
 const jobs = new Map(),
   duels = new WeakMap();

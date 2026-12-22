@@ -9,7 +9,11 @@ Usage: python tools/add_nov23_toon_cards.py <mycard locales dir> <art dir>
 Never overwrites an existing card, translation or picture; re-running changes nothing.
 """
 
-import json, runpy, shutil, sqlite3, sys
+import json
+import runpy
+import shutil
+import sqlite3
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,7 +67,9 @@ def kind(typ):
         return (
             "Toon Monster"
             if typ & 0x400000
-            else "Effect Monster" if typ & 32 else "Normal Monster"
+            else "Effect Monster"
+            if typ & 32
+            else "Normal Monster"
         )
     return "Spell Card" if typ & 2 else "Trap Card"
 

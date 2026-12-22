@@ -8,7 +8,9 @@ Each relic text builds on its existing translation (one clause replaced, asserte
 Existing translations are never overwritten; running it again changes nothing. Then rebuilds the language bundles.
 """
 
-import json, runpy, sys
+import json
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

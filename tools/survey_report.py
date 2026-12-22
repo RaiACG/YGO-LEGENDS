@@ -12,10 +12,17 @@ D:/Codex Exports/Survey/<time>/survey-report.html plus the CSV it was built from
 and relic art, so it opens offline and can be sent as one file. It holds players' free-text wishes: keep it private.
 """
 
-import base64, csv, io, json, re, sys, urllib.request
+import base64
+import csv
+import io
+import json
+import re
+import sys
+import urllib.request
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
+
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -230,9 +237,9 @@ def download():
             "No survey token: set $env:YGO_SURVEY_ADMIN_TOKEN or write it to multiplayer/global-stats/.admin-token."
         )
     url = (
-        json.loads((WEB / "multiplayer-config.json").read_text(encoding="utf8"))[
-            "statsUrl"
-        ]
+        json.loads(
+            (WEB / "public" / "multiplayer-config.json").read_text(encoding="utf8")
+        )["statsUrl"]
         + SURVEY["route"]
     )
     request = urllib.request.Request(
@@ -263,11 +270,13 @@ def thumb(path, size=96):
 
 def art_index():
     """English answer name -> image file, the same pictures the survey tiles show."""
-    content = json.loads((WEB / "content.json").read_text(encoding="utf8"))
+    content = json.loads((WEB / "public" / "content.json").read_text(encoding="utf8"))
     files = {}
     for person in content.get("characters", []):
         if person.get("sprite"):
-            files.setdefault(person["name"], WEB / "assets" / person["sprite"])
+            files.setdefault(
+                person["name"], WEB / "public" / "assets" / person["sprite"]
+            )
     for key, row in content.get("artifacts", {}).items():
         art = (content.get("artifactInfo", {}).get(key) or {}).get("art")
         if art:
@@ -282,7 +291,7 @@ def art_index():
         ("Draft Duels", 3549275),
         ("Ultimate Collector", 17375316),
     ):
-        files[name] = WEB / f"assets/menu/{code}.jpg"
+        files[name] = WEB / "public" / f"assets/menu/{code}.jpg"
     return files
 
 
@@ -385,7 +394,7 @@ def main():
         (out.parent / SURVEY["csv"]).write_text(text, encoding="utf-8-sig")
     out.write_text(build(text), encoding="utf8")
     print(
-        f"Wrote {out} ({len(list(csv.DictReader(io.StringIO(text.lstrip(chr(0xfeff))))))} answers)"
+        f"Wrote {out} ({len(list(csv.DictReader(io.StringIO(text.lstrip(chr(0xFEFF))))))} answers)"
     )
 
 

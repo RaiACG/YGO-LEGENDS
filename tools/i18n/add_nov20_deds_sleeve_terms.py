@@ -4,7 +4,8 @@ translated too. Card names inside a sentence come from each language's official 
 duelist names from the UI table. Existing translations are never overwritten; safe to run again.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -666,7 +667,7 @@ def main():
     pool = {
         c["name"]
         for c in json.loads(
-            (ROOT / "android/web/content.json").read_text(encoding="utf-8-sig")
+            (ROOT / "android/web/public/content.json").read_text(encoding="utf-8-sig")
         )["cards"]
     }
     catalog_path = ROOT / "data/i18n/catalog.json"

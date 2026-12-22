@@ -1,10 +1,11 @@
-"""Dec 15 (deck builder rework): the filter bar every deck editor shares (android/web/deck-bar.js, deck-filters.js) and the
-new Duel Look "Paper & Ink" (android/web/display-options.js; plain "Paper" is already the rock-paper-scissors word).
+"""Dec 15 (deck builder rework): the filter bar every deck editor shares (android/web/src/deck/deck-bar.js, deck-filters.js) and the
+new Duel Look "Paper & Ink" (android/web/src/ui/display-options.js; plain "Paper" is already the rock-paper-scissors word).
 
 After this, run tools/i18n/build_bundles.py. Existing translations are never overwritten. Re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

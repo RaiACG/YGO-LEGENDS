@@ -8,12 +8,21 @@ without buying, so the "skipped" rule shows. Prints, per relic, the chance it is
 (weighted) slots, plus how much of the offer goes to relics with and without weight givers. Never touches saves/.
 """
 
-import argparse, copy, json, random, sys, tempfile
+import argparse
+import copy
+import json
+import random
+import sys
+import tempfile
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 
 
 def main():
@@ -44,7 +53,9 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--json")
     a = ap.parse_args()
-    import campaign as g, storage, archetype_relics as arc
+    import archetype_relics as arc
+    import campaign as g
+    import storage
     from content import ARTIFACTS, PLAYABLE_IDS
 
     (ROOT / "temp").mkdir(exist_ok=True)
@@ -87,12 +98,12 @@ def main():
         print(f"{'relic':28} {'any slot':>9} {'slots 1-2':>9}  giver")
         for k in rows[: a.top]:
             print(
-                f"{ARTIFACTS[k][0][:28]:28} {offered[k]/shops:9.1%} {weighted[k]/shops:9.1%}  {'yes' if probe.get(k) else ''}"
+                f"{ARTIFACTS[k][0][:28]:28} {offered[k] / shops:9.1%} {weighted[k] / shops:9.1%}  {'yes' if probe.get(k) else ''}"
             )
         total = sum(offered.values())
         plain = sum(v for k, v in offered.items() if not probe.get(k))
         print(
-            f"\n{len(offered)} different relics offered; relics without weight givers got {plain/total:.1%} of all relic slots "
+            f"\n{len(offered)} different relics offered; relics without weight givers got {plain / total:.1%} of all relic slots "
             f"({sum(1 for k in offered if not probe.get(k))} of {len(offered)} relics)"
         )
         if a.json:
@@ -110,7 +121,8 @@ def offer_split(run, arc):
 
     if hasattr(arc, "offer_weights"):
         return {k: v[2] for k, v in arc.offer_weights(list(ARTIFACTS), run).items()}
-    import relic_affinity, shop_rewards
+    import relic_affinity
+    import shop_rewards
 
     mapped = set().union(*shop_rewards.CATEGORY_RELICS.values())
     return {

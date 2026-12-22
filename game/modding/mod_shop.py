@@ -63,7 +63,7 @@ def packs_loaded(content):
     """Checks the packs' own fields once the characters exist (mod_hooks.content_loaded)."""
     PACK_CHARACTERS.clear()
     for p in content.PACKS:
-        where = f'The pack {p.get("name") or p["id"]}'
+        where = f"The pack {p.get('name') or p['id']}"
         if p.get("characters"):
             PACK_CHARACTERS[p["id"]] = _refs(p["characters"], where)
         try:
@@ -120,7 +120,9 @@ def _rarity(p, cid):
 
 def open_pack(p, rng=random, profile=None):
     """A pack with "slots" or "cards_per_pack" (campaign_expansion.open_pack hands it here)."""
-    import campaign as g, card_rarity, unlocks
+    import campaign as g
+    import card_rarity
+    import unlocks
 
     allowed = lambda cid: cid in g.BY_ID and unlocks.card_allowed(g.BY_ID[cid], profile)
     common = [c for c in p.get("common", []) if allowed(c)]
@@ -232,7 +234,8 @@ def pack_odds(p, profile, trials=1200):
 # ---- Relics -----------------------------------------------------------------------------------------------------------
 def relics_loaded(content, entries):
     """relics.json fields for the shop (mod_hooks.relics_reloaded calls this at its end)."""
-    import archetype_relics, mod_unlocks
+    import archetype_relics
+    import mod_unlocks
 
     NEVER_FOR.clear()
     LEVELS.clear()

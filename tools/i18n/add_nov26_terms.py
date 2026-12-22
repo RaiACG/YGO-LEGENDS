@@ -2,7 +2,8 @@
 Changer's Toon sentence (made from the existing relic translation). Never overwrites an existing translation.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

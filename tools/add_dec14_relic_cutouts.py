@@ -48,7 +48,9 @@ ALL = {**NORI, **DEDS}
 
 
 def main(images):
-    import json, urllib.parse
+    import json
+    import urllib.parse
+
     from safe_write import write_bytes
 
     content, campaign = dec13.content, dec13.campaign
@@ -78,10 +80,12 @@ def main(images):
 
 def relink():
     """Old patch notes point to the cutout instead of the removed crop. The sheets' source is data/patch-notes (the
-    build copies it into android/web/patch-notes), so both are fixed; the Dec 13 script only fixed the copy, and the
+    build copies it into android/web/public/patch-notes), so both are fixed; the Dec 13 script only fixed the copy, and the
     0.2.61 build brought its 0.2.42 link to Living Traps' removed crop back. Safe to run again.
     """
-    import json, urllib.parse
+    import json
+    import urllib.parse
+
     from safe_write import write_bytes
 
     custom = json.loads(
@@ -89,7 +93,7 @@ def relink():
     )
     for cid, (key, _) in {**dec13.NORI, **ALL}.items():
         link = "relics/" + urllib.parse.quote(custom[key])
-        for folder in ("data/patch-notes", "android/web/patch-notes"):
+        for folder in ("data/patch-notes", "android/web/public/patch-notes"):
             for page in (ROOT / folder).rglob("*.html"):
                 s = page.read_text(encoding="utf8")
                 if f"relics/{cid}.jpg" in s:

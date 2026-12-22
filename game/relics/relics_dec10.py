@@ -3,7 +3,7 @@ Recipes are secret: never in patch notes or in-game.
 
 Doomsday Clock (#1, option B): Ominous Clock + Fire Extinguisher. The clock starts at 300 and grows by 100 each time it
 deals damage; the first effect damage you would take each turn is stopped and added to the clock's next strike.
-Art: Barrel Behind the Door, a card no other relic uses (tools/test_relics_dec10.py checks it).
+Art: Barrel Behind the Door, a card no other relic uses (_legacy/tests/game/test_relics_dec10.py checks it).
 
 Dec 11 picks from the 3-4 piece sheet (#30B Retribution Ward, #35B Royal Guard, #36B Copycat Mirror, #37A Spell Ambush,
 #38 Thousand-Hand Rite, #45A Sudden Death, #47B Destiny Draw), with the user's changes: rows below, scripts in PARTS.

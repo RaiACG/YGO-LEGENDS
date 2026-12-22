@@ -1,13 +1,21 @@
-import variant_relics
 import challenge_levels
 import easy_mode
 import mod_modes
 import run_timeline
+import variant_relics
 
 """Nine-duel progression and persistent profile integration."""
-import random, uuid, json, time
-import shop_rewards, card_rarity, archetype_relics, relic_affinity, mod_hooks
+import json
+import random
+import time
+import uuid
 from collections import Counter
+
+import archetype_relics
+import card_rarity
+import mod_hooks
+import relic_affinity
+import shop_rewards
 
 # Coins to banish a relic from the shop for the rest of the run (user, 2026-11-24). Since 2026-11-25 the first banish costs 20
 # and each banish this run adds 10, up to 60 (Tag: the team's shared banish list, like its shared shop and coins).
@@ -22,12 +30,16 @@ def banish_price(run):
     )
 
 
-import storage
-from content import *
-import passives, unlocks, encounters, endless
-import cursed_relics, approved_relics as ar
-import relic_fusions
+import approved_relics as ar
+import cursed_relics
+import encounters
+import endless
+import passives
 import random_cards
+import relic_fusions
+import storage
+import unlocks
+from content import *
 
 BOUNTY_OBJECTIVES = (
     {
@@ -159,12 +171,14 @@ GATE_TRIO = frozenset({25955164, 62340868, 98434877})
 # Relics offered only while the current Deck holds a card they need (by name, so alternate artworks count).
 # "Dark Magician" monsters include the archetype (0x10a2), so Dark Sage counts too (data/card-archetype-rules.json, 2026-11-19).
 DECK_NEEDS = {
-    "magicians_bond": lambda c: bool(c["data"]["type"] & 1)
-    and (
-        "Dark Magician" in c["name"]
-        or any(
-            int(x) & 0xFFF == 0xA2 and int(x) & 0x1000
-            for x in c["data"].get("setcodes", [])
+    "magicians_bond": lambda c: (
+        bool(c["data"]["type"] & 1)
+        and (
+            "Dark Magician" in c["name"]
+            or any(
+                int(x) & 0xFFF == 0xA2 and int(x) & 0x1000
+                for x in c["data"].get("setcodes", [])
+            )
         )
     ),
     "blue_eyes_radiance": lambda c: c["name"] == "Blue-Eyes White Dragon",
@@ -362,7 +376,8 @@ def pack_main_relics(pack_id):
     """Fortune's Favorite's starting relic (Discord Dec 9, Septarium: Mako's packs started with Toon World for 2 Toon cards).
     Only the relics that fit the pack's main archetypes: at least half as many of the pack's cards as the best fit.
     """
-    import campaign as g, archetype_relics
+    import archetype_relics
+    import campaign as g
 
     pack = PACK_BY_ID.get(pack_id) or {}
     cards = [
@@ -674,8 +689,8 @@ def install(g):
             raise ValueError("This booster is still locked. See Collection unlocks.")
         # A card the game does not have (a mod's pack still naming a card the mod removed: Dragunfire's mod, Dec 14, "it stops
         # him from starting a run") is left out instead of stopping the run with a KeyError.
-        known = lambda cid: cid in g.BY_ID and unlocks.card_allowed(
-            g.BY_ID[cid], profile
+        known = lambda cid: (
+            cid in g.BY_ID and unlocks.card_allowed(g.BY_ID[cid], profile)
         )
         common = [cid for cid in p["common"] if known(cid)]
         rare = [cid for cid in p["rare"] if known(cid)]
@@ -1084,11 +1099,13 @@ def install(g):
                     if char.get("copycat") or char.get("engine_deck")
                     else [g.BY_NAME[n]["id"] for n in easy_mode.REMOVAL]
                 ),
-                lambda run, cid: sum(
-                    g.limit_identity(run["pool"][i]) == g.limit_identity(cid)
-                    for i in run["selected"]
-                )
-                < 3,
+                lambda run, cid: (
+                    sum(
+                        g.limit_identity(run["pool"][i]) == g.limit_identity(cid)
+                        for i in run["selected"]
+                    )
+                    < 3
+                ),
             )
         if level >= 4:
             r["lp"] = 4000
@@ -1139,7 +1156,7 @@ def install(g):
             r["starting_relic"] = relic
         # More starting relics from mods (Dennis on Discord, Dec 11; user: "fair point will do"): each rolls like the starting
         # relic, never twice the same. LVL -1 starts with none of them.
-        for extra in ([] if level == -1 else char.get("more_starting_relics") or []):
+        for extra in [] if level == -1 else char.get("more_starting_relics") or []:
             extra = roll(extra, r["artifacts"])
             if extra not in (None, "none") and extra not in r["artifacts"]:
                 r["artifacts"].append(extra)
@@ -1158,11 +1175,13 @@ def install(g):
                 r,
                 mode,
                 g,
-                lambda run, cid: sum(
-                    g.limit_identity(run["pool"][i]) == g.limit_identity(cid)
-                    for i in run["selected"]
-                )
-                < 3,
+                lambda run, cid: (
+                    sum(
+                        g.limit_identity(run["pool"][i]) == g.limit_identity(cid)
+                        for i in run["selected"]
+                    )
+                    < 3
+                ),
                 fixed=bool(char.get("copycat") or char.get("engine_deck")),
             )
         # A mod's run timeline (its mode's, or the mods' default; run_timeline.py) sets the run's duels from here on.
@@ -1200,8 +1219,8 @@ def install(g):
         """Curses this boss never rolls, judged on the deck it will play (a fallen collector's, in loops)."""
         if run.get("challenge_level", 0) >= 2:
             return set()
-        from feedback_update import ritual_curse_block
         import fallen_collectors
+        from feedback_update import ritual_curse_block
 
         fallen = fallen_collectors.opponent(run, opponent)
         try:
@@ -1404,7 +1423,7 @@ def install(g):
         if run["stage"] in ("shop", "draft"):
             mod_events.route_moment(run, "opponent_chosen", rng)
         number = run["round"] + 1
-        from feedback_update import draw_curses, dedupe_curses, require_type_choice
+        from feedback_update import dedupe_curses, draw_curses, require_type_choice
 
         require_type_choice(run)
         persistent = run.get("challenge_level", 0) >= 6
@@ -1481,7 +1500,7 @@ def install(g):
             and "relic_seal" not in run["curses"]
         ):
             run["charmed_curse"] = random.Random(
-                f"{run.get('started_at')}:{run.get('loop',0)}:{run['round']}"
+                f"{run.get('started_at')}:{run.get('loop', 0)}:{run['round']}"
             ).choice(run["curses"])
             run["curses"].remove(run["charmed_curse"])
         else:
@@ -1493,7 +1512,7 @@ def install(g):
             and "relic_seal" not in run["curses"]
         ):
             run["guarded_curses"] = random.Random(
-                f"{run.get('started_at')}:{run.get('loop',0)}:{run['round']}:royal"
+                f"{run.get('started_at')}:{run.get('loop', 0)}:{run['round']}:royal"
             ).sample(run["curses"], min(2, len(run["curses"])))
             for curse in run["guarded_curses"]:
                 run["curses"].remove(curse)
@@ -1717,7 +1736,9 @@ def install(g):
             request["cpu_tier"] = (
                 4
                 if run.get("loop")
-                else 0 if deck_round(run) == 0 else min(3, deck_round(run) // 3 + 1)
+                else 0
+                if deck_round(run) == 0
+                else min(3, deck_round(run) // 3 + 1)
             )
         from feedback_update import opponent_relic
 
@@ -1921,7 +1942,7 @@ def install(g):
             tally["Glass Treasury"] = bonus
             total += bonus
             notes["Glass Treasury"] = [
-                f'+{round((1.25**ar.copies(run,"cursed_glass_treasury")-1)*100)}%',
+                f"+{round((1.25 ** ar.copies(run, 'cursed_glass_treasury') - 1) * 100)}%",
                 "",
             ]
         # Speed Duelist (shadow relic, 2026-12-09): x2 by turn 8, x0.5 after turn 12, each copy.
@@ -1991,7 +2012,8 @@ def install(g):
         return {k: v for k, v in tally.items() if v}, total
 
     def update_profile(run, won=False):
-        import achievement_model, character_variants
+        import achievement_model
+        import character_variants
 
         # Easy runs never touch the profile: no achievement progress, unlocks, levels, sleeves or records (easy_mode.py).
         # So do mod modes with "unlocks": false, and Easy unless a mod tunes it (mod_modes.no_progress); a mod mode's own
@@ -2402,7 +2424,9 @@ def install(g):
                 for _a in (
                     dict.fromkeys(_surgery)
                     if _surgery
-                    else [_c.get("attribute")] if _c.get("attribute") else []
+                    else [_c.get("attribute")]
+                    if _c.get("attribute")
+                    else []
                 ):
                     _attrs[_a] = _attrs.get(_a, 0) + 1
             _orb = {
@@ -2823,9 +2847,12 @@ def install(g):
         lens_count = ar.copies(run, "prospector_lens")
         if lens_count:
             # The same cards the shop shows with the ultra rare finish (shop-ultra.js).
-            is_ultra = lambda c: c["id"] in card_rarity.ULTRA or any(
-                str(printing.get("rarity", "")) == "Ultra Rare"
-                for printing in c.get("sets", [])
+            is_ultra = lambda c: (
+                c["id"] in card_rarity.ULTRA
+                or any(
+                    str(printing.get("rarity", "")) == "Ultra Rare"
+                    for printing in c.get("sets", [])
+                )
             )
             ultra_pool = [c for c in eligible if is_ultra(c)]
             ultra_bonus = stock_sample(
@@ -2852,10 +2879,12 @@ def install(g):
                 "archfiend_contract",
                 (
                     relic_stock(
-                        lambda c: "archfiend" in c["name"].lower()
-                        or any(
-                            int(code) & 0xFFF == 0x45
-                            for code in c.get("data", {}).get("setcodes", [])
+                        lambda c: (
+                            "archfiend" in c["name"].lower()
+                            or any(
+                                int(code) & 0xFFF == 0x45
+                                for code in c.get("data", {}).get("setcodes", [])
+                            )
                         ),
                         "archfiend",
                     )
@@ -2867,8 +2896,9 @@ def install(g):
                 "toon_world",
                 (
                     relic_stock(
-                        lambda c: "toon" in c["name"].lower()
-                        or c["name"] == "Comic Hand",
+                        lambda c: (
+                            "toon" in c["name"].lower() or c["name"] == "Comic Hand"
+                        ),
                         "toon",
                     )
                     if "toon_world" in _arts
@@ -3440,8 +3470,8 @@ def install(g):
         """Add a relic and run its on-acquire effects; returns any cards it grants."""
         import choice_relics
 
-        _price_mod = lambda: max(0, 1 - amount(run, "discount") / 100) * ar.price_mult(
-            run
+        _price_mod = lambda: (
+            max(0, 1 - amount(run, "discount") / 100) * ar.price_mult(run)
         )
         _pre_mod = _price_mod()
         obtained = []
@@ -3541,7 +3571,7 @@ def install(g):
     def roll_misprints(run, obtained, base, rng=random):
         if not owns(run, "faulty_printer"):
             return []
-        from feedback_update import RACE_VALUES, ATTRIBUTE_VALUES
+        from feedback_update import ATTRIBUTE_VALUES, RACE_VALUES
 
         _chance = amount(run, "faulty") / 100
         _faulty = run.setdefault("card_mods", {})

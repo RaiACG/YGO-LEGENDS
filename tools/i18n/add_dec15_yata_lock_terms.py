@@ -1,12 +1,13 @@
 """Dec 15 (Discord: LittleFadeleaf, Xaddgx): the CPU surrenders after 3 turns under a Yata-Garasu lock
-(android/web/yata-lock.js) and the hidden coin feat for it (duel_rewards.SECRET 'yata_lock'). The feat's label and hint
+(android/web/src/ai/yata-lock.js) and the hidden coin feat for it (duel_rewards.SECRET 'yata_lock'). The feat's label and hint
 show only in the shop's Coin scorecard once found. Card names follow each language's card table.
 
 After this, run tools/i18n/build_bundles.py. Existing translations are never overwritten. Re-running changes nothing.
 
   python tools/i18n/add_dec15_yata_lock_terms.py [game folder]"""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

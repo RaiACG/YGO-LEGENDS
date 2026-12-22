@@ -58,7 +58,7 @@ const jobs = [
     if (req.url === "/") {
       res.setHeader("Content-Type", "text/html");
       res.end(
-        `<style>@font-face{font-family:Bebas;src:url(/android/web/assets/fonts/BebasNeue-Regular.ttf)}${css}</style><div id="stage"></div>`,
+        `<style>@font-face{font-family:Bebas;src:url(/android/web/public/assets/fonts/BebasNeue-Regular.ttf)}${css}</style><div id="stage"></div>`,
       );
       return;
     }

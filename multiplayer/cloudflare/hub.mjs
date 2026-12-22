@@ -1,4 +1,4 @@
-import { ALLOWANCES } from "../../android/web/collector-rules.js";
+import { ALLOWANCES } from "../../android/web/src/collector/collector-rules.js";
 // Per-room WebSocket hubs. One socket per player replaces signalling polls and Draft/Collector polls: a connect is
 // one Worker request, idle sockets hibernate, and the runtime answers "ping" without waking the object.
 const reply = (status, data) =>
@@ -436,7 +436,7 @@ export const TURN_TIME = 180000,
 // A player may ask for PAUSES per match; the opponent must accept within PAUSE_ASK. A pause freezes the turn clock
 // and the disconnect allowance for up to PAUSE_TIME and ends early when its asker resumes or makes a play. Asking is
 // capped by PAUSE_ASKS and PAUSE_RETRY so declined asks cannot be spammed. Draft rooms keep the old clock.
-// Online chat limits, the same as android/web/chat-core.js (android/test_online_chat_nov30.mjs compares the two).
+// Online chat limits, the same as android/web/src/multiplayer/chat-core.js (_legacy/tests/android/test_online_chat_nov30.mjs compares the two).
 export const CHAT_MAX = 200,
   CHAT_HISTORY = 30,
   CHAT_EVERY = 1500,

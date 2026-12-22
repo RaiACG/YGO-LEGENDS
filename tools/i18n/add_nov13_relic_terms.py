@@ -1,11 +1,12 @@
 """Adds the texts of 2026-11-13 to every language: the reworked Good Spirits, Disturbed Sleep, the three Gadget relics
 (Gadget Gadget is the fusion of the other two) and the Rain of Mercy boss curse with its amplified text.
 
-Card names follow each language's card texts in android/web/i18n (Stronghold the Moving Fortress, the "Gadget"
+Card names follow each language's card texts in android/web/public/i18n (Stronghold the Moving Fortress, the "Gadget"
 archetype, Rain of Mercy). Existing translations are never overwritten. Run once; re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -12,7 +12,7 @@ import {
   validateDraftDeck,
   DECK_TIME_GRACE,
   turnLimitWinner,
-} from "../../android/web/collector-rules.js";
+} from "../../android/web/src/collector/collector-rules.js";
 const { MatchHub, TURN_TIME, DISCONNECT_ALLOWANCE } = await import("./hub.mjs");
 const byId = new Map(cards.map((c) => [c.id, c]));
 function deckOf(pool, n) {

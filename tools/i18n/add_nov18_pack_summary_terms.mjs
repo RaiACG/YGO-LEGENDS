@@ -22,7 +22,7 @@ const LANGS = only
     : ["de", "es", "fr", "it", "ja", "ko", "pt", "zh", "ar"],
   CJK = new Set(["ja", "zh"]);
 const content = JSON.parse(
-  fs.readFileSync(path.join(web, "content.json"), "utf8"),
+  fs.readFileSync(path.join(web, "public", "content.json"), "utf8"),
 );
 const { packSummary } = await import(
   pathToFileURL(path.join(web, "experience-ui.js")).href
@@ -31,7 +31,7 @@ const { allCardsPackDescription } = await import(
   pathToFileURL(path.join(web, "pack-inspection.js")).href
 );
 
-// i18n.js runs as in android/test_i18n.mjs: no DOM, bundles read from disk.
+// i18n.js runs as in _legacy/tests/android/test_i18n.mjs: no DOM, bundles read from disk.
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 Object.defineProperty(globalThis, "navigator", {
   configurable: true,
@@ -58,7 +58,7 @@ globalThis.fetch = async (p) => {
   return {
     ok: true,
     json: async () =>
-      JSON.parse(fs.readFileSync(path.join(web, `i18n/${m[1]}.json`), "utf8")),
+      JSON.parse(fs.readFileSync(path.join(web, "public", `i18n/${m[1]}.json`), "utf8")),
   };
 };
 const i18n = await import(

@@ -1,7 +1,8 @@
 """CPU Action Delay setting (user 2026-11-24): 0–1000 ms added before each CPU action. All 8 languages; never overwrites
 an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -3,9 +3,9 @@
 // the full game: the duel runs in the page on the game's own engine (duel.js MobileDuel), started exactly like a recorded duel
 // (idle-bets-sim.js startDuel: same shuffle, seed and character upgrades). The player is always player 0; the CPU answers its
 // own prompts with the same AI as in watched duels. Nothing here touches the DOM: the screen is idle-bets.js PlayScreen.
-import { M, R, I, B, L } from "./engine.js";
+import { M, R, I, B, L } from "../engine/engine.js";
 import { startDuel } from "./idle-bets-sim.js";
-import { chainWindowAllowed } from "./duel-presentation.js";
+import { chainWindowAllowed } from "../duel/duel-presentation.js";
 export { M, R, I, B, L };
 export { boardRow, frameEvents } from "./idle-bets-sim.js";
 

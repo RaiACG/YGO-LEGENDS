@@ -48,10 +48,10 @@ def description(key, info, previous):
         + ("s." if a != 1 else "."),
         "empty_hand": f"While you have no cards in your hand, monsters you control gain {n(a)} ATK.",
         "solo": f"While you control exactly 1 monster, it gains {n(a)} ATK.",
-        "diversity": f'Monsters you control gain {n(a)} ATK for each different Type among face-up monsters you control (max. {n(p.get("cap",500))}).',
-        "normal_grave": f'Monsters you control gain {n(a)} ATK for each Normal Monster in your GY (max. {n(p.get("cap",600))}).',
+        "diversity": f"Monsters you control gain {n(a)} ATK for each different Type among face-up monsters you control (max. {n(p.get('cap', 500))}).",
+        "normal_grave": f"Monsters you control gain {n(a)} ATK for each Normal Monster in your GY (max. {n(p.get('cap', 600))}).",
         "eclipse": f"While you have both a LIGHT and a DARK monster in your GY, monsters you control gain {n(a)} ATK/DEF.",
-        "dial": f'During your turn, monsters you control gain {n(a)} ATK. During your opponent\'s turn, monsters you control gain {n(p.get("defense",600))} DEF.',
+        "dial": f"During your turn, monsters you control gain {n(a)} ATK. During your opponent's turn, monsters you control gain {n(p.get('defense', 600))} DEF.",
         "underdog": f"While your LP are lower than your opponent's and you control fewer monsters than they do, monsters you control gain {n(a)} ATK.",
         "empty_draw": f"Once per turn, at the start of your End Phase, if you have no cards in your hand, draw {a} card"
         + ("s." if a != 1 else "."),

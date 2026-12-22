@@ -3,7 +3,8 @@ rounded" stayed English (joelyusj: the extractor took the "{0} / {1}" text for a
 i18n.js translates the line part by part at " · ". Existing translations are never overwritten. Run once; running it
 again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

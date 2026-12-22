@@ -2,7 +2,8 @@
 card's action menu, and the Windows download note in the web "Download the app" window. All 8 languages.
 Existing translations are never overwritten."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

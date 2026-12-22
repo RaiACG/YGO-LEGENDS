@@ -2,8 +2,8 @@
 // CITYDRIVER on Discord, 2026-11-19: in the pack details window the summary's Types, Attributes, archetypes and Support
 // themes are links that show only the pack's cards of that term. The summary and the filter share the rules below, so
 // a term the summary names always finds the cards that made it name the term.
-import { inSet } from "./related-cards.js";
-import { GENRES, CARD_GENRES } from "./card-genres.js";
+import { inSet } from "../cards/related-cards.js";
+import { GENRES, CARD_GENRES } from "../cards/card-genres.js";
 
 // Archetypes by name and text. 'Spirit' and 'Toon' also come from the card type, some from their setcode.
 // The custom Moth LV line (2026-11-23) is not an LV monster: its LV numbers used to label seven packs as LV.

@@ -3,8 +3,8 @@
 // duel screen gets a stand-in engine, the way online PvP's second player does (mobile.js showTagDuel): it shows the side
 // that has to answer now, so the board turns around when the other side acts and that side's hand shows. No CPU plays.
 // Chain windows where the waiting side has nothing to chain pass at once, so the board does not turn for them.
-import { MobileDuel, M, R, L } from "./duel.js";
-import { TagDuel, flipPerspective } from "./tag-duel.js";
+import { MobileDuel, M, R, L } from "../engine/duel.js";
+import { TagDuel, flipPerspective } from "../engine/tag-duel.js";
 
 const ZONES = {
   [L.HAND]: "hand",

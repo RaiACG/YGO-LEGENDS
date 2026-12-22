@@ -27,10 +27,10 @@ FILES = [
     "android/web/content.json",
     "android/web/campaign-files.json",
     "android/web/mobile.js",
-    "android/web/opponent-backgrounds.js",
-    "android/web/run-card.js",
-    "character_progression.py",
-    "endless.py",
+    "android/web/src/cosmetics/opponent-backgrounds.js",
+    "android/web/src/campaign/run-card.js",
+    "game/progression/character_progression.py",
+    "game/run/endless.py",
     "tools/test_obelisk_loop_gate.py",
 ]
 

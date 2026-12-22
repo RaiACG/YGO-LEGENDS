@@ -15,7 +15,7 @@ import {
   draftStarter,
   loadoutStarter,
   dealStarter,
-} from "../../android/web/draft-starters.js";
+} from "../../android/web/src/draft/draft-starters.js";
 const byId = new Map(cards.map((c) => [c.id, c]));
 function deckOf(pool, n) {
   const counts = new Map(),

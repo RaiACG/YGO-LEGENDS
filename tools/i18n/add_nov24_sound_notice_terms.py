@@ -2,7 +2,8 @@
 the game from starting (Linux app, WebKitGTK without GStreamer's plugins). All 8 languages; never overwrites an
 existing translation. Package names stay in English."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

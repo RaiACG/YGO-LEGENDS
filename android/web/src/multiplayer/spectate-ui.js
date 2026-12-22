@@ -16,11 +16,11 @@
 // are doing. Cheap by design: one hub socket (its pings are answered without waking the room), a room refresh only when
 // the phase or the game changes, and the hub caps each room at WATCH_MAX spectators.
 import { HubSocket } from "./hub-socket.js";
-import { TagDuel } from "./tag-duel.js";
+import { TagDuel } from "../engine/tag-duel.js";
 import { decode, TAG_PROTOCOL, tagContentHash } from "./tag-session.js";
-import { replayVersion } from "./replay-version.js";
-import { roomVersion, modsInfo } from "./mod-loader.js";
-import { parseRemote } from "./safe-json.js";
+import { replayVersion } from "../generated/replay-version.js";
+import { roomVersion, modsInfo } from "../mods/mod-loader.js";
+import { parseRemote } from "../core/safe-json.js";
 import {
   duelMap,
   duelOrder,
@@ -28,8 +28,8 @@ import {
   teamOf,
   teamSeats,
   turnLimitWinner,
-} from "./collector-rules.js";
-import { showDuelEmote, clearDuelEmotes } from "./duel-emotes.js";
+} from "../collector/collector-rules.js";
+import { showDuelEmote, clearDuelEmotes } from "../duel/duel-emotes.js";
 import { showAdminText } from "./room-admin.js";
 import { explainOnlineError } from "./online-status.js";
 import {

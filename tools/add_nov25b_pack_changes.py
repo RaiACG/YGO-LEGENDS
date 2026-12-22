@@ -5,7 +5,7 @@
   generic removal"): Fissure, Trap Hole, Dust Tornado, Sakuretsu Armor (common), Mystical Space Typhoon, Mirror Force (rare).
 - Umi leaves Bandit Keith's pack (Hoshigan: a Field Spell that weakens Machines in the Machine duelist's pack).
   Amphibious Bugroth MK-3 leaves with it: its only effect needs "Umi", and character packs must contain every card
-  their cards name (tools/test_character_pack_references.py).
+  their cards name (_legacy/tests/game/test_character_pack_references.py).
 
 Re-running changes nothing. Afterwards regenerate the Draft catalog (tools/build_android.py does it), which means a
 rooms Worker deploy at release.

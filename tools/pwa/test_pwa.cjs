@@ -56,7 +56,7 @@ const fs = require("node:fs");
       if (!invalid) throw Error("Invalid import accepted");
       await webStorage.store(original);
       const meta = await fetch("content.json").then((r) => r.json());
-      const { MobileDuel } = await import("./duel.js");
+      const { MobileDuel } = await import("./src/engine/duel.js");
       const e = await new MobileDuel([
         ...meta.cards,
         ...meta.tokenCards,
@@ -152,7 +152,7 @@ const fs = require("node:fs");
     );
     const offlineDuel = await page.evaluate(async () => {
       const m = await fetch("content.json").then((r) => r.json());
-      const { MobileDuel } = await import("./duel.js");
+      const { MobileDuel } = await import("./src/engine/duel.js");
       const e = await new MobileDuel(m.cards).init();
       e.start(
         Array(40).fill(m.cards.find((c) => c.name === "Sparks").id),

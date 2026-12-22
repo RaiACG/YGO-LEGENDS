@@ -1,7 +1,7 @@
 // Developer room tool route (tools/room-admin). POST /v3/admin with "Authorization: Bearer <ADMIN_TOKEN>", where
 // ADMIN_TOKEN is a Worker secret whose only local copy is the ignored multiplayer/cloudflare/.admin-token. No client
 // ever holds it. Without the secret the route answers 401 to everyone. Body: {mode:'tag'|'draft'|'auto', code, action}.
-import { adminAction } from "../../android/web/room-admin.js";
+import { adminAction } from "../../android/web/src/multiplayer/room-admin.js";
 const json = (status, data) =>
   new Response(JSON.stringify(data), {
     status,

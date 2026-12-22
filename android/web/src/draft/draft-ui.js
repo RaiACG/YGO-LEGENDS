@@ -1,13 +1,13 @@
-import { clearDuelEmotes } from "./duel-emotes.js";
-import { roomCodeControl } from "./room-code.js";
+import { clearDuelEmotes } from "../duel/duel-emotes.js";
+import { roomCodeControl } from "../multiplayer/room-code.js";
 import {
   draftCharacterSelect,
   draftBlocked,
   draftCharacterOpen,
 } from "./draft-character-select.js";
-import { pickRandomCharacter } from "./random-character.js";
-import { CollectorUI } from "./collector-ui.js";
-import { ownedBefore } from "./pack-opening.js";
+import { pickRandomCharacter } from "../multiplayer/random-character.js";
+import { CollectorUI } from "../collector/collector-ui.js";
+import { ownedBefore } from "../packs/pack-opening.js";
 import {
   validateDraftDeck,
   randomAllowance,
@@ -20,16 +20,16 @@ import {
   autoDraftDeck,
   hasTournamentRules,
   tournamentRules,
-} from "./collector-rules.js";
-import { replayVersion } from "./replay-version.js";
-import { roomVersion } from "./mod-loader.js";
-import { relicImage, relicArtwork } from "./ui-art.js";
-import { relicCard } from "./relic-inspect.js";
+} from "../collector/collector-rules.js";
+import { replayVersion } from "../generated/replay-version.js";
+import { roomVersion } from "../mods/mod-loader.js";
+import { relicImage, relicArtwork } from "../cosmetics/ui-art.js";
+import { relicCard } from "../relics/relic-inspect.js";
 import {
   deckKindsMarkup,
   extraDeckMarkup,
   deckTraitsLine,
-} from "./deck-counts.js"; // 50K survey, Dec 10: deckTraitsLine
+} from "../deck/deck-counts.js"; // 50K survey, Dec 10: deckTraitsLine
 import {
   deckOrder,
   deckToolbar,
@@ -38,26 +38,26 @@ import {
   wireDeckToolbar,
   resetDeckFilters,
   updateDeckSplit,
-} from "./deck-editor-view.js";
-import { savedDeckSort, savedDeckStatus } from "./deck-sort-preference.js";
-import { deckReadyFeedback } from "./selection-feedback.js";
-import { saveDeckScroll, restoreDeckScroll } from "./card-search.js";
-import { isExtraDeckCard } from "./extra-deck.js";
-import { frameLevelName } from "./feedback-ui.js";
-import { DECK_TYPE_TABS } from "./deck-editor-view.js";
-import { RANDOM_PACK } from "./random-cards.js";
-import { alternateUnlocked } from "./difficulty-preference.js";
-import { listingBody, listingFields, RoomBrowser } from "./room-list.js";
-import { syncOnlineChat, chatSlot } from "./online-chat.js";
+} from "../deck/deck-editor-view.js";
+import { savedDeckSort, savedDeckStatus } from "../deck/deck-sort-preference.js";
+import { deckReadyFeedback } from "../duel/selection-feedback.js";
+import { saveDeckScroll, restoreDeckScroll } from "../cards/card-search.js";
+import { isExtraDeckCard } from "../engine/extra-deck.js";
+import { frameLevelName } from "../relics/feedback-ui.js";
+import { DECK_TYPE_TABS } from "../deck/deck-editor-view.js";
+import { RANDOM_PACK } from "../cards/random-cards.js";
+import { alternateUnlocked } from "../campaign/difficulty-preference.js";
+import { listingBody, listingFields, RoomBrowser } from "../multiplayer/room-list.js";
+import { syncOnlineChat, chatSlot } from "../multiplayer/online-chat.js";
 import {
   draftStarter,
   loadoutStarter,
   STARTER_RANDOM,
   STARTER_RANDOM_POOL,
 } from "./draft-starters.js";
-import { QuickMatch } from "./quick-match.js";
-import { playRelicFusion } from "./relic-fusion-fx.js";
-import { playUISound } from "./ui-sounds.js";
+import { QuickMatch } from "../multiplayer/quick-match.js";
+import { playRelicFusion } from "../relics/relic-fusion-fx.js";
+import { playUISound } from "../audio/ui-sounds.js";
 // The deck editor works like solo and Tag (Discord 2026-11-13): same sorts, Deck status, split view and ATK/DEF.
 const DRAFT_DECK_SORTS = [
     "Newest",

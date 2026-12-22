@@ -3,8 +3,8 @@
 // time). A locked turn: the CPU reaches its Main Phase 1 with no card in its hand or on its field while its opponent
 // holds or controls Yata-Garasu (it comes back to the hand every End Phase). The third locked turn in a row ends the
 // duel as the CPU's surrender, and a hidden coin feat pays for it (duel_rewards.SECRET 'yata_lock').
-import { L } from "./engine.js";
-import { sleeveMetrics } from "./sleeve-metrics.js";
+import { L } from "../engine/engine.js";
+import { sleeveMetrics } from "../cosmetics/sleeve-metrics.js";
 
 export const YATA_LOCK_TURNS = 3;
 const MAIN1 = 4;

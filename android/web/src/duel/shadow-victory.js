@@ -1,4 +1,4 @@
-import { rewardAudio } from "./reward-slot-audio.js";
+import { rewardAudio } from "../rewards/reward-slot-audio.js";
 let current = null;
 export function clearShadowVictory() {
   current?.();

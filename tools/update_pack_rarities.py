@@ -1,7 +1,8 @@
 """Attach original set-printing rarity labels without changing pull pools or odds."""
 
+import json
+import re
 from pathlib import Path
-import json, re
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -61,7 +62,7 @@ def annotate(packs):
                     rarities.setdefault(str(cid), [])
                     if label not in rarities[str(cid)]:
                         rarities[str(cid)].append(label)
-        fallback = ROOT / f'temp/pack-{pack["code"]}.json'
+        fallback = ROOT / f"temp/pack-{pack['code']}.json"
         if not rarities and fallback.exists():
             text = json.loads(fallback.read_text(encoding="utf8"))
             for match in re.finditer(

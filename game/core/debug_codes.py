@@ -5,7 +5,8 @@ clear. The digits are fixed for each duelist and level and look random, so knowi
 `python -B debug_codes.py` prints the whole list.
 """
 
-import hashlib, re
+import hashlib
+import re
 
 NAMES = {
     0: "yamiyugi",
@@ -91,7 +92,9 @@ def give_relic(run, wanted):
     """Debug (user, 2026-11-19): the debug code "relic:<key or name>" gives the current solo run that relic, as if it had
     been bought or chosen: shadow relics are marked as cursed and fusions happen as usual. Keys (cursed_spell_sanctuary)
     and names (Spell Sanctuary) both work, ignoring case and spaces at the ends."""
-    import content, approved_relics as ar, relic_fusions
+    import approved_relics as ar
+    import content
+    import relic_fusions
 
     if not run:
         raise ValueError("Start a run first.")
@@ -127,8 +130,9 @@ def cheat_run(run, action):
     """Cheat mode (testing code "wieniehutjunior", user 2026-11-28): the room tool's run actions (room-admin.js kinds) on the
     current solo run: coins, run LP, relics, curses and cards for the pool. The Tag host uses TagCampaign.admin instead.
     """
-    import content, approved_relics as ar
+    import approved_relics as ar
     import campaign as game
+    import content
 
     if not run:
         raise ValueError("Start a run first.")

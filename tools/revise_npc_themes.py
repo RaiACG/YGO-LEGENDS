@@ -1,12 +1,20 @@
 """One-time authored NPC deck revision. Original lists are retained in a D: backup."""
 
-from pathlib import Path
-import sys, json, re, shutil
+import json
+import re
+import shutil
+import sys
 from collections import Counter
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import campaign as g, content
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
+import campaign as g
+import content
 
 # Theme cards attributed in the original anime and its NPC recipes; original WCT
 # lists remain each deck's base. Do not use tournament/player deck lists here.

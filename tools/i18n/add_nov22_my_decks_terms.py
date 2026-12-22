@@ -1,7 +1,8 @@
 """Watch CPU duel "My decks" tab and naming custom decks in the deck editor (user, 2026-11-22, Discord: Nori).
 All 8 languages. Never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

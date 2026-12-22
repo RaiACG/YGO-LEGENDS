@@ -1,4 +1,6 @@
-import campaign as game, storage, unlocks
+import campaign as game
+import storage
+import unlocks
 from content import CHARACTERS, PLAYABLE_IDS
 
 SHADOW_BETTING = "feature:shadow-betting"

@@ -5,7 +5,7 @@
 // alternate loadout's) when it works in a duel. A starter that only acts outside duels (shop stock, coins, rewards,
 // healing between duels) is swapped for the duel relic below. Replacements come from the Draft relic list
 // (draft-relics.json), never a shadow relic, a fused relic or one of the hidden loadout relics (data/loadout-relics.json).
-// Tests: android/test_draft_starter_relics_dec1.mjs (table, both seats in the engine) and
+// Tests: _legacy/tests/android/test_draft_starter_relics_dec1.mjs (table, both seats in the engine) and
 // multiplayer/cloudflare/draft-starters.test.mjs (the room option).
 export const STARTER_RANDOM = "random";
 // Ryou Bakura's Fortune's Favorite draws one of these when the draft starts (the Worker draws it once for the room).
@@ -100,7 +100,7 @@ export const STARTER_REPLACEMENTS = {
   ],
 };
 // Duel starters outside the Draft offer list only because their shop tag is "economy"; they act in the duel and are
-// checked on both seats in android/test_draft_starter_relics_dec1.mjs.
+// checked on both seats in _legacy/tests/android/test_draft_starter_relics_dec1.mjs.
 export const DUEL_STARTERS_OUTSIDE_DRAFT_POOL = [
   "ritual_vestment",
   "trap_weaver",

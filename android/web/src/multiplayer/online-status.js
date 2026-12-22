@@ -6,7 +6,7 @@
 // the launcher's origin fine): on Workers Paid a server at its limit or in trouble still answers /status with JSON, so a
 // /status that never arrives while GitHub does means a firewall, antivirus web filter, VPN or DNS filter on the
 // player's side blocks the workers.dev servers. The Windows app connects through msedgewebview2.exe, not the game's exe.
-import { nextUtcMidnight } from "./quota-pause.js";
+import { nextUtcMidnight } from "../core/quota-pause.js";
 const LIMIT =
   /today's usage limit|exceeded allowed|daily (?:limit|allowance)|allowance|quota/i;
 let base = null;

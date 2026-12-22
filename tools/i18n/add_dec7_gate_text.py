@@ -3,7 +3,8 @@
 with the first sentence replaced. The catalog row follows the new English. Re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,12 +40,16 @@ def first_end(text, lang):
 
 def main():
     sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(ROOT / "game"))
+    import game_path
+
+    game_path.install()
     import content
 
     new = content.ARTIFACTS["ultimate_gate_combination"][2]
-    assert new.startswith(
-        NEW_FIRST
-    ), "relic_fusions.py text changed; update this script"
+    assert new.startswith(NEW_FIRST), (
+        "relic_fusions.py text changed; update this script"
+    )
     old = OLD_FIRST + new[len(NEW_FIRST) :]
     changed = {}
     for lang in LANGS:

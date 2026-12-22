@@ -223,5 +223,5 @@ on `Randomizer.Act` / `.Cost` / `.Event` / `.State` / `.Aura` (`R` in randomizer
    box by themselves. Re-export (`python/python.exe -B tools/export_mod_maker_data.py <out.json>`, a few minutes) and
    put the block's row in `mod-maker/data/game-data.json` (main and the mod-maker branch).
 4. **Check:** `randomizer.effect_texts(card)` writes the text you expect; play the modder's test card, or a card of the
-   new block, in a duel (`tools/tests/test_mod_lua_guide.mjs` and `test_mod_redirect_attack.mjs` show how); run
-   `tools/tests/test_mod_cards.mjs` and `test_mod_maker_data.py` on the export. Credit the modder in the patch notes.
+   new block, in a duel (`_legacy/tests/tools/test_mod_lua_guide.mjs` and `test_mod_redirect_attack.mjs` show how); run
+   `_legacy/tests/tools/test_mod_cards.mjs` and `test_mod_maker_data.py` on the export. Credit the modder in the patch notes.

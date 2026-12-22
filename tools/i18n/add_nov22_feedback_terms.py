@@ -3,7 +3,8 @@ feats' conditions (shown only once found), the randomized-card title, fusion hin
 Monster/Spell/Trap counts, the "★ All" batch marks, Summon Cut-ins, Skip Pack Animations, Screen Orientation and locked
 zones. Never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

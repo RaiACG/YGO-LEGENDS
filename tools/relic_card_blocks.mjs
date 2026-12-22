@@ -13,16 +13,17 @@ import path from "node:path";
 import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { MobileDuel } from "../android/web/duel.js";
-import { M, L } from "../android/web/engine.js";
-import { testDuelSetup } from "../android/web/mod-test-duel.js";
+import { MobileDuel } from "../android/web/src/engine/duel.js";
+import { M, L } from "../android/web/src/engine/engine.js";
+import { testDuelSetup } from "../android/web/src/mods/mod-test-duel.js";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."),
   WEB = path.join(ROOT, "android/web");
 const readJson = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
 
 // Every card action (not the always-on ones) and state condition, with values the randomizer would deal.
 const DUMP = `import sys,os,json,random
-os.chdir(sys.argv[1]);sys.path.insert(0,sys.argv[1])
+os.chdir(sys.argv[1]);sys.path.insert(0,sys.argv[1]);sys.path.insert(0,sys.argv[1]+'/game')
+import game_path;game_path.install()
 import randomizer as R
 out=[]
 for cat in ('acts','conds'):
@@ -56,11 +57,11 @@ const blocks = JSON.parse(
     .pop(),
 );
 
-const content = readJson(path.join(WEB, "content.json")),
+const content = readJson(path.join(WEB, "public", "content.json")),
   cards = [...content.cards, ...(content.tokenCards || [])];
 const resources = [
-  readJson(path.join(WEB, "engine-data.json")),
-  readJson(path.join(WEB, "scripts.json")),
+  readJson(path.join(WEB, "public", "engine-data.json")),
+  readJson(path.join(WEB, "public", "scripts.json")),
 ];
 // Cards in every zone of both players: hand, monsters (Attack and Defense), Set Spells/Traps, GY, banished, Deck.
 const s = testDuelSetup(

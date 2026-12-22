@@ -1,5 +1,5 @@
 // The icon beside a shop boost: its Type or Attribute, or the effect it is about.
-import { TYPES } from "./card-genres.js";
+import { TYPES } from "../cards/card-genres.js";
 const pixel = (name) => `assets/icons/pixel/${name}.png`,
   genre = (name) => `assets/icons/yugipedia/genres-${name}.png`,
   type = (name) => `assets/icons/yugipedia/${TYPES[name]}`;

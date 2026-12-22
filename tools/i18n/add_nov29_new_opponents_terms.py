@@ -7,7 +7,8 @@ data/i18n/cards. European languages keep the English name, so the names get no c
 add_nov19_character_names.py). Existing translations are never overwritten. Run once; running it again changes
 nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -1,11 +1,26 @@
 """Local-only fixture server. No fixture code is bundled in either release."""
 
-from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
-from pathlib import Path
 import os
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT / "android/web")
+
+# android/web/public (Vite's publicDir) ships at the app's root: serve a file from there when android/web has none.
+_translate = SimpleHTTPRequestHandler.translate_path
+
+
+def _translate_with_public(self, path):
+    found = _translate(self, path)
+    if not os.path.exists(found):
+        public = _translate(self, "/public" + path)
+        if os.path.isfile(public):
+            return public
+    return found
+
+
+SimpleHTTPRequestHandler.translate_path = _translate_with_public
 # The local survey demo's answers (survey_csv.py); outside the repository.
 SURVEY_CSV = Path(
     os.environ.get(
@@ -64,7 +79,8 @@ if 'gy' in __import__('js').location.search:r['artifacts']=r['artifacts']+['corp
         if self.path.split("?")[0] != "/qa/survey":
             self.send_error(404)
             return
-        import json, sys
+        import json
+        import sys
 
         sys.path.insert(0, str(ROOT / "tools"))
         import survey_csv
@@ -95,10 +111,11 @@ QA.extensions_map.update(
 
 def serve(handler, default):
     """Serve on $PORT, else the default port, moving to the next free one so parallel sessions don't collide."""
-    import os, socket
+    import os
+    import socket
 
     wanted = os.environ.get("PORT")
-    for port in ([int(wanted)] if wanted else range(default, default + 20)):
+    for port in [int(wanted)] if wanted else range(default, default + 20):
         try:
             server = ThreadingHTTPServer(("127.0.0.1", port), handler)
         except OSError:

@@ -1,28 +1,40 @@
 """Snapshot shared UC opponents at release time, never during gameplay."""
 
-import json, sys, urllib.error, urllib.request
-from pathlib import Path
+import json
+import sys
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
+from pathlib import Path
+
 import safe_write
 
 safe_write.install()
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 
 
 def refresh(rows=None):
-    import content, fallen_collectors
+    import content
+    import fallen_collectors
 
     if rows is None:
-        config = json.loads((ROOT / "android/web/multiplayer-config.json").read_text())
+        config = json.loads(
+            (ROOT / "android/web/public/multiplayer-config.json").read_text()
+        )
         # /v2 is the current path; the legacy path still answers on a service deployed before it.
         # The rooms Worker only answers signed official builds (multiplayer/shared/official-build.mjs; the unsigned grace
-        # period ended 2026-12-01 23:00 UTC), so send the build ID and signature the game sends (android/web/servers.js).
-        import re, urllib.parse
+        # period ended 2026-12-01 23:00 UTC), so send the build ID and signature the game sends (android/web/src/core/servers.js).
+        import re
+        import urllib.parse
 
         signed = re.search(
             r'officialBuild=\{id:"([^"]*)",sig:"([^"]*)"\}',
-            (ROOT / "android/web/official-build.js").read_text(encoding="utf8"),
+            (ROOT / "android/web/src/generated/official-build.js").read_text(encoding="utf8"),
         )
         query = (
             "?" + urllib.parse.urlencode({"b": signed.group(1), "s": signed.group(2)})

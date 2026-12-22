@@ -1,6 +1,6 @@
-import { lpText } from "./lp-cap.js";
-import { statText } from "./stat-cap.js";
-import { displayCardText } from "./card-inspection.js";
+import { lpText } from "../engine/lp-cap.js";
+import { statText } from "../engine/stat-cap.js";
+import { displayCardText } from "../cards/card-inspection.js";
 import {
   CPUDeckEditor,
   loadSavedCPUDecks,
@@ -8,12 +8,12 @@ import {
   savedDeckVisible,
   savedDeckCards,
   cardPicture,
-} from "./cpu-deck-editor.js";
-import { isRandomId } from "./collector-rules.js";
-import { cpuMatchDecks, shuffleCPUMainDecks } from "./cpu-deck-model.js";
-import { genreIcons, typeIcon } from "./card-search.js";
-import { loadDuelResources } from "./engine.js";
-import { MobileDuel, L } from "./duel.js";
+} from "../deck/cpu-deck-editor.js";
+import { isRandomId } from "../collector/collector-rules.js";
+import { cpuMatchDecks, shuffleCPUMainDecks } from "../ai/cpu-deck-model.js";
+import { genreIcons, typeIcon } from "../cards/card-search.js";
+import { loadDuelResources } from "../engine/engine.js";
+import { MobileDuel, L } from "../engine/duel.js";
 import {
   newTournament,
   nextMatch,
@@ -38,9 +38,9 @@ import {
   entryName,
   cleanSettings,
 } from "./cpu-tournament.js";
-import { TagDuel } from "./tag-duel.js";
-import { freeTagTeams } from "./free-tag-duel.js";
-export { shuffleCPUDeck } from "./cpu-deck-model.js";
+import { TagDuel } from "../engine/tag-duel.js";
+import { freeTagTeams } from "../modes/free-tag-duel.js";
+export { shuffleCPUDeck } from "../ai/cpu-deck-model.js";
 const PASSIVES =
   "-- SHADOW_RUN_RNG 2\nif Duel.EnableRogueAntiStreak then Duel.EnableRogueAntiStreak() end";
 const freshSeed = (previous) => {

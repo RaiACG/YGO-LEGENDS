@@ -1,4 +1,4 @@
-"""Writes android/web/i18n/<lang>.json, the file the client loads for a language (android/web/i18n.js).
+"""Writes android/web/public/i18n/<lang>.json, the file the client loads for a language (android/web/src/core/i18n.js).
 
 {ui: {English text or {n} pattern: translation}, cards: {id: [name, text, [effect labels]]}, setnames: {setcode: name}}
 Sources: data/i18n/ui/<lang>.json (translations), data/i18n/cards/<lang>.json and data/i18n/system/<lang>.json.
@@ -15,7 +15,7 @@ LANGS = ("de", "es", "fr", "it", "pt", "ja", "ko", "zh", "zh-tw", "ar", "tr", "i
 
 
 def build():
-    out_dir = ROOT / "android/web/i18n"
+    out_dir = ROOT / "android/web/public/i18n"
     out_dir.mkdir(exist_ok=True)
     notes = json.loads((ROOT / "data/card-dev-notes.json").read_text(encoding="utf8"))[
         "cards"
@@ -57,7 +57,7 @@ def build():
             json.dumps(bundle, ensure_ascii=False, separators=(",", ":")),
             encoding="utf8",
         )
-    # Randomized cards' clause tables (android/web/i18n/random/<lang>.json), loaded only when such a card is shown.
+    # Randomized cards' clause tables (android/web/public/i18n/random/<lang>.json), loaded only when such a card is shown.
     import sys
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))

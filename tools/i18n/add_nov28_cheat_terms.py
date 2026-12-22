@@ -2,7 +2,8 @@
 gets translated once the user has approved its layout. Never overwrites a translation.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -5,7 +5,7 @@ only Gagagigo; the user: "yeah add what's missing").
 - Gogiga Gagagigo: Rare (as in Rex Raptor's and Mako Tsunami's packs).
 Gagagigo is already in the pack (Common). Gagagigo the Risen is not in the game's card pool.
 
-The cards also join data/character-pack-coverage-additions.json, so tools/test_character_pack_coverage.py checks that
+The cards also join data/character-pack-coverage-additions.json, so _legacy/tests/game/test_character_pack_coverage.py checks that
 they can be pulled. Re-running changes nothing. The Draft catalog (multiplayer/cloudflare/draft-catalog.json) is
 patched the same way; tools/build_android.py regenerates it in full, which means a rooms Worker deploy at release.
 """

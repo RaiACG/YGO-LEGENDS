@@ -4,11 +4,18 @@ Card names are the official ones from data/i18n/cards; wording follows Substitut
 translations. Never overwrites an existing translation; drops the RETIRED English text it added before. Pass a folder to write into another copy of data/i18n.
 """
 
-import json, re, runpy, sys
+import json
+import re
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 runpy.run_path(str(ROOT / "tools/safe_write.py"))["install"]()
 import relics_dec13
 

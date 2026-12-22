@@ -5,8 +5,9 @@ collector-cards.json, which tools/build_android.py regenerates, so a character, 
 Usage: python tools/check_worker_deploys.py [--since <commit>] [--strict]   (--strict exits 1 when a deploy is needed)
 """
 
+import subprocess
+import sys
 from pathlib import Path
-import subprocess, sys
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKERS = {

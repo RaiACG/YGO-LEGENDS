@@ -179,7 +179,7 @@ function loadRandomTable() {
       .catch(() => null),
     translateRandom
       ? null
-      : import("./random-text.js")
+      : import("../cards/random-text.js")
           .then((m) => {
             translateRandom = m.translateText;
           })

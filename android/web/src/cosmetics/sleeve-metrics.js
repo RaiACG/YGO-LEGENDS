@@ -2,7 +2,7 @@
 // Only the player's side (seat 0, the whole team in Tag) is observed. The duel reports one 'sleeve_metrics' event;
 // sleeve_progress.py turns it into unlocks and lifetime counters. Cheap: plain counters, and the field is read only
 // when a monster arrives on it or changes position.
-import { M, L } from "./engine.js";
+import { M, L } from "../engine/engine.js";
 
 const TYPE_MONSTER = 0x1,
   TYPE_SPELL = 0x2,

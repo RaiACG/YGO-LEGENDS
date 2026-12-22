@@ -3,7 +3,8 @@ picker; prices in coins, 1M to 1Qa). Strings live in idle-bets.js (main and the 
 dec1_sb_sleeves_terms.json next to this script. Existing translations are never overwritten. Run once; running it again
 changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

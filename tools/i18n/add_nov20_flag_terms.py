@@ -3,7 +3,9 @@ Magician's Bond also adds "Dark Magician" monsters (user on Discord, 2026-11-20:
 so 2 in the Deck were never listed). The wording is Deds's suggestion; the translations build on the relic's old ones.
 """
 
-import json, runpy, sys
+import json
+import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,6 +38,10 @@ TERMS = {
 
 def main():
     sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(ROOT / "game"))
+    import game_path
+
+    game_path.install()
     import content
 
     # The key must be exactly the game's English text.

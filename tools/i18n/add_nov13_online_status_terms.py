@@ -1,4 +1,4 @@
-"""Plain-language online failure messages (android/web/online-status.js, user 2026-11-13), all 8 languages.
+"""Plain-language online failure messages (android/web/src/multiplayer/online-status.js, user 2026-11-13), all 8 languages.
 Never overwrites an existing translation."""
 
 import json

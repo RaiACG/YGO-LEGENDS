@@ -2,7 +2,8 @@
 Same text as the earlier "Beast, Insect, Dinosaur" summary with the first two Types swapped. All 8 languages; never
 overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

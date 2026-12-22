@@ -1,18 +1,18 @@
-import { partnerSleeve } from "./sleeves.js";
-import { phaseCheckpoint } from "./state-update.js";
-import { validEmote, showDuelEmote, clearDuelEmotes } from "./duel-emotes.js";
+import { partnerSleeve } from "../cosmetics/sleeves.js";
+import { phaseCheckpoint } from "../core/state-update.js";
+import { validEmote, showDuelEmote, clearDuelEmotes } from "../duel/duel-emotes.js";
 import {
   storeReplay,
   saveRecording,
   captureBehaviour,
   uploadBehaviour,
   sendUnsentFlags,
-} from "./replays.js";
+} from "../replays/replays.js";
 import { TagPeer } from "./tag-peer.js";
-import { TagDuel } from "./tag-duel.js";
-import { M } from "./duel.js";
-import { replayVersion } from "./replay-version.js";
-import { modsInfo } from "./mod-loader.js";
+import { TagDuel } from "../engine/tag-duel.js";
+import { M } from "../engine/duel.js";
+import { replayVersion } from "../generated/replay-version.js";
+import { modsInfo } from "../mods/mod-loader.js";
 import { isDuelAdmin, isRunAdmin, showAdminText } from "./room-admin.js";
 import {
   CHAT_HISTORY,
@@ -23,7 +23,7 @@ import {
   isSpectatorSeat,
 } from "./chat-core.js";
 import { receiveChatFrame, chatHistoryFrames } from "./online-chat.js";
-import { UNSAFE_KEYS } from "./safe-json.js";
+import { UNSAFE_KEYS } from "../core/safe-json.js";
 import { noteTagResult } from "./online-record.js";
 const isChatKind = (m) =>
   !!m &&

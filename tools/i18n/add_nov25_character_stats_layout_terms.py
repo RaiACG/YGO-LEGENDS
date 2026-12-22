@@ -1,7 +1,8 @@
 """Character Stats layout F (user, 2026-11-25): sort buttons, run counts and the detail's headings in all 8 languages.
 Never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

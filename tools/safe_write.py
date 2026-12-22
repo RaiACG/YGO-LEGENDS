@@ -6,7 +6,9 @@ failed at random on large tracked files. These writes never truncate: they fill 
 in, waiting out the scanner, because a swap onto a mapped file is refused too.
 """
 
-import os, time, uuid
+import os
+import time
+import uuid
 from pathlib import Path
 
 WAIT = 15.0
@@ -50,9 +52,7 @@ def write_text(path, text, encoding="utf-8", errors=None, newline=None):
 
 def install():
     """Route every Path.write_text and Path.write_bytes in this process through the safe writes."""
-    Path.write_text = (
-        lambda self, data, encoding=None, errors=None, newline=None: write_text(
-            self, data, encoding, errors, newline
-        )
+    Path.write_text = lambda self, data, encoding=None, errors=None, newline=None: (
+        write_text(self, data, encoding, errors, newline)
     )
     Path.write_bytes = lambda self, data: write_bytes(self, data)

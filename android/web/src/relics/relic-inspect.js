@@ -1,9 +1,9 @@
 // Relic inspection (user request, 2026-11-11). One look for a single relic wherever it is opened (shop, duel,
 // Collection, stats), and the Run relics window as a grid of icons beside one detail panel (the user's option B):
 // every owned relic is visible at once and tapping an icon shows that relic.
-import { relicImage, relicArtwork } from "./ui-art.js";
-import { cursedMarkup, curseIconFile } from "./experience-ui.js";
-import { levelText, levelBadge, levelDescription } from "./challenge-level.js";
+import { relicImage, relicArtwork } from "../cosmetics/ui-art.js";
+import { cursedMarkup, curseIconFile } from "../packs/experience-ui.js";
+import { levelText, levelBadge, levelDescription } from "../campaign/challenge-level.js";
 const esc = (s) =>
   String(s ?? "").replace(
     /[&<>"']/g,

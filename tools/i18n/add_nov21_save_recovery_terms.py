@@ -3,7 +3,8 @@ English, with its "Your latest progress..." line half caught by the "Your {0}" p
 progress...", Discord, yagura99, 2026-11-21). Never overwrites an existing translation.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

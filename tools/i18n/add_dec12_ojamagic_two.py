@@ -4,7 +4,8 @@ the catalog row of the old text now holds the new one. Existing translations are
 nothing. After this, run tools/i18n/build_bundles.py (tools/build_android.py does it at release).
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

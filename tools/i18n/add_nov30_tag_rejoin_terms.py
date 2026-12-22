@@ -2,7 +2,8 @@
 "Rejoin your Tag run?" (tag-ui.js autoRejoin). Existing translations are never overwritten. Running it again changes nothing.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

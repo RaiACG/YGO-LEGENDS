@@ -1,7 +1,7 @@
 """Write data/archetypes.json: archetypes with at least two monsters in the card pool, and which of them Name Changer offers.
 
 Names come from EDOPro's runtime/config/strings.conf. Set codes are the card pool's (campaign data) together with the
-duel engine's (android/web/engine-data.json), which the duel actually reads: Red-Eyes Black Dragon is "Red-Eyes" there.
+duel engine's (android/web/public/engine-data.json), which the duel actually reads: Red-Eyes Black Dragon is "Red-Eyes" there.
 Rerun after the card pool, card scripts or relic scripts change.
 
 Name Changer (Voidmaster94 on itch, user 2026-12-07: "no benefit to choosing an archetype with no support"): an archetype
@@ -13,12 +13,18 @@ Name Changer's Toon also makes monsters Toon monsters, which the Toon cards chec
 text asks for the archetype as one ('"X" monsters', '"X" cards', "X monsters") counts as well (relic_mentions).
 """
 
-import json, re, sys
+import json
+import re
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 import campaign as g
 
 FUSION = 0x46  # The Polymerization/Fusion set names spells, not a monster family.
@@ -83,7 +89,7 @@ def card_checks(consts):
     """{set code: card names} for the card pool's scripts (the shipped scripts.json, else runtime/script)."""
     try:
         scripts = json.loads(
-            (ROOT / "android/web/scripts.json").read_text(encoding="utf8")
+            (ROOT / "android/web/public/scripts.json").read_text(encoding="utf8")
         )
     except (OSError, ValueError):
         scripts = {}
@@ -112,6 +118,7 @@ def card_checks(consts):
 def relic_checks(consts):
     """{set code: relic modules} for the relic Lua the game builds; archetype_atk relics name theirs in their filter."""
     import importlib
+
     from content import ART_INFO
 
     out = defaultdict(set)
@@ -197,7 +204,7 @@ def build():
     consts = lua_constants()
     try:
         engine = json.loads(
-            (ROOT / "android/web/engine-data.json").read_text(encoding="utf8")
+            (ROOT / "android/web/public/engine-data.json").read_text(encoding="utf8")
         )
     except (OSError, ValueError):
         engine = {}

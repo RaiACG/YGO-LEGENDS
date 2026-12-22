@@ -8,9 +8,9 @@ once (profile['mod_feats_found']); the after-duel coin list shows it when earned
 """
 
 import json
-from pathlib import Path
+import game_path
 
-ROOT = Path(__file__).parent
+ROOT = game_path.ROOT
 CARD_METRICS = ("card_played", "card_summoned", "card_activated")
 _feats = None
 
@@ -154,7 +154,8 @@ def ui():
     """The mod feats the coin lists show (content.modCoinRules): every visible one and the hidden ones found."""
     if not feats():
         return []
-    import storage, duel_rewards
+    import duel_rewards
+    import storage
 
     seen = set(storage.profile().get("mod_feats_found", []))
     return [

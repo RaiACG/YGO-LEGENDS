@@ -41,7 +41,7 @@ const legacy = /^\/(?:v1|draft|collector)\//;
 // When Cloudflare's daily Durable Object allowance runs out, calls into the objects throw and the platform's own error
 // page has no CORS headers, so players only saw "Failed to fetch" (user, 2026-11-13). Every failure now comes back as
 // readable JSON, and /status says whether the online servers are reachable (one tiny object call, used only after a
-// failure). The client explains it (android/web/online-status.js).
+// failure). The client explains it (android/web/src/multiplayer/online-status.js).
 const LIMIT = /exceeded|limit|quota|overloaded|daily/i;
 export function serverTrouble(error) {
   const text = String(error?.message || error || "");

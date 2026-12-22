@@ -4,7 +4,8 @@ all 8 languages, worded like the old translations and real card text. The shop b
 and Champion Trophy's reroll changed no player text. Never overwrites an existing translation; the catalog row of each old
 text is renamed to the new one."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

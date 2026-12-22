@@ -1,14 +1,16 @@
 """Saved, mandatory boss reward offers (Champion Trophy adds an optional second pick). Proposed relics remain inactive until approved."""
 
-from pathlib import Path
-import json, random
+import json
+import random
+
 import approved_relics as ar
 import archetype_relics
 from content import ARTIFACTS
+import game_path
 
 
 def approved():
-    path = Path(__file__).parent / "data/cursed-relics.json"
+    path = game_path.ROOT / "data/cursed-relics.json"
     base = (
         tuple(json.loads(path.read_text(encoding="utf8")).get("approved", []))
         if path.exists()

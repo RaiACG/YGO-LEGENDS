@@ -1,7 +1,8 @@
 """The notice after beating the shopkeeper's secret duel, which now hands back the run with its relics (user, 2026-11-23),
 in all 8 languages. Never overwrites an existing translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

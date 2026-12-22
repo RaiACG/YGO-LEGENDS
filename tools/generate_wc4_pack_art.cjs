@@ -6,7 +6,7 @@ const { chromium } = require("./require-module.cjs").requireModule(
 );
 const root = path.resolve(__dirname, ".."),
   content = JSON.parse(
-    fs.readFileSync(path.join(root, "android/web/content.json")),
+    fs.readFileSync(path.join(root, "android/web/public/content.json")),
   );
 const sources = JSON.parse(
   fs.readFileSync(path.join(root, "data/wc4-pack-sources.json")),

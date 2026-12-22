@@ -4,7 +4,8 @@ are each language's official ones from data/i18n/cards. European languages keep 
 catalog row (see add_nov19_character_names.py). Existing translations are never overwritten. Run once; re-running
 changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

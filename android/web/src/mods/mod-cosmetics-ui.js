@@ -11,12 +11,12 @@ import {
   LOOK_FONTS,
   rgbOf,
 } from "./mod-cosmetics.js";
-import { playlists } from "./music-config.js";
-import { registerDuelLook } from "./display-options.js";
-import { setCardBack } from "./sleeves.js";
-import { showSpeechBubble } from "./duel-emotes.js";
-import { voiceLine, overrideDefeatVoice } from "./juice.js";
-import { isBossRound } from "./run-shape.js";
+import { playlists } from "../audio/music-config.js";
+import { registerDuelLook } from "../ui/display-options.js";
+import { setCardBack } from "../cosmetics/sleeves.js";
+import { showSpeechBubble } from "../duel/duel-emotes.js";
+import { voiceLine, overrideDefeatVoice } from "../duel/juice.js";
+import { isBossRound } from "../campaign/run-shape.js";
 
 const modsWith = (path) => modFiles(path).map((e) => e.mod);
 const asset = (path) => (path ? modAssetURL(path) || path : "");

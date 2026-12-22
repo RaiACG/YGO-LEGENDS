@@ -3,7 +3,9 @@ the pool, and every new unlock condition, in all 8 languages. The Achievements r
 they are translated too. Duelist names inside a sentence come from the UI table (most stay as written). Existing
 translations are never overwritten; safe to run again."""
 
-import json, re, runpy
+import json
+import re
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -555,7 +557,7 @@ def main():
     pool = {
         c["name"]
         for c in json.loads(
-            (ROOT / "android/web/content.json").read_text(encoding="utf-8-sig")
+            (ROOT / "android/web/public/content.json").read_text(encoding="utf-8-sig")
         )["cards"]
     }
     catalog_path = ROOT / "data/i18n/catalog.json"

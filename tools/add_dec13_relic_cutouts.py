@@ -5,14 +5,24 @@ listed in data/relic-custom-art.json; the old square crop is removed and old pat
   python/python.exe -B tools/add_dec13_relic_cutouts.py <Discord export images folder>
 """
 
-import io, json, re, sys, urllib.parse
+import io
+import json
+import re
+import sys
+import urllib.parse
 from pathlib import Path
+
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 sys.path.insert(0, str(ROOT / "tools"))
-import content, campaign
+import campaign
+import content
 from safe_write import write_bytes
 
 # card id -> (relic key, Discord message id)
@@ -65,7 +75,7 @@ def main(images):
         ):
             crop.unlink()
         link = "relics/" + urllib.parse.quote(custom[key])
-        for page in (ROOT / "android/web/patch-notes").rglob("*.html"):
+        for page in (ROOT / "android/web/public/patch-notes").rglob("*.html"):
             s = page.read_text(encoding="utf8")
             if f"relics/{cid}.jpg" in s:
                 write_bytes(page, s.replace(f"relics/{cid}.jpg", link).encode("utf8"))

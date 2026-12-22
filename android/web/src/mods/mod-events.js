@@ -17,9 +17,9 @@ import {
   modEvents,
 } from "./mod-loader.js";
 import { variableValue } from "./mod-options.js";
-import { registerModEmotes } from "./duel-emotes.js";
+import { registerModEmotes } from "../duel/duel-emotes.js";
 import { moreHolds, num } from "./mod-conditions.js";
-import { isBossDuel } from "./run-shape.js";
+import { isBossDuel } from "../campaign/run-shape.js";
 
 const esc = (s) =>
   String(s ?? "").replace(

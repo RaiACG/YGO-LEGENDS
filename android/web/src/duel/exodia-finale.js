@@ -11,7 +11,7 @@ export const isCardWin = (result) =>
 const FLAMES = 20,
   SLOW = 3;
 async function playCountdown(result) {
-  const { assetURL } = await import("./startup-assets.js");
+  const { assetURL } = await import("../core/startup-assets.js");
   const html = document.documentElement,
     still =
       matchMedia("(prefers-reduced-motion: reduce)").matches ||

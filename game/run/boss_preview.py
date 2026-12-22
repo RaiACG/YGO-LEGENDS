@@ -11,8 +11,8 @@ At LVL 6 the first boss of a run must not repeat the curse taken in Duel 1, whic
 starts. The plan then keeps one roll per opening curse ('variants') and settles on the one taken after Duel 1.
 """
 
-from content import BOSS_EVERY, CURSES, eligible_opponents
 import run_timeline
+from content import BOSS_EVERY, CURSES, eligible_opponents
 
 
 def boss_round(run, rd=None):
@@ -96,8 +96,8 @@ def fits(run, curses):
 
 def draw(run, opponent, rng, block, extra=()):
     """The boss's curses, drawn as routes() draws them on the boss round. block is campaign's boss_curse_block."""
-    from feedback_update import draw_curses
     import fallen_collectors
+    from feedback_update import draw_curses
 
     rd = boss_round(run, run["round"])
     boss = dict(run, round=rd, routes=[opponent])

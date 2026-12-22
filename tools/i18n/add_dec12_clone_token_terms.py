@@ -6,7 +6,8 @@ data/i18n/ui/<lang>.json uses. Only adds missing entries: an existing one (Arabi
 file is written back in its own layout (compact, or indented with LF or CRLF). Afterwards run tools/i18n/build_bundles.py.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

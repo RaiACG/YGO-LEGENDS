@@ -1,7 +1,7 @@
-import { freeJarUse, restockFreeLeft } from "./jar-relics.js";
+import { freeJarUse, restockFreeLeft } from "../relics/jar-relics.js";
 import { packSummaryParts } from "./pack-summary.js";
-import { modCurseIcon } from "./mod-loader.js";
-import { assetURL } from "./startup-assets.js";
+import { modCurseIcon } from "../mods/mod-loader.js";
+import { assetURL } from "../core/startup-assets.js";
 export const safe = (s) =>
   String(s ?? "").replace(
     /[&<>"']/g,

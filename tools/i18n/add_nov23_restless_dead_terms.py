@@ -2,7 +2,8 @@
 languages (ui table, keyed by the relic's English text). Wording follows each language's existing Restless Dead text.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

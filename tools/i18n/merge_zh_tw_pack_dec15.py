@@ -8,7 +8,8 @@ The pack is data only (mod.json, i18n/zh-tw.json {ui, cards}, i18n/random/zh-tw.
 game's; nothing else changes. After this, run tools/i18n/build_bundles.py. Re-running changes nothing.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

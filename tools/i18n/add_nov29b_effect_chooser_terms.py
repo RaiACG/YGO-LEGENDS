@@ -5,7 +5,8 @@ card or a relic gave is "From <its name>" ({0} is looked up, so a relic's name i
 Existing translations are never overwritten. Run once; running it again changes nothing.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

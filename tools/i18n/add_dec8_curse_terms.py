@@ -6,7 +6,8 @@ their names and their base and amplified (Challenge Level 2+) texts, in every la
 and Tribute Summon/Set the terms the language's card texts use. After this, run tools/i18n/build_bundles.py. Existing
 translations are never overwritten. Re-running changes nothing."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -7,7 +7,7 @@ text with mod_relic_blocks.text, and tells which ideas the blocks of before Dec 
 block from NEW_BLOCKS, a monster kind ("kind:..."), or an "it" block at a moment that had no "it" before.
 
     python tools/relic_ideas.py            # check all, write docs/modding/RELIC_IDEAS.md
-    python tools/relic_ideas.py --check    # check only (tools/tests/test_relic_ideas.mjs)
+    python tools/relic_ideas.py --check    # check only (_legacy/tests/tools/test_relic_ideas.mjs)
     python tools/relic_ideas.py --json     # the ideas as JSON (name, blocks) for the duel test
 """
 
@@ -17,6 +17,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 import mod_relic_blocks as m  # noqa: E402
 
 # The blocks added for these ideas.

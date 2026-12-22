@@ -1,15 +1,21 @@
 """Keep the service's legal card IDs in sync with the actual game catalog."""
 
+import json
+import sys
 from pathlib import Path
-import json, sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
 import campaign
 
 
 def generate():
-    import content, card_rarity
+    import card_rarity
+    import content
 
     ids = lambda names: [campaign.BY_NAME[n]["id"] for n in names]
 
@@ -57,7 +63,7 @@ def generate():
         for c in campaign.CARDS
         if c["name"] in rules["names"]
     }
-    path = ROOT / "android/web/collector-rules.js"
+    path = ROOT / "android/web/src/collector/collector-rules.js"
     source = path.read_text(encoding="utf-8")
     start = source.index("Object.freeze(") + len("Object.freeze(")
     end = source.index(");", start)

@@ -1,7 +1,7 @@
 // The tutorial's on-screen coach (2026-11-11): one bubble with the current instruction and a glow on the thing to tap.
 // tutorial-duel.js holds the script and the text; this file only draws. Cheap by design: the bubble is one fixed
 // element updated when the duel screen redraws, and the glow is a two-step CSS animation (two repaints a second).
-import { pageRect, pageHeight } from "./ui-zoom.js";
+import { pageRect, pageHeight } from "../ui/ui-zoom.js";
 import { CARD, INTRO, TOUR, NUDGE, FREE_PLAY } from "./tutorial-duel.js";
 
 const esc = (s) =>

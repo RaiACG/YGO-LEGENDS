@@ -1,7 +1,8 @@
 """Nov 27 (second pass) in all 8 languages: Gadget Call is once per turn (Discord: the Gadgets chained into 5 summons in
 one go). The old text keeps its translations. Never overwrites a translation."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -21,12 +21,13 @@ const EDGE = [
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
   "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
 ].find((p) => fs.existsSync(p));
-export const asset = (rel) => pathToFileURL(path.join(WEB, rel)).href;
+export const asset = (rel) =>
+  pathToFileURL(path.join(WEB, "public", rel)).href;
 function portraits() {
   const meta = JSON.parse(
-    fs.readFileSync(path.join(WEB, "content.json"), "utf8"),
+    fs.readFileSync(path.join(WEB, "public", "content.json"), "utf8"),
   );
-  const exists = (rel) => fs.existsSync(path.join(WEB, rel));
+  const exists = (rel) => fs.existsSync(path.join(WEB, "public", rel));
   return (id) => {
     const p = portraitPaths(meta, id, exists);
     return {

@@ -2,11 +2,11 @@
 
 
 def stat(code, value, target="true", enemy=False):
-    return f"""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode({code}) e:SetTargetRange({'0,LOCATION_MZONE' if enemy else 'LOCATION_MZONE,0'}) e:SetTarget(function(e,c) return c:IsFaceup() and ({target}) end) e:SetValue({value}) Duel.RegisterEffect(e,0) end"""
+    return f"""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode({code}) e:SetTargetRange({"0,LOCATION_MZONE" if enemy else "LOCATION_MZONE,0"}) e:SetTarget(function(e,c) return c:IsFaceup() and ({target}) end) e:SetValue({value}) Duel.RegisterEffect(e,0) end"""
 
 
 def event(code, operation, condition="true", phase=False):
-    return f"""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode({code}) {'e:SetCountLimit(1)' if phase else ''} e:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) return {condition} end) e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp) {operation} end) Duel.RegisterEffect(e,0) end"""
+    return f"""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode({code}) {"e:SetCountLimit(1)" if phase else ""} e:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) return {condition} end) e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp) {operation} end) Duel.RegisterEffect(e,0) end"""
 
 
 def phase(which, op, condition="true"):
@@ -886,7 +886,7 @@ Duel.RegisterEffect(e,0) end""")
             f"""do {TEAM_ONCE} local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY)
 e:SetCondition(function() return not done and seen<Duel.GetPlayersCount(0) and Duel.GetTurnPlayer()==0 end)
 e:SetOperation(function(e,tp) seen=seen+1 if Duel.GetLocationCount(0,LOCATION_MZONE)<1 then return end
- local g=Duel.GetMatchingGroup(function(c) return c:IsMonster() and (c:IsCode({codes(EYES)}) or c:IsSetCard(0xdd) and not c:IsOriginalSetCard(0xdd) or c:IsSetCard(0x3b) and not c:IsOriginalSetCard(0x3b) or {RANDOM_EYES.format(c='c')}) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK) end,0,LOCATION_HAND|LOCATION_DECK,0,nil)
+ local g=Duel.GetMatchingGroup(function(c) return c:IsMonster() and (c:IsCode({codes(EYES)}) or c:IsSetCard(0xdd) and not c:IsOriginalSetCard(0xdd) or c:IsSetCard(0x3b) and not c:IsOriginalSetCard(0x3b) or {RANDOM_EYES.format(c="c")}) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK) end,0,LOCATION_HAND|LOCATION_DECK,0,nil)
  if #g==0 then return end done=true
  --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_SPSUMMON) local tc=g:Select(0,1,1,nil):GetFirst()
  Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP_ATTACK) end)
@@ -903,7 +903,7 @@ Duel.RegisterEffect(e,0) end"""
                 "LOCATION_EXTRA",
                 1107,
                 "used==Duel.GetTurnCount()",
-                f"""local function eyes(m,c,tp) return m:IsFaceup() and (m:IsCode({codes(EYES)}) or m:IsSetCard(0xdd) and not m:IsOriginalSetCard(0xdd) or m:IsSetCard(0x3b) and not m:IsOriginalSetCard(0x3b) or {RANDOM_EYES.format(c='m')}) and m:IsAbleToRemoveAsCost() and (c:ListsCodeAsMaterial(m:GetCode()) or c:ListsCodeAsMaterial(m:GetOriginalCode())) and D.GetLocationCountFromEx(tp,tp,m,c)>0 end""",
+                f"""local function eyes(m,c,tp) return m:IsFaceup() and (m:IsCode({codes(EYES)}) or m:IsSetCard(0xdd) and not m:IsOriginalSetCard(0xdd) or m:IsSetCard(0x3b) and not m:IsOriginalSetCard(0x3b) or {RANDOM_EYES.format(c="m")}) and m:IsAbleToRemoveAsCost() and (c:ListsCodeAsMaterial(m:GetCode()) or c:ListsCodeAsMaterial(m:GetOriginalCode())) and D.GetLocationCountFromEx(tp,tp,m,c)>0 end""",
                 "return D.IsExistingMatchingCard(eyes,tp,LOCATION_MZONE,0,1,nil,c,tp)",
                 "D.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE) local sg=D.GetMatchingGroup(eyes,tp,LOCATION_MZONE,0,nil,c,tp):Select(tp,1,1,true,nil) if not sg or #sg==0 then return false end",
                 # Official rule (user, 2026-11-30: "Always keep the official rules"; a Chinese player's report): a monster Special
@@ -1035,7 +1035,7 @@ def summon_proc(
     return f"""do local D=(_G and _G.Duel) or Duel local used={initial}
 {helpers}
 {start}
- local e=Effect.CreateEffect(c) {f'e:SetDescription({description}) ' if description else ''}e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_SPSUMMON_PROC) e:SetProperty(EFFECT_FLAG_UNCOPYABLE) e:SetRange({where})
+ local e=Effect.CreateEffect(c) {f"e:SetDescription({description}) " if description else ""}e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_SPSUMMON_PROC) e:SetProperty(EFFECT_FLAG_UNCOPYABLE) e:SetRange({where})
  e:SetCondition(function(e,c) if c==nil then return true end if {spent} then return false end local tp=c:GetControler() {condition} end)
  e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,c) {target} sg:KeepAlive() e:SetLabelObject(sg) return true end)
  e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,c) local sg=e:GetLabelObject() if not sg then return end e:SetLabelObject(nil) --[[relic-hint]] {operation} sg:DeleteGroup() end)
@@ -1074,7 +1074,7 @@ def jin_trio(fused=False):
         "c",
         "Duel.GetMatchingGroup(function(c) return holder[c:GetOriginalCode()] end,0,LOCATION_HAND|LOCATION_DECK|LOCATION_GRAVE|LOCATION_REMOVED|LOCATION_EXTRA|LOCATION_MZONE,0,nil)",
     )
-    return f"""do local D=(_G and _G.Duel) or Duel local summoned=-1 local holder={{{holder}}} local TRIO={{{','.join(map(str,GATE_TRIO))}}}
+    return f"""do local D=(_G and _G.Duel) or Duel local summoned=-1 local holder={{{holder}}} local TRIO={{{",".join(map(str, GATE_TRIO))}}}
 local function tier(tp) local n=0 for _,code in ipairs(TRIO) do if D.IsExistingMatchingCard(function(x) return x:IsFaceup() and x:IsCode(code) end,tp,LOCATION_MZONE,0,1,nil) then n=n+1 end end return {tier} end
 local function gate(e,tp) return function(x) return x:IsCode({GATE_GUARDIAN}) and x:IsCanBeSpecialSummoned(e,0,tp,true,false) end end
 {start}
@@ -1104,7 +1104,7 @@ local function gate(e,tp) return function(x) return x:IsCode({GATE_GUARDIAN}) an
 
 # 2026-11-15 relics. "Dark Magician" monsters: every monster whose name includes "Dark Magician" (user). Cards that mention
 # "Dark Magician": its quoted name is in their text. "Blue-Eyes" or "Red-Eyes" monsters: the name includes it.
-# tools/test_relics_nov15.py checks these lists against the card list.
+# _legacy/tests/game/test_relics_nov15.py checks these lists against the card list.
 DARK_MAGICIAN, DARK_MAGICIAN_OF_CHAOS, BEWD, SHINING = (
     46986414,
     40737112,
@@ -1198,8 +1198,8 @@ Duel.RegisterEffect(d,0) end"""
 
 # My Pride and Soul (2026-11-21). "Blue-Eyes" monsters: the "Blue-Eyes" archetype (0xdd, so Name Changer's pick counts) or a
 # name that includes "Blue-Eyes"; Red-Eyes is not one. Cards that mention "Blue-Eyes White Dragon": its quoted name is in their
-# text, or their script lists it (Card.ListsCode, as Union Buster reads Union cards). tools/test_relics_nov15.py-style checks
-# against the card list are in android/test_pride_soul_nov21.mjs.
+# text, or their script lists it (Card.ListsCode, as Union Buster reads Union cards). _legacy/tests/game/test_relics_nov15.py-style checks
+# against the card list are in _legacy/tests/android/test_pride_soul_nov21.mjs.
 BLUE_EYES_SET = "0xdd"
 BLUE_EYES = (53347303, 53183600, 23995346, 89631139)
 BLUE_EYES_MENTIONS = (17655904, 23995346, 34627841, 73398797)
@@ -1289,8 +1289,8 @@ def effect_reverser(scale):
     # Remedy is active too: two reversals cancel, so whatever both flip goes back to normal and its LP-cost rule stays.
     # At Level 2+ only what player 0 does to the opponent flips.
     side = "local _,rp=... if rp==nil and D.GetCurrentChain()>0 then rp=D.GetChainInfo(0,CHAININFO_TRIGGERING_PLAYER) end"
-    reverse = (
-        lambda players, only: f"local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_REVERSE_DAMAGE) e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange({players}) e:SetValue(function(e,re,r,rp,rc) return {only}(r&REASON_EFFECT)~=0 and (r&REASON_RRECOVER)==0 end) D.RegisterEffect(e,0)"
+    reverse = lambda players, only: (
+        f"local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_REVERSE_DAMAGE) e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange({players}) e:SetValue(function(e,re,r,rp,rc) return {only}(r&REASON_EFFECT)~=0 and (r&REASON_RRECOVER)==0 end) D.RegisterEffect(e,0)"
     )
     if scale >= 2:
         wrapper = (
@@ -1333,11 +1333,11 @@ def shield_breaker(scale):
 
 
 def no_specials(scale):
-    return f"do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON) e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(1,{0 if scale>=2 else 1}) Duel.RegisterEffect(e,0) end"
+    return f"do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON) e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(1,{0 if scale >= 2 else 1}) Duel.RegisterEffect(e,0) end"
 
 
 def relic_hand_limit(run):
-    from approved_relics import has, copies
+    from approved_relics import copies, has
 
     return max(
         0,
@@ -1413,7 +1413,7 @@ def time_limit(scale):
  local c=Duel.CreateToken(1,{FINAL_COUNTDOWN}) local s=c{FINAL_COUNTDOWN} local p=c:GetOwner()
  if s and s.activate then s.activate({{GetHandler=function() return c end}},p,nil,0,0,nil,0,p) end
  if {passed}>0 then for _,te in ipairs({{Duel.GetPlayerEffect(p,{FINAL_COUNTDOWN})}}) do if te:GetHandler()==c then te:SetValue({passed}) end end c:SetTurnCounter({passed}) end
- Duel.Hint(HINT_MESSAGE,1-p,{TIME_LIMIT_HINT+passed})
+ Duel.Hint(HINT_MESSAGE,1-p,{TIME_LIMIT_HINT + passed})
 end
 for _,code in ipairs({{EVENT_PHASE_START|PHASE_DRAW,EVENT_PHASE_START|PHASE_STANDBY,EVENT_PHASE_START|PHASE_MAIN1}}) do
  local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(code)
@@ -1428,7 +1428,10 @@ def junk_cards(run, count):
     """Junk's cards for this duel: random cards of the Stinkers pack (all Normal Monsters), different ones while the pack
     has enough, the same for every attempt at this duel. Locked cards (unlocks.card_allowed) are left out like in packs.
     """
-    import random, campaign as g, unlocks
+    import random
+
+    import campaign as g
+    import unlocks
     from content import PACK_BY_ID
 
     pack = PACK_BY_ID.get(JUNK_PACK) or {}
@@ -1445,7 +1448,7 @@ def junk_cards(run, count):
     if not pool or count <= 0:
         return []
     rng = random.Random(
-        f"{run.get('started_at')}:{run.get('loop',0)}:{run.get('round',0)}:junk"
+        f"{run.get('started_at')}:{run.get('loop', 0)}:{run.get('round', 0)}:junk"
     )
     return (
         rng.sample(pool, count)
@@ -1466,7 +1469,7 @@ def junk(run, scale):
 
     return each_team_member(
         f"""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() local g=Group.CreateGroup() for _,code in ipairs({{{','.join(map(str,codes))}}}) do g:AddCard(Duel.CreateToken(0,code)) end Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_RULE) Duel.ShuffleDeck(0) end) Duel.RegisterEffect(e,0) end"""
+e:SetOperation(function(e) e:Reset() local g=Group.CreateGroup() for _,code in ipairs({{{",".join(map(str, codes))}}}) do g:AddCard(Duel.CreateToken(0,code)) end Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_RULE) Duel.ShuffleDeck(0) end) Duel.RegisterEffect(e,0) end"""
     )
 
 
@@ -1578,7 +1581,7 @@ def ojamagic(scale, copies=1):
     )
     return f"""do local T={OJAMAGIC_TOKEN_AMPLIFIED if scale>=2 else OJAMAGIC_TOKEN}
 local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) {when}
-e:SetOperation(function(e){' e:Reset()' if scale>=2 else ''}
+e:SetOperation(function(e){" e:Reset()" if scale >= 2 else ""}
  local n=math.min({count},Duel.GetLocationCount(0,LOCATION_MZONE))
  if n<=0 or not Duel.IsPlayerCanSpecialSummonMonster(0,T,0,TYPES_TOKEN,0,1000,2,RACE_BEAST,ATTRIBUTE_LIGHT,POS_FACEUP_DEFENSE) then return end
  for i=1,n do local c=Duel.CreateToken(0,T)
@@ -1655,5 +1658,5 @@ def battle_rules(run, relic_hint=lambda key: ""):
 
     return event(
         "EVENT_PRE_BATTLE_DAMAGE",
-        f"if Duel.GetBattleDamage(ep)>0 then if ep==0 then {shown('cursed_duelists_wager','cursed_defense_proficiency','retribution_ward')}else {'' if out==1 else shown('cursed_duelists_wager','battle_proficiency','cursed_defense_proficiency')}end end Duel.ChangeBattleDamage(ep,math.floor(Duel.GetBattleDamage(ep)*(ep==0 and {inc} or {out})))",
+        f"if Duel.GetBattleDamage(ep)>0 then if ep==0 then {shown('cursed_duelists_wager', 'cursed_defense_proficiency', 'retribution_ward')}else {'' if out == 1 else shown('cursed_duelists_wager', 'battle_proficiency', 'cursed_defense_proficiency')}end end Duel.ChangeBattleDamage(ep,math.floor(Duel.GetBattleDamage(ep)*(ep==0 and {inc} or {out})))",
     )

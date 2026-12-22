@@ -5,7 +5,8 @@ names in data/i18n/cards; Arabic keeps the English card names, as the other oppo
 run tools/i18n/build_bundles.py (or the release sync). Run once; running it again changes nothing.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

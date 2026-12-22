@@ -3,7 +3,8 @@ screen is up (SAVE_DAMAGED, RUN_SET_ASIDE, SAVE_FROM_COPY). Words follow the exi
 translations. Existing translations are never overwritten. Run once; running it again changes nothing.
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -73,7 +74,7 @@ def catalog_text(text):
 
 
 def bundle_text(text, lang):
-    """android/web/i18n/<lang>.json (tools/i18n/build_bundles.py format) with the terms in its ui table."""
+    """android/web/public/i18n/<lang>.json (tools/i18n/build_bundles.py format) with the terms in its ui table."""
     bundle = json.loads(text)
     for key, values in TERMS.items():
         bundle["ui"].setdefault(key, values[LANGS.index(lang)])
@@ -84,7 +85,10 @@ def main():
     for lang in LANGS:
         for path, fn in (
             (ROOT / f"data/i18n/ui/{lang}.json", lambda t: ui_text(t, lang)),
-            (ROOT / f"android/web/i18n/{lang}.json", lambda t: bundle_text(t, lang)),
+            (
+                ROOT / f"android/web/public/i18n/{lang}.json",
+                lambda t: bundle_text(t, lang),
+            ),
         ):
             old = path.read_bytes().decode("utf8")
             new = fn(old)

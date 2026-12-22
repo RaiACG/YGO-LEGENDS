@@ -5,7 +5,8 @@ add_nov20_coin_terms.py. Exodia limbs follow each language's official 'of the Fo
 follow the existing 'Tribute Summons' translations (fr Sacrifice, ja/ko release, zh 解放).
 """
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

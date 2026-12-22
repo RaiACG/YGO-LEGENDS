@@ -575,7 +575,9 @@ CARD_NAMED = {"Obelisk the Tormenter": 10000000}
 
 def table():
     rows = {lang: {} for lang in LANGS}
-    content = json.loads((ROOT / "android/web/content.json").read_text(encoding="utf8"))
+    content = json.loads(
+        (ROOT / "android/web/public/content.json").read_text(encoding="utf8")
+    )
     card_names = {c["name"] for c in content["cards"] + content["tokenCards"]}
     for en, values in PACKS.items():
         assert en not in card_names, en
