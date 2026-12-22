@@ -60,12 +60,17 @@ def after_chain(gone,once,action,ready):
  the use is spent only when `action` returns true (the player can decline)."""
  spent='used' if once=='duel' else 'used==Duel.GetTurnCount()'
  mark='used=true' if once=='duel' else 'used=Duel.GetTurnCount()'
- return f'''do local used,pending={'false' if once=='duel' else '-1'},false
+ # Review Dec 22 (itch MIC132): a Tribute (or material) sent during a Summon outside any chain must not let the action
+ # run before that Summon is performed. Dark Ruler's Court filled the Tributed Fiend's zone and a Monarch stayed in the
+ # hand with its effect still resolving. Such cards wait for the Summon to succeed or be negated.
+ return f'''do local used,pending,wait={'false' if once=='duel' else '-1'},false,false
 local l=Effect.GlobalEffect() l:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) l:SetCode(EVENT_TO_GRAVE)
 l:SetCondition(function(e,tp,eg) return not ({spent}) and eg:IsExists({gone},1,nil) end)
-l:SetOperation(function() pending=true end) Duel.RegisterEffect(l,0)
+l:SetOperation(function(e,tp,eg) pending=true if Duel.GetCurrentChain()==0 and eg:IsExists(function(c) return c:IsReason(REASON_SUMMON) or c:IsReason(REASON_MATERIAL) end,1,nil) then wait=true end end) Duel.RegisterEffect(l,0)
+for _,code in ipairs({{EVENT_SUMMON_SUCCESS,EVENT_SPSUMMON_SUCCESS,EVENT_MSET,EVENT_SUMMON_NEGATED,EVENT_SPSUMMON_NEGATED}}) do
+ local w=Effect.GlobalEffect() w:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) w:SetCode(code) w:SetOperation(function() wait=false end) Duel.RegisterEffect(w,0) end
 local a=Effect.GlobalEffect() a:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) a:SetCode(EVENT_ADJUST)
-a:SetCondition(function() return pending and Duel.GetCurrentChain()==0 end)
+a:SetCondition(function() return pending and not wait and Duel.GetCurrentChain()==0 end)
 a:SetOperation(function(e) pending=false if {spent} or not ({ready}) then return end
  if (function() {action} end)() then {mark} end end) Duel.RegisterEffect(a,0) end'''
 
