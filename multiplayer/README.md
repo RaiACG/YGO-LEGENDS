@@ -91,6 +91,7 @@ Audio is suppressed by the browser test harness.
 The physical phone subsequently passed a complete TCP-TURN-forced duel/shop/reconnect test. That relay listener was forwarded over USB for isolated testing, not deployed on the public internet. Both direct Wi-Fi hosting directions and Android host reload recovery have passed.
 
 ## Player-facing room setup
+
 Players select a character, choose Host or Join, and share only a five-character code. The host sees two portrait slots and starts the run after the second player connects. Rejoining the same code restores an existing run instead of returning it to the lobby.
 
 Configure `android/web/multiplayer-config.json` with one public HTTPS `signalingUrl` before exporting. This file is included in Android, iOS and the desktop web client; players never type a URL. An existing saved HTTPS room endpoint is a migration fallback. `?tagtest=1` enables the local test service only for test sessions. With no configured service, Host/Join show an unavailable message rather than claiming to create an unreachable room. This repository does not yet have a deployed public room service.

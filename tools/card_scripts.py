@@ -25,26 +25,42 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = ROOT / 'third_party/CardScripts'
-OURS = ROOT / 'card-scripts'
-RUNTIME = ROOT / 'runtime/script'
-WEB = ROOT / 'android/web'
+UPSTREAM = ROOT / "third_party/CardScripts"
+OURS = ROOT / "card-scripts"
+RUNTIME = ROOT / "runtime/script"
+WEB = ROOT / "android/web"
 # Upstream repository files that are not scripts; card-scripts/README.md is ours.
-NOT_SCRIPTS = {'README.md', 'CONTRIBUTING.md', 'MODERNIZING.md'}
+NOT_SCRIPTS = {"README.md", "CONTRIBUTING.md", "MODERNIZING.md"}
 
 
 def ensure_upstream():
     """Checks out the CardScripts submodule if this clone has not done so yet."""
-    if not (UPSTREAM / 'constant.lua').is_file():
-        subprocess.run(['git', 'submodule', 'update', '--init', '--depth', '1', 'third_party/CardScripts'], cwd=ROOT, check=True)
+    if not (UPSTREAM / "constant.lua").is_file():
+        subprocess.run(
+            [
+                "git",
+                "submodule",
+                "update",
+                "--init",
+                "--depth",
+                "1",
+                "third_party/CardScripts",
+            ],
+            cwd=ROOT,
+            check=True,
+        )
 
 
 def _files(folder, skip=()):
     """{relative posix path: file} for every file under `folder`, leaving out dot folders and `skip` names."""
     found = {}
-    for path in folder.rglob('*'):
+    for path in folder.rglob("*"):
         relative = path.relative_to(folder).as_posix()
-        if path.is_file() and not any(part.startswith('.') for part in relative.split('/')) and relative not in skip:
+        if (
+            path.is_file()
+            and not any(part.startswith(".") for part in relative.split("/"))
+            and relative not in skip
+        ):
             found[relative] = path
     return found
 
@@ -53,13 +69,13 @@ def sources():
     """{relative path: file} of the combined scripts: upstream, with card-scripts/ replacing or adding files."""
     ensure_upstream()
     combined = _files(UPSTREAM, NOT_SCRIPTS)
-    combined.update(_files(OURS, {'README.md'}))
+    combined.update(_files(OURS, {"README.md"}))
     return dict(sorted(combined.items()))
 
 
 def _text(path):
     """A script's text with LF line endings (a Windows checkout of the submodule may have CRLF)."""
-    return path.read_bytes().replace(b'\r\n', b'\n').decode('utf8')
+    return path.read_bytes().replace(b"\r\n", b"\n").decode("utf8")
 
 
 def sync_runtime():
@@ -68,7 +84,7 @@ def sync_runtime():
     written = 0
     for relative, source in wanted.items():
         target = RUNTIME / relative
-        data = source.read_bytes().replace(b'\r\n', b'\n')
+        data = source.read_bytes().replace(b"\r\n", b"\n")
         if not target.is_file() or target.read_bytes() != data:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
@@ -79,7 +95,9 @@ def sync_runtime():
             if relative not in wanted:
                 path.unlink()
                 removed += 1
-        for folder in sorted((p for p in RUNTIME.rglob('*') if p.is_dir()), key=lambda p: -len(p.parts)):
+        for folder in sorted(
+            (p for p in RUNTIME.rglob("*") if p.is_dir()), key=lambda p: -len(p.parts)
+        ):
             if not any(folder.iterdir()):
                 folder.rmdir()
     return written, removed
@@ -94,19 +112,25 @@ def bundle():
     scripts = {}
     # Upstream's root scripts (constant.lua, utility.lua, proc_*.lua ...) and every official card, by path order.
     for relative, source in combined.items():
-        if relative.endswith('.lua') and (relative.count('/') == 0 or relative.startswith('official/')):
-            scripts[relative.rsplit('/', 1)[-1]] = _text(source)
+        if relative.endswith(".lua") and (
+            relative.count("/") == 0 or relative.startswith("official/")
+        ):
+            scripts[relative.rsplit("/", 1)[-1]] = _text(source)
     # Randomized cards (random_cards.py): every one runs on this shared block library.
-    scripts['randomizer.lua'] = (ROOT / 'data/randomizer/randomizer.lua').read_text(encoding='utf8')
+    scripts["randomizer.lua"] = (ROOT / "data/randomizer/randomizer.lua").read_text(
+        encoding="utf8"
+    )
     # utility.lua (card-scripts/) loads rogue-rng.lua, the game's seeded random numbers.
-    assert 'Duel.LoadScript("rogue-rng.lua")' in scripts['utility.lua']
+    assert 'Duel.LoadScript("rogue-rng.lua")' in scripts["utility.lua"]
     # Pre-errata versions run under the original passcode, so they must not name their own EDOPro variant ID.
-    pre_errata = json.loads((ROOT / 'data/pre-errata.json').read_text(encoding='utf8'))['cards']
+    pre_errata = json.loads((ROOT / "data/pre-errata.json").read_text(encoding="utf8"))[
+        "cards"
+    ]
     for card, row in pre_errata.items():
-        assert row['script'] in combined, row['script']
-        text = _text(combined[row['script']])
-        assert Path(row['script']).stem[1:] not in text, row['script']
-        scripts[f'c{card}.lua'] = text
+        assert row["script"] in combined, row["script"]
+        text = _text(combined[row["script"]])
+        assert Path(row["script"]).stem[1:] not in text, row["script"]
+        scripts[f"c{card}.lua"] = text
     # The game's own cards (custom_cards.py) keep their scripts in card-scripts/custom/.
     for card in custom_cards.CARDS:
         scripts[f'c{card["id"]}.lua'] = _text(OURS / f'custom/c{card["id"]}.lua')
@@ -116,14 +140,14 @@ def bundle():
 def write_bundle():
     """Writes android/web/scripts.json (only when it changed) and returns how many scripts it holds."""
     scripts = bundle()
-    data = json.dumps(scripts, ensure_ascii=False).encode('utf8')
-    target = WEB / 'scripts.json'
+    data = json.dumps(scripts, ensure_ascii=False).encode("utf8")
+    target = WEB / "scripts.json"
     if not target.is_file() or target.read_bytes() != data:
         target.write_bytes(data)
     return len(scripts)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     written, removed = sync_runtime()
-    print(f'runtime/script: {written} files written, {removed} removed')
-    print(f'android/web/scripts.json: {write_bundle()} scripts')
+    print(f"runtime/script: {written} files written, {removed} removed")
+    print(f"android/web/scripts.json: {write_bundle()} scripts")

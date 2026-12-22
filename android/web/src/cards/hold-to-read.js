@@ -4,68 +4,162 @@
 // moving the finger first (dragging a card to play it, an attack drag) cancels the hold. Mouse and controller keep
 // right-click and X. Face-down cards of the opponent carry no data-preview, so a hold never shows them.
 // Cost: a few listeners that do nothing until a finger rests on a card; one timer per press.
-export const HOLD_MS=450,MOVE_PX=10;   // MOVE_PX stays under attack-drag.js DRAG_START_PX, so a drag always cancels the hold
+export const HOLD_MS = 450,
+  MOVE_PX = 10; // MOVE_PX stays under attack-drag.js DRAG_START_PX, so a drag always cancels the hold
 
 // The duel card a hold at this target reads, or null.
-export function readableCard(target,modal){
- const el=target?.closest?.('.duel [data-preview]');
- return el&&Number(el.dataset.preview)>0&&!modal?.contains(el)?el:null;
+export function readableCard(target, modal) {
+  const el = target?.closest?.(".duel [data-preview]");
+  return el && Number(el.dataset.preview) > 0 && !modal?.contains(el)
+    ? el
+    : null;
 }
 
 // Right-click reads a duel card too (user, Dec 15: the card menu lost its Inspect button, "holding or right clicking
 // already opens that window"). Only a real mouse right-click counts: the controller's B sends a scripted one (isTrusted
 // false) that keeps pressing Cancel, and a right button held for RIGHT_HOLD_MS is the "No chain" hold, not a read.
-export const RIGHT_HOLD_MS=300;
-export function rightClickCard(e,modal,pressedMs=0){
- if(!e?.isTrusted||e.button!==2||(e.pointerType&&e.pointerType!=='mouse')||modal?.open||pressedMs>=RIGHT_HOLD_MS)return null;
- return readableCard(e.target,modal);
+export const RIGHT_HOLD_MS = 300;
+export function rightClickCard(e, modal, pressedMs = 0) {
+  if (
+    !e?.isTrusted ||
+    e.button !== 2 ||
+    (e.pointerType && e.pointerType !== "mouse") ||
+    modal?.open ||
+    pressedMs >= RIGHT_HOLD_MS
+  )
+    return null;
+  return readableCard(e.target, modal);
 }
 
 // open(el) opens the card window and returns it (null if it did not open); close(panel) closes that window if it is still
 // the one shown. enabled() is the setting, inDuel() is true while a duel is on screen.
-export function installHoldToRead({doc=document,win=window,modal,enabled,inDuel,open,close,holdMs=HOLD_MS}){
- let press=null,suppressUntil=0;
- const finish=()=>{
-  if(!press)return;
-  const p=press;press=null;clearTimeout(p.timer);
-  // The click that follows lifting the finger is not a tap on the card (it would open its actions).
-  if(p.panel){suppressUntil=performance.now()+600;close(p.panel)}
- };
- doc.addEventListener('pointerdown',e=>{
-  suppressUntil=0;
-  if(press){finish();return}   // a second finger ends the hold
-  if(e.pointerType!=='touch'||!e.isPrimary||modal.open||!inDuel()||!enabled())return;
-  const el=readableCard(e.target,modal);if(!el)return;
-  const p=press={id:e.pointerId,x:e.clientX,y:e.clientY,panel:null,el,code:el.dataset.preview};
-  p.timer=setTimeout(()=>read(p),holdMs);
- },true);
- const read=p=>{
-  clearTimeout(p.timer);
-  if(press!==p||p.panel||!p.el.isConnected||p.el.dataset.preview!==p.code||modal.open||!inDuel())return;
-  p.panel=open(p.el)||null;
-  if(!p.panel)press=null;
- };
- // Discord Dec 19 #6 (Chinopa, phone: holding stopped reading cards): a phone whose own touch-and-hold is quicker than
- // HOLD_MS (Android 12+: 400 ms) sends contextmenu and then pointercancel, which ended the hold before it opened (or
- // closed the window at once). That native long press on the held card is the hold itself, and a pointercancel once the
- // window is open leaves it open; it then closes like any card window.
- doc.addEventListener('contextmenu',e=>{
-  if(press&&!press.panel&&readableCard(e.target,modal)===press.el){e.preventDefault();read(press)}
- },true);
- doc.addEventListener('pointermove',e=>{
-  if(!press||e.pointerId!==press.id||press.panel)return;
-  if(Math.hypot(e.clientX-press.x,e.clientY-press.y)>=MOVE_PX)finish();
- },{capture:true,passive:true});
- doc.addEventListener('pointerup',e=>{if(press&&e.pointerId===press.id)finish()},true);
- doc.addEventListener('pointercancel',e=>{if(!press||e.pointerId!==press.id)return;if(press.panel){clearTimeout(press.timer);press=null}else finish()},true);
- win.addEventListener('blur',finish);
- doc.addEventListener('visibilitychange',()=>{if(doc.hidden)finish()});
- doc.addEventListener('click',e=>{
-  if(!suppressUntil)return;
-  const late=performance.now()>suppressUntil;suppressUntil=0;
-  if(late||!e.detail)return;
-  e.preventDefault();e.stopImmediatePropagation();
- },true);
- // Whether a press on this target may start a hold (the "No chain" screen hold leaves those to the card window).
- return {startsHold:e=>e.pointerType==='touch'&&enabled()&&!!readableCard(e.target,modal)};
+export function installHoldToRead({
+  doc = document,
+  win = window,
+  modal,
+  enabled,
+  inDuel,
+  open,
+  close,
+  holdMs = HOLD_MS,
+}) {
+  let press = null,
+    suppressUntil = 0;
+  const finish = () => {
+    if (!press) return;
+    const p = press;
+    press = null;
+    clearTimeout(p.timer);
+    // The click that follows lifting the finger is not a tap on the card (it would open its actions).
+    if (p.panel) {
+      suppressUntil = performance.now() + 600;
+      close(p.panel);
+    }
+  };
+  doc.addEventListener(
+    "pointerdown",
+    (e) => {
+      suppressUntil = 0;
+      if (press) {
+        finish();
+        return;
+      } // a second finger ends the hold
+      if (
+        e.pointerType !== "touch" ||
+        !e.isPrimary ||
+        modal.open ||
+        !inDuel() ||
+        !enabled()
+      )
+        return;
+      const el = readableCard(e.target, modal);
+      if (!el) return;
+      const p = (press = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        panel: null,
+        el,
+        code: el.dataset.preview,
+      });
+      p.timer = setTimeout(() => read(p), holdMs);
+    },
+    true,
+  );
+  const read = (p) => {
+    clearTimeout(p.timer);
+    if (
+      press !== p ||
+      p.panel ||
+      !p.el.isConnected ||
+      p.el.dataset.preview !== p.code ||
+      modal.open ||
+      !inDuel()
+    )
+      return;
+    p.panel = open(p.el) || null;
+    if (!p.panel) press = null;
+  };
+  // Discord Dec 19 #6 (Chinopa, phone: holding stopped reading cards): a phone whose own touch-and-hold is quicker than
+  // HOLD_MS (Android 12+: 400 ms) sends contextmenu and then pointercancel, which ended the hold before it opened (or
+  // closed the window at once). That native long press on the held card is the hold itself, and a pointercancel once the
+  // window is open leaves it open; it then closes like any card window.
+  doc.addEventListener(
+    "contextmenu",
+    (e) => {
+      if (press && !press.panel && readableCard(e.target, modal) === press.el) {
+        e.preventDefault();
+        read(press);
+      }
+    },
+    true,
+  );
+  doc.addEventListener(
+    "pointermove",
+    (e) => {
+      if (!press || e.pointerId !== press.id || press.panel) return;
+      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) >= MOVE_PX)
+        finish();
+    },
+    { capture: true, passive: true },
+  );
+  doc.addEventListener(
+    "pointerup",
+    (e) => {
+      if (press && e.pointerId === press.id) finish();
+    },
+    true,
+  );
+  doc.addEventListener(
+    "pointercancel",
+    (e) => {
+      if (!press || e.pointerId !== press.id) return;
+      if (press.panel) {
+        clearTimeout(press.timer);
+        press = null;
+      } else finish();
+    },
+    true,
+  );
+  win.addEventListener("blur", finish);
+  doc.addEventListener("visibilitychange", () => {
+    if (doc.hidden) finish();
+  });
+  doc.addEventListener(
+    "click",
+    (e) => {
+      if (!suppressUntil) return;
+      const late = performance.now() > suppressUntil;
+      suppressUntil = 0;
+      if (late || !e.detail) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    },
+    true,
+  );
+  // Whether a press on this target may start a hold (the "No chain" screen hold leaves those to the card window).
+  return {
+    startsHold: (e) =>
+      e.pointerType === "touch" && enabled() && !!readableCard(e.target, modal),
+  };
 }

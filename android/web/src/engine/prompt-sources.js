@@ -14,15 +14,37 @@
 //    relic's, a randomized card's) is described like Court Audience's (91, "Use your additional Normal Summon?"), and a
 //    Summon or Set procedure without one by its card (SUMMON_WAY_HINT+code, SET_WAY_HINT+code: engine.js names it).
 //    Descriptions only: nothing the duel plays changes.
-export const FORCED_SOURCE_HINT=3500000000000,BATTLE_LOCK_HINT=3600000000000,SUMMON_WAY_HINT=3700000000000,SET_WAY_HINT=3710000000000;
-const SPAN=10000000000;
-export function forcedSourceCode(hint){const v=Number(hint)-FORCED_SOURCE_HINT;return v>0&&v<SPAN?v:0}
+export const FORCED_SOURCE_HINT = 3500000000000,
+  BATTLE_LOCK_HINT = 3600000000000,
+  SUMMON_WAY_HINT = 3700000000000,
+  SET_WAY_HINT = 3710000000000;
+const SPAN = 10000000000;
+export function forcedSourceCode(hint) {
+  const v = Number(hint) - FORCED_SOURCE_HINT;
+  return v > 0 && v < SPAN ? v : 0;
+}
 // {code, set} for a procedure description from rule 3, or null.
-export function summonWayCard(description){const v=Number(description);for(const [base,set] of [[SUMMON_WAY_HINT,false],[SET_WAY_HINT,true]])if(v>base&&v<base+SPAN)return {code:v-base,set};return null}
+export function summonWayCard(description) {
+  const v = Number(description);
+  for (const [base, set] of [
+    [SUMMON_WAY_HINT, false],
+    [SET_WAY_HINT, true],
+  ])
+    if (v > base && v < base + SPAN) return { code: v - base, set };
+  return null;
+}
 // {kind:'cannot'|'skip'|null, code} or null when the hint is something else.
-export function battleLockState(hint){const v=Number(hint)-BATTLE_LOCK_HINT;if(!(v>=0&&v<3*SPAN))return null;const kind=Math.floor(v/SPAN);return {kind:kind===1?'cannot':kind===2?'skip':null,code:v%SPAN}}
+export function battleLockState(hint) {
+  const v = Number(hint) - BATTLE_LOCK_HINT;
+  if (!(v >= 0 && v < 3 * SPAN)) return null;
+  const kind = Math.floor(v / SPAN);
+  return {
+    kind: kind === 1 ? "cannot" : kind === 2 ? "skip" : null,
+    code: v % SPAN,
+  };
+}
 
-export const forcedSourceRules=`
+export const forcedSourceRules = `
 do
  local FORCED=EFFECT_TYPE_TRIGGER_F|EFFECT_TYPE_QUICK_F|EFFECT_TYPE_CONTINUOUS
  local source,told=nil,false
@@ -88,7 +110,7 @@ do
 end
 `;
 
-export const battleLockRules=`
+export const battleLockRules = `
 do
  local last=-1
  local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_ADJUST)

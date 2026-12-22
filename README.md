@@ -39,21 +39,21 @@ The Android app and the webapp share one client. The duel runs on the Project Ig
 
 ## Project layout
 
-| Path | What it holds |
-|---|---|
-| `*.py` (root) | Campaign rules shared by both builds. `tools/build_android.py` lists exactly which modules are bundled. |
-| `android/web/` | The web/Android client: duel UI, CPU policy (`duel.js`, `smart_policy.js`), menus, shop and the vendored engine and Pyodide. |
-| `android/src/`, `android/res/` | The Android WebView shell and in-app updater. |
-| `data/` | Game data in JSON: packs, characters, relics (`tuning.json`), opponents. CPU deck lists are in `data/decks/*.ydk`. See [data/EDITING.md](data/EDITING.md). `data/sources/` keeps reference material that the game doesn't read. |
-| `assets/` | Card images, portraits, packs, relic icons, music and sound. Everything here is packaged, so keep source/working files elsewhere. |
-| `third_party/CardScripts/` | EDOPro's official card scripts ([ProjectIgnis/CardScripts](https://github.com/ProjectIgnis/CardScripts)), a git submodule pinned to one commit. |
-| `third_party/BabelCDB/` | EDOPro's official card databases ([ProjectIgnis/BabelCDB](https://github.com/ProjectIgnis/BabelCDB)), a shallow git submodule pinned to one commit. |
-| `card-scripts/` | Every card script the game changes or adds, at the same path as upstream; [card-scripts/README.md](card-scripts/README.md) says why each one is there. |
-| `runtime/` | Strings and textures used by the duel engine, plus two generated folders: `runtime/script/`, the card scripts made from the CardScripts submodule and `card-scripts/`, and `runtime/expansions/`, the card databases made from the BabelCDB submodule and this game's own rows (`tools/card_databases.py`). |
-| `multiplayer/` | Cloudflare Workers for tag-duel rooms, replays and global stats, plus an optional self-hosted signaling server. See [multiplayer/README.md](multiplayer/README.md). |
-| `tools/` | Build, release and data scripts, plus tests (`tools/test_*`, `tools/tests/`). |
-| `android/test_*` | Tests for the web client and the CPU duel policy. |
-| `docs/` | Feature notes, release notes and historical reviews. See [docs/README.md](docs/README.md). |
+| Path                           | What it holds                                                                                                                                                                                                                                                                                               |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `*.py` (root)                  | Campaign rules shared by both builds. `tools/build_android.py` lists exactly which modules are bundled.                                                                                                                                                                                                     |
+| `android/web/`                 | The web/Android client: duel UI, CPU policy (`duel.js`, `smart_policy.js`), menus, shop and the vendored engine and Pyodide.                                                                                                                                                                                |
+| `android/src/`, `android/res/` | The Android WebView shell and in-app updater.                                                                                                                                                                                                                                                               |
+| `data/`                        | Game data in JSON: packs, characters, relics (`tuning.json`), opponents. CPU deck lists are in `data/decks/*.ydk`. See [data/EDITING.md](data/EDITING.md). `data/sources/` keeps reference material that the game doesn't read.                                                                             |
+| `assets/`                      | Card images, portraits, packs, relic icons, music and sound. Everything here is packaged, so keep source/working files elsewhere.                                                                                                                                                                           |
+| `third_party/CardScripts/`     | EDOPro's official card scripts ([ProjectIgnis/CardScripts](https://github.com/ProjectIgnis/CardScripts)), a git submodule pinned to one commit.                                                                                                                                                             |
+| `third_party/BabelCDB/`        | EDOPro's official card databases ([ProjectIgnis/BabelCDB](https://github.com/ProjectIgnis/BabelCDB)), a shallow git submodule pinned to one commit.                                                                                                                                                         |
+| `card-scripts/`                | Every card script the game changes or adds, at the same path as upstream; [card-scripts/README.md](card-scripts/README.md) says why each one is there.                                                                                                                                                      |
+| `runtime/`                     | Strings and textures used by the duel engine, plus two generated folders: `runtime/script/`, the card scripts made from the CardScripts submodule and `card-scripts/`, and `runtime/expansions/`, the card databases made from the BabelCDB submodule and this game's own rows (`tools/card_databases.py`). |
+| `multiplayer/`                 | Cloudflare Workers for tag-duel rooms, replays and global stats, plus an optional self-hosted signaling server. See [multiplayer/README.md](multiplayer/README.md).                                                                                                                                         |
+| `tools/`                       | Build, release and data scripts, plus tests (`tools/test_*`, `tools/tests/`).                                                                                                                                                                                                                               |
+| `android/test_*`               | Tests for the web client and the CPU duel policy.                                                                                                                                                                                                                                                           |
+| `docs/`                        | Feature notes, release notes and historical reviews. See [docs/README.md](docs/README.md).                                                                                                                                                                                                                  |
 
 The campaign modules in the root fall into three groups:
 

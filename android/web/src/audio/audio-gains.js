@@ -1,5 +1,5 @@
 // Music files measured at -22 LUFS; SFX retain their measured corrections.
-export const audioGains={
+export const audioGains = {
   "assets/sfx/pack-rare.mp3": 0.35974,
   "assets/sfx/purchase.mp3": 1.023293,
   "assets/sfx/card-reveal.wav": 1.2218,
@@ -70,5 +70,5 @@ export const audioGains={
   "assets/music/ygo-wc11-17.m4a": 1,
   "assets/music/ygo-wc11-30.m4a": 1,
   "assets/music/ygo-wc11-44.m4a": 1,
-  "assets/music/ygo-wc11-45.m4a": 1
+  "assets/music/ygo-wc11-45.m4a": 1,
 };

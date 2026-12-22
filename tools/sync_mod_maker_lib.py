@@ -9,30 +9,53 @@ Dec 12: the Maker's ZIP reader refused mods over 256 MB or 20,000 files and coul
 did not know "variables"). tools/export_mod_maker_data.py runs this; tools/tests/test_mod_fixes_dec12.mjs fails on a
 difference.
 """
+
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ('mod-zip.js', 'mod-format.js', 'mod-options.js', 'mod-cosmetics.js', 'randomized-card-art.js', 'opponent-backgrounds.js', 'extra-deck.js')
+FILES = (
+    "mod-zip.js",
+    "mod-format.js",
+    "mod-options.js",
+    "mod-cosmetics.js",
+    "randomized-card-art.js",
+    "opponent-backgrounds.js",
+    "extra-deck.js",
+)
 
 
 def differing():
-    return [name for name in FILES
-            if not (ROOT / 'mod-maker/lib' / name).exists()
-            or (ROOT / 'android/web' / name).read_bytes() != (ROOT / 'mod-maker/lib' / name).read_bytes()]
+    return [
+        name
+        for name in FILES
+        if not (ROOT / "mod-maker/lib" / name).exists()
+        or (ROOT / "android/web" / name).read_bytes()
+        != (ROOT / "mod-maker/lib" / name).read_bytes()
+    ]
 
 
 def sync():
     changed = differing()
     for name in changed:
-        (ROOT / 'mod-maker/lib' / name).write_bytes((ROOT / 'android/web' / name).read_bytes())
+        (ROOT / "mod-maker/lib" / name).write_bytes(
+            (ROOT / "android/web" / name).read_bytes()
+        )
     return changed
 
 
-if __name__ == '__main__':
-    if '--check' in sys.argv[1:]:
+if __name__ == "__main__":
+    if "--check" in sys.argv[1:]:
         names = differing()
-        print('Mod Maker copies differ from the game: ' + ', '.join(names) if names else 'Mod Maker copies are the same as the game.')
+        print(
+            "Mod Maker copies differ from the game: " + ", ".join(names)
+            if names
+            else "Mod Maker copies are the same as the game."
+        )
         sys.exit(1 if names else 0)
     names = sync()
-    print('Copied into mod-maker/lib: ' + ', '.join(names) if names else 'Mod Maker copies were already the same.')
+    print(
+        "Copied into mod-maker/lib: " + ", ".join(names)
+        if names
+        else "Mod Maker copies were already the same."
+    )

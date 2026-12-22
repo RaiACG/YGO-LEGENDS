@@ -19,18 +19,18 @@ redraws the card's name, type line and text in Arabic at run time
 
 ## Files that matter
 
-| Purpose | File |
-| --- | --- |
-| Language list, RTL text handling | `android/web/i18n.js` |
-| Text direction and Arabic fonts | `android/web/arabic.css` |
-| Arabic card-face drawing | `android/web/localized-card-art.js` |
-| Arabic UI translations | `data/i18n/ui/ar.json` |
-| Curated UI terms (always win) | `data/i18n/ui/ar.overrides.json` |
-| Post-translation wording fixes | `data/i18n/ui/ar.replacements.json` |
-| Arabic card text | `data/i18n/cards/ar.json` |
-| Engine strings and set names | `data/i18n/system/ar.json` |
-| Randomized-card clauses | `data/i18n/random/ar.json` |
-| Generated language bundles | `android/web/i18n/ar.json`, `android/web/i18n/random/ar.json` |
+| Purpose                          | File                                                          |
+| -------------------------------- | ------------------------------------------------------------- |
+| Language list, RTL text handling | `android/web/i18n.js`                                         |
+| Text direction and Arabic fonts  | `android/web/arabic.css`                                      |
+| Arabic card-face drawing         | `android/web/localized-card-art.js`                           |
+| Arabic UI translations           | `data/i18n/ui/ar.json`                                        |
+| Curated UI terms (always win)    | `data/i18n/ui/ar.overrides.json`                              |
+| Post-translation wording fixes   | `data/i18n/ui/ar.replacements.json`                           |
+| Arabic card text                 | `data/i18n/cards/ar.json`                                     |
+| Engine strings and set names     | `data/i18n/system/ar.json`                                    |
+| Randomized-card clauses          | `data/i18n/random/ar.json`                                    |
+| Generated language bundles       | `android/web/i18n/ar.json`, `android/web/i18n/random/ar.json` |
 
 ## Updating the interface
 
@@ -52,8 +52,8 @@ python tools/i18n/build_bundles.py
 python tools/import_arab_duelists.py --ids 67048711 --no-images
 ```
 
-  The importer only reads the public card pages. Add `--no-images` for the text-only
-  setup; without it, downloaded faces stay under `local/` and are never committed.
+The importer only reads the public card pages. Add `--no-images` for the text-only
+setup; without it, downloaded faces stay under `local/` and are never committed.
 
 - After changing the randomized tables, rebuild them:
 

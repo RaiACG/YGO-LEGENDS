@@ -21,16 +21,16 @@ A custom entry saves one image, `...-matchups.png`: the deck name, five of its k
 
 ## settings.json
 
-| Key | Default | Meaning |
-|---|---|---|
-| `useActiveGameDecks` | `true` | Read the campaign's live opponent list on every run: `list_active_decks.py` calls `content.eligible_opponents()` and `content.opponent_record()` for stages 1/4/7 (T1/T2/T3), which read `data/decks/*.ydk`. When `false`, it uses the packaged catalog in `android/web/content.json`. |
-| `includeTier4` | `false` | Full list only: also play the Tier 4 pool (`list_active_decks.py --tier4`: stage 9 of the Endless loop, or the "Endless" decks of the packaged catalog) as a fourth tier. Custom entries always play T1–T3. `deck_sim.mjs full --tier4` turns it on for one terminal run. |
-| `gamesPerMatchup` | `50` | Full list: duels per pairing within a tier. |
-| `customGamesPerMatchup` | `10` | Custom entry: duels against each opponent deck. |
-| `maxTurns` | `80` | Turn cap; a duel still running after this turn is a draw. |
-| `maxDecisionsPerDuel` | `10000` | Safety cap on CPU decisions; hitting it also counts as a draw. |
-| `workers` | `0` | Worker threads. `0` starts with what free RAM allows (250 MB budgeted each, 1 GB kept free). It adds one worker every 5 s while RAM allows, up to CPU threads − 1. A number fixes the count. |
-| `outputFolder` | `exports/deck-sim` | Where result files go (relative to the repo root). |
+| Key                     | Default            | Meaning                                                                                                                                                                                                                                                                                |
+| ----------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useActiveGameDecks`    | `true`             | Read the campaign's live opponent list on every run: `list_active_decks.py` calls `content.eligible_opponents()` and `content.opponent_record()` for stages 1/4/7 (T1/T2/T3), which read `data/decks/*.ydk`. When `false`, it uses the packaged catalog in `android/web/content.json`. |
+| `includeTier4`          | `false`            | Full list only: also play the Tier 4 pool (`list_active_decks.py --tier4`: stage 9 of the Endless loop, or the "Endless" decks of the packaged catalog) as a fourth tier. Custom entries always play T1–T3. `deck_sim.mjs full --tier4` turns it on for one terminal run.              |
+| `gamesPerMatchup`       | `50`               | Full list: duels per pairing within a tier.                                                                                                                                                                                                                                            |
+| `customGamesPerMatchup` | `10`               | Custom entry: duels against each opponent deck.                                                                                                                                                                                                                                        |
+| `maxTurns`              | `80`               | Turn cap; a duel still running after this turn is a draw.                                                                                                                                                                                                                              |
+| `maxDecisionsPerDuel`   | `10000`            | Safety cap on CPU decisions; hitting it also counts as a draw.                                                                                                                                                                                                                         |
+| `workers`               | `0`                | Worker threads. `0` starts with what free RAM allows (250 MB budgeted each, 1 GB kept free). It adds one worker every 5 s while RAM allows, up to CPU threads − 1. A number fixes the count.                                                                                           |
+| `outputFolder`          | `exports/deck-sim` | Where result files go (relative to the repo root).                                                                                                                                                                                                                                     |
 
 ## Speed and memory
 

@@ -6,11 +6,11 @@ Malchior asked on Discord for the real packs to use their real pull rates. User,
 
 0.2.65 used the real rates below 1 to 1. On Dec 21 the user first softened them: rare cards "should still be less frequent than common cards but they should appear more than in irl pack pulls". That gave Super 1:3.5, Ultra 1:7 and Secret 1:15. Later that day the user asked for more: "make it even more likely to pull good cards ... Super: 1 in 3, Ultra: 1 in 5, Secret: 1 in 10". Every card keeps its rarity. Only the rare slot's odds change:
 
-| Packs | Rare | Super Rare | Ultra Rare | Secret Rare | Ultimate Rare |
-|---|---|---|---|---|---|
-| EN-LOB to EN-AST (11 sets) | 36.7% | 1:3 (33.3%) | 1:5 (20%) | 1:10 (10%) | n/a |
-| EN-SOD, EN-RDS, EN-FET | 36.7% | 1:3 (33.3%) | 1:5 (20%) | n/a | 1:10 (10%) |
-| JP-BE2, JP-EE2, EN-DB1, EN-DR1 | 46.7% | 1:3 (33.3%) | 1:5 (20%) | n/a | n/a |
+| Packs                          | Rare  | Super Rare  | Ultra Rare | Secret Rare | Ultimate Rare |
+| ------------------------------ | ----- | ----------- | ---------- | ----------- | ------------- |
+| EN-LOB to EN-AST (11 sets)     | 36.7% | 1:3 (33.3%) | 1:5 (20%)  | 1:10 (10%)  | n/a           |
+| EN-SOD, EN-RDS, EN-FET         | 36.7% | 1:3 (33.3%) | 1:5 (20%)  | n/a         | 1:10 (10%)    |
+| JP-BE2, JP-EE2, EN-DB1, EN-DR1 | 46.7% | 1:3 (33.3%) | 1:5 (20%)  | n/a         | n/a           |
 
 In every set, each rarity comes up less often than the one below it: Common (8 of 9 cards) > Rare > Super > Ultra > Secret/Ultimate. The real Ultimate Rare (about 1:12) was more common than the real Ultra Rare (1:24), so the game makes it the rarest instead. Compared with real packs, 10 LOB-era packs hold about 6.3 Super-or-better cards instead of 3.75, 3 Ultra-or-better instead of 1.25, and 1 Secret Rare instead of 0.42.
 
@@ -37,12 +37,12 @@ The game's own packs (character packs, Custom packs, the Millennium Puzzle packs
 
 ## Real rates (used 1 to 1 in 0.2.65 only)
 
-| Packs | Real pack | Rare slot | Super Rare | Ultra Rare | Secret Rare | Ultimate Rare | Basis |
-|---|---|---|---|---|---|---|---|
-| EN-LOB, EN-MRD, EN-MRL, EN-PSV, EN-LON, EN-LOD, EN-PGD, EN-MFC, EN-DCR, EN-IOC, EN-AST | 9 cards: 8 Commons + 1 Rare or better | always | 1:4 | 1:12 | 1:24 | n/a | Yugipedia, Core Booster pull-rate table |
-| EN-SOD, EN-RDS, EN-FET | 9 cards: 8 Commons + 1 Rare or better | always | 1:4 | 1:24 | n/a (none in these sets) | about 1:12 | SR: Core Booster table. UR: Yugipedia, Ultra Rare page, and a 2005 forum quote of the pack back. Ultimate Rare: player box reports (about 2 per 24-pack box), not official |
-| JP-BE2, JP-EE2 | 12 cards + Tip Card | always | 1:4 | 1:8 | n/a | n/a | 2005 Japanese box analysis (fan data, not official). The author marked the EE2 numbers as a prediction |
-| EN-DB1, EN-DR1 | 12 cards + Tip Card | always | 1:4 | 1:8 | n/a | n/a | Not published. Taken from the Japanese twin series Beginner's / Expert Edition (inferred) |
+| Packs                                                                                  | Real pack                             | Rare slot | Super Rare | Ultra Rare | Secret Rare              | Ultimate Rare | Basis                                                                                                                                                                      |
+| -------------------------------------------------------------------------------------- | ------------------------------------- | --------- | ---------- | ---------- | ------------------------ | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| EN-LOB, EN-MRD, EN-MRL, EN-PSV, EN-LON, EN-LOD, EN-PGD, EN-MFC, EN-DCR, EN-IOC, EN-AST | 9 cards: 8 Commons + 1 Rare or better | always    | 1:4        | 1:12       | 1:24                     | n/a           | Yugipedia, Core Booster pull-rate table                                                                                                                                    |
+| EN-SOD, EN-RDS, EN-FET                                                                 | 9 cards: 8 Commons + 1 Rare or better | always    | 1:4        | 1:24       | n/a (none in these sets) | about 1:12    | SR: Core Booster table. UR: Yugipedia, Ultra Rare page, and a 2005 forum quote of the pack back. Ultimate Rare: player box reports (about 2 per 24-pack box), not official |
+| JP-BE2, JP-EE2                                                                         | 12 cards + Tip Card                   | always    | 1:4        | 1:8        | n/a                      | n/a           | 2005 Japanese box analysis (fan data, not official). The author marked the EE2 numbers as a prediction                                                                     |
+| EN-DB1, EN-DR1                                                                         | 12 cards + Tip Card                   | always    | 1:4        | 1:8        | n/a                      | n/a           | Not published. Taken from the Japanese twin series Beginner's / Expert Edition (inferred)                                                                                  |
 
 A Rare fills the rest of the slot. For example, LOB-era packs have a Rare in 5 of 8.
 
@@ -57,12 +57,12 @@ In BE2/EE2, a real Super Rare comes on top of the Rare. The game has one rare sl
 
 ## Not changed (real odds not documented)
 
-| Packs | Why |
-|---|---|
+| Packs                                                                                                  | Why                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | JP-SM, JP-LN, JP-SC, JP-MA, JP-PH (OCG Series 2), JP-301 to JP-309 (Series 3), JP-BC, JP-DL1 to JP-DL5 | Real 5-card packs with no guaranteed Rare. Most real packs were 5 Commons. Yugipedia says these OCG rarity ratios "are currently not fully documented". Player recollections say about 3 Rares, 2 Super Rares and 1 Ultra Rare per 30-pack box, with no rate for Secret, Ultimate or Parallel. Copying that 1 to 1 would take the rare slot away from about 24 of 30 packs, so it needs the user's call. |
-| EN-TP4 | Tournament Pack 4 is a 3-card pack. Its odds were not found. |
-| JP-PP7 | The real Premium Pack 7 has fixed contents (every pack is the whole 8-card set). The game's PP7 is a much larger collection, so there are no pack odds to copy. |
-| JP-LEC | Not a booster. It has no pack odds. |
+| EN-TP4                                                                                                 | Tournament Pack 4 is a 3-card pack. Its odds were not found.                                                                                                                                                                                                                                                                                                                                             |
+| JP-PP7                                                                                                 | The real Premium Pack 7 has fixed contents (every pack is the whole 8-card set). The game's PP7 is a much larger collection, so there are no pack odds to copy.                                                                                                                                                                                                                                          |
+| JP-LEC                                                                                                 | Not a booster. It has no pack odds.                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## Sources
 

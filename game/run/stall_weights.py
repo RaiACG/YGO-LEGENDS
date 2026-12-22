@@ -3,19 +3,25 @@ decks so they only appear half as often"). data/stall-opponents.json names each 
 whose deck stalls. Every draw of opponents goes through here: the opponent screen (campaign_expansion.routes), the next
 boss (boss_preview.ensure_opponent) and Tag's fill-ups (tag_campaign). A draw with no stall deck among the choices uses
 rng.sample / rng.choice exactly as before, so seeded runs without one are unchanged."""
+
 import json
 from pathlib import Path
 
-_DATA = json.loads((Path(__file__).parent / 'data/stall-opponents.json').read_text(encoding='utf8'))
-WEIGHT = float(_DATA.get('weight', 0.5))
-STALL = {(int(row['opponent']), int(tier)) for row in _DATA['decks'] for tier in row['tiers']}
+_DATA = json.loads(
+    (Path(__file__).parent / "data/stall-opponents.json").read_text(encoding="utf8")
+)
+WEIGHT = float(_DATA.get("weight", 0.5))
+STALL = {
+    (int(row["opponent"]), int(tier)) for row in _DATA["decks"] for tier in row["tiers"]
+}
 
 
 def tier(run):
     """The deck tier this run's duel plays: 0 for the tutorial opener, 1-3 by round, 4 in later loops."""
     import content
+
     rd = content.deck_round(run)
-    if run.get('loop'):
+    if run.get("loop"):
         return 4
     return 0 if rd == 0 else min(3, rd // 3 + 1)
 

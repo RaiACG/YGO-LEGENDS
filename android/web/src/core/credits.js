@@ -1,7 +1,7 @@
 // Credits window, opened from Settings › About and Tutorial (user, 2026-12-11). The same text as the itch.io page's
 // Credits section (docs/itch/credits-section.html): keep the two in step. Names are the ones players go by on Discord
 // and itch.io. Never name secret features here (fused relic pieces, hidden coin feats and the like).
-export const CREDITS_HTML=`<div class="credits">
+export const CREDITS_HTML = `<div class="credits">
 <h2>Yu-Gi-Oh! © Kazuki Takahashi and Konami</h2>
 <p><strong>YGO Rogue Duelist is an unofficial fan game. Yu-Gi-Oh! and its cards, characters, artwork and music belong to Konami. Most of the game's art, card pictures, character portraits and music are official Konami assets or edits of them.</strong></p>
 <p>The game is made by <strong>Thronior</strong>, with a lot of help from players on Discord and itch.io. Thank you all.</p>

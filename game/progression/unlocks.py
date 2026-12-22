@@ -2,28 +2,39 @@
 
 The compatibility helpers remain shared by drafting, shops and old saves.
 """
-PACK_RULES={}
-CARD_RULES={}
 
-def available(kind,key,p=None):
- # Packs (and other things) a mod locks behind an achievement (mod_unlocks.py).
- import mod_unlocks
- return mod_unlocks.available(kind,key,p) if mod_unlocks.LOCKS else True
+PACK_RULES = {}
+CARD_RULES = {}
 
-def card_allowed(card,p=None):return True
 
-def won_as(metric,won):
- # "won_as:<id>", or "won_as:<key>" for a mod's duelist (MODDING.md; Sairox's Mod Studio GX duelists, user Dec 21). An
- # unknown key counts as not won instead of stopping the run's result.
- ref=str(metric).split(':',1)[1] if ':' in str(metric) else ''
- if ref.lstrip('-').isdigit():cid=int(ref)
- else:
-  import mod_hooks
-  cid=mod_hooks.CHARACTER_KEYS.get(ref)
- return int(cid is not None and cid in (won or []))
+def available(kind, key, p=None):
+    # Packs (and other things) a mod locks behind an achievement (mod_unlocks.py).
+    import mod_unlocks
 
-def entries():return iter(())
+    return mod_unlocks.available(kind, key, p) if mod_unlocks.LOCKS else True
 
-def award(profile,run,opponent=None):
- # Old collection unlock receipts are obsolete, not new achievement rewards.
- run['content_unlocks_earned']=[]
+
+def card_allowed(card, p=None):
+    return True
+
+
+def won_as(metric, won):
+    # "won_as:<id>", or "won_as:<key>" for a mod's duelist (MODDING.md; Sairox's Mod Studio GX duelists, user Dec 21). An
+    # unknown key counts as not won instead of stopping the run's result.
+    ref = str(metric).split(":", 1)[1] if ":" in str(metric) else ""
+    if ref.lstrip("-").isdigit():
+        cid = int(ref)
+    else:
+        import mod_hooks
+
+        cid = mod_hooks.CHARACTER_KEYS.get(ref)
+    return int(cid is not None and cid in (won or []))
+
+
+def entries():
+    return iter(())
+
+
+def award(profile, run, opponent=None):
+    # Old collection unlock receipts are obsolete, not new achievement rewards.
+    run["content_unlocks_earned"] = []

@@ -15,99 +15,130 @@ What moves: the profile's unlocked, won_as, character_levels, character_last_lev
 achievement notices and the run history; the settings' characterSettings, characterMusic and a duelist sleeve; and the
 duelist of the runs in the three save slots. A save from before this file starts with the numbers it has now.
 """
+
 import storage
 
-NUMBERS = 'mod_character_numbers'
-PARKED = 'mod_character_parked'
-NUMBER_LISTS = ('unlocked', 'won_as')
-NUMBER_DICTS = ('character_levels', 'character_last_levels')
-ACHIEVEMENT_LISTS = ('synced_achievements', 'achievements')
-SETTINGS_DICTS = ('characterSettings', 'characterMusic')
+NUMBERS = "mod_character_numbers"
+PARKED = "mod_character_parked"
+NUMBER_LISTS = ("unlocked", "won_as")
+NUMBER_DICTS = ("character_levels", "character_last_levels")
+ACHIEVEMENT_LISTS = ("synced_achievements", "achievements")
+SETTINGS_DICTS = ("characterSettings", "characterMusic")
 
 
 def layout(content):
     """(how many duelists come before the first mod duelist, {mod key: number})."""
-    numbers = {c['mod_key']: i for i, c in enumerate(content.CHARACTERS) if c.get('mod_key')}
+    numbers = {
+        c["mod_key"]: i for i, c in enumerate(content.CHARACTERS) if c.get("mod_key")
+    }
     return min(numbers.values(), default=len(content.CHARACTERS)), numbers
 
 
 def _achievement(n):
-    return f'character:{n}'
+    return f"character:{n}"
 
 
 def _take(profile, settings, n):
     """Everything saved under duelist number n, removed from the profile and settings (JSON, so it can be put aside)."""
-    out = dict(lists=[], dicts={}, achievements=[], notices=[], history=[], settings={}, sleeve=False)
+    out = dict(
+        lists=[],
+        dicts={},
+        achievements=[],
+        notices=[],
+        history=[],
+        settings={},
+        sleeve=False,
+    )
     for field in NUMBER_LISTS:
         values = profile.get(field)
         if isinstance(values, list) and n in values:
             profile[field] = [v for v in values if v != n]
-            out['lists'].append(field)
+            out["lists"].append(field)
     for field in NUMBER_DICTS:
         values = profile.get(field)
         if isinstance(values, dict) and str(n) in values:
-            out['dicts'][field] = values.pop(str(n))
+            out["dicts"][field] = values.pop(str(n))
     for field in ACHIEVEMENT_LISTS:
         values = profile.get(field)
         if isinstance(values, list) and _achievement(n) in values:
             profile[field] = [v for v in values if v != _achievement(n)]
-            out['achievements'].append(field)
-    notices = profile.get('achievement_notices')
+            out["achievements"].append(field)
+    notices = profile.get("achievement_notices")
     if isinstance(notices, list):
-        out['notices'] = [x for x in notices if isinstance(x, dict) and x.get('id') == _achievement(n)]
-        profile['achievement_notices'] = [x for x in notices if not (isinstance(x, dict) and x.get('id') == _achievement(n))]
-    history = profile.get('run_history')
+        out["notices"] = [
+            x for x in notices if isinstance(x, dict) and x.get("id") == _achievement(n)
+        ]
+        profile["achievement_notices"] = [
+            x
+            for x in notices
+            if not (isinstance(x, dict) and x.get("id") == _achievement(n))
+        ]
+    history = profile.get("run_history")
     if isinstance(history, list):
-        out['history'] = [x for x in history if isinstance(x, dict) and x.get('character') == n]
-        profile['run_history'] = [x for x in history if not (isinstance(x, dict) and x.get('character') == n)]
+        out["history"] = [
+            x for x in history if isinstance(x, dict) and x.get("character") == n
+        ]
+        profile["run_history"] = [
+            x for x in history if not (isinstance(x, dict) and x.get("character") == n)
+        ]
     for field in SETTINGS_DICTS:
         values = settings.get(field)
         if isinstance(values, dict) and str(n) in values:
-            out['settings'][field] = values.pop(str(n))
-    if settings.get('sleeve') == n:
-        settings['sleeve'] = -1
-        out['sleeve'] = True
+            out["settings"][field] = values.pop(str(n))
+    if settings.get("sleeve") == n:
+        settings["sleeve"] = -1
+        out["sleeve"] = True
     return out
 
 
 def _put(profile, settings, n, bundle):
     """A duelist's progress from _take, saved under number n (kept beside whatever n already has)."""
-    for field in bundle.get('lists', []):
+    for field in bundle.get("lists", []):
         values = profile.setdefault(field, [])
         if n not in values:
             values.append(n)
-    for field, value in bundle.get('dicts', {}).items():
+    for field, value in bundle.get("dicts", {}).items():
         values = profile.setdefault(field, {})
         old = values.get(str(n))
         both_numbers = isinstance(old, (int, float)) and isinstance(value, (int, float))
         values[str(n)] = max(old, value) if both_numbers else value
-    for field in bundle.get('achievements', []):
+    for field in bundle.get("achievements", []):
         values = profile.setdefault(field, [])
         if _achievement(n) not in values:
             values.append(_achievement(n))
-    for notice in bundle.get('notices', []):
-        profile.setdefault('achievement_notices', []).append(dict(notice, id=_achievement(n)))
-    if bundle.get('history'):
-        history = profile.setdefault('run_history', [])
-        history.extend(dict(row, character=n) for row in bundle['history'])
+    for notice in bundle.get("notices", []):
+        profile.setdefault("achievement_notices", []).append(
+            dict(notice, id=_achievement(n))
+        )
+    if bundle.get("history"):
+        history = profile.setdefault("run_history", [])
+        history.extend(dict(row, character=n) for row in bundle["history"])
         # The run history is in the order runs ended (rows without an end time keep their place).
-        if all(isinstance(row, dict) and row.get('finished_at') for row in history):
-            history.sort(key=lambda row: str(row['finished_at']))
-    for field, row in bundle.get('settings', {}).items():
+        if all(isinstance(row, dict) and row.get("finished_at") for row in history):
+            history.sort(key=lambda row: str(row["finished_at"]))
+    for field, row in bundle.get("settings", {}).items():
         settings.setdefault(field, {})[str(n)] = row
-    if bundle.get('sleeve'):
-        settings['sleeve'] = n
+    if bundle.get("sleeve"):
+        settings["sleeve"] = n
 
 
 def remap(content):
     """Moves mod duelists' progress to the numbers they have at this start. Writes the saves only when something moved
-    (or a save meets the mod duelists for the first time); nothing happens without mod duelists or a remembered one."""
+    (or a save meets the mod duelists for the first time); nothing happens without mod duelists or a remembered one.
+    """
     base, current = layout(content)
-    profile_path, settings_path = storage.ROOT / 'profile.json', storage.ROOT / 'settings.json'
+    profile_path, settings_path = (
+        storage.ROOT / "profile.json",
+        storage.ROOT / "settings.json",
+    )
     profile = storage.read(profile_path, None)
     if not isinstance(profile, dict):
         return
-    saved = {k: v for k, v in (profile.get(NUMBERS) or {}).items() if isinstance(v, int) and not isinstance(v, bool)}
+    saved = {
+        k: v
+        for k, v in (profile.get(NUMBERS) or {}).items()
+        if isinstance(v, int) and not isinstance(v, bool)
+    }
     parked = profile.get(PARKED) if isinstance(profile.get(PARKED), dict) else {}
     if not saved and not current and not parked:
         return
@@ -159,6 +190,6 @@ def remap(content):
     for slot in (1, 2, 3):
         path = storage.run_path(slot)
         run = storage.read(path, None) if path.exists() else None
-        if isinstance(run, dict) and run.get('character') in renumber:
-            run['character'] = renumber[run['character']]
+        if isinstance(run, dict) and run.get("character") in renumber:
+            run["character"] = renumber[run["character"]]
             storage.write(path, run)
