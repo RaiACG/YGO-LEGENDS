@@ -76,7 +76,7 @@ EDITS = {
 
 def main():
     for lang, edits in EDITS.items():
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         text = table[OLD]
         for old, new in edits:

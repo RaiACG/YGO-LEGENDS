@@ -59,7 +59,7 @@ TERMS = {
     ),
 }
 for n, lang in enumerate(LANGS):
-    path = ROOT / "data/i18n/ui" / f"{lang}.json"
+    path = ROOT / "assets/data/i18n/ui" / f"{lang}.json"
     data = json.loads(path.read_text(encoding="utf8"))
     added = 0
     for key, values in TERMS.items():

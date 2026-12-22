@@ -33,7 +33,7 @@ const cards = new Map(
   [...meta.cards, ...meta.tokenCards].map((c) => [Number(c.id), c]),
 );
 const aliases = JSON.parse(
-  fs.readFileSync(path.join(ROOT, "data", "card-aliases.json"), "utf8"),
+  fs.readFileSync(path.join(ROOT, "assets/data", "card-aliases.json"), "utf8"),
 );
 const canon = (id) => Number(aliases[id] ?? id);
 

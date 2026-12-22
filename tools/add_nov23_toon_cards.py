@@ -121,8 +121,8 @@ def main(locales, art):
     db = sqlite3.connect(ROOT / "runtime/expansions/cards.cdb")
     dates = release_dates()
     era_path, exc_path = (
-        ROOT / "data/era-cards.json",
-        ROOT / "data/opponent-card-exceptions.json",
+        ROOT / "assets/data/era-cards.json",
+        ROOT / "assets/data/opponent-card-exceptions.json",
     )
     era = json.loads(era_path.read_text(encoding="utf8"))
     exceptions = json.loads(exc_path.read_text(encoding="utf8"))
@@ -182,7 +182,7 @@ def main(locales, art):
         json.dumps(exceptions, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
     )
     for lang, folder in LANGS.items():
-        path = ROOT / f"data/i18n/cards/{lang}.json"
+        path = ROOT / f"assets/data/i18n/cards/{lang}.json"
         table = json.loads(path.read_text(encoding="utf8"))
         local = sqlite3.connect(Path(locales) / folder / "cards.cdb")
         for cid in IDS:

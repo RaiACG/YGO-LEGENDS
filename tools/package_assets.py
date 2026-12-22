@@ -170,7 +170,7 @@ def duel_card_ids(web, engine_data, scripts):
         web / "public" / "content.json",
         web / "public" / "campaign-files.json",
         *web.glob("*.js"),
-        *(ROOT / "data/decks").glob("*.ydk"),
+        *(ROOT / "assets/data/decks").glob("*.ydk"),
         *(ROOT / "multiplayer/cloudflare").glob("*.json"),
     ]:
         if path.is_file():

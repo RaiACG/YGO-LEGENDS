@@ -272,11 +272,11 @@ POWER = set(__import__("encounters").REPLACEMENTS) | {
     "Mirror Force",
     "Solemn Judgment",
 }
-index = json.loads((ROOT / "data/decks/index.json").read_text(encoding="utf8"))
-meta = json.loads((ROOT / "data/opponent-tiers.json").read_text(encoding="utf8"))
+index = json.loads((ROOT / "assets/data/decks/index.json").read_text(encoding="utf8"))
+meta = json.loads((ROOT / "assets/data/opponent-tiers.json").read_text(encoding="utf8"))
 backup = ROOT / "temp/decks-before-theme-revision"
 backup.mkdir(exist_ok=True)
-for f in (ROOT / "data/decks").glob("*.ydk"):
+for f in (ROOT / "assets/data/decks").glob("*.ydk"):
     if not (backup / f.name).exists():
         shutil.copy2(f, backup / f.name)
 added = set()
@@ -436,7 +436,7 @@ for key, rows in meta["opponents"].items():
         row["extra"] = extra
         row["theme_revision"] = 1
         name = index[f"opponent-{k}-tier-{tier}"]
-        p = ROOT / "data/decks" / f"{name}.ydk"
+        p = ROOT / "assets/data/decks" / f"{name}.ydk"
         p.write_text(
             "# Shadow Run NPC theme revision; base: "
             + row["source"]
@@ -457,7 +457,7 @@ for key, rows in meta["opponents"].items():
                 fissure=main.count(g.BY_NAME["Fissure"]["id"]),
             )
         )
-(ROOT / "data/opponent-tiers.json").write_text(
+(ROOT / "assets/data/opponent-tiers.json").write_text(
     json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf8"
 )
 (ROOT / "temp/deck-theme-report.json").write_text(

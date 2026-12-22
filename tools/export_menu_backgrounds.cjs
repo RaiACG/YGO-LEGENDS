@@ -7,7 +7,7 @@ const fs = require("fs"),
   path = require("path"),
   http = require("http");
 const source = path.join(__dirname, "background-export"),
-  out = path.join(__dirname, "../assets/backgrounds");
+  out = path.join(__dirname, "../assets/img/backgrounds");
 const fps = 30,
   scenes = [
     "hex",

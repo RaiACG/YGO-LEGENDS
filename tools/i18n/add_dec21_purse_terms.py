@@ -86,9 +86,9 @@ def apply_catalog(text):
 
 def files():
     """(repo path, transform) for every file this script changes."""
-    out = [("data/i18n/catalog.json", apply_catalog)]
+    out = [("assets/data/i18n/catalog.json", apply_catalog)]
     for lang in LANGS:
-        out.append((f"data/i18n/ui/{lang}.json", lambda t, l=lang: apply_ui(t, l)))
+        out.append((f"assets/data/i18n/ui/{lang}.json", lambda t, l=lang: apply_ui(t, l)))
         out.append(
             (f"android/web/i18n/{lang}.json", lambda t, l=lang: apply_bundle(t, l))
         )

@@ -49,7 +49,7 @@ CONTEXT = (
 def main():
     added = {}
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         fresh = {en: values[lang] for en, values in TERMS.items() if en not in table}
         if fresh:
@@ -61,7 +61,7 @@ def main():
                 newline="\n",
             )
         added[lang] = len(fresh)
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     rows = json.loads(catalog_path.read_text(encoding="utf-8-sig"))
     known = {r["en"] for r in rows}
     fresh = [en for en in TERMS if en not in known]

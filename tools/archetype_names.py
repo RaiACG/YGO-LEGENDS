@@ -105,7 +105,7 @@ def rows():
 def main():
     data = rows()
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    (ROOT / "data/archetype-names.json").write_text(
+    (ROOT / "assets/data/archetype-names.json").write_text(
         '{"archetypes":' + text + "}\n", encoding="utf8"
     )
     (ROOT / "android/web/src/generated/archetype-names.js").write_text(

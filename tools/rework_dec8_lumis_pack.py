@@ -147,9 +147,9 @@ ADD_RARE = [
 def main():
     by_name = {
         c["name"]: c["id"]
-        for c in json.loads((ROOT / "data/era-cards.json").read_text(encoding="utf8"))
+        for c in json.loads((ROOT / "assets/data/era-cards.json").read_text(encoding="utf8"))
     }
-    path = ROOT / "data/packs.json"
+    path = ROOT / "assets/data/packs.json"
     packs = json.loads(path.read_text(encoding="utf8"))
     pack = next(p for p in packs if p["id"] == PACK)
     before = json.dumps(pack, sort_keys=True)
@@ -181,7 +181,7 @@ def main():
             json.dumps(packs, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
         )
     # The Masked Ritual loadout no longer adds Ritual Weapon to this pack.
-    vpath = ROOT / "data/character-variants.json"
+    vpath = ROOT / "assets/data/character-variants.json"
     variants = json.loads(vpath.read_text(encoding="utf8"))
     row = variants["variants"]["5"]
     if "Ritual Weapon" in row.get("pack_additions", []):

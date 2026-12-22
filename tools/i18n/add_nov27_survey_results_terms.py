@@ -749,7 +749,7 @@ TERMS = {
 
 def main():
     for i, lang in enumerate(LANGS):
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         for en, values in TERMS.items():
             table.setdefault(en, values[i].replace("{S}", SHOW[lang]))

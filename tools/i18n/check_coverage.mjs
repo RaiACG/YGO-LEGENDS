@@ -613,7 +613,7 @@ for (const [s] of canvasText) if (keptAsIs(s)) canvasText.delete(s);
 
 // Randomized cards: the option and question texts randomizer.lua shows (data/randomizer/prompt-strings.json, merged into
 // the system strings), every activation label randomizer.py gives a card, and its upkeep question.
-const promptStrings = JSON.parse(read("data/randomizer/prompt-strings.json"));
+const promptStrings = JSON.parse(read("assets/data/randomizer/prompt-strings.json"));
 const randomizedPrompts = new Map(
   Object.entries(promptStrings)
     .filter(([k]) => !k.startsWith("_"))
@@ -629,7 +629,7 @@ const randomizedPrompts = new Map(
 // system string. A bare 0/1 description showed "1: Resolve effect" / "2: Normal Summon" (2026-11-18).
 const luaProblems = [];
 {
-  const lua = read("data/randomizer/randomizer.lua"),
+  const lua = read("assets/data/randomizer/randomizer.lua"),
     textIds = new Set(Object.keys(promptStrings)),
     byIdAll = new Map(cards.map((c) => [c.id, c]));
   const rText = Object.fromEntries(
@@ -694,7 +694,7 @@ const lossReasons = new Map();
     lossReasons.set(s, "game/core/loss_reason.py");
   // Action Field and Deck Masters rules never run in this game.
   for (const [id, s] of Object.entries(
-    JSON.parse(read("data/victory-reasons.json")),
+    JSON.parse(read("assets/data/victory-reasons.json")),
   ))
     if (!s.includes("%") && !/rules of/.test(s))
       lossReasons.set(

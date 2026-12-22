@@ -15,7 +15,7 @@ limit = int(sys.argv[3]) if len(sys.argv) > 3 else 6
 content = json.loads(
     (ROOT / "android/web/public/content.json").read_text(encoding="utf8")
 )
-loc = json.loads((ROOT / f"data/i18n/cards/{lang}.json").read_text(encoding="utf8"))
+loc = json.loads((ROOT / f"assets/data/i18n/cards/{lang}.json").read_text(encoding="utf8"))
 rx = re.compile(pattern, re.I)
 shown = 0
 for c in content["cards"] + content["tokenCards"]:

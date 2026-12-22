@@ -36,21 +36,21 @@ const jobs = [
   // The pack (user, Nov 15): just a rainbow pattern with the hat, between the usual silver seals.
   {
     id: "pack",
-    out: "assets/packs/RANDOM-PACK.jpg",
+    out: "assets/img/packs/RANDOM-PACK.jpg",
     type: "jpeg",
-    html: `<div id="pack"><img class="hat" src="/assets/random-hat.png"><div class="seal top"></div><div class="seal bottom"></div></div>`,
+    html: `<div id="pack"><img class="hat" src="/assets/img/random-hat.png"><div class="seal top"></div><div class="seal bottom"></div></div>`,
   },
   {
     id: "relic",
-    out: "assets/relics/Absolute Random.png",
+    out: "assets/img/relics/Absolute Random.png",
     type: "png",
-    html: `<div id="relic" class="art">${sparks(12)}<img class="hat" src="/assets/random-hat.png"></div>`,
+    html: `<div id="relic" class="art">${sparks(12)}<img class="hat" src="/assets/img/random-hat.png"></div>`,
   },
   {
     id: "variant",
-    out: "assets/character-backgrounds/variant-37.jpg",
+    out: "assets/img/character-backgrounds/variant-37.jpg",
     type: "jpeg",
-    html: `<div id="variant" class="art">${sparks(12)}<img class="hat" src="/assets/random-hat.png"></div>`,
+    html: `<div id="variant" class="art">${sparks(12)}<img class="hat" src="/assets/img/random-hat.png"></div>`,
   },
 ];
 (async () => {

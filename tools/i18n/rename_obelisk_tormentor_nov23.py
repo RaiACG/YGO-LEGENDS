@@ -11,13 +11,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OLD, NEW = "Obelisk the Tormenter", "Obelisk the Tormentor"
 FILES = [
-    "data/tier-exclusive-opponents.json",
-    "data/tier4-decks.json",
-    "data/tutorial.json",
-    "data/decks/README.md",
-    "data/i18n/catalog.json",
+    "assets/data/tier-exclusive-opponents.json",
+    "assets/data/tier4-decks.json",
+    "assets/data/tutorial.json",
+    "assets/data/decks/README.md",
+    "assets/data/i18n/catalog.json",
     *[
-        f"data/i18n/ui/{c}.json"
+        f"assets/data/i18n/ui/{c}.json"
         for c in ("de", "es", "fr", "it", "ja", "ko", "pt", "zh")
     ],
     *[

@@ -35,7 +35,7 @@ import game_path
 
 game_path.install()
 BASE = "https://arab-duelists.com"
-TRANSLATIONS = ROOT / "data/i18n/cards/ar.json"
+TRANSLATIONS = ROOT / "assets/data/i18n/cards/ar.json"
 LOCAL = ROOT / "local/arabic-cards"
 CARDS_OUT = LOCAL / "cards"
 CACHE = ROOT / "temp/arab-duelists/pages"

@@ -45,7 +45,7 @@ def audit(cards):
 
 
 def manifest():
-    cards = json.loads((ROOT / "data/era-cards.json").read_text(encoding="utf8"))
+    cards = json.loads((ROOT / "assets/data/era-cards.json").read_text(encoding="utf8"))
     byid = {c["id"]: c for c in cards}
     audit(cards)
     db = sqlite3.connect(ROOT / "runtime/expansions/cards.cdb")
@@ -68,7 +68,7 @@ def manifest():
                 )
             )
     # Custom tokens (data/custom-tokens.json, Moth Token 2026-11-23) are not in cards.cdb: keep their entries; art is local.
-    for t in json.loads((ROOT / "data/custom-tokens.json").read_text(encoding="utf8")):
+    for t in json.loads((ROOT / "assets/data/custom-tokens.json").read_text(encoding="utf8")):
         entries += [
             dict(
                 id=t["id"],
@@ -77,7 +77,7 @@ def manifest():
                 summoner_name=next(
                     c["name"]
                     for c in json.loads(
-                        (ROOT / "data/custom-cards.json").read_text(encoding="utf8")
+                        (ROOT / "assets/data/custom-cards.json").read_text(encoding="utf8")
                     )
                     if c["id"] == s
                 ),
@@ -85,7 +85,7 @@ def manifest():
             )
             for s in t["summoners"]
         ]
-    (ROOT / "data/tokens.json").write_text(
+    (ROOT / "assets/data/tokens.json").write_text(
         json.dumps(entries, indent=2), encoding="utf8"
     )
     return entries
@@ -94,7 +94,7 @@ def manifest():
 if __name__ == "__main__":
     tokens = manifest()
     for t in tokens:
-        path = ROOT / "assets/cards" / f"{t['id']}.jpg"
+        path = ROOT / "assets/img/cards" / f"{t['id']}.jpg"
         dest = ROOT / "runtime/pics" / path.name
         if not path.exists():
             data = urllib.request.urlopen(t["image"], timeout=20).read()

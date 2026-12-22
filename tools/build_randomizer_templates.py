@@ -73,7 +73,7 @@ def _entry(lua, i):
 
 def lua_facts(keys):
     """Mandatory triggers and GY timings, read from each block's Lua definition (one table entry or R.X.key=...)."""
-    lua = (ROOT / "data/randomizer/randomizer.lua").read_text(encoding="utf8")
+    lua = (ROOT / "assets/data/randomizer/randomizer.lua").read_text(encoding="utf8")
     out = {}
     for k in keys:
         m = re.search(
@@ -126,7 +126,7 @@ def _lua_rules(lua):
 
 
 LUA_RULES = _lua_rules(
-    (ROOT / "data/randomizer/randomizer.lua").read_text(encoding="utf8")
+    (ROOT / "assets/data/randomizer/randomizer.lua").read_text(encoding="utf8")
 )
 RACE_LIST = re.compile(
     "(?:(?:"
@@ -189,7 +189,7 @@ DCATS = ("conds", "costs", "acts", "limits", "others")
 # Archetypes (user, Nov 19): a piece that names an archetype ("Archfiend monster", "'Gravekeeper's' monster", or an
 # archetype code) is dealt, and the card it lands on takes the archetype into its name and its codes (_ar). Toon is a
 # monster kind, LV a Level series, Exodia a set; archetypes that are also a Type ("Aqua monsters") mean the Type.
-_ARCH = json.loads((ROOT / "data/archetypes.json").read_text(encoding="utf8"))[
+_ARCH = json.loads((ROOT / "assets/data/archetypes.json").read_text(encoding="utf8"))[
     "archetypes"
 ]
 ARCH = {
@@ -225,7 +225,7 @@ def apply_splits(cards):
     maps a big block to, per real card, the effects that replace the effect holding it. A split is used only when every
     piece is a known block that fits the card; the others are reported and the card keeps its big block.
     """
-    path = ROOT / "data/randomizer-splits.json"
+    path = ROOT / "assets/data/randomizer-splits.json"
     if not path.exists():
         return cards, {}
     splits = json.loads(path.read_text(encoding="utf8")).get("splits", {})
@@ -672,7 +672,7 @@ def build_deck(cards, named):
     )
 
 
-json_era = json.loads((ROOT / "data/era-cards.json").read_text(encoding="utf8"))
+json_era = json.loads((ROOT / "assets/data/era-cards.json").read_text(encoding="utf8"))
 
 
 def main():
@@ -745,7 +745,7 @@ def main():
         {
             c["name"]
             for c in json.loads(
-                (ROOT / "data/era-cards.json").read_text(encoding="utf8")
+                (ROOT / "assets/data/era-cards.json").read_text(encoding="utf8")
             )
             if len(c["name"]) >= 6
         },
@@ -843,9 +843,9 @@ def main():
         deck=deck,
         wording=(
             json.loads(
-                (ROOT / "data/randomizer-wording.json").read_text(encoding="utf8")
+                (ROOT / "assets/data/randomizer-wording.json").read_text(encoding="utf8")
             )
-            if (ROOT / "data/randomizer-wording.json").exists()
+            if (ROOT / "assets/data/randomizer-wording.json").exists()
             else {}
         ),
         counts={
@@ -854,7 +854,7 @@ def main():
         },
         structure=dict(sorted(structure.items())),
     )
-    path = ROOT / "data/randomizer-templates.json"
+    path = ROOT / "assets/data/randomizer-templates.json"
     write_bytes(
         path,
         (json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n").encode(

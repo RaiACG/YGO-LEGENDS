@@ -236,7 +236,7 @@ const out = {
   conds: conds.sort(),
 };
 fs.writeFileSync(
-  path.join(ROOT, "data/relic-card-blocks.json"),
+  path.join(ROOT, "assets/data/relic-card-blocks.json"),
   JSON.stringify(out, null, 1) + "\n",
 );
 fs.writeFileSync(

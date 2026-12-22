@@ -92,9 +92,9 @@ ADD_RARE = [
 def main():
     by_name = {
         c["name"]: c["id"]
-        for c in json.loads((ROOT / "data/era-cards.json").read_text(encoding="utf8"))
+        for c in json.loads((ROOT / "assets/data/era-cards.json").read_text(encoding="utf8"))
     }
-    path = ROOT / "data/packs.json"
+    path = ROOT / "assets/data/packs.json"
     packs = json.loads(path.read_text(encoding="utf8"))
     pack = next(p for p in packs if p["id"] == PACK)
     before = json.dumps(pack, sort_keys=True)

@@ -27,8 +27,8 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-CARDS = ROOT / "assets/cards"
-THUMBS = ROOT / "assets/cards-thumb"
+CARDS = ROOT / "assets/img/cards"
+THUMBS = ROOT / "assets/img/cards-thumb"
 TEXT_FONT = ROOT / "assets/fonts/Spectral-Medium.ttf"
 CAPS_FONT = ROOT / "assets/fonts/SpectralSC-SemiBold.ttf"
 INK = (22, 17, 12)
@@ -291,7 +291,7 @@ def repaint(cid, entry, monster):
 
 
 def main(ids):
-    cards = json.loads((ROOT / "data/pre-errata.json").read_text(encoding="utf8"))[
+    cards = json.loads((ROOT / "assets/data/pre-errata.json").read_text(encoding="utf8"))[
         "cards"
     ]
     kinds = {}
@@ -299,7 +299,7 @@ def main(ids):
         kinds.update(
             {
                 str(c["id"]): c["type"]
-                for c in json.loads((ROOT / "data" / name).read_text(encoding="utf8"))
+                for c in json.loads((ROOT / "assets/data" / name).read_text(encoding="utf8"))
             }
         )
     for cid in ids or [k for k in cards if int(k) not in SCAN_MATCHES]:

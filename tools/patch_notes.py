@@ -28,7 +28,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "data/patch-notes"
+SOURCE = ROOT / "assets/data/patch-notes"
 # The client's public/ folder ships at the app's root: the game's assets/ and patch-notes/ are both in it.
 PUBLIC = ROOT / "android/web/public"
 OUT = ROOT / "android/web/public/patch-notes"

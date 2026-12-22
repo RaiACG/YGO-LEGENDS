@@ -26,15 +26,15 @@ function readYdk(file) {
 }
 
 const [
-  deckA = "data/decks/bonz-tier-1.ydk",
-  deckB = "data/decks/espa-roba-tier-1.ydk",
+  deckA = "assets/data/decks/bonz-tier-1.ydk",
+  deckB = "assets/data/decks/espa-roba-tier-1.ydk",
   seedArg,
 ] = process.argv.slice(2);
 const decks = [readYdk(deckA), readYdk(deckB)];
 const seed = Number(seedArg ?? Date.now()) >>> 0;
 
 // 1. Card metadata: names, text and stats. The AI reads names and text to recognise cards.
-const cards = readJson("data/era-cards.json");
+const cards = readJson("assets/data/era-cards.json");
 const known = new Set(cards.map((card) => card.id));
 const missing = decks
   .flatMap((deck) => [...deck.main, ...deck.extra])

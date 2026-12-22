@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from safe_write import write_bytes
 
 LANGS = ("de", "es", "fr", "it", "pt", "ja", "ko", "zh", "zh-tw", "ar", "tr", "id")
-SOURCE = ROOT / "data/i18n/random"
+SOURCE = ROOT / "assets/data/i18n/random"
 RACES = [
     "Beast-Warrior",
     "Winged Beast",
@@ -101,7 +101,7 @@ def build(out_dir=None):
     keys = [u["key"] for u in _read(SOURCE / "units.json", [])]
     report = {}
     for lang in LANGS:
-        ui = _read(ROOT / f"data/i18n/ui/{lang}.json", {})
+        ui = _read(ROOT / f"assets/data/i18n/ui/{lang}.json", {})
         units = _read(SOURCE / f"{lang}.json", {"units": {}})["units"]
         good, bad = {}, []
         known = set(keys)

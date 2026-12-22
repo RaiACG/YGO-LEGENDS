@@ -16,12 +16,12 @@ const { chromium } = require("./require-module.cjs").requireModule(
   "playwright",
 );
 const root = path.resolve(__dirname, ".."),
-  out = path.join(root, "assets/sleeves/cards");
+  out = path.join(root, "assets/img/sleeves/cards");
 const only = process.argv.includes("--only")
   ? process.argv[process.argv.indexOf("--only") + 1].split(",")
   : null;
 const rows = JSON.parse(
-  fs.readFileSync(path.join(root, "data/card-sleeves.json"), "utf8"),
+  fs.readFileSync(path.join(root, "assets/data/card-sleeves.json"), "utf8"),
 )
   .sleeves.filter((s) => !s.prebuilt && (!only || only.includes(s.id)))
   .map((s) => ({
@@ -134,7 +134,7 @@ const css = `*{box-sizing:border-box}html,body{margin:0;background:#000}
       await page.evaluate(
         async ([row, f]) => {
           const im = new Image();
-          im.src = row.artFile || `/assets/cards/${row.card}.jpg`;
+          im.src = row.artFile || `/assets/img/cards/${row.card}.jpg`;
           await im.decode();
           const w = im.naturalWidth,
             h = im.naturalHeight;

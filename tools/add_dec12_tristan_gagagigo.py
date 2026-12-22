@@ -63,12 +63,12 @@ def catalog_text(catalog):
 
 
 def main():
-    path = ROOT / "data/packs.json"
+    path = ROOT / "assets/data/packs.json"
     packs = json.loads(path.read_text(encoding="utf8"))
     if add_to(packs):
         path.write_text(packs_text(packs), encoding="utf8")
         print("added Gagagigo forms to", PACK)
-    path = ROOT / "data/character-pack-coverage-additions.json"
+    path = ROOT / "assets/data/character-pack-coverage-additions.json"
     assignments = json.loads(path.read_text(encoding="utf8"))
     if add_coverage(assignments):
         path.write_text(coverage_text(assignments), encoding="utf8")

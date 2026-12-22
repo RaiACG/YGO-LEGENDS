@@ -15,7 +15,7 @@ import game_path
 
 game_path.install()
 sys.stdout.reconfigure(encoding="utf8")
-old = json.loads((ROOT / "data/cards.json").read_text(encoding="utf-8-sig"))
+old = json.loads((ROOT / "assets/data/cards.json").read_text(encoding="utf-8-sig"))
 cards = {c["id"]: c for c in old if c["date"] <= "2004-03-31"}
 allcards = json.loads(
     (ROOT / "dependencies/ygojson/cards.json").read_text(encoding="utf8")
@@ -256,7 +256,7 @@ for region, names, locale in [("EN", english, "na"), ("JP", japanese, "jp")]:
         )
 # Explicit user-requested opponent cards outside the standard pack cutoff.
 for card in json.loads(
-    (ROOT / "data/opponent-card-exceptions.json").read_text(encoding="utf8")
+    (ROOT / "assets/data/opponent-card-exceptions.json").read_text(encoding="utf8")
 ):
     cards[card["id"]] = card
 
@@ -311,11 +311,11 @@ annotate(packs)
 from pack_merges import merge_pack_catalog
 
 packs, _ = merge_pack_catalog(packs, allow_missing=True)
-(ROOT / "data/packs.json").write_text(json.dumps(packs, indent=2), encoding="utf8")
-(ROOT / "data/era-cards.json").write_text(
+(ROOT / "assets/data/packs.json").write_text(json.dumps(packs, indent=2), encoding="utf8")
+(ROOT / "assets/data/era-cards.json").write_text(
     json.dumps(list(cards.values()), ensure_ascii=False), encoding="utf8"
 )
-(ROOT / "data/card-aliases.json").write_text(json.dumps(aliases), encoding="utf8")
+(ROOT / "assets/data/card-aliases.json").write_text(json.dumps(aliases), encoding="utf8")
 print("Built", len(packs), "main booster releases;", len(cards), "era cards")
 for p in packs:
     print(p["id"], p["name"], len(p["common"]) + len(p["rare"]))

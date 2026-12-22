@@ -4,6 +4,7 @@ python tools/reorganize/same_code.py <old commit>
 """
 
 import ast
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -51,13 +52,18 @@ PLACES = (
 
 
 def plain(text):
+    # assets/data in the project, data in the app: game_path.DATA is either.
+    text = re.sub(r"game_path\.DATA / (f?)(['\"])", r"ROOT_FOLDER / \1\2data/", text)
+    text = text.replace("game_path.DATA", "ROOT_FOLDER / 'data'")
     for place in PLACES:
         text = text.replace(place, "ROOT_FOLDER")
     return text
 
 
 def lines(source):
-    return [x for x in map(plain, raw_lines(source)) if x not in ("import game_path as None", "from pathlib import Path as None")]
+    # Type names never run: game_types only holds aliases.
+    skip = ("import game_path as None", "from pathlib import Path as None")
+    return [x for x in map(plain, raw_lines(source)) if x not in skip and not x.startswith("from game_types import ")]
 
 
 def raw_lines(source):

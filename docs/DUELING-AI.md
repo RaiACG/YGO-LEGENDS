@@ -18,15 +18,15 @@ There are two ways to use it:
 From the root of this repository:
 
 ```powershell
-runtime/ai/node.exe tools/dueling_ai_demo.mjs data/decks/bonz-tier-1.ydk data/decks/espa-roba-tier-1.ydk 1
+runtime/ai/node.exe tools/dueling_ai_demo.mjs assets/data/decks/bonz-tier-1.ydk assets/data/decks/espa-roba-tier-1.ydk 1
 ```
 
 ```text
-Seed 1: player 0 (data/decks/bonz-tier-1.ydk) wins
+Seed 1: player 0 (assets/data/decks/bonz-tier-1.ydk) wins
 Turns: 7, decisions: 122, LP: 8000 / 0
 ```
 
-The AI plays both sides. Any `.ydk` deck works if all its cards are in `data/era-cards.json`. [tools/dueling_ai_demo.mjs](../tools/dueling_ai_demo.mjs) is about 50 lines and is the best starting point to copy from. Use any Node.js new enough to run it: it was tested on Node 24, and Node 14 can't load it.
+The AI plays both sides. Any `.ydk` deck works if all its cards are in `assets/data/era-cards.json`. [tools/dueling_ai_demo.mjs](../tools/dueling_ai_demo.mjs) is about 50 lines and is the best starting point to copy from. Use any Node.js new enough to run it: it was tested on Node 24, and Node 14 can't load it.
 
 ## Files to copy into your project
 
@@ -54,7 +54,7 @@ Everything lives in [`android/web/`](../android/web/). Copy these into one folde
 | `public/engine-data.json`                                       | Engine stats for about 14,700 cards.                                                                                                                                                                                    |
 | `public/scripts.json`                                           | The Lua effect script for each card (about 13,500), generated from EDOPro's CardScripts and `card-scripts/` by `tools/card_scripts.py`.                                                                                 |
 
-You also need card details: names, text and stats. This project keeps them in [`data/era-cards.json`](../data/era-cards.json), the card pool the game itself is built from. Don't use the older `data/cards.json`: it stopped being updated at 0.1.61 and lacks 142 cards, Monster Reborn (83764718) among them, which the AI then can't recognise.
+You also need card details: names, text and stats. This project keeps them in [`assets/data/era-cards.json`](../assets/data/era-cards.json), the card pool the game itself is built from. Don't use the older `assets/data/cards.json`: it stopped being updated at 0.1.61 and lacks 142 cards, Monster Reborn (83764718) among them, which the AI then can't recognise.
 
 `src/generated/system-strings.js`, `public/scripts.json` and `vendor/package/` aren't in Git. Running `python/python.exe -B tools/build_android.py --sync-only` creates them (`system-strings.js` from `runtime/config/strings.conf`). If you don't need the engine's prompt text, a file containing only `export const systemStrings={};` works too.
 
@@ -181,7 +181,7 @@ const response = ai.decide(messagesSinceLastDecision, zones); // byte array for 
 ← {"response":[...bytes]}
 ```
 
-Errors come back as `{"error":"..."}` and the bridge keeps running. It loads `data/era-cards.json` and `android/web/public/engine-data.json` by default, and its `start` reply lists any deck card missing from the card file as `"unknown"`; use `--cards` and `--engine-data` to point it at your own files.
+Errors come back as `{"error":"..."}` and the bridge keeps running. It loads `assets/data/era-cards.json` and `android/web/public/engine-data.json` by default, and its `start` reply lists any deck card missing from the card file as `"unknown"`; use `--cards` and `--engine-data` to point it at your own files.
 
 This is the C++ side, using ocgcore's C API and [nlohmann/json](https://github.com/nlohmann/json). It's adapted from the hook in Rogue Duelist's retired desktop build, which ran this AI inside EDOPro. `AskBridge` sends one line to the bridge's stdin and returns one line from its stdout. How you start and talk to a child process depends on your project (reproc, Boost.Process, QProcess and so on), so that part is left to you.
 
@@ -310,7 +310,7 @@ Other useful methods and fields:
 
 ### Card details
 
-The `cards` list passed to `new MobileDuel(cards)` needs an entry for every card in either deck. Entries look like this (taken from `data/era-cards.json`):
+The `cards` list passed to `new MobileDuel(cards)` needs an entry for every card in either deck. Entries look like this (taken from `assets/data/era-cards.json`):
 
 ```json
 {
@@ -369,7 +369,7 @@ The AI recognises many cards by their **official English name** and reads their 
 3. Planners handle the parts that need looking ahead: attack order (`battle-planner.js`), tributes and rituals (`cpu-card-plans.js`).
 4. `cpu-ranking.js` breaks ties deterministically, so the same position always gets the same answer.
 
-The decision principles were adapted from WindBot's `DefaultExecutor` and a "Classic 2004" WindBot executor; see [data/ai-source](../data/ai-source/). The AI is tested with the `android/test_*.mjs` scripts, for example `_legacy/tests/android/test_lethal_priority.mjs` and `_legacy/tests/android/test_cpu_parity.mjs`.
+The decision principles were adapted from WindBot's `DefaultExecutor` and a "Classic 2004" WindBot executor; see [assets/data/ai-source](../assets/data/ai-source/). The AI is tested with the `android/test_*.mjs` scripts, for example `_legacy/tests/android/test_lethal_priority.mjs` and `_legacy/tests/android/test_cpu_parity.mjs`.
 
 ## Licenses
 

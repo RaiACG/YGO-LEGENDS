@@ -128,5 +128,5 @@ if missing:
 for k, v in result.items():
     if len(v["main"]) != v["listed_size"]:
         print("COUNT", v["name"], len(v["main"]), v["listed_size"])
-(ROOT / "data/opponents.json").write_text(json.dumps(result, indent=2), encoding="utf8")
+(ROOT / "assets/data/opponents.json").write_text(json.dumps(result, indent=2), encoding="utf8")
 print("Imported", len(result), "complete game deck lists")

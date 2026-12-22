@@ -77,12 +77,12 @@ def main():
     ], "relics_dec9b.FUSED text differs"
     added = {}
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf8"))
         if update_table(table, lang):
             write_text(path, dump(table), encoding="utf8", newline="\n")
             added[lang] = 1
-    path = ROOT / "data/i18n/catalog.json"
+    path = ROOT / "assets/data/i18n/catalog.json"
     rows = json.loads(path.read_text(encoding="utf8"))
     catalog = update_catalog(rows)
     if catalog:

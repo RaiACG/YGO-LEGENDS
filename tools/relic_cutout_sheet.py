@@ -49,7 +49,7 @@ def font(n, bold=False):
 
 
 F1, F2, FH, FT = font(15, True), font(13), font(30, True), font(44, True)
-custom = json.loads((ROOT / "data/relic-custom-art.json").read_text(encoding="utf8"))
+custom = json.loads((ROOT / "assets/data/relic-custom-art.json").read_text(encoding="utf8"))
 by_name = {v[0]: k for k, v in content.ARTIFACTS.items() if k in content.ART_INFO}
 
 
@@ -62,7 +62,7 @@ def card(k):
 
 
 def picture(k):
-    p = ROOT / "assets/relics" / (custom[k] if k in custom else f"{card(k)['id']}.jpg")
+    p = ROOT / "assets/img/relics" / (custom[k] if k in custom else f"{card(k)['id']}.jpg")
     if p.suffix == ".svg":
         return None
     im = Image.open(p).convert("RGBA")

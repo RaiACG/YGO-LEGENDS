@@ -84,7 +84,7 @@ def bundle_text(text, lang):
 def main():
     for lang in LANGS:
         for path, fn in (
-            (ROOT / f"data/i18n/ui/{lang}.json", lambda t: ui_text(t, lang)),
+            (ROOT / f"assets/data/i18n/ui/{lang}.json", lambda t: ui_text(t, lang)),
             (
                 ROOT / f"android/web/public/i18n/{lang}.json",
                 lambda t: bundle_text(t, lang),
@@ -94,7 +94,7 @@ def main():
             new = fn(old)
             if new != old:
                 path.write_bytes(new.encode("utf8"))
-    path = ROOT / "data/i18n/catalog.json"
+    path = ROOT / "assets/data/i18n/catalog.json"
     old = path.read_bytes().decode("utf8")
     new = catalog_text(old)
     if new != old:

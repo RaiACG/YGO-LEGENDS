@@ -27,11 +27,11 @@ HAND_TEXT = {
 
 
 def main():
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     rows = json.loads(catalog_path.read_text(encoding="utf8"))
     added = {}
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf8"))
         if NEW in table:
             added[lang] = 0

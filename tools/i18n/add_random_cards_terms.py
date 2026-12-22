@@ -129,7 +129,7 @@ def dump(path, data):
 
 def main():
     for n, lang in enumerate(LANGS):
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         added = 0
         for group, ctx, en, text in ROWS:
@@ -138,7 +138,7 @@ def main():
                 added += 1
         if added:
             dump(path, table)
-    path = ROOT / "data/i18n/catalog.json"
+    path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(path.read_text(encoding="utf-8-sig"))
     known = {r.get("en") for r in catalog}
     new = [

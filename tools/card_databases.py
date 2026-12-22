@@ -69,7 +69,7 @@ def custom_rows():
     cards = {
         card["id"]: card
         for card in json.loads(
-            (ROOT / "data/custom-cards.json").read_text(encoding="utf8")
+            (ROOT / "assets/data/custom-cards.json").read_text(encoding="utf8")
         )
     }
     rows = []

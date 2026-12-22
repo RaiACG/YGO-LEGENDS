@@ -40,7 +40,7 @@ def layout(raw, table):
 
 def main():
     for lang, desc in TEXT.items():
-        path = ROOT / f"data/i18n/cards/{lang}.json"
+        path = ROOT / f"assets/data/i18n/cards/{lang}.json"
         raw = path.read_bytes()
         table = json.loads(raw.decode("utf8"))
         if CLONE_TOKEN in table:

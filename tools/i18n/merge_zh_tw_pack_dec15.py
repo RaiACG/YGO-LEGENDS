@@ -29,7 +29,7 @@ def merge(pack, base=ROOT):
         ("cards", main.get("cards", {}), None),
         ("random", rand.get("units", {}), "units"),
     ):
-        path = base / f"data/i18n/{name}/zh-tw.json"
+        path = base / f"assets/data/i18n/{name}/zh-tw.json"
         table = read(path)
         rows = table[key] if key else table
         if name != "ui":

@@ -54,15 +54,15 @@ def main(images):
     from safe_write import write_bytes
 
     content, campaign = dec13.content, dec13.campaign
-    path = ROOT / "data/relic-custom-art.json"
+    path = ROOT / "assets/data/relic-custom-art.json"
     custom = json.loads(path.read_text(encoding="utf8"))
     for cid, (key, img) in ALL.items():
         assert campaign.BY_NAME[content.ART_INFO[key]["art"]]["id"] == cid, key
         assert key not in custom, f"{key} already has its own art"
         name = content.ARTIFACTS[key][0] + ".png"
-        assert not (ROOT / "assets/relics" / name).exists(), name
+        assert not (ROOT / "assets/img/relics" / name).exists(), name
         write_bytes(
-            ROOT / "assets/relics" / name, dec13.fit(Path(images) / f"{img}.png")
+            ROOT / "assets/img/relics" / name, dec13.fit(Path(images) / f"{img}.png")
         )
         custom[key] = name
     write_bytes(
@@ -70,7 +70,7 @@ def main(images):
     )
     for cid, (key, _) in ALL.items():
         art = content.ART_INFO[key]["art"]
-        crop = ROOT / f"assets/relics/{cid}.jpg"
+        crop = ROOT / f"assets/img/relics/{cid}.jpg"
         if crop.exists() and not any(
             k not in custom and v.get("art") == art for k, v in content.ART_INFO.items()
         ):
@@ -89,11 +89,11 @@ def relink():
     from safe_write import write_bytes
 
     custom = json.loads(
-        (ROOT / "data/relic-custom-art.json").read_text(encoding="utf8")
+        (ROOT / "assets/data/relic-custom-art.json").read_text(encoding="utf8")
     )
     for cid, (key, _) in {**dec13.NORI, **ALL}.items():
         link = "relics/" + urllib.parse.quote(custom[key])
-        for folder in ("data/patch-notes", "android/web/public/patch-notes"):
+        for folder in ("assets/data/patch-notes", "android/web/public/patch-notes"):
             for page in (ROOT / folder).rglob("*.html"):
                 s = page.read_text(encoding="utf8")
                 if f"relics/{cid}.jpg" in s:

@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-I18N = ROOT / "data/i18n"
+I18N = ROOT / "assets/data/i18n"
 
 # First-pass core terms. Card rules use the Arab-Duelists card records imported
 # by tools/import_arab_duelists.py; this map is for the game's own interface.

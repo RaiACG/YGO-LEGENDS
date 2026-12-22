@@ -25,7 +25,7 @@ if __name__ == "__main__":
     token = {
         t["id"]: t
         for t in json.loads(
-            (ROOT / "data/custom-tokens.json").read_text(encoding="utf8")
+            (ROOT / "assets/data/custom-tokens.json").read_text(encoding="utf8")
         )
     }[CLONE_TOKEN]
     art["make"](CLONE_TOKEN, dict(token, atk=-1, defense=-1))

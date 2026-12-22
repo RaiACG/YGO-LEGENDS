@@ -45,10 +45,10 @@ MENU = [
 
 # 83241722 Dice Re-Roll: the Shadow Betting minigame's menu card (user, 2026-11-25).
 def generate():
-    custom = json.loads((ROOT / "data/relic-custom-art.json").read_text())
+    custom = json.loads((ROOT / "assets/data/relic-custom-art.json").read_text())
     for key, v in content.ART_INFO.items():
         if v["art"] not in campaign.BY_NAME:
-            assert key in custom and (ROOT / "assets/relics" / custom[key]).is_file(), (
+            assert key in custom and (ROOT / "assets/img/relics" / custom[key]).is_file(), (
                 f"Missing custom artwork: {key}"
             )
     # Only relics shown with their card's art get a crop: one with custom art never shows its card (user, 2026-12-10:
@@ -59,13 +59,13 @@ def generate():
         if v["art"] in campaign.BY_NAME and k not in custom
     }
     for folder, ids in [("relics", relics), ("menu", MENU)]:
-        output = ROOT / "assets" / folder
+        output = ROOT / "assets" / "img" / folder
         output.mkdir(exist_ok=True)
         for cid in ids:
-            src = ROOT / "assets/cards" / f"{cid}.jpg"
+            src = ROOT / "assets/img/cards" / f"{cid}.jpg"
             dest = output / f"{cid}.jpg"
             if not src.exists():
-                src = ROOT / "data/menu-source" / f"{cid}.jpg"
+                src = ROOT / "assets/data/menu-source" / f"{cid}.jpg"
                 src.parent.mkdir(exist_ok=True)
                 if not src.exists():
                     shutil.copy2(dest, src)
@@ -158,7 +158,7 @@ def generate():
         (79, 89405199),
         (80, 56433456),
     ]:
-        with Image.open(ROOT / "assets/cards" / f"{cid}.jpg") as im:
+        with Image.open(ROOT / "assets/img/cards" / f"{cid}.jpg") as im:
             w, h = im.size
             save_if_changed(
                 im.crop(
@@ -169,7 +169,7 @@ def generate():
                         round(h * 0.70),
                     )
                 ).convert("RGB"),
-                ROOT / "assets/character-backgrounds" / f"{slot}.jpg",
+                ROOT / "assets/img/character-backgrounds" / f"{slot}.jpg",
                 quality=94,
             )
     # Variant portraits reuse signature-card illustration crops, matching standard portraits.
@@ -177,14 +177,14 @@ def generate():
 
     for index, row in VARIANTS.items():
         cid = campaign.BY_NAME[row["background_card"]]["id"]
-        with Image.open(ROOT / "assets/cards" / f"{cid}.jpg") as im:
+        with Image.open(ROOT / "assets/img/cards" / f"{cid}.jpg") as im:
             w, h = im.size
             art = im.crop(
                 (round(w * 0.12), round(h * 0.192), round(w * 0.88), round(h * 0.70))
             ).convert("RGB")
             art.thumbnail((512, 512), Image.Resampling.LANCZOS)
             save_if_changed(
-                art, ROOT / "assets" / row["background"], quality=90, optimize=True
+                art, ROOT / "assets" / "img" / row["background"], quality=90, optimize=True
             )
     print(
         f"Prepared {len(relics)} distinct relic crops and {len(MENU)} menu crops",

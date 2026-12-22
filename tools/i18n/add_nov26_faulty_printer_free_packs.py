@@ -25,7 +25,7 @@ SEP = {"ja": "", "zh": ""}
 
 def main():
     for lang, extra in ADD.items():
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         for key in [
             k

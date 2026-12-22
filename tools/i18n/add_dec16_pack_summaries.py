@@ -26,7 +26,7 @@ NEW = [
 def main():
     bad = []
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         if not path.exists():
             continue
         raw = path.read_text(encoding="utf-8-sig")
@@ -110,7 +110,7 @@ OLD_YAMI = NEW[0].replace(
 def yami():
     left = []
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         if not path.exists():
             continue
         raw = path.read_text(encoding="utf-8-sig")

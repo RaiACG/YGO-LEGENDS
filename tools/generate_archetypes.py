@@ -191,7 +191,7 @@ def in_set(check, code):
 
 def generate():
     rows, checks = build()
-    (ROOT / "data/archetypes.json").write_text(
+    (ROOT / "assets/data/archetypes.json").write_text(
         json.dumps({"archetypes": rows}, indent=1, ensure_ascii=False) + "\n",
         encoding="utf8",
     )

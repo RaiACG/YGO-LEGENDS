@@ -34,7 +34,7 @@ def load_json(path):
 
 
 def era_cards():
-    return sorted(load_json(ROOT / "data/era-cards.json"), key=lambda card: card["id"])
+    return sorted(load_json(ROOT / "assets/data/era-cards.json"), key=lambda card: card["id"])
 
 
 def load_entries(batches=RECREATE / "cards"):

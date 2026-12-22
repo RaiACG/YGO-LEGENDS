@@ -112,7 +112,7 @@ def stage():
     for name in ("content.json", "engine-data.json", "scripts.json"):
         copy(WEB / "public" / name, name)
     copy(WEB / "mobile.css", "mobile.css")
-    copy(ROOT / "data" / "card-aliases.json", "card-aliases.json")
+    copy(ROOT / "assets/data" / "card-aliases.json", "card-aliases.json")
     log(f"Engine: {len(modules)} modules")
 
     # Everything the stylesheet and the page draw.

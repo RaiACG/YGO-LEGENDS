@@ -38,7 +38,7 @@ def common_suffix(a, b):
 
 def main():
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         for key in [k for k in table if k.endswith(STALE)]:
             del table[key]
@@ -74,7 +74,7 @@ def main():
             newline="\n",
         )
         print(lang, "|", table[HALF.replace(OLD_SENTENCE, NEW_SENTENCE)])
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8-sig"))
     for row in catalog:
         en = row.get("en", "")

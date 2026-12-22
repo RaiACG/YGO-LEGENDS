@@ -541,7 +541,7 @@ def main():
         (ROOT / "android/web/public/content.json").read_text(encoding="utf-8-sig")
     )
     by_name = {c["name"]: c["id"] for c in content["cards"]}
-    path = ROOT / "data/card-sleeves.json"
+    path = ROOT / "assets/data/card-sleeves.json"
     data = json.loads(path.read_text(encoding="utf8"))
     have = {s["id"] for s in data["sleeves"]}
     sources_path = ROOT / "tools/sleeve-art/sources.json"

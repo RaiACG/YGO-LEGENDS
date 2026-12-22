@@ -60,7 +60,7 @@ def refresh(rows=None):
         if not isinstance(data.get("fallen"), list):
             raise ValueError("Invalid shared Collector response")
         rows = data["fallen"]
-    target = ROOT / "data/fallen-collectors.json"
+    target = ROOT / "assets/data/fallen-collectors.json"
     old = (
         json.loads(target.read_text(encoding="utf8"))["opponents"]
         if target.exists()

@@ -8,7 +8,7 @@ const fs = require("fs"),
   path = require("path");
 // 800 x 800: a clip is cropped to the screen, so about 370 of those lines show at once, a true 360p picture.
 const source = path.join(__dirname, "background-export"),
-  out = path.join(__dirname, "../assets/backgrounds");
+  out = path.join(__dirname, "../assets/img/backgrounds");
 const ff = process.argv[3],
   fps = 24,
   size = 800,

@@ -13,7 +13,7 @@ work = Path(sys.argv[1])
 langs = sys.argv[2:] or ["de", "es", "fr", "it", "pt", "ja", "ko", "zh"]
 for lang in langs:
     folder = work / lang
-    target = ROOT / f"data/i18n/ui/{lang}.json"
+    target = ROOT / f"assets/data/i18n/ui/{lang}.json"
     merged = json.loads(target.read_text(encoding="utf8")) if target.exists() else {}
     for out in sorted(folder.glob("out-*.json")):
         merged.update(json.loads(out.read_text(encoding="utf8")))
@@ -24,8 +24,8 @@ for lang in langs:
     )
     glossary = folder / "glossary.json"
     if glossary.exists():
-        (ROOT / "data/i18n/glossary").mkdir(exist_ok=True)
-        (ROOT / f"data/i18n/glossary/{lang}.json").write_text(
+        (ROOT / "assets/data/i18n/glossary").mkdir(exist_ok=True)
+        (ROOT / f"assets/data/i18n/glossary/{lang}.json").write_text(
             glossary.read_text(encoding="utf8"), encoding="utf8"
         )
     print(lang, len(merged), "translations")

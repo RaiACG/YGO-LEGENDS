@@ -38,7 +38,7 @@ PACKS = {
 
 
 def add_to_packs():
-    path = ROOT / "data/packs.json"
+    path = ROOT / "assets/data/packs.json"
     packs = json.loads(path.read_text(encoding="utf8"))
     for pack in packs:
         for cid, rarity in PACKS.get(pack["id"], {}).items():

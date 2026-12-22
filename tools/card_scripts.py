@@ -121,13 +121,13 @@ def bundle():
         ):
             scripts[relative.rsplit("/", 1)[-1]] = _text(source)
     # Randomized cards (random_cards.py): every one runs on this shared block library.
-    scripts["randomizer.lua"] = (ROOT / "data/randomizer/randomizer.lua").read_text(
+    scripts["randomizer.lua"] = (ROOT / "assets/data/randomizer/randomizer.lua").read_text(
         encoding="utf8"
     )
     # utility.lua (card-scripts/) loads rogue-rng.lua, the game's seeded random numbers.
     assert 'Duel.LoadScript("rogue-rng.lua")' in scripts["utility.lua"]
     # Pre-errata versions run under the original passcode, so they must not name their own EDOPro variant ID.
-    pre_errata = json.loads((ROOT / "data/pre-errata.json").read_text(encoding="utf8"))[
+    pre_errata = json.loads((ROOT / "assets/data/pre-errata.json").read_text(encoding="utf8"))[
         "cards"
     ]
     for card, row in pre_errata.items():

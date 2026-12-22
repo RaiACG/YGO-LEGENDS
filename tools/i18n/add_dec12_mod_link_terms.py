@@ -132,12 +132,12 @@ def add_catalog(text):
 
 def main():
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         old = path.read_text(encoding="utf8")
         new = add_ui(lang, old)
         if new != old:
             write_text(path, new, encoding="utf8", newline="\n")
-    path = ROOT / "data/i18n/catalog.json"
+    path = ROOT / "assets/data/i18n/catalog.json"
     old = path.read_text(encoding="utf8")
     new = add_catalog(old)
     if new != old:

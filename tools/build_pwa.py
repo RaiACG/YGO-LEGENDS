@@ -152,7 +152,7 @@ def build(root, out, templates, bundle_artwork=False):
     )
     mobile.write_text(text, encoding="utf8")
     # Export dedicated icons; the original game artwork is preserved.
-    with Image.open(root / "assets/zgo rogue iconArtboard 1.png") as source:
+    with Image.open(root / "assets/img/zgo rogue iconArtboard 1.png") as source:
         for size in [180, 192, 512]:
             source.convert("RGBA").resize((size, size), Image.Resampling.LANCZOS).save(
                 out / f"icon-{size}.png"
@@ -240,6 +240,10 @@ def build(root, out, templates, bundle_artwork=False):
             ),
             encoding="utf8",
         )
+    # Last, when every patch above is in: the modules become a few files (src/ goes away).
+    from client_bundle import bundle
+
+    bundle(out)
     # Mods' EDOPro cards (package_assets.EXTRA_DIR) are fetched only by mods that add such cards: the offline copy leaves
     # them out, so it stays the size of the game itself.
     online_only = lambda rel: rel.startswith(EXTRA_DIR + "/")

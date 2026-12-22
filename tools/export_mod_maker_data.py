@@ -101,8 +101,8 @@ def tokens():
         (root / "android/web/public/engine-data.json").read_text(encoding="utf8")
     )
     rows = json.loads(
-        (root / "data/tokens.json").read_text(encoding="utf8")
-    ) + json.loads((root / "data/custom-tokens.json").read_text(encoding="utf8"))
+        (root / "assets/data/tokens.json").read_text(encoding="utf8")
+    ) + json.loads((root / "assets/data/custom-tokens.json").read_text(encoding="utf8"))
     name_of = lambda bits, table: next((k for k, v in table.items() if v == bits), "")
     out, seen = [], set()
     for t in rows:
@@ -434,7 +434,7 @@ def weights():
         names = {
             int(a["setcode"]) & 0xFFF: a["name"]
             for a in json.loads(
-                (ROOT / "data/archetypes.json").read_text(encoding="utf8")
+                (ROOT / "assets/data/archetypes.json").read_text(encoding="utf8")
             )["archetypes"]
         }
     except (OSError, ValueError, KeyError):
@@ -530,7 +530,7 @@ def weights():
         loadouts = {
             k: sorted(v)
             for k, v in json.loads(
-                (ROOT / "data/loadout-relics.json").read_text(encoding="utf8")
+                (ROOT / "assets/data/loadout-relics.json").read_text(encoding="utf8")
             ).items()
             if not k.startswith("_")
         }
@@ -593,7 +593,7 @@ def lua_event_forced():
     next one, so "During your Standby Phase, if this card is in your GY" (sinister_serpent_standby) came out forced
     from bounder_attacked_faceup below it (guide blocks, Dec 12). The Maker writes "You can" from this.
     """
-    lua = (ROOT / "data/randomizer/randomizer.lua").read_text(encoding="utf8")
+    lua = (ROOT / "assets/data/randomizer/randomizer.lua").read_text(encoding="utf8")
     out = {}
     start = lua.find("\nR.Event={")
     for m in re.finditer(r"(?m)^(?:\t(\w+)|R\.Event\.(\w+))\s*=\s*\{", lua):
@@ -872,7 +872,7 @@ def recreations():
     Whole-card blocks come split into their pieces (conditions, costs, actions...), as the randomizer deals them.
     """
     splits = json.loads(
-        (ROOT / "data/randomizer-splits.json").read_text(encoding="utf8")
+        (ROOT / "assets/data/randomizer-splits.json").read_text(encoding="utf8")
     ).get("splits", {})
     out = {}
     for path in sorted(glob.glob(str(ROOT / "temp/recreate/cards/batch-*.json"))):
@@ -895,7 +895,7 @@ def game_decks(index):
 
     def add(character, tier, name):
         file = index.get(name, name)
-        path = ROOT / "data/decks" / (file + ".ydk")
+        path = ROOT / "assets/data/decks" / (file + ".ydk")
         if not path.exists() or any(r["file"] == file for r in rows):
             return
         deck = dict(main=[], extra=[])
@@ -931,7 +931,7 @@ def game_decks(index):
         for tier, name in (row.get("tier_decks") or {}).items():
             add(character, int(tier), name)
         add(character, int(row.get("tier") or 1), row["deck"])
-    tier4 = json.loads((ROOT / "data/tier4-decks.json").read_text(encoding="utf8"))
+    tier4 = json.loads((ROOT / "assets/data/tier4-decks.json").read_text(encoding="utf8"))
     for key, row in tier4.items():
         if row.get("deck"):
             add(int(row.get("character", key)), 4, row["deck"])
@@ -1034,7 +1034,7 @@ def edopro_cards():
     game_tokens = {
         t["id"]
         for name in ("tokens.json", "custom-tokens.json")
-        for t in json.loads((ROOT / "data" / name).read_text(encoding="utf8"))
+        for t in json.loads((ROOT / "assets/data" / name).read_text(encoding="utf8"))
     }
     makes = edopro_token_ids(all_tokens)
     wanted = set()
@@ -1143,7 +1143,7 @@ def selector_blocks():
     with new archetypes")."""
     import re
 
-    src = (ROOT / "data/randomizer/randomizer.lua").read_text(encoding="utf8")
+    src = (ROOT / "assets/data/randomizer/randomizer.lua").read_text(encoding="utf8")
     starts = [
         m.start()
         for m in re.finditer(
@@ -1183,7 +1183,7 @@ def selector_blocks():
 
 
 def main(target):
-    index = json.loads((ROOT / "data/decks/index.json").read_text(encoding="utf8"))
+    index = json.loads((ROOT / "assets/data/decks/index.json").read_text(encoding="utf8"))
     data = dict(
         format=1,
         version=(ROOT / "VERSION").read_text().strip(),
@@ -1215,7 +1215,7 @@ def main(target):
         # tutorial decks" never showed up, because the Opening Duel picks from 14 decks and only 7 could be chosen.
         decks=sorted(
             set(index)
-            | {f.stem for f in (ROOT / "data/decks").glob("*.ydk")}
+            | {f.stem for f in (ROOT / "assets/data/decks").glob("*.ydk")}
             - set(index.values())
         ),
         gameDecks=game_decks(index),
@@ -1228,7 +1228,7 @@ def main(target):
                 cards=list(d["cards"]),
             )
             for d in json.loads(
-                (ROOT / "data/preconstructed.json").read_text(encoding="utf8")
+                (ROOT / "assets/data/preconstructed.json").read_text(encoding="utf8")
             )["decks"]
         ],
         relics=relics(),
@@ -1248,7 +1248,7 @@ def main(target):
         curseIcons=sorted(
             f.stem[len("genres-") :]
             for f in (
-                Path(__file__).resolve().parents[1] / "assets/icons/yugipedia"
+                Path(__file__).resolve().parents[1] / "assets/img/icons/yugipedia"
             ).glob("genres-*.png")
         ),
         levels=list(challenge_levels.DESCRIPTIONS),
@@ -1311,7 +1311,7 @@ def main(target):
     icons = Path(target).with_name("curse-icons")
     icons.mkdir(exist_ok=True)
     for f in sorted(
-        (Path(__file__).resolve().parents[1] / "assets/icons/yugipedia").glob(
+        (Path(__file__).resolve().parents[1] / "assets/img/icons/yugipedia").glob(
             "genres-*.png"
         )
     ):

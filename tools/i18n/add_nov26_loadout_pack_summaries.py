@@ -36,7 +36,7 @@ NEW = [
 
 def main():
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         template = table[summary(OLD_TYPES, OLD_ARCHETYPES)]
         word = lambda w: w if w == "Horus LV" and w not in table else table[w]

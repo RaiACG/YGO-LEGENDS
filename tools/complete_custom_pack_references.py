@@ -16,7 +16,7 @@ import card_rarity
 from complete_character_pack_references import references
 
 ANCIENT_TREASURE = 190000050  # Stays exclusive to the All Spells pack.
-ARCHETYPES = json.loads((ROOT / "data/archetypes.json").read_text(encoding="utf8"))[
+ARCHETYPES = json.loads((ROOT / "assets/data/archetypes.json").read_text(encoding="utf8"))[
     "archetypes"
 ]
 # Archetypes each pack really plays. Engine set codes also tag cards by name alone (Goblin Zombie as
@@ -101,7 +101,7 @@ def complete(packs):
 
 
 if __name__ == "__main__":
-    path = ROOT / "data/packs.json"
+    path = ROOT / "assets/data/packs.json"
     raw = path.read_bytes().decode("utf8")
     packs = json.loads(raw)
     changes = complete(packs)

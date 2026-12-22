@@ -28,7 +28,7 @@ REMOVE = {"DRAFT-BANDIT-KEITH": (UMI, BUGROTH_MK3)}
 
 
 def main():
-    path = ROOT / "data/packs.json"
+    path = ROOT / "assets/data/packs.json"
     packs = json.loads(path.read_text(encoding="utf8"))
     for pack in packs:
         for pool, ids in ADD.get(pack["id"], {}).items():

@@ -14,16 +14,16 @@ Malchior asked on Discord for the real packs to use their real pull rates. User,
 
 In every set, each rarity comes up less often than the one below it: Common (8 of 9 cards) > Rare > Super > Ultra > Secret/Ultimate. The real Ultimate Rare (about 1:12) was more common than the real Ultra Rare (1:24), so the game makes it the rarest instead. Compared with real packs, 10 LOB-era packs hold about 6.3 Super-or-better cards instead of 3.75, 3 Ultra-or-better instead of 1.25, and 1 Secret Rare instead of 0.42.
 
-`pull_rates` in `data/packs.json` holds the game rates. `pull_rates_source` and the table under "Real rates" below keep the real ones. `tools/test_pull_rates_dec20.py` checks the order and the rates.
+`pull_rates` in `assets/data/packs.json` holds the game rates. `pull_rates_source` and the table under "Real rates" below keep the real ones. `tools/test_pull_rates_dec20.py` checks the order and the rates.
 
 ## How the game uses them
 
 A booster in the game has 9 cards: 1 rare slot, up to 3 Normal Monsters, and Commons. That stays the same for every pack.
 
-A real set's pack has `pull_rates` in `data/packs.json`, for example `{"Super Rare": 3, "Ultra Rare": 5, "Secret Rare": 10}`. Its rare slot works like this:
+A real set's pack has `pull_rates` in `assets/data/packs.json`, for example `{"Super Rare": 3, "Ultra Rare": 5, "Secret Rare": 10}`. Its rare slot works like this:
 
 1. The game rolls the rarity first. Each listed rarity comes up in 1 of N packs. A Rare comes up in the rest.
-2. Then it picks a card printed at that rarity in that set (`rarities` in `data/packs.json`), with the usual card weights.
+2. Then it picks a card printed at that rarity in that set (`rarities` in `assets/data/packs.json`), with the usual card weights.
 
 Some special cases:
 

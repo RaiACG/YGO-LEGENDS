@@ -17,20 +17,20 @@ LANGS = ("de", "es", "fr", "it", "pt", "ja", "ko", "zh", "zh-tw", "ar", "tr", "i
 def build():
     out_dir = ROOT / "android/web/public/i18n"
     out_dir.mkdir(exist_ok=True)
-    notes = json.loads((ROOT / "data/card-dev-notes.json").read_text(encoding="utf8"))[
+    notes = json.loads((ROOT / "assets/data/card-dev-notes.json").read_text(encoding="utf8"))[
         "cards"
     ]
     archetype_rules = json.loads(
-        (ROOT / "data/card-archetype-rules.json").read_text(encoding="utf8")
+        (ROOT / "assets/data/card-archetype-rules.json").read_text(encoding="utf8")
     )["cards"]
     for lang in LANGS:
-        ui_file = ROOT / f"data/i18n/ui/{lang}.json"
+        ui_file = ROOT / f"assets/data/i18n/ui/{lang}.json"
         ui = json.loads(ui_file.read_text(encoding="utf8")) if ui_file.exists() else {}
         cards = json.loads(
-            (ROOT / f"data/i18n/cards/{lang}.json").read_text(encoding="utf8")
+            (ROOT / f"assets/data/i18n/cards/{lang}.json").read_text(encoding="utf8")
         )
         system = json.loads(
-            (ROOT / f"data/i18n/system/{lang}.json").read_text(encoding="utf8")
+            (ROOT / f"assets/data/i18n/system/{lang}.json").read_text(encoding="utf8")
         )
         # Dev notes for confusing old rulings, after the translated card text (data/card-dev-notes.json).
         for cid, row in notes.items():

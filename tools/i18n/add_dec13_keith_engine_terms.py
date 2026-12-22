@@ -58,7 +58,7 @@ def bundle(path, lang):
 def main():
     for i, lang in enumerate(LANGS):
         rewrite(
-            ROOT / f"data/i18n/ui/{lang}.json",
+            ROOT / f"assets/data/i18n/ui/{lang}.json",
             lambda table: table.setdefault(LOADOUT, LOADOUTS[i]),
         )
         bundle(ROOT / f"android/web/public/i18n/{lang}.json", lang)
@@ -74,7 +74,7 @@ def main():
                 }
             )
 
-    rewrite(ROOT / "data/i18n/catalog.json", catalog)
+    rewrite(ROOT / "assets/data/i18n/catalog.json", catalog)
 
 
 if __name__ == "__main__":

@@ -35,7 +35,7 @@ NEW = (
 )
 
 
-def main(base=ROOT / "data/i18n"):
+def main(base=ROOT / "assets/data/i18n"):
     base = Path(base)
     assert TEXT.endswith(OLD) and len(NEW) == len(LANGS), TEXT
     for i, lang in enumerate(LANGS):

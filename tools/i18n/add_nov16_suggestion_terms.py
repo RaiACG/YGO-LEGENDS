@@ -126,7 +126,7 @@ def renumber(text, old, new):
 def main():
     tier_terms = {}
     for i, lang in enumerate(LANGS):
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         for label, (base, steps) in TIERS.items():
             source = table[f"{label}: {base:,}+"]
@@ -141,7 +141,7 @@ def main():
             encoding="utf8",
             newline="\n",
         )
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8-sig"))
     known = {r["en"] for r in catalog}
     for en, ctx in tier_terms.items():

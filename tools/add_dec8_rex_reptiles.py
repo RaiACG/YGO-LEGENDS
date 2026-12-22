@@ -39,14 +39,14 @@ HIDDEN = {"8:1": ["cold_blood", "fossil", "stampede", "field_amplifier", "tide"]
 
 
 def main():
-    path = ROOT / "data/character-variants.json"
+    path = ROOT / "assets/data/character-variants.json"
     variants = json.loads(path.read_text(encoding="utf8"))
     variants["variants"][REX] = LOADOUT
     path.write_text(
         json.dumps(variants, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
     )
     # data/loadout-relics.json keeps one loadout per line: replace those lines only.
-    path = ROOT / "data/loadout-relics.json"
+    path = ROOT / "assets/data/loadout-relics.json"
     lines = path.read_text(encoding="utf8").split("\n")
     for i, line in enumerate(lines):
         for slot, relics in HIDDEN.items():
@@ -61,11 +61,11 @@ def main():
     path.write_text(text, encoding="utf8")
     ids = {
         c["name"]: c["id"]
-        for c in json.loads((ROOT / "data/era-cards.json").read_text(encoding="utf8"))
+        for c in json.loads((ROOT / "assets/data/era-cards.json").read_text(encoding="utf8"))
     }
     pack = next(
         p
-        for p in json.loads((ROOT / "data/packs.json").read_text(encoding="utf8"))
+        for p in json.loads((ROOT / "assets/data/packs.json").read_text(encoding="utf8"))
         if p["id"] == "DRAFT-REX-RAPTOR"
     )
     missing = [

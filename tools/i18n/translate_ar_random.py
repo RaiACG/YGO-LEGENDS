@@ -17,8 +17,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-UNITS = ROOT / "data/i18n/random/units.json"
-OUT = ROOT / "data/i18n/random/ar.json"
+UNITS = ROOT / "assets/data/i18n/random/units.json"
+OUT = ROOT / "assets/data/i18n/random/ar.json"
 CACHE = ROOT / "local/i18n/ar-random-mt-cache.json"
 BATCH_CHARS = 1400
 PLACEHOLDER = re.compile(r"\{[a-z]?\d+\}")

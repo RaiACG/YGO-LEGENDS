@@ -115,11 +115,11 @@ PACKS = {
 
 
 def load(name):
-    return json.loads((ROOT / "data" / name).read_text(encoding="utf8"))
+    return json.loads((ROOT / "assets/data" / name).read_text(encoding="utf8"))
 
 
 def save(name, value, indent=2, newline=True):
-    (ROOT / "data" / name).write_text(
+    (ROOT / "assets/data" / name).write_text(
         json.dumps(value, ensure_ascii=False, indent=indent)
         + ("\n" if newline else ""),
         encoding="utf8",
@@ -144,7 +144,7 @@ def main():
     save("character-variants.json", variants)
 
     # data/loadout-relics.json keeps one loadout per line. Serenity's old Saintly Fusion list becomes her main one.
-    path = ROOT / "data/loadout-relics.json"
+    path = ROOT / "assets/data/loadout-relics.json"
     old = json.loads(path.read_text(encoding="utf8"))
     hidden = dict(HIDDEN)
     if old["29:1"] != HIDDEN["29:1"]:

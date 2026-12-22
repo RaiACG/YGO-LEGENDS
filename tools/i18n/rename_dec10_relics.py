@@ -50,7 +50,7 @@ LANGS = ("de", "es", "fr", "it", "pt", "ja", "ko", "zh", "ar")
 def main():
     changed = {}
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf8"))
         count = 0
         for old, (new, names) in RENAMES.items():
@@ -68,7 +68,7 @@ def main():
                 newline="\n",
             )
         changed[lang] = count
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     rows = json.loads(catalog_path.read_text(encoding="utf8"))
     renamed = 0
     for row in rows:

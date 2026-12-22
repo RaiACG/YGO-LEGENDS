@@ -6,10 +6,13 @@ Set VERSION, then run `Build Android and Web.cmd`, or use `python/python.exe -B 
 
 Release check (every version): the main menu footer must show `v<VERSION>` at the bottom-left. It reads the build-generated `android/web/src/generated/replay-version.js`, which `tools/build_android.py` refreshes from `VERSION`; never hard-code the label. Verify the displayed version in both the Android release candidate and the web release candidate before publishing.
 
+Building needs the Node packages (`npm ci`, once per checkout): Sass compiles the stylesheets in `android/web/styles`, and Vite bundles the client.
+
 ## What packaging changes
 
 Both builds pass `android/web` through `tools/package_assets.py`. Source files are never changed, only the packaged copies:
 
+- **The client's modules become a few files.** `tools/bundle_client.mjs` bundles `mobile.js` and `src/` last, after every other patch. Function names stay readable for error reports.
 - **Images become WebP under their original names.** `cards/12345.jpg` in the APK or web build contains WebP data. Browsers and the Android WebView detect the format from the file contents, so no code or data paths change. A file is replaced only when that saves at least 10%. Small and palette PNGs (pixel art) are encoded losslessly. Encoded files are cached in `temp/build/packaged-assets`; to re-encode everything, change the `VERSION` constant in `tools/package_assets.py` (not the project's `VERSION` file).
 - **Only the card scripts and engine data a duel can reach are packaged.** That means every card ID in the game content, decks, collector and draft catalogs, campaign code and client code, plus cards those cards' scripts mention. The source `android/web/public/scripts.json` and `engine-data.json` stay complete for tools and simulations.
 - **EDOPro textures that no client file mentions by name are left out.** Their credit notices are kept.

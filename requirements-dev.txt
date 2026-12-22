@@ -2,3 +2,5 @@
 pillow
 pytest>=9
 ruff
+mypy
+types-Pillow

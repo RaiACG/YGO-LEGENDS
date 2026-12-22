@@ -1,4 +1,8 @@
 [
+  ["data", "assets/data"],
+  ["assets/music", "assets/audio/music"],
+  ["assets/sfx", "assets/audio/sfx"],
+  ["assets", "assets/img"],
   ["android/web/assets", "android/web/public/assets"],
   ["android/web/sound", "android/web/public/sound"],
   ["android/web/textures", "android/web/public/textures"],

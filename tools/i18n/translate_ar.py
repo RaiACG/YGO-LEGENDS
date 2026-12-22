@@ -19,12 +19,12 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CATALOG = ROOT / "data/i18n/catalog.json"
-UI = ROOT / "data/i18n/ui/ar.json"
-OVERRIDES = ROOT / "data/i18n/ui/ar.overrides.json"
-REPLACEMENTS = ROOT / "data/i18n/ui/ar.replacements.json"
+CATALOG = ROOT / "assets/data/i18n/catalog.json"
+UI = ROOT / "assets/data/i18n/ui/ar.json"
+OVERRIDES = ROOT / "assets/data/i18n/ui/ar.overrides.json"
+REPLACEMENTS = ROOT / "assets/data/i18n/ui/ar.replacements.json"
 CACHE = ROOT / "local/i18n/ar-mt-cache.json"
-PACKS = [ROOT / "data/packs.json"]
+PACKS = [ROOT / "assets/data/packs.json"]
 BATCH_CHARS = 1400
 
 
@@ -73,8 +73,8 @@ def latin_pattern(text):
 def card_pairs():
     """English card and archetype names with their Arabic names, longest first."""
     content = load(ROOT / "android/web/public/content.json", {})
-    cards = load(ROOT / "data/i18n/cards/ar.json", {})
-    system = load(ROOT / "data/i18n/system/ar.json", {})
+    cards = load(ROOT / "assets/data/i18n/cards/ar.json", {})
+    system = load(ROOT / "assets/data/i18n/system/ar.json", {})
     pairs = []
     for card in list(content.get("cards") or []) + list(
         content.get("tokenCards") or []

@@ -115,7 +115,7 @@ NOTES.update({cid: (name, RITUAL) for cid, name in RITUALS.items()})
 
 
 def main():
-    path = ROOT / "data/card-dev-notes.json"
+    path = ROOT / "assets/data/card-dev-notes.json"
     raw = path.read_bytes().decode("utf-8-sig")
     data = json.loads(raw)
     for cid, start in DROPPED.items():

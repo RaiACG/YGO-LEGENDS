@@ -63,14 +63,14 @@ def card_id(key):
 def main(images):
     from safe_write import write_bytes
 
-    path = ROOT / "data/relic-custom-art.json"
+    path = ROOT / "assets/data/relic-custom-art.json"
     custom = json.loads(path.read_text(encoding="utf8"))
     for key, (_, img) in CUTS.items():
         assert key not in custom, f"{key} already has its own art"
         name = content.ARTIFACTS[key][0] + ".png"
-        assert not (ROOT / "assets/relics" / name).exists(), name
+        assert not (ROOT / "assets/img/relics" / name).exists(), name
         write_bytes(
-            ROOT / "assets/relics" / name, dec13.fit(Path(images) / f"{img}.png")
+            ROOT / "assets/img/relics" / name, dec13.fit(Path(images) / f"{img}.png")
         )
         custom[key] = name
     write_bytes(
@@ -78,13 +78,13 @@ def main(images):
     )
     for key in CUTS:
         art = content.ART_INFO[key]["art"]
-        crop = ROOT / f"assets/relics/{card_id(key)}.jpg"
+        crop = ROOT / f"assets/img/relics/{card_id(key)}.jpg"
         if crop.exists() and not any(
             k not in custom and v.get("art") == art for k, v in content.ART_INFO.items()
         ):
             crop.unlink()
         link = "relics/" + urllib.parse.quote(custom[key])
-        for folder in ("data/patch-notes", "android/web/patch-notes"):
+        for folder in ("assets/data/patch-notes", "android/web/patch-notes"):
             for page in (ROOT / folder).rglob("*.html"):
                 s = page.read_text(encoding="utf8")
                 if f"relics/{card_id(key)}.jpg" in s:
@@ -97,17 +97,17 @@ def main(images):
 def apply_picks(images):
     from safe_write import write_bytes
 
-    path = ROOT / "data/relic-custom-art.json"
+    path = ROOT / "assets/data/relic-custom-art.json"
     custom = json.loads(path.read_text(encoding="utf8"))
     for key, (_, img) in PICKS.items():
         was = custom.get(key)
         name = content.ARTIFACTS[key][0] + ".png"
         write_bytes(
-            ROOT / "assets/relics" / name, dec13.fit(Path(images) / f"{img}.png")
+            ROOT / "assets/img/relics" / name, dec13.fit(Path(images) / f"{img}.png")
         )
         custom[key] = name
         if was and was != name and was not in custom.values():
-            (ROOT / "assets/relics" / was).unlink()
+            (ROOT / "assets/img/relics" / was).unlink()
     write_bytes(
         path, (json.dumps(custom, indent=2, ensure_ascii=False) + "\n").encode("utf8")
     )

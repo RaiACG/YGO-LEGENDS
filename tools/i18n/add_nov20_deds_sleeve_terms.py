@@ -661,7 +661,7 @@ def entries(i, lang, table, card):
 
 
 def main():
-    sleeves = json.loads((ROOT / "data/card-sleeves.json").read_text(encoding="utf8"))[
+    sleeves = json.loads((ROOT / "assets/data/card-sleeves.json").read_text(encoding="utf8"))[
         "sleeves"
     ]
     pool = {
@@ -670,15 +670,15 @@ def main():
             (ROOT / "android/web/public/content.json").read_text(encoding="utf-8-sig")
         )["cards"]
     }
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8-sig"))
     known = {r["en"] for r in catalog}
     for i, lang in enumerate(LANGS):
         names = json.loads(
-            (ROOT / f"data/i18n/cards/{lang}.json").read_text(encoding="utf-8-sig")
+            (ROOT / f"assets/data/i18n/cards/{lang}.json").read_text(encoding="utf-8-sig")
         )
         card = {key: names[str(code)][0] for key, code in CARDS.items()}
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         new = entries(i, lang, table, card)
         if i == 0:

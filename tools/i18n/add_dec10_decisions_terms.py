@@ -393,7 +393,7 @@ CATALOG += [
 def main():
     added = {}
     for index, lang in enumerate(LANGS):
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         terms = {en: values[index] for en, values in TEXTS.items()}
         terms.update(
@@ -416,7 +416,7 @@ def main():
                 newline="\n",
             )
         added[lang] = len(fresh)
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     rows = json.loads(catalog_path.read_text(encoding="utf-8-sig"))
     known = {(r["group"], r["en"]) for r in rows}
     fresh = [(en, group, ctx) for en, group, ctx in CATALOG if (group, en) not in known]

@@ -19,7 +19,7 @@ WEIGHT = 3
 
 
 def main():
-    path = ROOT / "data/packs.json"
+    path = ROOT / "assets/data/packs.json"
     packs = json.loads(path.read_text(encoding="utf8"))
     changed = []
     for pack in packs:

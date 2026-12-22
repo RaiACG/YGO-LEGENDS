@@ -1,6 +1,6 @@
 # Terminology review, 2026-11-09
 
-Every language was checked against the words players see in official Yu-Gi-Oh! localizations and in big games. The glossary in `TERMS.md` now holds the chosen word for each term. Its sources are recorded in `data/i18n/glossary/<lang>.json` (`evidence`).
+Every language was checked against the words players see in official Yu-Gi-Oh! localizations and in big games. The glossary in `TERMS.md` now holds the chosen word for each term. Its sources are recorded in `assets/data/i18n/glossary/<lang>.json` (`evidence`).
 
 ## Sources
 

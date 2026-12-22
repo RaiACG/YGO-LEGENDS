@@ -32,7 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "tools/sleeve-art/sleeve-sort.json"
-SLEEVES = ROOT / "data/card-sleeves.json"
+SLEEVES = ROOT / "assets/data/card-sleeves.json"
 RACES = [
     "Warrior",
     "Spellcaster",
@@ -151,7 +151,7 @@ def git_dates(card_ids, duelist_slugs):
     dates = {}
     for line in reversed(
         git(
-            "log", "--format=%H %ad", "--date=short", "--", "data/card-sleeves.json"
+            "log", "--format=%H %ad", "--date=short", "--", "assets/data/card-sleeves.json"
         ).splitlines()
     ):
         commit, date = line.split()
@@ -227,7 +227,7 @@ def refresh(keys, dates_from_git=False, duelist_slugs=None):
 
 def card_lookup():
     db = sqlite3.connect(ROOT / "runtime/expansions/cards.cdb")
-    archetypes = json.loads((ROOT / "data/archetypes.json").read_text(encoding="utf8"))[
+    archetypes = json.loads((ROOT / "assets/data/archetypes.json").read_text(encoding="utf8"))[
         "archetypes"
     ]
 
@@ -325,7 +325,7 @@ def table(characters=None, playable=None, dates_from_git=False):
     pack_art = {
         p["name"]: p["card"]
         for p in json.loads(
-            (ROOT / "data/character-pack-art.json").read_text(encoding="utf8")
+            (ROOT / "assets/data/character-pack-art.json").read_text(encoding="utf8")
         )["packs"]
     }
     duelists = {str(i): slug(characters[i]["name"]) for i in playable}

@@ -78,7 +78,7 @@ def main(target):
 
     name_of = lambda cid: g.BY_ID.get(cid, {}).get("name")
 
-    path = target / "data/packs.json"
+    path = target / "assets/data/packs.json"
     packs = load(path)
     pack = next(p for p in packs if p["id"] == PACK)
     before = json.dumps(pack, sort_keys=True)
@@ -105,7 +105,7 @@ def main(target):
         save(path, packs, False)
         print(f"{PACK}: {len(pack['common'])} commons, {len(pack['rare'])} rares")
 
-    path = target / "data/character-pack-second-sources.json"
+    path = target / "assets/data/character-pack-second-sources.json"
     rows = load(path)
     changed = False
     for row in rows["additions"] + rows["dependencies"]:
@@ -116,7 +116,7 @@ def main(target):
         save(path, rows, False)
         print("second sources: Blue-Eyes line moved to Seto Kaiba")
 
-    path = target / "data/character-drafts.json"
+    path = target / "assets/data/character-drafts.json"
     drafts = load(path)
     if OLD_BOOSTER in drafts["28"]:
         drafts["28"] = [NEW_BOOSTER if p == OLD_BOOSTER else p for p in drafts["28"]]

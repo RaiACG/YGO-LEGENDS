@@ -204,7 +204,7 @@ BATCHES = {
 
 
 def add_rows(root, rows):
-    path = root / "data/card-sleeves.json"
+    path = root / "assets/data/card-sleeves.json"
     data = json.loads(path.read_text(encoding="utf8"))
     added = []
     for sid, file, art, card, text, rule, after in rows:
@@ -248,7 +248,7 @@ def add_rows(root, rows):
 def add_texts(root, rows):
     texts = [r[4] for r in rows if r[4] in TEXTS]
     for i, lang in enumerate(LANGS):
-        path = root / f"data/i18n/ui/{lang}.json"
+        path = root / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf8"))
         new = {t: TEXTS[t][i] for t in texts if t not in table}
         if new:
@@ -259,7 +259,7 @@ def add_texts(root, rows):
                 encoding="utf8",
                 newline="\n",
             )
-    catalog_path = root / "data/i18n/catalog.json"
+    catalog_path = root / "assets/data/i18n/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf8"))
     have = {r.get("en") for r in catalog}
     new = [

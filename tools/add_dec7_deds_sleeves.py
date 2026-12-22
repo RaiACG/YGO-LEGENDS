@@ -873,7 +873,7 @@ def main():
         (ROOT / "android/web/public/content.json").read_text(encoding="utf-8-sig")
     )
     by_name = {c["name"]: c["id"] for c in content["cards"]}
-    path = ROOT / "data/card-sleeves.json"
+    path = ROOT / "assets/data/card-sleeves.json"
     data = json.loads(path.read_text(encoding="utf8"))
     have = {s["id"] for s in data["sleeves"]}
     sources_path = ROOT / "tools/sleeve-art/sources.json"
@@ -891,7 +891,7 @@ def main():
             if prebuilt:
                 row["prebuilt"] = True
                 flat.resize((214, 307), Image.LANCZOS).save(
-                    ROOT / f"assets/sleeves/cards/{sid}.jpg", quality=88
+                    ROOT / f"assets/img/sleeves/cards/{sid}.jpg", quality=88
                 )
             else:
                 w, h = flat.size

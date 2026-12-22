@@ -56,7 +56,7 @@ def generate():
         json.dumps(cards, separators=(",", ":")), encoding="utf-8"
     )
     rules = json.loads(
-        (ROOT / "data/collector-banlist.json").read_text(encoding="utf8")
+        (ROOT / "assets/data/collector-banlist.json").read_text(encoding="utf8")
     )
     limits = {
         c["id"]: rules["names"][c["name"]]

@@ -44,8 +44,8 @@ FILES = [
     "game/relics/draft_relics.py",
     "game/run/payment.py",
     "game/relics/relic_fusions.py",
-    "data/tuning.json",
-    "data/tutorial.json",
+    "assets/data/tuning.json",
+    "assets/data/tutorial.json",
     "android/test_spell_sanctuary.mjs",
     "android/test_run_card.mjs",
     "android/test_cursed_nov17.mjs",
@@ -106,7 +106,7 @@ def main():
             print("renamed", name)
     missed = {}
     for lang, rules in LANG.items():
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         out = {}
         for key, value in table.items():
@@ -134,7 +134,7 @@ def main():
             encoding="utf8",
             newline="\n",
         )
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8-sig"))
     seen, rows = set(), []
     for row in catalog:

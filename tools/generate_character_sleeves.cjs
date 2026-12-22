@@ -11,12 +11,12 @@ const { chromium } = require("./require-module.cjs").requireModule(
   "playwright",
 );
 const root = path.resolve(__dirname, ".."),
-  out = path.join(root, "assets/sleeves");
+  out = path.join(root, "assets/img/sleeves");
 const content = JSON.parse(
   fs.readFileSync(path.join(root, "android/web/public/content.json"), "utf8"),
 );
 const packArt = JSON.parse(
-  fs.readFileSync(path.join(root, "data/character-pack-art.json"), "utf8"),
+  fs.readFileSync(path.join(root, "assets/data/character-pack-art.json"), "utf8"),
 ).packs;
 // Same rule as android/web/sleeves.js.
 const slug = (name) =>
@@ -48,10 +48,10 @@ const rows = content.playable
       design,
       sprite: c.sprite,
       art: pack
-        ? `/assets/cards/${pack.card}.jpg`
+        ? `/assets/img/cards/${pack.card}.jpg`
         : named
-          ? `/assets/cards/${named.id}.jpg`
-          : "/assets/card-back.jpg",
+          ? `/assets/img/cards/${named.id}.jpg`
+          : "/assets/img/card-back.jpg",
       cardArt: !!(pack || named),
     };
   });
@@ -130,7 +130,7 @@ const css = `*{box-sizing:border-box}html,body{margin:0;background:#000}
           const cx = ax + (aw - cw) / 2,
             cy = ay + (ah - ch) / 2;
           document.querySelector("#s").innerHTML =
-            `<div class="inner"><div class="art"><svg viewBox="${cx} ${cy} ${cw} ${ch}" preserveAspectRatio="xMidYMid slice"><image href="${im.src}" width="${w}" height="${h}"/></svg></div><div class="rain"></div><div class="rain2"></div><div class="shine"></div><img class="portrait" src="/assets/${row.sprite}"></div>`;
+            `<div class="inner"><div class="art"><svg viewBox="${cx} ${cy} ${cw} ${ch}" preserveAspectRatio="xMidYMid slice"><image href="${im.src}" width="${w}" height="${h}"/></svg></div><div class="rain"></div><div class="rain2"></div><div class="shine"></div><img class="portrait" src="/assets/img/${row.sprite}"></div>`;
           await Promise.all([...document.images].map((i) => i.decode()));
         }, row);
       await page

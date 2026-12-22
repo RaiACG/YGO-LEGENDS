@@ -22,7 +22,7 @@ SWAP = {
 
 def main():
     for lang, (old, new) in SWAP.items():
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         text = table[OLD]
         assert old in text, (lang, text)
@@ -33,7 +33,7 @@ def main():
             newline="\n",
         )
         print(lang, "|", table[NEW])
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8-sig"))
     for row in catalog:
         if row.get("en") == OLD:

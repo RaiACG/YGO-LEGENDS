@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "assets/icons/attribute-orbs"
+OUT = ROOT / "assets/img/icons/attribute-orbs"
 ORBS = {
     "wind": "Gale",
     "water": "Tide",
@@ -146,7 +146,7 @@ def save(image, name):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for attribute, orb in ORBS.items():
-        with Image.open(ROOT / f"assets/relics/{orb} Orb.png") as im:
+        with Image.open(ROOT / f"assets/img/relics/{orb} Orb.png") as im:
             save(im, attribute)
     save(divine_orb(), "divine")
     print("Wrote", ", ".join(sorted(p.name for p in OUT.glob("*.png"))))

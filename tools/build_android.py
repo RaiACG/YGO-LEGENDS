@@ -64,11 +64,18 @@ def sync():
         encoding="utf8",
     )
     champion_ids = json.loads(
-        (ROOT / "data/champion-ultra.json").read_text(encoding="utf8")
+        (ROOT / "assets/data/champion-ultra.json").read_text(encoding="utf8")
     )["cards"]
     (GENERATED / "champion-cards.js").write_text(
         "export const championCards=" + json.dumps(champion_ids) + ";\n",
         encoding="utf8",
+    )
+    # The stylesheets, from android/web/styles (SCSS).
+    node = ROOT / "runtime/ai/node.exe"
+    subprocess.run(
+        [str(node) if node.exists() else "node", str(ROOT / "tools/build_styles.mjs")],
+        check=True,
+        cwd=ROOT,
     )
     system_strings = {}
     for line in (
@@ -84,7 +91,7 @@ def sync():
         {
             k: v
             for k, v in json.loads(
-                (ROOT / "data/randomizer/prompt-strings.json").read_text(
+                (ROOT / "assets/data/randomizer/prompt-strings.json").read_text(
                     encoding="utf8"
                 )
             ).items()
@@ -105,10 +112,10 @@ def sync():
         if "__pycache__" not in p.parts
     }
     # data/cards.json is not read by the game: campaign_expansion loads the pool from data/era-cards.json.
-    for p in (ROOT / "data").glob("*.json"):
+    for p in (ROOT / "assets/data").glob("*.json"):
         if p.name != "cards.json":
             files["data/" + p.name] = p.read_text(encoding="utf8")
-    for p in (ROOT / "data/decks").glob("*"):
+    for p in (ROOT / "assets/data/decks").glob("*"):
         files["data/decks/" + p.name] = p.read_text(encoding="utf8")
     (PUBLIC / "campaign-files.json").write_text(
         json.dumps(files, ensure_ascii=False), encoding="utf8"
@@ -116,7 +123,7 @@ def sync():
     from cache_tokens import audit
 
     audit(game.CARDS)
-    tokens = json.loads((ROOT / "data/tokens.json").read_text())
+    tokens = json.loads((ROOT / "assets/data/tokens.json").read_text())
     token_cards = []
     # Card databases (tools/card_databases.py): EDOPro's BabelCDB submodule plus this game's rows make runtime/expansions.
     import card_databases
@@ -170,14 +177,14 @@ def sync():
 
     relic_stat_effects = relic_stats.builtin()
     custom_relic_art = json.loads(
-        (ROOT / "data/relic-custom-art.json").read_text(encoding="utf8")
+        (ROOT / "assets/data/relic-custom-art.json").read_text(encoding="utf8")
     )
     meta = dict(
-        tutorial=json.loads((ROOT / "data/tutorial.json").read_text(encoding="utf8")),
+        tutorial=json.loads((ROOT / "assets/data/tutorial.json").read_text(encoding="utf8")),
         preconstructedDecks=[
             {key: deck[key] for key in ("id", "name", "date", "art", "cards")}
             for deck in json.loads(
-                (ROOT / "data/preconstructed.json").read_text(encoding="utf8")
+                (ROOT / "assets/data/preconstructed.json").read_text(encoding="utf8")
             )["decks"]
         ],
         characters=content.CHARACTERS,
@@ -247,7 +254,7 @@ def sync():
         for k, p in sorted(relic_fusions.RECIPES.items())
     }
     meta["archetypes"] = json.loads(
-        (ROOT / "data/archetypes.json").read_text(encoding="utf8")
+        (ROOT / "assets/data/archetypes.json").read_text(encoding="utf8")
     )["archetypes"]
     meta["battleCoinRules"] = [
         dict(
@@ -261,13 +268,13 @@ def sync():
         if metric not in SECRET
     ]
     meta["bossDeckNames"] = json.loads(
-        (ROOT / "data/boss-deck-names.json").read_text(encoding="utf8")
+        (ROOT / "assets/data/boss-deck-names.json").read_text(encoding="utf8")
     )["names"]
     # Card-art sleeves (android/web/src/cosmetics/sleeves.js); the unlock rules stay in sleeve_progress.py.
     meta["cardSleeves"] = [
         {k: s[k] for k in ("id", "art", "text", "tier") if k in s}
         for s in json.loads(
-            (ROOT / "data/card-sleeves.json").read_text(encoding="utf8")
+            (ROOT / "assets/data/card-sleeves.json").read_text(encoding="utf8")
         )["sleeves"]
     ]
     # Sleeve sorts (user, 2026-12-09, android/web/src/cosmetics/sleeve-sort.js): hue, card, design, unlock group and date per sleeve, worked
@@ -277,7 +284,7 @@ def sync():
     meta["sleeveSort"] = sleeve_sort_table.table(
         content.CHARACTERS, content.PLAYABLE_IDS
     )
-    voices = ROOT / "assets/sfx/boss"
+    voices = ROOT / "assets/audio/sfx/boss"
     meta["ultimateCollectors"] = sorted(content.UC_OPPONENTS)
     # CPU Stats tabs (user, 2026-12-08): who this game can meet in each tab's tier (campaign_expansion.py cpu_tier: 0 the
     # opening duel, 1-3 the run tiers, 4 any loop), so rows sent under the same numbers by another roster stay hidden.
@@ -299,7 +306,7 @@ def sync():
         else []
     )
     # Duel-loss taunts (android/web/src/duel/juice.js defeatVoice), one picked at random with the original you-lose.wav.
-    lose = ROOT / "assets/sfx/lose"
+    lose = ROOT / "assets/audio/sfx/lose"
     meta["loseVoices"] = (
         sorted(p.name for p in lose.iterdir() if p.suffix in (".mp3", ".wav"))
         if lose.exists()
@@ -308,16 +315,16 @@ def sync():
     # Gallery > Audio (user, 2026-11-25) lists the shipped files only: the soundtrack's selected tracks and the
     # Legendary summon lines (renderGallery in android/web/mobile.js).
     soundtrack = json.loads(
-        (ROOT / "assets/music/soundtrack.json").read_text(encoding="utf8")
+        (ROOT / "assets/audio/music/soundtrack.json").read_text(encoding="utf8")
     )["tracks"]
     meta["soundtrack"] = [
         dict(id=k, title=v.get("title", k), game=v.get("game", ""))
         for k, v in soundtrack.items()
-        if (ROOT / "assets/music" / f"{k}.m4a").exists()
+        if (ROOT / "assets/audio/music" / f"{k}.m4a").exists()
     ]
     meta["summonVoices"] = sorted(
         int(p.stem[7:])
-        for p in (ROOT / "assets/sfx").glob("summon-*.mp3")
+        for p in (ROOT / "assets/audio/sfx").glob("summon-*.mp3")
         if p.stem[7:].isdigit()
     )
     meta["cpuDecks"] = {
@@ -371,7 +378,7 @@ def sync():
     # Cards always treated as an archetype's card (data/card-archetype-rules.json): the engine reads the setcodes that
     # campaign_expansion.install gave the card (Dark Sage is a "Dark Magician" card, 2026-11-19).
     for cid in json.loads(
-        (ROOT / "data/card-archetype-rules.json").read_text(encoding="utf8")
+        (ROOT / "assets/data/card-archetype-rules.json").read_text(encoding="utf8")
     )["cards"]:
         engine_data[cid]["setcodes"] = list(game.BY_ID[int(cid)]["data"]["setcodes"])
     (PUBLIC / "engine-data.json").write_text(
@@ -381,23 +388,22 @@ def sync():
     # Custom tokens a relic summons (Dandelion Token, 2026-11-24) have no summoning card, so data/tokens.json lacks them.
     ids = (
         {c["id"] for c in game.CARDS}
-        | {c["id"] for c in json.loads((ROOT / "data/tokens.json").read_text())}
+        | {c["id"] for c in json.loads((ROOT / "assets/data/tokens.json").read_text())}
         | {t["id"] for t in custom_cards.TOKENS}
     )
     excluded_packs = set(
-        json.loads((ROOT / "data/content-era.json").read_text(encoding="utf8")).get(
+        json.loads((ROOT / "assets/data/content-era.json").read_text(encoding="utf8")).get(
             "excluded_pack_ids", []
         )
     )
     selected_music = set(
-        json.loads((ROOT / "assets/music/soundtrack.json").read_text(encoding="utf8"))[
+        json.loads((ROOT / "assets/audio/music/soundtrack.json").read_text(encoding="utf8"))[
             "tracks"
         ]
     )
-    for source in (ROOT / "assets").rglob("*"):
-        if not source.is_file():
-            continue
-        relative = source.relative_to(ROOT / "assets")
+    from asset_paths import sources
+
+    for source, relative in sources():
         if relative.parts[0] == "music" and (
             len(relative.parts) != 2
             or source.suffix.lower() != ".m4a"
@@ -486,7 +492,7 @@ def sync():
             copy(source, dest)
     for card in game.CARDS:
         if card["data"]["type"] & 0x80000:
-            source = ROOT / "assets/cards" / f"{card['id']}.jpg"
+            source = ROOT / "assets/img/cards" / f"{card['id']}.jpg"
             dest = PUBLIC / "assets/fields" / source.name
             dest.parent.mkdir(exist_ok=True)
             if not dest.exists() or source.stat().st_mtime > dest.stat().st_mtime:
@@ -713,7 +719,10 @@ def build():
         # WebP images, only the card scripts/data a duel can reach, no unused textures (tools/package_assets.py).
         from package_assets import packaged_files
 
-        for relative, source in packaged_files(WEB, list(web_files(WEB))):
+        from client_bundle import bundled_files
+
+        packaged = packaged_files(WEB, list(web_files(WEB)))
+        for relative, source in bundled_files(packaged, BUILD / "client"):
             name = "assets/web/" + relative.as_posix()
             if relative.suffix.lower() in AUDIO:
                 stored_aligned(archive, name, source)

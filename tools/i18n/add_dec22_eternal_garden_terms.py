@@ -50,7 +50,7 @@ EDIT = {  # (old piece of the translation, new piece)
 }
 
 
-def main(base=ROOT / "data/i18n"):
+def main(base=ROOT / "assets/data/i18n"):
     base = Path(base)
     for lang, (old, new) in EDIT.items():
         path = base / "ui" / f"{lang}.json"

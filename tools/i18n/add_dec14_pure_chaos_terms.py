@@ -22,7 +22,7 @@ TERMS = json.loads(
 )
 
 
-def main(base=ROOT / "data/i18n"):
+def main(base=ROOT / "assets/data/i18n"):
     base = Path(base)
     keys = list(TERMS["de"])
     for lang in LANGS:

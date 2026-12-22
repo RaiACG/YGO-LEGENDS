@@ -15,11 +15,11 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SYSTEM = ROOT / "data/i18n/system/ar.json"
-UI = ROOT / "data/i18n/ui/ar.json"
-ARCHETYPES = ROOT / "data/archetypes.json"
+SYSTEM = ROOT / "assets/data/i18n/system/ar.json"
+UI = ROOT / "assets/data/i18n/ui/ar.json"
+ARCHETYPES = ROOT / "assets/data/archetypes.json"
 STRINGS = ROOT / "runtime/config/strings.conf"
-PROMPTS = ROOT / "data/randomizer/prompt-strings.json"
+PROMPTS = ROOT / "assets/data/randomizer/prompt-strings.json"
 CACHE = ROOT / "local/i18n/ar-system-mt-cache.json"
 BATCH_CHARS = 1400
 PLACEHOLDER = re.compile(r"%[a-zA-Z]|\{[^}]+\}")

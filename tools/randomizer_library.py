@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT / "game"))
 import game_path
 
 game_path.install()
-OUT = ROOT / "data/randomizer"
+OUT = ROOT / "assets/data/randomizer"
 GAME_ZONES = {"deck", "hand", "gy", "banished", "deck_gy", "deck_hand", "deck_hand_gy"}
 # randomizer.lua's local helpers the library's Lua uses: randomizer.lua exports them as Randomizer.L.
 HELPERS = [

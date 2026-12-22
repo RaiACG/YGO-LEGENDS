@@ -16,7 +16,7 @@ const ROOT = path.join(
 const { clauses } = await import(
   pathToFileURL(path.join(ROOT, "android/web/src/cards/random-text.js")).href
 );
-const OUT = path.join(ROOT, "data/i18n/random/units.json");
+const OUT = path.join(ROOT, "assets/data/i18n/random/units.json");
 
 const units = new Map();
 for (const file of process.argv.slice(2)) {

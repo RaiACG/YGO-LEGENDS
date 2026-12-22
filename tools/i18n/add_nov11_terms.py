@@ -195,7 +195,7 @@ PRINTER_OLD = "has a 15% chance to become a misprint."
 
 
 def main():
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf8"))
     rows = (
         catalog
@@ -206,7 +206,7 @@ def main():
     added = {}
     english = set()
     for index, lang in enumerate(LANGS):
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf8"))
         lp = "PV" if lang == "pt" and any(" PV" in v for v in table.values()) else "LP"
         new = {key: values[index].replace("{LP}", lp) for key, values in TERMS.items()}

@@ -75,7 +75,7 @@ def main():
     runpy.run_path(str(ROOT / "tools/safe_write.py"))["install"]()
     for lang in TEXT:
         for path, bundle in (
-            (ROOT / f"data/i18n/cards/{lang}.json", False),
+            (ROOT / f"assets/data/i18n/cards/{lang}.json", False),
             (ROOT / f"android/web/i18n/{lang}.json", True),
         ):
             out = add(lang, path.read_bytes(), bundle)

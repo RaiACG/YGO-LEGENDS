@@ -53,12 +53,19 @@ def run(root, old, file, timeout, python, node, text_from=None):
     env = dict(os.environ, PYTHONIOENCODING="utf8", PYTHONUTF8="1", LEGACY_PYTHON=python, NODE_NO_WARNINGS="1")
     if text_from:
         env["LEGACY_TEXT"] = str(text_from)
+    test = subprocess.Popen(command, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, stdin=subprocess.DEVNULL)
     try:
-        done = subprocess.run(command, cwd=root, capture_output=True, timeout=timeout, env=env, stdin=subprocess.DEVNULL)
-        result = "pass" if done.returncode == 0 else "fail"
-        output = (done.stdout + b"\n" + done.stderr).decode("utf8", "replace")
-    except subprocess.TimeoutExpired as late:
-        result, output = "timeout", ((late.stdout or b"") + (late.stderr or b"")).decode("utf8", "replace")
+        out, errors = test.communicate(timeout=timeout)
+        result = "pass" if test.returncode == 0 else "fail"
+    except subprocess.TimeoutExpired:
+        # With the processes it started: they hold its output open, and waiting for that would never end.
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(test.pid)], capture_output=True)
+        else:
+            test.kill()
+        out, errors = test.communicate()
+        result = "timeout"
+    output = (out + b"\n" + errors).decode("utf8", "replace")
     return dict(test=old, result=result, seconds=round(time.time() - start, 1), output="" if result == "pass" else output[-3000:])
 
 

@@ -59,7 +59,7 @@ BATTLE_NOTICES = {
 def main():
     added = {}
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf8"))
         assert table.get(OLD_TEXT) and table.get(OLD_DRAWBACK), (
             lang,
@@ -86,7 +86,7 @@ def main():
                 newline="\n",
             )
         added[lang] = count
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf8"))
     rows = (
         catalog

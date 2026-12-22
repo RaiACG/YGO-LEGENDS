@@ -146,7 +146,7 @@ export function cardCatalog() {
 
 export function parseYdk(text, label, catalog) {
   const aliases = JSON.parse(
-    fs.readFileSync(path.join(ROOT, "data", "card-aliases.json"), "utf8"),
+    fs.readFileSync(path.join(ROOT, "assets/data", "card-aliases.json"), "utf8"),
   );
   return parseYdkText(text, label, catalog, aliases);
 }

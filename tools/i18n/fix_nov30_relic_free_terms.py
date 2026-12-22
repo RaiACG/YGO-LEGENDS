@@ -30,7 +30,7 @@ FIX = {
 
 def main():
     for lang, terms in FIX.items():
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf8"))
         changed = 0
         for key, value in terms.items():

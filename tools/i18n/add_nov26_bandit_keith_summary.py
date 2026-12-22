@@ -36,7 +36,7 @@ END = {
 
 def main():
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         old = table[OLD]
         assert old.count(UMI[lang]) == 1, (lang, old)

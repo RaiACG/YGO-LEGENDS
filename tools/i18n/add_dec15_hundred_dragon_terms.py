@@ -44,7 +44,7 @@ def add(lang, table):
 def main():
     added = {}
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf8"))
         added[lang] = add(lang, table)
         if added[lang]:
@@ -54,7 +54,7 @@ def main():
                 encoding="utf8",
                 newline="\n",
             )
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     rows = json.loads(catalog_path.read_text(encoding="utf8"))
     known = {r["en"] for r in rows}
     fresh = [key for key in TERMS if key not in known]

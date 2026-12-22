@@ -148,7 +148,7 @@ function measuredSpeed(kind) {
 }
 
 function browseForYdk() {
-  const initial = path.join(ROOT, "data", "decks").replaceAll("'", "''");
+  const initial = path.join(ROOT, "assets/data", "decks").replaceAll("'", "''");
   const script = `Add-Type -AssemblyName System.Windows.Forms; $o=New-Object System.Windows.Forms.Form -Property @{TopMost=$true}; $d=New-Object System.Windows.Forms.OpenFileDialog; $d.Filter='YGO deck (*.ydk)|*.ydk|All files (*.*)|*.*'; $d.InitialDirectory='${initial}'; if($d.ShowDialog($o) -eq 'OK'){$d.FileName}`;
   return new Promise((resolve) => {
     const child = spawn(

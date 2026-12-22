@@ -57,7 +57,7 @@ def text(rows, key):
     return next(t for k, _, t, *_ in rows if k == key)
 
 
-def main(base=ROOT / "data/i18n"):
+def main(base=ROOT / "assets/data/i18n"):
     base = Path(base)
     atk = [
         text(relic_fusions.FUSED, "chaos_orb"),

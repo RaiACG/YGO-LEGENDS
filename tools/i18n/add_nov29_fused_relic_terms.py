@@ -262,7 +262,7 @@ def main():
     english = {key: (name, text) for key, name, text, _, _ in FUSED if key in TERMS}
     assert set(english) == set(TERMS), set(TERMS) ^ set(english)
     for i, lang in enumerate(LANGS):
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         for key, (names, texts) in TERMS.items():
             name, text = english[key]
@@ -273,7 +273,7 @@ def main():
             encoding="utf8",
             newline="\n",
         )
-    path = ROOT / "data/i18n/catalog.json"
+    path = ROOT / "assets/data/i18n/catalog.json"
     rows = json.loads(path.read_text(encoding="utf-8-sig"))
     have = {(r["group"], r["en"]) for r in rows}
     for key, (name, text) in english.items():

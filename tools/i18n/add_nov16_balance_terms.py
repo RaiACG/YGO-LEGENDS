@@ -232,7 +232,7 @@ def main():
     tables = {}
     for lang in LANGS:
         tables[lang] = json.loads(
-            (ROOT / f"data/i18n/ui/{lang}.json").read_text(encoding="utf-8-sig")
+            (ROOT / f"assets/data/i18n/ui/{lang}.json").read_text(encoding="utf-8-sig")
         )
     terms = dict(TERMS)
     # Archetype relics: the existing translation of the pool sentence plus the new "when acquired" sentence.
@@ -244,7 +244,7 @@ def main():
         else:
             raise SystemExit("Missing translation of " + en)
     for i, lang in enumerate(LANGS):
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = tables[lang]
         for en, values in terms.items():
             table.setdefault(en, values[i])
@@ -253,7 +253,7 @@ def main():
             encoding="utf8",
             newline="\n",
         )
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8-sig"))
     known = {r["en"] for r in catalog}
     for en in terms:

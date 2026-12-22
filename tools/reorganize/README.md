@@ -16,7 +16,23 @@ The steps can be run again on a newer main; each is one commit.
 5. **Imports**: `fix_imports.py --write` points relative imports in `android/web`, `multiplayer` and `mod-maker` at
    the moved files; `check_imports.py` lists imports whose name a module does not export (lines that Prettier split
    as `export const a = 1,\n b = 2` show as false alarms).
+6. **Assets** (`split_assets.py`): `assets/img`, `assets/audio` and `assets/data` (was `data/`). Served paths stay as they
+   were: `tools/asset_paths.py` maps them, and mods, saves and the servers depend on it.
+7. **Styles** (`split_styles.py [<commit>]`): cuts `mobile.css` into the ordered parts of `android/web/styles/mobile/`; the other
+   stylesheets become `.scss` as they are. `tools/build_styles.mjs` compiles them (sync build and dev server).
+8. **Bundle**: `tools/bundle_client.mjs`, run last by both release builds through `tools/client_bundle.py`.
+9. **Type hints**: `game/core/game_types.py`, and mypy's settings in `pyproject.toml`.
 
-Checks used: `python -m pytest` (tests/python), `runtime/ai/node.exe node_modules/vitest/vitest.mjs run`,
+`same_code.py <commit>` and `same_code.mjs <commit>` compare every campaign and client module with a commit of the old layout and
+print what is not the same program, ignoring formatting, type hints and moved paths.
+
+Old saves, old mods and the old tests:
+
+- `python tests/compat/saves.py --reference <old checkout>`: saves made by old releases, continued in both versions.
+- `runtime/ai/node.exe tests/compat/mods.mjs <old checkout> <mods>`: mods loaded and played in both versions.
+- `python _legacy/run/run.py [--shard 1/2] [--baseline results.json] [--text <old checkout>]`: the archived tests, in the new
+  layout; `--text` gives the old source text to tests that search the code for exact lines.
+
+Checks used: `python -m pytest` (tests/python), `python -m mypy`, `runtime/ai/node.exe node_modules/vitest/vitest.mjs run`,
 `python tools/build_android.py --sync-only`, `python tools/patch_notes.py check`, and a real New Run in
 `npm run dev` (Vite needs Node 20+: `runtime/ai/node.exe` is Node 24).

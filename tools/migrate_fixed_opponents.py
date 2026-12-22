@@ -10,7 +10,7 @@ import game_path
 game_path.install()
 import campaign as g
 
-root = Path("data")
+root = Path("assets/data")
 backup = Path("temp/fixed-decks-before-20260922")
 backup.mkdir(exist_ok=True)
 for p in (root / "decks").glob("*.ydk"):

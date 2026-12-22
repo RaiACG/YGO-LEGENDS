@@ -12,3 +12,20 @@ pythonpath = ["game", "tools"]
 addopts = ["-ra", "--strict-markers", "--strict-config", "-p", "no:cacheprovider"]
 markers = ["slow: takes more than a few seconds (deselect with -m 'not slow')"]
 xfail_strict = true
+
+[tool.mypy]
+# Type hints of the campaign code: python -m mypy. New functions get hints; game_types.py names the shared shapes.
+python_version = "3.12"
+files = ["game"]
+mypy_path = ["game", "game/core", "game/run", "game/cards", "game/relics", "game/progression", "game/modding", "tools"]
+cache_dir = "temp/mypy"
+ignore_missing_imports = true
+strict_optional = false
+# Off because the campaign is put together at start-up: campaign_expansion fills in campaign's names, mods replace
+# functions, and the data tables are plain literals of mixed dicts.
+disable_error_code = ["attr-defined", "name-defined", "index", "var-annotated", "union-attr", "dict-item", "operator"]
+
+[[tool.mypy.overrides]]
+# Large literal tables whose value types mypy guesses too narrowly.
+module = ["randomizer", "mod_hooks", "mod_randomizer"]
+disable_error_code = ["arg-type", "assignment", "call-overload"]

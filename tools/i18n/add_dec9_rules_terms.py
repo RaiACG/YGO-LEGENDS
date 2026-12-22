@@ -167,7 +167,7 @@ def swap(text, old, new, what):
 def main():
     added = {}
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf8"))
         dark_key = next(k for k in table if k.startswith(DARK_OLD))
         dark_new_key = DARK_NEW + dark_key[len(DARK_OLD) :]
@@ -196,7 +196,7 @@ def main():
                 newline="\n",
             )
         added[lang] = count
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf8"))
     rows = (
         catalog
@@ -204,7 +204,7 @@ def main():
         else catalog.get("strings", catalog.get("entries"))
     )
     known = {r["en"] for r in rows}
-    de = json.loads((ROOT / "data/i18n/ui/de.json").read_text(encoding="utf8"))
+    de = json.loads((ROOT / "assets/data/i18n/ui/de.json").read_text(encoding="utf8"))
     dark_new_key = next(k for k in de if k.startswith(DARK_NEW))
     fresh = [
         {

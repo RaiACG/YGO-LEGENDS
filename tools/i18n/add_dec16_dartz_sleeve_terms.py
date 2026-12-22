@@ -52,7 +52,7 @@ def main(root=ROOT):
     root = Path(root)
     changed = []
     for lang, value in zip(LANGS, VALUES):
-        path = root / f"data/i18n/ui/{lang}.json"
+        path = root / f"assets/data/i18n/ui/{lang}.json"
         table = renamed(json.loads(path.read_text(encoding="utf8")), value)
         if table is not None:
             write_text(
@@ -62,7 +62,7 @@ def main(root=ROOT):
                 newline="\n",
             )
             changed.append(lang)
-    catalog_path = root / "data/i18n/catalog.json"
+    catalog_path = root / "assets/data/i18n/catalog.json"
     rows = json.loads(catalog_path.read_text(encoding="utf8"))
     if not any(r.get("en") == NEW for r in rows):
         row = next((r for r in rows if r.get("en") == OLD), None)

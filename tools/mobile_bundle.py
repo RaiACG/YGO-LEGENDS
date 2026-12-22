@@ -53,7 +53,7 @@ def web_files(root):
         cwd=source,
         check=True,
     )
-    music_manifest = source / "assets/music/soundtrack.json"
+    music_manifest = source / "assets/audio/music/soundtrack.json"
     selected_music = (
         set(json.loads(music_manifest.read_text(encoding="utf8"))["tracks"])
         if music_manifest.exists()
@@ -68,6 +68,9 @@ def web_files(root):
             ):
                 continue
         if any(part.casefold() == "potential sound effects" for part in relative.parts):
+            continue
+        # Sources of the compiled stylesheets (tools/build_styles.mjs).
+        if p.suffix == ".scss":
             continue
         if p.name == "package.json" or p.name.startswith(("test-", "tmp-")):
             continue

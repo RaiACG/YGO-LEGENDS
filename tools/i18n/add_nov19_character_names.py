@@ -140,12 +140,12 @@ def main():
         assert en in characters and en in cards, en
         for lang in LANGS:
             local = json.loads(
-                (ROOT / f"data/i18n/cards/{lang}.json").read_text(encoding="utf8")
+                (ROOT / f"assets/data/i18n/cards/{lang}.json").read_text(encoding="utf8")
             ).get(str(cards[en]))
             assert local and local[0], (lang, en)
     changed = []
     for i, lang in enumerate(LANGS):
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         ui = json.loads(path.read_text(encoding="utf-8-sig"))
         for en, row in NAMES.items():
             if ui.get(en) != row[i]:

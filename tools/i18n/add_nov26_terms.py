@@ -196,7 +196,7 @@ SEP = {"ja": "", "zh": ""}
 
 def main():
     for lang in ["de", "es", "fr", "it", "ja", "ko", "pt", "zh"]:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         for en, tr in TERMS.items():
             table.setdefault(en, tr[lang])

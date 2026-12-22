@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-CARDS = ROOT / "assets/cards"
+CARDS = ROOT / "assets/img/cards"
 ART = (0.1148, 0.1822, 0.8803, 0.707)
 NAME = (0.062, 0.043, 0.828, 0.1068)
 TEXT = (0.072, 0.752, 0.928, 0.905)
@@ -172,14 +172,14 @@ def main():
     cards = {
         c["id"]: c
         for c in json.loads(
-            (ROOT / "data/custom-cards.json").read_text(encoding="utf8")
+            (ROOT / "assets/data/custom-cards.json").read_text(encoding="utf8")
         )
     }
     cards.update(
         {
             t["id"]: t
             for t in json.loads(
-                (ROOT / "data/custom-tokens.json").read_text(encoding="utf8")
+                (ROOT / "assets/data/custom-tokens.json").read_text(encoding="utf8")
             )
         }
     )

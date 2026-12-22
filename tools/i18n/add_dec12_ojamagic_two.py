@@ -35,7 +35,7 @@ COUNT = {
 def main():
     added = {}
     for lang, (before, after) in COUNT.items():
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf8"))
         if NEW in table or OLD not in table:
             added[lang] = 0
@@ -50,7 +50,7 @@ def main():
             newline="\n",
         )
         added[lang] = 1
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     rows = json.loads(catalog_path.read_text(encoding="utf8"))
     changed = 0
     if not any(r.get("en") == NEW for r in rows):

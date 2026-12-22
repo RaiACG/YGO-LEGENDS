@@ -60,7 +60,7 @@ for key, (names, texts) in BY_KEY.items():
     TERMS[TEXT[key]] = texts
 
 
-def main(base=ROOT / "data/i18n"):
+def main(base=ROOT / "assets/data/i18n"):
     base = Path(base)
     assert set(BY_KEY) == set(NAME), sorted(set(NAME) ^ set(BY_KEY))
     assert all(len(v) == len(LANGS) for v in TERMS.values())

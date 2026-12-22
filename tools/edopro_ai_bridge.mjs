@@ -23,7 +23,7 @@ const json = (path) =>
 // data/era-cards.json is the card pool the game builds from. The old default, data/cards.json, stopped being updated at
 // 0.1.61 and lacks 142 cards (Monster Reborn 83764718, Brain Control, Harpie's Feather Duster, Mystic Tomato...): the AI
 // saw them as "Card <id>" and never played them (an outside network benchmark of 2,450 Tier 3 duels, 2026-11-28).
-const cards = json(option("--cards", new URL("data/era-cards.json", root)));
+const cards = json(option("--cards", new URL("assets/data/era-cards.json", root)));
 const engineData = json(
   option("--engine-data", new URL("android/web/public/engine-data.json", root)),
 );

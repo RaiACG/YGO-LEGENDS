@@ -62,7 +62,7 @@ FINAL_SEPARATOR = {"ja": "：", "zh": "：", "fr": " : "}
 def main():
     added = {}
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf8"))
         for need in ("Tag Duels", "Draft Duels", "Final duel: Draw"):
             assert table.get(need), (lang, need, "has no translation to build on")
@@ -93,7 +93,7 @@ def main():
                 newline="\n",
             )
         added[lang] = count
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     rows = json.loads(catalog_path.read_text(encoding="utf8"))
     known = {r["en"] for r in rows}
     ctx = "online-record.js Device stats Online tab (Discord Dec 9, 2026-12-09)"

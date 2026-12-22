@@ -404,7 +404,7 @@ METAL = 'Add 1 "Metalmorph" to your starting hand.'
 CHANGES = {
     # data/tuning.json holds Final Hour's text too, and its text wins (content.py).
     "final_hour": (
-        ("artifact_expansion.py", "data/tuning.json"),
+        ("artifact_expansion.py", "assets/data/tuning.json"),
         'At the start of each Duel, add 1 "Final Countdown" from your Deck to your hand.',
         1,
         S("Final Countdown", "one"),
@@ -571,7 +571,7 @@ def rewrite_sources():
             path.write_bytes(text.replace(lit_old, lit_new).encode("utf-8"))
 
 
-def main(base=ROOT / "data/i18n", dry=False):
+def main(base=ROOT / "assets/data/i18n", dry=False):
     base = Path(base)
     pairs = {}
     for key, (_, old, index, build) in CHANGES.items():

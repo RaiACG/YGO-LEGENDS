@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, ".."),
     fs.readFileSync(path.join(root, "android/web/public/content.json")),
   );
 const sources = JSON.parse(
-  fs.readFileSync(path.join(root, "data/wc4-pack-sources.json")),
+  fs.readFileSync(path.join(root, "assets/data/wc4-pack-sources.json")),
 ).packs;
 const aliases = {
   "Red-Eyes B. Dragon": "Red-Eyes Black Dragon",
@@ -99,31 +99,31 @@ const css = `*{box-sizing:border-box}html,body{margin:0;background:#fff}#pack{wi
         let art = "";
         if (p.card) {
           const im = new Image();
-          im.src = "/assets/cards/" + p.card + ".jpg";
+          im.src = "/assets/img/cards/" + p.card + ".jpg";
           await im.decode();
           const w = im.naturalWidth,
             h = im.naturalHeight;
           art = `<div class="art"><svg viewBox="0 0 ${w * 0.76} ${h * 0.508}" preserveAspectRatio="xMidYMid slice"><image href="${im.src}" x="${-w * 0.12}" y="${-h * 0.192}" width="${w}" height="${h}"/></svg></div>`;
         } else if (p.kind === "yugi") {
-          art = `<img class="official-scene" style="object-position:${p.variant === 4 ? 100 : 65}% center" src="/assets/${p.portrait}">`;
+          art = `<img class="official-scene" style="object-position:${p.variant === 4 ? 100 : 65}% center" src="/assets/img/${p.portrait}">`;
         } else {
-          art = `<div class="original-symbol"><svg viewBox="0 8 48 60" preserveAspectRatio="none"><image href="/assets/pack-components/original-${p.id}.jpg" width="48" height="103"/></svg></div>`;
+          art = `<div class="original-symbol"><svg viewBox="0 8 48 60" preserveAspectRatio="none"><image href="/assets/img/pack-components/original-${p.id}.jpg" width="48" height="103"/></svg></div>`;
         }
         pack.innerHTML =
           art +
-          '<div class="wash"></div><img class="logo" src="/assets/pack-components/wct2004-logo.png"><div class="seal top"></div><div class="seal bottom"></div>';
+          '<div class="wash"></div><img class="logo" src="/assets/img/pack-components/wct2004-logo.png"><div class="seal top"></div><div class="seal bottom"></div>';
         await Promise.all([...document.images].map((i) => i.decode()));
       }, p);
       await page
         .locator("#pack")
         .screenshot({
-          path: path.join(root, "assets/packs", p.id + ".jpg"),
+          path: path.join(root, "assets/img/packs", p.id + ".jpg"),
           type: "jpeg",
           quality: 94,
         });
     }
     fs.writeFileSync(
-      path.join(root, "data/wc4-pack-art.json"),
+      path.join(root, "assets/data/wc4-pack-art.json"),
       JSON.stringify(
         {
           layout:
@@ -141,7 +141,7 @@ const css = `*{box-sizing:border-box}html,body{margin:0;background:#fff}#pack{wi
           ),
           artSources: JSON.parse(
             fs.readFileSync(
-              path.join(root, "assets/pack-components/official-sources.json"),
+              path.join(root, "assets/img/pack-components/official-sources.json"),
             ),
           ),
           symbolSources:

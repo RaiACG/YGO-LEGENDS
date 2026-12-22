@@ -17,9 +17,9 @@ def annotate(packs):
             (ROOT / "dependencies/ygojson/cards.json").read_text(encoding="utf8")
         )
     }
-    cards = json.loads((ROOT / "data/era-cards.json").read_text(encoding="utf8"))
+    cards = json.loads((ROOT / "assets/data/era-cards.json").read_text(encoding="utf8"))
     byname = {c["name"]: c["id"] for c in cards}
-    aliases = json.loads((ROOT / "data/card-aliases.json").read_text())
+    aliases = json.loads((ROOT / "assets/data/card-aliases.json").read_text())
     valid = {c["id"] for c in cards}
     labels = {
         "common": "Common",
@@ -106,7 +106,7 @@ def annotate(packs):
 
 
 if __name__ == "__main__":
-    path = ROOT / "data/packs.json"
+    path = ROOT / "assets/data/packs.json"
     packs = json.loads(path.read_text(encoding="utf8"))
     before = [(p["common"][:], p["rare"][:]) for p in packs]
     annotate(packs)

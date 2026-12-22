@@ -329,7 +329,7 @@ ZH_FIXED = {
 
 def card_name(lang, cid):
     return json.loads(
-        (ROOT / f"data/i18n/cards/{lang}.json").read_text(encoding="utf8")
+        (ROOT / f"assets/data/i18n/cards/{lang}.json").read_text(encoding="utf8")
     )[str(cid)][0]
 
 
@@ -337,7 +337,7 @@ def table():
     rows = {lang: {en: v[i] for en, v in T.items()} for i, lang in enumerate(LANGS)}
     for lang in LANGS:
         ui = json.loads(
-            (ROOT / f"data/i18n/ui/{lang}.json").read_text(encoding="utf-8-sig")
+            (ROOT / f"assets/data/i18n/ui/{lang}.json").read_text(encoding="utf-8-sig")
         )
         # Zone choices of SELECT_PLACE ("Your monster zone 3"), built from the existing zone names.
         mz, st, opp = ui["Monster Zone"], ui["Spell & Trap Zone"], ui["Opponent"]
@@ -389,7 +389,7 @@ def main():
     rows = table()
     shared = set.intersection(*(set(r) for r in rows.values()))
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         ui = json.loads(path.read_text(encoding="utf-8-sig"))
         for en, v in rows[lang].items():
             ui.setdefault(en, v)
@@ -400,7 +400,7 @@ def main():
             encoding="utf8",
             newline="\n",
         )
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8-sig"))
     known = {r["en"] for r in catalog}
     for en in sorted(shared):

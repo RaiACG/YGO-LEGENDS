@@ -703,7 +703,7 @@ def main():
     texts = {
         s["text"]
         for s in json.loads(
-            (ROOT / "data/card-sleeves.json").read_text(encoding="utf8")
+            (ROOT / "assets/data/card-sleeves.json").read_text(encoding="utf8")
         )["sleeves"]
     }
     patterns = ("Win a duel while you control ", "Win runs with ")
@@ -711,10 +711,10 @@ def main():
     assert not missing, missing
     for n, lang in enumerate(LANGS):
         names = json.loads(
-            (ROOT / "data/i18n/cards" / f"{lang}.json").read_text(encoding="utf8")
+            (ROOT / "assets/data/i18n/cards" / f"{lang}.json").read_text(encoding="utf8")
         )
         card = {key: names[str(code)][0] for key, code in CARDS.items()}
-        path = ROOT / "data/i18n/ui" / f"{lang}.json"
+        path = ROOT / "assets/data/i18n/ui" / f"{lang}.json"
         data = json.loads(path.read_text(encoding="utf8"))
         added = 0
         for key, values in TERMS.items():

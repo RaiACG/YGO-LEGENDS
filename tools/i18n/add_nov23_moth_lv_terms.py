@@ -138,12 +138,12 @@ def main():
     english = {
         c["id"] - 190000000: c
         for c in json.loads(
-            (ROOT / "data/custom-cards.json").read_text(encoding="utf8")
+            (ROOT / "assets/data/custom-cards.json").read_text(encoding="utf8")
         )
-        + json.loads((ROOT / "data/custom-tokens.json").read_text(encoding="utf8"))
+        + json.loads((ROOT / "assets/data/custom-tokens.json").read_text(encoding="utf8"))
     }
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         for key, local in names(lang).items():
             table.setdefault(english[key]["name"], local)

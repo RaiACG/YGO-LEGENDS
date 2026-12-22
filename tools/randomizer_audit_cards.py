@@ -107,7 +107,7 @@ def REAL_NAMES():
             {
                 c["name"]
                 for c in json.loads(
-                    (ROOT / "data" / "era-cards.json").read_text(encoding="utf8")
+                    (ROOT / "assets/data" / "era-cards.json").read_text(encoding="utf8")
                 )
             }
         )

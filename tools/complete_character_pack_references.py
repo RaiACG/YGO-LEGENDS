@@ -96,12 +96,12 @@ def complete(packs):
 
 
 if __name__ == "__main__":
-    path = ROOT / "data/packs.json"
+    path = ROOT / "assets/data/packs.json"
     packs = json.loads(path.read_text(encoding="utf8"))
     changes = complete(packs)
     if "--apply" in sys.argv:
         path.write_text(json.dumps(packs, indent=1) + "\n", encoding="utf8")
-        log = ROOT / "data/character-pack-reference-additions.json"
+        log = ROOT / "assets/data/character-pack-reference-additions.json"
         previous = json.loads(log.read_text(encoding="utf8")) if log.exists() else []
         seen = {
             (row["pack"], row["card"], row["pool"], row["requiredBy"])

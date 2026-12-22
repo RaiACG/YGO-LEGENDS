@@ -74,7 +74,7 @@ def wrap(name, fnt, maxw, maxlines=2):
 
 def art(cid):
     for e in ("jpg", "jpeg", "png"):
-        fp = ROOT / "assets/cards" / ("%s.%s" % (cid, e))
+        fp = ROOT / "assets/img/cards" / ("%s.%s" % (cid, e))
         if fp.exists():
             im = Image.open(fp).convert("RGB")
             s = min(tw / im.width, th / im.height)

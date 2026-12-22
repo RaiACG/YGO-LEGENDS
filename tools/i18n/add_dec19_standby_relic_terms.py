@@ -409,7 +409,7 @@ def rewrite_sources():
         path.write_bytes(src.replace(lit_old, lit_new, 1).encode("utf-8"))
 
 
-def main(base=ROOT / "data/i18n"):
+def main(base=ROOT / "assets/data/i18n"):
     base = Path(base)
     pairs = {}
     for key, (old, new, langs) in CHANGES.items():

@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import translate_ar as tr
 
 ROOT = tr.ROOT
-CARDS = ROOT / "data/i18n/cards/ar.json"
+CARDS = ROOT / "assets/data/i18n/cards/ar.json"
 CACHE = ROOT / "local/i18n/ar-card-strings-cache.json"
 BATCH_CHARS = 1400
 

@@ -195,7 +195,7 @@ def main(bundles=False):
         )
     added = {}
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf8"))
         added[lang] = update_table(table, lang, texts)
         if added[lang]:
@@ -210,7 +210,7 @@ def main(bundles=False):
                     encoding="utf8",
                     newline="\n",
                 )
-    path = ROOT / "data/i18n/catalog.json"
+    path = ROOT / "assets/data/i18n/catalog.json"
     rows = json.loads(path.read_text(encoding="utf8"))
     catalog = update_catalog(rows, texts)
     if catalog:

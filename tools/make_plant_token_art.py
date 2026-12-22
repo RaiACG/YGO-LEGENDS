@@ -19,7 +19,7 @@ if __name__ == "__main__":
     tokens = {
         t["id"]: t
         for t in json.loads(
-            (ROOT / "data/custom-tokens.json").read_text(encoding="utf8")
+            (ROOT / "assets/data/custom-tokens.json").read_text(encoding="utf8")
         )
     }
     art["make"](DANDELION_TOKEN, tokens[DANDELION_TOKEN])

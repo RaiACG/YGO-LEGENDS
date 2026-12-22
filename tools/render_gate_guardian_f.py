@@ -4,9 +4,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-FRAME = ROOT / "assets/custom-card-frames/gate-guardian-fusion-frame.png"
-SOURCE = ROOT / "assets/cards/25833572.jpg"
-OUTPUT = ROOT / "assets/cards/190000051.jpg"
+FRAME = ROOT / "assets/img/custom-card-frames/gate-guardian-fusion-frame.png"
+SOURCE = ROOT / "assets/img/cards/25833572.jpg"
+OUTPUT = ROOT / "assets/img/cards/190000051.jpg"
 SIZE = (610, 889)
 
 
@@ -51,7 +51,7 @@ def render():
         fill="#1a101b",
         anchor="lm",
     )
-    star = Image.open(ROOT / "assets/icons/level-star.png").convert("RGBA")
+    star = Image.open(ROOT / "assets/img/icons/level-star.png").convert("RGBA")
     star = star.resize((31, 31), Image.Resampling.LANCZOS)
     for i in range(11):
         x = 107 + i * 36

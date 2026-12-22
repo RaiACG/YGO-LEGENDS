@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 work = Path(sys.argv[1])
 size = int(sys.argv[2]) if len(sys.argv) > 2 else 250
-catalog = json.loads((ROOT / "data/i18n/catalog.json").read_text(encoding="utf8"))
+catalog = json.loads((ROOT / "assets/data/i18n/catalog.json").read_text(encoding="utf8"))
 content = json.loads(
     (ROOT / "android/web/public/content.json").read_text(encoding="utf8")
 )
@@ -57,10 +57,10 @@ def system_template(text):
 
 for lang in ("de", "es", "fr", "it", "pt", "ja", "ko", "zh"):
     names = json.loads(
-        (ROOT / f"data/i18n/cards/{lang}.json").read_text(encoding="utf8")
+        (ROOT / f"assets/data/i18n/cards/{lang}.json").read_text(encoding="utf8")
     )
     system = json.loads(
-        (ROOT / f"data/i18n/system/{lang}.json").read_text(encoding="utf8")
+        (ROOT / f"assets/data/i18n/system/{lang}.json").read_text(encoding="utf8")
     )["system"]
     out = work / lang
     out.mkdir(parents=True, exist_ok=True)

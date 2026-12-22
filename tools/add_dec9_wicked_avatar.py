@@ -40,7 +40,7 @@ ARABIC = [
 
 
 def add_to_packs():
-    path = ROOT / "data/packs.json"
+    path = ROOT / "assets/data/packs.json"
     packs = json.loads(path.read_text(encoding="utf8"))
     changed = False
     for pack in packs:
@@ -74,7 +74,7 @@ def add_to_packs():
 
 
 def add_arabic():
-    path = ROOT / "data/i18n/cards/ar.json"
+    path = ROOT / "assets/data/i18n/cards/ar.json"
     table = json.loads(path.read_text(encoding="utf8"))
     if str(AVATAR) in table:
         return

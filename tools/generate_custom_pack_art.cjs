@@ -8,7 +8,7 @@ const { chromium } = require("./require-module.cjs").requireModule(
 );
 const root = path.resolve(__dirname, "..");
 const packs = JSON.parse(
-  fs.readFileSync(path.join(root, "data/custom-pack-art.json"), "utf8"),
+  fs.readFileSync(path.join(root, "assets/data/custom-pack-art.json"), "utf8"),
 ).packs;
 const poop = `<svg class="poop" viewBox="0 0 300 300"><defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a0683a"/><stop offset="1" stop-color="#5c3417"/></linearGradient></defs><path fill="url(#b)" stroke="#3d220e" stroke-width="6" d="M150 18c10 18 34 26 42 44 6 14-2 24-8 30 26 2 48 18 46 44-1 10-6 18-12 24 34 2 60 24 60 56 0 40-40 64-128 64S22 256 22 216c0-32 26-54 60-56-6-6-11-14-12-24-2-26 20-42 46-44-8-14-6-34 10-44 12-8 20-14 24-30z"/><path fill="none" stroke="#c48a55" stroke-width="7" stroke-linecap="round" opacity=".7" d="M112 112c18 8 50 8 72 0M72 176c40 12 112 12 152 0"/></svg>`;
 const css = `.poop{position:absolute;left:20px;right:20px;top:230px;width:320px;height:320px;filter:drop-shadow(0 8px 10px #0006)}*{box-sizing:border-box}html,body{margin:0;background:#fff}#pack{width:360px;height:720px;position:relative;overflow:hidden;background:var(--tint);border:1px solid #666}.signature{position:absolute;inset:22px 0;overflow:hidden}.signature svg{width:100%;height:100%;display:block}.logo{position:absolute;top:55px;left:14px;width:330px;height:auto;filter:drop-shadow(0 1px 0 white) drop-shadow(0 2px 6px #0008)}.seal{position:absolute;left:0;right:0;height:22px;background:linear-gradient(#333 0%,#a5a5a5 16%,#f9f9f9 32%,#858585 48%,#dedede 65%,#fff 78%,#888 100%);box-shadow:0 1px 2px #0005}.top{top:0}.bottom{bottom:0;transform:rotate(180deg)}`;
@@ -47,12 +47,12 @@ const css = `.poop{position:absolute;left:20px;right:20px;top:230px;width:320px;
           if (p.art === "poop") {
             const pack = document.querySelector("#pack");
             pack.style.setProperty("--tint", p.tint);
-            pack.innerHTML = `${poop}<img class="logo" src="/assets/rogue-duelist-logo.png"><div class="seal top"></div><div class="seal bottom"></div>`;
+            pack.innerHTML = `${poop}<img class="logo" src="/assets/img/rogue-duelist-logo.png"><div class="seal top"></div><div class="seal bottom"></div>`;
             await Promise.all([...document.images].map((i) => i.decode()));
             return;
           }
           const im = new Image();
-          im.src = "/assets/cards/" + p.card + ".jpg";
+          im.src = "/assets/img/cards/" + p.card + ".jpg";
           await im.decode();
           const w = im.naturalWidth,
             h = im.naturalHeight,
@@ -62,7 +62,7 @@ const css = `.poop{position:absolute;left:20px;right:20px;top:230px;width:320px;
             cropY = h * 0.192,
             pack = document.querySelector("#pack");
           pack.style.setProperty("--tint", p.tint);
-          pack.innerHTML = `<div class="signature"><svg viewBox="${cropX} ${cropY} ${cropW} ${cropH}" preserveAspectRatio="xMidYMid slice"><image href="${im.src}" x="0" y="0" width="${w}" height="${h}"/></svg></div><img class="logo" src="/assets/rogue-duelist-logo.png"><div class="seal top"></div><div class="seal bottom"></div>`;
+          pack.innerHTML = `<div class="signature"><svg viewBox="${cropX} ${cropY} ${cropW} ${cropH}" preserveAspectRatio="xMidYMid slice"><image href="${im.src}" x="0" y="0" width="${w}" height="${h}"/></svg></div><img class="logo" src="/assets/img/rogue-duelist-logo.png"><div class="seal top"></div><div class="seal bottom"></div>`;
           await Promise.all([...document.images].map((i) => i.decode()));
         },
         { p, poop },
@@ -70,7 +70,7 @@ const css = `.poop{position:absolute;left:20px;right:20px;top:230px;width:320px;
       await page
         .locator("#pack")
         .screenshot({
-          path: path.join(root, "assets/packs", p.id + ".jpg"),
+          path: path.join(root, "assets/img/packs", p.id + ".jpg"),
           type: "jpeg",
           quality: 92,
         });

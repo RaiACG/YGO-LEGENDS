@@ -15,7 +15,7 @@ REMOVE = {"DRAFT-REX-RAPTOR": (INSECT_ARMOR,)}
 
 
 def main():
-    path = ROOT / "data/packs.json"
+    path = ROOT / "assets/data/packs.json"
     packs = json.loads(path.read_text(encoding="utf8"))
     changed = False
     for pack in packs:

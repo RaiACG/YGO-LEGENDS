@@ -36,7 +36,7 @@ CTX = "duel phase bar notice naming the monsters that can still attack (mobile.j
 def main():
     added = {}
     for index, lang in enumerate(LANGS):
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf8"))
         fresh = {
             key: values[index] for key, values in TERMS.items() if key not in table
@@ -50,7 +50,7 @@ def main():
                 newline="\n",
             )
         added[lang] = len(fresh)
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     rows = json.loads(catalog_path.read_text(encoding="utf8"))
     known = {r["en"] for r in rows}
     fresh = [key for key in TERMS if key not in known]

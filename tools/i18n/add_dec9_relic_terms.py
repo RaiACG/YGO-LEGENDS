@@ -468,7 +468,7 @@ for key, (names, texts) in BY_KEY.items():
 def main():
     assert set(BY_KEY) == set(NAME), sorted(set(NAME) ^ set(BY_KEY))
     for i, lang in enumerate(LANGS):
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         before = len(table)
         for en, values in TERMS.items():
@@ -479,7 +479,7 @@ def main():
                 encoding="utf8",
                 newline="\n",
             )
-    path = ROOT / "data/i18n/catalog.json"
+    path = ROOT / "assets/data/i18n/catalog.json"
     rows = json.loads(path.read_text(encoding="utf-8-sig"))
     have = {(r["group"], r["en"]) for r in rows}
     for key in BY_KEY:

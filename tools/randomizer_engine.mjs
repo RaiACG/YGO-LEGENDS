@@ -20,7 +20,7 @@ const meta = readJson(path.join(WEB, "public", "content.json"));
 const data = readJson(path.join(WEB, "public", "engine-data.json"));
 const scripts = readJson(path.join(WEB, "public", "scripts.json"));
 scripts["randomizer.lua"] = fs.readFileSync(
-  path.join(ROOT, "data", "randomizer", "randomizer.lua"),
+  path.join(ROOT, "assets/data", "randomizer", "randomizer.lua"),
   "utf8",
 );
 for (const { card, script } of cards) {

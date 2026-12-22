@@ -70,11 +70,11 @@ const cards = new Map(
   [...meta.cards, ...meta.tokenCards].map((c) => [Number(c.id), c]),
 );
 const aliases = JSON.parse(
-  fs.readFileSync(path.join(ROOT, "data", "card-aliases.json"), "utf8"),
+  fs.readFileSync(path.join(ROOT, "assets/data", "card-aliases.json"), "utf8"),
 );
 const canon = (id) => Number(aliases[id] ?? id);
 const index = JSON.parse(
-  fs.readFileSync(path.join(ROOT, "data", "decks", "index.json"), "utf8"),
+  fs.readFileSync(path.join(ROOT, "assets/data", "decks", "index.json"), "utf8"),
 );
 const current = JSON.parse(
   execFileSync(
@@ -160,7 +160,7 @@ const made = [];
 for (const deck of current) {
   const file = (index[deck.deckId] || deck.deckId) + ".ydk";
   const oldFile = path.join(oldDir, file),
-    nowFile = path.join(ROOT, "data", "decks", file);
+    nowFile = path.join(ROOT, "assets/data", "decks", file);
   if (!fs.existsSync(oldFile)) continue;
   const before = readYdk(oldFile),
     after = readYdk(nowFile);

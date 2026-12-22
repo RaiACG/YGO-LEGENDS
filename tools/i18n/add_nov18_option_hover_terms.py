@@ -25,7 +25,7 @@ LANGS = ["de", "es", "fr", "it", "ja", "ko", "pt", "zh"]
 ALL = set(LANGS)
 norm = lambda s: re.sub(r"\s+", " ", s).strip()
 cards_loc = {
-    l: json.loads((ROOT / f"data/i18n/cards/{l}.json").read_text(encoding="utf8"))
+    l: json.loads((ROOT / f"assets/data/i18n/cards/{l}.json").read_text(encoding="utf8"))
     for l in LANGS
 }
 QUOTES = {
@@ -1017,7 +1017,7 @@ def official_map(lang, ui):
 def main():
     added = {}
     for i, lang in enumerate(LANGS):
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         official = official_map(lang, table)
         n_opt = n_hover = 0
@@ -1037,7 +1037,7 @@ def main():
             newline="\n",
         )
         added[lang] = (n_opt, n_hover)
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8-sig"))
     known = {r["en"] for r in catalog}
     for en in HOVER:

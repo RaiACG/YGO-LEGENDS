@@ -65,7 +65,7 @@ CTX = "Dec 19 (dual screens start off): one-time main menu question on devices w
 def main(base=ROOT):
     added = {}
     for index, lang in enumerate(LANGS):
-        path = base / f"data/i18n/ui/{lang}.json"
+        path = base / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf8"))
         fresh = {
             key: values[index] for key, values in TERMS.items() if key not in table
@@ -79,7 +79,7 @@ def main(base=ROOT):
                 newline="\n",
             )
         added[lang] = len(fresh)
-    catalog_path = base / "data/i18n/catalog.json"
+    catalog_path = base / "assets/data/i18n/catalog.json"
     rows = json.loads(catalog_path.read_text(encoding="utf8"))
     known = {r["en"] for r in rows}
     fresh = [key for key in TERMS if key not in known]

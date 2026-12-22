@@ -593,7 +593,7 @@ def table():
     for en, cid in CARD_NAMED.items():
         for lang in LANGS:
             local = json.loads(
-                (ROOT / f"data/i18n/cards/{lang}.json").read_text(encoding="utf8")
+                (ROOT / f"assets/data/i18n/cards/{lang}.json").read_text(encoding="utf8")
             ).get(str(cid))
             if local and local[0]:
                 rows[lang][en] = local[0]
@@ -610,7 +610,7 @@ def main():
     rows = table()
     added = 0
     for lang in LANGS:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         ui = json.loads(path.read_text(encoding="utf-8-sig"))
         for en, v in rows[lang].items():
             if en not in ui:

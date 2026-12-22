@@ -48,7 +48,7 @@ PACKS = {"CUSTOM-SAVAGE-WILDS": IDS, "DRAFT-WEEVIL-UNDERWOOD": (GIGAPLANT, DANDY
 
 
 def add_to_packs():
-    path = ROOT / "data/packs.json"
+    path = ROOT / "assets/data/packs.json"
     packs = json.loads(path.read_text(encoding="utf8"))
     for pack in packs:
         for cid in PACKS.get(pack["id"], ()):

@@ -94,7 +94,7 @@ def save(path, data):
 
 def main():
     for i, lang in enumerate(LANGS):
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         data = json.loads(path.read_text(encoding="utf8"))
         added = 0
         for en, values in TERMS.items():
@@ -103,7 +103,7 @@ def main():
                 added += 1
         save(path, data)
         print(lang, "added", added)
-    path = ROOT / "data/i18n/catalog.json"
+    path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(path.read_text(encoding="utf8"))
     rows = catalog if isinstance(catalog, list) else catalog["strings"]
     # The old coin text is no longer a Champion Trophy effect.

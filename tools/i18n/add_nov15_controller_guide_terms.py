@@ -34,7 +34,7 @@ TERMS = {
 
 def main():
     for i, lang in enumerate(LANGS):
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         for en, local in TERMS.items():
             table.setdefault(en, local[i])
@@ -43,7 +43,7 @@ def main():
             encoding="utf8",
             newline="\n",
         )
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8-sig"))
     known = {r["en"] for r in catalog}
     for en in TERMS:

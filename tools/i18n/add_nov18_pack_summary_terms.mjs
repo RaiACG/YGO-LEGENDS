@@ -80,7 +80,7 @@ for (const lang of LANGS) {
   await i18n.setLanguage(lang, { remember: false });
   i18n.attachContent(content);
   const ui = JSON.parse(
-    fs.readFileSync(path.join(root, `data/i18n/ui/${lang}.json`), "utf8"),
+    fs.readFileSync(path.join(root, `assets/data/i18n/ui/${lang}.json`), "utf8"),
   );
   const t = (s) => {
     const v = i18n.t(s);
@@ -123,7 +123,7 @@ for (const lang of LANGS) {
     if (generated(key) && !(key in out)) delete ui[key];
   Object.assign(ui, out);
   fs.writeFileSync(
-    path.join(root, `data/i18n/ui/${lang}.json`),
+    path.join(root, `assets/data/i18n/ui/${lang}.json`),
     JSON.stringify(ui, null, 1) + "\n",
     "utf8",
   );

@@ -1,6 +1,6 @@
 # Arabic
 
-Arabic is a regular language of the shared web client: it lives in `data/i18n/` and
+Arabic is a regular language of the shared web client: it lives in `assets/data/i18n/` and
 `android/web/`, so the Android build and the webapp get it from the same files. The
 interface layout stays left-to-right; the Arabic text itself reads right-to-left
 (`android/web/public/arabic.css`). Card scans stay the project's English prints; the client
@@ -12,8 +12,8 @@ redraws the card's name, type line and text in Arabic at run time
 - **Card names and effect text**: [Arab-Duelists](https://arab-duelists.com/), text
   only. The source is credited in `assets/CREDITS.md`.
 - **Interface and engine strings**: machine-translated, with curated terms in
-  `data/i18n/ui/ar.overrides.json` and recurring fixes in
-  `data/i18n/ui/ar.replacements.json`.
+  `assets/data/i18n/ui/ar.overrides.json` and recurring fixes in
+  `assets/data/i18n/ui/ar.replacements.json`.
 - **Fonts**: Noto Sans Arabic for the interface and Noto Naskh Arabic for card text,
   both SIL OFL 1.1 (`assets/fonts/`, licences beside the files).
 
@@ -24,12 +24,12 @@ redraws the card's name, type line and text in Arabic at run time
 | Language list, RTL text handling | `android/web/src/core/i18n.js`                                         |
 | Text direction and Arabic fonts  | `android/web/public/arabic.css`                                      |
 | Arabic card-face drawing         | `android/web/src/cards/localized-card-art.js`                           |
-| Arabic UI translations           | `data/i18n/ui/ar.json`                                        |
-| Curated UI terms (always win)    | `data/i18n/ui/ar.overrides.json`                              |
-| Post-translation wording fixes   | `data/i18n/ui/ar.replacements.json`                           |
-| Arabic card text                 | `data/i18n/cards/ar.json`                                     |
-| Engine strings and set names     | `data/i18n/system/ar.json`                                    |
-| Randomized-card clauses          | `data/i18n/random/ar.json`                                    |
+| Arabic UI translations           | `assets/data/i18n/ui/ar.json`                                        |
+| Curated UI terms (always win)    | `assets/data/i18n/ui/ar.overrides.json`                              |
+| Post-translation wording fixes   | `assets/data/i18n/ui/ar.replacements.json`                           |
+| Arabic card text                 | `assets/data/i18n/cards/ar.json`                                     |
+| Engine strings and set names     | `assets/data/i18n/system/ar.json`                                    |
+| Randomized-card clauses          | `assets/data/i18n/random/ar.json`                                    |
 | Generated language bundles       | `android/web/public/i18n/ar.json`, `android/web/public/i18n/random/ar.json` |
 
 ## Updating the interface
@@ -81,7 +81,7 @@ cards and checks every clause in every language.
 ## Current limitations
 
 - The interface is machine-translated (all catalog keys, including the randomizer and
-  engine tables). Wording can be improved by editing `data/i18n/ui/ar.json`,
+  engine tables). Wording can be improved by editing `assets/data/i18n/ui/ar.json`,
   `ar.overrides.json` or the relevant table and rebuilding.
 - Card scans are the English prints; the Arabic name, type line and text are drawn on
   top at run time. Cards whose Arabic rendering is cached are redrawn after the

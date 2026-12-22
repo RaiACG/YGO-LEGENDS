@@ -36,12 +36,12 @@ START = {
 }
 
 
-def main(base=ROOT / "data/i18n"):
+def main(base=ROOT / "assets/data/i18n"):
     base = Path(base)
     assert TEXT.endswith(OLD), TEXT
     for lang in LANGS:
         name = json.loads(
-            (ROOT / f"data/i18n/cards/{lang}.json").read_text(encoding="utf-8-sig")
+            (ROOT / f"assets/data/i18n/cards/{lang}.json").read_text(encoding="utf-8-sig")
         )[str(relic_fusions.NECROVALLEY)][0]
         path = base / f"ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))

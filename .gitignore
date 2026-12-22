@@ -25,7 +25,7 @@ local.properties
 /sim-balance/
 /exports/
 /local/
-/assets/music/potential sound effects/
+/assets/audio/music/potential sound effects/
 /android/build/
 /ios/
 node_modules/
@@ -65,6 +65,8 @@ __pycache__/
 /android/web/public/content.json
 /android/web/public/build.json
 /android/web/src/generated/system-strings.js
+# Compiled from android/web/styles (tools/build_styles.mjs)
+/android/web/*.css
 
 # Editor / OS files
 .DS_Store
@@ -73,8 +75,8 @@ Thumbs.db
 *.tmp
 
 # User-supplied soundtrack masters; selected, normalized tracks are tracked separately.
-/assets/music/Yu-Gi-Oh! 5D's World Championship 2011 - Over The Nexus Music (DS) (2011)/
-/assets/music/Yu-Gi-Oh! GX Tag Force 3 (PSP) (gamerip) (2008)/
+/assets/audio/music/Yu-Gi-Oh! 5D's World Championship 2011 - Over The Nexus Music (DS) (2011)/
+/assets/audio/music/Yu-Gi-Oh! GX Tag Force 3 (PSP) (gamerip) (2008)/
 
 # Generated from git submodules and pinned packages (see tools/card_scripts.py, tools/card_databases.py and
 # tools/ocgcore_package.py): EDOPro's card scripts with card-scripts/ applied, the engine's script bundle, the card

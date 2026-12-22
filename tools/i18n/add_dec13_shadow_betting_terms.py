@@ -47,9 +47,9 @@ def catalog_text(text):
 
 def edits():
     """(relative path, function from old text to new text) for every file this script changes."""
-    out = [("data/i18n/catalog.json", catalog_text)]
+    out = [("assets/data/i18n/catalog.json", catalog_text)]
     for lang in TEXT:
-        out.append((f"data/i18n/ui/{lang}.json", lambda t, lang=lang: ui_text(t, lang)))
+        out.append((f"assets/data/i18n/ui/{lang}.json", lambda t, lang=lang: ui_text(t, lang)))
         out.append(
             (
                 f"android/web/public/i18n/{lang}.json",

@@ -274,7 +274,7 @@ DERIVED = (("Dragon", "Dragon monsters"), ("DARK", "DARK monsters"))
 
 
 def main():
-    catalog_path = ROOT / "data/i18n/catalog.json"
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf8"))
     known = {(r["group"], r["en"]) for r in catalog}
     for en in TERMS:
@@ -291,7 +291,7 @@ def main():
         json.dumps(catalog, ensure_ascii=False, indent=1) + "\n", encoding="utf8"
     )
     for i, lang in enumerate(LANGS):
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         ui = json.loads(path.read_text(encoding="utf8"))
         added = 0
         for en, local in TERMS.items():

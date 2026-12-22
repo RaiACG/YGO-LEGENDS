@@ -27,7 +27,7 @@ WEIGHTS = {SUMMONED_SKULL: 2}
 
 
 def main():
-    path = ROOT / "data/packs.json"
+    path = ROOT / "assets/data/packs.json"
     packs = json.loads(path.read_text(encoding="utf8"))
     pack = next(p for p in packs if p["id"] == PACK)
     changed = False

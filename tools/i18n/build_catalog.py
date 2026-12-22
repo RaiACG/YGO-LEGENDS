@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "data/i18n"
+OUT = ROOT / "assets/data/i18n"
 LANGS = {
     "de": "de-DE",
     "es": "es-ES",
@@ -39,10 +39,10 @@ proper = (
 )
 for names in content.get("bossDeckNames", {}).values():
     proper |= set(names.values())
-pre_errata = json.loads((ROOT / "data/pre-errata.json").read_text(encoding="utf8"))[
+pre_errata = json.loads((ROOT / "assets/data/pre-errata.json").read_text(encoding="utf8"))[
     "cards"
 ]
-custom = json.loads((ROOT / "data/custom-cards.json").read_text(encoding="utf8"))
+custom = json.loads((ROOT / "assets/data/custom-cards.json").read_text(encoding="utf8"))
 
 
 def norm(s):
@@ -148,7 +148,7 @@ if len(sys.argv) > 3:
 # Achievement criteria are stored as data and never appear as source-code literals.
 # Add them to the UI catalog so the dynamically rendered achievement descriptions translate.
 progression = json.loads(
-    (ROOT / "data/character-progression.json").read_text(encoding="utf8")
+    (ROOT / "assets/data/character-progression.json").read_text(encoding="utf8")
 )
 for rule in progression.get("unlocks", {}).values():
     add("ui", rule.get("description"), "exact", "achievement unlock requirement")

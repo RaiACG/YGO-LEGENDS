@@ -40,7 +40,7 @@ TERMS = {
 
 def main():
     for lang in ["de", "es", "fr", "it", "ja", "ko", "pt", "zh"]:
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         for key, text in TERMS.items():
             table[key] = text[lang]
@@ -49,7 +49,7 @@ def main():
             encoding="utf8",
             newline="\n",
         )
-    path = ROOT / "data/i18n/catalog.json"
+    path = ROOT / "assets/data/i18n/catalog.json"
     catalog = json.loads(path.read_text(encoding="utf-8-sig"))
     known = {r.get("en") for r in catalog}
     catalog += [

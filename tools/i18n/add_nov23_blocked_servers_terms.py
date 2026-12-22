@@ -59,7 +59,7 @@ T = {
 
 def main():
     for lang, (desktop, device) in T.items():
-        path = ROOT / f"data/i18n/ui/{lang}.json"
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         table = json.loads(path.read_text(encoding="utf-8-sig"))
         table[DESKTOP] = desktop
         table[DEVICE] = device

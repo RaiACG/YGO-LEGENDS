@@ -57,19 +57,19 @@ def fit(src):
 
 
 def main(images):
-    path = ROOT / "data/relic-custom-art.json"
+    path = ROOT / "assets/data/relic-custom-art.json"
     custom = json.loads(path.read_text(encoding="utf8"))
     for cid, (key, mid) in NORI.items():
         assert campaign.BY_NAME[content.ART_INFO[key]["art"]]["id"] == cid, key
         assert key not in custom, f"{key} already has its own art"
         name = content.ARTIFACTS[key][0] + ".png"
-        write_bytes(ROOT / "assets/relics" / name, fit(Path(images) / f"{mid}-0.png"))
+        write_bytes(ROOT / "assets/img/relics" / name, fit(Path(images) / f"{mid}-0.png"))
         custom[key] = name
     text = json.dumps(custom, indent=2, ensure_ascii=False) + "\n"
     write_bytes(path, text.encode("utf8"))
     for cid, (key, _) in NORI.items():
         art = content.ART_INFO[key]["art"]
-        crop = ROOT / f"assets/relics/{cid}.jpg"
+        crop = ROOT / f"assets/img/relics/{cid}.jpg"
         if crop.exists() and not any(
             k not in custom and v.get("art") == art for k, v in content.ART_INFO.items()
         ):

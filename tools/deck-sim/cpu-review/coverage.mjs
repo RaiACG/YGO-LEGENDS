@@ -30,7 +30,7 @@ const scripts = JSON.parse(
   fs.readFileSync(path.join(web, "public", "scripts.json"), "utf8"),
 );
 const limits = JSON.parse(
-  fs.readFileSync(path.join(ROOT, "data", "collector-banlist.json"), "utf8"),
+  fs.readFileSync(path.join(ROOT, "assets/data", "collector-banlist.json"), "utf8"),
 ).names;
 const POLICY = [
   "src/ai/smart_policy.js",

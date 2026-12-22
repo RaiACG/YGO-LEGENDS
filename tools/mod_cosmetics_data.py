@@ -45,7 +45,7 @@ def look_defaults(settings):
 
 
 def sleeves():
-    rows = json.loads((ROOT / "data/card-sleeves.json").read_text(encoding="utf8"))[
+    rows = json.loads((ROOT / "assets/data/card-sleeves.json").read_text(encoding="utf8"))[
         "sleeves"
     ]
     keys = {}
@@ -87,12 +87,12 @@ def sleeves():
 
 def soundtrack():
     tracks = json.loads(
-        (ROOT / "assets/music/soundtrack.json").read_text(encoding="utf8")
+        (ROOT / "assets/audio/music/soundtrack.json").read_text(encoding="utf8")
     )["tracks"]
     return [
         dict(id=k, title=v.get("title", k), game=v.get("game", ""))
         for k, v in tracks.items()
-        if (ROOT / "assets/music" / f"{k}.m4a").exists()
+        if (ROOT / "assets/audio/music" / f"{k}.m4a").exists()
     ]
 
 

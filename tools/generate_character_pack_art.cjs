@@ -49,10 +49,10 @@ const requestedPack = packArg >= 0 ? process.argv[packArg + 1] : null;
 // A pack keeps the background card it was drawn with (data/character-pack-art.json), so redrawing it for a new portrait
 // does not also swap the art behind it when a character's first signature card changed (user, 2026-11-23).
 const earlier = new Map(
-  (fs.existsSync(path.join(root, "data/character-pack-art.json"))
+  (fs.existsSync(path.join(root, "assets/data/character-pack-art.json"))
     ? JSON.parse(
         fs.readFileSync(
-          path.join(root, "data/character-pack-art.json"),
+          path.join(root, "assets/data/character-pack-art.json"),
           "utf8",
         ),
       ).packs
@@ -61,7 +61,7 @@ const earlier = new Map(
 );
 let packs = logoOnly
   ? JSON.parse(
-      fs.readFileSync(path.join(root, "data/character-pack-art.json"), "utf8"),
+      fs.readFileSync(path.join(root, "assets/data/character-pack-art.json"), "utf8"),
     ).packs
   : content.packs
       .filter((p) => p.draft_only)
@@ -121,7 +121,7 @@ const css = `*{box-sizing:border-box}html,body{margin:0;background:#fff}#pack{wi
     for (const p of packs) {
       await page.evaluate(async (p) => {
         const im = new Image();
-        im.src = "/assets/cards/" + p.card + ".jpg";
+        im.src = "/assets/img/cards/" + p.card + ".jpg";
         await im.decode();
         const w = im.naturalWidth,
           h = im.naturalHeight;
@@ -134,12 +134,12 @@ const css = `*{box-sizing:border-box}html,body{margin:0;background:#fff}#pack{wi
           .querySelector("#pack")
           .style.setProperty("--art-opacity", p.backgroundOpacity ?? 0.74);
         document.querySelector("#pack").innerHTML =
-          `<div class="signature"><svg viewBox="${cropX} ${cropY} ${cropW} ${cropH}" preserveAspectRatio="xMidYMid slice"><image href="${im.src}" x="0" y="0" width="${w}" height="${h}"/></svg></div><div class="wash"></div><img class="logo" src="/assets/rogue-duelist-logo.png"><img class="portrait" src="/assets/${p.sprite}"><div class="seal top"></div><div class="seal bottom"></div>`;
+          `<div class="signature"><svg viewBox="${cropX} ${cropY} ${cropW} ${cropH}" preserveAspectRatio="xMidYMid slice"><image href="${im.src}" x="0" y="0" width="${w}" height="${h}"/></svg></div><div class="wash"></div><img class="logo" src="/assets/img/rogue-duelist-logo.png"><img class="portrait" src="/assets/img/${p.sprite}"><div class="seal top"></div><div class="seal bottom"></div>`;
         await Promise.all([...document.images].map((i) => i.decode()));
       }, p);
       if (process.argv.includes("--logo-only")) {
         const sharp = require("./require-module.cjs").requireModule("sharp");
-        const destination = path.join(root, "assets/packs", p.id + ".jpg");
+        const destination = path.join(root, "assets/img/packs", p.id + ".jpg");
         const original = fs.readFileSync(destination),
           rendered = await page.locator("#pack").screenshot({ type: "png" });
         // Re-render only the logo rectangle from the original template. Keep the
@@ -157,13 +157,13 @@ const css = `*{box-sizing:border-box}html,body{margin:0;background:#fff}#pack{wi
         await page
           .locator("#pack")
           .screenshot({
-            path: path.join(root, "assets/packs", p.id + ".jpg"),
+            path: path.join(root, "assets/img/packs", p.id + ".jpg"),
             type: "jpeg",
             quality: 95,
           });
     }
     if (!logoOnly) {
-      const metadataPath = path.join(root, "data/character-pack-art.json");
+      const metadataPath = path.join(root, "assets/data/character-pack-art.json");
       let metadata = {
         layout:
           "Silver sealed themed-color pack, moderately contrasted signature-card art background, logo, bottom-anchored character portrait",

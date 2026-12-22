@@ -39,7 +39,7 @@ def shares(texts):
 REAL = shares(
     [
         clean(c["desc"])
-        for c in json.loads((ROOT / "data/era-cards.json").read_text(encoding="utf8"))
+        for c in json.loads((ROOT / "assets/data/era-cards.json").read_text(encoding="utf8"))
         if c["type"] != "Normal Monster" and c["desc"].strip()
     ]
 )
