@@ -457,6 +457,13 @@ def install(g):
    counts=Counter(g.card_identity(cid) for cid in signatures+sum(packs,[]) if not g.is_extra(cid))
    if char.get('copycat') or char.get('engine_deck') or (sum(min(3,n) for n in counts.values())>=20 and (char.get('random_packs') or sum(min(3,n) for cid,n in Counter(cid for cid in signatures+sum(packs,[]) if g.normal_starter(cid)).items())>=9)):break
   else:
+   # A mod duelist (Mod Maker) is told what its packs are missing, in English like the other mod errors (review Dec 22,
+   # Discord Matticus Finch 3rd: a 9-card test pack gave only "could not provide a legal draft").
+   if not char.get('randomized') and char.get('mod_key'):
+    main=sum(min(3,n) for n in counts.values());low=sum(min(3,n) for n in Counter(cid for cid in signatures+sum(packs,[]) if g.normal_starter(cid)).values())
+    raise ValueError(f'{char["name"]}\'s starting packs could not provide a legal draft in 500 tries. A run starts with at least 20 Main Deck cards '
+                     f'(3 copies of a card at most; the last try had {main}) and at least 9 Level 4 or lower monsters that can be Normal Summoned '
+                     f'(3 copies at most; the last try had {low}). Add cards to the packs or give the duelist more starting packs.')
    if not char.get('randomized'):raise ValueError('This pack could not provide a legal draft. Please try another duelist.')
    packs=[]
   r=dict(version=3,shop_rerolls=0,character=index,lp=8000,gold=40,round=0,stage='draft',pool=signatures+sum(packs,[]),selected=list(range(len(signatures))),guaranteed=signatures,packs=packs,artifacts=[],history=[],shop=[],duel=None,curses=[],boss_cursed=[],boss_rules=3,boss_curse=None,purchased=0)
