@@ -10,3 +10,5 @@ android/web/vendor/
 # Patch notes sheets: released text that tools/patch_notes.py checks against the published images.
 data/patch-notes/
 android/web/public/patch-notes/
+# Written by the build tools: kept exactly as they write them.
+android/web/src/generated/
