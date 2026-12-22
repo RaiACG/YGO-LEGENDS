@@ -30,7 +30,8 @@ export class FieldKnowledge {
    const from=m.from,to=m.to,old=this.key(from),next=this.key(to);
    for(const memory of this.seats){
     const known=memory.get(old);memory.delete(old);memory.delete(next);
-    const publicOrigin=this.field(from,L)&&!!(from.position&5)||from.location===L.GRAVE;
+    // A revealed hand card (Ceremonial Bell: the core reports it face-up) stays known when it is Set (flag 4884be8a, review Dec 22).
+    const publicOrigin=(this.field(from,L)||from.location===L.HAND)&&!!(from.position&5)||from.location===L.GRAVE;
     if(this.field(to,L)){
      const code=(to.position&5||publicOrigin)?m.card:this.field(from,L)?known:0;
      if(code)memory.set(next,code);
