@@ -1,0 +1,602 @@
+[
+ {
+  "term": "Monster",
+  "translation": "monster",
+  "evidence": ""
+ },
+ {
+  "term": "Spell",
+  "translation": "Spell (di teks kartu: Kartu Spell)",
+  "evidence": ""
+ },
+ {
+  "term": "Trap",
+  "translation": "Trap (di teks kartu: Kartu Trap)",
+  "evidence": ""
+ },
+ {
+  "term": "Normal Monster",
+  "translation": "Monster Normal",
+  "evidence": ""
+ },
+ {
+  "term": "Effect Monster",
+  "translation": "Monster Efek",
+  "evidence": ""
+ },
+ {
+  "term": "Fusion Monster",
+  "translation": "Monster Fusion",
+  "evidence": ""
+ },
+ {
+  "term": "Ritual Monster",
+  "translation": "Monster Ritual",
+  "evidence": ""
+ },
+ {
+  "term": "Token",
+  "translation": "Token",
+  "evidence": ""
+ },
+ {
+  "term": "Normal Spell",
+  "translation": "Spell Normal (Kartu Spell Normal)",
+  "evidence": ""
+ },
+ {
+  "term": "Quick-Play Spell",
+  "translation": "Spell Quick-Play (Kartu Spell Quick-Play)",
+  "evidence": ""
+ },
+ {
+  "term": "Continuous Spell",
+  "translation": "Spell Continuous (Kartu Spell Continuous)",
+  "evidence": ""
+ },
+ {
+  "term": "Equip Spell",
+  "translation": "Spell Equip (Kartu Spell Equip)",
+  "evidence": ""
+ },
+ {
+  "term": "Field Spell",
+  "translation": "Spell Field (Kartu Spell Field)",
+  "evidence": ""
+ },
+ {
+  "term": "Ritual Spell",
+  "translation": "Spell Ritual (Kartu Spell Ritual)",
+  "evidence": ""
+ },
+ {
+  "term": "Normal Trap",
+  "translation": "Trap Normal (Kartu Trap Normal)",
+  "evidence": ""
+ },
+ {
+  "term": "Continuous Trap",
+  "translation": "Trap Continuous (Kartu Trap Continuous)",
+  "evidence": ""
+ },
+ {
+  "term": "Counter Trap",
+  "translation": "Trap Counter (Kartu Trap Counter)",
+  "evidence": ""
+ },
+ {
+  "term": "Flip",
+  "translation": "FLIP (efek FLIP)",
+  "evidence": ""
+ },
+ {
+  "term": "Spirit",
+  "translation": "Spirit",
+  "evidence": ""
+ },
+ {
+  "term": "Union",
+  "translation": "Union",
+  "evidence": ""
+ },
+ {
+  "term": "Gemini",
+  "translation": "Gemini",
+  "evidence": ""
+ },
+ {
+  "term": "Toon",
+  "translation": "Toon",
+  "evidence": ""
+ },
+ {
+  "term": "Deck",
+  "translation": "Deck",
+  "evidence": ""
+ },
+ {
+  "term": "Main Deck",
+  "translation": "Main Deck",
+  "evidence": ""
+ },
+ {
+  "term": "Extra Deck",
+  "translation": "Extra Deck",
+  "evidence": ""
+ },
+ {
+  "term": "hand",
+  "translation": "tangan",
+  "evidence": ""
+ },
+ {
+  "term": "field",
+  "translation": "lapangan",
+  "evidence": ""
+ },
+ {
+  "term": "Graveyard (GY)",
+  "translation": "Graveyard (GY)",
+  "evidence": ""
+ },
+ {
+  "term": "banish / banished",
+  "translation": "banish / di-banish",
+  "evidence": ""
+ },
+ {
+  "term": "Monster Zone",
+  "translation": "Zona Monster",
+  "evidence": ""
+ },
+ {
+  "term": "Spell & Trap Zone",
+  "translation": "Zona Spell & Trap",
+  "evidence": ""
+ },
+ {
+  "term": "Field Zone",
+  "translation": "Zona Field",
+  "evidence": ""
+ },
+ {
+  "term": "Normal Summon",
+  "translation": "Normal Summon; di-Normal Summon",
+  "evidence": ""
+ },
+ {
+  "term": "Special Summon",
+  "translation": "Special Summon; di-Special Summon",
+  "evidence": ""
+ },
+ {
+  "term": "Tribute Summon",
+  "translation": "Tribute Summon; di-Tribute Summon",
+  "evidence": ""
+ },
+ {
+  "term": "Flip Summon",
+  "translation": "Flip Summon; di-Flip Summon",
+  "evidence": ""
+ },
+ {
+  "term": "Fusion Summon",
+  "translation": "Fusion Summon; di-Fusion Summon",
+  "evidence": ""
+ },
+ {
+  "term": "Ritual Summon",
+  "translation": "Ritual Summon; di-Ritual Summon",
+  "evidence": ""
+ },
+ {
+  "term": "Tribute",
+  "translation": "korbankan; Tribute (kata benda)",
+  "evidence": ""
+ },
+ {
+  "term": "Set",
+  "translation": "Set; di-Set",
+  "evidence": ""
+ },
+ {
+  "term": "activate",
+  "translation": "aktifkan; diaktifkan",
+  "evidence": ""
+ },
+ {
+  "term": "effect",
+  "translation": "efek",
+  "evidence": ""
+ },
+ {
+  "term": "Chain",
+  "translation": "Chain",
+  "evidence": ""
+ },
+ {
+  "term": "resolve",
+  "translation": "resolve",
+  "evidence": ""
+ },
+ {
+  "term": "negate",
+  "translation": "negasikan; dinegasikan",
+  "evidence": ""
+ },
+ {
+  "term": "destroy",
+  "translation": "hancurkan; dihancurkan",
+  "evidence": ""
+ },
+ {
+  "term": "draw",
+  "translation": "draw (draw 1 kartu)",
+  "evidence": ""
+ },
+ {
+  "term": "discard",
+  "translation": "buang (dari tangan)",
+  "evidence": ""
+ },
+ {
+  "term": "target",
+  "translation": "targetkan; target itu",
+  "evidence": ""
+ },
+ {
+  "term": "equip",
+  "translation": "perlengkapi; diperlengkapi",
+  "evidence": ""
+ },
+ {
+  "term": "you control",
+  "translation": "yang kamu kontrol",
+  "evidence": ""
+ },
+ {
+  "term": "opponent",
+  "translation": "lawan; lawanmu",
+  "evidence": ""
+ },
+ {
+  "term": "owner",
+  "translation": "pemilik",
+  "evidence": ""
+ },
+ {
+  "term": "face-up",
+  "translation": "terbuka",
+  "evidence": ""
+ },
+ {
+  "term": "face-down",
+  "translation": "tertutup",
+  "evidence": ""
+ },
+ {
+  "term": "Attack Position",
+  "translation": "posisi Attack",
+  "evidence": ""
+ },
+ {
+  "term": "Defense Position",
+  "translation": "posisi Defense",
+  "evidence": ""
+ },
+ {
+  "term": "battle position",
+  "translation": "posisi battle",
+  "evidence": ""
+ },
+ {
+  "term": "ATK",
+  "translation": "ATK",
+  "evidence": ""
+ },
+ {
+  "term": "DEF",
+  "translation": "DEF",
+  "evidence": ""
+ },
+ {
+  "term": "Level",
+  "translation": "Level",
+  "evidence": ""
+ },
+ {
+  "term": "Attribute",
+  "translation": "Atribut",
+  "evidence": ""
+ },
+ {
+  "term": "Type",
+  "translation": "Tipe",
+  "evidence": ""
+ },
+ {
+  "term": "LP",
+  "translation": "LP",
+  "evidence": ""
+ },
+ {
+  "term": "damage",
+  "translation": "damage; berikan damage",
+  "evidence": ""
+ },
+ {
+  "term": "battle damage",
+  "translation": "battle damage",
+  "evidence": ""
+ },
+ {
+  "term": "gain LP",
+  "translation": "mendapatkan LP",
+  "evidence": ""
+ },
+ {
+  "term": "attack",
+  "translation": "serang; serangan",
+  "evidence": ""
+ },
+ {
+  "term": "direct attack",
+  "translation": "serangan langsung; menyerang secara langsung",
+  "evidence": ""
+ },
+ {
+  "term": "destroyed by battle",
+  "translation": "dihancurkan dalam battle",
+  "evidence": ""
+ },
+ {
+  "term": "piercing battle damage",
+  "translation": "piercing battle damage",
+  "evidence": ""
+ },
+ {
+  "term": "turn",
+  "translation": "giliran",
+  "evidence": ""
+ },
+ {
+  "term": "Draw Phase",
+  "translation": "Draw Phase",
+  "evidence": ""
+ },
+ {
+  "term": "Standby Phase",
+  "translation": "Standby Phase",
+  "evidence": ""
+ },
+ {
+  "term": "Main Phase 1",
+  "translation": "Main Phase 1",
+  "evidence": ""
+ },
+ {
+  "term": "Battle Phase",
+  "translation": "Battle Phase",
+  "evidence": ""
+ },
+ {
+  "term": "Main Phase 2",
+  "translation": "Main Phase 2",
+  "evidence": ""
+ },
+ {
+  "term": "End Phase",
+  "translation": "End Phase",
+  "evidence": ""
+ },
+ {
+  "term": "Damage Step",
+  "translation": "Damage Step",
+  "evidence": ""
+ },
+ {
+  "term": "once per turn",
+  "translation": "Sekali per giliran",
+  "evidence": ""
+ },
+ {
+  "term": "Duel",
+  "translation": "Duel",
+  "evidence": ""
+ },
+ {
+  "term": "coin toss / heads / tails",
+  "translation": "lempar koin / Heads / Tails",
+  "evidence": ""
+ },
+ {
+  "term": "roll a die",
+  "translation": "lempar dadu",
+  "evidence": ""
+ },
+ {
+  "term": "counter",
+  "translation": "Counter",
+  "evidence": ""
+ },
+ {
+  "term": "reveal",
+  "translation": "tunjukkan",
+  "evidence": ""
+ },
+ {
+  "term": "shuffle",
+  "translation": "kocok",
+  "evidence": ""
+ },
+ {
+  "term": "add to your hand",
+  "translation": "tambahkan ke tanganmu",
+  "evidence": ""
+ },
+ {
+  "term": "Run",
+  "translation": "Run",
+  "evidence": ""
+ },
+ {
+  "term": "Loop",
+  "translation": "Loop",
+  "evidence": ""
+ },
+ {
+  "term": "Relic",
+  "translation": "Relik",
+  "evidence": ""
+ },
+ {
+  "term": "Cursed relic",
+  "translation": "Relik Bayangan",
+  "evidence": ""
+ },
+ {
+  "term": "Fused relic",
+  "translation": "Relik Fusi",
+  "evidence": ""
+ },
+ {
+  "term": "Starting relic",
+  "translation": "Relik Awal",
+  "evidence": ""
+ },
+ {
+  "term": "Coins",
+  "translation": "Koin",
+  "evidence": ""
+ },
+ {
+  "term": "Shop",
+  "translation": "Toko",
+  "evidence": ""
+ },
+ {
+  "term": "Reroll",
+  "translation": "Reroll (acak ulang)",
+  "evidence": ""
+ },
+ {
+  "term": "Booster pack",
+  "translation": "Booster Pack",
+  "evidence": ""
+ },
+ {
+  "term": "Starting deck",
+  "translation": "Deck Awal",
+  "evidence": ""
+ },
+ {
+  "term": "Collection",
+  "translation": "Koleksi",
+  "evidence": ""
+ },
+ {
+  "term": "Signature card",
+  "translation": "Kartu Andalan",
+  "evidence": ""
+ },
+ {
+  "term": "Variant",
+  "translation": "Varian",
+  "evidence": ""
+ },
+ {
+  "term": "Challenge level (LVL)",
+  "translation": "Level Tantangan (LVL)",
+  "evidence": ""
+ },
+ {
+  "term": "Boss",
+  "translation": "Bos",
+  "evidence": ""
+ },
+ {
+  "term": "Boss curse",
+  "translation": "Kutukan Bos",
+  "evidence": ""
+ },
+ {
+  "term": "Victory / Defeat",
+  "translation": "Menang / Kalah",
+  "evidence": ""
+ },
+ {
+  "term": "Tag Duel",
+  "translation": "Tag Duel",
+  "evidence": ""
+ },
+ {
+  "term": "Ultimate Collector",
+  "translation": "Kolektor Pamungkas",
+  "evidence": ""
+ },
+ {
+  "term": "Golden card",
+  "translation": "Kartu Emas",
+  "evidence": ""
+ },
+ {
+  "term": "Misprint",
+  "translation": "Salah Cetak",
+  "evidence": ""
+ },
+ {
+  "term": "Bounty",
+  "translation": "Buruan",
+  "evidence": ""
+ },
+ {
+  "term": "Duel Look",
+  "translation": "Tampilan Duel",
+  "evidence": ""
+ },
+ {
+  "term": "Chain button: Always / Sometimes / Never",
+  "translation": "Tombol Chain: Selalu / Kadang-kadang / Tidak Pernah",
+  "evidence": ""
+ },
+ {
+  "term": "Flag behaviour",
+  "translation": "Laporkan perilaku",
+  "evidence": ""
+ },
+ {
+  "term": "Cloud save",
+  "translation": "Simpanan cloud",
+  "evidence": ""
+ },
+ {
+  "term": "Achievement",
+  "translation": "Pencapaian",
+  "evidence": ""
+ },
+ {
+  "term": "Unlock",
+  "translation": "buka",
+  "evidence": ""
+ },
+ {
+  "term": "Settings",
+  "translation": "Pengaturan",
+  "evidence": ""
+ },
+ {
+  "term": "Inspect",
+  "translation": "Periksa",
+  "evidence": ""
+ },
+ {
+  "term": "Lock in / undo lock-in",
+  "translation": "Kunci / batalkan kunci",
+  "evidence": ""
+ },
+ {
+  "term": "Loadout",
+  "translation": "Varian",
+  "evidence": ""
+ }
+]

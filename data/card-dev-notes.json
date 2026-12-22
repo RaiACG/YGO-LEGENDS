@@ -13,7 +13,8 @@
       "ko": "(개발자 노트: 이 효과는 상대의 공격에만 적용됩니다.)",
       "zh": "（开发者注：此效果只对对方的攻击有效）",
       "zh-tw": "（開發者注：此效果只對對方的攻擊有效）",
-      "tr": "(Geliştirici notu: bu yalnızca rakibinin saldırılarının karşısında işler)"
+      "tr": "(Geliştirici notu: bu yalnızca rakibinin saldırılarının karşısında işler)",
+      "id": "(Catatan dev: ini hanya berfungsi pada serangan lawanmu)"
     },
     "99050989": {
       "name": "Drillago",
@@ -27,7 +28,8 @@
       "ko": "(개발자 노트: 상대가 마법 또는 함정 카드를 컨트롤하고 있으면, 세트된 카드와 필드 마법을 포함하여 이 직접 공격을 할 수 없습니다.)",
       "zh": "（开发者注：只要对方控制任何魔法或陷阱卡，包括盖放的卡和场地魔法，就无法进行此直接攻击）",
       "zh-tw": "（開發者注：只要對方控制任何魔法或陷阱卡，包括蓋放的卡和場地魔法，就無法進行此直接攻擊）",
-      "tr": "(Geliştirici notu: rakibinin kontrol ettiği, Kapalı kartlar ve Saha Büyüler dahil her Büyü veya Tuzak bu doğrudan saldırıyı durdurur)"
+      "tr": "(Geliştirici notu: rakibinin kontrol ettiği, Kapalı kartlar ve Saha Büyüler dahil her Büyü veya Tuzak bu doğrudan saldırıyı durdurur)",
+      "id": "(Catatan dev: Spell atau Trap apa pun yang dikontrol lawanmu, termasuk kartu Set dan Spell Field, menghentikan serangan langsung ini)"
     },
     "38670435": {
       "name": "Black Tyranno",
@@ -41,7 +43,8 @@
       "ko": "(개발자 노트: 상대가 마법 또는 함정 카드를 컨트롤하고 있으면, 세트된 카드와 필드 마법을 포함하여 이 직접 공격을 할 수 없습니다.)",
       "zh": "（开发者注：只要对方控制任何魔法或陷阱卡，包括盖放的卡和场地魔法，就无法进行此直接攻击）",
       "zh-tw": "（開發者注：只要對方控制任何魔法或陷阱卡，包括蓋放的卡和場地魔法，就無法進行此直接攻擊）",
-      "tr": "(Geliştirici notu: rakibinin kontrol ettiği, Kapalı kartlar ve Saha Büyüler dahil her Büyü veya Tuzak bu doğrudan saldırıyı durdurur)"
+      "tr": "(Geliştirici notu: rakibinin kontrol ettiği, Kapalı kartlar ve Saha Büyüler dahil her Büyü veya Tuzak bu doğrudan saldırıyı durdurur)",
+      "id": "(Catatan dev: Spell atau Trap apa pun yang dikontrol lawanmu, termasuk kartu Set dan Spell Field, menghentikan serangan langsung ini)"
     },
     "91932350": {
       "name": "Harpie Lady 1",
@@ -55,7 +58,8 @@
       "ko": "(개발자 노트: 이 카드는 덱 안에서도 \"해피 레이디\"로 취급하므로, \"해피 레이디\" 및 그것으로 취급하는 모든 카드와 합쳐서 3장까지만 넣을 수 있습니다.)",
       "zh": "（开发者注：这张卡在卡组中也当作「鹰身女郎」，所以和「鹰身女郎」以及所有当作它使用的卡合计只能放入3张）",
       "zh-tw": "（開發者注：這張卡在牌組中也當作「神鷹女郎」，所以和「神鷹女郎」以及所有當作它使用的卡合計只能放入3張）",
-      "tr": "(Geliştirici notu: bu kart Destenizde de \"Harpy Hanım\" olarak sayılır; bu yüzden \"Harpy Hanım\" ile birlikte, onun gibi sayılan her kartla tek bir 3 kopya limitini paylaşır.)"
+      "tr": "(Geliştirici notu: bu kart Destenizde de \"Harpy Hanım\" olarak sayılır; bu yüzden \"Harpy Hanım\" ile birlikte, onun gibi sayılan her kartla tek bir 3 kopya limitini paylaşır.)",
+      "id": "(Catatan dev: kartu ini juga adalah \"Harpie Lady\" di Deck-mu, jadi berbagi satu batas 3 salinan dengan \"Harpie Lady\" dan setiap kartu yang diperlakukan sebagai itu)"
     },
     "27927359": {
       "name": "Harpie Lady 2",
@@ -69,7 +73,8 @@
       "ko": "(개발자 노트: 이 카드는 덱 안에서도 \"해피 레이디\"로 취급하므로, \"해피 레이디\" 및 그것으로 취급하는 모든 카드와 합쳐서 3장까지만 넣을 수 있습니다.)",
       "zh": "（开发者注：这张卡在卡组中也当作「鹰身女郎」，所以和「鹰身女郎」以及所有当作它使用的卡合计只能放入3张）",
       "zh-tw": "（開發者注：這張卡在牌組中也當作「神鷹女郎」，所以和「神鷹女郎」以及所有當作它使用的卡合計只能放入3張）",
-      "tr": "(Geliştirici notu: bu kart Destenizde de \"Harpy Hanım\" olarak sayılır; bu yüzden \"Harpy Hanım\" ile birlikte, onun gibi sayılan her kartla tek bir 3 kopya limitini paylaşır.)"
+      "tr": "(Geliştirici notu: bu kart Destenizde de \"Harpy Hanım\" olarak sayılır; bu yüzden \"Harpy Hanım\" ile birlikte, onun gibi sayılan her kartla tek bir 3 kopya limitini paylaşır.)",
+      "id": "(Catatan dev: kartu ini juga adalah \"Harpie Lady\" di Deck-mu, jadi berbagi satu batas 3 salinan dengan \"Harpie Lady\" dan setiap kartu yang diperlakukan sebagai itu)"
     },
     "54415063": {
       "name": "Harpie Lady 3",
@@ -83,7 +88,8 @@
       "ko": "(개발자 노트: 이 카드는 덱 안에서도 \"해피 레이디\"로 취급하므로, \"해피 레이디\" 및 그것으로 취급하는 모든 카드와 합쳐서 3장까지만 넣을 수 있습니다.)",
       "zh": "（开发者注：这张卡在卡组中也当作「鹰身女郎」，所以和「鹰身女郎」以及所有当作它使用的卡合计只能放入3张）",
       "zh-tw": "（開發者注：這張卡在牌組中也當作「神鷹女郎」，所以和「神鷹女郎」以及所有當作它使用的卡合計只能放入3張）",
-      "tr": "(Geliştirici notu: bu kart Destenizde de \"Harpy Hanım\" olarak sayılır; bu yüzden \"Harpy Hanım\" ile birlikte, onun gibi sayılan her kartla tek bir 3 kopya limitini paylaşır.)"
+      "tr": "(Geliştirici notu: bu kart Destenizde de \"Harpy Hanım\" olarak sayılır; bu yüzden \"Harpy Hanım\" ile birlikte, onun gibi sayılan her kartla tek bir 3 kopya limitini paylaşır.)",
+      "id": "(Catatan dev: kartu ini juga adalah \"Harpie Lady\" di Deck-mu, jadi berbagi satu batas 3 salinan dengan \"Harpie Lady\" dan setiap kartu yang diperlakukan sebagai itu)"
     },
     "80316585": {
       "name": "Cyber Harpie Lady",
@@ -97,7 +103,8 @@
       "ko": "(개발자 노트: 이 카드는 덱 안에서도 \"해피 레이디\"로 취급하므로, \"해피 레이디\" 및 그것으로 취급하는 모든 카드와 합쳐서 3장까지만 넣을 수 있습니다.)",
       "zh": "（开发者注：这张卡在卡组中也当作「鹰身女郎」，所以和「鹰身女郎」以及所有当作它使用的卡合计只能放入3张）",
       "zh-tw": "（開發者注：這張卡在牌組中也當作「神鷹女郎」，所以和「神鷹女郎」以及所有當作它使用的卡合計只能放入3張）",
-      "tr": "(Geliştirici notu: bu kart Destenizde de \"Harpy Hanım\" olarak sayılır; bu yüzden \"Harpy Hanım\" ile birlikte, onun gibi sayılan her kartla tek bir 3 kopya limitini paylaşır.)"
+      "tr": "(Geliştirici notu: bu kart Destenizde de \"Harpy Hanım\" olarak sayılır; bu yüzden \"Harpy Hanım\" ile birlikte, onun gibi sayılan her kartla tek bir 3 kopya limitini paylaşır.)",
+      "id": "(Catatan dev: kartu ini juga adalah \"Harpie Lady\" di Deck-mu, jadi berbagi satu batas 3 salinan dengan \"Harpie Lady\" dan setiap kartu yang diperlakukan sebagai itu)"
     },
     "75782277": {
       "name": "Harpies' Hunting Ground",
@@ -111,7 +118,8 @@
       "ko": "(개발자 노트: 이 효과는 임의가 아닙니다. 필드에 마법 / 함정 카드가 있으면, 소환한 플레이어는 자신의 카드라도 1장 파괴해야 합니다.)",
       "zh": "（开发者注：这个效果不是可选的：场上有魔法·陷阱卡的场合，进行召唤的玩家即使是自己的卡也必须破坏1张）",
       "zh-tw": "（開發者注：這個效果不是可選的：場上有魔法・陷阱卡的場合，進行召喚的玩家即使只有自己的卡也必須破壞1張）",
-      "tr": "(Geliştirici notu: bu efekt isteğe bağlı değildir: sahada herhangi bir Büyü veya Tuzak varsa Çağıran oyuncu birini, kendi kartı olsa bile, yok etmek zorundadır)"
+      "tr": "(Geliştirici notu: bu efekt isteğe bağlı değildir: sahada herhangi bir Büyü veya Tuzak varsa Çağıran oyuncu birini, kendi kartı olsa bile, yok etmek zorundadır)",
+      "id": "(Catatan dev: efek ini tidak opsional: jika ada Spell atau Trap di lapangan, pemain yang melakukan Summon harus menghancurkan satu, bahkan milik sendiri)"
     },
     "54652250": {
       "name": "Man-Eater Bug",
@@ -125,7 +133,8 @@
       "ko": "(개발자 노트: 이 효과는 임의가 아닙니다. 상대가 몬스터를 컨트롤하고 있지 않으면, 이 카드 자신을 포함해 자신의 몬스터를 1장 파괴해야 합니다.)",
       "zh": "（开发者注：这个效果不是可选的：对方场上没有怪兽的场合，必须破坏自己的1只怪兽，包括这张卡自身）",
       "zh-tw": "（開發者注：這個效果不是可選的：對方場上沒有怪獸的場合，必須破壞自己的1隻怪獸，包括這張卡自身）",
-      "tr": "(Geliştirici notu: bu efekt isteğe bağlı değildir: rakibin hiçbir canavarı kontrol etmiyorsa kendi canavarlarından birini, hatta kendisini, yok etmek zorundadır)"
+      "tr": "(Geliştirici notu: bu efekt isteğe bağlı değildir: rakibin hiçbir canavarı kontrol etmiyorsa kendi canavarlarından birini, hatta kendisini, yok etmek zorundadır)",
+      "id": "(Catatan dev: efek ini tidak opsional: jika lawanmu tidak mengontrol monster, kamu harus menghancurkan salah satu monstermu, bahkan kartu ini sendiri)"
     },
     "99173029": {
       "name": "Spiritual Energy Settle Machine",
@@ -139,7 +148,8 @@
       "ko": "(개발자 노트: 이것은 초판입니다. 남아 있던 스피릿 몬스터는 이 카드가 필드를 벗어나도 패로 되돌아가지 않습니다.)",
       "zh": "（开发者注：这是初版：留在场上的灵魂怪兽在这张卡离场后也不会回到手卡）",
       "zh-tw": "（開發者注：這是初版：留在場上的靈魂怪獸在這張卡離場後也不會回到手牌）",
-      "tr": "(Geliştirici notu: bu ilk baskıdır: sahada kalan Ruh canavarları bu kart gittikten sonra ele geri dönmez)"
+      "tr": "(Geliştirici notu: bu ilk baskıdır: sahada kalan Ruh canavarları bu kart gittikten sonra ele geri dönmez)",
+      "id": "(Catatan dev: ini adalah cetakan pertama: monster Spirit yang tetap berada di lapangan tidak kembali ke tangan setelah kartu ini hilang)"
     },
     "5405694": {
       "name": "Black Luster Soldier",
@@ -153,7 +163,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "65393205": {
       "name": "Chakra",
@@ -167,7 +178,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "91782219": {
       "name": "Crab Turtle",
@@ -181,7 +193,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "97642679": {
       "name": "Dark Master - Zorc",
@@ -195,7 +208,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "99721536": {
       "name": "Dokurorider",
@@ -209,7 +223,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "31890399": {
       "name": "Fiend's Mirror",
@@ -223,7 +238,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "62337487": {
       "name": "Fortress Whale",
@@ -237,7 +253,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "90844184": {
       "name": "Garma Sword",
@@ -251,7 +268,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "30243636": {
       "name": "Hungry Burger",
@@ -265,7 +283,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "26932788": {
       "name": "Javelin Beetle",
@@ -279,7 +298,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "60258960": {
       "name": "Legendary Flame Lord",
@@ -293,7 +313,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "30208479": {
       "name": "Magician of Black Chaos",
@@ -307,7 +328,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "73398797": {
       "name": "Paladin of White Dragon",
@@ -321,7 +343,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "4849037": {
       "name": "Performance of Sword",
@@ -335,7 +358,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "64631466": {
       "name": "Relinquished",
@@ -349,7 +373,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "86327225": {
       "name": "Shinato, King of a Higher Plane",
@@ -363,7 +388,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "3627449": {
       "name": "Skull Guardian",
@@ -377,7 +403,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "33951077": {
       "name": "Super War-Lion",
@@ -391,7 +418,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "49064413": {
       "name": "The Masked Beast",
@@ -405,7 +433,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     },
     "69123138": {
       "name": "Zera the Mant",
@@ -419,7 +448,8 @@
       "ko": "(개발자 노트: 이 카드는 먼저 정규 방법으로 의식 소환된 적이 없으면 묘지에서 특수 소환할 수 없습니다.)",
       "zh": "（开发者注：这张卡必须先用正规方法仪式召唤过，才能从墓地特殊召唤）",
       "zh-tw": "（開發者注：這張卡必須先用正規方法儀式召喚過，才能從墓地特殊召喚）",
-      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)"
+      "tr": "(Geliştirici notu: bu kart yalnızca önce düzgün şekilde Ritüel Çağrıldıysa Mezarlıktan Özel Çağrılabilir)",
+      "id": "(Catatan dev: kartu ini hanya dapat di-Special Summon dari GY jika sebelumnya di-Ritual Summon dengan benar)"
     }
   }
 }

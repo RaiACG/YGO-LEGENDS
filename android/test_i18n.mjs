@@ -8,7 +8,7 @@ const {resolve,dirname}=path;
 const {fileURLToPath}=url;
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const langs=['de','es','fr','it','pt','ja','ko','zh','zh-tw','ar','tr'];
+const langs=['de','es','fr','it','pt','ja','ko','zh','zh-tw','ar','tr','id'];
 const catalog=JSON.parse(readFileSync(resolve(root,'data/i18n/catalog.json'),'utf8'));
 const catalogKeys=[...new Set(catalog.map(row=>row.en))];
 const slots=value=>(String(value).match(/\{\d+\}/g)||[]).sort();
@@ -54,6 +54,8 @@ for(const tag of ['zh-TW','zh_HK','zh-MO','zh-Hant'])Object.defineProperty(globa
 for(const tag of ['zh-CN','zh-Hans-SG','zh'])Object.defineProperty(globalThis,'navigator',{configurable:true,value:{languages:[tag]}}),assert.equal(i18n.browserLanguage(),'zh',tag);
 Object.defineProperty(globalThis,'navigator',{configurable:true,value:{languages:['tr-TR']}});
 assert.equal(i18n.browserLanguage(),'tr','Turkish is a built-in browser language');
+Object.defineProperty(globalThis,'navigator',{configurable:true,value:{languages:['id-ID']}});
+assert.equal(i18n.browserLanguage(),'id','Indonesian is a built-in browser language');
 local.setItem('ygo-language','it');
 assert.equal(i18n.savedLanguage()??i18n.browserLanguage(),'it','saved preference should beat browser language');
 local.setItem('ygo-language','not-a-language');
@@ -131,6 +133,12 @@ await i18n.setLanguage('tr',{remember:false});
 assert.equal(document.documentElement.lang,'tr-TR');
 assert.equal(i18n.t('Online'),'Çevrimiçi');
 assert.equal(i18n.foldSearch('Işık'),'isik');
+// Indonesian (BauDarah's card mod, Discord 2026-12-21; review Dec 22): card names stay English, texts and options translated.
+await i18n.setLanguage('id',{remember:false});
+assert.equal(document.documentElement.lang,'id-ID');
+assert.equal(i18n.t('Settings'),'Pengaturan');
+assert.equal(i18n.t('Magical Dimension'),'Magical Dimension','Indonesian keeps English card names');
+assert.equal(i18n.t('Destroy 1 monster?'),'Hancurkan 1 monster?','Indonesian card option string');
 // Every reachable option string and hover text has a translation in every language (tools/i18n/check_coverage.mjs).
 const {execFileSync}=await import('child_process');
 const coverage=execFileSync(process.execPath,[resolve(root,'tools/i18n/check_coverage.mjs')],{encoding:'utf8',timeout:240000});

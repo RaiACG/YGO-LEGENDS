@@ -29,12 +29,15 @@ from urllib.parse import quote, unquote
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'data/patch-notes'
 OUT = ROOT / 'android/web/patch-notes'
-LANGS = ('en', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'zh', 'ar', 'tr')
+LANGS = ('en', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'zh', 'ar', 'tr', 'id')
+# The first release each later language is built in for: Turkish 0.2.64, Indonesian (BauDarah's mod, Dec 21) 0.2.66.
+# Older releases can use the translated archive or English fallback.
+SINCE = {'tr': (0, 2, 64), 'id': (0, 2, 66)}
 
 
 def required_languages(version):
-    # Turkish is built in from 0.2.64. Older releases can use the translated archive or English fallback.
-    return LANGS if tuple(map(int, version.split('.'))) >= (0, 2, 64) else LANGS[:-1]
+    v = tuple(map(int, version.split('.')))
+    return tuple(l for l in LANGS if v >= SINCE.get(l, (0, 0, 0)))
 SCOPE = '.patch-notes-sheet'
 
 

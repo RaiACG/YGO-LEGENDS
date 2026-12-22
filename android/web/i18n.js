@@ -4,7 +4,7 @@
 // database of that language (data/i18n/cards), everything else from data/i18n/ui/<lang>.json (tools/i18n/README.md).
 // English installs no observer and costs nothing.
 export const LANGUAGES=[
- ['en','English','en-US'],['de','Deutsch','de-DE'],['es','Español','es-ES'],['fr','Français','fr-FR'],['it','Italiano','it-IT'],
+ ['en','English','en-US'],['de','Deutsch','de-DE'],['es','Español','es-ES'],['fr','Français','fr-FR'],['id','Bahasa Indonesia','id-ID'],['it','Italiano','it-IT'],
  ['pt','Português','pt-BR'],['tr','Türkçe','tr-TR'],['ja','日本語','ja-JP'],['ko','한국어','ko-KR'],['zh','简体中文','zh-CN'],['zh-tw','繁體中文','zh-TW'],['ar','العربية','ar']];
 const KEY='ygo-language',codes=new Set(LANGUAGES.map(l=>l[0]));
 // Languages a mod adds (user 2026-12-07; mod-loader.js, i18n/<code>.json with "language": {"name", "locale", "flag"}).
@@ -22,7 +22,8 @@ export function savedLanguage(){try{const v=localStorage.getItem(KEY);return cod
 export function browserLanguage(){
  for(const tag of navigator.languages?.length?navigator.languages:[navigator.language||'en']){
   const full=String(tag).toLowerCase().replace(/_/g,'-');if(/^zh-(hant|tw|hk|mo)\b/.test(full))return 'zh-tw';
-  const code=full.split('-')[0];if(codes.has(code))return code;
+  // "in" is the old code for Indonesian that some Android versions still report.
+  const code=full.split('-')[0].replace(/^in$/,'id');if(codes.has(code))return code;
  }
  return 'en';
 }
