@@ -2295,7 +2295,7 @@ async function askCopycat(run){
 }
 async function startDuel(resume=false,opponent=null){if(!resume)await askCopycat(state.run);busy=true;app.innerHTML=`<section class="loading"><img class="loading-wizard" src="assets/time-wizard.png" alt="Time Wizard"><h1>ENTERING THE DUEL</h1><p>Loading the offline EDOPro core…</p><p class="loading-tip">${esc(loadingTip())}</p></section>`;try{
 
- if(!resume){resetChainMode();await command('choose',opponent);await command('begin');announceShiny(state.run.mobile_duel?.new_shiny);warmOpponents([state.run.opponent]);warmDeckArt([...(state.run.mobile_duel?.enemy||[]),...(state.run.mobile_duel?.enemyExtra||[])].slice(0,80));await playEncounterReveal({content,run:state.run,collectors:state.run.fallen_routes,players:[state.run.character],opponents:[state.run.opponent],lp:[state.run.mobile_duel.lp,state.run.mobile_duel.enemyLP],sound:duelSound,tickSound:slotTickSound,stopTick:()=>slotTick.pause(),active:()=>screen==='routes'||screen==='ending'})}
+ if(!resume){resetChainMode();await command('choose',opponent);await command('begin');warmOpponents([state.run.opponent]);warmDeckArt([...(state.run.mobile_duel?.enemy||[]),...(state.run.mobile_duel?.enemyExtra||[])].slice(0,80));await playEncounterReveal({content,run:state.run,collectors:state.run.fallen_routes,players:[state.run.character],opponents:[state.run.opponent],lp:[state.run.mobile_duel.lp,state.run.mobile_duel.enemyLP],sound:duelSound,tickSound:slotTickSound,stopTick:()=>slotTick.pause(),active:()=>screen==='routes'||screen==='ending'})}
 
  if(!engine)engine=await new MobileDuel([...content.cards,...content.tokenCards]).init();else engine.destroy();prepareEngine(engine);const d=state.run.mobile_duel;if(!d)throw Error('No resumable mobile duel.');
 
@@ -2564,8 +2564,6 @@ setShinySources(()=>state.profile,()=>{const tag=snapshot?.tag;return tag?.pvp&&
 // Whose shiny list a duel card uses, the same way backFor/fieldBack pick a sleeve: by the card's owner; on your side of a
 // Tag co-op duel, the teammate who put it on the field, else (hand, piles) the one whose turn it is.
 function shinySide(c,player,loc,seq){const owner=c?.owner===0||c?.owner===1?c.owner:player;if(owner===1)return 1;const tag=snapshot?.tag;if(!tag||tag.pvp||!tagUI)return 0;const seat=(owner===player&&loc!=null?tag.fieldSeats?.[loc+':'+seq]:undefined)??tag.activeSeats?.[0]??tag.localSeat;return seat===tag.localSeat?0:2}
-// Told before the duel when the 1 in 100 roll at "begin" made a card of the deck shiny.
-function announceShiny(code){if(!code||!card(code))return;toast(`✦ ${card(code).name} turned shiny! It keeps its shine for good.`)}
 // After the duel (user, Dec 22): the window that shows the card that turned shiny in it (shiny-cards.js).
 function shinyPopup(code){if(code&&card(code))showShinyPopup({code,name:card(code).name,src:image(code),sound:()=>playUISound('inspect-open')})}
 // Card sleeves (sleeves.js, 2026-11-12): your face-down cards and piles show your sleeve. In a Tag duel a teammate's
