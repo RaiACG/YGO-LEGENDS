@@ -8,7 +8,7 @@ SPHINX_MENTIONS = "53569894,55737443"
 SPHINX_MONSTER_MENTIONS = "55737443"
 
 
-def effect(kind, amount, attribute=""):
+def effect(kind: str, amount, attribute=""):
     from variant_relics import effect as variant_effect
 
     result = variant_effect(kind)
@@ -542,6 +542,6 @@ def each_team_member(lua):
 _single_effect = effect
 
 
-def effect(kind, amount, attribute=""):
+def effect(kind: str, amount, attribute=""):  # type: ignore[no-redef]
     lua = _single_effect(kind, amount, attribute)
     return each_team_member(lua) if kind in TEAM_HAND_KINDS else lua

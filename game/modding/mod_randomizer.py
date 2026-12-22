@@ -20,6 +20,7 @@ The game's own values are what tools/export_mod_maker_data.py gives the Mod Make
 import json
 import re
 from collections import Counter
+
 import game_path
 
 ROOT = game_path.ROOT
@@ -499,7 +500,7 @@ LEVEL_FRAMES = ("normal", "effect", "fusion", "ritual")
 MAX_WEIGHT = 1e6
 
 
-def _report(text):
+def _report(text) -> None:
     import mod_hooks
 
     if text not in problems:
@@ -509,7 +510,7 @@ def _report(text):
 
 
 # ---- Reading and checking ---------------------------------------------------------------------------------------------
-def _number(value, lo, hi, integer=False):
+def _number(value, lo, hi, integer: bool = False):
     if isinstance(value, bool) or not isinstance(value, (int, float)) or value != value:
         raise ValueError(f"{value!r} is not a number")
     if integer and value != int(value):
@@ -519,7 +520,7 @@ def _number(value, lo, hi, integer=False):
     return int(value) if integer else float(value)
 
 
-def _keyed(value, keys, lo, hi, integer=False):
+def _keyed(value, keys, lo, hi, integer: bool = False):
     if not isinstance(value, dict):
         raise ValueError("it must be an object of {name: number}")
     out = {}
@@ -530,7 +531,7 @@ def _keyed(value, keys, lo, hi, integer=False):
     return out
 
 
-def _check(section, key, value):
+def _check(section, key: str, value):
     """The cleaned value of one setting, or ValueError."""
     import randomizer as R
 
@@ -672,9 +673,9 @@ def _all_cards():
     global _CARDS
     if _CARDS is None:
         _CARDS = {}
-        for name in ("data/era-cards.json", "data/custom-cards.json"):
+        for name in ("era-cards.json", "custom-cards.json"):
             try:
-                rows = json.loads((ROOT / name).read_text(encoding="utf8"))
+                rows = json.loads((game_path.DATA / name).read_text(encoding="utf8"))
             except (OSError, ValueError):
                 continue
             for r in rows if isinstance(rows, list) else []:
@@ -685,9 +686,7 @@ def _all_cards():
                 kind = (
                     "spell"
                     if r.get("type") == "Spell Card"
-                    else "trap"
-                    if r.get("type") == "Trap Card"
-                    else "monster"
+                    else "trap" if r.get("type") == "Trap Card" else "monster"
                 )
                 if "Token" in str(r.get("type", "")):
                     continue
@@ -730,7 +729,7 @@ def _entries():
         return []
 
 
-def _merge(into, section, key, value):
+def _merge(into, section, key: str, value) -> None:
     have = into.setdefault(section, {})
     if section == "names" and key in ("exclude", "exclude_art", "extra", "only"):
         have[key] = list(dict.fromkeys(have.get(key, []) + value))
@@ -788,25 +787,25 @@ def data():
 
 # ---- Applying ---------------------------------------------------------------------------------------------------------
 class _Undo(list):
-    def set(self, module, name, value):
+    def set(self, module, name, value) -> None:
         old = getattr(module, name)
         self.append(lambda: setattr(module, name, old))
         setattr(module, name, value)
 
-    def item(self, table, key, value):
+    def item(self, table, key: str, value) -> None:
         had, old = key in table, table.get(key)
         self.append(
             lambda: table.__setitem__(key, old) if had else table.pop(key, None)
         )
         table[key] = value
 
-    def run(self):
+    def run(self) -> None:
         for fn in reversed(self):
             fn()
         self.clear()
 
 
-def _get(section, key, default=None):
+def _get(section, key: str, default=None):
     return data().get(section, {}).get(key, default)
 
 
@@ -952,7 +951,7 @@ def _apply(R, undo):
         undo.set(R, "DEAL_MODE", bool(dealer["real_cards"] and R.DECK))
 
 
-def _names(R, undo, names):
+def _names(R, undo, names) -> None:
     cards = _all_cards()
     no_name, no_art = set(names.get("exclude", ())), set(names.get("exclude_art", ()))
     extra = [cards[i] for i in names.get("extra", ()) if i in cards]
@@ -1004,13 +1003,13 @@ def _names(R, undo, names):
     undo.set(R, "ART_BY_RACE", {r: rows for r, rows in by_race.items() if rows})
 
 
-def _clear_caches(R):
+def _clear_caches(R) -> None:
     for name in ("_CANDIDATES", "_WEIGHTS", "_SAMPLE_WEIGHTS", "_USE_WEIGHTS"):
         getattr(R, name).clear()
     del R._DEALERS[:]
 
 
-def install_randomizer(R):
+def install_randomizer(R) -> None:
     """Called at the end of randomizer.py: the mods' randomizer settings, then a test batch of cards."""
     if not any(s in data() for s in ("shapes", "effects", "blocks", "names", "dealer")):
         return
@@ -1034,7 +1033,7 @@ def install_randomizer(R):
         _clear_caches(R)
 
 
-def install_random_cards(C):
+def install_random_cards(C) -> None:
     """Called at the end of random_cards.py: pack size, Copycat's pool, the shop chance."""
     for (section, key), row in KNOB.items():
         if row[2] == _C and key in data().get(section, {}):

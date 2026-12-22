@@ -11,7 +11,7 @@ def watch_catalog():
 
     decks = {}
 
-    def add(i, record, label):
+    def add(i, record, label) -> None:
         rows = decks.setdefault(str(i), [])
         signature = (sorted(record["main"]), sorted(record.get("extra", [])))
         same = next(
@@ -58,7 +58,7 @@ def watch_catalog():
     return dict(cpuWatchDecks=decks, cpuWatchOpponents=opponents)
 
 
-def card_sources(cid):
+def card_sources(cid: int):
     import campaign as g
 
     cid = int(cid)

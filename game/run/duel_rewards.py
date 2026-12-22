@@ -1,12 +1,14 @@
 """Shared, finite, small duel milestones. No character ID changes the payout."""
 
 from collections import Counter
+
 import game_path
+from game_types import Run
 
 RULES = []
 
 
-def tiers(metric, label, steps):
+def tiers(metric, label, steps) -> None:
     for threshold, coins in steps:
         RULES.append((metric, threshold, f"{label}: {threshold:,}+", coins))
 
@@ -95,7 +97,7 @@ for metric, label, coins in [
 # Reproducible calibration from the 100-duel audit; unseen events keep a bounded reward.
 import json
 
-_calibration = game_path.ROOT / "data/reward-rarity.json"
+_calibration = game_path.DATA / "reward-rarity.json"
 if _calibration.exists():
     _payouts = json.loads(_calibration.read_text(encoding="utf8")).get("payouts", {})
     RULES[:] = [(m, t, l, int(_payouts.get(l, c))) for m, t, l, c in RULES]
@@ -186,7 +188,7 @@ SECRET_HINTS = {
 EXODIA_ARMS = {"Right Arm of the Forbidden One", "Left Arm of the Forbidden One"}
 
 
-def secret_metrics(m, e, by_id, run):
+def secret_metrics(m, e, by_id, run: Run) -> None:
     """The hidden feats read from the duel's sleeve_metrics summary (android/web/src/cosmetics/sleeve-metrics.js)."""
     lp_win = e.get("winReason") in (None, 1)
     finisher = by_id.get(e.get("finisher"))
@@ -211,7 +213,7 @@ def secret_metrics(m, e, by_id, run):
     m["yata_lock"] = int(bool(e.get("yataSurrender")))
 
 
-def metrics(run, events, by_id):
+def metrics(run: Run, events: list, by_id):
     m = Counter()
     summoned = set()
     races = set()
@@ -435,7 +437,7 @@ def pace_penalty(turns, turn_offset=0):
     )
 
 
-def progress(run, events, by_id, victory=False):
+def progress(run: Run, events, by_id, victory: bool = False):
     m = metrics(run, events, by_id)
     out = {
         label: coins
@@ -460,7 +462,7 @@ def progress(run, events, by_id, victory=False):
     return out
 
 
-def score(run, events, by_id):
+def score(run: Run, events: list, by_id):
     m = metrics(run, events, by_id)
     tally = {"Victory": 30}
     for metric, threshold, label, coins in RULES:

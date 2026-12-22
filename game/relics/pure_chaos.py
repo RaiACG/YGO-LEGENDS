@@ -17,6 +17,8 @@ The user approved the sample effects (D:/Codex Exports/Pure Chaos/2026-12-14/sam
 import math
 import random
 
+from game_types import Rng, Run
+
 KEY = "pure_chaos"
 NAME = "Pure Chaos"
 TEXT = "Randomly generates an effect that works with your current Deck. The effect of this relic changes after every Duel."
@@ -89,7 +91,7 @@ TYPE_FUSION, TYPE_RITUAL, TYPE_FLIP, TYPE_FIELD = 0x40, 0x80, 0x200000, 0x80000
 
 
 # ---- The Deck ----------------------------------------------------------------------------------------------------------
-def deck_ids(run):
+def deck_ids(run: Run):
     """Card ids of the run's current Deck (Main and Extra), one per copy: its selected pool indices."""
     import campaign as g
 
@@ -101,7 +103,7 @@ def deck_ids(run):
     ]
 
 
-def _card(cid):
+def _card(cid: int):
     import campaign as g
 
     return g.BY_ID[cid]
@@ -132,7 +134,7 @@ def _set_codes(c):
     return [int(s) for s in (c.get("data") or {}).get("setcodes") or [] if s]
 
 
-def is_set(c, code):
+def is_set(c, code: int):
     """c:IsSetCard(code): the base archetype matches and every sub-archetype bit of code is on the card's code."""
     return any(
         (s & 0xFFF) == (code & 0xFFF) and (s & code & 0xF000) == (code & 0xF000)
@@ -164,7 +166,7 @@ def archetype_names():
 class Subject:
     """A "monster" choice of the relic blocks (Type, Attribute, "set:<name>", "kind:<x>") and the Deck cards it covers."""
 
-    def __init__(self, param, plural, single, test, deck):
+    def __init__(self, param, plural, single, test, deck) -> None:
         self.param, self.plural, self.single, self.test = param, plural, single, test
         self.members = [
             cid for cid in deck if _monster(_card(cid)) and test(_card(cid))
@@ -220,7 +222,7 @@ TRANSPLANTS = {
 }
 
 
-def transplants(run):
+def transplants(run: Run):
     """The Attributes the run's Transplant relics give every monster of its Deck ([] without one)."""
     import approved_relics as ar
 
@@ -303,7 +305,7 @@ def _share(subject, deck):
     return len(subject.members) / monsters if monsters else 0
 
 
-def _amount(rng, share, narrow, mid, broad):
+def _amount(rng: Rng, share, narrow, mid, broad):
     """A number for a narrow (30% of the monsters or less), middling or broad subject: the narrower, the stronger."""
     return rng.choice(narrow if share <= 0.3 else mid if share <= 0.6 else broad)
 
@@ -326,7 +328,7 @@ REVIVABLE = lambda c: (
 TEMPLATES = {}
 
 
-def template(key, weight, needs):
+def template(key: str, weight, needs):
     def put(build):
         TEMPLATES[key] = (weight, needs, build)
         return build
@@ -378,12 +380,12 @@ def _kind_count(flag, least, where=lambda c: True):
     return needs
 
 
-def _name(cid):
+def _name(cid: int) -> str:
     return f'"{_card(cid)["name"]}"'
 
 
 @template("atk", 6, _subjects())
-def _atk(rng, deck, s):
+def _atk(rng: Rng, deck, s):
     n = _amount(rng, _share(s, deck), (500, 600, 700), (300, 400), (200, 300))
     return (
         [{"do": [{"k": "boost_atk", "monster": s.param, "n": n}]}],
@@ -393,7 +395,7 @@ def _atk(rng, deck, s):
 
 
 @template("def", 2, _subjects())
-def _def(rng, deck, s):
+def _def(rng: Rng, deck, s):
     n = _amount(rng, _share(s, deck), (600, 800, 1000), (400, 500), (300, 400))
     return (
         [{"do": [{"k": "boost_def", "monster": s.param, "n": n}]}],
@@ -403,7 +405,7 @@ def _def(rng, deck, s):
 
 
 @template("pierce", 2, _subjects(lambda c: int(c.get("atk") or 0) >= 1000))
-def _pierce(rng, deck, s):
+def _pierce(rng: Rng, deck, s):
     return (
         [{"do": [{"k": "pierce", "monster": s.param}]}],
         f"If {s.single} you control attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
@@ -412,7 +414,7 @@ def _pierce(rng, deck, s):
 
 
 @template("battle_proof", 2, _subjects(most=0.6))
-def _battle_proof(rng, deck, s):
+def _battle_proof(rng: Rng, deck, s):
     return (
         [{"do": [{"k": "indestructible_battle", "monster": s.param}]}],
         f"{s.plural} you control cannot be destroyed by battle.",
@@ -421,7 +423,7 @@ def _battle_proof(rng, deck, s):
 
 
 @template("effect_proof", 2, _subjects(most=0.6))
-def _effect_proof(rng, deck, s):
+def _effect_proof(rng: Rng, deck, s):
     return (
         [{"do": [{"k": "indestructible_effect", "monster": s.param}]}],
         f"{s.plural} you control cannot be destroyed by card effects.",
@@ -430,7 +432,7 @@ def _effect_proof(rng, deck, s):
 
 
 @template("untargetable", 2, _subjects(most=0.6))
-def _untargetable(rng, deck, s):
+def _untargetable(rng: Rng, deck, s):
     return (
         [{"do": [{"k": "cannot_be_targeted", "monster": s.param}]}],
         f"{s.plural} you control cannot be targeted by your opponent's card effects.",
@@ -441,7 +443,7 @@ def _untargetable(rng, deck, s):
 @template(
     "extra_summon", 2, _subjects(SUMMONABLE, exclude=("kind:fusion", "kind:ritual"))
 )
-def _extra_summon(rng, deck, s):
+def _extra_summon(rng: Rng, deck, s):
     return (
         [{"do": [{"k": "extra_normal_summon", "monster": s.param}]}],
         f"You can Normal Summon 1 {s.single[s.single.index(' ') + 1 :]} in addition to your Normal Summon/Set. "
@@ -451,7 +453,7 @@ def _extra_summon(rng, deck, s):
 
 
 @template("second_attack", 1, _subjects(most=0.3))
-def _second_attack(rng, deck, s):
+def _second_attack(rng: Rng, deck, s):
     return (
         [{"do": [{"k": "extra_attack", "monster": s.param}]}],
         f"{s.plural} you control can make a second attack during each Battle Phase.",
@@ -460,7 +462,7 @@ def _second_attack(rng, deck, s):
 
 
 @template("while_card", 2, _named(_monster))
-def _while_card(rng, deck, cid):
+def _while_card(rng: Rng, deck, cid: int):
     n = rng.choice((300, 400, 500))
     return (
         [
@@ -475,7 +477,7 @@ def _while_card(rng, deck, cid):
 
 
 @template("while_weaken", 2, _subjects())
-def _while_weaken(rng, deck, s):
+def _while_weaken(rng: Rng, deck, s):
     n = _amount(rng, _share(s, deck), (400, 500), (300, 400), (200, 300))
     return (
         [
@@ -490,7 +492,7 @@ def _while_weaken(rng, deck, s):
 
 
 @template("per_gy", 2, _subjects())
-def _per_gy(rng, deck, s):
+def _per_gy(rng: Rng, deck, s):
     n = _amount(rng, _share(s, deck), (100,), (100, 50), (50,))
     return (
         [
@@ -511,7 +513,7 @@ def _per_gy(rng, deck, s):
 
 
 @template("open_search", 3, _subjects(MAIN, most=0.8))
-def _open_search(rng, deck, s):
+def _open_search(rng: Rng, deck, s):
     return (
         [
             {
@@ -525,7 +527,7 @@ def _open_search(rng, deck, s):
 
 
 @template("open_named", 3, _named(MAIN))
-def _open_named(rng, deck, cid):
+def _open_named(rng: Rng, deck, cid: int):
     return (
         [
             {
@@ -541,7 +543,7 @@ def _open_named(rng, deck, cid):
 
 
 @template("open_spell", 2, _kind_count(TYPE_SPELL, 3))
-def _open_spell(rng, deck, cards):
+def _open_spell(rng: Rng, deck, cards):
     return (
         [{"when": {"k": "duel_start"}, "do": [{"k": "search_spell_choose"}]}],
         "At the start of the Duel: Add 1 Spell from your Deck to your hand.",
@@ -550,7 +552,7 @@ def _open_spell(rng, deck, cards):
 
 
 @template("open_trap", 2, _kind_count(TYPE_TRAP, 3))
-def _open_trap(rng, deck, cards):
+def _open_trap(rng: Rng, deck, cards):
     return (
         [{"when": {"k": "duel_start"}, "do": [{"k": "search_trap_choose"}]}],
         "At the start of the Duel: Add 1 Trap from your Deck to your hand.",
@@ -563,7 +565,7 @@ def _open_trap(rng, deck, cards):
     1,
     _kind_count(TYPE_SPELL | TYPE_TRAP, 4, lambda c: not _type(c) & TYPE_FIELD),
 )
-def _open_set(rng, deck, cards):
+def _open_set(rng: Rng, deck, cards):
     return (
         [{"when": {"k": "duel_start"}, "do": [{"k": "set_spell_trap"}]}],
         "At the start of the Duel: Set 1 random Spell/Trap from your Deck, except a Field Spell.",
@@ -572,7 +574,7 @@ def _open_set(rng, deck, cards):
 
 
 @template("standby_draw", 2, _subjects(most=0.6))
-def _standby_draw(rng, deck, s):
+def _standby_draw(rng: Rng, deck, s):
     return (
         [
             {
@@ -589,7 +591,7 @@ def _standby_draw(rng, deck, s):
 @template(
     "summon_draw", 3, _subjects(SUMMONABLE, exclude=("kind:fusion", "kind:ritual"))
 )
-def _summon_draw(rng, deck, s):
+def _summon_draw(rng: Rng, deck, s):
     return (
         [
             {
@@ -604,7 +606,7 @@ def _summon_draw(rng, deck, s):
 
 
 @template("summon_atk", 3, _subjects())
-def _summon_atk(rng, deck, s):
+def _summon_atk(rng: Rng, deck, s):
     n = _amount(rng, _share(s, deck), (600, 800), (400, 500), (300,))
     return (
         [
@@ -619,7 +621,7 @@ def _summon_atk(rng, deck, s):
 
 
 @template("summon_guard", 2, _subjects(most=0.6))
-def _summon_guard(rng, deck, s):
+def _summon_guard(rng: Rng, deck, s):
     pierce = rng.random() < 0.5
     act, words = (
         ("it_pierce", "inflicts piercing battle damage to your opponent")
@@ -634,7 +636,7 @@ def _summon_guard(rng, deck, s):
 
 
 @template("battle_burn", 2, _subjects())
-def _battle_burn(rng, deck, s):
+def _battle_burn(rng: Rng, deck, s):
     n = _amount(rng, _share(s, deck), (500, 600), (400,), (300,))
     return (
         [
@@ -649,7 +651,7 @@ def _battle_burn(rng, deck, s):
 
 
 @template("battle_draw", 2, _subjects(most=0.6))
-def _battle_draw(rng, deck, s):
+def _battle_draw(rng: Rng, deck, s):
     return (
         [
             {
@@ -664,7 +666,7 @@ def _battle_draw(rng, deck, s):
 
 
 @template("fallen_draw", 2, _subjects())
-def _fallen_draw(rng, deck, s):
+def _fallen_draw(rng: Rng, deck, s):
     return (
         [
             {
@@ -679,7 +681,7 @@ def _fallen_draw(rng, deck, s):
 
 
 @template("revive", 2, _subjects(REVIVABLE))
-def _revive(rng, deck, s):
+def _revive(rng: Rng, deck, s):
     return (
         [
             {
@@ -707,7 +709,7 @@ def _revive(rng, deck, s):
         exclude=("kind:low", "kind:high", "kind:fusion", "kind:ritual"),
     ),
 )
-def _deck_summon(rng, deck, s):
+def _deck_summon(rng: Rng, deck, s):
     single = s.single[s.single.index(" ") + 1 :]
     return (
         [
@@ -734,7 +736,7 @@ def _tributes(deck, subs):
 
 
 @template("tribute_draw", 2, _tributes)
-def _tribute_draw(rng, deck, cards):
+def _tribute_draw(rng: Rng, deck, cards):
     return (
         [{"when": {"k": "tribute_summon"}, "do": [{"k": "draw", "n": 1}]}],
         "Each time you Tribute Summon a monster: Draw 1 card.",
@@ -743,7 +745,7 @@ def _tribute_draw(rng, deck, cards):
 
 
 @template("tribute_atk", 1, _tributes)
-def _tribute_atk(rng, deck, cards):
+def _tribute_atk(rng: Rng, deck, cards):
     n = rng.choice((500, 700))
     return (
         [{"when": {"k": "tribute_summon"}, "do": [{"k": "it_gain_atk", "n": n}]}],
@@ -753,7 +755,7 @@ def _tribute_atk(rng, deck, cards):
 
 
 @template("flip_draw", 2, _kind_count(TYPE_FLIP, 1))
-def _flip_draw(rng, deck, cards):
+def _flip_draw(rng: Rng, deck, cards):
     return (
         [
             {
@@ -768,7 +770,7 @@ def _flip_draw(rng, deck, cards):
 
 
 @template("gy_named", 2, _named(MAIN))
-def _gy_named(rng, deck, cid):
+def _gy_named(rng: Rng, deck, cid: int):
     return (
         [
             {
@@ -789,7 +791,7 @@ def _gy_named(rng, deck, cid):
 
 
 @template("spell_recover", 1, _kind_count(TYPE_SPELL, 4))
-def _spell_recover(rng, deck, cards):
+def _spell_recover(rng: Rng, deck, cards):
     return (
         [
             {
@@ -804,7 +806,7 @@ def _spell_recover(rng, deck, cards):
 
 
 @template("end_heal", 1, _subjects())
-def _end_heal(rng, deck, s):
+def _end_heal(rng: Rng, deck, s):
     n = rng.choice((300, 500, 700))
     return (
         [
@@ -828,9 +830,7 @@ def _weight(pick, deck):
         kind = (
             2.5
             if pick.param.startswith("set:")
-            else 0.6
-            if pick.param.startswith("kind:")
-            else 1.0
+            else 0.6 if pick.param.startswith("kind:") else 1.0
         )
         return kind * math.sqrt(len(pick.members))
     if isinstance(pick, list):
@@ -848,7 +848,7 @@ def _worthwhile(picks):
     return strong or picks
 
 
-def generate(deck, rng=random, avoid=None, attributes=None):
+def generate(deck, rng: Rng = random, avoid=None, attributes=None):
     """A new effect for this Deck (card ids, one per copy): {template, blocks, text, touches}. None for a Deck with nothing
     to build on (an empty Deck). `avoid`: the template of the last effect, rolled again only when nothing else fits.
     `attributes`: the run's Transplant Attributes (transplants)."""
@@ -874,7 +874,7 @@ def generate(deck, rng=random, avoid=None, attributes=None):
     return None
 
 
-def _choose(rng, weights):
+def _choose(rng: Rng, weights):
     total = sum(weights)
     x = rng.random() * total
     for i, w in enumerate(weights):
@@ -892,17 +892,17 @@ def touches(effect, deck):
 
 
 # ---- The run -----------------------------------------------------------------------------------------------------------
-def owns(run):
+def owns(run: Run):
     import approved_relics as ar
 
     return ar.has(run, KEY)
 
 
-def current(run):
+def current(run: Run):
     return run.get(KEY) if isinstance(run.get(KEY), dict) else None
 
 
-def roll(run, rng=random):
+def roll(run: Run, rng: Rng = random):
     """Rolls and keeps a new effect for the run's current Deck."""
     last = current(run)
     effect = generate(
@@ -961,7 +961,7 @@ def _lost_attribute(effect, attributes):
     return walk(effect.get("blocks"))
 
 
-def _stale(run):
+def _stale(run: Run):
     """No effect yet, the kept one no longer touches any card of the run's Deck (a Deck edit in the shop), it names a card
     no effect may name (_broken), or its Attribute is one a Transplant relic took away (_lost_attribute).
     """
@@ -974,7 +974,7 @@ def _stale(run):
     )
 
 
-def ensure(run):
+def ensure(run: Run) -> None:
     """campaign_expansion.save: every run with a Deck keeps an effect, owned or not, so the relic shows it wherever it is
     seen (owned, on a shop shelf, in a relic choice) and a player knows what it will do before buying it or the next Duel
     (user, 2026-12-14). A Deck edit that leaves the effect with no card rolls a new one at once, so the shop already shows
@@ -988,19 +988,19 @@ def ensure(run):
         )
 
 
-def before_duel(run, rng=random):
+def before_duel(run: Run, rng: Rng = random) -> None:
     """campaign_expansion.prepare_duel: the same check as ensure, for a run that reaches a duel without a save first."""
     if _stale(run):
         roll(run, rng)
 
 
-def after_duel(run, rng=random):
+def after_duel(run: Run, rng: Rng = random) -> None:
     """campaign_expansion.finish_duel: the effect changes after every duel (also before the relic is owned, so an offer in
     the next shop shows the effect it would have)."""
     roll(run, rng)
 
 
-def lua(run):
+def lua(run: Run):
     """The current effect's Lua (passives.py runs it inside mod_hooks.relic_block, so its ATK/DEF changes are credited)."""
     effect = current(run)
     if not effect:

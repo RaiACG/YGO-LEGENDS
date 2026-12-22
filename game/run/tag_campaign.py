@@ -6,6 +6,8 @@ Transport messages carry commands, never client-supplied prices, card pools or r
 
 from contextlib import contextmanager
 
+from game_types import Run
+
 # Coins for each starting relic lost because both players start with it.
 
 TAG_DUPLICATE_RELIC_COINS = 50
@@ -37,11 +39,11 @@ class TagCampaign:
         profiles,
         level=0,
         seed=None,
-        lobby=False,
+        lobby: bool = False,
         variants=(0, 0),
-        easy=False,
+        easy: bool = False,
         mode=None,
-    ):
+    ) -> None:
 
         if len(characters) != 2 or len(profiles) != 2:
             raise ValueError("Two players are required.")
@@ -180,7 +182,7 @@ class TagCampaign:
 
         storage.profile = lambda: deepcopy(self.profiles[seat])
 
-        def capture(path, value):
+        def capture(path, value) -> None:
 
             if Path(path).name == "profile.json":
                 self.profiles[seat] = deepcopy(value)
@@ -214,7 +216,7 @@ class TagCampaign:
 
     # A Relic Picker offer drawn when a player's run was made knew only that player's relics: it is drawn again for the
     # team, so it never offers the teammate's starting relic. A weighted relic that fused at the start has no face to choose.
-    def start_choices(self):
+    def start_choices(self) -> None:
         import choice_relics
 
         for seat, run in enumerate(self.players):
@@ -225,7 +227,7 @@ class TagCampaign:
             with self.scope(seat):
                 choice_relics.redraw_offer(run, self.rng)
 
-    def leave_shop(self):
+    def leave_shop(self) -> None:
 
         self.shopping = self.new_shopping()
 
@@ -318,7 +320,7 @@ class TagCampaign:
             and bool(offer.get("pending"))
         )
 
-    def require_shop(self, run):
+    def require_shop(self, run: Run):
 
         if self.phase != "shop":
             raise ValueError("The shop is closed.")
@@ -418,7 +420,7 @@ class TagCampaign:
         return dict(kind="locked", intent=intent)
 
     # A teammate still choosing a golden card holds both players in the shop; their choice completes the move.
-    def try_leave(self):
+    def try_leave(self) -> bool:
 
         if (
             self.phase == "shop"
@@ -516,7 +518,7 @@ class TagCampaign:
 
         return deepcopy(event)
 
-    def sync(self):
+    def sync(self) -> None:
 
         self.shared["gold"] = min(self.shared["gold"], content.MAX_COINS)
 
@@ -710,7 +712,7 @@ class TagCampaign:
     # Next-boss preview in Tag (Teq, Discord 2026-11-27): each seat's run plans its own seat's boss for this stretch, which
     # the boss round's game.routes() then uses. Seat 1's ordinary routes are never drawn, so its plan is kept here, and no
     # plan may be either duelist, a boss either player beat, or the other seat's planned boss (routes() above drops those).
-    def plan_bosses(self):
+    def plan_bosses(self) -> None:
         import boss_preview
 
         if (
@@ -1014,7 +1016,7 @@ class TagCampaign:
 
         raise ValueError("Unknown trade operation.")
 
-    def complete_trade(self):
+    def complete_trade(self) -> None:
 
         # Transfer physical pool copies atomically; preserve per-copy modifications and deck indices.
 
@@ -1067,7 +1069,7 @@ class TagCampaign:
 
         t["status"] = "received"
 
-    def receipt(self, seat, key):
+    def receipt(self, seat, key: str):
 
         if seat not in (0, 1) or not isinstance(key, str):
             raise ValueError("Invalid receipt.")
@@ -1990,11 +1992,11 @@ class TagCampaign:
 
         self.phase = "duel"
 
-    def choose_finale_mode(self, mode):
+    def choose_finale_mode(self, mode) -> None:
 
         pool = self.shared["artifacts"][:]
 
-        self.finale.update(
+        self.finale.update(  # type: ignore[call-overload]
             mode=mode,
             pool=pool,
             picks=[[], []],
@@ -2010,7 +2012,7 @@ class TagCampaign:
 
             self.prepare_finale()
 
-    def next_loop(self):
+    def next_loop(self) -> None:
         """Both players voted to loop: the same team run continues at duel 1 of the next loop (endless.next_loop's rules,
         without its champion requirement), with a fresh shop and opponents and the final duel offered again at the end.
         """

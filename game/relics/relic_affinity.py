@@ -3,7 +3,9 @@ weights. Relic offer weights themselves live in archetype_relics.offer_weights."
 
 import re
 from collections import Counter
+
 import game_path
+from game_types import Run
 
 # Single cards and shop categories gain more the more specific their feature is (user, 2026-11-13): a ceiling from the share
 # of the game's cards with that feature (monster-only tags such as Types and Attributes are measured among monsters): 30%
@@ -15,7 +17,7 @@ MONSTER_TAGS = ("race:", "attr:", "level:", "normal", "spirit", "union", "flip")
 import json
 
 
-def write_ceilings():
+def write_ceilings() -> None:
     CARD_CEILINGS_FILE.write_text(
         json.dumps(compute_card_ceilings(), indent=0) + chr(10),
         encoding="utf8",
@@ -40,7 +42,7 @@ def write_ceilings():
 NARROW_HALF, NARROW_FULL, NARROW_BASE_DECK = 2, 5, 20
 
 
-def narrow_progress(count, run):
+def narrow_progress(count: int, run: Run):
     try:
         import approved_relics
 
@@ -58,7 +60,7 @@ def narrow_progress(count, run):
 TAG_PARTNER = None
 
 
-def tag_partner(run):
+def tag_partner(run: Run):
     other = TAG_PARTNER
     if other is None or other is run or run.get("history_mode") != "tag":
         return None
@@ -78,7 +80,7 @@ from contextlib import contextmanager
 TAG_PARTNER_PROFILE = None
 
 
-def team(run):
+def team(run: Run):
     """[run] alone, or [run, teammate] in Tag: everything the shared shop offers counts both players (user, 2026-12-07)."""
     other = tag_partner(run)
     return [run] if other is None else [run, other]
@@ -102,7 +104,7 @@ def partnered(other):
 MARK_YES_COPIES = 2
 
 
-def deck_cards(run):
+def deck_cards(run: Run):
     """Counter of card ids in the run's current Deck (Main and Extra) as the weighting sees it: its selected pool indices,
     plus the run's Yes marks on owned cards outside the Deck."""
     import campaign as g
@@ -451,7 +453,7 @@ def card_tags(c):
     return result
 
 
-def details(keys, run):
+def details(keys, run: Run):
     """Per relic: (whether the run's cards can matter to it at all, how many Deck cards match it). A relic in several weight
     groups (EXTRA_RULES) counts its best group."""
     import archetype_relics
@@ -474,7 +476,7 @@ def details(keys, run):
             )
         )
 
-    def one(key):
+    def one(key: str):
         test = archetype_relics.weight_test(key, run)
         # Name Changer already makes every monster a member.
         if test is True:
@@ -512,7 +514,7 @@ CARD_TAG_SKIP = (
 NEUTRAL_CARD_CAP = 2.0
 DEAD_CARD = 0.4
 CARD_BOOST_CAP = 10.0
-CARD_CEILINGS_FILE = game_path.ROOT / "data/card-tag-ceilings.json"
+CARD_CEILINGS_FILE = game_path.DATA / "card-tag-ceilings.json"
 try:
     _card_ceilings = {
         k: float(v)
@@ -536,7 +538,7 @@ CARD_EXTRA_SETS = {
 _wtags = {}
 
 
-def card_weight_tags(c, raw=False):
+def card_weight_tags(c, raw: bool = False):
     """The tags a shop single gains weight from (raw: every tag, before CARD_TAG_SKIP and the mods' "boost_cards")."""
     key = (c["id"], raw)
     cached = _wtags.get(key)
@@ -613,7 +615,7 @@ def compute_card_ceilings():
     return dict(sorted(out.items()))
 
 
-def card_multipliers(cards, run, memo=None):
+def card_multipliers(cards, run: Run, memo=None):
     """{card id: offer multiplier} for general stock singles; in Tag, half of each Deck's change.
     memo: a dict shared by calls with the same run and Deck (one restock): the Deck's tags and each card's own multiplier
     are worked out once (shop stutter, 2026-12-09: a reroll weighed the whole card list twice). Results are unchanged.
@@ -630,7 +632,7 @@ def card_multipliers(cards, run, memo=None):
     return {k: 1 + 0.5 * (mine[k] - 1) + 0.5 * (theirs[k] - 1) for k in mine}
 
 
-def _card_multipliers_one(cards, run, memo=None):
+def _card_multipliers_one(cards, run: Run, memo=None):
     global _card_ceilings, _mod_ceilings
     import campaign as g
 
@@ -722,7 +724,7 @@ RELATED_BOOST = 2.0
 _related_index = None
 
 
-def _inset(setcode, code):
+def _inset(setcode, code: int):
     return (code & 0xFFF) == (setcode & 0xFFF) and (code & setcode) == setcode
 
 
@@ -745,16 +747,14 @@ def related_index():
         sets = {
             a["name"].strip().lower(): int(a["setcode"])
             for a in json.loads(
-                (game_path.ROOT / "data/archetypes.json").read_text(
-                    encoding="utf8"
-                )
+                (game_path.DATA / "archetypes.json").read_text(encoding="utf8")
             )["archetypes"]
         }
     except (OSError, ValueError, KeyError):
         sets = {}
     members = {}
 
-    def archetype(code):
+    def archetype(code: int):
         if code not in members:
             members[code] = [
                 canon[c["id"]]
@@ -765,7 +765,7 @@ def related_index():
 
     links = {}
 
-    def link(a, b):
+    def link(a, b) -> None:
         if a != b:
             links.setdefault(a, set()).add(b)
             links.setdefault(b, set()).add(a)
@@ -783,7 +783,7 @@ def related_index():
     return _related_index
 
 
-def canonical_id(cid):
+def canonical_id(cid: int):
     return related_index()[0].get(cid, cid)
 
 
@@ -817,7 +817,7 @@ ARCHETYPE_CATEGORIES = frozenset(
         "lv",
     }
 )
-CATEGORY_CEILINGS_FILE = game_path.ROOT / "data/category-ceilings.json"
+CATEGORY_CEILINGS_FILE = game_path.DATA / "category-ceilings.json"
 try:
     _category_ceilings = {
         k: float(v)
@@ -829,7 +829,7 @@ except (OSError, ValueError):
     _category_ceilings = None
 
 
-def _broad_category(key):
+def _broad_category(key: str) -> bool:
     import shop_rewards
 
     return key in shop_rewards.MONSTER_TYPES or key in shop_rewards.ATTRIBUTES
@@ -863,7 +863,7 @@ def compute_category_ceilings():
     return dict(sorted(out.items()))
 
 
-def category_multipliers(keys, run):
+def category_multipliers(keys, run: Run):
     """{category key: deck multiplier} for one run."""
     global _category_ceilings
     import campaign as g
@@ -992,7 +992,7 @@ def theme_groups():
 
 
 # Each archetype relic's card list, written by the build (write_ceilings) so a phone never scans every card for it.
-THEMES_FILE = game_path.ROOT / "data/relic-theme-cards.json"
+THEMES_FILE = game_path.DATA / "relic-theme-cards.json"
 
 
 def compute_theme_card_lists():
@@ -1080,7 +1080,7 @@ def relic_families():
 RANDOM_LIST_EXTRA = {}
 
 
-def add_random_members(cards):
+def add_random_members(cards) -> None:
     """Put randomized game cards into the archetype relic lists they belong to (in_list)."""
     import archetype_relics
 
@@ -1101,18 +1101,18 @@ def add_random_members(cards):
                         RANDOM_LIST_EXTRA.setdefault(lists[m], set()).add(c["id"])
 
 
-def clear_random_members():
+def clear_random_members() -> None:
     RANDOM_LIST_EXTRA.clear()
 
 
-def in_list(cid, ids):
+def in_list(cid: int, ids):
     """Whether a card is in an archetype relic list, randomized members included."""
     return cid in ids or (
         bool(RANDOM_LIST_EXTRA) and cid in RANDOM_LIST_EXTRA.get(ids, ())
     )
 
 
-def mod_theme_test(key):
+def mod_theme_test(key: str):
     """The card test of a relic whose themes or list a mod changed (None: no list), or False when no mod touched it."""
     if not _mods or not (
         _mod_weights.has_relic_theme(key)
@@ -1123,7 +1123,7 @@ def mod_theme_test(key):
     return (lambda c: c["id"] in ids) if ids else None
 
 
-def theme_chances(run):
+def theme_chances(run: Run):
     """{theme id: (chance, [relic keys], strength, rank)} for the run's current Deck (rank: THEME_RANK, lower is more specific);
     owned relics are left out of their theme, and a theme with none left is skipped."""
     import campaign as g
@@ -1143,7 +1143,7 @@ def theme_chances(run):
     owned = set(run.get("artifacts", [])) | set(run.get("cursed_artifacts", []))
     out = {}
 
-    def strength(kind, spec):
+    def strength(kind: str, spec):
         if kind == "set":
             count = sum(n for c, n in cards if in_list(c["id"], spec))
             mons = sum(

@@ -2,11 +2,12 @@ import campaign as game
 import storage
 import unlocks
 from content import CHARACTERS, PLAYABLE_IDS
+from game_types import Profile, Run
 
 SHADOW_BETTING = "feature:shadow-betting"
 
 
-def opening_duel_loss(run, won):
+def opening_duel_loss(run: Run, won):
     """A lost first duel of a run's first journey, whatever the opponent: Solo Copycat's first duel is a Tier 1 deck and
     counts too (itch.io 2026-11-29, Voidmaster94), as do Tag runs. Secret challenges don't count; Easy runs never reach the
     profile."""
@@ -23,7 +24,7 @@ def opening_duel_loss(run, won):
     return last.get("duel") == 1 and not last.get("won")
 
 
-def entries(profile=None):
+def entries(profile: Profile | None = None):
     p = profile or storage.profile()
     rows = []
     import content

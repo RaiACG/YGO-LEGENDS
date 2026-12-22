@@ -1,6 +1,7 @@
 """Shared per-character challenge progression; missing levels remain level zero."""
 
 import storage
+from game_types import Profile, Run
 
 DESCRIPTIONS = [
     "No modifiers",
@@ -19,7 +20,7 @@ def top():
     return len(DESCRIPTIONS) - 1
 
 
-def highest(profile, character):
+def highest(profile: Profile, character):
     return max(
         -1, min(top(), int(profile.get("character_levels", {}).get(str(character), -1)))
     )
@@ -32,7 +33,7 @@ def highest(profile, character):
 SHARED_CHARACTERS, SHARED_CAP = 3, 5
 
 
-def shared_start(profile):
+def shared_start(profile: Profile):
     levels = []
     for value in (profile.get("character_levels") or {}).values():
         try:
@@ -54,11 +55,11 @@ def shared_start(profile):
     )
 
 
-def unlocked(profile, character):
+def unlocked(profile: Profile, character):
     return min(top(), max(highest(profile, character) + 1, shared_start(profile)))
 
 
-def validate(character, level):
+def validate(character, level: int):
     level = int(level)
     if level == -1 and storage.profile().get("relicless_unlocked"):
         return -1
@@ -67,7 +68,7 @@ def validate(character, level):
     return level
 
 
-def award(profile, run):
+def award(profile: Profile, run: Run) -> None:
     level = int(run.get("challenge_level", 0))
     if level < 0:
         return
@@ -83,16 +84,16 @@ def award(profile, run):
         profile.setdefault("character_last_levels", {})[str(run["character"])] = new + 1
 
 
-def curse_scale(run):
+def curse_scale(run: Run):
     return 2 if run.get("challenge_level", 0) >= 2 else 1
 
 
-def curse_opening_hand(run, hand):
+def curse_opening_hand(run: Run, hand):
     penalty = 3 if run.get("challenge_level", 0) >= 2 else 2
     return max(0, int(hand) - penalty * run.get("curses", []).count("short_handed"))
 
 
-def curse_description(run, key, default):
+def curse_description(run: Run, key: str, default):
     if run.get("challenge_level", 0) < 2:
         return default
     # Discord Dec 9 (Nori): amplified Time Limit reads "after 15 turns ... (counting that turn as the 1st turn)", not "20 turns
@@ -129,7 +130,7 @@ def curse_description(run, key, default):
     }.get(key, default)
 
 
-def active_modifiers(run):
+def active_modifiers(run: Run):
     from content import CURSES
 
     if run.get("challenge_level") == -1:
@@ -185,7 +186,7 @@ def active_modifiers(run):
     return rows
 
 
-def suppress(run):
+def suppress(run: Run):
     """Enforce the relicless difficulty at campaign boundaries, including old saves."""
     # Easy mode (2026-11-24): no boss curses, enforced at the same boundaries (easy_mode.py).
     # Mod modes with "curses": 0 too, and Easy only while its curses are not tuned up (mod_modes.py).
@@ -208,7 +209,7 @@ def suppress(run):
     return run
 
 
-def sync_engine_unlock(profile):
+def sync_engine_unlock(profile: Profile) -> None:
     """Derive progress from completed levels; preserve previously earned unlocks."""
     from content import CHARACTERS
 
@@ -221,7 +222,7 @@ def sync_engine_unlock(profile):
         )
 
 
-def drained_lp(run, start):
+def drained_lp(run: Run, start):
     """Starting LP after Withering Soul. It never takes you below its floor, and LP already below that stay put."""
     scale = curse_scale(run)
     cost = 1000 * scale * run.get("curses", []).count("drain")

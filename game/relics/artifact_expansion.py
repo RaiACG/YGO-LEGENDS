@@ -1,7 +1,7 @@
 """Explicitly requested additions to the regular artifact pool."""
 
 
-def install(artifact):
+def install(artifact) -> None:
     from approved_relics import install as approved_install
 
     approved_install(artifact)

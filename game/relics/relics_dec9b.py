@@ -10,6 +10,8 @@ game/core/mobile_backend.py 'relic-card', tag_campaign.py and mobile.js offerGol
 Fusion Chamber slot (restock's bonus stock).
 """
 
+from game_types import Run
+
 # key, name, price, rules text, illustration (card name), Type/Attribute filter, tag
 ROWS = [
     (
@@ -251,7 +253,7 @@ THEMES = {
 NOT_IN_DUEL = ("cursed_set_it_up", "cursed_speed_duelist")
 
 
-def install(artifact):
+def install(artifact) -> None:
     for key, name, price, text, art, filter, tag in ROWS:
         artifact(key, name, price, text, art, "dec9b_" + key, 0, tag, filter)
 
@@ -260,7 +262,7 @@ def install(artifact):
 BEAST3 = "RACE_BEAST|RACE_BEASTWARRIOR|RACE_WINGEDBEAST"
 
 
-def _boost(group, value, defense=True, until_end=False):
+def _boost(group, value, defense: bool = True, until_end: bool = False):
     """Each monster in `group` (a Lua expression) gains `value` ATK (and DEF), for good or until the end of the turn."""
     reset = "RESET_EVENT|RESETS_STANDARD" + (
         "|RESET_PHASE|PHASE_END" if until_end else ""
@@ -274,7 +276,7 @@ def _boost(group, value, defense=True, until_end=False):
 MINE = "Duel.GetMatchingGroup(Card.IsFaceup,0,LOCATION_MZONE,0,nil)"
 
 
-def substitution_jutsu():
+def substitution_jutsu() -> str:
     """EVENT_CHAINING, as Boss Monster: the returned monster leaves before the effect resolves, so it no longer applies."""
     return f"""do local used=-1
 local function ninja(c) return c:IsLocation(LOCATION_MZONE) and c:IsControler(0) and c:IsFaceup() and c:IsSetCard({NINJA}) and c:IsAbleToHand() end
@@ -306,7 +308,7 @@ def feral_instinct():
     )
 
 
-def territory(beasts, loss):
+def territory(beasts, loss) -> str:
     """Territory (2 Beasts, -500) and Apex Predator (1 Beast, -800): each monster the opponent Normal or Special Summons while
     the condition holds loses ATK/DEF for as long as it stays face-up. `weak` marks them for Apex Predator's LP gain.
     """
@@ -322,7 +324,7 @@ for _,code in ipairs({{EVENT_SUMMON_SUCCESS,EVENT_SPSUMMON_SUCCESS}}) do
 TERRITORY_WEAK=weak end"""
 
 
-def court_audience():
+def court_audience() -> str:
     from approved_relic_effects import each_card
 
     start, finish = each_card(
@@ -354,7 +356,7 @@ def crump_card():
     )
 
 
-def fusion_rescue():
+def fusion_rescue() -> str:
     """Fusion Rescue: once per turn, a Fusion Summoned monster of yours destroyed and sent to the GY returns its Fusion
     Materials from the GY and face-up banishment to the hand. The materials are noted as it leaves the field (Oblivion Fusion
     Destruction's way); they go to the hand once the chain is over."""
@@ -372,7 +374,7 @@ a:SetOperation(function(e) local list=waiting waiting=nil local back=Group.Creat
  if #back==0 then return end used=Duel.GetTurnCount() --[[relic-hint]] Duel.SendtoHand(back,0,REASON_EFFECT) Duel.ConfirmCards(1,back) end) Duel.RegisterEffect(a,0) end"""
 
 
-def tainted_goddess():
+def tainted_goddess() -> str:
     """An Ignition Effect on each face-up monster you control (Maelstrom's way), so it is offered with your other actions.
     The first monster chosen becomes the first Fusion Material named on the revealed monster, the second the second.
     Only Fusion Monsters that name exactly 2 materials can be revealed (flag 2e2289b1, Dec 14: XYZ-Dragon Cannon names 3, so
@@ -404,7 +406,7 @@ local function fus(c) return c:IsType(TYPE_FUSION) and type(c.material)=='table'
  c:RegisterEffect(s){finish} end"""
 
 
-def silent_rite(once=True):
+def silent_rite(once: bool = True):
     """A Ritual Summon procedure on each Ritual Monster in your hand (Fusion Time's method), once per turn. Unbound Rite uses
     it with no limit (once=False)."""
     from approved_relic_effects import each_card
@@ -433,7 +435,7 @@ local function mats(tp,c) return Duel.GetRitualMaterial(tp):Filter(function(m) r
     ).replace(" used=Duel.GetTurnCount() --[[relic-hint]]", " --[[relic-hint]]")
 
 
-def ritual_archive(any_monster):
+def ritual_archive(any_monster) -> str:
     """Ritual Spells look for their Ritual Monster in the Deck too (Unbound Rite: any Ritual Monster, whatever they list).
     Ritual Spells use proc_ritual.lua, whose location is the hand unless a card names another; the summon checks go through
     Duel.IsExistingMatchingCard / Duel.SelectMatchingCard with Ritual.Filter (or the Necrovalley wrapper around it), which
@@ -452,7 +454,7 @@ G.IsExistingMatchingCard=function(f,p,s,o,...) return ie(f,p,widen(f,p,s),o,...)
 G.SelectMatchingCard=function(sp,f,p,s,o,...) return sm(sp,f,p,widen(f,p,s),o,...) end end"""
 
 
-def ritual_free():
+def ritual_free() -> str:
     """Unbound Rite (user 2026-12-15: "Any ritual spell can summon any ritual monster from your deck or extra deck without
     tributing any cards"): the owner's Ritual Spells need no material. Laid over ritual_archive(True): Ritual.Filter only checks
     the summon and a free zone, and while proc_ritual's operation picks the material (Ritual.SummoningLevel is set only then;
@@ -473,7 +475,7 @@ Group.SelectWithSumEqual=function(g,rp,...) if nothing(rp) then return Group.Cre
 aux.SelectUnselectGroup=function(g,e,rp,...) if nothing(rp) then return Group.CreateGroup() end return su(g,e,rp,...) end end"""
 
 
-def rite_vault_summon():
+def rite_vault_summon() -> str:
     """Unbound Rite's summon from the Extra Deck (user 2026-12-15: "make it work like contact fusions where you can click
     special summon in the extra deck"). Ritual Monsters reach the Extra Deck only through Thousand-Hand Rite, which keeps them
     outside the Duel (relics_dec10_c), and the core offers summoning procedures only to cards in a pile. So each of its waiting
@@ -534,13 +536,13 @@ def agent_immunity(opponent_only):
 
 
 # ---- shadow relics -----------------------------------------------------------------------------------------------------
-def sands_of_time():
+def sands_of_time() -> str:
     return """do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_END) e:SetCountLimit(1)
 e:SetOperation(function(e) local p=Duel.GetTurnPlayer() if Duel.GetFieldGroupCount(p,LOCATION_DECK,0)==0 then return end --[[relic-hint]] Duel.DiscardDeck(p,2,REASON_EFFECT) end)
 Duel.RegisterEffect(e,0) end"""
 
 
-def barbarians_rage():
+def barbarians_rage() -> str:
     return """do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_MUST_ATTACK) e:SetTargetRange(LOCATION_MZONE,LOCATION_MZONE)
 e:SetTarget(function(e,c) return c:IsAttackPos() end) Duel.RegisterEffect(e,0) end"""
 
@@ -586,7 +588,7 @@ def set_it_up():
     )
 
 
-def effect(kind):
+def effect(kind: str):
     if kind.startswith("approved_") and "cursed_" + kind[9:] in CURSED_KEYS:
         key = kind[9:]
         if key == "sands_of_time":
@@ -629,7 +631,7 @@ def effect(kind):
     return None
 
 
-def fused(key):
+def fused(key: str):
     """The fused relics' rules (relic_fusions.effect hands their keys here)."""
     from approved_relic_effects import event, phase, stat
 
@@ -690,7 +692,7 @@ Duel.RegisterEffect(e,0) end"""
     return None
 
 
-def fusion_banish(where):
+def fusion_banish(where) -> str:
     """Soul Fusion's procedure with the materials banished from the Deck or the GY, each once per Duel.
     Discord Dec 19 #29 (GreenZanbato): only a monster that can be Fusion Summoned (official rulings): XYZ-Dragon Cannon and
     other "must first be Special Summoned by banishing" monsters are not, like with Fusion Gate.
@@ -716,7 +718,7 @@ local function mats(tp) return Duel.GetMatchingGroup(function(c) return c:IsMons
  fc:RegisterEffect(e){finish} end"""
 
 
-def fusion_return():
+def fusion_return() -> str:
     """When a Fusion Monster you control leaves the field, its Fusion Materials come back from the GY and banishment (face-up),
     as many as there are Monster Zones; the player picks which if there are too few."""
     return """do local waiting={}
@@ -733,7 +735,7 @@ a:SetOperation(function(e) local list=waiting waiting={} local g=Group.CreateGro
 
 
 def overwhelming_power():
-    from approved_relic_effects import event, phase, TEAM_ONCE
+    from approved_relic_effects import TEAM_ONCE, event, phase
 
     big = "function(c,e) return c:IsMonster() and c:IsLevelAbove(7) and c:IsCanBeSpecialSummoned(e,0,0,false,false) end"
     # The first Standby Phase of yours, whether or not anything could be summoned then. In a Tag Duel each member's first
@@ -776,11 +778,11 @@ Duel.RegisterEffect(e,0) end"""
 LUCKY_COPIES = 3
 
 
-def set_it_up_cards(run):
+def set_it_up_cards(run: Run):
     return run.setdefault("set_it_up_cards", [])
 
 
-def pending_choice(run):
+def pending_choice(run: Run):
     """The card choice waiting for the player, or None: {'kind', 'cards' (ids to pick from), 'left'}."""
     if run.get("challenge_level") == -1:
         return None
@@ -801,7 +803,7 @@ def pending_choice(run):
     return None
 
 
-def choose(run, value):
+def choose(run: Run, value):
     """value: {'kind': 'set_it_up' or 'lucky_loot', 'card': id}."""
     kind = (value or {}).get("kind")
     card = int((value or {}).get("card", 0))
@@ -819,7 +821,7 @@ def choose(run, value):
     loot.setdefault("taken", []).append(card)
 
 
-def after_victory(run, defeated_deck, copycat, engine):
+def after_victory(run: Run, defeated_deck, copycat, engine) -> None:
     """Lucky Loot: one choice per copy from the defeated Deck (its distinct cards), unless Copycat or Dueling Engine."""
     import approved_relics as ar
 
@@ -833,7 +835,7 @@ def after_victory(run, defeated_deck, copycat, engine):
         )
 
 
-def speed_factor(run, events):
+def speed_factor(run: Run, events):
     """Speed Duelist: x2 for a win by turn 8, x0.5 after turn 12 (one turn more when going second, as duel_rewards counts)."""
     turns = max(
         [int(e.get("turns", 0) or 0) for e in events if e.get("kind") == "duel_metrics"]

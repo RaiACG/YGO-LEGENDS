@@ -10,6 +10,8 @@ Locked things are not offered; the screens show them locked with the achievement
 by mod_hooks.profile_loaded). Each achievement's reward text lists what it unlocks. API: notes/api-C.md.
 """
 
+from game_types import Profile
+
 LOCKS = {}  # (kind, key) -> dict(name, unlock, mod, id)
 KIND_WORDS = {
     "duelist": "the duelist",
@@ -20,14 +22,14 @@ KIND_WORDS = {
 }
 
 
-def _problem(text):
+def _problem(text) -> None:
     import mod_hooks
 
     if text not in mod_hooks.problems:
         mod_hooks.problems.append(text)
 
 
-def register(kind, key, name, unlock, mod=""):
+def register(kind, key: str, name, unlock, mod=""):
     """Locks a thing behind an achievement. Returns the achievement id, or None (bad spec: reported, left open)."""
     kind, key = str(kind), str(key)
     LOCKS.pop((kind, key), None)
@@ -79,7 +81,7 @@ def full_id(aid, mod=""):
     return f"mod:{row['mod']}:{row.get('id', row.get('name'))}" if row else aid
 
 
-def metric_value(metric, profile):
+def metric_value(metric, profile: Profile):
     import mod_hooks
 
     metric = str(metric)
@@ -91,7 +93,7 @@ def metric_value(metric, profile):
         return 0
 
 
-def achievement_done(aid, profile, mod=""):
+def achievement_done(aid, profile: Profile, mod=""):
     """True / False, or None when no achievement has that id."""
     if aid in (profile.get("synced_achievements") or []):
         return True
@@ -132,7 +134,7 @@ def _text(lock):
     )
 
 
-def available(kind, key, profile=None):
+def available(kind, key: str, profile: Profile | None = None):
     lock = LOCKS.get((str(kind), str(key)))
     if not lock:
         return True
@@ -162,16 +164,16 @@ def _profile():
     return _cached[1]
 
 
-def lock_text(kind, key):
+def lock_text(kind, key: str):
     lock = LOCKS.get((str(kind), str(key)))
     return _text(lock) if lock else ""
 
 
-def what(kind, key, lock):
+def what(kind, key: str, lock) -> str:
     return f"{KIND_WORDS.get(kind, kind)} {lock['name']}"
 
 
-def client_locks(profile):
+def client_locks(profile: Profile):
     """profile['mod_locks'] for the client: {"kind:key": {id, text, done}}; done things are added to mod_unlocked."""
     out, unlocked = {}, set(profile.get("mod_unlocked") or [])
     for (kind, key), lock in LOCKS.items():
@@ -186,7 +188,7 @@ def client_locks(profile):
     return out
 
 
-def rows(achievement_rows, profile):
+def rows(achievement_rows, profile: Profile):
     """Adds the inline conditions' own achievement rows to the mods' rows, and "Unlocks ..." to every reward text."""
     unlocks = {}
     for (kind, key), lock in LOCKS.items():
@@ -275,7 +277,7 @@ def character_rule(unlock, mod=""):
     )
 
 
-def content_loaded(content):
+def content_loaded(content) -> None:
     """Packs and loadouts with an "unlock" (packs.json rows, characters.json loadouts); relics register themselves
     (mod_shop.relics_loaded), duelists keep the game's progression rows (character_rule).
     """

@@ -26,6 +26,7 @@ Later mods win. Everything here is read once, when the game modules load; with n
 """
 
 import json
+
 import game_path
 
 ROOT = game_path.ROOT
@@ -192,7 +193,7 @@ def active():
     return any(d.values())
 
 
-def _tune(module):
+def _tune(module) -> None:
     name = module.__name__
     for key in TUNING.get(name, ()):
         if key in data()["tuning"]:
@@ -201,7 +202,7 @@ def _tune(module):
 
 
 # ---- relic_affinity -------------------------------------------------------------------------------------------------
-def install_affinity(ra):
+def install_affinity(ra) -> None:
     """Called at the end of relic_affinity.py: tuning, relic themes and the card categories' test."""
     if not active():
         return
@@ -266,7 +267,7 @@ def _filter_test(f):
         token=0x4000,
     )
 
-    def test(c):
+    def test(c) -> bool:
         t = c["data"]["type"]
         if kinds and not any(t & BITS.get(k, 0) for k in kinds):
             return False
@@ -422,7 +423,7 @@ def ceiling_of(tag):
 
 
 # ---- archetype_relics -------------------------------------------------------------------------------------------------
-def install_relics(ar):
+def install_relics(ar) -> None:
     """Called at the end of archetype_relics.py: tuning, rarity, named cards, relic groups."""
     if not active():
         return
@@ -445,7 +446,7 @@ def install_relics(ar):
     ar.LP_RECOVERY = ar.HEAL_BETWEEN | ar.HEAL_IN_DUEL | ar.LAST_STAND
 
 
-def has_relic_theme(key):
+def has_relic_theme(key: str) -> bool:
     return key in data()["relic_themes"]
 
 
@@ -465,12 +466,12 @@ def loadout_relics(table):
 
 
 # ---- shop_rewards, card_rarity ------------------------------------------------------------------------------------------
-def install_shop(sr):
+def install_shop(sr) -> None:
     if active():
         _tune(sr)
 
 
-def install_rarity(cr):
+def install_rarity(cr) -> None:
     if active():
         _tune(cr)
         cr.MOD_WEIGHTS.update(data()["card_weights"])

@@ -2,12 +2,11 @@
 
 import json
 import re
+
 import game_path
 
 REASONS = json.loads(
-    (game_path.ROOT / "data/victory-reasons.json").read_text(
-        encoding="utf8"
-    )
+    (game_path.DATA / "victory-reasons.json").read_text(encoding="utf8")
 )
 
 

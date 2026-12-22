@@ -1,14 +1,14 @@
-import functools
-import random
-import re
-
-import card_rarity
-
 """Opponent rewards specify card properties, not just monster races.
 
 Every opponent draws its shop theme from one shared list (see reward_keys);
 there is no longer a per-opponent theme table.
 """
+
+import functools
+import random
+import re
+import card_rarity
+from game_types import Card, Profile, Rng, Run
 from content import ART_INFO, CHARACTERS, PACK_BY_ID
 
 # Reviewed against the card text in era-cards.json: these can remove opposing
@@ -89,7 +89,7 @@ BACKROW_REMOVAL |= {
 }
 
 
-def removes_backrow(card):
+def removes_backrow(card: Card):
     return (
         random_removal(card.get("desc"))[1]
         if is_randomized(card)
@@ -813,7 +813,7 @@ _MENTION_PATTERN = re.compile(
 
 
 @functools.lru_cache(maxsize=4096)
-def mentioned(text):
+def mentioned(text: str):
     return frozenset(match.group(1) for match in _MENTION_PATTERN.finditer(text or ""))
 
 
@@ -827,7 +827,7 @@ _HARM = re.compile(
 
 
 @functools.lru_cache(maxsize=4096)
-def supported(text):
+def supported(text: str):
     good = set()
     for clause in _CLAUSES.split(text or ""):
         if not _HARM.search(clause) or re.search(
@@ -974,7 +974,7 @@ def normalize_reward(reward):
     return result
 
 
-def normalize_run(run):
+def normalize_run(run: Run) -> None:
     run["bias"] = RETIRED_THEMES.get(run.get("bias", ""), run.get("bias", ""))
     if run.get("shop_reward"):
         run["shop_reward"] = normalize_reward(run["shop_reward"])
@@ -986,7 +986,7 @@ def normalize_run(run):
         run["tag_shop_rewards"] = [normalize_reward(r) for r in run["tag_shop_rewards"]]
 
 
-def tag_featured(cards, rewards, rng, boost=None):
+def tag_featured(cards, rewards, rng: Rng, boost=None):
     """Three A offers, then two B offers; reserve scarce matches before overlaps. `boost` is the Decks' card weighting
     ({card id: multiplier}); broad categories use it on their deck-weighted slots (deck_weighted_slots).
     """
@@ -1001,7 +1001,7 @@ def tag_featured(cards, rewards, rng, boost=None):
     chosen = [None] * 5
     used = set()
 
-    def choose(depth):
+    def choose(depth) -> bool:
         if depth == 5:
             return True
         i = order[depth]
@@ -1053,7 +1053,7 @@ def reward_weights(keys):
     return [DIVINE_WEIGHT if key == "DIVINE" else 1.0 for key in keys]
 
 
-def reward_pack(index):
+def reward_pack(index: int):
     """The opponent's guaranteed pack. Ryou Bakura ('RANDOM'), Copycat ('COPY') and the Dueling Engine ('ENGINE') have no
     pack of their own, and neither do the Ultimate Collectors who played them (NotUrDaddy plays Bakura): v0.2.33 crashed
     on 'RANDOM' after beating NotUrDaddy and then on every load (itch report, 2026-11-14). Like Bakura's own starting
@@ -1070,7 +1070,7 @@ def reward_pack(index):
     return random.Random(f"reward-pack-{index}").choice(pool)
 
 
-def reward_for(index, rng=None):
+def reward_for(index: int, rng: Rng | None = None):
     # One shared list for every opponent; the opponent only fixes the guaranteed pack.
     rng = rng or random.Random(index)
     keys = reward_keys()
@@ -1509,7 +1509,7 @@ CORE_EXTRA = {
 CORE_SETS = {"chaos": (0xCF,)}
 
 
-def _in_core_set(card, key):
+def _in_core_set(card: Card, key: str):
     return any(
         (int(x) & 0xFFF) == (code & 0xFFF) and (int(x) & code) == code
         for code in CORE_SETS.get(key, ())
@@ -1523,7 +1523,7 @@ CORE_KEYS = frozenset(CORE_WORDS) | frozenset(CORE_EXTRA)
 _core_cache = {}
 
 
-def is_core(card, key):
+def is_core(card: Card, key: str):
     key = RETIRED_THEMES.get(key, key)
     if key not in CORE_KEYS or is_randomized(card):
         return False
@@ -1558,7 +1558,7 @@ def is_core(card, key):
 SUPPORT_WEIGHT = 1.5
 
 
-def supports(card, key):
+def supports(card: Card, key: str):
     if key not in MONSTER_TYPES and key not in ATTRIBUTES:
         return False
     name = "" if is_randomized(card) else card["name"]
@@ -1577,7 +1577,7 @@ STINKERS_PACK = "CUSTOM-STINKERS"
 _weak_normals = None
 
 
-def weak_normal(card):
+def weak_normal(card: Card):
     global _weak_normals
     if _weak_normals is None:
         pack = PACK_BY_ID.get(STINKERS_PACK) or {}
@@ -1588,7 +1588,7 @@ def weak_normal(card):
     return bool(t & 1 and t & 16) and card.get("id") in _weak_normals
 
 
-def focus_weight(card, key):
+def focus_weight(card: Card, key: str):
     key = RETIRED_THEMES.get(key, key)
     weight = FOCUS_WEIGHTS.get(key, FOCUS_WEIGHT) if is_core(card, key) else 1.0
     if supports(card, key):
@@ -1628,7 +1628,7 @@ DECK_WEIGHTED = (
 PARTLY_DECK_WEIGHTED = {"spell": 3, "trap": 3}
 
 
-def deck_weighted_slots(key, count=5):
+def deck_weighted_slots(key: str, count: int = 5):
     """How many of a category's `count` featured cards use the Deck weighting."""
     key = RETIRED_THEMES.get(key, key)
     if key in PARTLY_DECK_WEIGHTED:
@@ -1641,7 +1641,7 @@ def deck_weighted_slots(key, count=5):
 # from real cards, so nothing here looks at its name: the name lists above describe what the real card does. It fits a
 # category by its generated card type, Type, Attribute, Level and effect text instead. It has no archetype (no set codes),
 # so the archetype and staple categories hold no randomized cards; Harpie still takes Winged Beast monsters.
-def is_randomized(card):
+def is_randomized(card: Card) -> bool:
     return card.get("randomized") is not None
 
 
@@ -1736,7 +1736,7 @@ _R_NAMED = frozenset(
 )
 
 
-def random_matches(card, key):
+def random_matches(card: Card, key: str):
     """matches() for a randomized card: its generated card type, Type, Attribute, Level and effect text only."""
     key = RETIRED_THEMES.get(key, key)
     t = card["data"]["type"]
@@ -1847,7 +1847,7 @@ def random_matches(card, key):
     ) or key in supported(d)
 
 
-def matches(card, key):
+def matches(card: Card, key: str):
     if card.get("id") == 190000050:
         return False
     if is_randomized(card):
@@ -2436,7 +2436,7 @@ for _key, _tiers in CATEGORY_TIERS.items():
     }
 
 
-def category_relics(key):
+def category_relics(key: str):
     return frozenset(CATEGORY_RELICS.get(RETIRED_THEMES.get(key, key), ()))
 
 
@@ -2465,7 +2465,7 @@ def description(index, reward=None):
     )
 
 
-def _tied_pack(deck, rng=None):
+def _tied_pack(deck, rng: Rng | None = None):
     from collections import Counter
 
     from content import PACKS
@@ -2489,7 +2489,7 @@ def _tied_pack(deck, rng=None):
     return rng.choices(eligible, weights=weights, k=1)[0]["id"]
 
 
-def reward_from_deck(deck, byid, rng, options=None):
+def reward_from_deck(deck, byid, rng: Rng, options=None):
     # Choose a real concentration in the opponent list, including spells and effects.
     from collections import Counter
 
@@ -2535,12 +2535,12 @@ EXODIA_PIECES = frozenset(
 )
 
 
-def pack_offered(pack, rng):
+def pack_offered(pack, rng: Rng):
     """Packs with a shop_chance, such as Stinkers, only join some shops' pools."""
     return rng.random() < pack.get("shop_chance", 1)
 
 
-def random_reward(rng, profile=None):
+def random_reward(rng: Rng, profile: Profile | None = None):
     """Draw one reward without taking an opponent or deck as input."""
     import unlocks
     from content import PACKS
@@ -2589,7 +2589,7 @@ def category_weights(keys, runs):
     return out
 
 
-def route_rewards(routes, rng, profile=None, runs=None):
+def route_rewards(routes, rng: Rng, profile: Profile | None = None, runs=None):
     """Rewards for one encounter screen: no repeated theme and no repeated pack."""
     import unlocks
     from content import PACKS
@@ -2652,7 +2652,7 @@ def route_rewards(routes, rng, profile=None, runs=None):
 # relic lock keeps it). The opponents whose category used the Deck weighting (the first CATEGORY_WEIGHTED_SLOTS picks) roll
 # it like the shop's first relic slot: the Deck's relic themes plus that opponent's category relics x CATEGORY_RELIC_BOOST
 # (archetype_relics.shop_sample). The others roll a plain relic by rarity. No two opponents share a relic.
-def route_relics(keys, weighted, runs, rng):
+def route_relics(keys, weighted, runs, rng: Rng):
     runs = [r for r in ([runs] if isinstance(runs, dict) else runs or []) if r]
     if not runs or "artifacts" not in runs[0] or "character" not in runs[0]:
         return [None] * len(keys)
@@ -2663,7 +2663,7 @@ def route_relics(keys, weighted, runs, rng):
         return _route_relics(keys, weighted, runs, rng)
 
 
-def _route_relics(keys, weighted, runs, rng):
+def _route_relics(keys, weighted, runs, rng: Rng):
     import archetype_relics
     import campaign as g
 
@@ -2695,7 +2695,7 @@ def _route_relics(keys, weighted, runs, rng):
     return out
 
 
-def fill_route_relics(run, rng):
+def fill_route_relics(run: Run, rng: Rng):
     """Opponents on the encounter screen without a guaranteed relic (a screen saved before v0.2.47, or one entry rebuilt
     without it) get one, never one another opponent already shows. True when something changed.
     """
@@ -2724,7 +2724,7 @@ def fill_route_relics(run, rng):
     return changed
 
 
-def refresh_route_relics(run, rng):
+def refresh_route_relics(run: Run, rng: Rng):
     """Re-roll the guaranteed shop relic of every opponent whose relic the shop can no longer offer as new (bought, banished)
     or that is locked (it returns anyway). Called after a relic is bought, locked or banished in the shop (Nori, Discord
     2026-11-28: the encounter screen previewed Earth Orb right after it was bought). True when something changed.
@@ -2750,7 +2750,7 @@ def refresh_route_relics(run, rng):
     return bool(stale)
 
 
-def guarantee_exodia(offers, pool, rng, slots=None):
+def guarantee_exodia(offers, pool, rng: Rng, slots=None):
     """Force one Forbidden One piece into the featured stock when Exodia is offered."""
     pieces = [c for c in pool if c["name"] in EXODIA_PIECES]
     if not pieces:
@@ -2777,7 +2777,7 @@ def guarantee_exodia(offers, pool, rng, slots=None):
 SHELF_MONSTER_TYPE = {"spirit": 0x200, "union": 0x400}
 
 
-def guarantee_type(offers, pool, key, rng, slots=None):
+def guarantee_type(offers, pool, key: str, rng: Rng, slots=None):
     """Put one monster of a Spirit or Union shelf's kind in place of its last other card when the shelf has none."""
     bit = SHELF_MONSTER_TYPE.get(RETIRED_THEMES.get(key, key))
     kind = lambda c: (
@@ -2805,7 +2805,7 @@ _MOD_ADD, _MOD_REMOVE, _MOD_ONLY = {}, {}, set()
 _base_matches = matches
 
 
-def matches(card, key):
+def matches(card: Card, key: str):  # type: ignore[no-redef]
     if key in _MOD_ADD or key in _MOD_REMOVE or key in _MOD_ONLY:
         cid = card.get("id")
         if cid in _MOD_REMOVE.get(key, ()):
@@ -2817,7 +2817,7 @@ def matches(card, key):
     return _base_matches(card, key)
 
 
-def apply_mod_categories(spec, boost=None):
+def apply_mod_categories(spec, boost=None) -> None:
     global CATEGORY_RELIC_BOOST
     for key, cat in (spec or {}).items():
         if str(key).startswith("_") or not isinstance(cat, dict):
@@ -2851,7 +2851,7 @@ def apply_mod_categories(spec, boost=None):
             if tier in CATEGORY_TIERS_SHARE:
                 tiers[r] = tier
     if boost is not None:
-        CATEGORY_RELIC_BOOST = max(0.0, float(boost))
+        CATEGORY_RELIC_BOOST = max(0.0, float(boost))  # type: ignore[assignment]
 
 
 import mod_hooks as _mod_hooks
@@ -2863,7 +2863,7 @@ import mod_weights as _mod_weights
 _mod_weights.install_shop(__import__(__name__))
 
 
-def category_cards(key, profile=None):
+def category_cards(key: str, profile: Profile | None = None):
     """The cards a shop category can feature, for the category's card list (dev's #Glossary idea, user 2026-12-09): the
     same pool restock() draws the category's shelf from, one entry per printing. Card ids only: the list never says which
     relics a category favours or how anything is weighted (SECRET, see CATEGORY_RELICS).
@@ -2890,14 +2890,14 @@ def category_cards(key, profile=None):
 # 50K survey, Dec 10 (user: "yes unless you have limiter removal"): the shop stops offering a single the player already owns
 # at its copy limit (3, a shared-name limit such as Harpie Lady, a mod's banlist or Singleton Pact's 1). Broken Limiter (or a
 # mod with no limit) makes ar.card_limit None, so those cards stay. In Tag a card leaves only when every player has it maxed.
-def limit_key(cid):
+def limit_key(cid: int):
     """The copy-limit name of a card id (campaign.limit_identity), or the id itself for cards outside the card list."""
     import campaign as g
 
     return g.limit_identity(cid) if cid in g.BY_ID else cid
 
 
-def maxed_identities(run):
+def maxed_identities(run: Run):
     """Copy-limit names (limit_key) the run's card pool already holds at their limit; set() under Broken Limiter."""
     from collections import Counter
 
@@ -2940,7 +2940,7 @@ def fusion_support(c):
     )
 
 
-def fusion_deck(run):
+def fusion_deck(run: Run) -> bool:
     """Whether the run's Deck (relic_affinity.deck_cards) is fusion-heavy enough for POLY_BOOST."""
     import campaign as g
     import relic_affinity
@@ -2959,6 +2959,6 @@ def fusion_deck(run):
     return False
 
 
-def polymerization_boost(run):
+def polymerization_boost(run: Run):
     """{Polymerization id: POLY_BOOST} for a fusion-heavy Deck, else {} (multiplied into shop single weights)."""
     return {POLYMERIZATION: POLY_BOOST} if fusion_deck(run) else {}

@@ -8,6 +8,8 @@ clear. The digits are fixed for each duelist and level and look random, so knowi
 import hashlib
 import re
 
+from game_types import Profile, Run
+
 NAMES = {
     0: "yamiyugi",
     1: "kaiba",
@@ -52,7 +54,7 @@ SALT = "bae3997ce73adf8a"
 PATTERN = re.compile(r"(\d{3})([a-z]+)lvl([0-6])")
 
 
-def digits(name, level):
+def digits(name, level) -> str:
     return "%03d" % (
         int(hashlib.sha256(f"{SALT}:{name}:{level}".encode()).hexdigest(), 16) % 1000
     )
@@ -74,7 +76,7 @@ def parse(value):
     return BY_NAME[match[2]], int(match[3])
 
 
-def apply(profile, character, level):
+def apply(profile: Profile, character, level):
     """The duelist is unlocked and has beaten that level; a higher clear already there is kept."""
     import challenge_levels
 
@@ -88,7 +90,7 @@ def apply(profile, character, level):
 RELIC_PREFIX = "relic:"
 
 
-def give_relic(run, wanted):
+def give_relic(run: Run, wanted):
     """Debug (user, 2026-11-19): the debug code "relic:<key or name>" gives the current solo run that relic, as if it had
     been bought or chosen: shadow relics are marked as cursed and fusions happen as usual. Keys (cursed_spell_sanctuary)
     and names (Spell Sanctuary) both work, ignoring case and spaces at the ends."""
@@ -126,7 +128,7 @@ def give_relic(run, wanted):
     return dict(relic=content.ARTIFACTS[key][0], key=key)
 
 
-def cheat_run(run, action):
+def cheat_run(run: Run, action):
     """Cheat mode (testing code "wieniehutjunior", user 2026-11-28): the room tool's run actions (room-admin.js kinds) on the
     current solo run: coins, run LP, relics, curses and cards for the pool. The Tag host uses TagCampaign.admin instead.
     """

@@ -42,7 +42,9 @@ decks and the opponent's LP."""
 
 import json
 import re
+
 import game_path
+from game_types import Run
 
 ROOT = game_path.ROOT
 RUN_LENGTH = 9
@@ -83,14 +85,14 @@ TIER_ROUNDS = {0: (0, 0), 1: (1, 2), 2: (3, 5), 3: (6, 8)}
 _data = None
 
 
-def _problem(text):
+def _problem(text) -> None:
     import mod_hooks
 
     if text not in mod_hooks.problems:
         mod_hooks.problems.append(text)
 
 
-def reset():
+def reset() -> None:
     """Forget the loaded timelines (tests and the Mod Maker's test runs load new mods)."""
     global _data
     _data = None
@@ -158,7 +160,7 @@ def _check_code(raw, where, out, keys=("code", "python")):
     return out
 
 
-def _check_stop(raw, where, duels, first=False):
+def _check_stop(raw, where, duels, first: bool = False):
     if not isinstance(raw, dict):
         raise ValueError(f"{where} is not an object")
     kind = raw.get("type", "duel")
@@ -179,9 +181,7 @@ def _check_stop(raw, where, duels, first=False):
         actions = (
             actions
             if isinstance(actions, list)
-            else [actions]
-            if isinstance(actions, dict)
-            else None
+            else [actions] if isinstance(actions, dict) else None
         )
         if (
             actions is None
@@ -377,7 +377,7 @@ def shape(t):
     )
 
 
-def start(run):
+def start(run: Run):
     """new_run: the run plays its mode's timeline, or the mods' default one. Tag and Draft keep the game's run."""
     run.pop("journey", None)
     if run.get("history_mode") == "tag" or run.get("secret_challenge"):
@@ -398,7 +398,7 @@ def start(run):
     return run
 
 
-def journey(run):
+def journey(run: Run):
     j = (run or {}).get("journey")
     return (
         j
@@ -407,23 +407,23 @@ def journey(run):
     )
 
 
-def length(run):
+def length(run: Run):
     """How many duels the run has (the game's 9)."""
     j = journey(run)
     return len(j["duels"]) if j else RUN_LENGTH
 
 
-def _rd(run, rd):
+def _rd(run: Run, rd):
     return int((run or {}).get("round", 0) if rd is None else rd)
 
 
-def duel(run, rd=None):
+def duel(run: Run, rd=None):
     """The shape of the duel at round rd (0-based), or None past the end or without a timeline."""
     j, rd = journey(run), _rd(run, rd)
     return j["duels"][rd] if j and 0 <= rd < len(j["duels"]) else None
 
 
-def is_boss(run, rd=None):
+def is_boss(run: Run, rd=None):
     rd = _rd(run, rd)
     j = journey(run)
     if not j:
@@ -432,7 +432,7 @@ def is_boss(run, rd=None):
     return bool(d and d["boss"])
 
 
-def tier(run, rd=None):
+def tier(run: Run, rd=None):
     rd = _rd(run, rd)
     d = duel(run, rd)
     if d:
@@ -444,7 +444,7 @@ def tier(run, rd=None):
     )
 
 
-def tier_round(run, rd=None):
+def tier_round(run: Run, rd=None):
     """The game round whose opponents, decks and LP this duel uses (the round itself without a timeline)."""
     rd = _rd(run, rd)
     if not journey(run):
@@ -455,7 +455,7 @@ def tier_round(run, rd=None):
     return TIER_ROUNDS[d["tier"]][1 if d["boss"] else 0]
 
 
-def boss_number(run, rd=None):
+def boss_number(run: Run, rd=None):
     """How many boss duels the run has up to and including round rd (the game's: (rd+1)//3)."""
     rd = _rd(run, rd)
     j = journey(run)
@@ -464,7 +464,7 @@ def boss_number(run, rd=None):
     return sum(1 for d in j["duels"][: rd + 1] if d["boss"])
 
 
-def next_boss_round(run, rd=None):
+def next_boss_round(run: Run, rd=None):
     """The round of the next boss duel from round rd on (rd itself when it is one), or None when no boss is left."""
     rd = _rd(run, rd)
     j = journey(run)
@@ -473,13 +473,13 @@ def next_boss_round(run, rd=None):
     return next((i for i in range(rd, len(j["duels"])) if j["duels"][i]["boss"]), None)
 
 
-def timeline(run):
+def timeline(run: Run):
     """The full timeline the run plays, from its mod (None without one, or when the mod is off)."""
     j = journey(run)
     return data()["timelines"].get(j["src"]) if j else None
 
 
-def stop(run, rd=None):
+def stop(run: Run, rd=None):
     """The full duel stop of round rd (its opponents, decks, rewards, start / won / lost), or {}."""
     t, d = timeline(run), duel(run, rd)
     if (
@@ -492,29 +492,29 @@ def stop(run, rd=None):
     return t["stops"][d["index"]]
 
 
-def shop_open(run):
+def shop_open(run: Run) -> bool:
     """False when the duel ahead has no shop before it ("shop": false): only the deck and the opponent choice."""
     d = duel(run)
     return not d or d.get("shop", True) is not False
 
 
-def curses(run, rd=None):
+def curses(run: Run, rd=None):
     """The curse count a boss stop sets ("curses"), or None for the game's count."""
     value = stop(run, rd).get("curses")
     return None if value is None else int(value)
 
 
-def endless_allowed(run):
+def endless_allowed(run: Run) -> bool:
     j = journey(run)
     return not j or j.get("endless", True) is not False
 
 
-def no_progress(run):
+def no_progress(run: Run):
     j = journey(run)
     return bool(j and j.get("unlocks", True) is False)
 
 
-def matches(cond, run):
+def matches(cond, run: Run):
     """The rule condition {"timeline": "<id>" | "<mod id>:<id>" | [...]}: the run plays that timeline."""
     j = journey(run)
     if not j:
@@ -524,7 +524,7 @@ def matches(cond, run):
 
 
 # ---- What a duel stop changes ----------------------------------------------------------------------------------------
-def route_override(run, choices):
+def route_override(run: Run, choices):
     """mod_hooks.route_override: the stop's own opponents / add / remove, after run.json's."""
     spec = stop(run)
     if not spec:
@@ -538,7 +538,7 @@ def route_override(run, choices):
     )
 
 
-def route_screen(run, out):
+def route_screen(run: Run, out):
     """mod_hooks.route_screen: the stop's count, reveal, fill and fixed rewards go over run.json's."""
     spec = stop(run)
     if not spec:
@@ -565,7 +565,7 @@ def route_screen(run, out):
 _deck_run = None
 
 
-def note(run):
+def note(run: Run) -> None:
     """content.deck_round: remembers the run whose duel's decks are being read (opponent_record has no run)."""
     global _deck_run
     _deck_run = run if journey(run) else None
@@ -639,7 +639,7 @@ def rules():
     return out
 
 
-def stop_heal(run):
+def stop_heal(run: Run):
     """finish_duel, after a won duel: the next duel stop's "heal" (LP before it; below 0 takes LP, never below 1)."""
     value = stop(run).get("heal")
     if not value or run.get("stage") == "complete":
@@ -650,7 +650,7 @@ def stop_heal(run):
 
 
 # ---- Stops between duels ---------------------------------------------------------------------------------------------
-def _reached(run, n):
+def _reached(run: Run, n) -> bool:
     """Whether the run has reached stop n between duels: one before the duel ahead, or the end of a finished run."""
     j, rd = journey(run), int(run.get("round", 0))
     reached = set(j["end"]) if run.get("stage") == "complete" else set()
@@ -659,7 +659,7 @@ def _reached(run, n):
     return n in reached
 
 
-def between(run, ref):
+def between(run: Run, ref):
     """The event or packs stop a 'mod-event' reward names ("stop:<n>", n its place in the timeline), for
     mod_events.reward."""
     t = timeline(run)
@@ -676,7 +676,7 @@ def between(run, ref):
     return t["stops"][n]
 
 
-def reach(run, value):
+def reach(run: Run, value):
     """mobile_backend 'timeline-stop' {"stop": n}: the client reached stop n (any stop between duels): its "python" file's
     apply(run, info) runs, once per run and loop. info: {"when": "stop", "stop", "type", "name", "code", "timeline",
     "duel" (the duel ahead, 1-based), "loop"}."""

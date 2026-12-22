@@ -129,14 +129,14 @@ TIERS = ((95, 1.0, "Common"), (150, 0.6, "Uncommon"), (250, 0.3, "Rare"))
 VERY_RARE = (0.1, "Very rare")
 
 
-def tier(key):
+def tier(key: str):
     price = content.ARTIFACTS[key][1]
     if key in ar.CURSED_IDS and not price:
         return TIERS[1][1:]
     return next((t[1:] for t in TIERS if price < t[0]), VERY_RARE)
 
 
-def weight(key):
+def weight(key: str):
     import archetype_relics
 
     return round(tier(key)[0] * archetype_relics.RARITY.get(key, 1.0), 4)

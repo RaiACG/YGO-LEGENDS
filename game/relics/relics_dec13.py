@@ -27,7 +27,7 @@ def grandmasters_scroll():
     """The Summon happens at the next adjustment outside a chain (as Storm Conduit's), so a Ninja destroyed in the middle of
     a chain never summons into a half-resolved chain; one Summon for each time Ninja monsters are destroyed, never with the
     name of a Ninja destroyed that time (its name on the field or in the GY)."""
-    from approved_relic_effects import stat, standby_hand
+    from approved_relic_effects import standby_hand, stat
 
     ninja = f"c:IsSetCard({NINJA})"
     # The Deck's Transformation once per Duel, during either player's Standby Phase; the fusion adds 1 to the card pool (user,
@@ -55,7 +55,7 @@ a:SetOperation(function(e) local names=table.remove(pending,1) if Duel.GetLocati
     )
 
 
-def fused(key):
+def fused(key: str):
     if key == "grandmasters_scroll":
         return grandmasters_scroll()
     return None

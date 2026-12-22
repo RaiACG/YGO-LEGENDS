@@ -13,9 +13,10 @@ starts. The plan then keeps one roll per opening curse ('variants') and settles 
 
 import run_timeline
 from content import BOSS_EVERY, CURSES, eligible_opponents
+from game_types import Rng, Run
 
 
-def boss_round(run, rd=None):
+def boss_round(run: Run, rd=None):
     """The round of the stretch's boss from round rd (a run timeline's next boss stop; None when no boss is left).
     boss_round(rd) alone, as before run timelines, answers for the game's own run."""
     if rd is None and not isinstance(run, dict):
@@ -24,11 +25,11 @@ def boss_round(run, rd=None):
 
 
 # Tag runs plan too (Teq, Discord 2026-11-27): each seat's run keeps its own next boss, like its own boss route.
-def active(run):
+def active(run: Run) -> bool:
     return not run.get("encore_active") and not run.get("secret_challenge")
 
 
-def curse_count(run, rd):
+def curse_count(run: Run, rd):
     # Easy mode (2026-11-24): bosses have no curses.
     # Tag Easy too, like campaign_expansion's routes (count=0 for every easy run).
     # Easy's count and mod modes' own (modes.json) come from mod_modes.curse_count.
@@ -52,7 +53,7 @@ def curse_count(run, rd):
     )
 
 
-def planned(run):
+def planned(run: Run):
     """The saved boss of this stretch, or None when there is none or it can no longer be met."""
     plan = run.get("next_boss")
     if (
@@ -77,7 +78,7 @@ def planned(run):
     return plan
 
 
-def fits(run, curses):
+def fits(run: Run, curses):
     """Whether saved boss curses still obey the rules routes() draws with (count, no repeats, persistent curses)."""
     from feedback_update import CLASHES, dedupe_curses, nonstackable_curses
 
@@ -94,7 +95,7 @@ def fits(run, curses):
     )
 
 
-def draw(run, opponent, rng, block, extra=()):
+def draw(run: Run, opponent, rng: Rng, block, extra=()):
     """The boss's curses, drawn as routes() draws them on the boss round. block is campaign's boss_curse_block."""
     import fallen_collectors
     from feedback_update import draw_curses
@@ -111,7 +112,7 @@ def draw(run, opponent, rng, block, extra=()):
     )
 
 
-def ensure_opponent(run, rng, choose, avoid=()):
+def ensure_opponent(run: Run, rng: Rng, choose, avoid=()):
     """On an ordinary round: the stretch's boss, rolled now when missing. choose is campaign's route_choices."""
     if not active(run):
         run.pop("next_boss", None)
@@ -136,7 +137,7 @@ def ensure_opponent(run, rng, choose, avoid=()):
     return plan
 
 
-def ensure_curses(run, rng, block):
+def ensure_curses(run: Run, rng: Rng, block) -> None:
     """On an ordinary round, after its routes: rolls the planned boss's curses, or settles the LVL 6 opening variant."""
     plan = planned(run)
     if not plan:
@@ -172,7 +173,7 @@ def ensure_curses(run, rng, block):
     plan["curses"] = draw(run, plan["opponent"], rng, block)
 
 
-def record(run):
+def record(run: Run) -> None:
     """On the boss round: the boss and curses routes() settled on (the plan, or a reroll's new boss)."""
     if not active(run) or not run.get("routes"):
         run.pop("next_boss", None)
@@ -186,7 +187,7 @@ def record(run):
     )
 
 
-def ensure(run, rng, choose, block):
+def ensure(run: Run, rng: Rng, choose, block):
     """Saves from before the preview (and any run that lost its plan) roll it on load. True when the run changed."""
     if (
         not active(run)

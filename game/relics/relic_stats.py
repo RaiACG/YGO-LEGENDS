@@ -19,7 +19,10 @@ Nothing here runs in a duel: the game's relics are read once by tools/build_andr
 mods' relics once per mod load (mod_hooks.relic_ui). Results are cached by the Lua text, so a changed relic is read again.
 """
 
-import hashlib, re
+import hashlib
+import re
+
+from game_types import Card, Run
 
 RACE = dict(
     WARRIOR=0x1,
@@ -271,7 +274,7 @@ _TOKEN = re.compile(
 )
 
 
-def _condition(expr, card):
+def _condition(expr, card: Card):
     """expr (a Lua boolean expression about `card`) as a condition tree; UNKNOWN for anything the duel must answer."""
     s = expr.strip()
     pos = [0]
@@ -622,7 +625,7 @@ def detect(lua):
     return _CACHE[h]
 
 
-def relic_lua(key, run=None):
+def relic_lua(key: str, run: Run | None = None):
     """The Lua the duel runs for one relic (passives.script with that relic alone), as the duel tags it."""
     import passives
 

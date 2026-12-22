@@ -15,7 +15,9 @@ a way to be Special Summoned, the game's own method for Blue-Eyes Radiance (appr
 costs are "if" blocks (cost_*), paid as the summon starts; "it" blocks (it_*) act on the summoned monster, and on the
 monster of a "When ... is Summoned" moment.
 """
+
 import game_path
+from game_types import Rng, Run
 
 RACE_CONST = {
     "Warrior": "RACE_WARRIOR",
@@ -61,18 +63,14 @@ def archetypes():
     if _edopro_archetypes is None:
         try:
             rows = json.loads(
-                (game_path.ROOT / "data/archetype-names.json").read_text(
-                    encoding="utf8"
-                )
+                (game_path.DATA / "archetype-names.json").read_text(encoding="utf8")
             )["archetypes"]
             _edopro_archetypes = {name: int(code) for code, name, _ in reversed(rows)}
         except (OSError, ValueError, KeyError):
             _edopro_archetypes = {}
     try:
         rows = json.loads(
-            (game_path.ROOT / "data/archetypes.json").read_text(
-                encoding="utf8"
-            )
+            (game_path.DATA / "archetypes.json").read_text(encoding="utf8")
         )["archetypes"]
     except (OSError, ValueError, KeyError):
         rows = []
@@ -95,9 +93,7 @@ def _game_archetypes():
         return [
             a["name"]
             for a in json.loads(
-                (game_path.ROOT / "data/archetypes.json").read_text(
-                    encoding="utf8"
-                )
+                (game_path.DATA / "archetypes.json").read_text(encoding="utf8")
             )["archetypes"]
             if a.get("name")
         ]
@@ -130,9 +126,7 @@ def card_codes():
         for name in ("era-cards", "custom-cards"):
             try:
                 for c in json.loads(
-                    (game_path.ROOT / f"data/{name}.json").read_text(
-                        encoding="utf8"
-                    )
+                    (game_path.DATA / f"{name}.json").read_text(encoding="utf8")
                 ):
                     _names.setdefault(c["name"], int(c["id"]))
             except (OSError, ValueError, KeyError, TypeError):
@@ -915,9 +909,7 @@ def _token_name(t):
         import json
 
         for row in json.loads(
-            (game_path.ROOT / "data/tokens.json").read_text(
-                encoding="utf8"
-            )
+            (game_path.DATA / "tokens.json").read_text(encoding="utf8")
         ):
             if row["id"] == t["token"]:
                 return row["name"]
@@ -1044,7 +1036,7 @@ def _check_token(block):
 
 # "negate the attack" needs an attack going on.
 ATTACK_WHENS = {"attack_declared", "direct_attack", "attack_targeted"}
-LIMITS = LIMITS + ("you_choose",)
+LIMITS = LIMITS + ("you_choose",)  # type: ignore[assignment]
 
 # ---- Blocks for 100 relic ideas -------------------------------------------------------------------------------------
 # User, Dec 12: "think of 100 creative relic ideas and see which would be doable with the existing relic maker blocks,
@@ -1281,11 +1273,11 @@ EVENT_AMOUNT = {
 }
 
 
-def _choice(block, key):
+def _choice(block, key: str):
     return block.get(key) or PARAM_CHOICES[key][0][0]
 
 
-def _it_group(when, me, op):
+def _it_group(when, me, op) -> str:
     """Lua: the group "it" is at that moment (procedures make their own)."""
     k = when["k"]
     p = me if when.get("side", "you") == "you" else op
@@ -1315,7 +1307,7 @@ IT_ATK = (
 )
 
 
-def _it_condition(block):
+def _it_condition(block) -> str:
     k = block["k"]
     pred = {
         "it_level_at_least": f"c:IsLevelAbove({block.get('n')})",
@@ -1493,9 +1485,7 @@ def card_blocks():
 
         try:
             data = json.loads(
-                (
-                    game_path.ROOT / "data/relic-card-blocks.json"
-                ).read_text(encoding="utf8")
+                (game_path.DATA / "relic-card-blocks.json").read_text(encoding="utf8")
             )
             _card_blocks = {
                 "do": set(data.get("acts", [])),
@@ -1555,7 +1545,7 @@ def _card_text(block, part):
     return act
 
 
-def _number(block, key, spec):
+def _number(block, key: str, spec):
     _, lo, hi = spec
     value = block.get(key)
     if (
@@ -1567,7 +1557,7 @@ def _number(block, key, spec):
     return int(value)
 
 
-def normalize(effects):
+def normalize(effects: list):
     """The effects with an empty "when" filled in as "always" (an effect without one is always active)."""
     if not isinstance(effects, list):
         return effects
@@ -1862,7 +1852,7 @@ def _condition(block, me, op):
     }.get(k)
 
 
-def _stat(code, value, who, flt, reset="RESET_EVENT+RESETS_STANDARD"):
+def _stat(code, value, who, flt, reset="RESET_EVENT+RESETS_STANDARD") -> str:
     return (
         f"local g=Duel.GetMatchingGroup(function(c) return c:IsFaceup() and {flt} end,{who},LOCATION_MZONE,0,nil) "
         f"for tc in g:Iter() do local x=Effect.CreateEffect(tc) x:SetType(EFFECT_TYPE_SINGLE) x:SetCode({code}) "
@@ -1870,7 +1860,7 @@ def _stat(code, value, who, flt, reset="RESET_EVENT+RESETS_STANDARD"):
     )
 
 
-def _choose(me, l1, l2, flt, hint, then):
+def _choose(me, l1, l2, flt, hint, then) -> str:
     """The owner picks 1 card matching flt (not a target) and `then` acts on it (g)."""
     return (
         f"do Duel.Hint(HINT_SELECTMSG,{me},{hint}) local g=Duel.SelectMatchingCard({me},function(c) return {flt} end,{me},{l1},{l2},1,1,nil) "
@@ -1890,7 +1880,7 @@ STATS = {
 }
 
 
-def _random(where_from, who, flt, then):
+def _random(where_from, who, flt, then) -> str:
     """Pick 1 random card matching flt in who's where_from and run `then` on it (sel)."""
     return (
         f"local g=Duel.GetMatchingGroup(function(c) return {flt} end,{who},{where_from},0,nil) "
@@ -2229,7 +2219,7 @@ def _action(block, me, op):
     )
 
 
-def _named(block, me, op):
+def _named(block, me, op) -> str:
     """One named card from one place to where "to" says (NAMED_TO). The owner picks the copy when there are several."""
     k, code = block["k"], card_code(block.get("card"))
     to, loc = block.get("to", NAMED_TO[k][0]), NAMED_FROM[k]
@@ -2426,7 +2416,7 @@ def _event_lines(when, me, op):
     raise ValueError(f"unknown trigger {k}")
 
 
-def check(effects):
+def check(effects: list):
     """Raises ValueError on a block that does not exist or has a wrong parameter."""
     effects = normalize(effects)
     if not isinstance(effects, list) or not effects:
@@ -2554,7 +2544,7 @@ def check(effects):
                 raise ValueError(f'"{sorted(bad)[0]}" does not work at that moment')
 
 
-def _always(b, conds, me, op):
+def _always(b, conds, me, op) -> str:
     k = b["k"]
     cond = f"e:SetCondition(function() return {' and '.join(conds) or 'true'} end) "
     flt = _monster_filter(b.get("monster"))
@@ -2782,7 +2772,7 @@ FORECAST_HOW = {
 FORECAST_STATS = {"it_gain_atk": (1, 0), "it_lose_atk": (-1, 0), "it_gain_def": (0, 1)}
 
 
-def _forecast(e, me, op):
+def _forecast(e, me, op) -> str:
     """Lua: Relic.Forecast for "When your ... monster is Summoned: it gains N ATK/DEF" (the hand's "On the field" stats,
     user Dec 14: these work with blocks, no code), inside the effect's own do-block so its once-per-turn/duel state counts.
     Only certain boosts: none behind a chance, coin or die, or a card condition."""
@@ -2863,7 +2853,7 @@ def _cost(b):
     raise ValueError(k)
 
 
-def _procedure(e, me, op):
+def _procedure(e, me, op) -> str:
     """A summon procedure (EFFECT_SPSUMMON_PROC) on each copy of the card, as approved_relic_effects.summon_proc does
     for Blue-Eyes Radiance: offered from the hand or Deck like any Special Summon, its costs chosen in the target and paid
     in the operation. With no free Monster Zone, a cost that can take a monster from the field takes one there first.
@@ -2956,7 +2946,7 @@ def campaign_effects(effects, when):
     return [e for e in normalize(effects or []) if e["when"]["k"] == when]
 
 
-def apply_campaign(effects, when, run, rng):
+def apply_campaign(effects, when, run: Run, rng: Rng) -> None:
     """Coins and healing of a relic's effects outside duels (mod_hooks.relic_moment)."""
     for e in campaign_effects(effects, when):
         chance = next((b["n"] for b in e.get("if", []) if b["k"] == "chance"), None)

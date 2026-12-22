@@ -17,7 +17,7 @@ tag_session = None
 preview_check = None
 
 
-def partial(result=None, persist=False, **patch):
+def partial(result=None, persist: bool = False, **patch):
     return json.dumps(
         dict(partial=True, persist=persist, result=result, **patch), ensure_ascii=False
     )
@@ -105,7 +105,7 @@ def state():
 UNREADABLE_RUN = "run-unreadable.json"
 
 
-def set_aside(path):
+def set_aside(path) -> None:
     try:
         if path.exists():
             text = path.read_bytes()[:8_000_000].decode("utf8", errors="replace")
@@ -166,7 +166,7 @@ def init_state(run_set_aside):
     return json.dumps(dict(**state(), result={"runSetAside": True}), ensure_ascii=False)
 
 
-def restartable(r, later=False):
+def restartable(r, later: bool = False):
     """A run can be restarted with R until its first duel ends: first loop, no duel won or lost yet. later=True (confirmed
     by the player): at any point of a run that is not over."""
     return (
@@ -310,7 +310,7 @@ def dispatch(raw):
 
         # Tag save slots (storage.tag_slots, user 2026-11-29): the run is written to the slot the host chose. A lobby is not a
         # run yet, so it never replaces what a slot holds. Runs from before slots (no slot) keep using tag-host.json.
-        def checkpoint():
+        def checkpoint() -> None:
             import time
 
             data = tag_session.checkpoint()

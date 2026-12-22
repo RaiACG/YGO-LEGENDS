@@ -19,7 +19,9 @@ shows the event's banners, bubbles, sounds and pictures. Their duel effects (lp,
 import json
 import random
 import traceback
+
 import game_path
+from game_types import Profile, Rng, Run
 
 ROOT = game_path.ROOT
 HINT = 3800000000000
@@ -57,7 +59,7 @@ def _read(name, default):
         return default
 
 
-def _problem(text):
+def _problem(text) -> None:
     import mod_hooks
 
     if text not in mod_hooks.problems:
@@ -101,7 +103,7 @@ def _var_spec(mod, name):
     )
 
 
-def var_value(run, mod, name, profile=None):
+def var_value(run: Run, mod, name, profile: Profile | None = None):
     spec, key = _var_spec(mod, name), f"{_mod_id(mod)}:{name}"
     if spec.get("keep"):
         if profile is None:
@@ -119,7 +121,7 @@ def var_value(run, mod, name, profile=None):
     )
 
 
-def change_vars(run, mod, specs):
+def change_vars(run: Run, mod, specs):
     """{"name", "set": n} or {"name", "add": n} (or a list): changes the mod's variables, kept within the declared min and
     max. Returns {name: new value}."""
     import storage
@@ -179,12 +181,12 @@ def _number(spec, value):
     return value == spec
 
 
-def _deck(run):
+def _deck(run: Run):
     pool = run.get("pool") or []
     return [pool[i] for i in run.get("selected") or [] if 0 <= i < len(pool)]
 
 
-def _achievement_done(ref, profile):
+def _achievement_done(ref, profile: Profile):
     import mod_hooks
 
     ref = str(ref)
@@ -198,7 +200,7 @@ def _achievement_done(ref, profile):
     )
 
 
-def holds(cond, run, mod=None):
+def holds(cond, run: Run, mod=None) -> bool:
     """The conditions mod_hooks._holds does not know: card, deck_card, coins, lp, deck_size, easy, counter, achievement,
     option, var. All must hold."""
     if not cond:
@@ -235,7 +237,7 @@ def holds(cond, run, mod=None):
                 else {"name": cond["counter"], "min": 1}
             )
             name = str(spec.get("name", ""))
-            value = int(profile.get("mod:" + name, 0) or 0) + int(
+            value = int(profile.get("mod:" + name, 0) or 0) + int(  # type: ignore[assignment]
                 (run.get("mod_counts") or {}).get(name, 0)
             )
             if not _number(
@@ -278,14 +280,14 @@ def holds(cond, run, mod=None):
 
 
 # ---- Rewards (item 12) ----------------------------------------------------------------------------------------------
-def _boss_round(run):
+def _boss_round(run: Run):
     import boss_preview
 
     rd = int(run.get("round", 0)) + (1 if run.get("stage") == "duel" else 0)
     return boss_preview.boss_round(run, rd)
 
 
-def _remove_card(run, cid):
+def _remove_card(run: Run, cid: int) -> bool:
     """Takes one copy of a card out of the card pool: a copy outside the deck first. The deck and the misprints keep
     pointing at the same cards (they hold pool indexes)."""
     pool = run.get("pool") or []
@@ -333,7 +335,7 @@ def _card_ids(values, mod="", where="a card"):
     return out
 
 
-def apply_rewards(run, do, rng=None, skip=(), mod="", traded=()):
+def apply_rewards(run: Run, do, rng: Rng | None = None, skip=(), mod="", traded=()):
     """Applies the reward keys of a "do" (event action or rule) to the run. Returns what the client shows:
     {"pack": id, "cards": [...]} for an opened pack, {"relic_choice": True} when a relic choice waits.
     """
@@ -449,7 +451,7 @@ def apply_rewards(run, do, rng=None, skip=(), mod="", traded=()):
     return out
 
 
-def trade_allowed(run, rule, index):
+def trade_allowed(run: Run, rule, index):
     """Can the card at this card pool index be handed over in a "trade_cards" ({"n", "up_to", "from": [ids], "kind":
     "monster" | "spell" | "trap", "from_deck": bool})? Deck cards only with from_deck.
     """
@@ -470,7 +472,7 @@ def trade_allowed(run, rule, index):
     return not kind or bool(ctype & {"monster": 1, "spell": 2, "trap": 4}.get(kind, 0))
 
 
-def _pay(run, do, picked):
+def _pay(run: Run, do, picked):
     """Takes what an action costs (COST_KEYS) after checking all of it, so a refused trade costs nothing. Returns the
     card ids handed over."""
     pay, pay_lp = max(0, int(do.get("pay") or 0)), max(0, int(do.get("pay_lp") or 0))
@@ -501,7 +503,7 @@ def _pay(run, do, picked):
     return traded
 
 
-def _remove_index(run, i):
+def _remove_index(run: Run, i) -> None:
     """One card out of the card pool by its index; the deck and the misprints keep pointing at the same cards."""
     run["pool"].pop(i)
     run["selected"] = [j - (j > i) for j in run.get("selected") or [] if j != i]
@@ -528,7 +530,7 @@ def _find(ref):
     return None, None
 
 
-def reward(run, value, rng=None):
+def reward(run: Run, value, rng: Rng | None = None):
     """mobile_backend 'mod-event': the reward of one action of a mod event or menu button."""
     if not run:
         raise ValueError("Start a run first.")
@@ -598,7 +600,7 @@ def reward(run, value, rng=None):
 
 
 # ---- More moments for run rules (item 13) ---------------------------------------------------------------------------
-def moment(run, when, rng=None, item=None):
+def moment(run: Run, when, rng: Rng | None = None, item=None) -> None:
     """Run rules (run.json "when") at the shop and route moments: shop_opened, shop_rerolled, item_bought, relic_bought,
     pack_bought, single_bought, pack_opened, shop_left, opponent_chosen. shop_left and opponent_chosen come once per
     encounter (a refused duel start does not give them twice)."""
@@ -640,7 +642,7 @@ def moment(run, when, rng=None, item=None):
         mod_hooks._code(rule, run, dict(ctx, when=when, item=item))
 
 
-def route_moment(run, when, rng=None):
+def route_moment(run: Run, when, rng: Rng | None = None) -> None:
     """campaign_expansion.prepare_duel: shop_left and opponent_chosen (run rules, mod relic blocks have no such moment)."""
     import mod_hooks
 
@@ -792,7 +794,7 @@ def event_lua(e, hint):
     )
 
 
-def duel_lua(run):
+def duel_lua(run: Run):
     """Lua of the in-duel events whose run conditions hold in this duel (mod_hooks.duel_lua -> passives.script)."""
     import content
     import mod_hooks
@@ -832,7 +834,7 @@ def duel_lua(run):
     return lines
 
 
-def check_events():
+def check_events() -> None:
     """Reports in-duel events that cannot be written (bad blocks or moments), once, at start (ui_content_json)."""
     for entry in events_files():
         for n, e in enumerate(entry.get("events") or []):
@@ -905,7 +907,7 @@ def curse_block(level):
     return {k for k, on in present.items() if not on}
 
 
-def boss_curses(run, curses):
+def boss_curses(run: Run, curses):
     """A boss duel's curses with the mods' fixed ones: forced from the Challenge Level up, the boss's own (bosses.json
     "curses"), and the ones an event or rule put on the next boss ("curse" reward)."""
     import content

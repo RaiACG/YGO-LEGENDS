@@ -7,6 +7,7 @@ half of what its pieces cost together.
 """
 
 import approved_relics as ar
+from game_types import Rng, Run
 
 # key, name, rules text, illustration (card name, or a custom image in data/relic-custom-art.json), pieces
 FUSED = [
@@ -577,14 +578,14 @@ for name,first in pairs({ConditionFilterMix=9,CheckMixGoal=9,SelectMix=12,CheckM
  if old then Fusion[name]=function(...) local a=table.pack(...) for i=first,a.n do a[i]=any(a[i]) end return old(table.unpack(a,1,a.n)) end end end end"""
 
 
-def have(artifacts, key):
+def have(artifacts, key: str):
     """Owned, or used up in a fused relic the run owns (Genetic Override holds Attribute Mutation and Unstable DNA)."""
     return key in artifacts or any(
         key in pieces and have(artifacts, fused) for fused, pieces in RECIPES.items()
     )
 
 
-def install(artifact, new=False):
+def install(artifact, new: bool = False) -> None:
     from content import ART_INFO, ARTIFACTS
 
     for key, name, text, art, pieces in FUSED:
@@ -602,13 +603,13 @@ def install(artifact, new=False):
         artifact(key, name, sum(price), text, art, effect, amount, tag)
 
 
-def includes(run, key):
+def includes(run: Run, key: str):
     """Whether a fused relic the run owns carries this piece's own effect (Jar of Greed's jars)."""
     owned = run.get("artifacts", []) + [run.get("mirror_copy")]
     return any(fused in owned and key in pieces for fused, pieces in INCLUDES.items())
 
 
-def absorbed(run, key):
+def absorbed(run: Run, key: str):
     """A piece whose every set this run already fused: it is not offered again."""
     owned = run.get("artifacts", [])
     sets = [fused for fused, pieces in RECIPES.items() if key in pieces]
@@ -624,7 +625,7 @@ def absorbed(run, key):
     return bool(sets) and all(closed(fused) for fused in sets)
 
 
-def fuse(run):
+def fuse(run: Run):
     """Fuse every complete set in the run's relics. Returns the fusions made, also queued for the shop animation."""
     made = []
     for key in ORDER:
@@ -683,14 +684,14 @@ def fuse(run):
             known = set(prof.get("fused_relics", []))
             new = {m["relic"] for m in made} - known
             if new:
-                prof["fused_relics"] = sorted(known | new)
+                prof["fused_relics"] = sorted(known | new)  # type: ignore[type-var]
                 storage.write(storage.ROOT / "profile.json", prof)
         except Exception:
             pass
     return made
 
 
-def greed_free_relic(run, rng):
+def greed_free_relic(run: Run, rng: Rng) -> None:
     """Jar of Greed: one relic in each shop visit costs 0, until it is bought; rerolls move it to the new stock."""
     if not ar.has(run, "jar_of_greed") or run.get("stage") != "shop":
         return
@@ -731,7 +732,7 @@ def unstable_races():
     return hex(_UNSTABLE_RACES)
 
 
-def effect(kind):
+def effect(kind: str):
     if not kind.startswith("fused_"):
         return None
     from approved_relic_effects import STRONGHOLD, event, phase, player_rule, stat
@@ -982,12 +983,11 @@ end"""
             )
         )
     if key == "final_message":
-        from artifact_effects import effect as base
-
         # Reworked (dev on Discord, 2026-11-28): Destiny Board goes from the Deck to the hand instead of the field, and the
         # pieces only cannot be targeted, so Heavy Storm and Harpie's Feather Duster destroy them again. No Dark Sanctuary.
         # Once per Duel, during either player's Standby Phase, with one in the Deck (user, 2026-12-21).
         from approved_relic_effects import standby_hand
+        from artifact_effects import effect as base
 
         search = standby_hand("c:IsCode(94212438)")
         return chr(10).join((search, base("destiny_untargetable", 0, "")))
@@ -1307,7 +1307,7 @@ if c then Duel.SSet(c:GetControler(),c) end""",
         # If the cards are not in the deck it shouldn't be able to add them to the hand"; nayeemhi: the trio clogged the hand).
         # The Duel no longer adds a missing trio card to the Deck (campaign_expansion).
         # Once per Duel, during either player's Standby Phase, with a trio card in the Deck that the hand lacks (user, 2026-12-21).
-        from approved_relic_effects import jin_trio, GATE_TRIO, standby_once
+        from approved_relic_effects import GATE_TRIO, jin_trio, standby_once
 
         trio = ",".join(map(str, GATE_TRIO))
         return (
@@ -1336,9 +1336,7 @@ do local function gate(c) return c:IsCode("""
 
         return my_pride_and_soul()
     if key == "guardians_armory":
-        return (
-            stat("EFFECT_UPDATE_ATTACK", 500, "#c:GetEquipGroup()>0")
-            + """
+        return stat("EFFECT_UPDATE_ATTACK", 500, "#c:GetEquipGroup()>0") + """
 do local pairs={{73544866,68427465},{10755153,95638658},{74367458,69243953},
                 {47150851,32022366},{9633505,95515060},{46037213,21900719}}
  local function protected(e,c)
@@ -1371,7 +1369,6 @@ do local pairs={{73544866,68427465},{10755153,95638658},{74367458,69243953},
   Duel.ShuffleDeck(0)
  end) Duel.RegisterEffect(s,0)
 end"""
-        )
     if key == "gadget_gadget":
         # Up to 2 Gadgets, as many as there are free zones; the Stronghold is added even when no Gadget can come out.
         gadget = "function(c,e,p) return c:IsMonster() and c:IsSetCard(SET_GADGET) and c:IsCanBeSpecialSummoned(e,0,p,false,false) end"
@@ -1405,10 +1402,10 @@ def _harpie_call_and_dragon():
     """
     # The Pet Dragon: once per Duel, during either player's Standby Phase (user, 2026-12-19; Discord Dec 18, a Tag partner's Deck).
     from approved_relic_effects import (
-        effect as approved,
         HARPIES_PET_DRAGON,
         standby_once,
     )
+    from approved_relic_effects import effect as approved
 
     return (
         "\n"
@@ -1437,7 +1434,7 @@ def _metalmorph_monsters():
     )
 
 
-def nov29(key):
+def nov29(key: str):
     """The fused relics the user picked on 2026-11-29 (their own effects); None for every other key."""
     from approved_relic_effects import each_card, event, phase, stat
     from artifact_effects import effect as base
@@ -1638,7 +1635,7 @@ e:SetTarget(function(e,c) return c:IsFaceup() and c:IsType(TYPE_FIELD) end) e:Se
     return None
 
 
-def dec8(key):
+def dec8(key: str):
     """Rex Raptor's fused relics (user, 2026-12-08). The second attack and the GY copy are Stampede's and Mimicry's own code
     (variant_relics.py); Perfect Adaptation copies onto every Reptile you control and keeps it while they stay face-up.
     """

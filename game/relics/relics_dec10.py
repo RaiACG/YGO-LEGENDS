@@ -72,7 +72,7 @@ FUSED = [
 FUSED_KEYS = frozenset(k for k, *_ in FUSED)
 
 
-def doomsday_clock():
+def doomsday_clock() -> str:
     """The strike is Ominous Clock's (start of the opponent's Standby Phase, once per turn). The block is Fire Extinguisher's
     EFFECT_CHANGE_DAMAGE, for any effect damage as the text says (not only activated effects): the blocked amount is
     stored and added to the next strike. A strike that deals no damage (the opponent stops it) does not raise the clock. passives.py
@@ -100,7 +100,7 @@ PARTS = {
 }
 
 
-def fused(key):
+def fused(key: str):
     if key == "doomsday_clock":
         return doomsday_clock()
     if key in PARTS:

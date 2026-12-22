@@ -19,7 +19,9 @@ game's own behaviour.
 
 import json
 import re
+
 import game_path
+from game_types import Run
 
 ROOT = game_path.ROOT
 MODE_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{1,39}$")
@@ -75,7 +77,7 @@ NORMAL = dict(
 _data = None
 
 
-def _problem(text):
+def _problem(text) -> None:
     import mod_hooks
 
     if text not in mod_hooks.problems:
@@ -363,7 +365,7 @@ def easy_description(t):
     return " ".join(parts)
 
 
-def content_loaded():
+def content_loaded() -> None:
     """Sets easy_mode.py's and endless.py's numbers from the mods' tuning."""
     d = data()
     import easy_mode
@@ -415,7 +417,7 @@ def content_loaded():
 
 
 # ---- The run's mode ---------------------------------------------------------------------------------------------------
-def mode_of(run):
+def mode_of(run: Run):
     return (run or {}).get("mode") or ("easy" if (run or {}).get("easy") else "normal")
 
 
@@ -428,7 +430,7 @@ def modes():
     return data()["modes"]
 
 
-def setting(run, key):
+def setting(run: Run, key: str):
     """One setting of the run's mode: a mod mode's own value, Easy's tuning, or the game's."""
     m = spec(run)
     if m:
@@ -449,7 +451,7 @@ def setting(run, key):
     return NORMAL[key]
 
 
-def matches(cond, run):
+def matches(cond, run: Run) -> bool:
     """The rule condition {"mode": "id" | ["id", ...]}: "normal", "easy" or a mod mode's id."""
     wanted = cond if isinstance(cond, list) else [cond]
     return mode_of(run) in [str(w) for w in wanted]
@@ -484,7 +486,7 @@ def _resolve_card(g, ref, where):
     return card["id"]
 
 
-def start(r, mode, g, fits=lambda run, cid: True, fixed=False):
+def start(r, mode, g, fits=lambda run, cid: True, fixed: bool = False):
     """new_run, before mod rules: a mod mode's starting LP, coins, relics and cards (cards join the pool, and the deck while
     it has room for another copy, like Easy's removal cards)."""
     m = spec(mode)
@@ -521,14 +523,14 @@ def start(r, mode, g, fits=lambda run, cid: True, fixed=False):
 
 
 # ---- What the mode changes in a run ------------------------------------------------------------------------------------
-def after_duel_heal(run, boss):
+def after_duel_heal(run: Run, boss):
     """LP healed after a won duel before relics (campaign finish_duel): a boss's 2,000, or the mode's heal after every duel."""
     return max(
         int(setting(run, "boss_heal")) if boss else 0, int(setting(run, "heal") or 0)
     )
 
 
-def coin_bonus(run):
+def coin_bonus(run: Run):
     """Payout lines of a mod mode's coin bonus (Easy has its own line: easy_mode.BONUS_LINE)."""
     m = spec(run)
     if not m or not m.get("coin_bonus"):
@@ -536,7 +538,7 @@ def coin_bonus(run):
     return [(m["name"], int(m["coin_bonus"]))]
 
 
-def curse_count(run, default, rd=None):
+def curse_count(run: Run, default, rd=None):
     """How many curses a boss brings: the game's count, or the mode's ("curses": n, or a list for the 1st, 2nd and 3rd
     boss). Endless loops add their curses per loop to a mode's count above 0."""
     value = setting(run, "curses")
@@ -563,14 +565,14 @@ def curse_count(run, default, rd=None):
     return int(n) + loop_curses(run)
 
 
-def loop_curses(run):
+def loop_curses(run: Run):
     """The curses Endless loops add to each boss (3 per loop, or endless.curses_per_loop of a mod)."""
     import endless
 
     return getattr(endless, "CURSES_PER_LOOP", 3) * int(run.get("loop", 0) or 0)
 
 
-def suppress(run):
+def suppress(run: Run):
     """challenge_levels.suppress: a run whose mode brings no curses (Easy by default) has none, old saves too."""
     if not run or curse_count(run, 1) != 0:
         return run
@@ -582,24 +584,24 @@ def suppress(run):
     return run
 
 
-def skip_shadow(run):
+def skip_shadow(run: Run):
     return bool(setting(run, "skip_shadow"))
 
 
-def no_progress(run):
+def no_progress(run: Run):
     """True when the run earns no achievements or unlocks (Easy unless tuned, a mod mode with "unlocks": false)."""
     import run_timeline  # a run timeline with "unlocks": false
 
     return not setting(run, "unlocks") or run_timeline.no_progress(run)
 
 
-def endless_allowed(run):
+def endless_allowed(run: Run):
     import run_timeline  # a run timeline with "endless": false
 
     return bool(setting(run, "endless")) and run_timeline.endless_allowed(run)
 
 
-def count_run(run, won):
+def count_run(run: Run, won) -> None:
     """mod_hooks.run_ended: every mod mode counts its runs and wins (profile "mod:mode_<id>_runs" / "_wins")."""
     m = spec(run)
     if not m:
@@ -609,7 +611,7 @@ def count_run(run, won):
         counts[name] = counts.get(name, 0) + 1
 
 
-def counters_only(run, won):
+def counters_only(run: Run, won) -> None:
     """update_profile of a run that earns no achievements: a mod mode's own counters (and its mods' run_won / run_lost
     counters) still go into the profile, so the mode's own achievements can count them. Easy runs touch nothing.
     """
@@ -624,7 +626,7 @@ def counters_only(run, won):
     storage.write(storage.ROOT / "profile.json", p)
 
 
-def fixed_order(run):
+def fixed_order(run: Run):
     """True when the mode names this duel's opponent ("order"): route_choices then offers no others."""
     m = spec(run)
     if not m or not m.get("order"):
@@ -633,7 +635,7 @@ def fixed_order(run):
     return rd < len(m["order"]) and m["order"][rd] is not None
 
 
-def route_override(run, choices, boss):
+def route_override(run: Run, choices, boss):
     """mod_hooks.route_override: the mode's "duels" (run.json's format) and "order" (one opponent per duel)."""
     m = spec(run)
     if not m:
@@ -654,7 +656,7 @@ def route_override(run, choices, boss):
 
 
 # ---- Rules, blocks and achievements (mod_hooks._rule_files, _level_blocks, duel_lua) --------------------------------
-def add_rules(rules):
+def add_rules(rules) -> None:
     """Called at the end of mod_hooks._rule_files: each mode's rules (with "if": {"mode": id}) and achievements join the
     mods' own; a mode's player blocks with shop or after-duel effects turn on mod_hooks.LEVEL_PASSIVES.
     """
@@ -673,12 +675,12 @@ def add_rules(rules):
             mod_hooks.LEVEL_PASSIVES = True
 
 
-def player_blocks(run):
+def player_blocks(run: Run):
     m = spec(run)
     return [m["blocks"]] if m and m.get("blocks") else []
 
 
-def duel_lua(run):
+def duel_lua(run: Run):
     m = spec(run)
     if not m:
         return []
@@ -696,7 +698,7 @@ def duel_lua(run):
 
 
 # ---- The interface ------------------------------------------------------------------------------------------------------
-def modifier_rows(run):
+def modifier_rows(run: Run):
     """challenge_levels.active_modifiers: a mod mode's row beside the curses and levels."""
     m = spec(run)
     return (

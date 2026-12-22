@@ -2,7 +2,9 @@
 
 import json
 from copy import deepcopy
+
 import game_path
+from game_types import Run
 
 ROOT = game_path.ROOT
 import content
@@ -10,9 +12,9 @@ from deck_files import read
 
 CHAMPION = read(
     "world-champion-2004",
-    json.loads((ROOT / "data/champion.json").read_text(encoding="utf8")),
+    json.loads((game_path.DATA / "champion.json").read_text(encoding="utf8")),
 )
-LOOP = json.loads((ROOT / "data/tuning.json").read_text(encoding="utf8")).get(
+LOOP = json.loads((game_path.DATA / "tuning.json").read_text(encoding="utf8")).get(
     "loops", {"attack": 100, "defense": 100, "lp": 2000}
 )
 OBELISK_ID = next(
@@ -25,7 +27,7 @@ OBELISK_ID = next(
 )
 
 
-def encore_record(run):
+def encore_record(run: Run):
     if run.get("encore_opponent") == OBELISK_ID and OBELISK_ID is not None:
         return content.opponent_record(
             0, OBELISK_ID, loop=max(1, int(run.get("loop", 0)))
@@ -33,7 +35,7 @@ def encore_record(run):
     return CHAMPION
 
 
-def challenge(g, run):
+def challenge(g, run: Run):
     # A mod mode with "endless": false ends at its last duel (modes.json, mod_modes.py).
     if not __import__("mod_modes").endless_allowed(run):
         raise ValueError("This mode has no Endless Mode.")
@@ -78,12 +80,12 @@ CURSES_PER_LOOP = 3
 FINAL_TEXT = "You conquered the final loop."
 
 
-def final_loop(run):
+def final_loop(run: Run):
     """Whether the run is in the final loop (run['loop'] counts from 0; players see loop+1)."""
     return int(run.get("loop", 0) or 0) + 1 >= FINAL_LOOP
 
 
-def mark_final(run):
+def mark_final(run: Run) -> None:
     """Flags a run whose final loop challenger is beaten, so the end screen offers no further loop."""
     if (
         run.get("stage") == "complete"
@@ -97,7 +99,7 @@ def mark_final(run):
         run.pop("final_loop", None)
 
 
-def next_loop(g, run):
+def next_loop(g, run: Run):
     if run["stage"] != "complete" or not run.get("encore_won"):
         raise ValueError("Defeat the loop challenger to begin another loop.")
     if final_loop(run):

@@ -3,6 +3,8 @@
 from collections import defaultdict
 from functools import lru_cache
 
+from game_types import Profile
+
 
 @lru_cache(maxsize=128)
 def group_odds(groups):
@@ -41,7 +43,7 @@ def group_odds(groups):
     )
 
 
-def inspect_pack(pid, profile):
+def inspect_pack(pid, profile: Profile):
     import campaign as g
     import card_rarity
     import content
@@ -102,7 +104,7 @@ def inspect_pack(pid, profile):
         card_rarity.premium_weights(p, list(rare.values()), overrides) if rare else None
     )
 
-    def effective_weight(pool, identity, apply_override=False):
+    def effective_weight(pool, identity, apply_override: bool = False):
         cid = pool[identity]
         weight = card_rarity.weight(cid)
         if apply_override:

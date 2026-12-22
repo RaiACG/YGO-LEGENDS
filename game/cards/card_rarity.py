@@ -1,16 +1,20 @@
 """Shared rarity weighting; ordinary Rare/Common relative weights stay unchanged."""
 
 import json
+
 import game_path
+from game_types import Rng
 
 ROOT = game_path.ROOT
 ULTRA = set(
-    json.loads((ROOT / "data/champion-ultra.json").read_text(encoding="utf8"))["cards"]
+    json.loads((game_path.DATA / "champion-ultra.json").read_text(encoding="utf8"))[
+        "cards"
+    ]
 )
 ULTRA.update(
     int(cid)
     for cid, limit in json.loads(
-        (ROOT / "data/collector-banlist.json").read_text(encoding="utf8")
+        (game_path.DATA / "collector-banlist.json").read_text(encoding="utf8")
     )["limits"].items()
     if limit == 1
 )
@@ -28,20 +32,18 @@ EXODIA_WEIGHT = 1.5
 MOD_WEIGHTS = {}
 
 
-def weight(cid):
+def weight(cid: int):
     w = (
         ANCIENT_TREASURE_WEIGHT
         if cid == 190000050
-        else ULTRA_WEIGHT
-        if cid in ULTRA
-        else 1.0
+        else ULTRA_WEIGHT if cid in ULTRA else 1.0
     )
     if cid in EXODIA_IDS:
         w *= EXODIA_WEIGHT
     return w * MOD_WEIGHTS[cid] if MOD_WEIGHTS and cid in MOD_WEIGHTS else w
 
 
-def choose(pool, rng, overrides=None):
+def choose(pool, rng: Rng, overrides=None):
     overrides = overrides or {}
     return rng.choices(
         pool,
@@ -53,7 +55,7 @@ def choose(pool, rng, overrides=None):
     )[0]
 
 
-def sample(pool, count, rng):
+def sample(pool, count: int, rng: Rng):
     remaining = list(pool)
     out = []
     for _ in range(min(count, len(remaining))):
@@ -96,7 +98,7 @@ def premium_weights(pack, pool, overrides=None):
     return out if sum(out.values()) > 0 else None
 
 
-def choose_premium(pool, rng, pack):
+def choose_premium(pool, rng: Rng, pack):
     """The rare slot: real pull rates when the pack has them, else card weights as before."""
     chances = premium_weights(pack, pool, pack.get("rarity_weights"))
     if chances is None:

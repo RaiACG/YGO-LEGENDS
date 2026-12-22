@@ -1,5 +1,7 @@
 """Distinct starting relics for alternate character playstyles."""
 
+from game_types import Run
+
 ROWS = [
     (
         "chitin_carapace",
@@ -208,7 +210,7 @@ FIELD_TYPES = {
 }  # Jurassic World
 
 
-def second_attack(race="RACE_DINOSAUR"):
+def second_attack(race="RACE_DINOSAUR") -> str:
     """Stampede (and Pack of Tyrants): once per turn, the attacker that destroyed an opponent's monster by battle attacks again,
     with Duel.ChainAttack as cards that "can make a second attack in a row" do (Titan's Charge's pattern). The turn is spent
     only when it happens."""
@@ -289,12 +291,12 @@ Duel.RegisterEffect(e,0) end"""
     )
 
 
-def install(artifact):
+def install(artifact) -> None:
     for key, name, price, text, art, filter in ROWS:
         artifact(key, name, price, text, art, "variant_" + key, 0, "offense", filter)
 
 
-def effect(kind):
+def effect(kind: str):
     if not kind.startswith("variant_"):
         return None
     from approved_relic_effects import event, stat
@@ -484,7 +486,7 @@ e:SetOperation(function(e) e:Reset() local tc=Duel.CreateToken(0,PARACIDE) Duel.
     return None
 
 
-def coins(run, events):
+def coins(run: Run, events: list):
     # Each owned copy emits a hint for each genuine Fusion Summon, not revival.
     import approved_relics
 

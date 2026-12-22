@@ -2,7 +2,9 @@
 
 import copy
 from collections import Counter
+
 import game_path
+from game_types import Rng, Run
 
 
 def sanitize(rows):
@@ -55,9 +57,7 @@ def candidates():
     import json
 
     rows = json.loads(
-        (game_path.ROOT / "data/fallen-collectors.json").read_text(
-            encoding="utf8"
-        )
+        (game_path.DATA / "fallen-collectors.json").read_text(encoding="utf8")
     )["opponents"]
     identities = {row["id"]: row["opponent_id"] for row in rows}
     return [
@@ -66,7 +66,7 @@ def candidates():
     ]
 
 
-def add_route(run, rng):
+def add_route(run: Run, rng: Rng) -> None:
     run.pop("fallen_routes", None)
     if not run.get("loop") or run.get("encore_active"):
         return
@@ -79,7 +79,7 @@ def add_route(run, rng):
         run["fallen_routes"] = selected
 
 
-def opponent(run, cid=None):
+def opponent(run: Run, cid: int | None = None):
     if not run.get("loop") or run.get("encore_active"):
         return None
     return run.get("fallen_routes", {}).get(

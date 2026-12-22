@@ -1,5 +1,7 @@
 """Shared rules for the desktop usability and challenge-six update."""
 
+from game_types import Rng, Run
+
 RACE_VALUES = dict(
     zip(
         [
@@ -62,7 +64,7 @@ def nonstackable_curses(challenge_level=0):
     return keys
 
 
-def dedupe_curses(curses, challenge_level=0, per_encounter=False):
+def dedupe_curses(curses, challenge_level=0, per_encounter: bool = False):
     unique = nonstackable_curses(challenge_level)
     if per_encounter:
         unique.add("mercy")
@@ -107,7 +109,12 @@ CLASHES = {
 
 
 def draw_curses(
-    rng, count, challenge_level=0, existing=(), distinct=False, excluded=()
+    rng: Rng,
+    count: int,
+    challenge_level=0,
+    existing=(),
+    distinct: bool = False,
+    excluded=(),
 ):
     # Curses a mod removes are never drawn (mod_hooks.REMOVED_CURSES); mod curses are in CURSES like the game's.
     import mod_hooks
@@ -155,7 +162,7 @@ def draw_curses(
     return out
 
 
-def require_type_choice(run):
+def require_type_choice(run: Run):
     if (
         run.get("challenge_level") != -1
         and "dna_rewrite" in run.get("artifacts", [])
@@ -164,7 +171,7 @@ def require_type_choice(run):
         raise ValueError("Choose a monster Type for DNA Rewrite first.")
 
 
-def choose_type(run, value):
+def choose_type(run: Run, value):
     if (
         "dna_rewrite" not in run.get("artifacts", [])
         or run.get("monster_type") in RACE_VALUES
@@ -175,7 +182,7 @@ def choose_type(run, value):
     run["monster_type"] = value
 
 
-def type_script(run):
+def type_script(run: Run) -> str:
     if (
         "dna_rewrite" not in run.get("artifacts", [])
         or run.get("monster_type") not in RACE_VALUES
@@ -186,7 +193,7 @@ e:SetTargetRange(LOCATION_ALL,0) e:SetTarget(function(e,c) return c:IsMonster() 
 e:SetValue({RACE_VALUES[run["monster_type"]]}) Duel.RegisterEffect(e,0) end"""
 
 
-def opponent_relic(run):
+def opponent_relic(run: Run):
     if run.get("challenge_level", 0) < 5:
         return None
     if run.get("opponent_relic") and "opponent_cards" not in run:
@@ -252,7 +259,7 @@ def opponent_relic(run):
     return mapping.get(races.most_common(1)[0][0] if races else "", "sword")
 
 
-def opponent_script(run):
+def opponent_script(run: Run) -> str:
     key = opponent_relic(run)
     if not key:
         return ""

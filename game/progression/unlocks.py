@@ -3,18 +3,20 @@
 The compatibility helpers remain shared by drafting, shops and old saves.
 """
 
+from game_types import Card, Profile, Run
+
 PACK_RULES = {}
 CARD_RULES = {}
 
 
-def available(kind, key, p=None):
+def available(kind: str, key: str, p=None):
     # Packs (and other things) a mod locks behind an achievement (mod_unlocks.py).
     import mod_unlocks
 
     return mod_unlocks.available(kind, key, p) if mod_unlocks.LOCKS else True
 
 
-def card_allowed(card, p=None):
+def card_allowed(card: Card, p=None) -> bool:
     return True
 
 
@@ -35,6 +37,6 @@ def entries():
     return iter(())
 
 
-def award(profile, run, opponent=None):
+def award(profile: Profile, run: Run, opponent=None) -> None:
     # Old collection unlock receipts are obsolete, not new achievement rewards.
     run["content_unlocks_earned"] = []

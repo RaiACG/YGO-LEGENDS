@@ -1,23 +1,21 @@
 """Alternate loadouts share character identity, progress, and booster pools."""
 
 import json
+
 import game_path
+from game_types import Profile
 
 DATA = json.loads(
-    (game_path.ROOT / "data/character-variants.json").read_text(
-        encoding="utf8"
-    )
+    (game_path.DATA / "character-variants.json").read_text(encoding="utf8")
 )
 VARIANTS = DATA["variants"]
 # Main loadout names, shown instead of "Standard" (user, 2026-11-27).
 MAIN_NAMES = json.loads(
-    (game_path.ROOT / "data/loadout-names.json").read_text(
-        encoding="utf8"
-    )
+    (game_path.DATA / "loadout-names.json").read_text(encoding="utf8")
 )["names"]
 
 
-def install(characters):
+def install(characters) -> None:
     for index, name in MAIN_NAMES.items():
         characters[int(index)]["loadout_name"] = name
     # Pegasus's Ritual loadout is now standard; his alternate is the Toon build.
@@ -43,7 +41,7 @@ def install(characters):
         c["alternate"].pop("pack_additions", None)
 
 
-def unlocked(profile, index):
+def unlocked(profile: Profile, index: int):
     # Testing Code "alteregos" (debug): every alternate variant is unlocked.
     if profile.get("variants_unlocked"):
         return True
@@ -73,7 +71,7 @@ def loadout_count(c):
     return (2 if c.get("alternate") or extra else 1) + extra
 
 
-def extra_unlocked(profile, index, row):
+def extra_unlocked(profile: Profile, index, row):
     # A mod loadout with "unlock" opens with an achievement instead of a Challenge Level (mod_unlocks.py).
     if row.get("unlock"):
         import mod_unlocks
@@ -109,7 +107,7 @@ def own_more(c, row):
     )
 
 
-def loadout(characters, index, variant, profile):
+def loadout(characters, index: int, variant, profile: Profile):
     c = characters[index]
     if (
         not isinstance(variant, int)

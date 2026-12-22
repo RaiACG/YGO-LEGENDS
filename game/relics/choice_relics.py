@@ -10,6 +10,7 @@ import random
 import approved_relics as ar
 import archetype_relics
 import game_path
+from game_types import Rng, Run
 
 ANCIENT_TREASURE = 190000050  # The 50-coin card stays exclusive to the All Spells pack.
 VERY_RARE = ("almighty", "the_creator", "dimensional_rift")
@@ -21,14 +22,12 @@ WEIGHTED = {
 
 
 def archetypes():
-    return json.loads(
-        (game_path.ROOT / "data/archetypes.json").read_text(
-            encoding="utf8"
-        )
-    )["archetypes"]
+    return json.loads((game_path.DATA / "archetypes.json").read_text(encoding="utf8"))[
+        "archetypes"
+    ]
 
 
-def relic_pool(run, exclude=()):
+def relic_pool(run: Run, exclude=()):
     """Regular relics a Relic Picker may offer: shop-eligible, unowned, and never another choice relic. Very rare relics are as likely as any other here."""
     import cursed_relics
     from campaign_expansion import shop_relic_eligible
@@ -49,7 +48,7 @@ def relic_pool(run, exclude=()):
     ]
 
 
-def _offer(run, rng, exclude=()):
+def _offer(run: Run, rng: Rng, exclude=()) -> None:
     pool = relic_pool(run, exclude)
     run["relic_offer"] = (
         {
@@ -63,13 +62,13 @@ def _offer(run, rng, exclude=()):
         run["relic_picks"] = 0
 
 
-def queue_relic_pick(run, rng=random):
+def queue_relic_pick(run: Run, rng: Rng = random) -> None:
     run["relic_picks"] = run.get("relic_picks", 0) + 1
     if not run.get("relic_offer"):
         _offer(run, rng)
 
 
-def relic_gained(run, key, rng=random):
+def relic_gained(run: Run, key: str, rng: Rng = random) -> None:
     """A relic gained while a Relic Picker offer waits leaves the offer, and another unowned relic takes its place (Discord,
     Dec 12: Relic Picker bought together with another relic still offered that relic, a second Millennium Eye). The offer is
     drawn when the Picker is acquired, before the rest of the same purchase."""
@@ -87,7 +86,7 @@ def relic_gained(run, key, rng=random):
         _offer(run, rng)
 
 
-def choose_relic(run, key, rng=random):
+def choose_relic(run: Run, key: str, rng: Rng = random):
     import campaign as g
 
     offer = run.get("relic_offer")
@@ -103,7 +102,7 @@ def choose_relic(run, key, rng=random):
     return key
 
 
-def reroll_relic(run, rng=random):
+def reroll_relic(run: Run, rng: Rng = random):
     offer = run.get("relic_offer")
     if not offer or offer["rerolls_left"] <= 0:
         raise ValueError("No Relic Picker reroll remains.")
@@ -118,7 +117,7 @@ def reroll_relic(run, rng=random):
         run["relic_offer"]["rerolls_left"] = offer["rerolls_left"]
 
 
-def pick_card(run, cid):
+def pick_card(run: Run, cid: int):
     import campaign as g
 
     cid = int(cid)
@@ -135,7 +134,7 @@ def pick_card(run, cid):
     return cid
 
 
-def change_name(run, setcode):
+def change_name(run: Run, setcode):
     setcode = int(setcode)
     if run.get("name_change_picks", 0) <= 0:
         raise ValueError("No Name Changer choice is waiting.")
@@ -149,11 +148,11 @@ def change_name(run, setcode):
     return setcode
 
 
-def queue_weight_pick(run, key):
+def queue_weight_pick(run: Run, key: str) -> None:
     run.setdefault("weight_picks", []).append(key)
 
 
-def choose_weight(run, face):
+def choose_weight(run: Run, face):
     face = int(face)
     if not run.get("weight_picks"):
         raise ValueError("No weighted relic choice is waiting.")
@@ -165,13 +164,13 @@ def choose_weight(run, face):
     return face
 
 
-def clear_weight(run, key):
+def clear_weight(run: Run, key: str) -> None:
     run.pop(WEIGHTED[key][0], None)
     if key in run.get("weight_picks", []):
         run["weight_picks"].remove(key)
 
 
-def start_choices(run, rng=random):
+def start_choices(run: Run, rng: Rng = random) -> None:
     """Choice relics a run starts with (a mod's loadout, a random starting relic) ask for their pick like bought ones
     (campaign_expansion.acquire_relic). They sat unused before, and in Tag a starting Relic Picker softlocked the first shop
     (KooriJoufu on Discord, Dec 14). Relic Picker and Card Picker are used up by the pick.
@@ -193,7 +192,7 @@ def start_choices(run, rng=random):
             queue_weight_pick(run, key)
 
 
-def drop_pick(run, key):
+def drop_pick(run: Run, key: str) -> None:
     """Tag: a Name Changer or weighted relic both players start with is kept once, and only the host chooses for it."""
     if key == "name_changer":
         run["name_change_picks"] = max(0, run.get("name_change_picks", 0) - 1)
@@ -201,7 +200,7 @@ def drop_pick(run, key):
         run["weight_picks"].remove(key)
 
 
-def redraw_offer(run, rng=random):
+def redraw_offer(run: Run, rng: Rng = random) -> None:
     """Draws a waiting Relic Picker offer again, keeping its rerolls (Tag: once both players' starting relics are known).
     A mod's fixed relic choice (mod_events "relic_choice", which has a title) is kept.
     """
@@ -213,7 +212,7 @@ def redraw_offer(run, rng=random):
         run["relic_offer"]["rerolls_left"] = offer["rerolls_left"]
 
 
-def pending(run):
+def pending(run: Run):
     """A Relic Picker, Card Picker, Name Changer or weighted relic pick still waits (choice-relics-ui.js pendingRelicChoice)."""
     return run.get("challenge_level") != -1 and bool(
         (run.get("relic_offer") or {}).get("options")
@@ -223,7 +222,7 @@ def pending(run):
     )
 
 
-def weight_script(run):
+def weight_script(run: Run):
     lines = []
     for key, (field, kind, _, share) in WEIGHTED.items():
         if ar.has(run, key) and run.get(field) is not None:

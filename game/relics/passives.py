@@ -2,6 +2,7 @@
 
 from artifact_effects import effect as expanded_effect
 from content import ART_INFO
+from game_types import Run
 
 RACES = {
     "Warrior": "RACE_WARRIOR",
@@ -27,7 +28,7 @@ RACES = {
 }
 
 
-def _copycat_stats(run):
+def _copycat_stats(run: Run):
     # Copycat Mirror (relics_dec10_b) runs the relic it copies as well (script() below); the CPU's stat forecasts see it too,
     # as Magic Mirror's copy (CPU sees the new relics, Dec 12).
     copy = run.get("mirror_copy")
@@ -42,7 +43,7 @@ def _copycat_stats(run):
     return [dict(ART_INFO[copy], key="copycat_mirror")]
 
 
-def ai_modifiers(run):
+def ai_modifiers(run: Run):
     from approved_relics import duel_run
 
     run = duel_run(run)
@@ -109,7 +110,7 @@ def ai_modifiers(run):
 RELIC_LUA = {}
 
 
-def script(run, telemetry=True):
+def script(run: Run, telemetry: bool = True):
     from approved_relics import duel_run
 
     run = duel_run(run)
@@ -154,14 +155,14 @@ end""")
     from approved_relic_effects import (
         battle_rules,
         effect_reverser,
+        hand_limit_value,
         hand_limiter,
         miller,
         no_specials,
         ominous_clock,
         relic_hand_limit,
-        shield_breaker,
         relic_hand_limit_change,
-        hand_limit_value,
+        shield_breaker,
     )
     from approved_relics import has
 
@@ -187,7 +188,7 @@ local t=r:Clone() t:SetCode(EFFECT_CHANGE_ATTRIBUTE) t:SetValue({attribute}) if 
     surgery = []
     current_relic = None
 
-    def feedback(text):
+    def feedback(text: str):
         if current_relic is None:
             return text
         import re
@@ -237,7 +238,7 @@ local t=r:Clone() t:SetCode(EFFECT_CHANGE_ATTRIBUTE) t:SetValue({attribute}) if 
         )
         return text
 
-    def stat(code, value, condition="true", enemy=False):
+    def stat(code, value, condition="true", enemy: bool = False) -> None:
         lines.append(f"""do local e=Effect.GlobalEffect()
 e:SetType(EFFECT_TYPE_FIELD)
 e:SetCode({code})
@@ -246,7 +247,7 @@ e:SetTarget(function(e,c) return {condition} end)
 e:SetValue({value})
 Duel.RegisterEffect(e,0) end""")
 
-    def event(code, operation):
+    def event(code, operation) -> None:
         events.setdefault(code, []).append(feedback(operation))
 
     # Copycat Mirror (relics_dec10_b): its own effect, then once more as the relic it copies (Magic Mirror's copy field;
@@ -679,7 +680,7 @@ def duel_rules(source):
     ]
 
 
-def acts_in_duel(key):
+def acts_in_duel(key: str):
     """Whether a relic changes a duel, not just shops, coins or the deck editor."""
     if ART_INFO[key]["effect"] in ("opening", "enemy_lp", "glass") or key in (
         "cursed_loaded_purse",
@@ -692,7 +693,7 @@ def acts_in_duel(key):
     ) != duel_rules(script(plain, telemetry=False))
 
 
-def mirror_relics(run):
+def mirror_relics(run: Run):
     """Relics Relic Mirror gives the opponent this duel. Sealed relics have nothing to copy."""
     if "relic_mirror" not in run.get("curses", []):
         return []
@@ -737,7 +738,7 @@ def mirror_relics(run):
     return rng.sample(usable, min(2, len(usable)))
 
 
-def mirrored_script(run):
+def mirrored_script(run: Run):
     from approved_relics import mirror_view
 
     view = mirror_view(run)
@@ -840,7 +841,7 @@ def _keep_computed_players(src, slots):
     return "".join(out)
 
 
-def multiplayer_script(run, side):
+def multiplayer_script(run: Run, side):
     """Apply the same relic rules to either human, with independent once-only effects."""
     if side not in (0, 1):
         raise ValueError("Invalid player.")

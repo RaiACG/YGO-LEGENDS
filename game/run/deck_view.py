@@ -5,7 +5,7 @@ EXTRA = 0x40 | 0x2000 | 0x800000 | 0x4000000  # Fusion, Synchro, Xyz, Link
 
 
 def ordered(ids, by_id):
-    def key(cid):
+    def key(cid: int):
         card = by_id.get(cid) or {}
         t = int((card.get("data") or {}).get("type", 0))
         group = (

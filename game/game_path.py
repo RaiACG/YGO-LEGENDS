@@ -12,16 +12,21 @@ game/: mobile.js (Pyodide), tests/python/conftest.py and the tools.
 import sys
 from pathlib import Path
 
+import game_path
+
 HERE = Path(__file__).resolve().parent
-# The project root here, /game under Pyodide: data/, saves/ and the installed mods' mods/ are under it.
+# The project root here, /game under Pyodide: saves/ and the installed mods' mods/ are under it.
 ROOT = HERE.parent
-DATA = ROOT / "data"
+# The game's data: assets/data here. The app keeps the name mods and older versions know, /game/data (campaign-files.json).
+DATA = ROOT / "assets/data"
+if not DATA.is_dir():
+    DATA = ROOT / "data"
 
 # Not "mods": installed mods are the package mods.<name> under ROOT (mod_hooks), which a game/mods folder would shadow.
 FOLDERS = ("core", "run", "cards", "relics", "progression", "modding")
 
 
-def install():
+def install() -> None:
     """Put every folder of game/ on sys.path, right after game/ itself (once)."""
     folders = [str(HERE / f) for f in FOLDERS if str(HERE / f) not in sys.path]
     here = str(HERE)

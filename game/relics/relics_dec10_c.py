@@ -4,6 +4,8 @@ dispatches fused() here. Campaign rules: campaign_expansion.prepare_duel (Sudden
 (Sudden Death's coins); Thousand-Hand Rite is all duel script. Recipes are SECRET: no player text names a piece.
 """
 
+from game_types import Run
+
 SUDDEN_LP = 2000
 # Thousand-Hand Rite tells the duel screen which Ritual Monsters wait in its Extra Deck (user, Dec 11: "make it put ritual
 # monsters in the extra deck somehow, or at least make it look like they are in it"): RITE_HINT-1 starts a new list, then
@@ -11,7 +13,7 @@ SUDDEN_LP = 2000
 RITE_HINT = 4200000000000
 
 
-def coin_factor(run, events):
+def coin_factor(run: Run, events):
     """Sudden Death: x3 victory coins, x6 for a win by turn 6 (one turn more when going second, as Speed Duelist counts)."""
     turns = max(
         [int(e.get("turns", 0) or 0) for e in events if e.get("kind") == "duel_metrics"]
@@ -118,7 +120,7 @@ def sudden_death():
     return event("EVENT_STARTUP", "e:Reset() --[[relic-hint]]")
 
 
-def fused(key):
+def fused(key: str):
     if key == "thousand_hand_rite":
         return thousand_hand_rite()
     if key == "sudden_death":

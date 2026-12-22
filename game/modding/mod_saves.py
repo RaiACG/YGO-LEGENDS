@@ -17,6 +17,7 @@ duelist of the runs in the three save slots. A save from before this file starts
 """
 
 import storage
+from game_types import Profile
 
 NUMBERS = "mod_character_numbers"
 PARKED = "mod_character_parked"
@@ -34,11 +35,11 @@ def layout(content):
     return min(numbers.values(), default=len(content.CHARACTERS)), numbers
 
 
-def _achievement(n):
+def _achievement(n) -> str:
     return f"character:{n}"
 
 
-def _take(profile, settings, n):
+def _take(profile: Profile, settings, n):
     """Everything saved under duelist number n, removed from the profile and settings (JSON, so it can be put aside)."""
     out = dict(
         lists=[],
@@ -91,7 +92,7 @@ def _take(profile, settings, n):
     return out
 
 
-def _put(profile, settings, n, bundle):
+def _put(profile: Profile, settings, n, bundle) -> None:
     """A duelist's progress from _take, saved under number n (kept beside whatever n already has)."""
     for field in bundle.get("lists", []):
         values = profile.setdefault(field, [])
@@ -122,7 +123,7 @@ def _put(profile, settings, n, bundle):
         settings["sleeve"] = n
 
 
-def remap(content):
+def remap(content) -> None:
     """Moves mod duelists' progress to the numbers they have at this start. Writes the saves only when something moved
     (or a save meets the mod duelists for the first time); nothing happens without mod duelists or a remembered one.
     """

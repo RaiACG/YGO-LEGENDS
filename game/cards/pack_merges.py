@@ -2,13 +2,14 @@
 
 import json
 from copy import deepcopy
+
 import game_path
 
-_MANIFEST = game_path.ROOT / "data" / "pack-merges.json"
+_MANIFEST = game_path.DATA / "pack-merges.json"
 MERGE_GROUPS = json.loads(_MANIFEST.read_text(encoding="utf8"))
 
 
-def _append_unique(target, values):
+def _append_unique(target, values) -> None:
     seen = set(target)
     for value in values:
         if value not in seen:
@@ -87,7 +88,7 @@ def _merge_group(canonical, members):
     return canonical
 
 
-def merge_pack_catalog(packs, groups=None, *, allow_missing=False):
+def merge_pack_catalog(packs, groups=None, *, allow_missing: bool = False):
     """Return a merged catalog and aliases for every retired source ID.
 
     The operation is idempotent, so it can run both against source data and

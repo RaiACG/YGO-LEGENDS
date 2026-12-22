@@ -3,7 +3,9 @@
 import json
 import random
 
+import game_path
 import payment
+from game_types import Rng, Run
 
 PRICE = 15
 
@@ -17,13 +19,13 @@ def engine_decks():
     import campaign
 
     pre = json.loads(
-        (campaign.ROOT / "data/preconstructed.json").read_text(encoding="utf8")
+        (game_path.DATA / "preconstructed.json").read_text(encoding="utf8")
     )
 
     return [d for d in pre["decks"] if d["id"] not in ENGINE_SKIPPED_DECKS]
 
 
-def prepare(run, source, start):
+def prepare(run: Run, source, start) -> None:
 
     run["reward_slots"] = dict(
         duel=run["duel"]["id"],
@@ -33,7 +35,7 @@ def prepare(run, source, start):
     )
 
 
-def reroll(run, slot, rng=random):
+def reroll(run: Run, slot, rng: Rng = random):
 
     offer = run.get("reward_slots") or {}
 
@@ -82,7 +84,7 @@ def reroll(run, slot, rng=random):
     return card
 
 
-def accept(run, slot=None):
+def accept(run: Run, slot=None) -> None:
 
     offer = run.get("reward_slots") or {}
 
@@ -99,7 +101,7 @@ def accept(run, slot=None):
     offer.pop("source", None)
 
 
-def take_deck(run, chosen):
+def take_deck(run: Run, chosen) -> None:
 
     if run.get("variant"):
         # Deck Assembler keeps his current deck; every card joins his card pool.
@@ -126,7 +128,7 @@ def take_deck(run, chosen):
         run["engine_reward_selected"] = True
 
 
-def settle(run):
+def settle(run: Run) -> bool:
     """A victory deck choice still open when the next Tag duel is prepared takes the first offered deck, so the duel
 
     can start (IceRain on Discord 2026-11-28: "Choose your reward deck before starting the duel" blocked a boss for both
@@ -148,7 +150,7 @@ def settle(run):
     return True
 
 
-def prepare_structure_decks(run, count, rng=random):
+def prepare_structure_decks(run: Run, count, rng: Rng = random) -> None:
 
     import campaign
 
@@ -180,7 +182,7 @@ def prepare_structure_decks(run, count, rng=random):
     )
 
 
-def prepare_decks(run, count, rng=random):
+def prepare_decks(run: Run, count, rng: Rng = random):
 
     if run.get("variant"):
         return prepare_structure_decks(run, count, rng)
@@ -235,7 +237,7 @@ def prepare_decks(run, count, rng=random):
     )
 
 
-def validate_deck_offer(run, slot):
+def validate_deck_offer(run: Run, slot):
 
     offer = run.get("reward_slots") or {}
 
@@ -252,7 +254,7 @@ def validate_deck_offer(run, slot):
     return offer
 
 
-def reroll_deck(run, slot, rng=random):
+def reroll_deck(run: Run, slot, rng: Rng = random):
 
     offer = validate_deck_offer(run, slot)
 

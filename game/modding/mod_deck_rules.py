@@ -18,7 +18,9 @@ Burden +10, Deck Thinning -10, Singleton Pact 1 copy, Broken Limiter no copy lim
 """
 
 import json
+
 import game_path
+from game_types import Run
 
 ROOT = game_path.ROOT
 FIELDS = ("min", "max", "extra", "copies")
@@ -53,7 +55,7 @@ def _load():
     return _entries
 
 
-def reset():
+def reset() -> None:
     global _entries
     _entries = None
     _identity_cache.clear()
@@ -117,7 +119,7 @@ def check(data):
     return data
 
 
-def counts(run):
+def counts(run: Run):
     """What "every" counts: duels played, bosses beaten, the Challenge Level and Endless loops."""
     loop = max(0, int(run.get("loop", 0) or 0))
     duels = max(0, int(run.get("round", 0) or 0)) + 9 * loop
@@ -129,7 +131,7 @@ def counts(run):
     )
 
 
-def _holds(cond, run):
+def _holds(cond, run: Run) -> bool:
     import mod_hooks
 
     if not cond:
@@ -154,7 +156,7 @@ def _holds(cond, run):
     return True
 
 
-def current(run):
+def current(run: Run):
     """The deck rules the mods set for this run now: only the keys a mod sets ('min', 'max', 'extra', 'copies' (None =
     no limit), 'banlist' (its name, '' = none)) plus 'limits' ({identity: n}) and 'list' (the list's own name).
     """
@@ -192,7 +194,7 @@ def current(run):
     return out
 
 
-def _game_default(key, run):
+def _game_default(key: str, run: Run):
     if key == "min":
         from content import BOSS_EVERY
 
@@ -212,7 +214,7 @@ def _limits(name, spec):
 
     out = {}
 
-    def put(ref, n):
+    def put(ref, n) -> None:
         cid = None
         if isinstance(ref, int) or str(ref).isdigit():
             cid = int(ref)
@@ -231,7 +233,7 @@ def _limits(name, spec):
     return out
 
 
-def card_limit(run, cid, general):
+def card_limit(run: Run, cid: int, general):
     """The copies of one card a Deck may hold: the general limit (None = none) and the list's limit, the lower."""
     rules = current(run)
     if not rules.get("limits"):
@@ -244,7 +246,7 @@ def card_limit(run, cid, general):
     return listed if general is None else min(general, listed)
 
 
-def client(run):
+def client(run: Run):
     """run['deck_rules'] for the deck editors (deck-minimum.js): the same numbers Python checks, and the listed cards by
     ID (every card of the pool whose name a list limits) so the editor marks them."""
     rules = current(run)
@@ -269,7 +271,7 @@ def client(run):
     return view
 
 
-def attach(run):
+def attach(run: Run | None):
     """Called before a run goes to the client (mobile_backend.state, tag view)."""
     if not run:
         return run
@@ -281,11 +283,11 @@ def attach(run):
     return run
 
 
-def main_max(run):
+def main_max(run: Run):
     from approved_relics import minimum
 
     return max(int(current(run).get("max", MAIN_MAX)), min(MAIN_MAX, minimum(run)))
 
 
-def extra_max(run):
+def extra_max(run: Run):
     return int(current(run).get("extra", EXTRA_MAX))

@@ -2,9 +2,10 @@
 
 import json
 from collections import Counter
+
 import game_path
 
-ROOT = game_path.ROOT / "data/decks"
+ROOT = game_path.DATA / "decks"
 _ERA_CARDS = {}
 
 
@@ -19,7 +20,7 @@ def _era_cards(path):
     return _ERA_CARDS[path][1]
 
 
-def read(name, fallback):
+def read(name: str, fallback):
     mapping = (
         json.loads((ROOT / "index.json").read_text(encoding="utf8"))
         if (ROOT / "index.json").exists()

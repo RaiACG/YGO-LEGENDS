@@ -8,7 +8,9 @@ once (profile['mod_feats_found']); the after-duel coin list shows it when earned
 """
 
 import json
+
 import game_path
+from game_types import Profile, Run
 
 ROOT = game_path.ROOT
 CARD_METRICS = ("card_played", "card_summoned", "card_activated")
@@ -126,7 +128,7 @@ def _value(feat, m, events):
     )
 
 
-def add(tally, m, run, events, victory=True):
+def add(tally, m, run: Run, events: list, victory: bool = True) -> None:
     """Adds each mod feat the duel reached to a coin tally ({label: coins})."""
     if not feats():
         return
@@ -139,7 +141,7 @@ def add(tally, m, run, events, victory=True):
             tally[f["label"]] = f["coins"]
 
 
-def found(profile, earned):
+def found(profile: Profile, earned) -> None:
     """update_profile: hidden mod feats earned in the last duel ({label: coins}) are remembered, so the lists show them."""
     if not feats():
         return

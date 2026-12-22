@@ -1,7 +1,9 @@
 """Campaign rules independent of Tk and the native EDOPro presentation."""
 
 from collections import Counter
+
 import game_path
+from game_types import Run
 
 ROOT = game_path.ROOT
 RUNTIME = ROOT / "runtime"
@@ -14,7 +16,7 @@ BY_NAME = {}
 # prepare_duel, finish_duel, restock, buy) are installed by campaign_expansion.install() below.
 
 
-def deck(run):
+def deck(run: Run):
     return [run["pool"][i] for i in run["selected"]]
 
 
@@ -24,16 +26,16 @@ def deck(run):
 EXTRA_DECK_TYPES = 0x40 | 0x2000 | 0x800000 | 0x4000000
 
 
-def is_extra(cid):
+def is_extra(cid: int):
     return bool(BY_ID[cid]["data"]["type"] & EXTRA_DECK_TYPES)
 
 
-def card_identity(cid):
+def card_identity(cid: int):
     c = BY_ID[cid]
     return BY_ID.get(c["data"].get("alias", 0), c)["name"].casefold()
 
 
-def print_identity(cid):
+def print_identity(cid: int):
     """Which cards are the same printing for packs and card sources: alternate artworks share their name, but a card that
     is only treated as another (Harpie Lady 1/2/3 and Cyber Harpie Lady as "Harpie Lady") is its own card there (user,
     2026-11-30: Mai's pack never dropped Harpie Lady 1/2/3 because the pack merged them into Harpie Lady).
@@ -41,7 +43,7 @@ def print_identity(cid):
     return BY_ID[cid]["name"].casefold()
 
 
-def limit_identity(cid):
+def limit_identity(cid: int):
     """The name the three-copy limit counts: a card treated as another (Harpie Lady 1/2/3 and Cyber Harpie Lady as
     "Harpie Lady", A Legendary Ocean as "Umi", alternate artworks) shares that card's limit. The user undid separate
     Harpie limits on 2026-11-15."""
@@ -62,7 +64,7 @@ def legal_fixed_cards(main, extra):
     return out
 
 
-def validate(run):
+def validate(run: Run):
     cards = deck(run)
     main = sum(not is_extra(c) for c in cards)
     extra = len(cards) - main
@@ -108,7 +110,7 @@ def validate(run):
     return None
 
 
-def auto_deck(run):
+def auto_deck(run: Run) -> None:
     from content import fixed_deck
 
     if fixed_deck(run):
@@ -134,7 +136,7 @@ def auto_deck(run):
 
 
 # A playable draft needs enough low-level monsters, then useful spells/traps.
-def auto_score(run, i):
+def auto_score(run: Run, i):
     c = BY_ID[run["pool"][i]]
     if is_extra(c["id"]):
         return -10000
@@ -149,7 +151,7 @@ def auto_score(run, i):
 
 # Auto-fill (user, 2026-11-23): the pool indices that bring the Main Deck up to its minimum, best first by auto_deck's
 # score, keeping every card already chosen and the copy limit. The deck editor's arrow previews them, then adds them.
-def fill_picks(run):
+def fill_picks(run: Run):
     from approved_relics import card_limit, minimum
     from content import copies_deck, fixed_deck
 
@@ -176,7 +178,7 @@ def fill_picks(run):
     return picks
 
 
-def rewards(run, events):
+def rewards(run: Run, events: list):
     from duel_rewards import score
 
     return score(run, events, BY_ID)
@@ -189,7 +191,7 @@ from campaign_expansion import install
 install(sys.modules[__name__])
 
 
-def normal_starter(cid):
+def normal_starter(cid: int):
     c = BY_ID[cid]
     t = c["data"]["type"]
     return (

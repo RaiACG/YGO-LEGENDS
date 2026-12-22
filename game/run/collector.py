@@ -23,7 +23,7 @@ def load():
     return data
 
 
-def save(data):
+def save(data) -> None:
     storage.write(storage.ROOT / "collector.json", data)
 
 

@@ -5,20 +5,18 @@ boss (boss_preview.ensure_opponent) and Tag's fill-ups (tag_campaign). A draw wi
 rng.sample / rng.choice exactly as before, so seeded runs without one are unchanged."""
 
 import json
-import game_path
 
-_DATA = json.loads(
-    (game_path.ROOT / "data/stall-opponents.json").read_text(
-        encoding="utf8"
-    )
-)
+import game_path
+from game_types import Rng, Run
+
+_DATA = json.loads((game_path.DATA / "stall-opponents.json").read_text(encoding="utf8"))
 WEIGHT = float(_DATA.get("weight", 0.5))
 STALL = {
     (int(row["opponent"]), int(tier)) for row in _DATA["decks"] for tier in row["tiers"]
 }
 
 
-def tier(run):
+def tier(run: Run):
     """The deck tier this run's duel plays: 0 for the tutorial opener, 1-3 by round, 4 in later loops."""
     import content
 
@@ -32,7 +30,7 @@ def weight(opponent, deck_tier):
     return WEIGHT if (opponent, deck_tier) in STALL else 1.0
 
 
-def sample(rng, choices, k, deck_tier):
+def sample(rng: Rng, choices, k, deck_tier):
     """k different opponents from choices, each stall deck half as likely to be drawn."""
     choices = list(choices)
     k = min(k, len(choices))
@@ -50,7 +48,7 @@ def sample(rng, choices, k, deck_tier):
     return out
 
 
-def choice(rng, choices, deck_tier):
+def choice(rng: Rng, choices, deck_tier):
     choices = list(choices)
     if not choices or not any((c, deck_tier) in STALL for c in choices):
         return rng.choice(choices)

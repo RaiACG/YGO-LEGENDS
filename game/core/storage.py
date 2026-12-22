@@ -6,7 +6,9 @@ import os
 import shutil
 import uuid
 from pathlib import Path
+
 import game_path
+from game_types import Rng, Run
 
 ROOT = game_path.ROOT / "saves"
 
@@ -59,7 +61,7 @@ def read(path, default=None, validate=None):
     return default
 
 
-def write(path, value):
+def write(path, value) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.parent == ROOT and path.name in (
@@ -157,7 +159,7 @@ def profile():
     return p
 
 
-def record_run_start(run):
+def record_run_start(run: Run) -> None:
     p = profile()
     ident = str(run.get("started_at")) + ":" + str(run.get("character"))
     if p.get("last_counted_run") != ident:
@@ -301,13 +303,13 @@ def settings():
     if not isinstance(p, dict):
         p = {}
 
-    def volume(key, default):
+    def volume(key: str, default):
         try:
             return max(0, min(100, int(p.get(key, default))))
         except (ValueError, TypeError):
             return default
 
-    def bounded(key, default, minimum, maximum):
+    def bounded(key: str, default, minimum, maximum):
         try:
             return max(minimum, min(maximum, int(p.get(key, default))))
         except (ValueError, TypeError):
@@ -455,7 +457,7 @@ def sleeve_setting(value):
     return -1
 
 
-def migrate_previous_install():
+def migrate_previous_install() -> None:
     """Keep progress when the installer creates a newer versioned folder on D:."""
     app = game_path.ROOT
     if not app.name.startswith("Shadow Run Playable ") or any(
@@ -504,7 +506,7 @@ def migrate_previous_install():
 migrate_previous_install()
 
 
-def reset_progress():
+def reset_progress() -> None:
     """Called only after the settings screen's two explicit confirmations."""
     fresh = {
         "unlocked": [0, 1],
@@ -547,12 +549,12 @@ def active_slot():
     return slot if type(slot) is int and slot in (1, 2, 3) else 1
 
 
-def select_slot(slot):
+def select_slot(slot) -> None:
     run_path(slot)
     write(ROOT / "run-slots.json", {"active": slot})
 
 
-def clear_run(slot=None):
+def clear_run(slot=None) -> None:
     # Replace both copies so recovery can never resurrect a lost run.
     path = run_path(slot)
     write(path, None)
@@ -617,7 +619,7 @@ def tag_run_over(data):
     )
 
 
-def clear_tag_slot(slot):
+def clear_tag_slot(slot) -> None:
     path = tag_slot_path(slot)
     write(path, None)
     write(path.with_suffix(".bak"), None)
@@ -653,7 +655,7 @@ def tag_slots():
     return slots
 
 
-def archive_run(run):
+def archive_run(run: Run) -> None:
     """Compact terminal summary, saved before a lost slot is cleared. Upsert per loop."""
     # Randomized cards (ids 191,000,000-200,999,999) live only in their run save, so history keeps real cards only (Nov 17).
     if not isinstance(run, dict) or run.get("stage") not in ("complete", "gameover"):
@@ -826,7 +828,7 @@ def merge_online_records(a, b):
 SHINY_CHANCE = 0.01
 
 
-def roll_shiny(p, codes, rng=None):
+def roll_shiny(p, codes, rng: Rng | None = None):
     import random
 
     rng = rng or random.SystemRandom()
@@ -1048,21 +1050,19 @@ _registration_migrated = None
 _collection_aliases = {
     int(k): v
     for k, v in json.loads(
-        (game_path.ROOT / "data/card-aliases.json").read_text(
-            encoding="utf8"
-        )
+        (game_path.DATA / "card-aliases.json").read_text(encoding="utf8")
     ).items()
 }
 
 
-def register_collection(value):
+def register_collection(value) -> None:
     """Register owned cards only, never shop offers, opponents, or preview decks."""
     # Easy runs unlock nothing, so their cards stay out of the collection too (easy_mode.py).
     if not isinstance(value, dict) or __import__("mod_modes").no_progress(value):
         return  # mod modes without unlocks too
     ids = set()
 
-    def collect(row):
+    def collect(row) -> None:
         if not isinstance(row, dict):
             return
         for key in ("pool", "guaranteed"):

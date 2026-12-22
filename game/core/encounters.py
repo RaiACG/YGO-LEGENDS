@@ -1,10 +1,11 @@
 """Game-deck adaptations: readable NPC themes without a pile of power staples."""
 
 import json
+
 import game_path
 
 ROOT = game_path.ROOT
-TUTORIALS = json.loads((ROOT / "data/tutorial-decks.json").read_text())
+TUTORIALS = json.loads((game_path.DATA / "tutorial-decks.json").read_text())
 EARLY_IDS = {22: 0, 12: 1, 13: 3, 9: 2, 16: 4}
 LP = [3000, 4000, 4500, 6000, 6000, 6500, 7500, 7500, 8000]
 REPLACEMENTS = {

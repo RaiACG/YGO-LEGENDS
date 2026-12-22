@@ -1,8 +1,10 @@
 import challenge_levels
 import easy_mode
+import game_path
 import mod_modes
 import run_timeline
 import variant_relics
+from game_types import Profile, Rng, Run
 
 """Nine-duel progression and persistent profile integration."""
 import json
@@ -24,7 +26,7 @@ BANISH_STEP = 10
 BANISH_MAX = 60
 
 
-def banish_price(run):
+def banish_price(run: Run):
     return min(
         BANISH_MAX, BANISH_PRICE + BANISH_STEP * len(run.get("relic_banishes") or [])
     )
@@ -82,7 +84,7 @@ ANY_RITUAL_SPELL = frozenset(
 FUSION_MAKER = ("Fusion Summon", "Fusion Monster", "Polymerization")
 
 
-def bounty_possible(run, key, by_id):
+def bounty_possible(run: Run, key: str, by_id):
     if key not in ("ritual_summon", "fusion_summon"):
         return True
     relics = set(run.get("artifacts") or [])
@@ -185,7 +187,7 @@ DECK_NEEDS = {
 }
 
 
-def shop_relic_eligible(run, key):
+def shop_relic_eligible(run: Run, key: str):
     # Fused relics only come from fusing, and a fused set's pieces are not offered again.
     if key in relic_fusions.KEYS or relic_fusions.absorbed(run, key):
         return False
@@ -223,7 +225,7 @@ def shop_relic_eligible(run, key):
     return other is not None and _deck_eligible(other, key)
 
 
-def _deck_eligible(run, key):
+def _deck_eligible(run: Run, key: str) -> bool:
     """The checks of shop_relic_eligible that follow one player's character, card pool and Deck."""
     character = CHARACTERS[run["character"]]
     # A mod relic's "never_for" duelists (mod_shop.py).
@@ -268,7 +270,7 @@ def _deck_eligible(run, key):
     return not (copies_deck(run) and effect == "reward_card")
 
 
-def buys_cards(run):
+def buys_cards(run: Run):
     """Whether a player of this shop can buy cards: the run's character, or in Tag either player's (Copycat and the Dueling
     Engine buy relics only). The shop then stocks packs and starter decks for them (user, 2026-12-07).
     """
@@ -287,7 +289,7 @@ PACK_ARCHETYPE_CARDS = 2
 TAG_EXTRA_PACKS = 2
 
 
-def shop_pack_count(run):
+def shop_pack_count(run: Run):
     return (4 if ar.has(run, "booster_shelf") else 3) + (
         TAG_EXTRA_PACKS if run.get("history_mode") == "tag" else 0
     )
@@ -298,14 +300,14 @@ def shop_pack_count(run):
 # loops and Tag likewise) puts a random character booster in the 3rd booster slot, where other duelists' own character
 # pack goes. Rerolls keep the normal random pack. In Tag it takes the slot of the player on that loadout: the 3rd when it
 # is their round's character pack, the 4th when it is the teammate's (restock's Tag character pack slots).
-def random_pack_loadout(run):
+def random_pack_loadout(run: Run):
     """Ryou Bakura's first loadout: random starting packs (content.starting_packs), no character pack of his own."""
     return bool(
         CHARACTERS[run.get("character", 0)].get("random_packs")
     ) and not run.get("variant")
 
 
-def character_booster_slots(run, count):
+def character_booster_slots(run: Run, count: int):
     """The booster slots (0-based) of a new stock that hold a random character booster for random_pack_loadout."""
     if (
         run.get("history_mode") == "tag"
@@ -321,7 +323,7 @@ def character_booster_slots(run, count):
     return [2] if count > 2 and random_pack_loadout(run) else []
 
 
-def character_boosters(run, profile=None):
+def character_boosters(run: Run, profile: Profile | None = None):
     """Every character's own booster pack (draft packs) the shop may offer this run."""
     import mod_shop
 
@@ -399,28 +401,28 @@ def pack_main_relics(pack_id):
     return [key for key, n in fit.items() if 2 * n >= best]
 
 
-def install(g):
+def install(g) -> None:
     g.CARDS = (
-        json.loads((g.ROOT / "data/era-cards.json").read_text(encoding="utf8"))
+        json.loads((game_path.DATA / "era-cards.json").read_text(encoding="utf8"))
         + custom_cards.CARDS
     )
     g.BY_ID = {c["id"]: c for c in g.CARDS}
     g.BY_NAME = {c["name"]: c for c in g.CARDS}
     # Pre-errata cards keep their passcode; the build bundles the matching script.
     for cid, row in json.loads(
-        (g.ROOT / "data/pre-errata.json").read_text(encoding="utf8")
+        (game_path.DATA / "pre-errata.json").read_text(encoding="utf8")
     )["cards"].items():
         g.BY_ID[int(cid)]["desc"] = row["desc"]
     # Dev notes for confusing old rulings go after the card's text (data/card-dev-notes.json).
     for cid, row in json.loads(
-        (g.ROOT / "data/card-dev-notes.json").read_text(encoding="utf8")
+        (game_path.DATA / "card-dev-notes.json").read_text(encoding="utf8")
     )["cards"].items():
         if int(cid) in g.BY_ID and row["en"] not in g.BY_ID[int(cid)]["desc"]:
             g.BY_ID[int(cid)]["desc"] += " " + row["en"]
     # Cards always treated as an archetype's card (data/card-archetype-rules.json): its setcodes and a line after the text,
     # set apart like Summoned Skull's. tools/build_android.py gives the engine the same setcodes.
     for cid, row in json.loads(
-        (g.ROOT / "data/card-archetype-rules.json").read_text(encoding="utf8")
+        (game_path.DATA / "card-archetype-rules.json").read_text(encoding="utf8")
     )["cards"].items():
         card = g.BY_ID.get(int(cid))
         if not card:
@@ -440,13 +442,15 @@ def install(g):
     mod_hooks.cards_installed(g)
     aliases = {
         int(k): v
-        for k, v in json.loads((g.ROOT / "data/card-aliases.json").read_text()).items()
+        for k, v in json.loads(
+            (game_path.DATA / "card-aliases.json").read_text()
+        ).items()
     }
     g.CHARACTERS = CHARACTERS
     g.ARTIFACTS = ARTIFACTS
     g.OPPONENTS = ["Act I"] * 3 + ["Act II"] * 3 + ["Act III"] * 3
 
-    def ensure_bounty(run, rng=random, force=False):
+    def ensure_bounty(run: Run, rng: Rng = random, force: bool = False):
         if "bounty_list" not in run.get("artifacts", []):
             run.pop("bounty_objective", None)
             return None
@@ -662,7 +666,7 @@ def install(g):
                 cursed_relics.create_offer(r)
         return r
 
-    def save(run):
+    def save(run: Run) -> None:
         if "_save_slot" not in run:
             run["_save_slot"] = storage.active_slot()
         run["gold"] = min(run["gold"], MAX_COINS)
@@ -676,7 +680,7 @@ def install(g):
         else:
             storage.write(storage.run_path(run["_save_slot"]), run)
 
-    def open_pack(name, rng=random):
+    def open_pack(name: str, rng: Rng = random):
         p = PACK_BY_ID.get(name) or next(
             (p for p in PACKS if p["name"] == name and p["region"] == "EN"), None
         )
@@ -751,7 +755,7 @@ def install(g):
             used.add(g.print_identity(cid))
         return pulls + [premium]
 
-    def route_choices(run, rng=random, avoid=()):
+    def route_choices(run: Run, rng: Rng = random, avoid=()):
         """Who routes() may offer on run['round']; avoid keeps a stretch's planned boss out of its ordinary duels."""
         rd = run["round"]
         boss = run_timeline.is_boss(run)
@@ -805,7 +809,7 @@ def install(g):
             )
         return choices
 
-    def routes(run, rng=random, exclude=(), avoid_curses=()):
+    def routes(run: Run, rng: Rng = random, exclude=(), avoid_curses=()):
         rd = run["round"]
         boss = run_timeline.is_boss(run)
         tutorial = deck_round(run) == 0 and not run.get("loop")
@@ -932,7 +936,7 @@ def install(g):
 
     # Opponents a mod rule put on the next screen (mod_hooks.set_next_opponents): never the player's own duelist or a
     # beaten opponent; any duelist with a deck, whatever the tier, since the mod asked for that one.
-    def _forced_opponents(run):
+    def _forced_opponents(run: Run):
         import mod_hooks
 
         forced = mod_hooks.next_opponents(run)
@@ -954,7 +958,14 @@ def install(g):
             run.pop("mod_next_opponents", None)
         return out
 
-    def new_run(index, rng=random, level=0, variant=0, easy=False, mode=None):
+    def new_run(
+        index: int,
+        rng: Rng = random,
+        level: int = 0,
+        variant=0,
+        easy: bool = False,
+        mode=None,
+    ):
         # A mod mode (modes.json, mod_modes.py) picked beside Normal and Easy: "easy" is Easy; a mode may fix the level.
         modded_easy, mode = mod_modes.check_new(mode)
         easy = easy or modded_easy
@@ -1087,7 +1098,7 @@ def install(g):
             # "Randomizing cards" (user, 2026-11-15): the run's cards are made now, and the 4 starting packs come from them.
             random_cards.start_pool(r, rng)
             r["packs"] = [random_cards.open_pack(r, rng) for _ in pack_ids]
-            r["pool"] = sum(r["packs"], [])
+            r["pool"] = sum(r["packs"], [])  # type: ignore[call-overload]
             r["selected"] = []
             r["guaranteed"] = []
         r["challenge_level"] = level
@@ -1199,7 +1210,7 @@ def install(g):
         return r
 
     def opponent_deck(
-        round_index, rng=random, opponent=None, tutorial_variant=0, loop=0
+        round_index, rng: Rng = random, opponent=None, tutorial_variant=0, loop=0
     ):
         # Round 0 is tier 0: the weak tutorial pool, always stupid easy.
         if round_index == 0 and not loop:
@@ -1215,7 +1226,7 @@ def install(g):
         rng.shuffle(result)
         return result
 
-    def boss_curse_block(run, opponent):
+    def boss_curse_block(run: Run, opponent):
         """Curses this boss never rolls, judged on the deck it will play (a fallen collector's, in loops)."""
         if run.get("challenge_level", 0) >= 2:
             return set()
@@ -1235,7 +1246,7 @@ def install(g):
             deck = []
         return ritual_curse_block(deck, run.get("challenge_level", 0))
 
-    def copy_deck(run, rng=random):
+    def copy_deck(run: Run, rng: Rng = random) -> None:
         if not copies_deck(run):
             return
         import fallen_collectors
@@ -1279,7 +1290,7 @@ def install(g):
         run["guaranteed"] = [signature]
         run["copied_opponent"] = run["opponent"]
 
-    def engine_deck(run, rng=random):
+    def engine_deck(run: Run, rng: Rng = random) -> None:
         if not CHARACTERS[run["character"]].get("engine_deck"):
             return
         if run.get("engine_reward_selected"):
@@ -1305,14 +1316,14 @@ def install(g):
         if run.get("variant"):
             run["assembled_decks"] = [choice["id"]]
 
-    def owns(run, key):
+    def owns(run: Run, key: str):
         return ar.has(run, key)
 
     # Relics whose card the Duel only takes "from your Deck" since 2026-12-21 (user: "rework to 'from your deck' but also make
     # it add 1 metalmorph to your collection"; Draft Decks never held the copy the Duel used to add): owning one adds 1 copy of
     # its card to the card pool, once per card for the run (a fused relic whose piece already gave it adds none; a Magic
     # Mirror copy none). Decks not built from the card pool get no copy and keep the Duel's Deck copy (prepare_duel).
-    def relic_pool_cards(run):
+    def relic_pool_cards(run: Run):
         """The cards to add to the card pool now; they are marked as given (run['relic_pool_cards'])."""
         if (
             copies_deck(run)
@@ -1342,7 +1353,7 @@ def install(g):
                 out.append(cid)
         return out
 
-    def fixed_start_lp(run):
+    def fixed_start_lp(run: Run):
         """The starting LP every Duel of this run gets whatever the run's LP is (Glass Shard, Sudden Death), else None.
         Owned relics only: a Magic Mirror copy lasts one Duel. None while Blood Toll makes the run's LP the shop's currency.
         """
@@ -1359,7 +1370,7 @@ def install(g):
             return int(ART_INFO["glass_shard"]["amount"])
         return None
 
-    def amount(run, kind):
+    def amount(run: Run, kind: str):
         if run.get("challenge_level") == -1:
             return 0
         total = sum(
@@ -1380,7 +1391,7 @@ def install(g):
             total += mod_hooks.relic_amount(run, kind)
         return total
 
-    def prepare_duel(run, rng=random):
+    def prepare_duel(run: Run, rng: Rng = random):
         challenge_levels.suppress(run)
         ensure_bounty(run, rng)
         if run.get("reward_slots", {}).get("kind") == "deck" and run[
@@ -1736,9 +1747,7 @@ def install(g):
             request["cpu_tier"] = (
                 4
                 if run.get("loop")
-                else 0
-                if deck_round(run) == 0
-                else min(3, deck_round(run) // 3 + 1)
+                else 0 if deck_round(run) == 0 else min(3, deck_round(run) // 3 + 1)
             )
         from feedback_update import opponent_relic
 
@@ -1824,7 +1833,7 @@ def install(g):
     EXODIA_COINS = 150
     TAG_VICTORY_BONUS = 25  # percent
 
-    def rewards(run, events, reason=None):
+    def rewards(run: Run, events: list, reason=None):
         tally, _ = old_rewards(run, events)
         feat_lines = set(
             tally
@@ -2011,7 +2020,7 @@ def install(g):
             total += bonus
         return {k: v for k, v in tally.items() if v}, total
 
-    def update_profile(run, won=False):
+    def update_profile(run: Run, won: bool = False):
         import achievement_model
         import character_variants
 
@@ -2125,7 +2134,7 @@ def install(g):
             return "Available from the beginning"
         return PROGRESSION["unlocks"][str(i)]["description"]
 
-    def finish_duel(run, result, rng=random):
+    def finish_duel(run: Run, result, rng: Rng = random):
         if (
             result.get("protocol") != 1
             or not run.get("duel")
@@ -2424,9 +2433,7 @@ def install(g):
                 for _a in (
                     dict.fromkeys(_surgery)
                     if _surgery
-                    else [_c.get("attribute")]
-                    if _c.get("attribute")
-                    else []
+                    else [_c.get("attribute")] if _c.get("attribute") else []
                 ):
                     _attrs[_a] = _attrs.get(_a, 0) + 1
             _orb = {
@@ -2541,7 +2548,7 @@ def install(g):
                 mod_hooks.relic_moment(run, "shop_opened", rng)
         save(run)
 
-    def ensure_shop_packs(run, rng=random):
+    def ensure_shop_packs(run: Run, rng: Rng = random):
         if run.get("stage") != "shop" or not buys_cards(run):
             return
         current = [x["id"] for x in run.get("shop", []) if x["kind"] == "pack"]
@@ -2588,7 +2595,7 @@ def install(g):
     # Every pack's parts are worked out once per Deck, category and relics (0.16 s on a desktop), so a reroll is free.
     _pack_parts_memo = {}
 
-    def pack_weight_parts(run, options):
+    def pack_weight_parts(run: Run, options):
         pool = run.get("pool") or []
         key = (
             tuple(sorted(pool[i] for i in run.get("selected", []) if i < len(pool))),
@@ -2623,7 +2630,7 @@ def install(g):
         parts = _pack_parts_memo["parts"]
         return {pid: parts.get(pid, (0.0, 0.0)) for pid in options}
 
-    def weighted_packs(run, options, k, rng=random):
+    def weighted_packs(run: Run, options, k, rng: Rng = random):
         try:
             parts = pack_weight_parts(run, options)
         except Exception:
@@ -2639,7 +2646,7 @@ def install(g):
             weights.pop(i)
         return out
 
-    def pack_price(run, pid=None):
+    def pack_price(run: Run, pid=None):
         """A booster pack's coin price under the relics owned now (same steps as restock: discount, then ar.price)."""
         import mod_shop
 
@@ -2655,7 +2662,7 @@ def install(g):
             ),
         )
 
-    def pack_refund(run, price):
+    def pack_refund(run: Run, price):
         """Coins buying a booster pack gives back (Golden Receipt, Cursed Refund), at most its price minus 1."""
         return max(
             0,
@@ -2666,7 +2673,7 @@ def install(g):
             ),
         )
 
-    def settle_lp_refunds(run):
+    def settle_lp_refunds(run: Run) -> None:
         """Blood Toll (Lawzt, Discord 2026-12-01; user: "discounts should lower LP costs"): coins are worth nothing while the
         shop takes LP, so a booster pack's refund comes off its price instead of being paid in coins. item['lp_refund'] holds
         the coins taken off (list price = price + lp_refund), so the LP shown and charged stay 10 per coin of item['price'].
@@ -2684,7 +2691,13 @@ def install(g):
             if cut:
                 it["lp_refund"] = cut
 
-    def restock(run, rng=random, general_stock=False, spend=0, reroll=False):
+    def restock(
+        run: Run,
+        rng: Rng = random,
+        general_stock: bool = False,
+        spend=0,
+        reroll: bool = False,
+    ) -> None:
         import payment
 
         challenge_levels.suppress(run)
@@ -2743,7 +2756,7 @@ def install(g):
             else set()
         )
 
-        def stock_sample(cards, count, affinity=None, focus=""):
+        def stock_sample(cards, count: int, affinity=None, focus=""):
             # General stock uses the run's deck weighting (relic_affinity.card_multipliers, 2026-11-13); featured stock keeps its theme.
             boost = (
                 archetype_relics.fused_stock_boost(
@@ -2867,7 +2880,7 @@ def install(g):
         # Bonus stock is additional to the ten normal singles and refreshes on rerolls.
         # A randomized card's name is borrowed from a real card, so in the Randomizer shop these slots take the cards of the
         # matching category (shop_rewards.random_matches) and the archetype relics' tests skip the name.
-        def relic_stock(test, key):
+        def relic_stock(test, key: str):
             return [
                 c
                 for c in eligible
@@ -3110,7 +3123,7 @@ def install(g):
             for n, p in enumerate(pack_ids)
         ]
         pre = json.loads(
-            (g.ROOT / "data/preconstructed.json").read_text(encoding="utf8")
+            (game_path.DATA / "preconstructed.json").read_text(encoding="utf8")
         )
         chance = min(
             pre["max_chance"],
@@ -3233,7 +3246,7 @@ def install(g):
         relic_fusions.greed_free_relic(run, rng)
         challenge_levels.suppress(run)
 
-    def shop_relic_pool(run):
+    def shop_relic_pool(run: Run):
         """Relics the shop may offer: eligible, not owned (Golden Sleeve stacks) and not banished this run."""
         cursed = cursed_relics.approved()
         banished = set(run.get("relic_banishes") or [])
@@ -3253,7 +3266,7 @@ def install(g):
             and a not in banished
         ]
 
-    def banish_relic(run, index, rng=random):
+    def banish_relic(run: Run, index, rng: Rng = random):
         """Banish a relic in stock (Discord suggestion, user 2026-11-24): pay banish_price coins and the shop never offers it again
         this run. Since 2026-11-25 (user) the slot is not rerolled: it stays empty (sold out) until the next reroll or shop.
         """
@@ -3286,7 +3299,7 @@ def install(g):
         shop_rewards.refresh_route_relics(run, rng)
         return {"banished": key, "replacement": None, "price": price}
 
-    def reroll_price(run):
+    def reroll_price(run: Run):
         if ar.free_use(run, "dice_jar", "shop") or ar.restock_free_left(run) > 0:
             return 0
         count = max(0, int(run.get("shop_rerolls", 0) or 0))
@@ -3296,7 +3309,7 @@ def install(g):
             [10, 20, 40, 60, 100, 150][count] if count < 6 else 200 + 50 * (count - 6)
         )
 
-    def lock_relic(run, index):
+    def lock_relic(run: Run, index):
         """Toggle the lock on a relic in stock: locked relics survive rerolls and carry into the next shop (2026-11-13)."""
         if run.get("stage") != "shop":
             raise ValueError("Shop is closed.")
@@ -3318,7 +3331,7 @@ def install(g):
         shop_rewards.refresh_route_relics(run, random)
         return {"locked": key in locks}
 
-    def reroll_shop(run, rng=random):
+    def reroll_shop(run: Run, rng: Rng = random):
         if not run_timeline.shop_open(run):
             raise ValueError(
                 "There is no shop before this duel."
@@ -3359,7 +3372,7 @@ def install(g):
             run["shop_rerolls"] = int(run.get("shop_rerolls", 0) or 0) + 1
         return price
 
-    def sell_relic(run, key):
+    def sell_relic(run: Run, key: str):
         cursed_relics.require_choice(run)
         if run.get("stage") != "shop":
             raise ValueError("Relics can only be sold in the shop.")
@@ -3396,7 +3409,7 @@ def install(g):
         save(run)
         return dict(relic=key, coins=price, gold=run["gold"])
 
-    def shackles_stock(run, cards):
+    def shackles_stock(run: Run, cards):
         # Legendary Shackles (2026-11-16 balance picks): only Forbidden One pieces the card pool does not hold yet; with all five,
         # Exodia support cards (the Exodia shop category's other cards) instead.
         # Tag: a piece counts as missing while either player's card pool lacks it (user, 2026-12-07).
@@ -3409,7 +3422,7 @@ def install(g):
             and c["name"] not in archetype_relics.EXODIA
         ]
 
-    def team_held(run):
+    def team_held(run: Run):
         """Card names every player's card pool holds: the run's alone, or in Tag both players' (relic_affinity.team)."""
         return set.intersection(
             *(
@@ -3426,7 +3439,7 @@ def install(g):
         'Spirit Message "L"',
     )
 
-    def fusion_cards(run, fused, obtained=()):
+    def fusion_cards(run: Run, fused, obtained=()):
         """Cards a fusion made just now adds to the card pool. Final Message (dev on Discord, Dec 13: "I'll make it give you the
         full set on fusion instead"): every Destiny Board piece the card pool (and this purchase) does not hold yet. Not for
         decks the player does not build from the card pool, or a randomized run's own cards, as the bonus-stock relics' card.
@@ -3450,7 +3463,7 @@ def install(g):
             if n not in held and n in g.BY_NAME and unlocks.card_allowed(g.BY_NAME[n])
         ]
 
-    def destiny_stock(run, cards, team=False):
+    def destiny_stock(run: Run, cards, team: bool = False):
         # Destiny Hourglass (user, 2026-11-24): the Destiny Board and Spirit Message pieces the card pool does not hold yet; with
         # all five, its whole pool (Final Countdown too). In the Tag shop (team=True) a piece is missing while either player lacks
         # it; the card it adds when bought goes by the buyer's own pool.
@@ -3466,7 +3479,7 @@ def install(g):
         ]
         return missing or cards
 
-    def acquire_relic(run, key, rng=random):
+    def acquire_relic(run: Run, key: str, rng: Rng = random):
         """Add a relic and run its on-acquire effects; returns any cards it grants."""
         import choice_relics
 
@@ -3568,7 +3581,7 @@ def install(g):
 
     # Faulty Printer: each monster obtained has a chance to come out misprinted. `base` is the pool index of the first card.
     # Bought singles and packs, and Absolute Random's free Random Packs (Discord 2026-11-26: rainbow packs never misprinted).
-    def roll_misprints(run, obtained, base, rng=random):
+    def roll_misprints(run: Run, obtained, base, rng: Rng = random):
         if not owns(run, "faulty_printer"):
             return []
         from feedback_update import ATTRIBUTE_VALUES, RACE_VALUES
@@ -3623,7 +3636,7 @@ def install(g):
                 )
         return _fresh
 
-    def buy(run, index, rng=random):
+    def buy(run: Run, index: int, rng: Rng = random):
         if not run_timeline.shop_open(run):
             raise ValueError(
                 "There is no shop before this duel."
@@ -3760,7 +3773,7 @@ def install(g):
         save(run)
         return obtained
 
-    def buy_many(run, indices, rng=random):
+    def buy_many(run: Run, indices, rng: Rng = random):
         if not run_timeline.shop_open(run):
             raise ValueError(
                 "There is no shop before this duel."

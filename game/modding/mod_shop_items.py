@@ -21,14 +21,16 @@ Code (hooks.py of a trusted mod, mod_hooks.run):
 
 import json
 import random
+
 import game_path
+from game_types import Rng, Run
 
 ROOT = game_path.ROOT
 KINDS = ("single", "pack", "deck", "relic", "reroll")
 _loaded = None
 
 
-def _problem(text):
+def _problem(text) -> None:
     import mod_hooks
 
     if text not in mod_hooks.problems:
@@ -97,7 +99,7 @@ def _load():
     return _loaded
 
 
-def price_factor(kind):
+def price_factor(kind: str):
     return _load()["prices"].get("relic" if kind == "artifact" else kind, 1)
 
 
@@ -107,7 +109,7 @@ def reroll_price(price):
     return price if factor == 1 else max(0, int(price * factor + 0.5))
 
 
-def _offered(run, item, rng):
+def _offered(run: Run, item, rng: Rng):
     import mod_unlocks
 
     if item.get("only") and run.get("character") not in item["only"]:
@@ -121,7 +123,7 @@ def _offered(run, item, rng):
     return item["chance"] >= 1 or rng.random() < item["chance"]
 
 
-def stock(run, items, rng=random, modifier=1.0):
+def stock(run: Run, items, rng: Rng = random, modifier=1.0) -> None:
     """campaign_expansion.restock: the game's stock is made; mods' prices, items and hooks change it in place."""
     import mod_hooks
 
@@ -154,7 +156,7 @@ def stock(run, items, rng=random, modifier=1.0):
     mod_hooks.run("shop_stocked", run=run, items=items, rng=rng)
 
 
-def buy(run, item, rng=random):
+def buy(run: Run, item, rng: Rng = random):
     """A "mod" item is bought: its gives (the code does the rest in on_shop_item_bought). Returns the card ids it gave."""
     spec = next((s for s in _load()["items"] if s["key"] == item.get("id")), None)
     if spec is None and not item.get("code"):
@@ -189,7 +191,7 @@ def buy(run, item, rng=random):
     return obtained
 
 
-def bought(run, item, rng, obtained):
+def bought(run: Run, item, rng: Rng, obtained) -> None:
     import mod_hooks
 
     if mod_hooks.enabled():

@@ -1,7 +1,9 @@
 """Curated bonus-stock relics; weights are relative to an ordinary relic."""
 
 import re
+
 import game_path
+from game_types import Rng, Run
 
 DEFINITIONS = [
     (
@@ -124,7 +126,7 @@ STARTER_CARD = {
 PRICES = {"fusion_chamber": 80, "ritual_dagger": 80} | {key: 60 for key in STARTER_CARD}
 
 
-def install(artifact):
+def install(artifact) -> None:
     for key, name, label, art in DEFINITIONS:
         text = f"Every shop and reroll offers 1 additional random card from this pool: {label}."
         if key in STARTER_CARD:
@@ -171,7 +173,7 @@ def is_archfiend(c):
     return "archfiend" in c["name"].lower() or _setcode(c, 0x45)
 
 
-def fused_stock_test(run):
+def fused_stock_test(run: Run):
     """The card test for the run's fused bonus-stock relics, or None when it owns none."""
     owned = set(run.get("artifacts", [])) | {run.get("mirror_copy")}
     pieces = [FUSED_STOCK[k] for k in FUSED_STOCK if k in owned]
@@ -193,7 +195,7 @@ def fused_stock_test(run):
         else []
     )
 
-    def test(c):
+    def test(c) -> bool:
         for piece in pieces:
             if piece == "archfiend_contract":
                 if is_archfiend(c):
@@ -211,7 +213,7 @@ def fused_stock_test(run):
     return test
 
 
-def fused_stock_boost(boost, cards, run):
+def fused_stock_boost(boost, cards, run: Run):
     """boost ({card id: deck multiplier}) with the fused bonus-stock relics' x4 applied, capped at x30 in all."""
     test = fused_stock_test(run)
     if not test:
@@ -229,7 +231,7 @@ def family_weight(matches):
     return min(FAMILY_CAP, FAMILY_BASE + FAMILY_PER_CARD * max(0, matches))
 
 
-def weight(key, run):
+def weight(key: str, run: Run):
     """A relic's base weight before rarity and the shop modifiers: 1, or the family weight for its matching Deck cards."""
     if key not in FAMILY:
         return 1.0
@@ -270,7 +272,7 @@ BOOST_CAP = 10.0
 LAST_PIECE_BOOST = 10.0
 
 
-def last_piece(key, run):
+def last_piece(key: str, run: Run):
     """Whether shadow relic `key` is the only piece still missing from a fused relic's recipe the run has not made."""
     owned = run.get("artifacts") or []
     if not key.startswith("cursed_") or key in owned:
@@ -318,7 +320,7 @@ NOT_OWNED = 0.3
 ARCHETYPE_NAMED = frozenset({"bond_of_egypt"})
 
 
-def owns_named_cards(key, run):
+def owns_named_cards(key: str, run: Run):
     """False when a SPECIFIC_CARDS relic's cards are missing from the run's card pool."""
     need = SPECIFIC_CARDS.get(key)
     if not need:
@@ -331,7 +333,7 @@ def owns_named_cards(key, run):
     names, count = need
     owned = {g.BY_ID[cid]["name"] for cid in set(run.get("pool", [])) if cid in g.BY_ID}
     # Mods may list cards by id (mod_weights.py named_cards).
-    names = {
+    names = {  # type: ignore[assignment]
         (
             g.BY_ID[int(n)]["name"]
             if (isinstance(n, int) or str(n).isdigit()) and int(n) in g.BY_ID
@@ -353,7 +355,7 @@ LAST_STAND = {"phoenix_rebirth", "sacred_phoenix"}
 LP_RECOVERY = HEAL_BETWEEN | HEAL_IN_DUEL | LAST_STAND
 
 
-def healing_limit(run):
+def healing_limit(run: Run):
     import approved_relics as ar
 
     return (
@@ -361,7 +363,7 @@ def healing_limit(run):
     ) + 2000 * ar.copies(run, "ankh")
 
 
-def low_lp_factor(key, run):
+def low_lp_factor(key: str, run: Run):
     """The LP-recovery relics' weight factor at the player's current LP."""
     if key not in LP_RECOVERY:
         return 1.0
@@ -385,7 +387,7 @@ def low_lp_factor(key, run):
 # Broken Limiter (user, 2026-11-21): the more copies of one card the run's card pool holds, the likelier it is offered.
 # The most copies of any single card sets it: 4 copies x2, 5 x3, 6 x4 ... (copies - 2), capped at BOOST_CAP. Tokens never
 # reach the pool; randomized cards count like any other card.
-def copies_factor(key, run):
+def copies_factor(key: str, run: Run):
     """Broken Limiter's weight factor from the highest copy count of one card in the card pool."""
     if key != "broken_limiter":
         return 1.0
@@ -403,7 +405,7 @@ PRICEY, EARLY_SHOPS, EARLY_SLACK = 0.5, 3, 50
 _loadout_relics = None
 
 
-def loadout_relics(run):
+def loadout_relics(run: Run):
     global _loadout_relics
     if _loadout_relics is None:
         import json
@@ -412,9 +414,7 @@ def loadout_relics(run):
             _loadout_relics = {
                 k: set(v)
                 for k, v in json.loads(
-                    (
-                        game_path.ROOT / "data/loadout-relics.json"
-                    ).read_text(encoding="utf8")
+                    (game_path.DATA / "loadout-relics.json").read_text(encoding="utf8")
                 ).items()
                 if not k.startswith("_")
             }
@@ -477,7 +477,7 @@ ECONOMY_RELICS = frozenset(
 ECONOMY_BOOST, ECONOMY_SHOPS = 3.0, 3
 
 
-def economy_factor(key, run, shop):
+def economy_factor(key: str, run: Run, shop):
     """ECONOMY_BOOST for an economy relic in one of the run's first ECONOMY_SHOPS shops, else 1."""
     if not shop or key not in ECONOMY_RELICS or int(run.get("loop", 0) or 0) > 0:
         return 1.0
@@ -492,7 +492,7 @@ def economy_factor(key, run, shop):
 FUSION_PIECE_BOOST = 2.0
 
 
-def wanted_pieces(run):
+def wanted_pieces(run: Run):
     """Relic keys missing from recipes (relic_fusions.RECIPES) the run owns at least one piece of and has not fused."""
     import relic_fusions
 
@@ -520,7 +520,9 @@ def tier_boost(tier, favor):
     return 1 + (favor - 1) * shop_rewards.CATEGORY_TIERS_SHARE.get(tier, 1.0)
 
 
-def offer_weights(options, run, favored=(), favor=1, prices=None, shop=False):
+def offer_weights(
+    options, run: Run, favored=(), favor=1, prices=None, shop: bool = False
+):
     """{key:(base,boost,giver)}; in Tag each player's Deck (and hidden loadout list) adds half of its boost change."""
     import relic_affinity
 
@@ -566,7 +568,7 @@ def offer_weights(options, run, favored=(), favor=1, prices=None, shop=False):
     )
 
 
-def pool_factor(key, run):
+def pool_factor(key: str, run: Run):
     """The weight factors that follow one player's card pool: NOT_OWNED for missing named cards, and copies_factor."""
     return (1.0 if owns_named_cards(key, run) else NOT_OWNED) * copies_factor(key, run)
 
@@ -583,7 +585,7 @@ FLAT_NAMED_TAGS = frozenset(
 )
 
 
-def flat_weights(run):
+def flat_weights(run: Run):
     """True for a fixed-Deck run (content.fixed_deck): Copycat and the Dueling Engine's first loadout."""
     try:
         from content import fixed_deck
@@ -593,7 +595,7 @@ def flat_weights(run):
         return False
 
 
-def archetype_relic(key, run):
+def archetype_relic(key: str, run: Run):
     """Whether a relic is for one archetype or named cards: an archetype list, named cards, or a rule on named cards."""
     test = member_test(key, run)
     if test is True:
@@ -621,7 +623,7 @@ ENGINE_UNUSABLE = frozenset(
 )
 
 
-def engine_unusable(run, key):
+def engine_unusable(run: Run, key: str):
     """True for a relic the Dueling Engine's first loadout cannot use (ENGINE_UNUSABLE)."""
     if key not in ENGINE_UNUSABLE:
         return False
@@ -632,7 +634,7 @@ def engine_unusable(run, key):
     )
 
 
-def _flat_weights_one(options, run, favored, favor):
+def _flat_weights_one(options, run: Run, favored, favor):
     tiers = favor_tiers(favored)
     wanted = wanted_pieces(run)
     out = {}
@@ -649,11 +651,14 @@ def _flat_weights_one(options, run, favored, favor):
     return out
 
 
-def _offer_weights_one(options, run, favored=(), favor=1, prices=None, shop=False):
+def _offer_weights_one(
+    options, run: Run, favored=(), favor=1, prices=None, shop: bool = False
+):
     """{key:(base,boost,giver)}: base is rarity, hold-backs and shop modifiers; boost is the capped weight-giver multiplier."""
     if flat_weights(run):
         return _flat_weights_one(list(options), run, favored, favor)
-    import relic_affinity, shop_rewards
+    import relic_affinity
+    import shop_rewards
 
     options = list(options)
     detail = relic_affinity.details(options, run)
@@ -716,7 +721,7 @@ def _offer_weights_one(options, run, favored=(), favor=1, prices=None, shop=Fals
     return out
 
 
-def team_theme_chances(run):
+def team_theme_chances(run: Run):
     """relic_affinity.theme_chances for the run; in Tag each Deck adds half of its chance."""
     import relic_affinity as ra
 
@@ -751,7 +756,7 @@ def theme_owners(order):
     return owner
 
 
-def themed_picks(remaining, count, run, rng, w, favored=()):
+def themed_picks(remaining, count: int, run: Run, rng: Rng, w, favored=()):
     """Theme chances (relic_affinity.theme_chances): each group the Deck fits rolls its chance that one of its relics is
     offered; the chance a stock already gives a group without help is taken off, so the total stays on target. A group sharing
     a strong relic with the shop category picked after the Duel goes up to THEME_CATEGORY, one sharing a medium relic to
@@ -800,13 +805,13 @@ def themed_picks(remaining, count, run, rng, w, favored=()):
     return picks
 
 
-def _place(picks, result, rng):
+def _place(picks, result, rng: Rng):
     for key in picks:
         result.insert(rng.randrange(len(result) + 1), key)
     return result
 
 
-def sample(options, count, run, rng, favored=(), favor=1):
+def sample(options, count: int, run: Run, rng: Rng, favored=(), favor=1):
     remaining = list(options)
     result = []
     w = offer_weights(remaining, run, favored, favor)
@@ -831,7 +836,14 @@ RANDOM_SLOT_BOOSTED = 0.8
 # (campaign_expansion.restock) takes a weighted slot, so a 3-relic shop still has its random one (CITYDRIVER, Discord
 # 2026-11-27: since v0.2.47 the guaranteed relic pushed the random slot out and every offer was weighted).
 def shop_sample(
-    options, count, run, rng, favored=(), favor=1, prices=None, weighted_taken=0
+    options,
+    count: int,
+    run: Run,
+    rng: Rng,
+    favored=(),
+    favor=1,
+    prices=None,
+    weighted_taken=0,
 ):
     remaining = list(options)
     result = []
@@ -856,7 +868,7 @@ def shop_sample(
     return _place(picks, result, rng)
 
 
-def note_skipped(run, previous_stock):
+def note_skipped(run: Run, previous_stock) -> None:
     """Called on every restock: relics left unsold in the previous stock count SKIPPED for the next SKIP_VISITS stocks."""
     skips = {k: v - 1 for k, v in (run.get("relic_skips") or {}).items() if v > 1}
     for item in previous_stock or []:
@@ -869,7 +881,7 @@ def note_skipped(run, previous_stock):
     run["relic_skips"] = skips
 
 
-def matches(key, c):
+def matches(key: str, c):
     n = c["name"]
     t = c.get("desc", "")
     typ = c["data"]["type"]
@@ -976,7 +988,7 @@ EXODIA = {
 }
 
 
-def _setcode(c, code):
+def _setcode(c, code: int):
     return any(int(x) & 0xFFF == code for x in c.get("data", {}).get("setcodes", []))
 
 
@@ -1048,11 +1060,11 @@ NAME_CHANGER_MEMBERS = {
 }
 
 
-def _in_set(check, code):
+def _in_set(check, code: int):
     return (code & 0xFFF) == (check & 0xFFF) and (code & check) == check
 
 
-def name_changed(key, run):
+def name_changed(key: str, run: Run):
     """True when one of the run's Name Changer picks makes every monster count for this archetype relic."""
     from content import ART_INFO
 
@@ -1063,12 +1075,12 @@ def name_changed(key, run):
     elif effect == "variant_swordsman_oath":
         codes = (0x41,)
     else:
-        codes = NAME_CHANGER_MEMBERS.get(key, ())
+        codes = NAME_CHANGER_MEMBERS.get(key, ())  # type: ignore[assignment]
     picks = [int(x) for x in run.get("name_changes") or []]
     return any(_in_set(code, pick) for code in codes for pick in picks)
 
 
-def member_test(key, run):
+def member_test(key: str, run: Run):
     """The card test for an archetype relic, True if Name Changer already covers it, None for every other relic."""
     from content import ART_INFO
 
@@ -1125,7 +1137,7 @@ def member_test(key, run):
     return test
 
 
-def weight_test(key, run):
+def weight_test(key: str, run: Run):
     """member_test for weights: an archetype relic counts every card of its archetype's relics (relic_affinity.theme_card_lists
     stacks them), while has_member keeps the relic's own test."""
     test = member_test(key, run)
@@ -1137,7 +1149,7 @@ def weight_test(key, run):
     return (lambda c: relic_affinity.in_list(c["id"], ids)) if ids else test
 
 
-def has_member(key, run):
+def has_member(key: str, run: Run):
     """False for an archetype relic whose cards are missing from the run's pool; True for every other relic."""
     test = member_test(key, run)
     if test is None or test is True:

@@ -12,7 +12,7 @@ passives.py puts the relic hint before Duel.Damage and Duel.SendtoHand itself, s
 """
 
 
-def retribution_ward():
+def retribution_ward() -> str:
     # The cut is stored by EFFECT_CHANGE_DAMAGE (a value function cannot inflict damage) and dealt on the next EVENT_ADJUST,
     # which also runs when the cut left 0 damage (no EVENT_DAMAGE then). Damage a ward deals is never cut again by any ward:
     # if the opponent reflects it back, the two would bounce forever. Behaviour flag ddb6ff67e70e (2026-12-13): with a ward
@@ -27,7 +27,7 @@ a:SetCondition(function() return pending>0 end)
 a:SetOperation(function() local d=pending pending=0 Duel.Damage(1,d,REASON_EFFECT) end) Duel.RegisterEffect(a,0) end"""
 
 
-def royal_guard():
+def royal_guard() -> str:
     # Loyalty's rule as it is (monsters you own and control: a monster you borrowed still goes back), then Solemn Relic's
     # once-per-Duel negation. The lock covers every name the card had when it was activated (Card.GetCode), from the
     # opponent's hand, field, GY and Deck alike, for the rest of the Duel.
@@ -81,6 +81,6 @@ SCRIPTS = {
 }
 
 
-def fused(key):
+def fused(key: str):
     make = SCRIPTS.get(key)
     return make() if make else None

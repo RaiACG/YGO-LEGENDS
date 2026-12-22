@@ -23,6 +23,8 @@ Relics (relics.json add / change):
 
 import random
 
+from game_types import Profile, Rng, Run
+
 DEFAULT_PRICE = 35
 DEFAULT_SIZE = 9
 RARITY_TIERS = {
@@ -38,7 +40,7 @@ LEVEL_WHENS = ("duel_won", "boss_won", "duel_lost")
 PACK_CHARACTERS = {}  # pack id -> {character ids}
 
 
-def _problem(text):
+def _problem(text) -> None:
     import mod_hooks
 
     if text not in mod_hooks.problems:
@@ -111,14 +113,14 @@ def pack_for(runs, p):
     return any(r.get("character") in only for r in runs)
 
 
-def _rarity(p, cid):
+def _rarity(p, cid: int):
     names = (p.get("rarities") or {}).get(str(cid)) or []
     if isinstance(names, str):
         names = [names]
     return names[0] if names else ("Rare" if cid in p.get("rare", []) else "Common")
 
 
-def open_pack(p, rng=random, profile=None):
+def open_pack(p, rng: Rng = random, profile: Profile | None = None):
     """A pack with "slots" or "cards_per_pack" (campaign_expansion.open_pack hands it here)."""
     import campaign as g
     import card_rarity
@@ -213,7 +215,7 @@ def open_pack(p, rng=random, profile=None):
 _odds = {}
 
 
-def pack_odds(p, profile, trials=1200):
+def pack_odds(p, profile: Profile, trials=1200):
     """The odds window's chances for a custom pack, from opens with a fixed seed (the same every time)."""
     key = (
         p["id"],
@@ -313,21 +315,21 @@ def _level_text(spec):
     return what[0] if n == 1 else what[1].format(n=n)
 
 
-def level(run, key):
+def level(run: Run, key: str):
     return run.get("artifacts", []).count(key)
 
 
-def can_level(run, key):
+def can_level(run: Run, key: str):
     """A relic with levels stays in the shop while the player owns fewer copies than its top level."""
     return key in LEVELS and 0 < level(run, key) < LEVELS[key][0]
 
 
-def relic_for(run, key):
+def relic_for(run: Run, key: str) -> bool:
     """False for a relic this duelist never gets ("never_for")."""
     return run.get("character") not in NEVER_FOR.get(key, ())
 
 
-def level_moment(run, when):
+def level_moment(run: Run, when) -> None:
     """duel_won / boss_won / duel_lost (mod_hooks.duel_ended): relics with "level_up" count it and level up."""
     if not LEVELS:
         return

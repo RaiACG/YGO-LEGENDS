@@ -1,24 +1,19 @@
 """Explicit custom-card content and fixed campaign-currency rewards."""
 
 import json
+
 import game_path
 
 ANCIENT_TREASURE = 190000050
 GATE_GUARDIAN_F = 190000051
 gate_guardian_id = 25833572
-CARDS = json.loads(
-    (game_path.ROOT / "data/custom-cards.json").read_text(encoding="utf8")
-)
+CARDS = json.loads((game_path.DATA / "custom-cards.json").read_text(encoding="utf8"))
 IDS = {c["id"] for c in CARDS}
 # Tokens summoned by custom cards (Moth Token, 2026-11-23): engine data and art only, never pool or pack cards.
-TOKENS = json.loads(
-    (game_path.ROOT / "data/custom-tokens.json").read_text(
-        encoding="utf8"
-    )
-)
+TOKENS = json.loads((game_path.DATA / "custom-tokens.json").read_text(encoding="utf8"))
 
 
-def install_packs(packs):
+def install_packs(packs) -> None:
     for pack in packs:
         if pack["id"] != "WC4-20":
             continue
@@ -67,7 +62,7 @@ MOTH_LV_PAIRS = {
 }
 
 
-def coins(events):
+def coins(events: list):
     # Amount is fixed by the card; never trust a caller-supplied reward amount.
     return 50 * sum(
         e.get("kind") == "ancient_treasure" and e.get("card") == ANCIENT_TREASURE

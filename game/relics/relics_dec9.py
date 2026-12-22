@@ -161,7 +161,7 @@ SANCTUARY = 56433456  # The Sanctuary in the Sky
 # Maelstrom's Ignition Effect uses description 1150 ("Activate"; 1105 "Send to Hand" is a Spirit script's): relic-usable.js lights the relic by it.
 
 
-def install(artifact):
+def install(artifact) -> None:
     for key, name, price, text, art, filter, tag in ROWS:
         artifact(key, name, price, text, art, "dec9_" + key, 0, tag, filter)
 
@@ -170,7 +170,7 @@ def install(artifact):
 FIEND = "function(c) return c:IsFaceup() and c:IsRace(RACE_FIEND) end"
 
 
-def _gain(group, value, until_end):
+def _gain(group, value, until_end) -> str:
     """Each monster in `group` (a Lua expression) gains `value` ATK; until the End Phase, or while it stays face-up."""
     reset = "RESET_EVENT|RESETS_STANDARD" + (
         "|RESET_PHASE|PHASE_END" if until_end else ""
@@ -197,7 +197,7 @@ def fiend_tithe(value, until_end):
     )
 
 
-def after_chain(gone, once, action, ready):
+def after_chain(gone, once, action, ready) -> str:
     """A trigger on cards sent to the GY that acts outside any chain: a card can go there as a cost or in the middle of a
     Summon, so the action waits for the next adjustment with no chain (Storm Conduit's method). `once` is 'duel' or 'turn';
     the use is spent only when `action` returns true (the player can decline)."""
@@ -268,7 +268,7 @@ def warrior_call(level4, position):
 ACTIVATION_ONLY_EQUIPS = "86198326,5371656,10352095,75539614"
 
 
-def equip_carry(destroyed_only, once_per_turn):
+def equip_carry(destroyed_only, once_per_turn) -> str:
     """Inherited Blade / Legacy of the Sword. Before a face-up monster you control leaves the field (destroyed only, for
     Inherited Blade), its Equip Spells are noted; the core then destroys them for having no target (REASON_LOST_TARGET)
     and they reach the GY. Outside any chain the player can equip each of them from the GY to another face-up monster they
@@ -309,7 +309,7 @@ def fire_destroyed(damage):
     )
 
 
-def water_return(once_per_duel):
+def water_return(once_per_duel) -> str:
     """Riptide (once per Duel; mandatory) and Maelstrom (each time): the opponent's monster that destroyed your WATER
     monster by battle goes back to the hand (a Fusion Monster to the Extra Deck)."""
     return f"""do local used=false
@@ -321,7 +321,7 @@ e:SetOperation(function(e,tp,eg) local rc=killer(eg) if not rc then return end {
 Duel.RegisterEffect(e,0) end"""
 
 
-def wind_bounce(any_card, once_per_turn):
+def wind_bounce(any_card, once_per_turn) -> str:
     """Tailwind (a Spell/Trap, once per turn) and Cyclone Crown (any card, each time): when you Normal or Flip Summon a WIND
     monster, return 1 card your opponent controls to the hand."""
     card = (
@@ -355,7 +355,7 @@ def earth_double():
     )
 
 
-def effect(kind):
+def effect(kind: str):
     if not kind.startswith("dec9_"):
         return None
     key = kind[5:]
@@ -378,7 +378,7 @@ def effect(kind):
     return None
 
 
-def fused(key):
+def fused(key: str):
     """The fused relics' rules (relic_fusions.effect hands their keys here)."""
     from approved_relic_effects import event, phase, stat, summon_proc
 

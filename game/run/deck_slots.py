@@ -5,11 +5,13 @@ misprinted copy (card_mods are keyed by pool index) loads as that same copy. and
 pairs and turns a slot back into pool indices; this module only checks what the client sends.
 """
 
+from game_types import Run
+
 SLOTS = 3
 MAX_CARDS = 100
 
 
-def clean(run, value):
+def clean(run: Run, value):
     """The slots to store, checked against the run's pool."""
     if not isinstance(value, list) or len(value) != SLOTS:
         raise ValueError("Invalid saved decks.")
@@ -38,7 +40,7 @@ def clean(run, value):
     return out
 
 
-def selection(run, value):
+def selection(run: Run, value):
     """Pool indices for a loaded deck, checked like the Tag deck message."""
     if (
         not isinstance(value, list)

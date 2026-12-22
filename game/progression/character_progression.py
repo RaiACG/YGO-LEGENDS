@@ -3,9 +3,10 @@
 from collections import Counter
 
 import duel_rewards
+from game_types import Profile, Run
 
 
-def observe(profile, run):
+def observe(profile: Profile, run: Run) -> None:
     profile["packs_variety"] = max(
         profile.get("packs_variety", 0), len(set(run.get("bought_pack_ids", [])))
     )
@@ -50,7 +51,7 @@ def observe(profile, run):
     )
 
 
-def _conditions(run, cards, result, metrics, boss):
+def _conditions(run: Run, cards, result, metrics, boss):
     """The one-duel duelist unlocks ("Win a duel with..."); two_rituals counts in a lost duel too."""
     return {
         "six_attributes": {"LIGHT", "DARK", "FIRE", "WATER", "WIND", "EARTH"}
@@ -74,7 +75,7 @@ def _conditions(run, cards, result, metrics, boss):
     }
 
 
-def duel(game, run, result, won, boss):
+def duel(game, run: Run, result, won, boss) -> None:
     cards = [game.BY_ID[c] for c in game.deck(run) if not game.is_extra(c)]
     metrics = duel_rewards.metrics(run, result.get("events", []), game.BY_ID)
     conditions = _conditions(run, cards, result, metrics, boss)
@@ -104,7 +105,7 @@ def duel(game, run, result, won, boss):
     )
 
 
-def free_tournament_duel(game, profile, value):
+def free_tournament_duel(game, profile: Profile, value):
     """A Free Duels tournament duel the player played (user, Dec 14: "make it so that tournament mode unlocks achievements";
     android/web/mobile.js finishSandbox). It counts like a run's duel for every per-duel achievement: the "Win a duel
     with..." duelist unlocks (_conditions), Duke Devlin's dice and coins, and each card sleeve's one-duel feats and per-duel

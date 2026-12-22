@@ -14,6 +14,8 @@ and once per Duel the normal draw can be replaced by adding any card from the De
 
 import random
 
+from game_types import Rng, Run
+
 KEY = "copycat_mirror"
 # Relics with nothing to copy for one Duel, as for Magic Mirror (campaign_expansion.prepare_duel), and the mirrors.
 NOT_COPIED = (
@@ -25,11 +27,11 @@ NOT_COPIED = (
 )
 
 
-def owns(run):
+def owns(run: Run):
     return run.get("challenge_level") != -1 and KEY in run.get("artifacts", [])
 
 
-def options(run):
+def options(run: Run):
     """Relics Copycat Mirror can copy: each other owned relic once, in the order they were gained."""
     import approved_relics as ar
 
@@ -40,7 +42,7 @@ def options(run):
     return out
 
 
-def pending(run):
+def pending(run: Run):
     """The relic choice waiting for the player, or None: {'kind':'copycat_mirror','relics':[keys]}. One option needs no
     question (before_duel takes it)."""
     if not owns(run):
@@ -51,7 +53,7 @@ def pending(run):
     return dict(kind=KEY, relics=choices)
 
 
-def choose(run, value):
+def choose(run: Run, value):
     """value: {'kind':'copycat_mirror','relic':key}."""
     key = str((value or {}).get("relic") or "")
     if not owns(run):
@@ -61,7 +63,7 @@ def choose(run, value):
     run["copycat_choice"] = key
 
 
-def before_duel(run, rng=random):
+def before_duel(run: Run, rng: Rng = random) -> None:
     """campaign_expansion.prepare_duel, after Magic Mirror's random pick: the chosen relic becomes this Duel's copy. With
     both mirrors owned the choice wins and Magic Mirror copies the same relic (there is one copy field).
     """
@@ -78,7 +80,7 @@ def before_duel(run, rng=random):
     run["mirror_copy"] = pick
 
 
-def after_duel(run):
+def after_duel(run: Run) -> None:
     """The choice holds for one Duel: the next one asks again."""
     run.pop("copycat_choice", None)
 
@@ -103,7 +105,7 @@ def copycat_mirror():
     )
 
 
-def destiny_draw():
+def destiny_draw() -> str:
     """EVENT_PREDRAW comes before each normal draw. On a yes, EFFECT_DRAW_COUNT 0 for this Draw Phase stops the normal
     draw and the chosen card is added instead (an add, not a draw). Once per Duel: once per team in Tag. The extra opening
     cards are not Lua (campaign_expansion.amount)."""
@@ -118,7 +120,7 @@ e:SetOperation(function(e) --[[relic-ask]] if not Duel.SelectYesNo(0,94) then re
 OPENING_BONUS = 2
 
 
-def fused(key):
+def fused(key: str):
     if key == "copycat_mirror":
         return copycat_mirror()
     if key == "destiny_draw":

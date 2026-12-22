@@ -22,6 +22,7 @@ import zlib
 
 import campaign as g
 import randomizer
+from game_types import Card, Profile, Rng, Run
 
 RANDOM_PACK = "RANDOM-PACK"
 PACK_INFO = dict(
@@ -50,11 +51,11 @@ VERSION = 1
 # thing that makes randomized cards not appear until you beat a challenge level, they are not as op as they used to be";
 # Eriko: they vanished when levels were skipped). From 2026-11-18 they waited above Level 2 until the character had beaten
 # that level. allowed() and team_allowed() stay so the callers keep one place to change this.
-def allowed(run, profile=None):
+def allowed(run: Run, profile: Profile | None = None) -> bool:
     return True
 
 
-def team_allowed(run):
+def team_allowed(run: Run):
     """allowed() for the run, or in Tag for either player with their own profile (user, 2026-12-07)."""
     if allowed(run):
         return True
@@ -69,7 +70,7 @@ _key = None  # run['random_cards']['key'] of the cards in _cards
 _client = None  # cached client_cards() result
 
 
-def is_random(cid):
+def is_random(cid: int):
     return (
         isinstance(cid, int)
         and randomizer.FIRST_ID <= cid < randomizer.FIRST_ID + 10_000_000
@@ -90,12 +91,12 @@ def _decode(blob):
     )
 
 
-def _clean(card):
+def _clean(card: Card):
     # The parts that make the card; its text, script and engine row are rebuilt from them.
     return {k: v for k, v in card.items() if k not in ("log", "strings")}
 
 
-def _register(cards):
+def _register(cards) -> None:
     global _client
     randomizer.add_missing_upkeep(
         cards
@@ -117,14 +118,14 @@ def _register(cards):
     _weigh([g.BY_ID[card["id"]] for card in cards])
 
 
-def _weigh(game_cards):
+def _weigh(game_cards) -> None:
     """Randomized cards join the archetype relic lists they fit (relic_affinity.add_random_members, user 2026-12-19)."""
     import relic_affinity
 
     relic_affinity.add_random_members(game_cards)
 
 
-def uninstall():
+def uninstall() -> None:
     global _key, _client
     # Every run numbers its cards from randomizer.FIRST_ID: the shop's per-card tag caches must not carry one run's cards
     # into the next (the Randomizer shop weighs its pool with them since 2026-12-10).
@@ -145,7 +146,7 @@ def uninstall():
     _client = None
 
 
-def install(run):
+def install(run: Run) -> None:
     """Register the run's randomized cards (called before a loaded run's pool is checked)."""
     global _key
     store = run.get("random_cards") if isinstance(run, dict) else None
@@ -164,7 +165,7 @@ def install(run):
     _key = store.get("key")
 
 
-def _store(run, rng=random):
+def _store(run: Run, rng: Rng = random):
     """The run's randomized-card store, made on first use (the cards of any other run are unregistered)."""
     global _key
     store = run.get("random_cards")
@@ -184,7 +185,7 @@ def _store(run, rng=random):
     return store
 
 
-def _save_cards(run):
+def _save_cards(run: Run) -> None:
     store = run["random_cards"]
     store["blob"] = _encode(
         [_clean(c) for c in sorted(_cards.values(), key=lambda c: c["id"])]
@@ -192,7 +193,7 @@ def _save_cards(run):
     store["count"] = len(_cards)
 
 
-def _make_bundles(run, count_cards, rng):
+def _make_bundles(run: Run, count_cards, rng: Rng):
     """New bundles totalling exactly count_cards cards, registered and saved in the run."""
     store = _store(run, rng)
     counter = iter(range(store["next"], store["next"] + 10_000_000))
@@ -232,17 +233,17 @@ def _make_bundles(run, count_cards, rng):
     return bundles
 
 
-def start_pool(run, rng=random, size=None):
+def start_pool(run: Run, rng: Rng = random, size=None) -> None:
     """Copycat's Randomizer: the run's pre-made cards. Packs and shop singles come from these bundles."""
     _store(run, rng)
     run["random_cards"]["bundles"] = _make_bundles(run, size or RANDOMIZER_POOL, rng)
 
 
-def has_pool(run):
+def has_pool(run: Run):
     return bool((run.get("random_cards") or {}).get("bundles"))
 
 
-def _from_pool(run, count_cards, rng):
+def _from_pool(run: Run, count_cards, rng: Rng):
     # Whole bundles from the run's pool, no bundle twice in one pack; the same card can turn up again in later packs,
     # like a real booster.
     bundles = list(run["random_cards"]["bundles"])
@@ -283,12 +284,12 @@ import re
 _FUSION_SUMMONS = re.compile(r"(?:^|[.:;] |You can |, then )Fusion Summon 1 ")
 
 
-def _is_fusion(cid):
+def _is_fusion(cid: int):
     c = _cards.get(cid)
     return bool(c) and bool(int(c.get("data_type") or 0) & 0x40)
 
 
-def _fusion_enabler(cid):
+def _fusion_enabler(cid: int):
     """A randomized card whose effect Fusion Summons (Polymerization-like), not a Fusion Monster's own condition."""
     c = _cards.get(cid)
     return (
@@ -298,7 +299,7 @@ def _fusion_enabler(cid):
     )
 
 
-def open_pack(run, rng=random):
+def open_pack(run: Run, rng: Rng = random):
     """The 9 card ids of a Random Pack."""
     if run.get("history_mode") == "tag":
         return tag_pack(run, rng)
@@ -307,7 +308,7 @@ def open_pack(run, rng=random):
     return sum(_make_bundles(run, PACK_SIZE, rng), [])
 
 
-def shop_cards(run):
+def shop_cards(run: Run):
     """The cards the Randomizer loadout's shop sells as singles: each bundle's main card (campaign_expansion.restock picks
     them like a normal shop's stock and sells each with its bundle, bundle_map)."""
     if not has_pool(run):
@@ -318,14 +319,14 @@ def shop_cards(run):
     ]
 
 
-def bundle_map(run):
+def bundle_map(run: Run):
     """{main card id: its bundle} for the run's pool."""
     return {
         b[0]: list(b) for b in (run.get("random_cards") or {}).get("bundles") or () if b
     }
 
 
-def bundle_of(run, cid):
+def bundle_of(run: Run, cid: int):
     store = run.get("random_cards") or {}
     for bundle in store.get("bundles") or ():
         if bundle[0] == cid:
@@ -333,7 +334,7 @@ def bundle_of(run, cid):
     return [cid]
 
 
-def client_key(run):
+def client_key(run: Run | None):
     store = (run or {}).get("random_cards")
     return f"{store['key']}:{store.get('count', 0)}" if store else ""
 
@@ -423,13 +424,13 @@ def draft_cards(value):
 # (run['random_boosters']); both devices build the cards from the seeds with draft_booster, in the same seat blocks as
 # Draft Duels (run['tag_seat']). The cards are registered in g.BY_ID only, never in a run's own store, and are rebuilt
 # from the seeds whenever a Tag campaign is restored (install_tag).
-def _register_shared(cards):
+def _register_shared(cards) -> None:
     for card in cards:
         g.BY_ID[card["id"]] = randomizer.as_game_card(card)["card"]
     _weigh([g.BY_ID[card["id"]] for card in cards])
 
 
-def tag_pack(run, rng=random):
+def tag_pack(run: Run, rng: Rng = random):
     seeds = run.setdefault("random_boosters", [])
     seat = int(run.get("tag_seat", 0))
     k = len(seeds)
@@ -442,14 +443,14 @@ def tag_pack(run, rng=random):
     return [c["id"] for c in cards]
 
 
-def install_tag(runs):
+def install_tag(runs) -> None:
     """Registers every Random Pack card of a Tag campaign's two runs (after a restore or a reload)."""
     for seat, run in enumerate(runs):
         for k, seed in enumerate(run.get("random_boosters") or ()):
             _register_shared(draft_booster(seed, draft_first(seat, k)))
 
 
-def free_pack(run, rng=random):
+def free_pack(run: Run, rng: Rng = random):
     """Absolute Random: one free Random Pack per copy after each victory. Returns the packs for the client to open."""
     import approved_relics as ar
 

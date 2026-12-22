@@ -816,6 +816,7 @@ CURSED = [
     ),
 ]
 # The user's second batch of 2026-12-09 picks: Sands of Time, Barbarian's Rage, Heartstrings, Set It Up, Speed Duelist.
+from game_types import Run
 from relics_dec9b import CURSED as _DEC9B_CURSED
 from relics_dec9b import CURSED_PARTS as _DEC9B_PARTS
 
@@ -891,7 +892,7 @@ CURSED_PARTS = {
 }
 
 
-def install(artifact):
+def install(artifact) -> None:
     for key, name, price, text, art in REGULAR:
         artifact(key, name, price, text, art, "approved_" + key, 0, "economy")
     for number, key, name, text, art in CURSED:
@@ -904,7 +905,7 @@ REMOVED = frozenset(
 )
 
 
-def drop_removed(run):
+def drop_removed(run: Run) -> None:
     run["artifacts"] = [a for a in run.get("artifacts", []) if a not in REMOVED]
     run["cursed_artifacts"] = [
         a for a in run.get("cursed_artifacts", []) if a not in REMOVED
@@ -924,7 +925,7 @@ def drop_removed(run):
 REPLACED = set()
 
 
-def has(run, key):
+def has(run: Run, key: str):
     if run.get("challenge_level") == -1 or key in REPLACED:
         return False
     if key in run.get("artifacts", []) or run.get("mirror_copy") == key:
@@ -934,21 +935,21 @@ def has(run, key):
     return includes(run, key)
 
 
-def encounter_key(run):
+def encounter_key(run: Run):
     return str(run.get("loop", 0)) + ":" + str(run.get("round", 0))
 
 
-def free_use(run, relic, kind):
+def free_use(run: Run, relic, kind: str):
     return has(run, relic) and run.get("jar_" + kind + "_used") != encounter_key(run)
 
 
-def use_free(run, kind):
+def use_free(run: Run, kind) -> None:
     run["jar_" + kind + "_used"] = encounter_key(run)
 
 
 # Cursed Restock (2026-11-12): 2 free rerolls in each shop, counted per encounter like Dice Jar's, and one purchase per
 # stock. Greed's free relic is not a purchase.
-def restock_free_left(run):
+def restock_free_left(run: Run):
     if not has(run, "cursed_cursed_restock"):
         return 0
     used = run.get("restock_rerolls") or {}
@@ -959,7 +960,7 @@ def restock_free_left(run):
     )
 
 
-def use_restock_free(run):
+def use_restock_free(run: Run) -> None:
     used = run.get("restock_rerolls") or {}
     run["restock_rerolls"] = {
         "at": encounter_key(run),
@@ -967,7 +968,7 @@ def use_restock_free(run):
     }
 
 
-def restock_locked(run, item):
+def restock_locked(run: Run, item):
     return (
         bool(run.get("restock_bought"))
         and has(run, "cursed_cursed_restock")
@@ -976,7 +977,7 @@ def restock_locked(run, item):
     )
 
 
-def self_lp_lost(run, events):
+def self_lp_lost(run: Run, events: list):
     """Ring of Defense: LP lost to the player's own card effects and costs this Duel, from duel.js 'self_lp_loss' events."""
     if not copies(run, "ring_of_defense"):
         return 0
@@ -987,7 +988,7 @@ def self_lp_lost(run, events):
     )
 
 
-def copies(run, key):
+def copies(run: Run, key: str):
     return (
         0
         if run.get("challenge_level") == -1 or key in REPLACED
@@ -995,7 +996,7 @@ def copies(run, key):
     )
 
 
-def minimum(run):
+def minimum(run: Run):
     from content import BOSS_EVERY, fixed_deck
 
     if fixed_deck(run):
@@ -1028,7 +1029,7 @@ def minimum(run):
     )
 
 
-def trim_to_copy_limit(run):
+def trim_to_copy_limit(run: Run):
     """Drop deck copies over copy_limit, keeping the first of each card (Discord 2026-11-24: copies already in the Deck stayed
     there after Singleton Pact). Owned cards stay in the pool. Returns how many copies left the Deck.
     """
@@ -1061,7 +1062,7 @@ def trim_to_copy_limit(run):
     return removed
 
 
-def copy_limit(run):
+def copy_limit(run: Run):
     """Copies of one card a deck may hold; None means no limit (Broken Limiter)."""
     if "broken_limiter" in run.get("artifacts", []):
         return None
@@ -1074,7 +1075,7 @@ def copy_limit(run):
     return rules["copies"] if "copies" in rules else 3
 
 
-def card_limit(run, cid):
+def card_limit(run: Run, cid: int):
     """Copies of this card a deck may hold: copy_limit, lowered by a mod's Forbidden/Limited/Semi-Limited list."""
     import mod_deck_rules
 
@@ -1094,7 +1095,7 @@ CONSUMED_RELICS = ("relic_picker", "card_picker")
 
 # The opening hand can go down to 0 cards (user, 2026-11-11), like the hand size limit.
 # Set It Up (2026-12-09): 3 cards smaller; its chosen card comes from the Deck at the start of the Duel (relics_dec9b).
-def opening(run, normal):
+def opening(run: Run, normal):
     return max(
         0,
         normal
@@ -1103,7 +1104,7 @@ def opening(run, normal):
     )
 
 
-def first(run, random_first):
+def first(run: Run, random_first):
     reconcile_turn_order(run)
     if has(run, "cursed_blind_fortune"):
         return 1
@@ -1112,17 +1113,17 @@ def first(run, random_first):
     return random_first
 
 
-def heal_scale(run):
+def heal_scale(run: Run):
     return 0.5 ** copies(run, "undying_legion")
 
 
-def can_heal(run, between=False):
+def can_heal(run: Run, between: bool = False) -> bool:
     return not has(run, "cursed_zombies_bargain") and not (
         between and has(run, "cursed_glass_treasury")
     )
 
 
-def price_mult(run):
+def price_mult(run: Run):
     return (
         (0.5 ** copies(run, "cursed_wounded_merchant"))
         * (1.15 ** copies(run, "cursed_rusted_compass"))
@@ -1130,7 +1131,7 @@ def price_mult(run):
     )
 
 
-def price(run, kind, value):
+def price(run: Run, kind: str, value):
     mult = price_mult(run)
     if kind == "single":
         mult *= 1.5 ** copies(run, "cursed_cursed_refund") * 0.6 ** copies(
@@ -1141,7 +1142,7 @@ def price(run, kind, value):
     return max(1, round(value * mult))
 
 
-def eligible(run, key):
+def eligible(run: Run, key: str) -> bool:
     if key in REMOVED or key in run.get("blocked_cursed", []):
         return False
     # Shadow relics a mod locks behind an achievement (mod_unlocks.py) and its "never_for" duelists (mod_shop.py).
@@ -1234,7 +1235,7 @@ def eligible(run, key):
     return True
 
 
-def rewards(run, events, boss):
+def rewards(run: Run, events: list, boss):
     out = {}
     for key, name in [
         ("loaded_purse", "Loaded Purse"),
@@ -1300,7 +1301,7 @@ def rewards(run, events, boss):
     return out
 
 
-def reconcile_turn_order(run):
+def reconcile_turn_order(run: Run) -> None:
     pair = {"cursed_blind_fortune", "cursed_premature_triumph"}
     found = [a for a in run.get("artifacts", []) if a in pair]
     if not found:
@@ -1313,7 +1314,7 @@ def reconcile_turn_order(run):
         run.pop("mirror_copy", None)
 
 
-def mirror_view(run):
+def mirror_view(run: Run):
     """Relic Mirror's copied relics, shaped like a run so the usual relic rules can read them."""
     keys = (
         run.get("mirrored_relics", [])
@@ -1343,7 +1344,7 @@ def _seal_hash(text):
     return h
 
 
-def seal_pick(run):
+def seal_pick(run: Run):
     """Relic Seal (user, Discord 2026-11-26): below Challenge Level 2 it seals half of the relics, rounded up; from Level 2 on,
     all of them. The half is the same all Duel long and the client works it out the same way (feedback-ui.js sealPick):
     relic indices ordered by an FNV-1a hash of the run start, loop, round and index. Returns indices into artifacts.
@@ -1362,12 +1363,12 @@ def seal_pick(run):
     return sorted(order[: (n + 1) // 2])
 
 
-def sealed_relics(run):
+def sealed_relics(run: Run):
     """Indices of the relics Relic Seal negates in this Duel (none without the curse)."""
     return seal_pick(run) if "relic_seal" in run.get("curses", []) else []
 
 
-def duel_run(run):
+def duel_run(run: Run):
     """A duel-only view; never remove owned relics from the saved campaign."""
     if run.get("challenge_level") == -1:
         return dict(

@@ -2,25 +2,27 @@
 pack's refund comes off its price instead of being paid in coins, campaign_expansion.settle_lp_refunds).
 """
 
+from game_types import Run
+
 KEY = "cursed_blood_toll"
 LP_PER_COIN = 10
 
 
-def in_lp(run):
+def in_lp(run: Run):
     return KEY in run.get("artifacts", []) and run.get("history_mode") != "tag"
 
 
-def cost(run, coins):
+def cost(run: Run, coins):
     return coins * LP_PER_COIN if in_lp(run) else coins
 
 
-def can_pay(run, coins):
+def can_pay(run: Run, coins):
     return coins <= 0 or (
         run["lp"] - coins * LP_PER_COIN >= 1 if in_lp(run) else run["gold"] >= coins
     )
 
 
-def pay(run, coins, what="that"):
+def pay(run: Run, coins, what="that"):
     """Charge a purchase; raises ValueError with the shortfall in the right currency."""
     if coins <= 0:
         return

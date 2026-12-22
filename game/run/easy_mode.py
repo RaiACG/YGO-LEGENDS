@@ -12,6 +12,8 @@ Tag runs can be easy too (user, 2026-11-25): "Easy" in the host's Challenge Leve
 runs with the flag (tag_campaign.TagCampaign easy=True), and the shared duel code above applies the same rules to the
 team. Draft and Ultimate Collector runs never get it."""
 
+from game_types import Run
+
 REMOVAL = ("Mystical Space Typhoon", "Dust Tornado", "Fissure", "Raigeki Break")
 HEAL = 2000
 COIN_BONUS = 25  # percent
@@ -23,11 +25,11 @@ DESCRIPTION = (
 )
 
 
-def active(run):
+def active(run: Run):
     return bool(run) and bool(run.get("easy"))
 
 
-def start(run, card_ids=(), fits=lambda run, cid: True):
+def start(run: Run, card_ids=(), fits=lambda run, cid: True):
     """Marks a new run easy and adds card_ids (REMOVAL's ids) to the end of its pool and to its deck when fits() allows
     another copy. Fixed-deck duelists (Copycat, the Dueling Engine) get the rules only: new_run passes no cards, since
     their decks are rebuilt from the opponent or the victory choices."""
@@ -42,7 +44,7 @@ def start(run, card_ids=(), fits=lambda run, cid: True):
     return run
 
 
-def suppress(run):
+def suppress(run: Run):
     """Clears boss curses at campaign boundaries (called from challenge_levels.suppress), for old saves too."""
     if not active(run):
         return run

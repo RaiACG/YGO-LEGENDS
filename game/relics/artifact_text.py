@@ -3,7 +3,7 @@ Artifact phase effects are continuous rules and do not start a Chain: no colon.
 """
 
 
-def description(key, info, previous):
+def description(key: str, info, previous):
     a = info["amount"]
     f = info["filter"]
     p = info.get("parameters", {})

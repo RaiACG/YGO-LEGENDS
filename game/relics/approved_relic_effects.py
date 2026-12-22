@@ -1,11 +1,13 @@
 """Core effects for approved relics; all effects are persistent duel rules."""
 
+from game_types import Card, Run
 
-def stat(code, value, target="true", enemy=False):
+
+def stat(code, value, target="true", enemy: bool = False) -> str:
     return f"""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode({code}) e:SetTargetRange({"0,LOCATION_MZONE" if enemy else "LOCATION_MZONE,0"}) e:SetTarget(function(e,c) return c:IsFaceup() and ({target}) end) e:SetValue({value}) Duel.RegisterEffect(e,0) end"""
 
 
-def event(code, operation, condition="true", phase=False):
+def event(code, operation, condition="true", phase: bool = False) -> str:
     return f"""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode({code}) {"e:SetCountLimit(1)" if phase else ""} e:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) return {condition} end) e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp) {operation} end) Duel.RegisterEffect(e,0) end"""
 
 
@@ -26,7 +28,7 @@ def phase(which, op, condition="true"):
 # flag: a Duel flag of the owner for relics that name one card, so two scripts of the relic (a Copycat Mirror copy, a fused
 # relic that runs its piece's effect) add it only once, as the start-of-Duel "unless one is already in the hand" did. Both
 # conditions pass in the same Standby Phase before either operation runs, so the operation checks the flag again.
-def standby_once(condition, operation, flag=None):
+def standby_once(condition, operation, flag=None) -> str:
     if flag:
         condition, operation = (
             f"Duel.GetFlagEffect(tp,{flag})==0 and ({condition})",
@@ -50,7 +52,7 @@ HAND_FLAGS = {
 }
 
 
-def standby_hand(card, count=1, flag=None):
+def standby_hand(card: str, count=1, flag=None):
     return (
         f"""do local function want(c) return ({card}) and c:IsAbleToHand() end
 """
@@ -121,7 +123,7 @@ INFINITE_CARDS = 94163677
 NO_INFINITE_CARDS = f"function() return not Duel.IsExistingMatchingCard(function(c) return c:IsFaceup() and c:IsCode({INFINITE_CARDS}) and not c:IsDisabled() end,0,LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil) end"
 
 
-def player_rule(code, value):
+def player_rule(code, value) -> str:
     condition = (
         f" e:SetCondition({NO_INFINITE_CARDS})" if code == "EFFECT_HAND_LIMIT" else ""
     )
@@ -136,23 +138,23 @@ HARPIES_PET_DRAGON = 52040216  # Harpie's Pet Dragon (Harpie Lady Sisters' Nest)
 CLONE_TOKEN = 190000059
 
 
-def effect(kind):
+def effect(kind: str):
     if not kind.startswith("approved_"):
         return None
     key = kind[9:]
     out = []
 
-    def atk(v, t="true"):
+    def atk(v, t="true") -> None:
         out.append(stat("EFFECT_UPDATE_ATTACK", v, t))
 
-    def defense(v, t="true"):
+    def defense(v, t="true") -> None:
         out.append(stat("EFFECT_UPDATE_DEFENSE", v, t))
 
-    def both(v, t="true"):
+    def both(v, t="true") -> None:
         atk(v, t)
         defense(v, t)
 
-    def handlimit(n):
+    def handlimit(n) -> None:
         out.append(player_rule("EFFECT_HAND_LIMIT", n))
 
     if key == "solemn_relic":
@@ -1026,7 +1028,7 @@ def summon_proc(
     initial,
     handlers=None,
     location="LOCATION_HAND|LOCATION_DECK|LOCATION_GRAVE|LOCATION_REMOVED",
-):
+) -> str:
     """A relic's summon procedure on each card it can summon (Guardian's Call's method). `spent` says the relic is used up;
     `condition` and `target` see c (the card) and tp (its controller); `target` leaves the cost in sg. D is the unwrapped
     Duel, for lookups by tp under passives.multiplayer_script."""
@@ -1056,7 +1058,7 @@ GATE_TRIO = (25955164, 62340868, 98434877)
 GATE_GUARDIAN, GATE_GUARDIAN_F = 25833572, 190000051
 
 
-def jin_trio(fused=False):
+def jin_trio(fused: bool = False) -> str:
     """Jin Trio (the user's design, 2026-11-18): Sanga of the Thunder, Kazejin and Suijin get one effect for each of them
     you control (different names, face-up). Ultimate Gate Combination (fused=True) gives all three to them and to Gate
     Guardian (and Gate Guardian-F) whatever you control. The effects are the cards' own, so the core asks the player at the
@@ -1271,7 +1273,7 @@ Duel.RegisterEffect(e,0) end"""
     )
 
 
-def ominous_clock(run, hint=""):
+def ominous_clock(run: Run, hint=""):
     from approved_relics import copies
 
     base = int(run.get("clock_turns", 0))
@@ -1284,7 +1286,7 @@ e:SetOperation(function() {hint}local amount=600-100*math.floor(({base}+Duel.Get
     )
 
 
-def effect_reverser(scale):
+def effect_reverser(scale) -> str:
     # Reversed Remedy's method, without its LP-cost rule. Emitted after the relics, where RogueRemedyUndo means Reversed
     # Remedy is active too: two reversals cancel, so whatever both flip goes back to normal and its LP-cost rule stays.
     # At Level 2+ only what player 0 does to the opponent flips.
@@ -1332,11 +1334,11 @@ def shield_breaker(scale):
     return "\n".join(out)
 
 
-def no_specials(scale):
+def no_specials(scale) -> str:
     return f"do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON) e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(1,{0 if scale >= 2 else 1}) Duel.RegisterEffect(e,0) end"
 
 
-def relic_hand_limit(run):
+def relic_hand_limit(run: Run):
     from approved_relics import copies, has
 
     return max(
@@ -1350,7 +1352,7 @@ def relic_hand_limit(run):
     )
 
 
-def relic_hand_limit_change(run):
+def relic_hand_limit_change(run: Run):
     from approved_relics import copies
 
     return (
@@ -1361,7 +1363,7 @@ def relic_hand_limit_change(run):
     )
 
 
-def hand_limit_value(fixed, change):
+def hand_limit_value(fixed, change) -> str:
     """The value the relics' and curses' hand limit effects write. A card that makes a hand size limit "become" a number
     (Hieroglyph Lithograph, Finite Cards, Enervating Mist, randomized cards) does so later than the relics, so it replaces
     Starving Library's 3 and Divine Archive's 8 and the relics' and curses' increases and reductions apply to it: Lithograph
@@ -1374,7 +1376,7 @@ def hand_limit_value(fixed, change):
     )
 
 
-def hand_limiter(run, scale):
+def hand_limiter(run: Run, scale):
     # The core uses the last hand limit registered, so this one starts from any relic's limit.
     cut = (3 if scale >= 2 else 2) * run["curses"].count("hand_limiter")
     return player_rule(
@@ -1385,7 +1387,7 @@ def hand_limiter(run, scale):
     )
 
 
-def miller(scale):
+def miller(scale) -> str:
     count = (
         "math.floor(Duel.GetFieldGroupCount(0,LOCATION_DECK,0)/2)"
         if scale >= 2
@@ -1400,7 +1402,7 @@ FINAL_COUNTDOWN = 95308449
 TIME_LIMIT_HINT = 900000200
 
 
-def time_limit(scale):
+def time_limit(scale) -> str:
     """Time Limit: at the start of the opponent's first turn their Final Countdown applies, without a chain or its 2000 LP.
     The real card's script does the counting and the win (c95308449.lua: its player effect counts turn ends, the activation
     turn as the 1st, and Duel.Win with WIN_REASON_FINAL_COUNTDOWN at 20). A copy is created for the opponent and its
@@ -1424,7 +1426,7 @@ end end"""
 JUNK_PACK = "CUSTOM-STINKERS"
 
 
-def junk_cards(run, count):
+def junk_cards(run: Run, count):
     """Junk's cards for this duel: random cards of the Stinkers pack (all Normal Monsters), different ones while the pack
     has enough, the same for every attempt at this duel. Locked cards (unlocks.card_allowed) are left out like in packs.
     """
@@ -1457,7 +1459,7 @@ def junk_cards(run, count):
     )
 
 
-def junk(run, scale):
+def junk(run: Run, scale):
     """Junk: at the start of the Duel the cards are made for this Duel only (Duel.CreateToken) and shuffled into the Deck, so
     they never join the run's deck or collection. Stacked copies add their cards together. In Tag each duelist's Deck gets them.
     """
@@ -1478,7 +1480,7 @@ e:SetOperation(function(e) e:Reset() local g=Group.CreateGroup() for _,code in i
 TRIBUTE_PROC_MARK = 0x800000
 
 
-def tribute_payment(scale, copies=1):
+def tribute_payment(scale, copies=1) -> str:
     """Tribute Payment. Base: each copy adds 1 Tribute to every Tribute Summon or Tribute Set of yours. Amplified: you cannot
     Tribute Summon or Tribute Set. Only the cursed player; Tributes for costs (Ritual Summons, Cannon Soldier) are not Tribute
     Summons and stay as they are; a monster that needs no Tribute (Level 4 or lower, Beast King Barbaros's no-Tribute
@@ -1564,7 +1566,7 @@ OJAMA_TOKEN = (
 OJAMAGIC_TOKEN, OJAMAGIC_TOKEN_AMPLIFIED = 190000060, 190000061
 
 
-def ojamagic(scale, copies=1):
+def ojamagic(scale, copies=1) -> str:
     """Ojamagic: at the start of each of your Standby Phases, Ojama Trio's Tokens are Special Summoned to your field in
     Defense Position, 1 per copy, as many as your free Main Monster Zones hold. Like Ojama Trio's they cannot be Tributed
     for a Tribute Summon; the user's change: each time one leaves the field (not only when destroyed) its controller takes
@@ -1595,7 +1597,7 @@ e:SetOperation(function(e){" e:Reset()" if scale >= 2 else ""}
 end) Duel.RegisterEffect(e,0) end"""
 
 
-def battle_damage_scale(run, scale=1):
+def battle_damage_scale(run: Run, scale=1):
     """How much the battle damage each player takes is scaled after damage calculation, by battle_rules, Hollow Chalice
     and the Exposed and Mercy curses: (you take, your opponent takes). Nutrient Z checks the damage before those changes,
     so its condition multiplies by this (Prunk44, Discord 2026-11-09)."""
@@ -1624,7 +1626,7 @@ def battle_damage_scale(run, scale=1):
     return taken, dealt
 
 
-def battle_rules(run, relic_hint=lambda key: ""):
+def battle_rules(run: Run, relic_hint=lambda key: ""):
     from approved_relics import copies
 
     shield = 0.5 ** copies(run, "cursed_defense_proficiency")

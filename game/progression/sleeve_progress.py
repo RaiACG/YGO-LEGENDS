@@ -6,11 +6,13 @@ count twice, then adds every sleeve whose rule is met to profile['sleeves_earned
 """
 
 import json
-import game_path
 
-SLEEVES = json.loads(
-    (game_path.ROOT / "data/card-sleeves.json").read_text(encoding="utf8")
-)["sleeves"]
+import game_path
+from game_types import Profile, Run
+
+SLEEVES = json.loads((game_path.DATA / "card-sleeves.json").read_text(encoding="utf8"))[
+    "sleeves"
+]
 # Per-duel counts from the duel event that add up across runs.
 DUEL_TOTALS = (
     "graveSpecials",
@@ -75,7 +77,7 @@ def _met(rule, value):
     return True
 
 
-def _won_counter(key, m, opponent):
+def _won_counter(key: str, m, opponent):
     """Lifetime keys counted once per won duel: 'wins:<what>' (what the winning board or finish was) and
     'beat:<opponent name>' (Deds' sleeves, 2026-11-20)."""
     if key.startswith("beat:"):
@@ -97,7 +99,7 @@ def _won_counter(key, m, opponent):
     }.get(what, False)
 
 
-def _runs_won_with(profile, key):
+def _runs_won_with(profile: Profile, key: str):
     """The finished runs with that duelist in the run history (one row per loop, so a set of history ids): the runs won
     before the key existed, since profile['won_as'] only says whether one was won."""
     character = int(key.split(":", 1)[1])
@@ -111,7 +113,7 @@ def _runs_won_with(profile, key):
     }
 
 
-def _run_counters(run, won, boss, opponent):
+def _run_counters(run: Run, won, boss, opponent) -> None:
     """Deds' second batch (2026-12-07), new keys that start at that update: a duel won or lost against an opponent
     ('oppWin:' / 'oppLoss:' + name, only names a sleeve asks for), a boss beaten ('boss1'..'boss3': rounds 2, 5 and 8 of
     every loop) and a run lost before its first boss was beaten ('lostEarly'). The World Champion encore is none of
@@ -131,7 +133,9 @@ def _run_counters(run, won, boss, opponent):
         totals["lostEarly"] = totals.get("lostEarly", 0) + 1
 
 
-def duel(run, result, won, metrics, cards=(), boss=False, opponent=None):
+def duel(
+    run: Run, result, won, metrics, cards=(), boss: bool = False, opponent=None
+) -> None:
     _run_counters(run, won, boss, opponent)
     events = result.get("events", [])
     m = next((e for e in events if e.get("kind") == "sleeve_metrics"), None)
@@ -207,7 +211,7 @@ def duel(run, result, won, metrics, cards=(), boss=False, opponent=None):
                 totals[key] = totals.get(key, 0) + 1
 
 
-def evaluate(profile, run=None):
+def evaluate(profile: Profile, run: Run | None = None):
     """Adds every sleeve whose rule this profile (and run) meets; returns the ids added now."""
     before = set(profile.get("sleeves_earned", []))
     earned = before | set((run or {}).get("sleeve_feats", []))
@@ -276,7 +280,7 @@ def evaluate(profile, run=None):
     return sorted(earned - before)
 
 
-def observe(profile, run):
+def observe(profile: Profile, run: Run) -> None:
     stats = profile.setdefault("sleeve_stats", {})
     credited = run.setdefault("sleeve_credited", {})
     totals = dict(run.get("sleeve_totals", {}))
@@ -318,7 +322,7 @@ def observe(profile, run):
         run["sleeves_new"] = sorted(set(run.get("sleeves_new", [])) | set(added))
 
 
-def mark(profile, key):
+def mark(profile: Profile, key: str):
     """The tutorial and Draft Duel wins happen outside a run; the client reports them."""
     if key not in MARKS:
         raise ValueError("Unknown sleeve mark.")
@@ -326,7 +330,7 @@ def mark(profile, key):
     return evaluate(profile)
 
 
-def shadow_betting(profile, stats):
+def shadow_betting(profile: Profile, stats):
     """Shadow Betting's own save lives on the client (idle-bets-model.js); it reports its totals here. 'lifetime' is the
     money earned across every Shadow Betting run, regresses included (the Solid Gold sleeve, user, 2026-12-01: "making
     100T"). A save that used the debug Infinite money option never reports. Totals only ever rise, so a reset or an
@@ -345,7 +349,7 @@ def shadow_betting(profile, stats):
     return evaluate(profile)
 
 
-def _level_six(profile):
+def _level_six(profile: Profile):
     """(duelists with a Challenge Level 6 win, playable duelists): the Rainbow sleeve needs every one."""
     from content import PLAYABLE_IDS
 
@@ -355,7 +359,7 @@ def _level_six(profile):
     )
 
 
-def _duelists_at(profile, level):
+def _duelists_at(profile: Profile, level: int):
     """Playable duelists with a run won on this Challenge Level or higher (the second Dark Paladin sleeve)."""
     from content import PLAYABLE_IDS
 
@@ -363,7 +367,7 @@ def _duelists_at(profile, level):
     return sum(int(levels.get(str(i), -1)) >= level for i in PLAYABLE_IDS)
 
 
-def _slug(name):
+def _slug(name: str):
     import re
     import unicodedata
 
@@ -383,7 +387,7 @@ def _number(value):
     return 0
 
 
-def _achievement_done(profile, aid, found):
+def _achievement_done(profile: Profile, aid, found):
     """A mod sleeve's "achievement" rule: a mod achievement (its own id, or mod:<mod>:<id>) or one of the game's
     (character:<i>, sleeve:<id>...). found caches the rows for one evaluate()."""
     if "mod" not in found:
@@ -414,7 +418,7 @@ CUMULATIVE = (
 )
 
 
-def achievements(profile):
+def achievements(profile: Profile):
     """Every sleeve as an Achievements row (Collection › Achievements): duelist sleeves, then the card-art ones."""
     from content import CHARACTERS, PLAYABLE_IDS
 
@@ -435,7 +439,7 @@ def achievements(profile):
                 target=1,
                 done=done,
                 cumulative=False,
-                image=f"sleeves/{_slug(name)}.jpg",
+                image=f"sleeves/{_slug(name)}.jpg",  # type: ignore[arg-type]
             )
         )
     duelists = len(set(profile.get("won_as", [])))

@@ -5,12 +5,13 @@ import random
 
 import approved_relics as ar
 import archetype_relics
-from content import ARTIFACTS
 import game_path
+from content import ARTIFACTS
+from game_types import Rng, Run
 
 
 def approved():
-    path = game_path.ROOT / "data/cursed-relics.json"
+    path = game_path.DATA / "cursed-relics.json"
     base = (
         tuple(json.loads(path.read_text(encoding="utf8")).get("approved", []))
         if path.exists()
@@ -22,11 +23,11 @@ def approved():
     return base + tuple(sorted(k for k in mod_hooks.SHADOW_RELICS if k not in base))
 
 
-def pending(run):
+def pending(run: Run):
     return bool(run and run.get("cursed_offer"))
 
 
-def team_eligible(run, key):
+def team_eligible(run: Run, key: str):
     """approved_relics.eligible, or in Tag for either player (user, 2026-12-07: a shadow relic one teammate's character can
     use is offered to the team). Tag blocks the relics no player may take on both runs (blocked_cursed).
     """
@@ -38,7 +39,7 @@ def team_eligible(run, key):
     return other is not None and ar.eligible(other, key)
 
 
-def create_offer(run, rng=random):
+def create_offer(run: Run, rng: Rng = random) -> None:
     if run.get("challenge_level") == -1:
         run.pop("cursed_offer", None)
         return
@@ -78,7 +79,7 @@ def create_offer(run, rng=random):
     }
 
 
-def reroll(run, rng=random):
+def reroll(run: Run, rng: Rng = random):
     offer = run.get("cursed_offer")
     if not offer or offer["rerolls_left"] <= 0:
         raise ValueError("No shadow-relic reroll remains.")
@@ -98,7 +99,7 @@ def reroll(run, rng=random):
     offer["rerolls_left"] -= 1
 
 
-def choose(run, key, rng=random):
+def choose(run: Run, key: str, rng: Rng = random):
     offer = run.get("cursed_offer")
     if (
         not offer
@@ -146,14 +147,14 @@ def choose(run, key, rng=random):
     finish(run, rng)
 
 
-def finish(run, rng=random):
+def finish(run: Run, rng: Rng = random) -> None:
     run.pop("cursed_offer", None)
     import campaign
 
     campaign.restock(run, rng)
 
 
-def skip(run, rng=random):
+def skip(run: Run, rng: Rng = random):
     """Champion Trophy extra picks are optional; the first pick never is, except in Easy mode (easy_mode.py)."""
     offer = run.get("cursed_offer")
     import mod_modes  # Easy, and mod modes with "skip_shadow" (modes.json)
@@ -163,6 +164,6 @@ def skip(run, rng=random):
     finish(run, rng)
 
 
-def require_choice(run):
+def require_choice(run: Run):
     if pending(run):
         raise ValueError("Choose a shadow relic before continuing to the shop.")

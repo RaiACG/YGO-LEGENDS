@@ -4,20 +4,21 @@ import random
 from copy import deepcopy
 
 import approved_relics as ar
+from game_types import Rng, Run
 
 
-def reveal_price(run):
+def reveal_price(run: Run):
     return 0 if ar.free_use(run, "cyber_jar", "reveal") else 10
 
 
-def price(run):
+def price(run: Run):
     if ar.free_use(run, "cyber_jar", "boss"):
         return 0
     n = max(0, int(run.get("boss_rerolls", 0)))
     return [30, 50][n] if n < 2 else 100 + 50 * (n - 2)
 
 
-def reroll_avoided_curses(run):
+def reroll_avoided_curses(run: Run):
     """Through loop 1 a boss reroll never brings back a curse the previous roll had (user, 2026-11-08): players
     reroll when the curse is bad for their build."""
     if run.get("loop"):
@@ -30,7 +31,7 @@ def reroll_avoided_curses(run):
     }
 
 
-def reroll(game, run, rng=random):
+def reroll(game, run: Run, rng: Rng = random):
     if (
         run.get("stage") not in ("draft", "shop")
         or not __import__("run_timeline").is_boss(run)
@@ -65,7 +66,7 @@ def reroll(game, run, rng=random):
     return cost
 
 
-def reveal(run, opponent):
+def reveal(run: Run, opponent):
     import approved_relics as ar
 
     opponent = int(opponent)
