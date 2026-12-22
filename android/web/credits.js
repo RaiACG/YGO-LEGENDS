@@ -65,6 +65,7 @@ export const CREDITS_HTML=`<div class="credits">
 <ul>
   <li><strong>yahyaayman111</strong>: the Arabic translation, with Arabic card text from <a target="_blank" rel="noopener noreferrer" href="https://arab-duelists.com/">Arab-Duelists</a>.</li>
   <li><strong>冷到零度 C</strong>: the Traditional Chinese (繁體中文) translation.</li>
+  <li><strong>BauDarah</strong>: the Indonesian (Bahasa Indonesia) translation, first made as a card mod.</li>
   <li>The other languages are AI translations, with corrections from <strong>joelyusj</strong>, <strong>Teq</strong>, <strong>Onre64</strong> and <strong>magna98</strong>.</li>
 </ul>
 </details>
