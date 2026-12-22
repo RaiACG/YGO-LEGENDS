@@ -37,7 +37,9 @@ assert(passives.length>200000,'synthetic script should pass the old 200k charact
 const bytes=await packReplay(record);
 assert.equal(MAX_REPLAY_BYTES,WORKER_MAX,'client and Worker limits match');
 assert(bytes.byteLength<MAX_REPLAY_BYTES,`compact replay ${bytes.byteLength} B fits ${MAX_REPLAY_BYTES}`);
-assert(bytes.byteLength<before*0.92,`sends less: ${before} -> ${bytes.byteLength} B`);
+// The compact header saves about 6.2 kB here (0.2.65 and since). Measured in bytes, not as a share: since 9b7dcd83 (Dec 22)
+// every relic block starts with mod_hooks.STAT_TAGS, so the script itself is larger and the same saving is a smaller share.
+assert(before-bytes.byteLength>=5000,`sends less: ${before} -> ${bytes.byteLength} B`);
 console.log(`huge run: script ${passives.length} chars; replay ${before} B -> ${bytes.byteLength} B`);
 assert.equal((await validate(bytes)).steps,1500);
 

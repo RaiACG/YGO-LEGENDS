@@ -17,7 +17,9 @@ let s;try{s=watchSnapshot(engine,state,{names:['A','B']})}catch(e){console.log('
 ok(s&&s.players[1].deckCards?.join()==='7,9'&&s.players[1].extraCards?.[0]?.code===22,"second duelist's Deck and Extra Deck in the snapshot");
 ok(s&&s.players[0].deckCards?.join()==='3,5','first duelist unchanged');
 const m=fs.readFileSync(new URL('./web/mobile.js',import.meta.url),'utf8');
-ok(/function showPile\(player,kind\)\{previewLocation=null;\s*if\(kind==='deck'&&tagUI\?\.watching\)return showDeckList\(player\);/.test(m),'a watcher opens either Deck');
+// 20cf4d37 (Dec 21) put the Question Graveyard check first; it only concerns the Graveyard, so the Deck line still comes
+// before any other Deck handling.
+ok(/function showPile\(player,kind\)\{previewLocation=null;(?:\s*if\(kind==='grave'[^\n]*)?\s*if\(kind==='deck'&&tagUI\?\.watching\)return showDeckList\(player\);/.test(m),'a watcher opens either Deck');
 ok(m.includes("if(kind==='extra'&&player===1&&!watching)return toast('This pile is hidden.')"),"a watcher opens the second Extra Deck");
 ok(m.includes('(player===0||watching||kind===\'grave\'||c.position&5)'),'its cards show face up');
 ok(m.includes('snapshot?.players?.[player]?.deckCards'),'deck list reads either side');

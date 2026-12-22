@@ -134,8 +134,12 @@ with tempfile.TemporaryDirectory(prefix='fusions-',dir=ROOT/'temp') as tmp:
  # Hand limits: Divine Archive 8, Mass Grave 4 (written into the duel script).
  from approved_relic_effects import relic_hand_limit
  assert relic_hand_limit({'artifacts':['endless_archive']})==8 and relic_hand_limit({'artifacts':['mass_grave']})==4
- for key,limit in (('endless_archive',8),('mass_grave',4)):
-  assert f'e:SetCode(EFFECT_HAND_LIMIT) e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(1,0) e:SetValue({limit})' in passives.script({'curses':[],'artifacts':[key],'challenge_level':0,'character':0}),key
+ # Since f3807b49 (Dec 22) the value is a function: a card's own "becomes N" limit (Hieroglyph Lithograph) replaces the
+ # fixed one and the relic's change applies to it; with no such card it is the relic's own limit.
+ for key,limit,change in (('endless_archive',8,0),('mass_grave',4,-2)):
+  script=passives.script({'curses':[],'artifacts':[key],'challenge_level':0,'character':0})
+  assert 'e:SetCode(EFFECT_HAND_LIMIT) e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(1,0) e:SetValue(function(e)' in script,key
+  assert f'if v then return math.max(0,v+({change})) end return {limit} end)' in script,key
  # Undying Legion halves healing after a duel.
  run=shop_run(['undying_legion'])
  assert ar.heal_scale(run)==.5 and ar.can_heal(run,between=True)

@@ -151,8 +151,13 @@ if(fs.existsSync(folder)){
  // dac118c6: Sand Moth flipped face-up by the attack (Reversed Might: 2200/1200), then destroyed face-up: no trigger.
  {const rec=load('dac118c6');ok(curses(rec).includes('mirror_stats'),'dac118c6: Reversed Might');play(rec,49);const c=mon(0,'Sand Moth');ok(c&&c.position===4&&c.defense===1200,'dac118c6: Sand Moth face-up (DEF 1200) when Wdjat destroys it');}
  // 978f15f7: Challenge LVL 2 Fireproof Vest + Scorching Strikes: Gearfried's direct attack (step 1012) leaves the boss at 1000.
+ // The replay was recorded while Dark Spirit of the Silent was a free-chain card; since 2ea53f9e (flag ec729c9e, Dec 22) it
+ // only answers the attack declaration, so its recorded responses no longer fit. It is replayed with the card as it was.
  {const rec=load('978f15f7');ok(curses(rec).includes('fireproof_vest')&&rec.start.find(x=>typeof x==='string'&&x.includes('cursed_scorching_strikes')),'978f15f7: Fireproof Vest + Scorching Strikes');
-  play(rec,1013);ok(duel.lp[1]===1000&&!duel.query(1,L.MZONE).some(Boolean),'978f15f7: a direct attack deals 0 (effect damage blocked)');}
+  const darkSpirit='c93599951.lua',current=duel.scripts[darkSpirit];assert(current.includes('e1:SetCode(EVENT_ATTACK_ANNOUNCE)'));
+  duel.scripts[darkSpirit]=current.replace('e1:SetCode(EVENT_ATTACK_ANNOUNCE)','e1:SetCode(EVENT_FREE_CHAIN)');
+  try{play(rec,1013)}finally{duel.scripts[darkSpirit]=current}
+  ok(duel.lp[1]===1000&&!duel.query(1,L.MZONE).some(Boolean),'978f15f7: a direct attack deals 0 (effect damage blocked)');}
 }else console.log('SKIP replay checks: flags-20261211 folder not present');
 try{duel.destroy()}catch{}
 console.log(`PASS rules dec11: ${checks} checks`);

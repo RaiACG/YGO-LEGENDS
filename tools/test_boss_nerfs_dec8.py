@@ -24,7 +24,7 @@ def check(condition,message):
     assert condition,message
     checks+=1
 
-SIZE={(20,1):43}  # 4ab4dfe4 (Dec 20) added 3 backrow removal cards on top of Noah T1, over 40 on purpose
+SIZE={}  # Noah T1 was 43 after 4ab4dfe4 (Dec 20); 43474c26 (user's deck export, Dec 21) made it 40 again
 for (opponent,tier) in ((60,2),(60,3),(11,2),(11,3),(15,1),(20,1)):
     d=deck(opponent,tier)
     check(sum(d.values())==SIZE.get((opponent,tier),40),f'{opponent} T{tier} has {sum(d.values())} cards')
@@ -43,6 +43,7 @@ o1=deck(15,1)
 check(o1[SUMMONED_SKULL]==0 and o1[SLATE_WARRIOR]==0 and o1[SERKET]==1 and o1[WIDESPREAD_RUIN]==1 and o1[AZTECS]==2,'Odion T1 nerf undone')
 
 n1=deck(20,1)
-check(n1[GRAVITY_BIND]==1 and n1[WABOKU]==2 and n1[CREATURE_SWAP]==1,'Noah T1 nerf undone')
+# 43474c26 (user's deck export, Dec 21) took Noah T1's Gravity Bind out (Nightmare Steelcage instead).
+check(n1[GRAVITY_BIND]==0 and n1[STEELCAGE]==1 and n1[WABOKU]==2 and n1[CREATURE_SWAP]==1,'Noah T1 is not the Dec 21 list')
 
 print(f'PASS boss nerfs Dec 8 ({checks} checks)')

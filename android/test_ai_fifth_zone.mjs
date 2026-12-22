@@ -3,9 +3,9 @@ const meta=JSON.parse(fs.readFileSync(new URL('./web/content.json',import.meta.u
 for(const p of [0,1]){
  const e=new MobileDuel(meta.cards);Object.assign(e,{data,lp:[8000,8000],turn:3,player:p,phase:256,events:[],visuals:[],peak:{},pendingSummons:[],activeChain:[],battleProtected:[false,false]});
  const c=(name,location,sequence=0,controller=p,position=1)=>({code:id(name),controller,location,sequence,position});
- let back=Array.from({length:4},(_,i)=>c('Reinforcements',L.SZONE,i,p,8));
+ let handSize=7,back=Array.from({length:4},(_,i)=>c('Reinforcements',L.SZONE,i,p,8));
  const own=[{...c('Battle Ox',L.MZONE),attack:1700,defense:1000}];
- e.query=(s,l)=>l===L.SZONE?s===p?back:[c('Axe of Despair',L.SZONE,0,1-p)]:l===L.MZONE?s===p?own:[]:l===L.DECK?Array.from({length:12},()=>c('Battle Ox',l)):l===L.HAND?Array.from({length:7},(_,i)=>c('Poison of the Old Man',l,i)):[];
+ e.query=(s,l)=>l===L.SZONE?s===p?back:[c('Axe of Despair',L.SZONE,0,1-p)]:l===L.MZONE?s===p?own:[]:l===L.DECK?Array.from({length:12},()=>c('Battle Ox',l)):l===L.HAND?Array.from({length:handSize},(_,i)=>c('Poison of the Old Man',l,i)):[];
  const idle=(activates=[],spell_sets=[])=>e.auto({type:M.SELECT_IDLECMD,player:p,activates,spell_sets,summons:[],special_summons:[],pos_changes:[],monster_sets:[],to_bp:false,to_ep:true});
  for(const name of ['Poison of the Old Man','Pot of Greed','Mystical Space Typhoon']){
   assert.equal(idle([c(name,L.HAND)]).action,I.SELECT_ACTIVATE,name);checks++;
@@ -13,7 +13,10 @@ for(const p of [0,1]){
  for(const name of ['Axe of Despair','Swords of Revealing Light','Royal Decree']){
   assert.equal(smartContext(e,p,L).activation(c(name,L.HAND)),-1,name);checks++;
  }
- assert.equal(idle([], [c('Reinforcements',L.HAND)]).action,I.TO_EP);checks++;
+ // The fifth zone stays free for a Spell from the hand, unless the End Phase would discard a card anyway: with 7 cards
+ // in the hand in Main Phase 2 the last zone is used (af1f84e9, review Dec 22, flags fea8ae7a/5349fc57).
+ handSize=6;assert.equal(idle([], [c('Reinforcements',L.HAND)]).action,I.TO_EP);checks++;
+ handSize=7;assert.equal(idle([], [c('Reinforcements',L.HAND)]).action,I.SELECT_SPELL_SET);checks++;
  // Already-set cards can activate even with four or five occupied slots.
  for(const size of [4,5]){
   back=Array.from({length:size},(_,i)=>c('Reinforcements',L.SZONE,i,p,8));back[0]=c('Poison of the Old Man',L.SZONE,0,p,8);
