@@ -114,6 +114,10 @@ export function chainWindowAllowed(m,mode,activeChain=[],context={}){
   // attack declaration (EVENT_ATTACK_ANNOUNCE), so it keeps that window.
   const timing=Number(m?.hint_timing||0)|Number(m?.hint_timing_other||0);
   if(timing&Timing.DAMAGE_STEP&&selects.some(statTrap))return true;
+  // Quick-Play Spells with the same Damage Step stat change (Rush Recklessly) ask there too, after a face-down monster is
+  // flipped by the attack; they keep the attack declaration as well (review Dec 22, Discord TricMagic: never offered there).
+  const statQuick=choice=>{const type=Number(context.card?.(choice.code)?.data?.type||0),s=context.script?.(choice.code)||'';return !!(type&2)&&!!(type&0x10000)&&s.includes('EFFECT_FLAG_DAMAGE_STEP')&&s.includes('EVENT_FREE_CHAIN')&&(/CATEGORY_(?:ATK|DEF)CHANGE/.test(s)||s.includes('StatChangeDamageStepCondition'))};
+  if(timing&Timing.DAMAGE_STEP&&selects.some(statQuick))return true;
   if(timing&Timing.ATTACK&&!(timing&Timing.DAMAGE_STEP)&&selects.every(statTrap))return false;
  }
  // Threatening Roar stops attacks, so it needs a window before the Battle Phase: the end of the opponent's Main Phase 1,
