@@ -34,9 +34,12 @@ def standby_once(condition, operation, flag=None) -> str:
             f"Duel.GetFlagEffect(tp,{flag})==0 and ({condition})",
             f"if Duel.GetFlagEffect(tp,{flag})>0 then return end Duel.RegisterFlagEffect(tp,{flag},0,0,1) {operation}",
         )
+    # The operation checks the condition again (flag 340dcb6a, Dec 23): another relic's Standby operation can take the card
+    # first (Overwhelming Power Summoned the only Blue-Eyes in the Deck, then My Pride and Soul summoned nil: a script
+    # error). Then the relic waits for a later Standby Phase.
     return f"""do local done=false local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY)
 e:SetCondition(function(e,tp) return not done and ({condition}) end)
-e:SetOperation(function(e,tp) done=true {operation} end) Duel.RegisterEffect(e,0) end"""
+e:SetOperation(function(e,tp) if done or not ({condition}) then return end done=true {operation} end) Duel.RegisterEffect(e,0) end"""
 
 
 # Relics that added cards "to your starting hand" (user, 2026-12-21: "check if the player has a target or not before
