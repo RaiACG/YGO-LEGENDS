@@ -110,6 +110,12 @@ def _register(cards) -> None:
     randomizer.fill_missing_amounts(
         cards
     )  # older cards: "gains 500 ATK", the amount their script used, not "gains 1 ATK" (Discord, Dec 20)
+    randomizer.say_toggle(
+        cards
+    )  # older cards: "change the battle positions of all ...", not "destroy all ..." (flag 63f8fbce, Dec 23)
+    randomizer.say_level_eq(
+        cards
+    )  # older cards: "Special Summon 1 Level 4 monster", the one Level their script takes (flag a41eaac3, Dec 23)
     for card in cards:
         card.setdefault("strings", randomizer._strings(card))
         _cards[card["id"]] = card

@@ -12880,10 +12880,15 @@ def _type_filter(p):
     words = " ".join(x for x in (attr, race) if x)
     # flag Dec 7 (17b689cb43): the Level and ATK limits the Lua checks (real_sel) are said too. Apprentice Magician's piece
     # read "Special Summon 1 Spellcaster monster from your Deck" but only took a Level 2 or lower one.
+    # flag a41eaac3 (Dec 23): a Rope of Life read "Special Summon 1 monster from your Deck" and only took Level 4 ones
     level = (
         f"Level {p['level_max']} or lower "
         if p.get("level_max")
-        else f"Level {p['level_min']} or higher " if p.get("level_min") else ""
+        else (
+            f"Level {p['level_min']} or higher "
+            if p.get("level_min")
+            else f"Level {p['level_eq']} " if p.get("level_eq") else ""
+        )
     )
     atk = f" with {p['atk_max']} or less ATK" if p.get("atk_max") else ""
     return (
@@ -12991,8 +12996,19 @@ def _token_text(out, p):
     return re.sub(spec["text"], lambda m: f'"{p["tk_name"]}" ({stats})', out, count=1)
 
 
+_TOGGLE_WORDS = (
+    (re.compile(r"\bchange the battle position of it\b"), "change its battle position"),
+    (re.compile(r"\bchange the battle position of them\b"), "change their battle positions"),
+    (re.compile(r"\bchange the battle position of (all |the selected )"), r"change the battle positions of \1"),
+)
+
+
 def _fmt(text: str, p, card: Card):
-    return _token_text(_fmt_base(text, p, card), p)
+    out = _token_text(_fmt_base(text, p, card), p)
+    if p.get("to") == "toggle" and not p.get("verb"):
+        for rx, sub in _TOGGLE_WORDS:
+            out = rx.sub(sub, out)
+    return out
 
 
 # Where a chosen card comes from (Discord Dec 19 #56/57): the block's own count, "up to" and zone say it, so a
@@ -13134,6 +13150,8 @@ def _fmt_base(text: str, p, card: Card):
                 "facedown": "turn face-down",
                 "defense": "change to Defense Position",
                 "attack": "change to Attack Position",
+                # flag 63f8fbce (Dec 23): a "toggle" move read "destroy all face-up monsters" (the fallback)
+                "toggle": "change the battle position of",
             }.get(p.get("to"), "destroy"),
             zone={
                 "deck": "Deck",
@@ -15569,6 +15587,75 @@ def fill_missing_amounts(cards) -> None:
                         if a.rstrip(".") in desc:
                             desc = desc.replace(a.rstrip("."), b.rstrip("."), 1)
                             break
+        if desc != (card.get("desc") or ""):
+            card["desc"] = desc
+
+
+def say_toggle(cards) -> None:
+    """Randomized cards saved before 2026-12-23 whose move changes battle positions (to "toggle") read "destroy all
+    face-up monsters on the field" (flag 63f8fbce: Divine Wrath changed positions): their text says what the script does.
+    """
+    for card in cards:
+        effects = list(card.get("effects") or []) + (
+            [card["parts"]] if isinstance(card.get("parts"), dict) else []
+        )
+        desc = card.get("desc") or ""
+        for e in effects:
+            for p in e.get("acts", []):
+                if (
+                    not isinstance(p, dict)
+                    or p.get("to") != "toggle"
+                    or p.get("verb")
+                    or p.get("k") != "move_all"
+                ):
+                    continue
+                try:
+                    old = _act_text({**p, "verb": "destroy"}, card)
+                    new = _act_text(p, card)
+                except Exception:
+                    continue
+                # "destroy all all face-up ..." is written once with one "all" in the card's text
+                pairs = [(old, new), (old.replace("all all ", "all "), new.replace("all all ", "all "))]
+                for o, n in pairs:
+                    hit = next(
+                        (
+                            (a, b)
+                            for a, b in ((o, n), (o[:1].upper() + o[1:], n[:1].upper() + n[1:]))
+                            if a and a in desc
+                        ),
+                        None,
+                    )
+                    if hit:
+                        desc = desc.replace(hit[0], hit[1], 1)
+                        break
+        if desc != (card.get("desc") or ""):
+            card["desc"] = desc
+
+
+def say_level_eq(cards) -> None:
+    """Randomized cards saved before 2026-12-23 with a piece that takes only one Level (level_eq) and no filter text read
+    "Special Summon 1 monster from your Deck" (flag a41eaac3: Rope of Life only offered Level 4 monsters): they say it.
+    """
+    for card in cards:
+        effects = list(card.get("effects") or []) + (
+            [card["parts"]] if isinstance(card.get("parts"), dict) else []
+        )
+        desc = card.get("desc") or ""
+        for e in effects:
+            for p in e.get("acts", []):
+                if not isinstance(p, dict) or not p.get("level_eq") or str(p.get("filter") or "").strip():
+                    continue
+                try:
+                    old = _act_text({**p, "level_eq": None}, card)
+                    new = _act_text(p, card)
+                except Exception:
+                    continue
+                if old == new or new in desc:
+                    continue
+                for a, b in ((old, new), (old[:1].upper() + old[1:], new[:1].upper() + new[1:])):
+                    if a in desc:
+                        desc = desc.replace(a, b, 1)
+                        break
         if desc != (card.get("desc") or ""):
             card["desc"] = desc
 
