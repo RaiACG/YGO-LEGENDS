@@ -167,7 +167,7 @@ REGULAR = [
     (
         "card_picker",
         "Card Picker",
-        200,
+        120,  # user, Dec 23 (was 200)
         "When acquired, choose any card in the game and add it to your card pool. This relic is then consumed.",
         "Witch of the Black Forest",
     ),

@@ -15155,8 +15155,8 @@ async function action(a, el = { dataset: {} }, silent = false) {
   }
   if (a === "characters" && lessonShouldAsk()) {
     dialog(
-      "Play the tutorial?",
-      `<p>If you are new to the card game, a short tutorial Duel teaches the phases, the kinds of cards and the basic plays.</p>${btn("Play the tutorial", "lesson-no", "", "primary")}${btn("Skip tutorial", "lesson-yes")}`,
+      "Do you know how to play Yu-Gi-Oh?",
+      `<p>If you are new to the card game, a short tutorial Duel teaches the phases, the kinds of cards and the basic plays.</p>${btn("Yes, start my run", "lesson-yes", "", "primary")}${btn("No, teach me", "lesson-no")}`,
     );
     return;
   }

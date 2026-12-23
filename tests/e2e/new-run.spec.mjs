@@ -16,7 +16,7 @@ test("starts a normal run and reaches the deck builder", async ({ page }) => {
   await page.getByRole("button", { name: "Not now" }).click();
 
   await page.getByRole("button", { name: "New Run" }).click();
-  await page.getByRole("button", { name: "Skip tutorial" }).click();
+  await page.getByRole("button", { name: "Yes, start my run" }).click();
   await expect(
     page.getByRole("heading", { name: "Choose a duelist" }),
   ).toBeVisible();
