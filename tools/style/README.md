@@ -6,6 +6,22 @@ the build does not use them.
 Formatting is main's: `npm run js:fix` (Prettier's defaults) and `npm run py:fix` (Black, 88 columns). Setup for the
 checks, once per checkout: `npm ci` in the project root and in this folder, and `pip install -r requirements-dev.txt`.
 
+## Commit check
+
+`check_commit.py` checks the files of a commit: Black and Prettier formatting, where new files are placed, an opening
+comment and a length limit for new code. Setup, once per checkout (Windows):
+
+```powershell
+python -m venv dependencies/style-venv
+dependencies/style-venv/Scripts/python.exe -m pip install black==26.12.0
+npm ci
+```
+
+Run it on the staged files with `python tools/style/check_commit.py`, or on everything committed after a commit with
+`--since <ref>`. `--install` makes Git run it before every commit (`pre-commit`).
+
+## Comparing programs
+
 Format everything in scope, then prove the program did not change (compares with the last commit):
 
 ```powershell

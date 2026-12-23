@@ -1,7 +1,7 @@
 # Code style guide
 
-How the game's code is written from now on, and how the `readable-code` branch rewrites the existing code. It
-follows the Clean Code ideas (clean-code-python, clean-code-javascript, clean-code-java and the HTML/CSS guides),
+How the game's code is written. The whole code base was brought to this style in December 2026, and everything new
+follows it too (`tools/style/check_commit.py` checks formatting and file placement). It follows the Clean Code ideas (clean-code-python, clean-code-javascript, clean-code-java and the HTML/CSS guides),
 adapted to this project. Compatibility with players' saves, mods and online play comes first, then speed on cheap
 phones, then readability.
 
@@ -101,20 +101,35 @@ From Clean Code, applied where it helps and never at the cost of section 1:
   (`padding: 4px 8px`), names in `kebab-case`, shared rules in one class instead of copies.
 - HTML: lowercase tags and attributes, double-quoted attributes, 2-space indent, no inline styles in new markup.
 
-## 8. How the branch is done
+## 8. Cleaning up existing code
 
-1. **Format only**, one file group per commit (for example `tools/*.py`, then the Workers, then `android/web`
-   file by file). A tool checks that the program did not change: JS files minify to byte-identical output with
-   esbuild before and after; Python files give the same `ast` dump (docstrings aside).
-2. **Tests that read source text** (many `android/test_*.mjs` match code with regular expressions) are updated in
-   the same commit as the file they read: preferably to import and run the code, otherwise to match it with a
-   whitespace-tolerant pattern. A test is never weakened to make it pass.
-3. **Clean-up by hand**, file by file: clearer local names, named constants, split long functions, remove dead
-   code, tidy comments. Public names stay (section 1). Each commit runs the full test suite, the mod loader tests
-   (`android/test_mod_*.mjs`, `tools/tests/mod_*_check.py`), the save-import tests and the Worker tests.
-   Renamed locals and named constants are proven with `same_program.mjs --renames` (tools/style/README.md); a split
-   function or removed code is proven by the tests alone, so those go in their own commits.
-4. **Large files are split** by area into new modules (`mobile.js`, `smart_policy.js`, `duel.js`, `idle-bets.js`,
-   `mobile.css`, `randomizer.py`); the original file keeps its path and re-exports what moved.
-5. `main` is merged into the branch regularly. The branch is merged into `main` only when the user says so, after
-   the whole project is done and tested on a phone and in the browser with old saves and existing mods.
+- Leave the code you touch as clean as the rest, but keep a large clean-up in its own commit, apart from behaviour
+  changes.
+- **Prove a clean-up changed nothing:** `tools/style/same_program.mjs` compares the program before and after, and
+  `--renames` also accepts clearer local names and named constants (`tools/style/README.md`). Split functions and
+  removed code are proven by the tests alone, so they go in their own commits.
+- **Build tools and some tests find source by its wording** (`tools/build_pwa.py`, `tools/web_artwork_bundles.py`,
+  the Mod Maker export). After a rename or a move, run a web build and the tests. A pattern should accept any
+  spacing and variable name, and must fail loudly when it finds nothing. A test is never weakened to make it pass.
+- **Large files are split** by area into new modules; the original file keeps its path and re-exports what moved.
+
+## 9. Where files go
+
+| What | Where |
+|---|---|
+| Campaign rules (Python) | `game/<area>/`: `cards`, `core`, `modding`, `progression`, `relics`, `run` |
+| Client modules | `android/web/src/<feature>/`; `mobile.js` only wires screens together |
+| Styles | `android/web/styles/*.scss`; `mobile.css` and `vector-backgrounds.css` are built from them |
+| Files the page loads as they are | `android/web/public/` |
+| Game data, pictures, sound | `assets/data/`, `assets/img/`, `assets/audio/` |
+| Changed or new card scripts | `card-scripts/` |
+| Workers | `multiplayer/` |
+| Build, release and data tools | `tools/`; a tool with several files gets its own folder |
+| Tests | `tests/python/`, `tests/js/`, `tests/e2e/`; `_legacy/` is a closed archive |
+| Documentation | `docs/<topic>/` |
+
+- Extend the file that already covers the subject before making a new one, and name a new file after its subject,
+  not after a date or a session.
+- Data goes in JSON under `assets/data/`, not in long literals inside code.
+- One-off scripts, notes, screenshots and test output are not committed.
+- A new area or top-level folder is the user's decision; add it to this table and to `README.md`.
