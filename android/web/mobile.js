@@ -691,6 +691,8 @@ import {
 import { openPacks } from "./src/packs/pack-opening.js";
 
 import { isCardWin, playCardWin } from "./src/duel/exodia-finale.js";
+import { registerWinAnimation } from "./src/duel/win-animations.js"; // Dec 23b: mods' win animations
+import "./src/mods/mod-win-animations.js";
 
 import { installDesktopStorage } from "./src/platform/desktop-storage.js";
 
@@ -1617,6 +1619,7 @@ async function modStartup() {
         go("mod-page");
       },
       duel: (opts) => modDuel(modId, opts),
+      winAnimation: (def) => registerWinAnimation(modId, def), // Dec 23b
     }),
     toast,
     dialog,
@@ -10109,7 +10112,11 @@ function pile(player, kind, col, row) {
         : null;
   const visible = !!shown;
   const img = count ? (visible ? image(shown) : backFor(player)) : null;
-  return `<button class="zone pile${kind === "deck" && count > 10 ? " stacked" : ""}${extraSummonReady(player, kind) ? " summon-ready" : ""}" style="grid-column:${col};grid-row:${row}" data-pile="${player},${kind}" ${visible ? `data-preview="${shown}"` : ""}>${img ? `<img src="${img}">` : ""}<span class="count">${count || 0}</span><span class="zone-name">${name}</span></button>`;
+  // Dec 23b (dev, Discord Dec 22): the Pixel Art look frames the face-up top card of the Graveyard and banished pile
+  // like the field's cards (data-frame, _31-duel-looks.scss); it showed the whole card shrunk, blurry.
+  const frame =
+    visible && kind !== "deck" ? ` data-frame="${cardFrame(shown)}"` : "";
+  return `<button class="zone pile${kind === "deck" && count > 10 ? " stacked" : ""}${extraSummonReady(player, kind) ? " summon-ready" : ""}" style="grid-column:${col};grid-row:${row}" data-pile="${player},${kind}" ${visible ? `data-preview="${shown}"` : ""}${frame}>${img ? `<img src="${img}">` : ""}<span class="count">${count || 0}</span><span class="zone-name">${name}</span></button>`;
 }
 
 const phases = [

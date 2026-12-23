@@ -89,6 +89,10 @@ end
   checks a mod's own archetype should use a code the mod gives it (see **An archetype's set code** under Cards).
 - **Duel rules that belong to no card** (`relics/<key>.lua`, `curses/<key>.lua`, `code/lua/*.lua`) use
   `Effect.GlobalEffect()` and `Duel.RegisterEffect(e, player)`; the player is 0 and the opponent 1.
+- **Alternate win conditions:** `Duel.Win(tp, reason)` wins the duel for `tp` (`PLAYER_NONE` is a draw); any
+  `WIN_REASON_...` of `constant.lua` works. Call `Duel.ConfirmCards(1-tp, g)` with the cards that won first, as
+  Exodia's script does: the win animation shows them. Or name the animation and the cards yourself:
+  `Duel.Win(tp, WIN_REASON_EXODIA, "my-win", g)` (see **Win animations** under Cards).
 - **Testing:** "Test in a duel…" on the card in the Mod Maker plays it at once. "Test in game" sends script errors
   back to the Maker's Check & export page. A script that fails to load leaves the card without effects.
 - Common mistakes: changing something during the `chk==0` check; forgetting `return` in it; using a target without

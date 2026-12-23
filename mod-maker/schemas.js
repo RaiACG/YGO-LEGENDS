@@ -1418,7 +1418,37 @@ const cardArt = (id) =>
         },
         hint: "Only the illustration: the card is drawn around it with the game's own frames, like its randomized cards. Until then the art box stays empty.",
       };
+// Dec 23b: a card whose effect wins the duel picks the finale (docs/modding/MODDING.md "Win animations"). The names
+// a mod's code/main.js registers with api.winAnimation({id: ...}) are offered too.
+const WIN_ANIMATIONS = [
+  ["pieces", "The Exodia finale with these cards"],
+  ["countdown", "The Final Countdown finale with this card"],
+  ["none", "No finale (the usual end of a duel)"],
+];
+const codeWinAnimations = () =>
+  [
+    ...String(project.text?.["code/main.js"] || "").matchAll(
+      /winAnimation\(\s*\{[^}]*?\bid\s*:\s*["'`]([\w-]+)["'`]/g,
+    ),
+  ].map((m) => [m[1], `${m[1]} (code/main.js)`]);
+const winFields = [
+  {
+    key: "win_animation",
+    label: "Win animation",
+    type: "select",
+    empty: "The Exodia finale (the default)",
+    options: () => [...WIN_ANIMATIONS, ...codeWinAnimations()],
+    hint: 'When this card\'s effect wins the duel (Duel.Win in its Lua script). The script can also name one: Duel.Win(tp,WIN_REASON_EXODIA,"name").',
+  },
+  {
+    key: "win_cards",
+    label: "Cards the finale shows",
+    type: "ids",
+    hint: "Card IDs, in order. Empty: the cards the effect revealed (Duel.ConfirmCards) before the win, else this card.",
+  },
+];
 export const CARD_FIELDS = ({ renamed, retitled = () => {} }) => ({
+  win: winFields,
   basics: [
     // The Archetypes note follows the name ("Red-Eyes ..." is a "Red-Eyes" card): its chips redraw (form.js box.redraw).
     {
@@ -2516,6 +2546,19 @@ const duelistFields = [
     suggest: (c, f, ext) =>
       c.key ? `assets/characters/${c.key}-background.${ext}` : null,
     need: "Give the duelist a key first.",
+  },
+  // Dec 23b (Pennybags, Discord Dec 22: the duelists of a mod had empty sleeve slots).
+  {
+    key: "sleeve",
+    label: "Card sleeve",
+    type: "asset",
+    kind: "image",
+    own: true,
+    ...underAssets,
+    placeholder: "sleeves/aria.jpg",
+    suggest: (c, f, ext) => (c.key ? `assets/sleeves/${c.key}.${ext}` : null),
+    need: "Give the duelist a key first.",
+    hint: "Unlocked by winning a run on Challenge Level 6 with this duelist. Card-back shaped (214 × 307 is plenty). Left empty, the game draws one from the portrait.",
   },
   { key: "race", label: "Type", type: "select", options: RACES },
   { key: "attribute", label: "Attribute", type: "select", options: ATTRIBUTES },
@@ -3743,7 +3786,7 @@ const playableAsOpponents = {
 // ---- Mod code ---------------------------------------------------------------------------------------------------------
 export const TEMPLATES = {
   "code/main.js":
-    "export default function start(api) {\n  api.on('ready', () => api.showText(`${api.mod.name} is on`, 3));\n}\n",
+    "export default function start(api) {\n  api.on('ready', () => api.showText(`${api.mod.name} is on`, 3));\n  // A win animation of your own (Guide > Code > Win animations); a card picks it as its Win animation.\n  // api.winAnimation({ id: 'my-win', play: async (stage, ctx) => {\n  //   for (const c of ctx.cards) stage.append(ctx.image(c.picture));\n  //   await ctx.animate(stage, [{ opacity: 0 }, { opacity: 1 }], { duration: 600 }).finished;\n  //   ctx.showResult();\n  //   await ctx.wait(1500);\n  // } });\n}\n",
   "code/python/hooks.py": "def on_content_loaded(content):\n    pass\n",
   "ui/style.css":
     "/* Styles added to every screen */\n.title-version { color: #bcdff6; }\n",

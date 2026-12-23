@@ -49,9 +49,18 @@ export function sleeveImage(content, key) {
     return s ? s.image || `assets/sleeves/cards/${key}.jpg` : CARD_BACK;
   }
   const c = content?.characters?.[key];
-  return c && content.playable?.includes(key)
-    ? `assets/sleeves/${slug(c.name)}.jpg`
-    : CARD_BACK;
+  if (!c || !content.playable?.includes(key)) return CARD_BACK;
+  // Dec 23b (Pennybags, Discord Dec 22): a mod's duelist has no sleeve file, so its slot was empty. Its own picture
+  // (characters.json "sleeve", under assets/ like "sprite"), else the one mod-sleeves.js draws from its portrait.
+  if (c.mod_key && c.sleeve)
+    return "assets/" + String(c.sleeve).replace(/^assets\//, "");
+  return madeSleeves.get(slug(c.name)) || `assets/sleeves/${slug(c.name)}.jpg`;
+}
+// Dec 23b: sleeves drawn for mods' duelists (mod-sleeves.js), by the duelist's slug.
+const madeSleeves = new Map();
+export const sleeveSlug = slug;
+export function setMadeSleeve(name, url) {
+  madeSleeves.set(String(name), url);
 }
 export function sleeveName(content, key) {
   key = sleeveKey(key);

@@ -306,6 +306,16 @@ Member`) and Fusion materials by archetype follow the code by themselves; card e
 - **Effects with code:** `cards/scripts/c<id>.lua`, an EDOPro card script. Lua is code: players are asked to trust
   the mod. A script also replaces an official card's script. How to write one: "Writing Lua card scripts" below; a
   block the game is missing: "Writing a new effect block".
+- **Win animations:** when a card's effect wins the duel (an alternate win condition, `Duel.Win` in its script), the
+  game plays the Exodia finale with the cards that won: the ones its effect revealed just before
+  (`Duel.ConfirmCards`, as Exodia's script does; only the cards one of them lists in `s.listed_names` when one does),
+  else the card whose effect resolved. The game's own Exodia, Final Countdown and Destiny Board keep theirs.
+  `"win_animation"` picks another: `pieces` (that finale, the default), `countdown` (the Final Countdown finale with
+  the first card), `none` (no finale, the usual end of a duel) or the id of one the mod's code makes (Code, "Win
+  animations"). `"win_cards": [ids]` are the pictures to show instead, in order (up to 10). The script can name them
+  itself, which wins over these fields: `Duel.Win(tp,WIN_REASON_EXODIA,"my-win")` or
+  `Duel.Win(tp,WIN_REASON_EXODIA,"pieces",g)` with the group (or card) to show. EDOPro ignores the extra arguments,
+  so the script still works there. Mod Maker: a card's "If its effect wins the duel" panel.
 - **packs:** pack ids, or `{"pack": id, "rarity": "Common" | "Rare" | "Super Rare" | ...}`. Common goes in the common
   slots; every other rarity in the rare slot. Any rarity name works and is the card's label when the pack opens; its
   kind sets the shine: Super (Super Rare, Super Parallel Rare), Ultra (Ultra, Ultra Parallel, Ultimate, Gold, Platinum
@@ -781,6 +791,10 @@ Example: `examples/roster-sample`.
   pack, often a new `draft_only` pack in `packs.json` with a `reward_pack`). Pictures are paths under `assets/`:
   ship `assets/characters/aria.png` and write `"sprite": "characters/aria.png"`. `background` is the big picture
   behind the portrait.
+- **Card sleeve:** winning a run on Challenge Level 6 with a duelist unlocks their card sleeve (Settings › Display).
+  `"sleeve": "sleeves/aria.jpg"` is a new duelist's own (a picture under `assets/`, card-back shaped; 214 × 307 is
+  plenty). Without one the game draws one from the portrait over the first signature card's art, once at start.
+  Mod Maker: Duelists, "Card sleeve".
 - **Duel backgrounds**: `duel_background` on a new duelist, or `"duel_backgrounds": {"9": "duel-aurora",
 "storm_mage": "backgrounds/storm-field.jpg"}` for any opponent (a game id or a mod key), is the backdrop behind the
   duel field when they duel. One of the game's eight (`duel` Spiral, `duel-summoning`, `duel-glyphs`, `duel-embers`,
@@ -2220,6 +2234,33 @@ Maker's "Looks & sound" group has a page for each.
   player comes back to the page that started it (or the main menu). Leaving the duel resolves to
   `{winner: null, left: true}`; "Restart duel" in its menu plays it again. It is refused (the promise rejects) during
   another duel, a run's lesson or a Tag room.
+- **Win animations:** `api.winAnimation({id, play(stage, ctx)})` registers a finale a card can name (Cards, "Win
+  animations"). When that card's effect wins, the game opens its full-screen result window and calls `play` with an
+  empty `stage` element covering the screen, then shows "You win" / "You lose" (if `play` did not) and closes it all.
+  `ctx` has `result` (`"win"`, `"lose"` or `"tie"`), `text` (that line), `reason` (the `Duel.Win` reason), `cards`
+  (`[{id, picture}]`, the cards that won), `width`, `height`, `image(src)` (an `<img>`), `asset(path)` (a mod file's
+  URL), `animate(el, keyframes, options)` (Web Animations; returns the animation), `wait(ms)`, `showResult()` and
+  `mod`. Rules that keep it safe and cheap: the game ends it after 10 seconds; every animation from `ctx.animate` is
+  cancelled and every `ctx.wait` cleared when it ends; a `play` that throws falls back to the Exodia finale with the
+  same cards; with Reduce Motion, Performance Mode or Compatibility Mode on, the game plays that finale instead of
+  mod code. Animate only `transform` and `opacity` (no filters or shadows that change every frame) and use pictures the
+  size they are shown, so phones keep up. The id is letters, digits, `-` and `_`; `pieces`, `countdown` and `none` are
+  the game's.
+
+  ```js
+  api.winAnimation({ id: "blight", play: async (stage, ctx) => {
+    for (const [i, card] of ctx.cards.entries()) {
+      const img = ctx.image(card.picture);
+      img.style.cssText = `position:absolute;left:${10 + i * 16}%;top:30%;width:14%`;
+      stage.append(img);
+      ctx.animate(img, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }],
+        { duration: 500, delay: i * 150 });
+    }
+    await ctx.wait(1500 + ctx.cards.length * 150);
+    ctx.showResult();
+    await ctx.wait(1500);
+  } });
+  ```
 - `code/deck-builder.js`: the deck builder screen ("Build your deck").
   `export default function (db) {...}` runs once at start and gets only `db`, nothing else of the game:
   - `db.addButton({id, label, title, onClick(ctx)})`: a button in the filter row.
@@ -2376,6 +2417,10 @@ end
   checks a mod's own archetype should use a code the mod gives it (see **An archetype's set code** under Cards).
 - **Duel rules that belong to no card** (`relics/<key>.lua`, `curses/<key>.lua`, `code/lua/*.lua`) use
   `Effect.GlobalEffect()` and `Duel.RegisterEffect(e, player)`; the player is 0 and the opponent 1.
+- **Alternate win conditions:** `Duel.Win(tp, reason)` wins the duel for `tp` (`PLAYER_NONE` is a draw); any
+  `WIN_REASON_...` of `constant.lua` works. Call `Duel.ConfirmCards(1-tp, g)` with the cards that won first, as
+  Exodia's script does: the win animation shows them. Or name the animation and the cards yourself:
+  `Duel.Win(tp, WIN_REASON_EXODIA, "my-win", g)` (see **Win animations** under Cards).
 - **Testing:** "Test in a duel…" on the card in the Mod Maker plays it at once. "Test in game" sends script errors
   back to the Maker's Check & export page. A script that fails to load leaves the card without effects.
 - Common mistakes: changing something during the `chk==0` check; forgetting `return` in it; using a target without

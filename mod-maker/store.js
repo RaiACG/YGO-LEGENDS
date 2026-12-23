@@ -1113,6 +1113,11 @@ export function check(game) {
       note(
         `Duelist ${c.name}: no picture at assets/${c.sprite} in the mod (fine if it is a game picture).`,
       );
+    // Dec 23b: a duelist's own card sleeve.
+    if (c.sleeve && !files.has("assets/" + c.sleeve))
+      warn(
+        `Duelist ${c.name}: no card sleeve at assets/${c.sleeve} in the mod; the game draws one from the portrait instead.`,
+      );
     // Backgrounds (the duelist's and each loadout's). A ZIP made without UTF-8 names turned "épée" into "�p�e"
     // (Dragunfire's mod, Dec 14): the file with the garbled name is offered back under the name the duelist uses.
     for (const bg of [

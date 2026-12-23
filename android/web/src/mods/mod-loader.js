@@ -25,6 +25,7 @@ const isStandalone = () =>
 import { cardImages, artCacheRules } from "../core/card-assets.js";
 import { guardSave, applyPendingRestore } from "./mod-save-backup.js";
 import { modCardPicture } from "./mod-card-picture.js";
+import { makeModSleeves } from "./mod-sleeves.js"; // Dec 23b
 import {
   keptPictures,
   downloadPictures,
@@ -1131,6 +1132,14 @@ export async function refreshContentFromPython(py, content) {
   );
   state.problems.push(...modProblems);
   Object.assign(content, result);
+  // Dec 23b: sleeves for mods' duelists that have none (mod-sleeves.js), drawn after start-up, not awaited.
+  void makeModSleeves(content, {
+    hasAsset: (path) => !!modAssetURL(path),
+    url: (path) => {
+      const id = /^assets\/cards\/(\d+)\.jpg$/.exec(path)?.[1];
+      return (id && cardImages.get(Number(id))) || modAssetURL(path) || path;
+    },
+  });
   // Mods' duel feats (feats.json, mod_feats.py) join the coin lists after the game's; hidden ones only once found.
   if (modCoinRules.length)
     content.battleCoinRules = [

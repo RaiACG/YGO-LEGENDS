@@ -1,7 +1,16 @@
+import { winFinale, winAnimation } from "./win-animations.js"; // Dec 23b
+import { cardImages } from "../core/card-assets.js";
 export const EXODIA_DURATION = 5000;
 export const isExodiaWin = (result) => Number(result?.reason) === 0x10;
-export const isCardWin = (result) =>
-  [0x10, 0x11, 0x15].includes(Number(result?.reason));
+// Dec 23b: a mod's win condition plays its own finale (win-animations.js), or none ("none").
+export const isCardWin = (result) => {
+  const own = winFinale(result);
+  if (own) return own.animation !== "none";
+  return [0x10, 0x11, 0x15].includes(Number(result?.reason));
+};
+// A card's picture, a mod card's included (cardImages holds the mod's pictures and drawn cards).
+const cardPicture = (id) =>
+  cardImages.get(Number(id)) || `assets/cards/${Number(id)}.jpg`;
 // Final Countdown (0x11; CITYDRIVER on Discord, design picked by the user 2026-11-18, "Orbit of flames"): 20 flames circle the
 // card and catch fire one turn at a time, the last three slowly; they rush into the card, the screen goes dark for a beat
 // and burns up from the bottom in the blue card flames (the 5000+ ATK ones), which die down for the result.
@@ -10,7 +19,7 @@ export const isCardWin = (result) =>
 // flames. Reduce Motion, Performance Mode and Compatibility Mode get the card, a lit still ring and the result, no movement.
 const FLAMES = 20,
   SLOW = 3;
-async function playCountdown(result) {
+async function playCountdown(result, code = 95308449) {
   const { assetURL } = await import("../core/startup-assets.js");
   const html = document.documentElement,
     still =
@@ -32,8 +41,12 @@ async function playCountdown(result) {
   const stage = el("div", "fc-stage", panel),
     ring = el("div", "fc-ring", stage),
     card = el("img", "final-countdown-card", stage);
-  card.src = assetURL("assets/cards/95308449.jpg");
-  card.alt = "Final Countdown";
+  // Dec 23b: a mod's win ("countdown") shows its own card.
+  card.src =
+    code === 95308449
+      ? assetURL("assets/cards/95308449.jpg")
+      : cardPicture(code);
+  card.alt = code === 95308449 ? "Final Countdown" : "Winning card";
   const radius = Math.min(innerWidth, innerHeight) * 0.36,
     flames = [];
   for (let i = 0; i < FLAMES; i++) {
@@ -260,6 +273,111 @@ async function playCountdown(result) {
     panel.remove();
   }
 }
+// A mod's own win animation (Dec 23b; code/main.js api.winAnimation({id, play(stage, ctx)}), docs/modding/MODDING.md
+// "Win animations"). The game makes the dialog, gives play() an empty full-screen stage and a few helpers, and takes it
+// all down afterwards: at most MOD_WIN_MAX ms, every animation made with ctx.animate cancelled, every ctx.wait timer
+// cleared. A play() that throws falls back to the game's finale with the same cards. Reduce Motion, Performance Mode
+// and Compatibility Mode skip mod code for that finale too, so a low-end phone never runs a mod's animation.
+export const MOD_WIN_MAX = 10000;
+async function playModWin(result, own) {
+  const def = winAnimation(own.animation),
+    html = document.documentElement;
+  if (
+    !def ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    html.classList.contains("performance-mode") ||
+    html.classList.contains("compatibility-mode")
+  )
+    return false;
+  const { assetURL } = await import("../core/startup-assets.js");
+  const panel = document.createElement("dialog");
+  panel.className = "exodia-finale mod-win-finale";
+  panel.dataset.animation = `${def.mod}:${def.id}`;
+  panel.setAttribute("aria-label", "Duel result");
+  const stage = document.createElement("div");
+  stage.className = "mod-win-stage";
+  stage.style.cssText = "position:absolute;inset:0;overflow:hidden";
+  const title = document.createElement("h1");
+  title.className = "exodia-finale-result";
+  title.textContent =
+    result.player === 0 ? "You win" : result.player === 1 ? "You lose" : "Tie";
+  title.setAttribute("role", "status");
+  title.style.opacity = "0";
+  panel.append(stage, title);
+  panel.addEventListener("cancel", (event) => event.preventDefault());
+  document.body.append(panel);
+  const animations = [],
+    timers = new Set();
+  let open = true,
+    shown = false;
+  const wait = (ms) =>
+    new Promise((resolve) => {
+      if (!open) return resolve();
+      const t = setTimeout(
+        () => {
+          timers.delete(t);
+          resolve();
+        },
+        Math.max(0, Math.min(Number(ms) || 0, MOD_WIN_MAX)),
+      );
+      timers.add(t);
+    });
+  const animate = (node, frames, options) => {
+    const a = node.animate(frames, { fill: "both", ...options });
+    animations.push(a);
+    return a;
+  };
+  const showResult = () => {
+    if (shown || !open) return;
+    shown = true;
+    animate(title, [{ opacity: 0 }, { opacity: 1 }], { duration: 400 });
+  };
+  const ctx = Object.freeze({
+    mod: def.mod,
+    result: result.player === 0 ? "win" : result.player === 1 ? "lose" : "tie",
+    text: title.textContent,
+    reason: Number(result.reason),
+    cards: own.cards.map((id) =>
+      Object.freeze({ id, picture: cardPicture(id) }),
+    ),
+    width: innerWidth,
+    height: innerHeight,
+    asset: (path) => assetURL(String(path)),
+    image(src) {
+      const img = document.createElement("img");
+      img.alt = "";
+      img.decoding = "async";
+      img.src = String(src);
+      return img;
+    },
+    wait,
+    animate,
+    showResult,
+  });
+  let played = false;
+  try {
+    panel.showModal();
+    await Promise.race([
+      Promise.resolve().then(() => def.play(stage, ctx)),
+      wait(MOD_WIN_MAX),
+    ]);
+    played = true;
+    if (!shown) {
+      showResult();
+      await wait(400);
+    }
+    await wait(1200);
+  } catch (error) {
+    console.error(`The win animation "${def.id}" of ${def.mod} failed:`, error);
+  } finally {
+    open = false;
+    for (const t of timers) clearTimeout(t);
+    for (const a of animations) a.cancel();
+    panel.close();
+    panel.remove();
+  }
+  return played;
+}
 const layouts = {
   16: [70903634, 8124921, 33396948, 44519536, 7902349],
   21: [94212438, 31893528, 67287533, 94772232, 30170981],
@@ -269,9 +387,17 @@ export function playCardWin(result) {
   if (!isCardWin(result)) return Promise.resolve();
   if (playing) return playing;
   playing = (async () => {
-    if (Number(result.reason) === 0x11) return playCountdown(result);
-    const destiny = Number(result.reason) === 0x15,
-      pieces = layouts[Number(result.reason)];
+    // Dec 23b: a mod's win condition: its cards in the Exodia finale, the Final Countdown one or the mod's own code.
+    const own = winFinale(result);
+    if (own?.animation === "countdown")
+      return playCountdown(result, own.cards[0]);
+    if (own && own.animation !== "pieces") {
+      if (await playModWin(result, own)) return;
+      if (!own.cards.length) return;
+    }
+    if (Number(result.reason) === 0x11 && !own) return playCountdown(result);
+    const destiny = !own && Number(result.reason) === 0x15,
+      pieces = own ? own.cards : layouts[Number(result.reason)];
     const panel = document.createElement("dialog");
     panel.className = "exodia-finale";
     panel.setAttribute(
@@ -282,14 +408,21 @@ export function playCardWin(result) {
     cards.className = "exodia-finale-cards";
     for (const code of pieces) {
       const img = document.createElement("img");
-      img.src = `assets/cards/${code}.jpg`;
-      img.alt = destiny
-        ? "FINAL"[pieces.indexOf(code)]
-        : code === 33396948
-          ? "Exodia the Forbidden One"
-          : "Exodia piece";
+      img.src = own ? cardPicture(code) : `assets/cards/${code}.jpg`;
+      img.alt = own
+        ? "Winning card"
+        : destiny
+          ? "FINAL"[pieces.indexOf(code)]
+          : code === 33396948
+            ? "Exodia the Forbidden One"
+            : "Exodia piece";
+      // More than five cards share the row (Dec 23b).
+      if (pieces.length > 5)
+        img.style.width = `min(${(88 / pieces.length).toFixed(1)}vw, 40dvh, 210px)`;
       cards.append(img);
     }
+    // Each card fades in a step after the last; with more cards the steps shrink so the last is in before the title.
+    const step = Math.min(0.1, 0.5 / Math.max(1, pieces.length));
     const title = document.createElement("h1");
     title.textContent =
       result.player === 0
@@ -310,8 +443,8 @@ export function playCardWin(result) {
           img.animate(
             [
               { opacity: 0, offset: 0 },
-              { opacity: 0, offset: i * 0.1 },
-              { opacity: 1, offset: i * 0.1 + 0.2 },
+              { opacity: 0, offset: i * step },
+              { opacity: 1, offset: i * step + 0.2 },
               { opacity: 1, offset: 1 },
             ],
             { duration: EXODIA_DURATION, fill: "both", easing: "linear" },

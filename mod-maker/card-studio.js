@@ -2540,6 +2540,20 @@ function editNew(card, rerender) {
       ),
       form(fields.where, card, rerender),
     ),
+    // Dec 23b: the finale when this card's effect wins the duel (an alternate win condition).
+    card.type === "Token"
+      ? null
+      : el(
+          "section",
+          { class: "panel" },
+          el(
+            "h4",
+            { class: "section" },
+            icon("play"),
+            el("span", { text: "If its effect wins the duel" }),
+          ),
+          form(fields.win, card, rerender),
+        ),
     cpuSection(card.id, rerender),
     translations(card.id, rerender),
   );

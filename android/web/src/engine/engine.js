@@ -1,5 +1,6 @@
 import { trapReturnCompatibility } from "./trap-return-compat.js";
 import { lpCapRules } from "./lp-cap.js";
+import { winSourceRules, parseWinSource } from "./win-source.js"; // Dec 23b
 import {
   forcedSourceRules,
   battleLockRules,
@@ -271,6 +272,12 @@ export class DuelEngine {
       cardReader: (code) => this.data[code] || null,
       scriptReader: (name) => this.scripts[name.split("/").pop()] || null,
       errorHandler: (type, text) => {
+        // Dec 23b: the cards that won (win-source.js), read when MSG_WIN comes; not a script error.
+        const won = parseWinSource(text);
+        if (won) {
+          this.winSource = won;
+          return;
+        }
         if (this.probe) {
           this.probe.push(String(text));
           return;
@@ -316,6 +323,7 @@ export class DuelEngine {
       trapReturnCompatibility,
     );
     this.core.loadScript(this.h, "shadow-lp-cap.lua", lpCapRules);
+    this.core.loadScript(this.h, "shadow-win-source.lua", winSourceRules); // Dec 23b
     this.core.loadScript(this.h, "shadow-battle-lock.lua", battleLockRules);
     if (passives) {
       this.coreStep = "loading relics and curses";
@@ -431,7 +439,14 @@ export class DuelEngine {
         }
         if (m.type === M.CHAINING)
           this.logs.unshift(`${this.name(m.code)} activates.`);
-        if (m.type === M.WIN) this.finished = m;
+        // Dec 23b: a win by a card effect carries the cards that won and the animation the script named (win-source.js).
+        if (m.type === M.WIN) {
+          const w = this.winSource;
+          this.finished =
+            w && w.reason === Number(m.reason)
+              ? { ...m, cards: w.cards, animation: w.animation }
+              : m;
+        }
         const type = ocgMessageTypeStrings.get(m.type);
         if (
           type &&
@@ -444,6 +459,7 @@ export class DuelEngine {
           this.pending = m;
       }
       this.logs = this.logs.slice(0, 70);
+      this.winSource = null; // Dec 23b: a Duel.Win that EFFECT_CANNOT_LOSE_EFFECT stopped names nothing later
       if (this.finished || status === 0) return this.snapshot();
       if (status === 1) {
         if (
