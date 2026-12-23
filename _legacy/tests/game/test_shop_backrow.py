@@ -20,7 +20,7 @@ with patch.object(storage,'profile',return_value=profile):
   last=singles[-1];card=game.BY_ID[last['id']]
   assert shop_rewards.removes_backrow(card),(seed,card['name'])
   assert set(last)=={'kind','id','price','sold'},last
-  assert last['price']==15+(10 if card['level']>=5 else 0) and not last['sold']
+  import single_prices;lo,hi=single_prices.price_range(last['id']);assert lo<=last['price']<=hi and not last['sold']  # tier prices (Dec 23)
   seen.add(card['name'])
  assert seen==shop_rewards.BACKROW_REMOVAL,shop_rewards.BACKROW_REMOVAL-seen
  # A restricted profile still draws the guaranteed slot only from eligible cards.

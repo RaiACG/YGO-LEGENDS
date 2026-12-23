@@ -18,6 +18,7 @@ import card_rarity
 import mod_hooks
 import relic_affinity
 import shop_rewards
+import single_prices
 
 # Coins to banish a relic from the shop for the rest of the run (user, 2026-11-24). Since 2026-11-25 the first banish costs 20
 # and each banish this run adds 10, up to 60 (Tag: the team's shared banish list, like its shared shop and coins).
@@ -2961,7 +2962,8 @@ def install(g) -> None:
             dict(
                 kind="single",
                 id=c["id"],
-                price=15 + (10 if c["level"] >= 5 else 0),
+                # Tier prices (user, Dec 23; single_prices.py): random inside the card's tier range, 8-30.
+                price=single_prices.single_price(c["id"], rng),
                 sold=False,
             )
             for c in singles
