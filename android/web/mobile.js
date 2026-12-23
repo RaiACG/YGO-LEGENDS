@@ -892,6 +892,7 @@ import {
   routesTourAfterRender,
   closeRoutesTour,
 } from "./src/campaign/routes-tour.js";
+import { installRouteRelicHover } from "./src/campaign/route-relic-hover.js";
 import { installHandDrag, resetHandDrag } from "./src/duel/hand-drag.js";
 import { installHoldToRead, rightClickCard } from "./src/cards/hold-to-read.js";
 import { restartPress } from "./src/campaign/restart-presses.js";
@@ -3783,6 +3784,7 @@ let titleMotion = null;
 function render() {
   if (screen !== "shop") closeShopTour();
   if (screen !== "routes") closeRoutesTour();
+  routeRelicHover?.hide();
   if (screen !== "shop" && (shopkeeperSmall || shopkeeperShrinking)) {
     cancelShopkeeperShrink();
     shopkeeperSmall = false;
@@ -6054,6 +6056,23 @@ function renderRoutes() {
       );
   });
 }
+
+// A relic chip's details on the opponent screen: the tap window and, with a mouse, the hover card (user, Dec 23).
+function routeRelicDetail(id) {
+  const r = content?.artifacts?.[id],
+    info = content?.artifactInfo?.[id];
+  if (!r) return "";
+  const cost = state?.run ? shopRelicPrice(content, state.run, id) : 0;
+  return `<div class="route-relic-detail">${relicArtwork(relicImage(info?.art))}${cost ? `<span class="relic-card-price">${priceMarkup(state.run, cost)}</span>` : ""}<p>${esc(r[2])}</p>${fusionHint(content, id)}</div>`;
+}
+// var: render() can run before this line on start.
+var routeRelicHover = installRouteRelicHover({
+  active: () => !modal.open && !busy,
+  detail: (id) =>
+    content?.artifacts?.[id]
+      ? `<h3>${esc(content.artifacts[id][0])}</h3>${routeRelicDetail(id)}`
+      : "",
+});
 
 let shopSelection = new Set(),
   shopInventoryKey = null;
@@ -16177,14 +16196,8 @@ async function action(a, el = { dataset: {} }, silent = false) {
   // An opponent's guaranteed shop relic (user, 2026-11-26): its art and effect.
   if (a === "route-relic") {
     const id = el.dataset.relic,
-      r = content.artifacts[id],
-      info = content.artifactInfo[id];
-    const cost = shopRelicPrice(content, state.run, id);
-    if (r)
-      dialog(
-        r[0],
-        `<div class="route-relic-detail">${relicArtwork(relicImage(info?.art))}${cost ? `<span class="relic-card-price">${priceMarkup(state.run, cost)}</span>` : ""}<p>${esc(r[2])}</p>${fusionHint(content, id)}</div>`,
-      );
+      r = content.artifacts[id];
+    if (r) dialog(r[0], routeRelicDetail(id));
     return;
   }
   if (a === "relic-detail") {

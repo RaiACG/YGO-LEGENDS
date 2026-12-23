@@ -35682,6 +35682,37 @@ button.fusion-hint:focus-visible b {
   grid-column: 1/-1;
 }
 
+/* Relic details on hover on the opponent screen (route-relic-hover.js, user 2026-12-23): a small card beside the chip. */
+.route-relic-hover {
+  position: fixed;
+  z-index: 60;
+  width: min(280px, 100vw - 16px);
+  padding: 10px 12px 12px;
+  border: 1px solid rgba(188, 223, 246, 0.55);
+  border-radius: 10px;
+  background: rgba(10, 22, 34, 0.96);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.route-relic-hover[hidden] {
+  display: none;
+}
+
+.route-relic-hover h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  text-align: center;
+  color: #bcdff6;
+}
+
+.route-relic-hover .route-relic-detail .relic-artwork {
+  width: 110px;
+}
+
 /* Discord Dec 11 (Prunk44, unfolded phone): on wide screens a full hand reached under these corner buttons, so the last
    card was partly covered. In landscape the hand row stops before the button column (phones in landscape keep their card
    size: there the cards are sized by the row's height). */
