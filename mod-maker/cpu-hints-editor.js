@@ -68,6 +68,8 @@ export const CONDITIONS = [
   ["being_attacked", "An opponent's monster is attacking", []],
   ["on_field", "A card is face-up on the field", ["card", "side"]],
   ["in_grave", "A card is in a Graveyard", ["card", "side"]],
+  ["in_hand", "A card is in your hand", ["card"]],
+  ["their_chain", "Answering the opponent's card or effect", []],
 ];
 const NUMBER_LABEL = { min: "at least", max: "at most", n: "" };
 
@@ -550,7 +552,7 @@ export function cpuHintChecks() {
         `CPU hint for ${cardName(id)}: "Only when the conditions hold" needs a condition.`,
       );
     for (const c of h.when || [])
-      if (["on_field", "in_grave"].includes(c.k) && !c.card)
+      if (["on_field", "in_grave", "in_hand"].includes(c.k) && !c.card)
         out.push(
           `CPU hint for ${cardName(id)}: pick the card of its "${CONDITIONS.find((x) => x[0] === c.k)[1]}" condition.`,
         );

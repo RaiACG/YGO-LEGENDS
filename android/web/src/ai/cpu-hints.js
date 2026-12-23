@@ -83,6 +83,12 @@ export function cpuHints(ctx) {
         return onField(c.card, c.side || "any");
       case "in_grave":
         return inGrave(c.card, c.side || "any");
+      case "in_hand":
+        return hand.some((x) => x.code === c.card);
+      case "their_chain": {
+        const last = (e.activeChain || []).at(-1);
+        return !!last && last.player === 1 - p;
+      }
       default:
         return false;
     }

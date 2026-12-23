@@ -43,6 +43,12 @@ export const CONDITIONS = {
   being_attacked: [],
   on_field: ["card", "side"],
   in_grave: ["card", "side"],
+  // Dragon Age mod (Overlondon, Dec 23): Lady of the Forest keeps her Werewolves in the hand while Invasion of the
+  // Werewolves is there. The CPU's own hand only: it never reads the opponent's.
+  in_hand: ["card"],
+  // The last link of the Chain being answered is the opponent's (Dragon Age mod, Dec 23: Qunari Mercenary's "if this card
+  // is targeted by a card effect: negate that effect" negated our own Equip Spells on it).
+  their_chain: [],
 };
 const SIDES = ["you", "opponent", "any"];
 // Priority 1-10 (5 when left out) becomes the activation score the CPU ranks plays by: 84-120. 80 and up is a
@@ -89,7 +95,7 @@ function condition(raw, where) {
     out.n === undefined
   )
     return [null, `${where}: ${raw.k} needs "n".`];
-  if (["on_field", "in_grave"].includes(raw.k) && !out.card)
+  if (["on_field", "in_grave", "in_hand"].includes(raw.k) && !out.card)
     return [null, `${where}: ${raw.k} needs "card".`];
   return [out, null];
 }

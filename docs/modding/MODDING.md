@@ -400,6 +400,12 @@ Conditions (`when`) are `{"k": "<condition>", ...}`. Every condition also takes 
 - `my_turn`, `their_turn`: whose turn it is. `being_attacked`: an opponent's monster is attacking.
 - `on_field`, `in_grave` (`card`, `side`: `you`, `opponent` or `any`): that card is face-up on the field or in a
   Graveyard.
+- `in_hand` (`card`): that card is in the CPU's own hand (never the opponent's). With `keep` and `"not": true` it holds
+  cards back while another card waits to be played: `{"keep": true, "when": [{"k": "in_hand", "card": 201100006,
+  "not": true}]}` keeps a monster in the hand while card 201100006, which needs an empty field, is still there.
+- `their_chain`: the card or effect the CPU would answer (the last link of the Chain) is the opponent's. For a card that
+  negates "a card effect that targets it" with no word on whose: without this condition it also negates the CPU's own
+  Equip Spells and other effects.
 
 **combos** are `{"name", "with": [ids], "play": [ids]}`. While every `with` card is face-up on the CPU's field, the CPU
 plays the `play` cards in that order (Normal or Special Summon, or activate). A step counts as done once that card was

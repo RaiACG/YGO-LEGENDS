@@ -3,7 +3,10 @@
 // per duel: every idle decision (options with the CPU's activation scores, and the choice), chain windows, card
 // selections, positions and battle commands. Read-only: nothing in the game changes. Dev tool, never bundled.
 // Usage: card_trace.mjs <deck: pasted decklist .txt | .ydk | deck .json> <outDir> [--games 50] [--tiers 2,3]
-//        [--watch "Card A|Card B"] [--decks active-decks.json]
+//        [--watch "Card A|Card B"] [--decks active-decks.json] [--mod <unzipped mod folder> [--cpu <file>|none]]
+// --mod plays with that mod merged in as the game does (its cards, card scripts and cpu.json CPU hints; nothing else
+// of the mod runs): the deck may then be one of the mod's .ydk decks. --cpu swaps the mod's cpu.json for another file
+// ("none": no hints), to compare a mod's CPU rules against none or an older set.
 // Seeds depend only on the game number, so two runs of the same deck and opponents replay the same duels until
 // a CPU decision differs: compare runs with compare_runs.py.
 import fs from "node:fs";
@@ -35,6 +38,8 @@ const extraWatch = flag("--watch", ""),
 // (smart_policy t4Review): the deck plays with the rule, its opponents without it.
 const oppOff = flag("--opp-off", ""),
   selfOff = flag("--self-off", "");
+const modDir = flag("--mod", null),
+  cpuFile = flag("--cpu", null);
 const [deckFile, outDir] = args;
 if (!deckFile || !outDir) {
   console.error(
@@ -46,6 +51,42 @@ if (!deckFile || !outDir) {
 const web = path.join(ROOT, "android", "web"),
   rj = (n) => JSON.parse(fs.readFileSync(path.join(web, "public", n), "utf8"));
 const meta = rj("content.json");
+let engineData = rj("engine-data.json"),
+  engineScripts = rj("scripts.json"),
+  modIds = null;
+if (modDir) {
+  // The mod as the game reads it: path -> bytes (pictures and sounds skipped), its card scripts trusted like an
+  // installed mod the player trusted.
+  const files = new Map();
+  const walk = (dir, rel) => {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const r = rel ? `${rel}/${ent.name}` : ent.name;
+      if (ent.isDirectory()) {
+        if (!["assets", "cards/art"].includes(r)) walk(path.join(dir, ent.name), r);
+      } else if (/\.(json|lua|ydk|txt|md)$/i.test(ent.name))
+        files.set(r, new Uint8Array(fs.readFileSync(path.join(dir, ent.name))));
+    }
+  };
+  walk(path.resolve(modDir), "");
+  if (cpuFile === "none") files.delete("cpu.json");
+  else if (cpuFile)
+    files.set("cpu.json", new Uint8Array(fs.readFileSync(cpuFile)));
+  const { inspectMod } = await import(webUrl("src/mods/mod-format.js"));
+  const { patchContent, patchEngineData, patchScripts } = await import(
+    webUrl("src/mods/mod-merge.js")
+  );
+  const info = await inspectMod(files);
+  const mod = { id: info.manifest.id, manifest: info.manifest, trusted: true, files };
+  const problems = [];
+  patchContent(meta, [mod], problems);
+  engineData = patchEngineData(engineData, [mod]);
+  engineScripts = patchScripts(engineScripts, [mod]);
+  modIds = new Set(meta.cards.filter((c) => c.mod_card).map((c) => Number(c.id)));
+  for (const p of problems) console.warn(`mod: ${p}`);
+  console.log(
+    `mod ${info.manifest.name} ${info.manifest.version}: ${modIds.size} cards, cpu.json ${cpuFile || "(the mod's own)"}`,
+  );
+}
 const cards = new Map(
   [...meta.cards, ...meta.tokenCards].map((c) => [Number(c.id), c]),
 );
@@ -55,9 +96,23 @@ const PASSIVES =
 
 // The deck: a deck .json ({main, extra}), or text (.ydk or a pasted decklist); Fusions go to the Extra Deck.
 const raw = fs.readFileSync(deckFile, "utf8");
+// A mod's .ydk keeps its own #main / #extra sections (the game's card catalogue does not hold mod cards).
+const modYdk = (text) => {
+  const d = { main: [], extra: [] };
+  let part = "main";
+  for (const l of text.split(/\r?\n/).map((x) => x.trim())) {
+    if (l === "#main") part = "main";
+    else if (l === "#extra") part = "extra";
+    else if (l === "!side") part = null;
+    else if (part && /^\d+$/.test(l)) d[part].push(Number(l));
+  }
+  return d;
+};
 const deck = deckFile.endsWith(".json")
   ? JSON.parse(raw)
-  : parseYdk(decklistToYdk(raw) ?? raw, path.basename(deckFile), cardCatalog());
+  : modDir && deckFile.endsWith(".ydk")
+    ? modYdk(raw)
+    : parseYdk(decklistToYdk(raw) ?? raw, path.basename(deckFile), cardCatalog());
 // Opponents: the game's active T1-T3 decks (tools/deck-sim/list_active_decks.py), or a saved list of them.
 const active = decksFile
   ? JSON.parse(fs.readFileSync(decksFile, "utf8"))
@@ -86,8 +141,8 @@ console.log(
 );
 
 const engine = await new MobileDuel([...meta.cards, ...meta.tokenCards]).init([
-  rj("engine-data.json"),
-  rj("scripts.json"),
+  engineData,
+  engineScripts,
 ]);
 const big = (k, v) => (typeof v === "bigint" ? String(v) : v);
 const at = (c) =>
