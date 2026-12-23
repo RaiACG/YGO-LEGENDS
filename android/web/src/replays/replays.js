@@ -141,6 +141,14 @@ export function setLocalReplays(on, storage = globalThis.localStorage) {
     else storage.setItem(LOCAL_REPLAYS_OFF, "1");
   } catch {}
 }
+// The Windows app also keeps each duel as a file in Documents (the launcher's Replays folder). Its launcher used to patch
+// this call into replays.js itself, but releases bundle that file into others now, so the game makes the call.
+// tools/windows_release.py checks that a release still has it.
+function keepReplayFile(id, copy) {
+  globalThis.ShadowDesktop?.storeReplay?.(id, stringify(copy)).catch((e) =>
+    console.warn("Replay file:", e.message),
+  );
+}
 export function storeReplay(record) {
   if (!globalThis.indexedDB || !localReplaysOn()) return Promise.resolve();
   const copy = clone(record),
@@ -169,6 +177,7 @@ export function storeReplay(record) {
               : false,
           ended: copy.ended,
         });
+        keepReplayFile(id, copy);
         let count = 0;
         const all = s.index("at").openKeyCursor(null, "prev");
         all.onsuccess = () => {

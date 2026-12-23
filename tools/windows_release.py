@@ -79,8 +79,8 @@ SEGMENT = re.compile(r'^[^<>:"/\\|?*\x00-\x1f]+$')
 DEVICE = re.compile(
     r"^(CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[0-9¹²³]|LPT[0-9¹²³])$", re.I
 )
-# The launcher writes replay files by appending to this exact line of replays.js.
-REPLAY_ANCHOR = "uploaded:old?.steps===copy.responses.length&&old?.ended===copy.ended?old.uploaded:false,ended:copy.ended});"
+# How the game hands each duel to the launcher, which keeps it as a file (keepReplayFile in src/replays/replays.js).
+REPLAY_CALL = "ShadowDesktop?.storeReplay"
 
 
 def web_zip(version):
@@ -134,10 +134,11 @@ def check_web_zip(path, version):
         assert "startup-assets.json" in names, (
             "startup-assets.json missing (launcher artwork preload)"
         )
-        if "replays.js" in names:
-            assert REPLAY_ANCHOR in z.read("replays.js").decode("utf8"), (
-                "replays.js changed: the launcher can no longer save replay files (update REPLAY_ANCHOR and the launcher)"
-            )
+        assert any(
+            REPLAY_CALL in z.read(n).decode("utf8")
+            for n in names
+            if n.endswith(".js") and "/" not in n
+        ), "The game no longer hands replays to the launcher (keepReplayFile, replays.js)"
     return len(names)
 
 
