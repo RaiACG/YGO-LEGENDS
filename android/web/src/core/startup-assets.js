@@ -110,26 +110,25 @@ export async function preloadStartupAssets(
     }
   };
   report();
+  const load = async (path) => {
+    if (assetURLs.has(path)) return;
+    const blob = await downloadBlob(path, {
+      request,
+      ...options.downloadOptions,
+    });
+    bytes += blob.size;
+    if (manifest.audio.includes(path) || path.startsWith("assets/relics/")) {
+      const url = makeURL(typedBlob(blob, path));
+      assetURLs.set(path, url);
+      originalPaths.set(url, path);
+    }
+  };
   await Promise.all(
     Array.from({ length: 4 }, async () => {
       while (next < paths.length) {
         const path = paths[next++];
         try {
-          if (!assetURLs.has(path)) {
-            const blob = await downloadBlob(path, {
-              request,
-              ...options.downloadOptions,
-            });
-            bytes += blob.size;
-            if (
-              manifest.audio.includes(path) ||
-              path.startsWith("assets/relics/")
-            ) {
-              const url = makeURL(typedBlob(blob, path));
-              assetURLs.set(path, url);
-              originalPaths.set(url, path);
-            }
-          }
+          await load(path);
         } catch (error) {
           failures.push(path);
           console.warn(String(error));
@@ -139,15 +138,16 @@ export async function preloadStartupAssets(
       }
     }),
   );
+  // itch.io on a phone (TeakOxls, Dec 22: "244 sound files could not load", the game never started): a sound that did
+  // not load after downloadBlob's 3 tries no longer stops the game. It plays from its file when it is needed (assetURL
+  // falls back to the path), or stays silent.
   const soundFailures = failures.filter((path) =>
     manifest.audio.includes(path),
   );
   if (soundFailures.length)
-    throw Error(
-      soundFailures.length +
-        " sound files could not load: " +
-        soundFailures.join(", ") +
-        ". Check your connection and retry.",
+    console.warn(
+      soundFailures.length + " sound files could not load:",
+      soundFailures.join(", "),
     );
   // Optional artwork can retry naturally when its screen opens.
   options.onFailures?.(failures);
