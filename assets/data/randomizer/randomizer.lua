@@ -13852,6 +13852,37 @@ local function cost(rand)
 	end
 end
 
+--Each action reads its own targets (flags 888b2b63, 63f8fbce, Dec 23): "Target 1 monster your opponent controls; destroy
+--it, then swap the original ATK and DEF of all face-up monsters" destroyed the player's own monster, because the second
+--action also sets all face-up monsters as the chain's targets and Duel.GetFirstTarget returns the lowest card id among
+--them. target() records which cards each action's prep added; while an action resolves, GetFirstTarget/GetTargetCards
+--return those (an action without its own targets reads the targeting action's), but only when another action added
+--targets too: a card with one targeting action is unchanged.
+local act_targets={}
+local act_now=nil
+local base_first,base_tcards=Duel.GetFirstTarget,Duel.GetTargetCards
+function Duel.GetFirstTarget(...)
+	if act_now then return table.unpack(act_now) end
+	return base_first(...)
+end
+function Duel.GetTargetCards(te,...)
+	if act_now then
+		local g=Group.CreateGroup()
+		for _,tc in ipairs(act_now) do if not te or tc:IsRelateToEffect(te) then g:AddCard(tc) end end
+		return g
+	end
+	return base_tcards(te,...)
+end
+local function act_own_targets(p)
+	local cid=Duel.GetChainInfo(0,CHAININFO_CHAIN_ID)
+	local rec=cid and act_targets[cid]
+	if not rec then return nil end
+	local all=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
+	local n=all and #all or 0
+	local mine=rec.own[p] or (rec.tact and rec.own[rec.tact])
+	if mine and #mine<n then return mine end
+	return nil
+end
 local function target(rand)
 	local tact
 	for _,p in ipairs(rand.acts) do local a=R.Act[p.k] if a.target and not a.notarget then tact=p end end
@@ -13877,10 +13908,21 @@ local function target(rand)
 			cost_room=false
 			return ok
 		end
+		local own,cid={},Duel.GetChainInfo(0,CHAININFO_CHAIN_ID)
 		for _,p in ipairs(rand.acts) do
 			local a=R.Act[p.k]
-			if a.prep then a.prep(e,tp,eg,ep,ev,re,r,rp,p) end
+			if a.prep then
+				local seen={}
+				local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
+				if g then for tc in aux.Next(g) do seen[tc]=true end end
+				a.prep(e,tp,eg,ep,ev,re,r,rp,p)
+				g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
+				local mine={}
+				if g then for tc in aux.Next(g) do if not seen[tc] then mine[#mine+1]=tc end end end
+				if #mine>0 then own[p]=mine end
+			end
 		end
+		if cid then act_targets[cid]={own=own,tact=tact} end
 	end,tact~=nil
 end
 
@@ -13961,7 +14003,10 @@ local function operation(rand)
 				--"and if you do" (link if_done): only if the step before did something (Nov 19 bundles)
 				if p.link=='if_done' and (last==0 or last==false) then return end
 				if i>1 then Duel.BreakEffect() end
+				local prev=act_now
+				act_now=act_own_targets(p)
 				last=R.Act[p.k].op(e,tp,eg,ep,ev,re,r,rp,p,m or 1,rand)
+				act_now=prev
 			end
 		end
 		if not w then run(rand.acts)
@@ -13982,6 +14027,8 @@ local function operation(rand)
 		elseif w.k=='dice_branch' then
 			if Duel.TossDice(tp,1)<=3 then run({rand.acts[1]}) else run({rand.acts[2]}) end
 		end
+		local cid=Duel.GetChainInfo(0,CHAININFO_CHAIN_ID)
+		if cid then act_targets[cid]=nil end
 	end
 end
 
