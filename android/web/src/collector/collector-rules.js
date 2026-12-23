@@ -247,6 +247,67 @@ export function tournamentRules(v) {
 }
 export const hasTournamentRules = (room) =>
   !!(room?.deckTime || room?.turnLimit || room?.allowance || room?.timeoutDuel);
+// Advanced settings (user, 2026-12-23), the Host window's collapsed "Advanced settings" section. The Worker keeps them
+// only for clients with draft protocol 9 and refuses older joiners; every value left at its default is not stored, so a
+// room without them plays exactly as before. size: the room's players (2 or 4).
+// wins: duel wins that take the match (the "play on" step too: 3 → 6 → 9). relicOffer / packOffer: relics and character
+// packs on each Draft Screen (default players + 1: 3, or 5 in 2v2). boosters: boosters of the picked pack. pickTime: ms
+// per pick on the Draft Screen; when it runs out the Worker picks for that player. lp: starting LP. noFusions: relic sets
+// never fuse. relicRounds: Draft Screens that offer relics (0 = every one; later ones offer packs only).
+export const WIN_TARGETS = [1, 2, 3, 4, 5],
+  BOOSTER_COUNTS = [2, 3, 4, 5],
+  PICK_TIMES = [0, 30000, 60000, 120000],
+  START_LPS = [4000, 8000, 12000, 16000],
+  RELIC_ROUNDS = [0, 1, 2, 3, 5],
+  PICK_TIME_GRACE = 3000;
+export const ADVANCED_DEFAULTS = Object.freeze({
+  wins: 3,
+  relicOffer: 0,
+  packOffer: 0,
+  boosters: 3,
+  pickTime: 0,
+  lp: 8000,
+  noFusions: false,
+  relicRounds: 0,
+});
+// Choices per Draft Screen: at least one more than the players, at most three more again. 0 in the settings = default.
+export const offerCounts = (size) => {
+  const n = size === 4 ? 4 : 2;
+  return [n + 1, n + 2, n + 3, n + 4];
+};
+export function advancedRules(v, size = 2) {
+  const r = {};
+  if (!v || typeof v !== "object") return r;
+  const counts = offerCounts(size);
+  if (WIN_TARGETS.includes(v.wins) && v.wins !== 3) r.wins = v.wins;
+  if (counts.includes(v.relicOffer) && v.relicOffer !== counts[0])
+    r.relicOffer = v.relicOffer;
+  if (counts.includes(v.packOffer) && v.packOffer !== counts[0])
+    r.packOffer = v.packOffer;
+  if (BOOSTER_COUNTS.includes(v.boosters) && v.boosters !== 3)
+    r.boosters = v.boosters;
+  if (PICK_TIMES.includes(v.pickTime) && v.pickTime > 0)
+    r.pickTime = v.pickTime;
+  if (START_LPS.includes(v.lp) && v.lp !== 8000) r.lp = v.lp;
+  if (v.noFusions === true) r.noFusions = true;
+  if (RELIC_ROUNDS.includes(v.relicRounds) && v.relicRounds > 0)
+    r.relicRounds = v.relicRounds;
+  return r;
+}
+export const hasAdvancedRules = (room) =>
+  Object.keys(ADVANCED_DEFAULTS).some((k) => room?.[k] !== undefined);
+// A room's value, or today's default.
+export const roomWins = (room) => room?.wins || 3;
+export const roomLP = (room) => room?.lp || 8000;
+export const roomBoosters = (room) => room?.boosters || 3;
+export const roomOffer = (room, kind) =>
+  room?.[kind === "relic" ? "relicOffer" : "packOffer"] ||
+  offerCounts(roomSize(room))[0];
+// Columns of a Draft Screen offer row: 3 as always (5 offers in 2v2 take two rows of 3), 4 for 4, 7 or 8 offers.
+export const offerColumns = (n) => (n === 4 || n > 6 ? 4 : 3);
+// Whether round's Draft Screen offers relics (a "No relics" room never does).
+export const relicRound = (room, round) =>
+  !room?.noRelics && !(room?.relicRounds && round > room.relicRounds);
 // The turn-limit result: engine LP of the two sides -> winner side (0 or 1), or 2 for a draw.
 export const turnLimitWinner = (lp) =>
   lp[0] > lp[1] ? 0 : lp[1] > lp[0] ? 1 : 2;

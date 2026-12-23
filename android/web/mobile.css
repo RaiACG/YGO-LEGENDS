@@ -29158,7 +29158,8 @@ textarea) {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* --cols: draft-ui.js offerColumns (3, or 4 for 4, 7 and 8 offers: advanced setting, 2026-12-23). */
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
   gap: clamp(4px, 1vw, 10px);
 }
 
@@ -40631,6 +40632,92 @@ textarea) {
 #draft-deck-clock.low {
   border-color: #f3a6a6;
   color: #ffd9d9;
+}
+
+/* Folding Host window sections (user, 2026-12-23): Tournament rules and Advanced settings, closed when the window opens. */
+.draft-host-fold {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid rgba(188, 223, 246, 0.35);
+  padding-top: 6px;
+}
+
+#modal .draft-host-fold-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font-size: clamp(14px, 1.8vw, 18px);
+  font-weight: 700;
+  text-align: left;
+}
+
+.draft-host-fold-head small {
+  margin-left: auto;
+  color: #bcdff6;
+  font-size: 0.75em;
+  font-weight: 400;
+}
+
+.draft-host-fold-arrow {
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid #bcdff6;
+  transition: transform 0.12s;
+}
+
+.draft-host-fold.open .draft-host-fold-arrow {
+  transform: rotate(90deg);
+}
+
+/* Spectators see the draft (spectate-ui.js draftMarkup, 2026-12-23): the Draft Screen's tiles, read-only, in the page flow. */
+.spectate-draft {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(920px, 96%);
+  margin: 6px auto 0;
+  color: #fff;
+}
+
+.spectate-draft > h3 {
+  margin: 0;
+  font-size: clamp(14px, 2vh, 18px);
+}
+
+.spectate-draft-turn {
+  margin: 0;
+  color: #bcdff6;
+}
+
+.spectate-draft .draft-offer-row {
+  flex: none;
+}
+
+.spectate-draft .draft-offer {
+  height: auto;
+  border: 1px solid rgba(188, 223, 246, 0.35);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.062745098);
+}
+
+.spectate-draft .draft-offer img {
+  flex: none;
+  width: auto;
+  height: clamp(56px, 13vh, 130px);
+}
+
+.spectate-draft .draft-offer.taken {
+  opacity: 0.6;
 }
 
 .turn .turn-limit {

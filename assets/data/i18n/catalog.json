@@ -37444,5 +37444,347 @@
   "en": "Mark {0} cards not in the deck No?",
   "kind": "pattern",
   "ctx": "Dec 23: confirm in the deck editor's mark-all menu; {0} is how many shown cards the deck has no copy of"
+ },
+ {
+  "group": "ui",
+  "en": "Advanced settings",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Wins to take the match",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Relics on each Draft Screen",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Packs on each Draft Screen",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Boosters per pack",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Pick timer",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "No limit",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "{0} sec",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Draft Screens with relics",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "First 1",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "First 2",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "First 3",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "First 5",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Relic fusions",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "On",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "1 changed",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "{0} changed",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Pick timer: when it runs out, a random relic and pack still available are picked for you. Draft Screens past the relic ones offer packs only.",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Advanced settings are not available yet. This room plays without them.",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "This room uses advanced settings. Update or refresh the game to join it.",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "{0} relics per Draft Screen",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "{0} packs per Draft Screen",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "{0} boosters per pack",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Pick timer {0}",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Starting LP {0}",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Relics on the first Draft Screen only",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Relics on the first {0} Draft Screens",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "No relic fusions",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Your pick · {0} left",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Pick timer · {0} left",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Deck building · {0} left",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Timer",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Picks of this draft",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Everyone has picked",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "{0}’s pick",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "{0} is picking…",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Partner’s pick",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Advanced settings: the wins that take the match, how many relics and packs each Draft Screen offers, boosters per pack, a pick timer, starting LP, how many Draft Screens offer relics, and whether relic sets fuse. Shadow relics are never offered in Draft Duels.",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Tournament rules",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Deck building time",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Reconnect time",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Turn timer runs out",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Lose the match",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Lose the duel",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Players",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Room list",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Reset to Quick Match",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Host room",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Host a room",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "{0} turns",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Turn limit: when the last turn ends, the duelist with more LP wins; equal LP is a draw. Deck building time: at 0:00 your deck is filled up from your card pool and you are ready.",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Tournament rules are not available yet. This room plays without them.",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "This room uses tournament rules. Update or refresh the game to join it.",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Deck building {0} min",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Turn limit {0}",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Reconnect time {0} min",
+  "kind": "pattern",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Turn timer loses the duel",
+  "kind": "exact",
+  "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
  }
 ]

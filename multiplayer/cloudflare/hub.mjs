@@ -490,6 +490,27 @@ const eventKey = (game, n) => `e:${game}:${String(n).padStart(6, "0")}`,
 const seatList = (n) => Array.from({ length: n }, (_, i) => i);
 const validTeams = (t) =>
   Array.isArray(t) && t.length === 4 && t.every((x) => x === 0 || x === 1);
+// Spectators see the draft (user, 2026-12-23): a Draft room's nudge can carry the pick that just happened (collector.mjs
+// DraftRegistry hubExtra), sent on with the room message so spectators add it to their Draft Screen. Only small whole
+// numbers pass; players already see every pick and ignore it.
+const small = (x) => Number.isInteger(x) && x >= 0 && x < 100;
+const draftPick = (p) =>
+  p &&
+  typeof p === "object" &&
+  small(p.round) &&
+  small(p.seat) &&
+  small(p.pack) &&
+  (p.relic === undefined || small(p.relic))
+    ? {
+        pick: {
+          round: p.round,
+          seat: p.seat,
+          pack: p.pack,
+          ...(p.relic !== undefined ? { relic: p.relic } : {}),
+          ...(p.auto === true ? { auto: true } : {}),
+        },
+      }
+    : {};
 export class MatchHub extends Hub {
   size() {
     return this.meta?.size === 4 ? 4 : 2;
@@ -622,7 +643,12 @@ export class MatchHub extends Hub {
       // Ready flags, the chooser and scores live in the registry; a nudge is all the clients need.
       if (s.nudge && s.nudge !== this.nudge) {
         this.nudge = s.nudge;
-        this.broadcast({ t: "room", phase: s.phase, game: s.game });
+        this.broadcast({
+          t: "room",
+          phase: s.phase,
+          game: s.game,
+          ...draftPick(s.pick),
+        });
       }
       return;
     }
@@ -669,7 +695,12 @@ export class MatchHub extends Hub {
         m.offlineAt[seat] = now;
     await this.save();
     await this.arm();
-    this.broadcast({ t: "room", phase: s.phase, game: s.game });
+    this.broadcast({
+      t: "room",
+      phase: s.phase,
+      game: s.game,
+      ...draftPick(s.pick),
+    });
   }
   async clearEvents(game) {
     for (const prefix of [`c:${game}:`, `e:${game}:`])

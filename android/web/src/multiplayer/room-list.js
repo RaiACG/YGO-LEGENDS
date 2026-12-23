@@ -111,6 +111,7 @@ function roomDetails(room, content) {
     parts.push(`<span>LVL</span> ${room.level}`);
   if (room.noRelics) parts.push("<span>No relics</span>");
   if (room.starterRelics) parts.push("<span>Starter relics</span>");
+  if (room.advanced) parts.push("<span>Advanced settings</span>");
   return parts.join(" · ");
 }
 // One Join screen's search: the rooms, each room's first ping, and the page shown. `attr` is the screen's action

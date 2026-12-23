@@ -25,11 +25,17 @@ export const minDeckFor = (round) =>
 export const DRAFT_PACKS = catalog.packs
   .filter((p) => p.id.startsWith("DRAFT-"))
   .map((p) => p.id);
+// No shadow relics in Draft Duels (user, 2026-12-23): shadow relics (cursed_* ids, not curses) are never offered, picked,
+// added by the room tool or fused into. draft_relics.py leaves them out of the JSON already; this guard keeps a stale
+// JSON from bringing them back.
+export const isShadowRelic = (key) =>
+  typeof key === "string" && key.startsWith("cursed_");
+const offeredRelics = draftRelics.filter((r) => !isShadowRelic(r.key));
 // draft-relics.json: [{key, weight}] from draft_relics.offers(). Weights follow the relic's rarity (shop price tier,
 // 2026-11-15), so strong relics come up less often; fused relics are never offered.
-export const DRAFT_RELICS = draftRelics.map((r) => r.key);
+export const DRAFT_RELICS = offeredRelics.map((r) => r.key);
 export const DRAFT_RELIC_WEIGHTS = Object.fromEntries(
-  draftRelics.map((r) => [r.key, r.weight]),
+  offeredRelics.map((r) => [r.key, r.weight]),
 );
 // Discord Dec 10 (Ekkoz): the Worker deploys before the clients, so rooms of the previous version were offered relics
 // their clients don't know (raw id on a broken picture). A relic with after:'X.Y.Z' is new since that release and is
@@ -59,7 +65,14 @@ export const draftRelicsFor = (version) =>
 // A player who holds every piece of a set gets its fused relic in place of the pieces, as relic_fusions.fuse does in
 // solo runs (needed: a set that fuses with that many pieces; required: pieces it always takes). Rooms on a version up
 // to a row's after keep their relics as they are: their clients do not show fusions.
-export const DRAFT_FUSIONS = draftFusions;
+// A set that needs a shadow relic can never fuse in Draft (isShadowRelic), so it is left out.
+export const DRAFT_FUSIONS = draftFusions.filter(
+  (r) =>
+    !isShadowRelic(r.key) &&
+    !(r.required || []).some(isShadowRelic) &&
+    r.pieces.filter((k) => !isShadowRelic(k)).length >=
+      (r.needed ?? r.pieces.length),
+);
 export function fuseDraftRelics(relics, version) {
   const rows = DRAFT_FUSIONS.filter(
       (r) => !r.after || newerVersion(version, r.after),
@@ -277,6 +290,7 @@ export function draftPool(
 // Random Packs. Picks are by index, so the two players still take different slots.
 // count (2026-11-26): a 2v2 room's four players pick from five of each.
 // version: the room's game version (draftRelicsFor); undefined (tests, callers from before Dec 10) offers every relic.
+// relicCount / packCount (advanced settings, 2026-12-23): a room's own number of relics or packs; both default to count.
 export function draftOffer(
   random = secureRandom,
   {
@@ -284,6 +298,8 @@ export function draftOffer(
     randomPack = false,
     allRandom = false,
     count = 3,
+    relicCount = count,
+    packCount = count,
     version,
   } = {},
 ) {
@@ -305,16 +321,16 @@ export function draftOffer(
     relics: relics
       ? sample(
           version === undefined ? DRAFT_RELICS : draftRelicsFor(version),
-          count,
+          relicCount,
           (k) => DRAFT_RELIC_WEIGHTS[k],
         )
       : [],
     packs:
       randomPack && allRandom
-        ? Array(count).fill(RANDOM_PACK)
+        ? Array(packCount).fill(RANDOM_PACK)
         : sample(
             randomPack ? [...DRAFT_PACKS, RANDOM_PACK] : DRAFT_PACKS,
-            count,
+            packCount,
           ),
   };
 }

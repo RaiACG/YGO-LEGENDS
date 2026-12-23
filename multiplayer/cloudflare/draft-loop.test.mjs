@@ -323,7 +323,8 @@ const seeded = (seed) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 test("relic rarity: offers are drawn by weight, never repeat, and never include fused relics", () => {
-  // A sample of relic_fusions.FUSED results (2026-11-15: fused relics are out of Draft); shadow relics stay in.
+  // A sample of relic_fusions.FUSED results (2026-11-15: fused relics are out of Draft). Shadow relics are out too since
+  // 2026-12-23 (draft-shadow.test.mjs).
   for (const fused of [
     "chaos_orb",
     "four_elements",
@@ -336,8 +337,8 @@ test("relic rarity: offers are drawn by weight, never repeat, and never include 
   ])
     assert(!DRAFT_RELICS.includes(fused), fused);
   assert(
-    DRAFT_RELICS.some((k) => k.startsWith("cursed_")),
-    "shadow relics stay in",
+    !DRAFT_RELICS.some((k) => k.startsWith("cursed_")),
+    "no shadow relics in Draft",
   );
   assert(
     DRAFT_RELICS.every(

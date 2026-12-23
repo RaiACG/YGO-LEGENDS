@@ -274,7 +274,8 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* --cols: draft-ui.js offerColumns (3, or 4 for 4, 7 and 8 offers: advanced setting, 2026-12-23). */
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
   gap: clamp(4px, 1vw, 10px);
 }
 .draft-offer {

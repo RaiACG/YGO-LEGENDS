@@ -63,10 +63,17 @@ NOT_IN_DUEL = frozenset(
 PVP_BANNED = frozenset({"cursed_zombies_bargain"})
 
 
+# No shadow relics in Draft Duels (user, 2026-12-23): the Draft relic pool, its offers, the admin tool's relic list and
+# every fusion that needs one leave them out. Shadow relics (cursed_* ids) are not curses; Draft has no curses at all.
+# Solo runs keep them.
+def shadow(key: str) -> bool:
+    return key in ar.CURSED_IDS or key.startswith("cursed_")
+
+
 def eligible():
     """Every relic that changes a duel: no shop/coin relics, removed relics or relics that ask for a campaign choice.
-    Shadow relics are included (the user's choice, 2026-11-13); fused relics are not (user, 2026-11-15: they made
-    matches unfair too fast)."""
+    Shadow relics were included from 2026-11-13 and are left out since 2026-12-23 (shadow); fused relics are not
+    offered (user, 2026-11-15: they made matches unfair too fast)."""
     import re
 
     strip = lambda s: re.sub(r"-- SHADOW_RUN_AI .*", "", s)
@@ -80,6 +87,7 @@ def eligible():
             or key in relic_fusions.KEYS
             or key in NOT_IN_DUEL
             or key in PVP_BANNED
+            or shadow(key)
             or info.get("tag") == "economy"
         ):
             continue
@@ -114,6 +122,12 @@ def fusions():
         ):
             continue
         row = {"key": key, "pieces": list(relic_fusions.RECIPES[key])}
+        # A set that needs a shadow relic can never fuse in Draft (shadow): it is left out.
+        plain_pieces = [p for p in row["pieces"] if not shadow(p)]
+        if shadow(key) or any(
+            shadow(p) for p in relic_fusions.REQUIRED.get(key, ())
+        ) or len(plain_pieces) < relic_fusions.NEEDED.get(key, len(row["pieces"])):
+            continue
         if key in relic_fusions.NEEDED:
             row["needed"] = relic_fusions.NEEDED[key]
         if key in relic_fusions.REQUIRED:

@@ -28,7 +28,10 @@ import {
   teamOf,
   teamSeats,
   turnLimitWinner,
+  offerColumns,
 } from "../collector/collector-rules.js";
+import { relicImage, relicArtwork } from "../cosmetics/ui-art.js";
+import { RANDOM_PACK } from "../cards/random-cards.js";
 import { showDuelEmote, clearDuelEmotes } from "../duel/duel-emotes.js";
 import { showAdminText } from "./room-admin.js";
 import { explainOnlineError } from "./online-status.js";
@@ -394,6 +397,10 @@ export class SpectateUI {
     if (m.t === "room") {
       if (m.phase !== this.room?.phase || m.game !== this.room?.game)
         this.refresh();
+      // On the Draft Screen each pick comes as a small event (rooms Worker DraftRegistry hubExtra); a nudge without one, or
+      // one this screen cannot place, asks for the room once.
+      else if (this.room?.phase === "picking" && !this.applyPick(m.pick))
+        this.refresh();
       return;
     }
     if (m.t === "emote") {
@@ -443,6 +450,96 @@ export class SpectateUI {
         this.enqueue(() => this.updateMatchDuel());
       }
     }
+  }
+  // Spectators see the draft (user, 2026-12-23): one pick added to the Draft Screen already shown. False when it is not for
+  // this screen (another round, a seat the room does not have), so the caller refreshes instead.
+  applyPick(p) {
+    const r = this.room;
+    if (
+      !this.isDraft ||
+      !p ||
+      !Array.isArray(r?.picks) ||
+      p.round !== r.round ||
+      !Number.isInteger(p.seat) ||
+      p.seat < 0 ||
+      p.seat >= r.picks.length ||
+      !Number.isInteger(p.pack)
+    )
+      return false;
+    r.picks[p.seat] = {
+      pack: p.pack,
+      ...(Number.isInteger(p.relic) ? { relic: p.relic } : {}),
+      ...(p.auto === true ? { auto: true } : {}),
+    };
+    if (!this.inDuel()) this.render();
+    return true;
+  }
+  // The Draft Screen as spectators see it: every relic and pack offered, whose turn it is and who took what. Shown while
+  // the players pick and, with this draft's picks, while they build their decks. Read-only tiles; no hands, no pools.
+  draftMarkup(r) {
+    if (
+      !this.isDraft ||
+      !r?.offer ||
+      !Array.isArray(r.picks) ||
+      !(r.round > 0) ||
+      (r.phase !== "picking" && r.phase !== "drafting")
+    )
+      return "";
+    const o = r.offer,
+      picks = r.picks,
+      turn =
+        r.phase === "picking"
+          ? (r.pickOrder || []).find((s) => !picks[s])
+          : undefined,
+      name = (s) =>
+        r.players?.[s]?.name ||
+        this.content.characters?.[r.players?.[s]?.character]?.name ||
+        "Opponent";
+    const owner = (kind, i) => {
+      const s = picks.findIndex((x) => x?.[kind] === i);
+      return s < 0
+        ? ""
+        : `${name(s)}’s pick${picks[s].auto ? " · Timer" : ""}`;
+    };
+    const tile = (kind, i, art, label, tip) => {
+      const tag = owner(kind, i);
+      return `<div class="draft-offer spectate-offer${tag ? " taken" : ""}" title="${esc(tip)}">${art}<b>${esc(label)}</b>${tag ? `<em class="draft-pick-owner">${esc(tag)}</em>` : ""}</div>`;
+    };
+    const relics = (o.relics || []).map((k, i) => {
+        const a = this.content.artifacts?.[k],
+          info = this.content.artifactInfo?.[k];
+        return tile(
+          "relic",
+          i,
+          relicArtwork(relicImage(info?.art), 'loading="lazy"'),
+          a?.[0] || k,
+          a ? `${a[0]}: ${a[2] || ""}` : k,
+        );
+      }),
+      packs = (o.packs || []).map((id, i) => {
+        const p =
+          id === RANDOM_PACK.id
+            ? RANDOM_PACK
+            : this.content.packs?.find((x) => x.id === id);
+        return tile(
+          "pack",
+          i,
+          `<img src="assets/packs/${esc(id)}.jpg${id === "DRAFT-DARTZ" ? "?v=dartz-cover-20261020" : ""}" alt="" loading="lazy">`,
+          p?.name || id,
+          p?.name || id,
+        );
+      });
+    const row = (title, tiles) =>
+      tiles.length
+        ? `<div class="draft-offer-group"><h3>${title}</h3><div class="draft-offer-row" style="--cols:${offerColumns(tiles.length)}">${tiles.join("")}</div></div>`
+        : "";
+    const status =
+      turn !== undefined
+        ? `${esc(name(turn))} is picking…`
+        : r.phase === "picking"
+          ? "Everyone has picked"
+          : "Picks of this draft";
+    return `<section class="spectate-draft"><h3>Draft ${Number(r.round) || 0}</h3><p class="spectate-draft-turn">${status}</p>${row("Relics", relics)}${row("Character packs", packs)}</section>`;
   }
   hello() {
     this.hub?.send(
@@ -520,8 +617,8 @@ export class SpectateUI {
             extra: r.decks[i].extra,
           })),
         ),
-        lp: 8000,
-        enemyLP: 8000,
+        lp: r.lp || 8000,
+        enemyLP: r.lp || 8000,
         seed: r.seed,
         mode: map.team ? "team" : "pvp",
         rules: 2,
@@ -638,7 +735,7 @@ export class SpectateUI {
         opponent_relics: enemy,
         curses: [],
         challenge_level: 0,
-        lp: 8000,
+        lp: r.lp || 8000,
         gold: 0,
         round: 1,
         stats: {},
@@ -822,7 +919,7 @@ export class SpectateUI {
       r && Array.isArray(r.score) && (r.game || 0) > 0
         ? `<p class="spectate-score"><span>Score</span> <b>${Number(r.score[0]) || 0} – ${Number(r.score[1]) || 0}</b></p>`
         : "";
-    this.root.innerHTML = `<div class="collector-page spectate-page"><header><h1>${TITLES[this.kind] || "Online"}</h1><small>Room ${esc(this.code)}</small>${chatSlot()}<button type="button" data-watch="exit">Leave</button></header><div class="collector-content"><section class="tag-join-screen spectate-screen"><h2>Watching</h2>${this.notice ? `<p class="spectate-notice">${esc(this.notice)}</p>` : ""}${players.length ? `<div class="tag-room-players spectate-players">${lineup}</div>` : ""}${score}<p role="status">${esc(this.status || this.statusText())}</p><p class="spectate-note">${this.kind === "tag" ? "Spectators see the field and the players' hands." : "Spectators see the field, not the players' hands."}</p></section></div></div>`;
+    this.root.innerHTML = `<div class="collector-page spectate-page"><header><h1>${TITLES[this.kind] || "Online"}</h1><small>Room ${esc(this.code)}</small>${chatSlot()}<button type="button" data-watch="exit">Leave</button></header><div class="collector-content"><section class="tag-join-screen spectate-screen"><h2>Watching</h2>${this.notice ? `<p class="spectate-notice">${esc(this.notice)}</p>` : ""}${players.length ? `<div class="tag-room-players spectate-players">${lineup}</div>` : ""}${score}<p role="status">${esc(this.status || this.statusText())}</p>${this.draftMarkup(r)}<p class="spectate-note">${this.kind === "tag" ? "Spectators see the field and the players' hands." : "Spectators see the field, not the players' hands."}</p></section></div></div>`;
   }
   action(name) {
     if (name === "exit" || name === "back") return this.leave();

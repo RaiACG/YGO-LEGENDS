@@ -9,6 +9,7 @@ import {
   randomizedLoadout,
   loadout,
   fuseDraftRelics,
+  isShadowRelic,
 } from "./draft-pool.mjs";
 import {
   draftStarter,
@@ -32,6 +33,13 @@ import {
   autoDraftDeck,
   DECK_TIME_GRACE,
   ALLOWANCES,
+  advancedRules,
+  hasAdvancedRules,
+  roomWins,
+  roomBoosters,
+  roomOffer,
+  relicRound,
+  PICK_TIME_GRACE,
 } from "../../android/web/src/collector/collector-rules.js";
 import cards from "./collector-cards.json" with { type: "json" };
 import { isDuelAdmin, isShowAdmin } from "../../android/web/src/multiplayer/room-admin.js";
@@ -88,7 +96,8 @@ const gameVersion = (v) =>
 // 2026-11-26), 6 = also "Starter relics" rooms (room.starterRelics, 2026-12-01), 7 = also tournament rules (deckTime,
 // turnLimit, allowance, timeoutDuel; collector-rules.js tournamentRules, 2026-12-19), 8 = leaving before the first duel
 // frees the seat in the lobby and keeps it for the reconnect time in the first draft (room.rejoin, 2026-12-22). Older
-// clients send none.
+// clients send none. 9 = also advanced settings (wins, relicOffer, packOffer, boosters, pickTime, lp, noFusions, relicRounds;
+// collector-rules.js advancedRules, 2026-12-23).
 const draftProtocol = (v) => (Number.isInteger(v.draft) ? v.draft : 0);
 // Leaving before the first duel (user, 2026-12-22: "a leaving player should have 5 minutes to reconnect before the room
 // closes"; "if this happens before the draft ... it should just make his spot vacant again"). Rooms hosted by protocol 8
@@ -196,6 +205,21 @@ const WATCH_FIELDS = [
   "timeoutDuel",
   "round",
   "target",
+  // Spectators see the draft (user, 2026-12-23): the Draft Screen's offer, whose turn it is and who took what. Players
+  // already see all of it. After a refresh, each pick comes as a small event over the hub (DraftRegistry hubExtra).
+  "offer",
+  "pickOrder",
+  "picks",
+  "pickUntil",
+  "fusions",
+  "wins",
+  "relicOffer",
+  "packOffer",
+  "boosters",
+  "pickTime",
+  "lp",
+  "noFusions",
+  "relicRounds",
   "winner",
   "reason",
   "ended",
@@ -366,6 +390,10 @@ export class CollectorRegistry {
         .filter((r) => r.phase === "drafting" && r.draftUntil && !r.left)
         .map((r) => r.draftUntil + DECK_TIME_GRACE),
       ...open.filter((r) => r.left).flatMap((r) => Object.values(r.left)),
+      // Pick timer (advanced setting pickTime): wake when the pick's grace ends (DraftRegistry pickTimeUp).
+      ...open
+        .filter((r) => r.phase === "picking" && r.pickUntil)
+        .map((r) => r.pickUntil + PICK_TIME_GRACE),
     );
     if (
       Number.isFinite(deckAt) &&
@@ -505,7 +533,9 @@ export class CollectorRegistry {
       this.tick(room);
       if (
         this.draftMode &&
-        (this.leftTimeUp(room, now) || this.deckTimeUp(room, now)) &&
+        (this.leftTimeUp(room, now) ||
+          this.deckTimeUp(room, now) ||
+          this.pickTimeUp(room, now)) &&
         room.hub
       )
         this.notifyHub(room);
@@ -579,6 +609,10 @@ export class CollectorRegistry {
         ])
       : null;
   }
+  // More for the hub's nudge (Draft: the pick that just happened, DraftRegistry hubExtra).
+  hubExtra() {
+    return {};
+  }
   // A missed nudge only delays a player until their next slow poll, so nothing here waits on the hub.
   notifyHub(room) {
     const stub = this.hubStub(room.code);
@@ -590,6 +624,7 @@ export class CollectorRegistry {
         body: JSON.stringify({
           ...this.hubSummary(room),
           nudge: this.hubState(room),
+          ...this.hubExtra(room),
         }),
       })
       .catch(() => {});
@@ -780,6 +815,7 @@ export class CollectorRegistry {
                 ...(r.noRelics ? { noRelics: true } : {}),
                 ...(r.starterRelics ? { starterRelics: true } : {}),
                 ...(r.randomPack ? { randomPack: true } : {}),
+                ...(hasAdvancedRules(r) ? { advanced: true } : {}),
                 ping: estimatePing(here, parsePlace(r.place)),
               };
             });
@@ -1041,6 +1077,12 @@ export class CollectorRegistry {
               draftProtocol(v) >= 7
                 ? tournamentRules(v)
                 : {}),
+              ...(this.draftMode &&
+              p.loop &&
+              v.net === 3 &&
+              draftProtocol(v) >= 9
+                ? advancedRules(v, v.size === 4 ? 4 : 2)
+                : {}),
               ...(this.draftMode && v.net === 3 && draftProtocol(v) >= 8
                 ? { rejoin: true }
                 : {}),
@@ -1101,6 +1143,10 @@ export class CollectorRegistry {
             if (hasTournamentRules(room) && draftProtocol(v) < 7)
               throw Error(
                 "This room uses tournament rules. Update or refresh the game to join it.",
+              );
+            if (hasAdvancedRules(room) && draftProtocol(v) < 9)
+              throw Error(
+                "This room uses advanced settings. Update or refresh the game to join it.",
               );
             room.players.push(p.id);
             p.room = room.code;
@@ -1164,7 +1210,7 @@ export class CollectorRegistry {
                 Object.assign(room, {
                   round: 0,
                   minDeck: minDeckFor(0),
-                  target: 3,
+                  target: roomWins(room),
                   relics: Array.from({ length: n }, () => []),
                 });
                 if (room.starterRelics) this.dealStarters(room);
@@ -1567,9 +1613,10 @@ export class DraftRegistry extends CollectorRegistry {
       round,
       offer: draftOffer(undefined, {
         version: room.version ?? null,
-        relics: !room.noRelics,
+        relics: relicRound(room, round),
         randomPack: !!room.randomPack,
-        count: n === 4 ? 5 : 3,
+        relicCount: roomOffer(room, "relic"),
+        packCount: roomOffer(room, "pack"),
         allRandom: room.players.every((id) => {
           const x = this.data.players[id];
           return !!x && randomizedLoadout(x.character, x.variant);
@@ -1581,6 +1628,65 @@ export class DraftRegistry extends CollectorRegistry {
       nextFirst: winner === 2 ? room.first : 1 - winner,
       votes: {},
     });
+    this.pickClock(room);
+  }
+  // Pick timer (advanced setting pickTime, 2026-12-23): each pick on the Draft Screen ends at room.pickUntil. PICK_TIME_GRACE
+  // later the Worker picks for the player whose turn it is (pickTimeUp): a random relic and pack still available.
+  pickClock(room, now = Date.now()) {
+    if (
+      room.pickTime &&
+      room.phase === "picking" &&
+      room.pickOrder?.some((s) => !room.picks[s])
+    )
+      room.pickUntil = now + room.pickTime;
+    else delete room.pickUntil;
+  }
+  pickTimeUp(
+    room,
+    now = Date.now(),
+    random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296,
+  ) {
+    if (
+      room.phase !== "picking" ||
+      !room.pickUntil ||
+      now < room.pickUntil + PICK_TIME_GRACE
+    )
+      return false;
+    const seat = room.pickOrder.find((s) => !room.picks[s]);
+    if (seat === undefined) return false;
+    const taken = (kind) =>
+        room.picks.filter(Boolean).map((x) => x[kind]),
+      free = (kind, list) => {
+        const used = taken(kind),
+          left = list.map((_, i) => i).filter((i) => !used.includes(i));
+        return left[Math.min(left.length - 1, Math.floor(random() * left.length))];
+      };
+    this.draftOp(
+      "pick",
+      {
+        relic: room.offer.relics.length
+          ? free("relic", room.offer.relics)
+          : undefined,
+        pack: free("pack", room.offer.packs),
+      },
+      room,
+      seat,
+      this.data.players[room.players[seat]],
+    );
+    // The timer's pick says so on the Draft Screen.
+    room.picks[seat].auto = true;
+    const event = this.lastPick?.get(room.code);
+    if (event) event.auto = true;
+    return true;
+  }
+  // Spectators see the draft (user, 2026-12-23): the pick that just changed the room rides along with the hub nudge, so a
+  // spectator adds it to the Draft Screen it already shows instead of asking for the whole room again. Players' clients
+  // ignore it (they already see every pick). One pick at a time; a later notify without a new pick sends none.
+  hubExtra(room) {
+    const pick = this.lastPick?.get(room.code);
+    if (!pick) return {};
+    this.lastPick.delete(room.code);
+    return { pick };
   }
   // "Starter relics" rooms (user, 2026-12-01): when the draft starts, each player's loadout brings its starter relic, or the
   // duel relic that replaces a starter acting outside duels (android/web/src/draft/draft-starters.js). Drawn once here (Ryou Bakura's
@@ -1603,7 +1709,9 @@ export class DraftRegistry extends CollectorRegistry {
         x.variant === 1 ? 1 : 0,
         loadoutStarter(c, 0),
       );
-      return key ? dealStarter(key, random) : null;
+      const dealt = key ? dealStarter(key, random) : null;
+      // Never a shadow relic in Draft (draft-pool.mjs isShadowRelic); no starter table names one today.
+      return dealt && !isShadowRelic(dealt) ? dealt : null;
     });
     room.starters.forEach((key, seat) => {
       if (key) room.relics[seat].push(key);
@@ -1613,6 +1721,8 @@ export class DraftRegistry extends CollectorRegistry {
   // Relic fusion (2026-12-19, draft-pool.mjs fuseDraftRelics): a player holding every piece of a set gets its fused relic,
   // as in solo runs. room.fusions lists each fusion once, so that player's client can show the reveal.
   fuseRelics(room) {
+    // Advanced setting noFusions (2026-12-23): relic sets never fuse in this room.
+    if (room.noFusions) return;
     room.relics?.forEach((list, seat) => {
       for (const m of fuseDraftRelics(list, room.version)) {
         (room.fusions ??= []).push({ ...m, seat, round: room.round ?? 0 });
@@ -1822,9 +1932,11 @@ export class DraftRegistry extends CollectorRegistry {
             : "Wait for your opponent to pick.",
         );
       const others = room.picks.filter((x, s) => x && s !== seat);
-      // A "No relics" room (room.noRelics, 2026-11-15) picks a pack only; any relic index sent is ignored.
+      // A "No relics" room (room.noRelics, 2026-11-15) picks a pack only; any relic index sent is ignored. So does a Draft
+      // Screen past the room's relic rounds (advanced setting relicRounds, 2026-12-23), whose offer has no relics.
+      const noRelics = room.noRelics || !room.offer.relics?.length;
       const ok = (i, list) => Number.isInteger(i) && i >= 0 && i < list.length;
-      if (room.noRelics) {
+      if (noRelics) {
         if (
           !ok(v.pack, room.offer.packs) ||
           others.some((o) => o.pack === v.pack)
@@ -1842,50 +1954,54 @@ export class DraftRegistry extends CollectorRegistry {
           );
         room.picks[seat] = { relic: v.relic, pack: v.pack };
       }
+      (this.lastPick ??= new Map()).set(room.code, {
+        round: room.round,
+        seat,
+        ...room.picks[seat],
+      });
       if (room.picks.every(Boolean)) {
+        // Boosters of the picked pack: three (Discord 2026-11-23: two per Draft Screen was too few; was 2), or the room's
+        // own number (advanced setting boosters, 2026-12-23).
+        const count = roomBoosters(room);
         for (let s = 0; s < room.players.length; s++) {
           const x = this.data.players[room.players[s]],
             id = room.offer.packs[room.picks[s].pack];
           // A relic that adds cards to the card pool when acquired (Final Hour, as in solo runs: campaign_expansion.acquire_relic;
           // TRUANT, Discord 2026-11-27: Draft only put it in the opening hand). Added before the boosters, so the boosters stay
           // the pool's last cards (draft-ui.js new_cards_from).
-          if (!room.noRelics)
+          if (!noRelics)
             x.pool.push(
               ...(RELIC_POOL_CARDS[room.offer.relics[room.picks[s].relic]] ||
                 []),
             );
-          // Three boosters of the picked pack (Discord 2026-11-23: two per Draft Screen was too few; was 2). A Random Pack is
-          // three seeds; the clients build the cards (empty booster lists here).
+          // A Random Pack is one seed per booster; the clients build the cards (empty booster lists here).
           if (id === RANDOM_PACK) {
             x.randomBoosters = [
               ...(x.randomBoosters || []),
-              randomSeed(),
-              randomSeed(),
-              randomSeed(),
+              ...Array.from({ length: count }, () => randomSeed()),
             ];
-            x.packs = [[], [], []];
-            x.packIds = [id, id, id];
+            x.packs = Array.from({ length: count }, () => []);
+            x.packIds = Array(count).fill(id);
           } else {
-            const boosters = [
+            const boosters = Array.from({ length: count }, () =>
               openBooster(id),
-              openBooster(id),
-              openBooster(id),
-            ];
+            );
             x.packs = boosters;
-            x.packIds = [id, id, id];
+            x.packIds = Array(count).fill(id);
             x.pool.push(...boosters.flat());
           }
-          if (!room.noRelics)
+          if (!noRelics)
             room.relics[s].push(room.offer.relics[room.picks[s].relic]);
         }
-        if (!room.noRelics) this.fuseRelics(room);
+        if (!noRelics) this.fuseRelics(room);
         Object.assign(room, {
           phase: "drafting",
           minDeck: minDeckFor(room.round),
           ready: Array(roomSize(room)).fill(false),
         });
+        this.pickClock(room);
         this.deckClock(room);
-      }
+      } else this.pickClock(room);
       return;
     }
     if (op === "continue") {
@@ -1898,7 +2014,7 @@ export class DraftRegistry extends CollectorRegistry {
       room.continueVotes[seat] = true;
       if (room.continueVotes.every(Boolean)) {
         const last = room.games.at(-1)?.winner ?? room.winner;
-        room.target += 3;
+        room.target += roomWins(room);
         room.winner = null;
         room.reason = null;
         room.continueVotes = null;
