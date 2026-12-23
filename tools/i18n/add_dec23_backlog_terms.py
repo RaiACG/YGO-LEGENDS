@@ -129,6 +129,25 @@ TERMS = {
             "Tandai Tidak {0} kartu yang tidak di Deck?",
         ),
     ),
+    # Card Picker window: the card pool outside the deck (mobile.js collectionPeek; user, Dec 23)
+    "View collection": (
+        "exact",
+        "Dec 23: Card Picker window, folds out the card pool cards not in the deck (beside View deck)",
+        (
+            "Sammlung ansehen",
+            "Ver colección",
+            "Voir la collection",
+            "Vedi la collezione",
+            "Ver coleção",
+            "コレクションを見る",
+            "컬렉션 보기",
+            "查看收藏",
+            "查看收藏",
+            "عرض المقتنيات",
+            "Koleksiyonu görüntüle",
+            "Lihat Koleksi",
+        ),
+    ),
 }
 
 

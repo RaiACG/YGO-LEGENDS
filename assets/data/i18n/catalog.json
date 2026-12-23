@@ -37888,5 +37888,11 @@
   "en": "Spectate {0}",
   "kind": "pattern",
   "ctx": "Dec 23: Spectate a room without taking a seat (Join screen button, room list chip)"
+ },
+ {
+  "group": "ui",
+  "en": "View collection",
+  "kind": "exact",
+  "ctx": "Dec 23: Card Picker window, folds out the card pool cards not in the deck (beside View deck)"
  }
 ]

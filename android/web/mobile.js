@@ -1103,6 +1103,14 @@ const deckPeek = (r) =>
   r?.selected?.length
     ? `<details class="deck-peek"><summary>View deck <small>${r.selected.length}</small></summary><div class="deck-peek-cards"></div></details>`
     : "";
+// The Card Picker also folds out the rest of the card pool (user, Dec 23: "a button to see your collection and deck
+// before choosing the specific card"): the pool cards not in the deck, drawn like the deck when first opened.
+const collectionPeek = (r) => {
+  const n = (r?.pool?.length || 0) - (r?.selected?.length || 0);
+  return n > 0
+    ? `<details class="deck-peek" data-peek="collection"><summary>View collection <small>${n}</small></summary><div class="deck-peek-cards"></div></details>`
+    : "";
+};
 // The Relic Picker's relics fold-out (choice-relics-ui.js relicPeekMarkup), filled when first opened.
 document.addEventListener(
   "toggle",
@@ -1123,7 +1131,12 @@ document.addEventListener(
     const box = d.querySelector(".deck-peek-cards");
     if (!box || box.childElementCount) return;
     const r = state?.run,
-      cards = (r?.selected || [])
+      inDeck = new Set(r?.selected || []),
+      picks =
+        d.dataset.peek === "collection"
+          ? (r?.pool || []).map((_, i) => i).filter((i) => !inDeck.has(i))
+          : r?.selected || [],
+      cards = picks
         .map((i) => card(r.pool?.[i]))
         .filter(Boolean)
         .sort(frameLevelName),
@@ -2977,7 +2990,11 @@ function showRelicChoice(r) {
     );
   else if (r.card_picks > 0) {
     cardPick.selected = null;
-    dialog("Card Picker", cardPickMarkup(btn), false);
+    dialog(
+      "Card Picker",
+      cardPickMarkup(btn) + deckPeek(r) + collectionPeek(r),
+      false,
+    );
     refreshCardPick();
   } else if (r.weight_picks?.length)
     dialog(
