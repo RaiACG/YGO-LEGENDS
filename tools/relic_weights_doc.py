@@ -333,7 +333,7 @@ def build():
         ),
         (
             "Family relics",
-            f"{len(A.FAMILY)} archetype relics: x{fmt(A.FAMILY_BASE)} while the Deck has none of their cards, x{fmt(A.family_weight(1))} from the first card (a Yes-marked owned card counts as {R.MARK_YES_COPIES} copies)",
+            f"{len(A.FAMILY)} archetype relics: x{fmt(A.FAMILY_BASE)} while the Deck has none of their cards, x{fmt(A.family_weight(1))} from the first card (a Yes-marked owned card counts as {R.MARK_YES_COPIES} {'copy' if R.MARK_YES_COPIES == 1 else 'copies'}, in the Deck or not)",
             "every offer",
         ),
         (

@@ -132,7 +132,9 @@ def partnered(other):
 # as MARK_YES_COPIES copies of it; a Yes card already in the Deck counts as its usual copies, and No changes nothing
 # (it only greys the card out and sorts it last). run['card_marks'] = {id: 1 or -1}.
 # Only owned cards count (user, 2026-11-18): a Yes mark adds weight only for a card the collection holds at least 1 copy of
-MARK_YES_COPIES = 2
+# 1 since 2026-12-23 (user): a Yes-marked card counts as 1 copy whether it is in the Deck or not, so marking a card never
+# adds more than having it in the Deck (it was 2 for a marked card outside the Deck).
+MARK_YES_COPIES = 1
 
 
 def deck_cards(run: Run):
