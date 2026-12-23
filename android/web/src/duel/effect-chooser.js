@@ -24,8 +24,10 @@ const CONTINUES =
   /^(\(|then\b|also\b|otherwise\b|after that\b|afterwards\b|if you do\b|if not\b|in that case\b|this effect\b|this is\b|these effects\b|its effect\b|that (monster|card|target)\b|they\b|it (is|gains|loses|cannot|can)\b|each of these\b|neither\b|until the end\b|destroy it\b|return it\b)/i;
 // "You can only use each effect of ... once per turn": a note for every effect of the card.
 const CARD_LIMIT = /^you can only (use|activate) (each|1|one|this)\b/i;
+// "You can Ritual Summon this card with "X"." names the Ritual Spell: a rule, not an effect (Discord Dec 22, Paladin of
+// White Dragon: its Tribute effect showed this sentence).
 const RULE =
-  /^(cannot be (normal|special) summoned|must (first )?be|equip only to|this card cannot be|this card is (always )?treated)/i;
+  /^(cannot be (normal|special) summoned|must (first )?be|equip only to|this card cannot be|this card is (always )?treated|you can ritual summon this card with\b)/i;
 
 const clean = (text) =>
   String(text ?? "")
@@ -132,8 +134,13 @@ const hasStem = (text, stem) =>
 export const matchScore = (head, text) =>
   stems(head).reduce((n, s) => n + (hasStem(text, s) ? 1 : 0), 0);
 
-// The part of `units` that best explains each head; parts are used once while unused ones remain.
-function assign(heads, units) {
+// A trigger ("At the start of the Damage Step ...:", "When this card is Summoned: ...") can't be what you activate from
+// the Main Phase menu (SELECT_IDLECMD offers Ignition and Quick Effects only).
+const TRIGGER =
+  /^(at the (start|end) of\b|when\b|if this card (inflicts|destroys|battles|(is|was) (normal |flip |special |tribute )?(summoned|destroyed|flipped|sent|targeted|banished|discarded)\b)|during (the|each|your|your opponent's) (end|standby) phase\b)(?!.*\(quick effect\))/i;
+// The part of `units` that best explains each head; parts are used once while unused ones remain. An effect with no
+// name match activated from the Main Phase menu (idle[e]) skips trigger parts when another part is left.
+function assign(heads, units, idle = []) {
   const pool = units.map((u, i) => ({ ...u, i })).filter((u) => u.activatable),
     picked = new Array(heads.length).fill(null),
     used = new Set();
@@ -150,6 +157,16 @@ function assign(heads, units) {
       picked[p.e] = p.u;
       used.add(p.u);
     }
+  for (let e = 0; e < heads.length; e++) {
+    const at =
+      picked[e] === null && idle[e]
+        ? pool.find((u) => !used.has(u.i) && !TRIGGER.test(u.text))
+        : null;
+    if (at) {
+      picked[e] = at.i;
+      used.add(at.i);
+    }
+  }
   const rest = pool.filter((u) => !used.has(u.i));
   for (let e = 0; e < heads.length; e++)
     if (picked[e] === null) {
@@ -308,7 +325,12 @@ export function effectChoices(entries, ctx) {
         return;
       }
     }
-    own.push({ i, head, key: String(entry.description ?? "") });
+    own.push({
+      i,
+      head,
+      key: String(entry.description ?? ""),
+      idle: !!entry.idle,
+    });
   });
   // Effects that share one string (a randomized card's effects all use its first string) cannot be told apart by it:
   // those go by their place on the card instead, and show "Effect N".
@@ -321,6 +343,7 @@ export function effectChoices(entries, ctx) {
     const picked = assign(
         own.map((o) => o.head),
         units,
+        own.map((o) => o.idle),
       ),
       active = units.filter((u) => u.activatable);
     // A card with no effect of its own to activate (a Normal Monster) did not give these: a relic did, though its grant

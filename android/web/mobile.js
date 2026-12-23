@@ -9504,6 +9504,7 @@ function effectChooserEntries(acts, code) {
   return effectChoices(
     acts.map((a) => ({
       description: activationDescription(a, m),
+      idle: a?.response?.type === R.SELECT_IDLECMD,
       clientMode:
         a?.response?.type === R.SELECT_CHAIN
           ? m?.selects?.[a.response.index]?.client_mode
