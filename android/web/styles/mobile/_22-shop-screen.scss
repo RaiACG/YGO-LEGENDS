@@ -356,6 +356,36 @@
     inset 0 0 0 2px #e0484a,
     0 0 5px #ff3c3cb3 !important;
 }
+/* User, Dec 23 (option C): a VS divider between the opponent's relics and curses and your relics in the duel's relic
+   rail; red on the opponent's side, pastel blue on yours. */
+.relic-rail-vs {
+  flex: none;
+  color: #9fb7c6;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+}
+
+@media (orientation: landscape) {
+  .relic-rail-vs {
+    padding: 5px 0;
+    border-top: 2px solid #e0484a;
+    border-bottom: 2px solid #bcdff6;
+  }
+}
+
+@media (orientation: portrait) {
+  /* Your relics (order 0), the divider, then the opponent's strip (order 2). */
+  .relic-rail-vs {
+    order: 1;
+    align-self: center;
+    padding: 6px 6px;
+    border-right: 2px solid #e0484a;
+    border-left: 2px solid #bcdff6;
+  }
+}
+
 @media (orientation: landscape) {
   .duel:has(> .portrait-relics) {
     grid-template-columns: 22% 40px minmax(0, 1fr);
