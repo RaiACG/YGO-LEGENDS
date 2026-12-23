@@ -491,10 +491,13 @@ import {
   cardTextHtml,
   linkSearch,
   packSummaryHtml,
+  packDetailsHtml,
   translateWith,
 } from "./src/cards/card-links.js";
+import { packDescription } from "./src/packs/pack-descriptions.js";
 import {
   packSummaryParts,
+  packTermCounts,
   packTermMatcher,
   packFilterOptions,
   packFilterCount,
@@ -19133,18 +19136,9 @@ document.addEventListener("change", (e) => {
   renderCollection();
 });
 
-function boosterDescription(p) {
-  const base = allCardsPackDescription(p),
-    summary = packSummary(content, p.id),
-    archetypes = summary.match(/Archetypes:[^.]+/);
-  return [base || summary, base && archetypes?.[0]].filter(Boolean).join(" ");
-}
-// Each part in its own span so the Millennium Puzzle sentence translates as one text run.
+// Hover card over a booster (shop, Collection): the pack window's description and counts (user, Dec 23).
 function boosterDescriptionHtml(p) {
-  const base = allCardsPackDescription(p);
-  if (!base) return esc(boosterDescription(p));
-  const archetypes = packSummary(content, p.id).match(/Archetypes:([^.]+)/);
-  return `<span>${esc(base)}</span>${archetypes ? ` <span>Archetypes:</span> <span>${esc(archetypes[1].trim())}</span>` : ""}`;
+  return packDetailsHtml(packTermCounts(content, p.id), packDescription(p));
 }
 
 // `filter`: the Collection › Packs "Cards" filter ("theme:Equip Spells"), so the window opens on those cards.
@@ -19228,7 +19222,7 @@ async function inspectPack(pid, filter = "") {
   loadActiveFavourites();
   dialog(
     p.name,
-    `<div class="pack-fav-row">${packFavouriteToggle(pid)}</div>${modLockText(state.profile, "pack", pid) ? `<p class="pack-summary mod-lock">${esc(modLockText(state.profile, "pack", pid))}</p>` : ""}<p class="pack-summary" data-no-i18n>${packSummaryHtml(packSummaryParts(content, pid), allCardsPackDescription(p))}</p><section data-pack-inspection><p>Loading card odds…</p></section>`,
+    `<div class="pack-fav-row">${packFavouriteToggle(pid)}</div>${modLockText(state.profile, "pack", pid) ? `<p class="pack-summary mod-lock">${esc(modLockText(state.profile, "pack", pid))}</p>` : ""}<p class="pack-summary pack-details" data-no-i18n>${packDetailsHtml(packTermCounts(content, pid), packDescription(p))}</p><section data-pack-inspection><p>Loading card odds…</p></section>`,
   );
 
   const panel = modal.querySelector("[data-pack-inspection]");
@@ -21855,7 +21849,7 @@ installMouseDetails(
       return p?.randomized
         ? `<h3>${esc(p.name)}</h3><p>${esc(RANDOM_PACK_TEXT)}</p>`
         : p
-          ? `<h3>${esc(p.name)}</h3><p>${boosterDescriptionHtml(p)}</p>`
+          ? `<h3>${esc(p.name)}</h3><p class="pack-summary pack-details" data-no-i18n>${boosterDescriptionHtml(p)}</p>`
           : null;
     };
 
