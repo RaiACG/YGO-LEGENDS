@@ -21601,7 +21601,7 @@
  },
  {
   "group": "ui",
-  "en": "Do you know how to play Yu-Gi-Oh?",
+  "en": "Play the tutorial?",
   "kind": "exact",
   "ctx": "tutorial-duel.js"
  },
@@ -21613,13 +21613,13 @@
  },
  {
   "group": "ui",
-  "en": "Yes, start my run",
+  "en": "Skip tutorial",
   "kind": "exact",
   "ctx": "tutorial-duel.js"
  },
  {
   "group": "ui",
-  "en": "No, teach me",
+  "en": "Play the tutorial",
   "kind": "exact",
   "ctx": "tutorial-duel.js"
  },
@@ -37153,7 +37153,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per Duel, during either player's Standby Phase, if you have \"Harpie Lady\" in your Deck: Add up to 3 of them to your hand at random. Once per Duel, during either player's Standby Phase, if you have \"Harpie's Pet Dragon\" in your Deck: Special Summon it in Attack Position. Your \"Harpie\" monsters gain 800 ATK. The first time each turn that one or more of your \"Harpie\" monsters would be destroyed by battle or card effect, they are not destroyed.",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"Harpie Lady\" in your Deck: Add up to 3 of them to your hand at random. Once per Duel, during either player's Standby Phase, if you have \"Harpie's Pet Dragon\" in your Deck: Special Summon it in Attack Position. Your \"Harpie\" monsters gain 800 ATK. The first time each turn that one or more of your \"Harpie\" monsters would be destroyed by battle, they are not destroyed.",
   "kind": "exact",
   "ctx": "relic effect (harpie_nest)"
  },

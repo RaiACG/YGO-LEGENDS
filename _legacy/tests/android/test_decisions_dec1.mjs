@@ -61,7 +61,7 @@ ok(!(await opening(['harpie_nest'],harpieDeck())).field.length,"Harpie Lady Sist
 {const e=await duel({artifacts:['harpie_nest'],deck:harpieDeck(PET),drive:(e,m)=>m.type===M.SELECT_IDLECMD?toEnd:null});
  const pet=cards(e,0,L.MZONE).find(c=>c.code===PET);ok(pet&&pet.attack===2000+800,'the Pet Dragon is face-up with its effects live: 2000 ATK, no Harpie Lady on the field yet, and the Nest\'s 800 (it is a "Harpie" monster)');e.destroy();}
 
-// The protection still works: our own Dark Hole on turn 3 leaves the Normal Summoned Harpie Lady standing.
+// Battle only since Dec 23 (user): our own Dark Hole on turn 3 now destroys the Normal Summoned Harpie Lady and the Pet Dragon.
 {let holed=false,summoned=false;
  const deck=fill(LADY,DARK_HOLE);deck[30]=PET;
  const e=await duel({artifacts:['harpie_nest'],deck,turns:3,drive(e,m){
@@ -71,10 +71,8 @@ ok(!(await opening(['harpie_nest'],harpieDeck())).field.length,"Harpie Lady Sist
   if(e.turn===3&&lady&&!holed&&k>=0){holed=true;return {type:R.SELECT_IDLECMD,action:I.SELECT_ACTIVATE,index:k}}
   return m.type===M.SELECT_IDLECMD?toEnd:null}});
  ok(holed,'Dark Hole was played');
- ok(cards(e,0,L.MZONE).some(c=>LADIES.includes(c.code)),"Harpie Lady Sisters' Nest: the Harpie survives Dark Hole");
- // Harpie's Pet Dragon is a "Harpie" monster too: both were about to be destroyed together and both stay.
- ok(cards(e,0,L.MZONE).some(c=>c.code===PET),"Harpie Lady Sisters' Nest: Harpie's Pet Dragon survives the same Dark Hole");
- ok(!cards(e,0,L.GRAVE).some(c=>c.code===PET),'no Pet Dragon in the Graveyard');
+ ok(!cards(e,0,L.MZONE).some(c=>LADIES.includes(c.code)),"Harpie Lady Sisters' Nest: Dark Hole (a card effect) destroys the Harpie");
+ ok(!cards(e,0,L.MZONE).some(c=>c.code===PET),"Harpie Lady Sisters' Nest: Dark Hole destroys Harpie's Pet Dragon too");
  e.destroy();}
 
 console.log(`PASS decisions dec1: ${checks} checks (Harpie's Call, Harpie Lady Sisters' Nest start + protection)`);

@@ -31,7 +31,7 @@ FUSED = [
     (
         "harpie_nest",
         "Harpie Lady Sisters' Nest",
-        'Once per Duel, during either player\'s Standby Phase, if you have "Harpie Lady" in your Deck: Add up to 3 of them to your hand at random. Once per Duel, during either player\'s Standby Phase, if you have "Harpie\'s Pet Dragon" in your Deck: Special Summon it in Attack Position. Your "Harpie" monsters gain 800 ATK. The first time each turn that one or more of your "Harpie" monsters would be destroyed by battle or card effect, they are not destroyed.',
+        'Once per Duel, during either player\'s Standby Phase, if you have "Harpie Lady" in your Deck: Add up to 3 of them to your hand at random. Once per Duel, during either player\'s Standby Phase, if you have "Harpie\'s Pet Dragon" in your Deck: Special Summon it in Attack Position. Your "Harpie" monsters gain 800 ATK. The first time each turn that one or more of your "Harpie" monsters would be destroyed by battle, they are not destroyed.',
         "Harpie Girl",
         ("harpie_feather", "harpies_of_a_feather", "harpies_call"),
     ),
@@ -753,8 +753,8 @@ def effect(kind: str):
         return (
             stat("EFFECT_UPDATE_ATTACK", 800, "c:IsSetCard(0x64)")
             + """
-do -- Buffed (user, 2026-12-01): once per turn every Harpie about to be destroyed together, by battle or card effect, survives.
-local function harpie(c) return c:IsControler(0) and c:IsLocation(LOCATION_MZONE) and c:IsFaceup() and c:IsSetCard(0x64) and c:IsReason(REASON_BATTLE|REASON_EFFECT) and not c:IsReason(REASON_REPLACE) end
+do -- Buffed (user, 2026-12-01), then battle only (user, 2026-12-23): once per turn every Harpie about to be destroyed together by battle survives.
+local function harpie(c) return c:IsControler(0) and c:IsLocation(LOCATION_MZONE) and c:IsFaceup() and c:IsSetCard(0x64) and c:IsReason(REASON_BATTLE) and not c:IsReason(REASON_REPLACE) end
 local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EFFECT_DESTROY_REPLACE)
 e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return Duel.GetFlagEffect(0,7101201)==0 and eg:IsExists(harpie,1,nil) end
  Duel.RegisterFlagEffect(0,7101201,RESET_PHASE|PHASE_END,0,1) return true end)
