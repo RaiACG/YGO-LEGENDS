@@ -42,8 +42,8 @@ ok(f'Debug.AddCard({STRONG},0,0,LOCATION_DECK' in duel_lua(['gadget_stronghold']
 ok(f'Debug.AddCard({STRONG},0,0,LOCATION_DECK' not in duel_lua([]),'without the relic no Stronghold is added')
 
 # Rain of Mercy: 400 LP, 800 when amplified; never rolled with Effect Reverser.
-ok(content.CURSES['rain_of_mercy']==('Rain of Mercy',"At the start of your opponent's Standby Phase, they gain 400 LP."),'Rain of Mercy text')
-ok(challenge_levels.curse_description({'challenge_level':2},'rain_of_mercy','x').endswith('they gain 800 LP.'),'amplified: 800 LP')
+ok(content.CURSES['rain_of_mercy']==('Rain of Mercy',"At the start of your opponent's Standby Phase: They gain 400 LP."),'Rain of Mercy text')
+ok(challenge_levels.curse_description({'challenge_level':2},'rain_of_mercy','x').endswith('They gain 800 LP.'),'amplified: 800 LP')
 for level,amount in ((0,400),(2,800)):
  lua=passives.script({'artifacts':[],'cursed_artifacts':[],'curses':['rain_of_mercy'],'challenge_level':level},telemetry=False)
  ok(f'Duel.Recover(1,{amount},REASON_EFFECT)' in lua,f'level {level} heals the opponent {amount}')

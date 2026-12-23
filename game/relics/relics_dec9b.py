@@ -140,7 +140,7 @@ CURSED = [
         72,
         "sands_of_time",
         "Sands of Time",
-        "At the start of your opponent's End Phase, they send the top 2 cards of their Deck to the GY. At the start of your End Phase, send the top 2 cards of your Deck to the GY.",
+        "At the start of your opponent's End Phase: They send the top 2 cards of their Deck to the GY. At the start of your End Phase: Send the top 2 cards of your Deck to the GY.",
         "Hourglass of Life",
     ),
     (
@@ -154,14 +154,14 @@ CURSED = [
         74,
         "heartstrings",
         "Heartstrings",
-        "Each time you gain LP, monsters you control gain ATK/DEF equal to half the LP you gained. Each time you lose LP, monsters you control lose ATK/DEF equal to half the LP you lost. At the start of your End Phase, take 500 damage.",
+        "Each time you gain LP, monsters you control gain ATK/DEF equal to half the LP you gained. Each time you lose LP, monsters you control lose ATK/DEF equal to half the LP you lost. At the start of your End Phase: You take 500 damage.",
         "Change of Heart",
     ),
     (
         75,
         "set_it_up",
         "Set It Up",
-        "When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand. Your starting hand is 3 cards smaller.",
+        "When you acquire this relic: Choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand. Your starting hand is 3 cards smaller.",
         "Prepare to Strike Back",
     ),
     (
@@ -174,7 +174,7 @@ CURSED = [
 ]
 CURSED_PARTS = {
     "cursed_set_it_up": (
-        "When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand.",
+        "When you acquire this relic: Choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand.",
         "Your starting hand is 3 cards smaller.",
     ),
 }

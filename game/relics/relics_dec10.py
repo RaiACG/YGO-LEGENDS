@@ -14,7 +14,7 @@ FUSED = [
     (
         "doomsday_clock",
         "Doomsday Clock",
-        "At the start of your opponent's Standby Phase, inflict 300 damage to them. Each time this effect inflicts damage, the damage it inflicts during this Duel increases by 100. Once per turn, the first time you would take effect damage, you take no damage instead, and the next damage this effect inflicts is increased by that amount.",
+        "At the start of your opponent's Standby Phase: Inflict 300 damage to them. Each time this effect inflicts damage, the damage it inflicts during this Duel increases by 100. Once per turn, the first time you would take effect damage, you take no damage instead, and the next damage this effect inflicts is increased by that amount.",
         "Barrel Behind the Door",
         ("cursed_ominous_clock", "fire_extinguisher"),
     ),
@@ -29,14 +29,14 @@ FUSED = [
     (
         "royal_guard",
         "Royal Guard",
-        "Your opponent cannot take control of monsters you control. Once per Duel, negate your opponent's first Spell, Trap, or monster effect activation that can be negated; for the rest of the Duel, your opponent cannot activate cards or effects with that card's name. If curses are active, 2 random curses are disabled until the end of the Duel.",
+        "Your opponent cannot take control of monsters you control. Once per Duel, the first time your opponent activates a Spell, Trap, or monster effect that can be negated: Negate that activation, and for the rest of the Duel, your opponent cannot activate cards or effects with that card's name. If curses are active, 2 random curses are disabled until the end of the Duel.",
         "Royal Command",
         ("solemn_relic", "loyalty", "protection_charm"),
     ),
     (
         "copycat_mirror",
         "Copycat Mirror",
-        'Before each Duel, choose 1 other relic you own, except "Blank Relic"; copy its effects during that Duel. Once per turn, when your opponent Normal or Special Summons a face-up monster: You can Special Summon 1 copy of that monster from outside the Duel to your field, ignoring its Summoning conditions.',
+        'Before each Duel: Choose 1 other relic you own, except "Blank Relic"; copy its effects during that Duel. Once per turn, when your opponent Normal or Special Summons a face-up monster: You can Special Summon 1 copy of that monster from outside the Duel to your field, ignoring its Summoning conditions.',
         "Mystical Refpanel",
         ("echo_glass", "magic_mirror"),
     ),
@@ -57,7 +57,7 @@ FUSED = [
     (
         "sudden_death",
         "Sudden Death",
-        "Both players start each Duel with exactly 2,000 LP; boss and challenge level LP changes do not apply. If you win a Duel, triple its victory coins (x6 if you win by turn 6).",
+        "Both players start each Duel with exactly 2000 LP; boss and challenge level LP changes do not apply. If you win a Duel, triple its victory coins (x6 if you win by turn 6).",
         "Ring of Destruction",
         ("glass_shard", "seal", "cursed_speed_duelist"),
     ),

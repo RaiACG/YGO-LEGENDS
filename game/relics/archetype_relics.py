@@ -157,9 +157,7 @@ def install(artifact) -> None:
     for key, name, label, art in DEFINITIONS:
         text = f"Every shop and reroll offers 1 additional random card from this pool: {label}."
         if key in STARTER_CARD:
-            text += (
-                " When acquired, add 1 random card from this pool to your card pool."
-            )
+            text += " When you acquire this relic: Add 1 random card from this pool to your card pool."
         if key == "destiny_hourglass":
             text += ' "Destiny Board" and "Spirit Message" cards your card pool is missing come first.'
         artifact(

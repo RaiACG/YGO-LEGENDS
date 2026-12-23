@@ -2,7 +2,8 @@
 
 content.py and mod_hooks.py call description() when they build the relic list; tools/export_mod_maker_data.py uses it
 too. Duel rules use Yu-Gi-Oh! card-text wording (PSCT); campaign-only rewards use plain rules text.
-Artifact phase effects are continuous rules and do not start a Chain: no colon.
+Numbers have no thousands separator ("1000 LP"), as on cards. Phase effects take a colon after the timing, as on
+"Destiny Board" ("Once per turn, at the start of your Standby Phase: Gain 200 LP."), approved by the user 2026-12-23.
 """
 
 
@@ -12,7 +13,7 @@ def description(key: str, info, previous):
     f = info["filter"]
     p = info.get("parameters", {})
     kind = info["effect"]
-    n = lambda x: f"{x:,}"
+    n = lambda x: f"{x}"
     # `filter` is a '/'-separated list of monster Types, e.g. 'Warrior/Spellcaster'.
     types = f.split("/") if f else []
     if f in ("Warrior", "Beast"):
@@ -43,8 +44,8 @@ def description(key: str, info, previous):
         "coin_heal": f"After each victory, gain {n(a)} LP for every 10 coins you held before the victory payout, up to your current healing limit.",
         "enemy_lp": f"Your opponent starts each Duel with {n(a)} fewer LP. Apply this reduction after challenge-level starting LP rules (minimum 1 LP).",
         "archfiend_cost": 'Recover half the LP cost each time you pay it for an "Archfiend" card. If "Pandemonium" prevents an "Archfiend" monster\'s Standby Phase cost, recover half of the prevented amount.',
-        "standby": f"Once per turn, at the start of your Standby Phase, gain {n(a)} LP.",
-        "burn": f"Once per turn, at the start of your End Phase, inflict {n(a)} damage to your opponent.",
+        "standby": f"Once per turn, at the start of your Standby Phase: Gain {n(a)} LP.",
+        "burn": f"Once per turn, at the start of your End Phase: Inflict {n(a)} damage to your opponent.",
         "reduce": f"Each time you would take effect damage, reduce that damage by {n(a)} (min. 0).",
         "pierce": "If a monster you control attacks a Defense Position monster, inflict piercing battle damage.",
         "reward_card": "After each victory, add 1 additional random card from your opponent's Duel decklist to your card pool. Dueling Engine gains 1 additional Deck choice instead. Does not apply to Copycat.",
@@ -59,25 +60,25 @@ def description(key: str, info, previous):
         "eclipse": f"While you have both a LIGHT and a DARK monster in your GY, monsters you control gain {n(a)} ATK/DEF.",
         "dial": f"During your turn, monsters you control gain {n(a)} ATK. During your opponent's turn, monsters you control gain {n(p.get('defense', 600))} DEF.",
         "underdog": f"While your LP are lower than your opponent's and you control fewer monsters than they do, monsters you control gain {n(a)} ATK.",
-        "empty_draw": f"Once per turn, at the start of your End Phase, if you have no cards in your hand, draw {a} card"
+        "empty_draw": f"Once per turn, at the start of your End Phase, if you have no cards in your hand: Draw {a} card"
         + ("s." if a != 1 else "."),
         "pack_refund": f"After buying a booster pack, receive a refund of {a} coins (up to the price paid minus 1).",
         "lean_bonus": f"If you win a Duel while your Main Deck has exactly this run's current minimum number of cards, earn {a} additional coins.",
-        "clutch_bonus": f"If you win a Duel with less than 2,000 LP, earn {a} additional coins. Check your LP before post-duel healing.",
+        "clutch_bonus": f"If you win a Duel with less than 2000 LP, earn {a} additional coins. Check your LP before post-duel healing.",
         "single_stamp": (
             "Each single-card purchase"
             if a == 1
             else f"Every {a} single-card purchases"
         )
         + " includes 1 additional random unlocked card at no cost.",
-        "echo": "Once per Duel, the first time your opponent Normal, Flip, or Special Summons a face-up Level 4 or lower monster, add a copy of 1 such monster to your hand.",
-        "faulty": f"Each monster purchased as a single or pulled from a purchased booster has a {a}% chance to become a misprint. A misprint changes that copy's original ATK and DEF independently by a random amount from -1,000 to +1,000 (min. 0) and gives it a random Type and Attribute. Free Random Packs count too.",
+        "echo": "Once per Duel, the first time your opponent Normal, Flip, or Special Summons a face-up Level 4 or lower monster: Add 1 copy of 1 of those monsters to your hand.",
+        "faulty": f"Each monster purchased as a single or pulled from a purchased booster has a {a}% chance to become a misprint. A misprint changes that copy's original ATK and DEF independently by a random amount from -1000 to +1000 (min. 0) and gives it a random Type and Attribute. Free Random Packs count too.",
         "golden": f"Designate 1 card in the deck editor. If you win a Duel, earn {a} additional coins for each time you Summoned, Set, or activated a card with that name during that Duel.",
-        "mirror": 'At the start of each Duel, copy the effects of 1 random other relic you own, except "Blank Relic". Keep those effects until the next Duel starts.',
+        "mirror": 'At the start of each Duel: Copy the effects of 1 random other relic you own, except "Blank Relic". Keep those effects until the next Duel starts.',
         "underdog_gold": f"After each victory, earn {a} additional coins for each Level 3 or lower monster in your Main Deck.",
         "trap_negate": "Negate all Trap effects on the field and all activated Trap effects.",
         "spell_negate": "Negate all Spell effects on the field and all activated Spell effects.",
-        "like_exodia": "Adds 1 extra random Exodia piece you do not own yet to every shop and reroll. Once you own all five, it adds a random Exodia support card instead.",
+        "like_exodia": "Adds 1 extra random Exodia piece you do not own yet to every shop and reroll. Once you own all 5, it adds a random Exodia support card instead.",
         "like_archfiend": 'Adds 1 extra random "Archfiend" card to every shop and reroll.',
         "like_toon": 'Adds 1 extra random card with "Toon" in its name to every shop and reroll.',
         "like_ritual": "Ritual Monsters and Ritual Spells appear more often in shops.",
@@ -92,7 +93,7 @@ def description(key: str, info, previous):
     if key == "chalice":
         return f"After each victory, gain {n(a)} LP. After-duel healing past your current healing limit, from any source, is not lost: every 100 LP over becomes 3 coins."
     if key == "ankh":
-        return "When acquired, gain 2,000 LP. Increase your between-duel healing limit by 2,000 LP, including challenge-level and boss-victory healing limits."
+        return "When you acquire this relic: Gain 2000 LP. Increase your between-duel healing limit by 2000 LP, including challenge-level and boss-victory healing limits."
     if key == "blank_relic":
         return 'After your next Duel, this relic becomes an Attribute Orb matching the most common Attribute among monsters in your Main and Extra Decks. If there are no monsters, or the most common Attribute has no matching Orb, it becomes "Earth Orb".'
     # Fused relics share some base effects but keep their own wording.

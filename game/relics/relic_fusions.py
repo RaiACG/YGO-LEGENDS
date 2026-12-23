@@ -53,7 +53,7 @@ FUSED = [
     (
         "necrovalley_throne",
         "Necrovalley Throne",
-        'When acquired, add 1 "Necrovalley" to your card pool. Once per Duel, during either player\'s Standby Phase, if you have "Necrovalley" in your Deck: Add it to your hand. Your "Gravekeeper\'s" monsters gain 800 ATK/DEF. Your Field Spell cannot be destroyed.',
+        'When you acquire this relic: Add 1 "Necrovalley" to your card pool. Once per Duel, during either player\'s Standby Phase, if you have "Necrovalley" in your Deck: Add it to your hand. Your "Gravekeeper\'s" monsters gain 800 ATK/DEF. Your Field Spell cannot be destroyed.',
         "Necrovalley",
         ("necrovalley_tablet", "gravekeepers_union"),
     ),
@@ -64,7 +64,7 @@ FUSED = [
     (
         "fusion_gate",
         "Fusion Gate",
-        "Fusion Monsters you control gain 500 ATK. Any monster can be used as any Fusion Material for your Fusion Summons. During your Standby Phase, if you control no monsters, Special Summon 1 monster from your Fusion Deck.",
+        "Fusion Monsters you control gain 500 ATK. Any monster can be used as any Fusion Material for your Fusion Summons. During your Standby Phase, if you control no monsters: Special Summon 1 monster from your Extra Deck.",
         "Fusion Gate",
         ("fusion_chamber", "tainted_goddess_blessing", "machine_foundry"),
     ),
@@ -86,14 +86,14 @@ FUSED = [
     (
         "scapegoat_pasture",
         "Scapegoat Pasture",
-        'During your opponent\'s Standby Phase, Special Summon 1 "Sheep Token" in Defense Position. Once per turn, during your Standby Phase, select 1 face-up monster on either side of the field. All Tokens you control receive the same Type, Level, Attribute, name, and original ATK and DEF as that monster until the End Phase.',
+        'During your opponent\'s Standby Phase: Special Summon 1 "Sheep Token" in Defense Position. Once per turn, during your Standby Phase: Select 1 face-up monster on either side of the field. All Tokens you control receive the same Type, Level, Attribute, name, and original ATK and DEF as that monster until the End Phase.',
         "Sogen",
         ("token_defender", "token_martyrs", "token_regiment", "token_resonance"),
     ),
     (
         "sacred_phoenix",
         "Sacred Phoenix",
-        "Once per Duel, if your LP become 0, your LP become 1,000 instead and you do not lose the Duel for having 0 LP. If you win a Duel in which this saved you, earn 40 additional coins.",
+        "Once per Duel, if your LP become 0, your LP become 1000 instead and you do not lose the Duel for having 0 LP. If you win a Duel in which this saved you, earn 40 additional coins.",
         "Sacred Phoenix of Nephthys",
         ("phoenix_rebirth", "phoenix_debt", "second_wind"),
     ),
@@ -126,7 +126,7 @@ FUSED = [
     (
         "unstable_dna",
         "Unstable DNA",
-        "At the start of each Duel, select 1 Type and 1 Attribute. All of both players' monsters everywhere become the selected Type and Attribute. Monsters you control gain 100 ATK for every face-up monster on the field with the selected Type and Attribute.",
+        "At the start of each Duel: Select 1 Type and 1 Attribute. All of both players' monsters everywhere become the selected Type and Attribute. Monsters you control gain 100 ATK for every face-up monster on the field with the selected Type and Attribute.",
         "Swamp Mirrorer",
         ("dna_rewrite", "kindred_bond")
         + tuple(
@@ -139,7 +139,7 @@ FUSED = [
     (
         "genetic_override",
         "Genetic Override",
-        "All your monsters are treated as having every Type and Attribute. Monsters you control gain 300 ATK for each monster on the field. At the start of each Duel, select 1 Type and 1 Attribute. All of your opponent's monsters everywhere become the selected Type and Attribute.",
+        "All your monsters are treated as having every Type and Attribute. Monsters you control gain 300 ATK for each monster on the field. At the start of each Duel: Select 1 Type and 1 Attribute. All of your opponent's monsters everywhere become the selected Type and Attribute.",
         "DNA Surgery",
         ("attribute_mutation", "unstable_dna"),
     ),
@@ -156,7 +156,7 @@ FUSED = [
     (
         "gaia_plate",
         "Gaia Plate",
-        "Monsters you control gain 1,500 DEF. Once per turn, a Defense Position monster you control cannot be destroyed by battle.",
+        "Monsters you control gain 1500 DEF. Once per turn, a Defense Position monster you control cannot be destroyed by battle.",
         "Big Shield Gardna",
         ("cursed_brittle_armor", "buckler"),
     ),
@@ -177,21 +177,21 @@ FUSED = [
     (
         "giant_killers_cradle",
         "Giant-Killer's Cradle",
-        "Level 3 or lower monsters you control gain 1,000 ATK and cannot be destroyed by battle with Level 5 or higher monsters.",
+        "Level 3 or lower monsters you control gain 1000 ATK and cannot be destroyed by battle with Level 5 or higher monsters.",
         "Little-Winguard",
         ("cursed_ashen_nursery", "small", "protect_the_weak"),
     ),
     (
         "titans_covenant",
         "Titan's Covenant",
-        "Level 5 or higher monsters you control gain 1,200 ATK. Level 7 or higher monsters you Tribute Summon require 1 less Tribute.",
+        "Level 5 or higher monsters you control gain 1200 ATK. Level 7 or higher monsters you Tribute Summon require 1 less Tribute.",
         "Mobius the Frost Monarch",
         ("cursed_giants_oath", "tribute", "tribute_free"),
     ),
     (
         "commoners_crown",
         "Commoner's Crown",
-        "Normal Monsters you control gain 1,000 ATK/DEF and cannot be destroyed by your opponent's card effects.",
+        "Normal Monsters you control gain 1000 ATK/DEF and cannot be destroyed by your opponent's card effects.",
         "La Jinn the Mystical Genie of the Lamp",
         ("cursed_commoners_chain", "normal", "epitaph", "normal_barrier"),
     ),
@@ -199,7 +199,7 @@ FUSED = [
     (
         "undying_legion",
         "Undying Legion",
-        "Zombie monsters you control gain 1,200 ATK. Once per turn, at the start of your Standby Phase, if you have a free Monster Zone, Special Summon 1 random Zombie monster from your GY in Attack Position. Once per turn, if a Zombie monster you control is destroyed by battle, Special Summon it from your GY at the end of the Battle Phase. All LP you gain are halved.",
+        "Zombie monsters you control gain 1200 ATK. Once per turn, at the start of your Standby Phase, if you have a free Monster Zone: Special Summon 1 random Zombie monster from your GY in Attack Position. Once per turn, if a Zombie monster you control is destroyed by battle: Special Summon it from your GY at the end of the Battle Phase. All LP you gain are halved.",
         "Book of Life",
         ("cursed_zombies_bargain", "bone", "restless_dead"),
     ),
@@ -213,14 +213,14 @@ FUSED = [
     (
         "tyrants_throne",
         "Tyrant's Throne",
-        "While you control exactly 1 monster, it gains 1,200 ATK, can make a second attack during each Battle Phase, and is unaffected by your opponent's Spell Cards.",
+        "While you control exactly 1 monster, it gains 1200 ATK, can make a second attack during each Battle Phase, and is unaffected by your opponent's Spell Cards.",
         "Dark Master - Zorc",
         ("cursed_solitary_tyrant", "solo", "sword"),
     ),
     (
         "mass_grave",
         "Mass Grave",
-        "Monsters you control gain 100 ATK/DEF for each monster in your GY (max. 1,500). Your hand size limit is reduced by 2.",
+        "Monsters you control gain 100 ATK/DEF for each monster in your GY (max. 1500). Your hand size limit is reduced by 2.",
         "Skull Lair",
         ("cursed_crowded_crypt", "grave_lantern"),
     ),
@@ -250,7 +250,7 @@ FUSED = [
     (
         "spell_counter_engine",
         "Spell Counter Engine",
-        "During your Standby Phase, place up to 2 Spell Counters on cards you control that can hold them. Monsters you control gain 200 ATK for each Spell Counter on your field.",
+        "During your Standby Phase: Place up to 2 Spell Counters on cards you control that can hold them. Monsters you control gain 200 ATK for each Spell Counter on your field.",
         "Tower of Babel",
         ("spell_provider", "counterweight", "arcane_resonance"),
     ),
@@ -278,14 +278,14 @@ FUSED = [
     (
         "living_traps",
         "Living Traps",
-        "Once per Duel, during either player's Standby Phase, if you have a Trap Monster card in your Deck: Add 1 of them to your hand at random. Trap Monsters you control gain 600 ATK/DEF and cannot be destroyed by your opponent's Spell/Trap effects. The first time each Duel you Special Summon a Trap Monster, you can Set a different Trap Monster directly from your Deck.",
+        "Once per Duel, during either player's Standby Phase, if you have a Trap Monster card in your Deck: Add 1 of them to your hand at random. Trap Monsters you control gain 600 ATK/DEF and cannot be destroyed by your opponent's Spell/Trap effects. The first time each Duel you Special Summon a Trap Monster: You can Set a different Trap Monster directly from your Deck.",
         "Zoma the Spirit",
         ("cursed_trapbound_idol", "trap_weaver"),
     ),
     (
         "scorched_hourglass",
         "Scorched Hourglass",
-        "At the start of your Standby Phase, inflict 500 damage to your opponent. Each time you inflict effect damage to your opponent from another source, inflict 500 additional damage. This bonus applies once per originating damage event. Damage caused by this relic cannot trigger the bonus.",
+        "At the start of your Standby Phase: Inflict 500 damage to your opponent. Each time you inflict effect damage to your opponent from another source, inflict 500 additional damage. This bonus applies once per originating damage event. Damage caused by this relic cannot trigger the bonus.",
         "Dark Room of Nightmare",
         ("cursed_scorched_clock", "flame", "static_coil"),
     ),
@@ -317,7 +317,7 @@ FUSED = [
     (
         "my_pride_and_soul",
         "My Pride and Soul",
-        'Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. Once per Duel, during either player\'s Standby Phase, if you have a "Blue-Eyes" monster in your Deck: Special Summon 1 in Attack Position, then add 1 card that mentions "Blue-Eyes White Dragon" from your Deck to your hand. Once per turn, when a "Blue-Eyes" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck, or Extra Deck, ignoring its Summoning conditions.',
+        'Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. Once per Duel, during either player\'s Standby Phase, if you have a "Blue-Eyes" monster in your Deck: Special Summon 1 of them in Attack Position, then add 1 card that mentions "Blue-Eyes White Dragon" from your Deck to your hand. Once per turn, when a "Blue-Eyes" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck, or Extra Deck, ignoring its Summoning conditions.',
         "Burst Stream of Destruction",
         ("dragon", "blue_eyes_radiance", "twin_eyes", "dragon_triumph"),
     ),
@@ -343,7 +343,7 @@ FUSED = [
     (
         "final_message",
         "Final Message",
-        'When acquired, add each "Destiny Board" and "Spirit Message" card your card pool is missing to your card pool. Once per Duel, during either player\'s Standby Phase, if you have "Destiny Board" in your Deck: Add it to your hand. "Destiny Board" and "Spirit Message" cards you control cannot be targeted by card effects.',
+        'When you acquire this relic: Add each "Destiny Board" and "Spirit Message" card your card pool is missing to your card pool. Once per Duel, during either player\'s Standby Phase, if you have "Destiny Board" in your Deck: Add it to your hand. "Destiny Board" and "Spirit Message" cards you control cannot be targeted by card effects.',
         'Spirit Message "L"',
         ("destiny_hourglass", "sealed_fate"),
     ),
@@ -368,7 +368,7 @@ FUSED = [
     (
         "sun_gods_ascension",
         "Sun God's Ascension",
-        "Divine-Beast monsters you control gain 1,500 ATK and cannot be destroyed by card effects. Once per turn, during your Standby Phase, if you control a face-up Divine-Beast monster: Gain 1,000 LP for each face-up Divine-Beast monster you control.",
+        "Divine-Beast monsters you control gain 1500 ATK and cannot be destroyed by card effects. Once per turn, during your Standby Phase, if you control a face-up Divine-Beast monster: Gain 1000 LP for each face-up Divine-Beast monster you control.",
         "The Winged Dragon of Ra",
         ("desert_sunlight", "seal_of_the_sun", "divine_might"),
     ),
@@ -386,7 +386,7 @@ FUSED = [
     (
         "grimoire_of_greed",
         "Grimoire of Greed",
-        "At the start of each Duel, draw 6 cards, then discard 5 cards.",
+        "At the start of each Duel: Draw 6 cards, then discard 5 cards.",
         "Saryuja Skull Dread",
         ("eye", "cursed_mulligans_offer"),
     ),
@@ -429,7 +429,7 @@ FUSED = [
     (
         "overkill_streak",
         "XxOverkillstreak420xX",
-        "If you win the Duel, earn a random 20–100 additional coins for each 1,000 damage the final blow dealt beyond your opponent's remaining LP.",
+        "If you win the Duel, earn a random 20–100 additional coins for each 1000 damage the final blow dealt beyond your opponent's remaining LP.",
         "Goblin Thief",
         ("bounty_list", "overkill_bounty"),
     ),
@@ -451,7 +451,7 @@ FUSED = [
     (
         "labyrinth_bastion",
         "Labyrinth Bastion",
-        "Defense Position monsters you control can attack, using their DEF for damage calculation. You can Normal Summon monsters in face-up Defense Position. Monsters you control gain 600 DEF. During your End Phase, gain LP equal to half the battle damage you inflicted to your opponent this turn.",
+        "Defense Position monsters you control can attack, using their DEF for damage calculation. You can Normal Summon monsters in face-up Defense Position. Monsters you control gain 600 DEF. During your End Phase: Gain LP equal to half the battle damage you inflicted to your opponent this turn.",
         "Labyrinth Wall",
         ("cursed_shield_bash", "patient_guardian", "anime_rule"),
     ),

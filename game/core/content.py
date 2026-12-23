@@ -754,36 +754,48 @@ CURSES = {
         "Relic Seal",
         "Negate the effects of half of your relics (rounded up) during this Duel, including their benefits and drawbacks. Shop and post-duel effects are unaffected.",
     ),
-    "frailty": ("Cracked Blade", "Your monsters lose 200 ATK during this boss duel."),
-    "tax": ("Shadow Toll", "Take 200 damage at the end of each of your turns."),
-    "mercy": ("Dulled Edge", "Your outgoing battle damage is halved."),
-    "hunger": ("Empty Scabbard", "Your monsters lose 300 DEF."),
-    "enemy_power": ("Empowered Rival", "The boss's monsters gain 200 ATK."),
+    "frailty": (
+        "Cracked Blade",
+        "During this Duel, monsters you control lose 200 ATK.",
+    ),
+    "tax": ("Shadow Toll", "At the end of each of your turns: You take 200 damage."),
+    "mercy": (
+        "Dulled Edge",
+        "Halve all battle damage your opponent takes (rounded down).",
+    ),
+    "hunger": ("Empty Scabbard", "Monsters you control lose 300 DEF."),
+    "enemy_power": ("Empowered Rival", "Monsters your opponent controls gain 200 ATK."),
     "drain": (
         "Withering Soul",
-        "Start this boss duel with 1000 fewer LP, minimum 2000.",
+        "You start this Duel with 1000 fewer LP (min. 2000).",
     ),
-    "brittle": ("Brittle Guard", "Your monsters lose 100 ATK and 200 DEF."),
+    "brittle": ("Brittle Guard", "Monsters you control lose 100 ATK and 200 DEF."),
     "short_handed": (
         "Thin Ranks",
-        "Start this duel with 2 fewer cards in your hand, minimum 0.",
+        "Your opening hand contains 2 fewer cards (min. 0).",
     ),
-    "exposed": ("Open Wound", "You take 50% more battle damage during this duel."),
-    "no_recovery": ("Withered Hope", "Your LP recovery is halved during this duel."),
+    "exposed": (
+        "Open Wound",
+        "During this Duel, battle damage you take is increased by 50%.",
+    ),
+    "no_recovery": ("Withered Hope", "During this Duel, LP you gain are halved."),
     "mirror_stats": (
         "Reversed Might",
         "Swap the original ATK and DEF of all monsters.",
     ),
     "fireproof_vest": (
         "Fireproof Vest",
-        "Effect damage to your opponent is halved during this duel.",
+        "During this Duel, effect damage you inflict to your opponent is halved.",
     ),
-    "spell_jammer": ("Spell Jammer", "Activating a Spell Card costs 300 LP."),
-    "trap_jammer": ("Trap Jammer", "Activating a Trap Card costs 300 LP."),
-    "monster_jammer": ("Monster Jammer", "Activating a monster effect costs 300 LP."),
+    "spell_jammer": ("Spell Jammer", "You must pay 300 LP to activate a Spell Card."),
+    "trap_jammer": ("Trap Jammer", "You must pay 300 LP to activate a Trap Card."),
+    "monster_jammer": (
+        "Monster Jammer",
+        "You must pay 300 LP to activate a monster effect.",
+    ),
     "effect_reverser": (
         "Effect Reverser",
-        "For both players, effect damage becomes healing and healing becomes damage during this duel.",
+        "During this Duel, effect damage either player would take is gained as LP instead, and LP either player would gain is taken as damage instead.",
     ),
     "shield_breaker": (
         "Shield Breaker",
@@ -791,7 +803,7 @@ CURSES = {
     ),
     "relic_mirror": (
         "Relic Mirror",
-        "Your opponent gets 2 random relics you have during this duel.",
+        "During this Duel, your opponent gains the effects of 2 random relics you own.",
     ),
     "hand_limiter": ("Hand Limiter", "Your hand size limit is reduced by 2 (min. 0)."),
     "no_specials": (
@@ -800,12 +812,12 @@ CURSES = {
     ),
     "miller": (
         "Miller",
-        "Once per Duel, during your Standby Phase, send the top 10 cards of your Deck to the GY.",
+        "Once per Duel, during your Standby Phase: Send the top 10 cards of your Deck to the GY.",
     ),
     # Prunk44's curse with the user's numbers (Discord, 2026-11-12/13): only the opponent heals.
     "rain_of_mercy": (
         "Rain of Mercy",
-        "At the start of your opponent's Standby Phase, they gain 400 LP.",
+        "At the start of your opponent's Standby Phase: They gain 400 LP.",
     ),
     # UberTrainer3000's curses on Discord, the user's numbers (2026-12-08). Time Limit is rare like Relic Seal
     # (feedback_update.RARE_CURSES); the duel rules are in approved_relic_effects (time_limit, junk, tribute_payment).
@@ -815,7 +827,7 @@ CURSES = {
     ),
     "junk": (
         "Junk",
-        "At the start of the Duel, shuffle 5 random cards from the Stinkers pack into your Deck. They are only in your Deck for this Duel.",
+        "At the start of the Duel: Shuffle 5 random cards from the Stinkers pack into your Deck. They are only in your Deck for this Duel.",
     ),
     "tribute_payment": (
         "Tribute Payment",
@@ -1377,7 +1389,7 @@ def reload_tuning(force: bool = False) -> bool:
         "dna_rewrite",
         "DNA Rewrite",
         300,
-        "When acquired, choose a monster Type. All your monsters become that Type, including future cards and Extra Deck monsters.",
+        "When you acquire this relic: Choose a monster Type. All your monsters become that Type, including future cards and Extra Deck monsters.",
         "DNA Checkup",
         "type_conversion",
         0,
@@ -1387,7 +1399,7 @@ def reload_tuning(force: bool = False) -> bool:
         "divine_might",
         "Divine Might",
         100,
-        "Divine-Beast monsters you control gain 1,000 ATK.",
+        "Divine-Beast monsters you control gain 1000 ATK.",
         "Obelisk the Tormentor",
         "atk",
         1000,

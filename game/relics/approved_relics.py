@@ -13,7 +13,7 @@ REGULAR = [
         "solemn_relic",
         "Solemn Relic",
         150,
-        "Once per Duel, negate your opponent's first Spell, Trap, or monster effect activation that can be negated.",
+        "Once per Duel, the first time your opponent activates a Spell, Trap, or monster effect that can be negated: Negate that activation.",
         "Solemn Judgment",
     ),
     (
@@ -55,7 +55,7 @@ REGULAR = [
         "second_wind",
         "Second Wind",
         110,
-        "Once per Duel, at the start of your End Phase, if your hand is empty, draw 2 cards.",
+        "Once per Duel, at the start of your End Phase, if your hand is empty: Draw 2 cards.",
         "Pot of Greed",
     ),
     (
@@ -90,7 +90,7 @@ REGULAR = [
         "patient_guardian",
         "Patient Guardian",
         90,
-        "Once per turn, at the start of your Standby Phase, if you control no Attack Position monsters, gain 300 LP.",
+        "Once per turn, at the start of your Standby Phase, if you control no Attack Position monsters: Gain 300 LP.",
         "Waboku",
     ),
     (
@@ -118,7 +118,7 @@ REGULAR = [
         "quiet_library",
         "Quiet Library",
         80,
-        "Once per turn, at the start of your End Phase, if you did not declare an attack this turn, gain 250 LP.",
+        "Once per turn, at the start of your End Phase, if you did not declare an attack this turn: Gain 250 LP.",
         "Solemn Wishes",
     ),
     (
@@ -168,21 +168,21 @@ REGULAR = [
         "relic_picker",
         "Relic Picker",
         100,
-        "When acquired, choose 1 of 3 random regular relics you do not own and gain it (1 reroll). This relic is then consumed.",
+        "When you acquire this relic: Choose 1 of 3 random regular relics you do not own and gain it (1 reroll). This relic is then consumed.",
         "Magical Merchant",
     ),
     (
         "card_picker",
         "Card Picker",
         120,  # user, Dec 23 (was 200)
-        "When acquired, choose any card in the game and add it to your card pool. This relic is then consumed.",
+        "When you acquire this relic: Choose any card in the game and add it to your card pool. This relic is then consumed.",
         "Witch of the Black Forest",
     ),
     (
         "name_changer",
         "Name Changer",
         150,
-        "When acquired, choose an archetype. Monsters in your hand, Deck, GY, and on the field are also treated as that archetype. Choosing Toon also makes them Toon monsters.",
+        "When you acquire this relic: Choose an archetype. Monsters in your hand, Deck, GY, and on the field are also treated as that archetype. Choosing Toon also makes them Toon monsters.",
         "Shapesnatch",
     ),
     (
@@ -196,7 +196,7 @@ REGULAR = [
         "mind_reader",
         "Mind Reader",
         80,
-        "Once per turn, at the start of your Standby Phase, look at 1 Set card your opponent controls. It stays Set.",
+        "Once per turn, at the start of your Standby Phase: Look at 1 Set card your opponent controls. It stays Set.",
         "Mind Haxorz",
     ),
     # Discord relic suggestions (Dragunfire, M) with Thronior's edits, added on the user's request on 2026-11-11.
@@ -212,7 +212,7 @@ REGULAR = [
         "overkill_bounty",
         "Overkill Bounty",
         90,
-        "If you win the Duel, earn 20 additional coins for each 1,000 damage the final blow dealt beyond your opponent's remaining LP.",
+        "If you win the Duel, earn 20 additional coins for each 1000 damage the final blow dealt beyond your opponent's remaining LP.",
         "Meteor of Destruction",
     ),
     (
@@ -302,7 +302,7 @@ REGULAR = [
         "disturbed_sleep",
         "Disturbed Sleep",
         80,
-        "During each player's End Phase, flip all face-down Defense Position monsters to face-up Attack Position.",
+        "During each player's End Phase: Change all face-down Defense Position monsters to face-up Attack Position.",
         "Shifting Shadows",
     ),
     # Once per turn since 2026-11-27 (Discord: the Gadgets chained into 5 summons in one go).
@@ -317,7 +317,7 @@ REGULAR = [
         "gadget_stronghold",
         "Gadget Stronghold",
         70,
-        'When acquired, add 1 "Stronghold the Moving Fortress" to your card pool. Once per Duel, during either player\'s Standby Phase, if you have "Stronghold the Moving Fortress" in your Deck: Add it to your hand.',
+        'When you acquire this relic: Add 1 "Stronghold the Moving Fortress" to your card pool. Once per Duel, during either player\'s Standby Phase, if you have "Stronghold the Moving Fortress" in your Deck: Add it to your hand.',
         "Stronghold the Moving Fortress",
     ),
     # TRUANT's suggestions (Discord, 2026-11-13) with the user's prices; Spiritual Retribution became once per Duel.
@@ -343,7 +343,7 @@ REGULAR = [
         "guardians_call",
         "Guardian's Call",
         70,
-        'Once per turn, you can Special Summon a "Guardian" monster from your hand while you control a face-up Equip Spell that lists its name.',
+        'Once per turn, you can Special Summon 1 "Guardian" monster from your hand while you control a face-up Equip Spell that lists its name.',
         "Guardian Ceal",
     ),
     (
@@ -396,7 +396,7 @@ REGULAR = [
         "magicians_bond",
         "Magician's Bond",
         90,
-        'Once per turn, if you Normal or Special Summon a "Dark Magician" monster: You can add 1 "Dark Magician" monster or card that mentions it in its card text from your Deck to your hand.',
+        'Once per turn, if you Normal or Special Summon a "Dark Magician" monster: You can add 1 "Dark Magician" monster, or 1 card that mentions "Dark Magician", from your Deck to your hand.',
         "Sage's Stone",
     ),
     (
@@ -465,21 +465,21 @@ CURSED = [
         1,
         "blood_crown",
         "Blood Crown",
-        "Monsters you control gain 500 ATK. Once per turn, at the start of your End Phase, take 300 damage.",
+        "Monsters you control gain 500 ATK. Once per turn, at the start of your End Phase: You take 300 damage.",
         "Axe of Despair",
     ),
     (
         2,
         "hollow_chalice",
         "Hollow Chalice",
-        "Once per turn, at the start of your Standby Phase, gain 600 LP. Increase all damage you receive by 50% (rounded down).",
+        "Once per turn, at the start of your Standby Phase: Gain 600 LP. Increase all damage you receive by 50% (rounded down).",
         "Dian Keto the Cure Master",
     ),
     (
         3,
         "loaded_purse",
         "Loaded Purse",
-        "Earn 60 additional coins after each victory. Your opponent starts each Duel with 4,000 additional LP.",
+        "Earn 60 additional coins after each victory. Your opponent starts each Duel with 4000 additional LP.",
         "Jar of Greed",
     ),
     (
@@ -493,7 +493,7 @@ CURSED = [
         5,
         "cracked_sword",
         "Cracked Sword",
-        "Monsters you control gain 300 ATK, but lose 1,000 DEF.",
+        "Monsters you control gain 300 ATK, but lose 1000 DEF.",
         "Sword of Deep-Seated",
     ),
     (
@@ -549,14 +549,14 @@ CURSED = [
         18,
         "fusion_fever",
         "Fusion Fever",
-        "Fusion Monsters you control gain 1,000 ATK and inflict piercing battle damage. You cannot Tribute Summon or Tribute Set monsters.",
+        "Fusion Monsters you control gain 1000 ATK and inflict piercing battle damage. You cannot Tribute Summon or Tribute Set monsters.",
         "Polymerization",
     ),
     (
         19,
         "empty_hand_pact",
         "Empty-Hand Pact",
-        "While your hand is empty, monsters you control gain 1,000 ATK. Your hand size limit is reduced by 2 (min. 0).",
+        "While your hand is empty, monsters you control gain 1000 ATK. Your hand size limit is reduced by 2 (min. 0).",
         "Card Destruction",
     ),
     (
@@ -584,7 +584,7 @@ CURSED = [
         24,
         "wounded_merchant",
         "Wounded Merchant",
-        "Shop prices are reduced by 50%. You start each Duel with 1,000 fewer LP (min. 1).",
+        "Shop prices are reduced by 50%. You start each Duel with 1000 fewer LP (min. 1).",
         "Goblin of Greed",
     ),
     (
@@ -619,7 +619,7 @@ CURSED = [
         33,
         "scorched_clock",
         "Scorched Clock",
-        "Once per turn, at the start of your Standby Phase, inflict 400 damage to your opponent. Once per turn, at the start of your End Phase, take 300 damage.",
+        "Once per turn, at the start of your Standby Phase: Inflict 400 damage to your opponent. Once per turn, at the start of your End Phase: You take 300 damage.",
         "Ookazi",
     ),
     (
@@ -703,7 +703,7 @@ CURSED = [
         51,
         "jesters_coin",
         "Jester's Coin",
-        "At the start of your Standby Phase, toss a coin. Heads: Monsters you control gain 300 ATK/DEF until your next Standby Phase. Tails: They lose 300 ATK/DEF until then.",
+        "At the start of your Standby Phase: Toss a coin. Heads: Monsters you control gain 300 ATK/DEF until your next Standby Phase. Tails: They lose 300 ATK/DEF until then.",
         "Fairy Box",
     ),
     (
@@ -755,7 +755,7 @@ CURSED = [
         62,
         "ominous_clock",
         "Ominous Clock",
-        "At the start of your opponent's Standby Phase, inflict 600 damage to them. Every 10 turns, across all your Duels, this drops by 100. Below 0, it heals them instead.",
+        "At the start of your opponent's Standby Phase: Inflict 600 damage to them. Every 10 turns, across all your Duels, this drops by 100. Below 0, it heals them instead.",
         "Ominous Fortunetelling",
     ),
     # Iceman's "Duelist Kingdom Format" with the user's downside, and Kzulu's cursed reroll relic as the user reworded it
@@ -764,7 +764,7 @@ CURSED = [
         64,
         "anime_rule_3",
         "Anime Rule #3",
-        "You can Normal Summon or Set Level 5 or higher monsters without Tributing. Monsters you control lose 1,000 ATK and DEF unless you control a face-up Field Spell.",
+        "You can Normal Summon or Set Level 5 or higher monsters without Tributing. Monsters you control lose 1000 ATK and DEF unless you control a face-up Field Spell.",
         "Mountain",
     ),
     (
@@ -840,16 +840,16 @@ CURSED_PARTS = {
         "You pay 300 LP to activate each Spell Card.",
     ),
     "cursed_jesters_coin": (
-        "At the start of your Standby Phase, toss a coin. Heads: Monsters you control gain 300 ATK/DEF until your next Standby Phase.",
+        "At the start of your Standby Phase: Toss a coin. Heads: Monsters you control gain 300 ATK/DEF until your next Standby Phase.",
         "Tails: They lose 300 ATK/DEF until then.",
     ),
-    "glass_shard": ("Coin rewards are tripled.", "You start every Duel with 2,000 LP."),
+    "glass_shard": ("Coin rewards are tripled.", "You start every Duel with 2000 LP."),
     "cursed_duelists_wager": (
         "Battle damage you inflict is increased by 50%.",
         "Battle damage you take is increased by 50%.",
     ),
     "cursed_ominous_clock": (
-        "At the start of your opponent's Standby Phase, inflict 600 damage to them.",
+        "At the start of your opponent's Standby Phase: Inflict 600 damage to them.",
         "Every 10 turns, across all your Duels, this drops by 100. Below 0, it heals them instead.",
     ),
     "cursed_narrow_gate": (
@@ -863,7 +863,7 @@ CURSED_PARTS = {
     ),
     "cursed_cracked_sword": (
         "Monsters you control gain 300 ATK.",
-        "Monsters you control lose 1,000 DEF.",
+        "Monsters you control lose 1000 DEF.",
     ),
     "cursed_iron_silence": (
         "Monsters you control gain 600 ATK/DEF.",

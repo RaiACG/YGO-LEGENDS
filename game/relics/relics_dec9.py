@@ -21,7 +21,7 @@ ROWS = [
         "infernal_recruiter",
         "Infernal Recruiter",
         70,
-        "Once per Duel, if a Fiend monster you control is destroyed and sent to your GY: You can add 1 Fiend monster with 1,500 or less ATK from your Deck to your hand.",
+        "Once per Duel, if a Fiend monster you control is destroyed and sent to your GY: You can add 1 Fiend monster with 1500 or less ATK from your Deck to your hand.",
         "Fiend's Sanctuary",
         "Fiend",
         "draw",
@@ -86,7 +86,7 @@ FUSED = [
     (
         "dark_rulers_court",
         "Dark Ruler's Court",
-        "Fiend monsters you control gain 600 ATK. Each time you pay LP or take effect damage, Fiend monsters you control gain 300 ATK. Once per turn, if a Fiend monster is sent to your GY: You can Special Summon 1 Fiend monster with 1,500 or less ATK from your Deck.",
+        "Fiend monsters you control gain 600 ATK. Each time you pay LP or take effect damage, Fiend monsters you control gain 300 ATK. Once per turn, if a Fiend monster is sent to your GY: You can Special Summon 1 Fiend monster with 1500 or less ATK from your Deck.",
         "Skull Archfiend of Lightning",
         ("horn", "infernal_tithe", "infernal_recruiter"),
     ),
@@ -121,7 +121,7 @@ FUSED = [
     (
         "inferno_crown",
         "Inferno Crown",
-        "FIRE monsters you control gain 400 ATK/DEF. Each time a FIRE monster you control is destroyed and sent to your GY: Inflict 1,000 damage to your opponent. Once per turn, if a FIRE monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to half that monster's original ATK.",
+        "FIRE monsters you control gain 400 ATK/DEF. Each time a FIRE monster you control is destroyed and sent to your GY: Inflict 1000 damage to your opponent. Once per turn, if a FIRE monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to half that monster's original ATK.",
         "Infernal Flame Emperor",
         ("ember", "funeral_pyre"),
     ),
@@ -150,7 +150,7 @@ FUSED = [
     (
         "wildfire",
         "Wildfire",
-        "Pyro monsters you control gain 600 ATK. FIRE monsters you control gain 200 ATK/DEF. Each time a Pyro monster you control destroys an opponent's monster by battle: Inflict 1,000 damage to your opponent.",
+        "Pyro monsters you control gain 600 ATK. FIRE monsters you control gain 200 ATK/DEF. Each time a Pyro monster you control destroys an opponent's monster by battle: Inflict 1000 damage to your opponent.",
         "Spirit of Flames",
         ("storm_core", "ember"),
     ),

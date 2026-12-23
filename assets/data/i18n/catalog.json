@@ -511,19 +511,19 @@
  },
  {
   "group": "ui",
-  "en": "Activating a monster effect costs 600 LP.",
+  "en": "You must pay 600 LP to activate a monster effect.",
   "kind": "exact",
   "ctx": "experience-ui.js"
  },
  {
   "group": "ui",
-  "en": "Activating a Spell Card costs 600 LP.",
+  "en": "You must pay 600 LP to activate a Spell Card.",
   "kind": "exact",
   "ctx": "experience-ui.js"
  },
  {
   "group": "ui",
-  "en": "Activating a Trap Card costs 600 LP.",
+  "en": "You must pay 600 LP to activate a Trap Card.",
   "kind": "exact",
   "ctx": "experience-ui.js"
  },
@@ -3925,7 +3925,7 @@
  },
  {
   "group": "ui",
-  "en": "Enemy monsters gain 400 ATK.",
+  "en": "Monsters your opponent controls gain 400 ATK.",
   "kind": "exact",
   "ctx": "experience-ui.js"
  },
@@ -6397,7 +6397,7 @@
  },
  {
   "group": "ui",
-  "en": "Once per Duel, during your Standby Phase, send the top 50% of your Deck to the GY (rounded down).",
+  "en": "Once per Duel, during your Standby Phase: Send the top 50% of your Deck to the GY (rounded down).",
   "kind": "exact",
   "ctx": "experience-ui.js"
  },
@@ -8719,13 +8719,13 @@
  },
  {
   "group": "ui",
-  "en": "Start this duel with 2000 fewer LP, minimum 1000.",
+  "en": "You start this Duel with 2000 fewer LP (min. 1000).",
   "kind": "exact",
   "ctx": "experience-ui.js"
  },
  {
   "group": "ui",
-  "en": "Start this duel with 3 fewer cards in your hand, minimum 1.",
+  "en": "Your opening hand contains 3 fewer cards (min. 0).",
   "kind": "exact",
   "ctx": "experience-ui.js"
  },
@@ -9001,7 +9001,7 @@
  },
  {
   "group": "ui",
-  "en": "Take 500 damage at the end of each of your turns.",
+  "en": "At the end of each of your turns: You take 500 damage.",
   "kind": "exact",
   "ctx": "experience-ui.js"
  },
@@ -10795,19 +10795,19 @@
  },
  {
   "group": "ui",
-  "en": "Your monsters lose 200 ATK and 400 DEF.",
+  "en": "Monsters you control lose 200 ATK and 400 DEF.",
   "kind": "exact",
   "ctx": "experience-ui.js"
  },
  {
   "group": "ui",
-  "en": "Your monsters lose 400 ATK.",
+  "en": "During this Duel, monsters you control lose 400 ATK.",
   "kind": "exact",
   "ctx": "experience-ui.js"
  },
  {
   "group": "ui",
-  "en": "Your monsters lose 600 DEF.",
+  "en": "Monsters you control lose 600 DEF.",
   "kind": "exact",
   "ctx": "experience-ui.js"
  },
@@ -10843,7 +10843,7 @@
  },
  {
   "group": "ui",
-  "en": "Your outgoing battle damage is reduced to one third.",
+  "en": "Battle damage your opponent takes is reduced to one third (rounded down).",
   "kind": "exact",
   "ctx": "experience-ui.js"
  },
@@ -13171,7 +13171,7 @@
  },
  {
   "group": "relic",
-  "en": "When acquired, gain 2,000 LP. Increase your between-duel healing limit by 2,000 LP, including challenge-level and boss-victory healing limits.",
+  "en": "When you acquire this relic: Gain 2000 LP. Increase your between-duel healing limit by 2000 LP, including challenge-level and boss-victory healing limits.",
   "kind": "exact",
   "ctx": "relic effect (ankh)"
  },
@@ -13219,7 +13219,7 @@
  },
  {
   "group": "relic",
-  "en": "After each victory, gain 1,000 LP before entering the shop, up to your current healing limit.",
+  "en": "After each victory, gain 1000 LP before entering the shop, up to your current healing limit.",
   "kind": "exact",
   "ctx": "relic effect (scarab)"
  },
@@ -13231,7 +13231,7 @@
  },
  {
   "group": "relic",
-  "en": "Your opponent starts each Duel with 2,000 fewer LP. Apply this reduction after challenge-level starting LP rules (minimum 1 LP).",
+  "en": "Your opponent starts each Duel with 2000 fewer LP. Apply this reduction after challenge-level starting LP rules (minimum 1 LP).",
   "kind": "exact",
   "ctx": "relic effect (seal)"
  },
@@ -13543,7 +13543,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, at the start of your Standby Phase, gain 200 LP.",
+  "en": "Once per turn, at the start of your Standby Phase: Gain 200 LP.",
   "kind": "exact",
   "ctx": "relic effect (spring)"
  },
@@ -13555,7 +13555,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, at the start of your End Phase, inflict 200 damage to your opponent.",
+  "en": "Once per turn, at the start of your End Phase: Inflict 200 damage to your opponent.",
   "kind": "exact",
   "ctx": "relic effect (flame)"
  },
@@ -13741,7 +13741,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, at the start of your End Phase, if you have no cards in your hand, draw 1 card.",
+  "en": "Once per turn, at the start of your End Phase, if you have no cards in your hand: Draw 1 card.",
   "kind": "exact",
   "ctx": "relic effect (inkwell)"
  },
@@ -13765,7 +13765,7 @@
  },
  {
   "group": "relic",
-  "en": "If you win a Duel with less than 2,000 LP, earn 40 additional coins. Check your LP before post-duel healing.",
+  "en": "If you win a Duel with less than 2000 LP, earn 40 additional coins. Check your LP before post-duel healing.",
   "kind": "exact",
   "ctx": "relic effect (phoenix_debt)"
  },
@@ -13801,7 +13801,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per Duel, the first time your opponent Normal, Flip, or Special Summons a face-up Level 4 or lower monster, add a copy of 1 such monster to your hand.",
+  "en": "Once per Duel, the first time your opponent Normal, Flip, or Special Summons a face-up Level 4 or lower monster: Add 1 copy of 1 of those monsters to your hand.",
   "kind": "exact",
   "ctx": "relic effect (echo_glass)"
  },
@@ -13843,7 +13843,7 @@
  },
  {
   "group": "relic",
-  "en": "At the start of each Duel, copy the effects of 1 random other relic you own, except \"Blank Relic\". Keep those effects until the next Duel starts.",
+  "en": "At the start of each Duel: Copy the effects of 1 random other relic you own, except \"Blank Relic\". Keep those effects until the next Duel starts.",
   "kind": "exact",
   "ctx": "relic effect (magic_mirror)"
  },
@@ -13921,7 +13921,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per Duel, if your LP become 0, your LP become 1,000 instead and you do not lose the Duel for having 0 LP. After this effect is applied, this relic is consumed.",
+  "en": "Once per Duel, if your LP become 0, your LP become 1000 instead and you do not lose the Duel for having 0 LP. After this effect is applied, this relic is consumed.",
   "kind": "exact",
   "ctx": "relic effect (phoenix_rebirth)"
  },
@@ -13945,7 +13945,7 @@
  },
  {
   "group": "relic",
-  "en": "You start every Duel with 2,000 LP.",
+  "en": "You start every Duel with 2000 LP.",
   "kind": "exact",
   "ctx": "relic effect part (glass_shard)"
  },
@@ -14023,7 +14023,7 @@
  },
  {
   "group": "relic",
-  "en": "Each time you deal effect damage to your opponent, inflict 200 additional effect damage. This cannot trigger itself.",
+  "en": "Each time you inflict effect damage to your opponent, inflict 200 additional effect damage. This cannot trigger itself.",
   "kind": "exact",
   "ctx": "relic effect (static_coil)"
  },
@@ -14047,7 +14047,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, during your Standby Phase, change 1 face-up monster you control to face-down Defense Position.",
+  "en": "Once per turn, during your Standby Phase: Change 1 face-up monster you control to face-down Defense Position.",
   "kind": "exact",
   "ctx": "relic effect (jar_of_echoes)"
  },
@@ -14263,7 +14263,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per Duel, negate your opponent's first Spell, Trap, or monster effect activation that can be negated.",
+  "en": "Once per Duel, the first time your opponent activates a Spell, Trap, or monster effect that can be negated: Negate that activation.",
   "kind": "exact",
   "ctx": "relic effect (solemn_relic)"
  },
@@ -14335,7 +14335,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per Duel, at the start of your End Phase, if your hand is empty, draw 2 cards.",
+  "en": "Once per Duel, at the start of your End Phase, if your hand is empty: Draw 2 cards.",
   "kind": "exact",
   "ctx": "relic effect (second_wind)"
  },
@@ -14395,7 +14395,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, at the start of your Standby Phase, if you control no Attack Position monsters, gain 300 LP.",
+  "en": "Once per turn, at the start of your Standby Phase, if you control no Attack Position monsters: Gain 300 LP.",
   "kind": "exact",
   "ctx": "relic effect (patient_guardian)"
  },
@@ -14443,7 +14443,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, at the start of your End Phase, if you did not declare an attack this turn, gain 250 LP.",
+  "en": "Once per turn, at the start of your End Phase, if you did not declare an attack this turn: Gain 250 LP.",
   "kind": "exact",
   "ctx": "relic effect (quiet_library)"
  },
@@ -14521,13 +14521,13 @@
  },
  {
   "group": "relic",
-  "en": "When acquired, choose 1 of 3 random regular relics you do not own and gain it (1 reroll). This relic is then consumed.",
+  "en": "When you acquire this relic: Choose 1 of 3 random regular relics you do not own and gain it (1 reroll). This relic is then consumed.",
   "kind": "exact",
   "ctx": "relic effect (relic_picker)"
  },
  {
   "group": "relic",
-  "en": "When acquired, choose any card in the game and add it to your card pool. This relic is then consumed.",
+  "en": "When you acquire this relic: Choose any card in the game and add it to your card pool. This relic is then consumed.",
   "kind": "exact",
   "ctx": "relic effect (card_picker)"
  },
@@ -14557,7 +14557,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, at the start of your Standby Phase, look at 1 Set card your opponent controls. It stays Set.",
+  "en": "Once per turn, at the start of your Standby Phase: Look at 1 Set card your opponent controls. It stays Set.",
   "kind": "exact",
   "ctx": "relic effect (mind_reader)"
  },
@@ -14593,7 +14593,7 @@
  },
  {
   "group": "relic",
-  "en": "Monsters you control gain 500 ATK. Once per turn, at the start of your End Phase, take 300 damage.",
+  "en": "Monsters you control gain 500 ATK. Once per turn, at the start of your End Phase: You take 300 damage.",
   "kind": "exact",
   "ctx": "relic effect (cursed_blood_crown)"
  },
@@ -14605,7 +14605,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, at the start of your Standby Phase, gain 600 LP. Increase all damage you receive by 50% (rounded down).",
+  "en": "Once per turn, at the start of your Standby Phase: Gain 600 LP. Increase all damage you receive by 50% (rounded down).",
   "kind": "exact",
   "ctx": "relic effect (cursed_hollow_chalice)"
  },
@@ -14617,7 +14617,7 @@
  },
  {
   "group": "relic",
-  "en": "Earn 60 additional coins after each victory. Your opponent starts each Duel with 4,000 additional LP.",
+  "en": "Earn 60 additional coins after each victory. Your opponent starts each Duel with 4000 additional LP.",
   "kind": "exact",
   "ctx": "relic effect (cursed_loaded_purse)"
  },
@@ -14641,7 +14641,7 @@
  },
  {
   "group": "relic",
-  "en": "Monsters you control gain 300 ATK, but lose 1,000 DEF.",
+  "en": "Monsters you control gain 300 ATK, but lose 1000 DEF.",
   "kind": "exact",
   "ctx": "relic effect (cursed_cracked_sword)"
  },
@@ -14737,7 +14737,7 @@
  },
  {
   "group": "relic",
-  "en": "Fusion Monsters you control gain 1,000 ATK and inflict piercing battle damage. You cannot Tribute Summon or Tribute Set monsters.",
+  "en": "Fusion Monsters you control gain 1000 ATK and inflict piercing battle damage. You cannot Tribute Summon or Tribute Set monsters.",
   "kind": "exact",
   "ctx": "relic effect (cursed_fusion_fever)"
  },
@@ -14791,7 +14791,7 @@
  },
  {
   "group": "relic",
-  "en": "Shop prices are reduced by 50%. You start each Duel with 1,000 fewer LP (min. 1).",
+  "en": "Shop prices are reduced by 50%. You start each Duel with 1000 fewer LP (min. 1).",
   "kind": "exact",
   "ctx": "relic effect (cursed_wounded_merchant)"
  },
@@ -14851,7 +14851,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, at the start of your Standby Phase, inflict 400 damage to your opponent. Once per turn, at the start of your End Phase, take 300 damage.",
+  "en": "Once per turn, at the start of your Standby Phase: Inflict 400 damage to your opponent. Once per turn, at the start of your End Phase: You take 300 damage.",
   "kind": "exact",
   "ctx": "relic effect (cursed_scorched_clock)"
  },
@@ -15031,13 +15031,13 @@
  },
  {
   "group": "relic",
-  "en": "At the start of your Standby Phase, toss a coin. Heads: Monsters you control gain 300 ATK/DEF until your next Standby Phase. Tails: They lose 300 ATK/DEF until then.",
+  "en": "At the start of your Standby Phase: Toss a coin. Heads: Monsters you control gain 300 ATK/DEF until your next Standby Phase. Tails: They lose 300 ATK/DEF until then.",
   "kind": "exact",
   "ctx": "relic effect (cursed_jesters_coin)"
  },
  {
   "group": "relic",
-  "en": "At the start of your Standby Phase, toss a coin. Heads: Monsters you control gain 300 ATK/DEF until your next Standby Phase.",
+  "en": "At the start of your Standby Phase: Toss a coin. Heads: Monsters you control gain 300 ATK/DEF until your next Standby Phase.",
   "kind": "exact",
   "ctx": "relic effect part (cursed_jesters_coin)"
  },
@@ -15115,13 +15115,13 @@
  },
  {
   "group": "relic",
-  "en": "At the start of your opponent's Standby Phase, inflict 600 damage to them. Every 10 turns, across all your Duels, this drops by 100. Below 0, it heals them instead.",
+  "en": "At the start of your opponent's Standby Phase: Inflict 600 damage to them. Every 10 turns, across all your Duels, this drops by 100. Below 0, it heals them instead.",
   "kind": "exact",
   "ctx": "relic effect (cursed_ominous_clock)"
  },
  {
   "group": "relic",
-  "en": "At the start of your opponent's Standby Phase, inflict 600 damage to them.",
+  "en": "At the start of your opponent's Standby Phase: Inflict 600 damage to them.",
   "kind": "exact",
   "ctx": "relic effect part (cursed_ominous_clock)"
  },
@@ -15223,7 +15223,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, at the start of your Standby Phase, reduce the Level of 1 random Level 2 or higher monster in your hand by 1 until the end of this turn.",
+  "en": "Once per turn, at the start of your Standby Phase: Reduce the Level of 1 random Level 2 or higher monster in your hand by 1 until the end of this turn.",
   "kind": "exact",
   "ctx": "relic effect (waning_star)"
  },
@@ -15271,7 +15271,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, at the start of your Standby Phase, return 1 Spell/Trap on the field to the hand.",
+  "en": "Once per turn, at the start of your Standby Phase: Return 1 Spell/Trap on the field to the hand.",
   "kind": "exact",
   "ctx": "relic effect (returning_tide)"
  },
@@ -15295,7 +15295,7 @@
  },
  {
   "group": "relic",
-  "en": "The first time you pay LP to activate a card each Duel, recover the same amount.",
+  "en": "The first time you pay LP to activate a card each Duel: Recover the same amount.",
   "kind": "exact",
   "ctx": "relic effect (this_life_mine)"
  },
@@ -15355,7 +15355,7 @@
  },
  {
   "group": "relic",
-  "en": "When acquired, choose heads or tails. Your coins are twice as likely to land on the chosen face.",
+  "en": "When you acquire this relic: Choose heads or tails. Your coins are twice as likely to land on the chosen face.",
   "kind": "exact",
   "ctx": "relic effect (weighted_coins)"
  },
@@ -15367,7 +15367,7 @@
  },
  {
   "group": "relic",
-  "en": "When acquired, choose a number from 1 to 6. Your dice are three times as likely to land on the chosen number.",
+  "en": "When you acquire this relic: Choose a number from 1 to 6. Your dice are three times as likely to land on the chosen number.",
   "kind": "exact",
   "ctx": "relic effect (weighted_dice)"
  },
@@ -15535,7 +15535,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, negate the first effect damage you would take from a card. LP costs and relics are not affected.",
+  "en": "Once per turn, the first time you would take effect damage from a card's effect, you take no damage instead. LP costs and relics are not affected.",
   "kind": "exact",
   "ctx": "relic effect (fire_extinguisher)"
  },
@@ -15565,7 +15565,7 @@
  },
  {
   "group": "relic",
-  "en": "During your End Phase, if you control no monsters, Special Summon 1 \"Lamb Token\" (Beast/EARTH/Level 1/ATK 0/DEF 0) in Defense Position.",
+  "en": "During your End Phase, if you control no monsters: Special Summon 1 \"Lamb Token\" (Beast/EARTH/Level 1/ATK 0/DEF 0) in Defense Position.",
   "kind": "exact",
   "ctx": "relic effect (token_defender)"
  },
@@ -15577,7 +15577,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, during your Standby Phase, Special Summon 1 monster from your GY. This relic appears less often than other relics.",
+  "en": "Once per turn, during your Standby Phase: Special Summon 1 monster from your GY. This relic appears less often than other relics.",
   "kind": "exact",
   "ctx": "relic effect (the_creator)"
  },
@@ -15733,7 +15733,7 @@
  },
  {
   "group": "relic",
-  "en": "\"Ojama\" monsters gain 1,000 ATK for each face-up \"Ojama\" monster on the field.",
+  "en": "\"Ojama\" monsters gain 1000 ATK for each face-up \"Ojama\" monster on the field.",
   "kind": "exact",
   "ctx": "relic effect (ojama_gang)"
  },
@@ -15979,13 +15979,13 @@
  },
  {
   "group": "relic",
-  "en": "During your opponent's Standby Phase, Special Summon 1 \"Sheep Token\" in Defense Position. Once per turn, during your Standby Phase, select 1 face-up monster on either side of the field. All Tokens you control receive the same Type, Level, Attribute, name, and original ATK and DEF as that monster until the End Phase.",
+  "en": "During your opponent's Standby Phase: Special Summon 1 \"Sheep Token\" in Defense Position. Once per turn, during your Standby Phase: Select 1 face-up monster on either side of the field. All Tokens you control receive the same Type, Level, Attribute, name, and original ATK and DEF as that monster until the End Phase.",
   "kind": "exact",
   "ctx": "relic effect (scapegoat_pasture)"
  },
  {
   "group": "relic",
-  "en": "Once per Duel, if your LP become 0, your LP become 1,000 instead and you do not lose the Duel for having 0 LP. If you win a Duel in which this saved you, earn 40 additional coins.",
+  "en": "Once per Duel, if your LP become 0, your LP become 1000 instead and you do not lose the Duel for having 0 LP. If you win a Duel in which this saved you, earn 40 additional coins.",
   "kind": "exact",
   "ctx": "relic effect (sacred_phoenix)"
  },
@@ -16021,7 +16021,7 @@
  },
  {
   "group": "relic",
-  "en": "Monsters you control gain 1,500 DEF. Once per turn, a Defense Position monster you control cannot be destroyed by battle.",
+  "en": "Monsters you control gain 1500 DEF. Once per turn, a Defense Position monster you control cannot be destroyed by battle.",
   "kind": "exact",
   "ctx": "relic effect (gaia_plate)"
  },
@@ -16057,7 +16057,7 @@
  },
  {
   "group": "relic",
-  "en": "Level 3 or lower monsters you control gain 1,000 ATK and cannot be destroyed by battle with Level 5 or higher monsters.",
+  "en": "Level 3 or lower monsters you control gain 1000 ATK and cannot be destroyed by battle with Level 5 or higher monsters.",
   "kind": "exact",
   "ctx": "relic effect (giant_killers_cradle)"
  },
@@ -16069,7 +16069,7 @@
  },
  {
   "group": "relic",
-  "en": "Level 5 or higher monsters you control gain 1,200 ATK. Level 7 or higher monsters you Tribute Summon require 1 less Tribute.",
+  "en": "Level 5 or higher monsters you control gain 1200 ATK. Level 7 or higher monsters you Tribute Summon require 1 less Tribute.",
   "kind": "exact",
   "ctx": "relic effect (titans_covenant)"
  },
@@ -16081,7 +16081,7 @@
  },
  {
   "group": "relic",
-  "en": "Normal Monsters you control gain 1,000 ATK/DEF and cannot be destroyed by your opponent's card effects.",
+  "en": "Normal Monsters you control gain 1000 ATK/DEF and cannot be destroyed by your opponent's card effects.",
   "kind": "exact",
   "ctx": "relic effect (commoners_crown)"
  },
@@ -16117,7 +16117,7 @@
  },
  {
   "group": "relic",
-  "en": "While you control exactly 1 monster, it gains 1,200 ATK, can make a second attack during each Battle Phase, and is unaffected by your opponent's Spell Cards.",
+  "en": "While you control exactly 1 monster, it gains 1200 ATK, can make a second attack during each Battle Phase, and is unaffected by your opponent's Spell Cards.",
   "kind": "exact",
   "ctx": "relic effect (tyrants_throne)"
  },
@@ -16129,7 +16129,7 @@
  },
  {
   "group": "relic",
-  "en": "Monsters you control gain 100 ATK/DEF for each monster in your GY (max. 1,500). Your hand size limit is reduced by 2.",
+  "en": "Monsters you control gain 100 ATK/DEF for each monster in your GY (max. 1500). Your hand size limit is reduced by 2.",
   "kind": "exact",
   "ctx": "relic effect (mass_grave)"
  },
@@ -16159,7 +16159,7 @@
  },
  {
   "group": "relic",
-  "en": "When acquired, choose a monster Type. All your monsters become that Type, including future cards and Extra Deck monsters.",
+  "en": "When you acquire this relic: Choose a monster Type. All your monsters become that Type, including future cards and Extra Deck monsters.",
   "kind": "exact",
   "ctx": "relic effect (dna_rewrite)"
  },
@@ -16171,7 +16171,7 @@
  },
  {
   "group": "relic",
-  "en": "Divine-Beast monsters you control gain 1,000 ATK.",
+  "en": "Divine-Beast monsters you control gain 1000 ATK.",
   "kind": "exact",
   "ctx": "relic effect (divine_might)"
  },
@@ -16195,7 +16195,7 @@
  },
  {
   "group": "curse",
-  "en": "Your monsters lose 200 ATK during this boss duel.",
+  "en": "During this Duel, monsters you control lose 200 ATK.",
   "kind": "exact",
   "ctx": "boss curse effect (frailty)"
  },
@@ -16207,7 +16207,7 @@
  },
  {
   "group": "curse",
-  "en": "Take 200 damage at the end of each of your turns.",
+  "en": "At the end of each of your turns: You take 200 damage.",
   "kind": "exact",
   "ctx": "boss curse effect (tax)"
  },
@@ -16219,7 +16219,7 @@
  },
  {
   "group": "curse",
-  "en": "Your outgoing battle damage is halved.",
+  "en": "Halve all battle damage your opponent takes (rounded down).",
   "kind": "exact",
   "ctx": "boss curse effect (mercy)"
  },
@@ -16231,7 +16231,7 @@
  },
  {
   "group": "curse",
-  "en": "Your monsters lose 300 DEF.",
+  "en": "Monsters you control lose 300 DEF.",
   "kind": "exact",
   "ctx": "boss curse effect (hunger)"
  },
@@ -16243,7 +16243,7 @@
  },
  {
   "group": "curse",
-  "en": "The boss's monsters gain 200 ATK.",
+  "en": "Monsters your opponent controls gain 200 ATK.",
   "kind": "exact",
   "ctx": "boss curse effect (enemy_power)"
  },
@@ -16255,7 +16255,7 @@
  },
  {
   "group": "curse",
-  "en": "Start this boss duel with 1000 fewer LP, minimum 2000.",
+  "en": "You start this Duel with 1000 fewer LP (min. 2000).",
   "kind": "exact",
   "ctx": "boss curse effect (drain)"
  },
@@ -16267,7 +16267,7 @@
  },
  {
   "group": "curse",
-  "en": "Your monsters lose 100 ATK and 200 DEF.",
+  "en": "Monsters you control lose 100 ATK and 200 DEF.",
   "kind": "exact",
   "ctx": "boss curse effect (brittle)"
  },
@@ -16291,7 +16291,7 @@
  },
  {
   "group": "curse",
-  "en": "You take 50% more battle damage during this duel.",
+  "en": "During this Duel, battle damage you take is increased by 50%.",
   "kind": "exact",
   "ctx": "boss curse effect (exposed)"
  },
@@ -16303,7 +16303,7 @@
  },
  {
   "group": "curse",
-  "en": "Your LP recovery is halved during this duel.",
+  "en": "During this Duel, LP you gain are halved.",
   "kind": "exact",
   "ctx": "boss curse effect (no_recovery)"
  },
@@ -16321,7 +16321,7 @@
  },
  {
   "group": "curse",
-  "en": "Effect damage to your opponent is halved during this duel.",
+  "en": "During this Duel, effect damage you inflict to your opponent is halved.",
   "kind": "exact",
   "ctx": "boss curse effect (fireproof_vest)"
  },
@@ -16333,7 +16333,7 @@
  },
  {
   "group": "curse",
-  "en": "Activating a Spell Card costs 300 LP.",
+  "en": "You must pay 300 LP to activate a Spell Card.",
   "kind": "exact",
   "ctx": "boss curse effect (spell_jammer)"
  },
@@ -16345,7 +16345,7 @@
  },
  {
   "group": "curse",
-  "en": "Activating a Trap Card costs 300 LP.",
+  "en": "You must pay 300 LP to activate a Trap Card.",
   "kind": "exact",
   "ctx": "boss curse effect (trap_jammer)"
  },
@@ -16357,7 +16357,7 @@
  },
  {
   "group": "curse",
-  "en": "Activating a monster effect costs 300 LP.",
+  "en": "You must pay 300 LP to activate a monster effect.",
   "kind": "exact",
   "ctx": "boss curse effect (monster_jammer)"
  },
@@ -16369,7 +16369,7 @@
  },
  {
   "group": "curse",
-  "en": "For both players, effect damage becomes healing and healing becomes damage during this duel.",
+  "en": "During this Duel, effect damage either player would take is gained as LP instead, and LP either player would gain is taken as damage instead.",
   "kind": "exact",
   "ctx": "boss curse effect (effect_reverser)"
  },
@@ -16393,7 +16393,7 @@
  },
  {
   "group": "curse",
-  "en": "Your opponent gets 2 random relics you have during this duel.",
+  "en": "During this Duel, your opponent gains the effects of 2 random relics you own.",
   "kind": "exact",
   "ctx": "boss curse effect (relic_mirror)"
  },
@@ -16429,7 +16429,7 @@
  },
  {
   "group": "curse",
-  "en": "Once per Duel, during your Standby Phase, send the top 10 cards of your Deck to the GY.",
+  "en": "Once per Duel, during your Standby Phase: Send the top 10 cards of your Deck to the GY.",
   "kind": "exact",
   "ctx": "boss curse effect (miller)"
  },
@@ -20767,7 +20767,7 @@
  },
  {
   "group": "relic",
-  "en": "Monsters you control lose 1,000 DEF.",
+  "en": "Monsters you control lose 1000 DEF.",
   "kind": "exact",
   "ctx": "relic effect part (cursed_cracked_sword)"
  },
@@ -21151,7 +21151,7 @@
  },
  {
   "group": "relic",
-  "en": "If you win the Duel, earn 20 additional coins for each 1,000 damage the final blow dealt beyond your opponent's remaining LP.",
+  "en": "If you win the Duel, earn 20 additional coins for each 1000 damage the final blow dealt beyond your opponent's remaining LP.",
   "kind": "exact",
   "ctx": "relic or curse text added 2026-11-11"
  },
@@ -21205,7 +21205,7 @@
  },
  {
   "group": "relic",
-  "en": "Start this duel with 2 fewer cards in your hand, minimum 0.",
+  "en": "Your opening hand contains 2 fewer cards (min. 0).",
   "kind": "exact",
   "ctx": "relic or curse text added 2026-11-11"
  },
@@ -21229,19 +21229,13 @@
  },
  {
   "group": "relic",
-  "en": "While your hand is empty, monsters you control gain 1,000 ATK. Your hand size limit is reduced by 2 (min. 0).",
+  "en": "While your hand is empty, monsters you control gain 1000 ATK. Your hand size limit is reduced by 2 (min. 0).",
   "kind": "exact",
   "ctx": "relic or curse text added 2026-11-11"
  },
  {
   "group": "relic",
   "en": "You always go first. Your opening hand contains 2 fewer cards (min. 0).",
-  "kind": "exact",
-  "ctx": "relic or curse text added 2026-11-11"
- },
- {
-  "group": "relic",
-  "en": "Your opening hand contains 2 fewer cards (min. 0).",
   "kind": "exact",
   "ctx": "relic or curse text added 2026-11-11"
  },
@@ -21943,7 +21937,7 @@
  },
  {
   "group": "relic",
-  "en": "You can Normal Summon or Set Level 5 or higher monsters without Tributing. Monsters you control lose 1,000 ATK and DEF unless you control a face-up Field Spell.",
+  "en": "You can Normal Summon or Set Level 5 or higher monsters without Tributing. Monsters you control lose 1000 ATK and DEF unless you control a face-up Field Spell.",
   "kind": "exact",
   "ctx": "text added 2026-11-12"
  },
@@ -22261,7 +22255,7 @@
  },
  {
   "group": "relic",
-  "en": "During each player's End Phase, flip all face-down Defense Position monsters to face-up Attack Position.",
+  "en": "During each player's End Phase: Change all face-down Defense Position monsters to face-up Attack Position.",
   "kind": "exact",
   "ctx": "text added 2026-11-13"
  },
@@ -22309,13 +22303,13 @@
  },
  {
   "group": "curse",
-  "en": "At the start of your opponent's Standby Phase, they gain 400 LP.",
+  "en": "At the start of your opponent's Standby Phase: They gain 400 LP.",
   "kind": "exact",
   "ctx": "text added 2026-11-13"
  },
  {
   "group": "curse",
-  "en": "At the start of your opponent's Standby Phase, they gain 800 LP.",
+  "en": "At the start of your opponent's Standby Phase: They gain 800 LP.",
   "kind": "exact",
   "ctx": "text added 2026-11-13"
  },
@@ -22651,7 +22645,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, you can Special Summon a \"Guardian\" monster from your hand while you control a face-up Equip Spell that lists its name.",
+  "en": "Once per turn, you can Special Summon 1 \"Guardian\" monster from your hand while you control a face-up Equip Spell that lists its name.",
   "kind": "exact",
   "ctx": "text added 2026-11-14 (Discord relic suggestions)"
  },
@@ -23527,7 +23521,7 @@
  },
  {
   "group": "relic",
-  "en": "Adds 1 extra random Exodia piece you do not own yet to every shop and reroll. Once you own all five, it adds a random Exodia support card instead.",
+  "en": "Adds 1 extra random Exodia piece you do not own yet to every shop and reroll. Once you own all 5, it adds a random Exodia support card instead.",
   "kind": "exact",
   "ctx": "Balance picks (2026-11-16)"
  },
@@ -23539,7 +23533,7 @@
  },
  {
   "group": "relic",
-  "en": "Your starting LP become 2,000 in each Duel, before boss LP penalties. Triple your victory coin rewards.",
+  "en": "Your starting LP become 2000 in each Duel, before boss LP penalties. Triple your victory coin rewards.",
   "kind": "exact",
   "ctx": "Balance picks (2026-11-16)"
  },
@@ -23629,19 +23623,19 @@
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Dark Scorpion\" cards and \"Don Zaloog\". When acquired, add 1 random card from this pool to your card pool.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Dark Scorpion\" cards and \"Don Zaloog\". When you acquire this relic: Add 1 random card from this pool to your card pool.",
   "kind": "exact",
   "ctx": "Balance picks (2026-11-16)"
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Ninja\" monsters and \"Ninjitsu Art\" support. When acquired, add 1 random card from this pool to your card pool.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Ninja\" monsters and \"Ninjitsu Art\" support. When you acquire this relic: Add 1 random card from this pool to your card pool.",
   "kind": "exact",
   "ctx": "Balance picks (2026-11-16)"
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Guardian\" monsters and their dedicated equipment. When acquired, add 1 random card from this pool to your card pool.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Guardian\" monsters and their dedicated equipment. When you acquire this relic: Add 1 random card from this pool to your card pool.",
   "kind": "exact",
   "ctx": "Balance picks (2026-11-16)"
  },
@@ -24757,7 +24751,7 @@
  },
  {
   "group": "relic",
-  "en": "During your Standby Phase, place up to 2 Spell Counters on cards you control that can hold them. Monsters you control gain 200 ATK for each Spell Counter on your field.",
+  "en": "During your Standby Phase: Place up to 2 Spell Counters on cards you control that can hold them. Monsters you control gain 200 ATK for each Spell Counter on your field.",
   "kind": "exact",
   "ctx": "relic added after the Nov 17 translation pass (prompt audit 2026-11-18)"
  },
@@ -24799,7 +24793,7 @@
  },
  {
   "group": "relic",
-  "en": "At the start of your Standby Phase, inflict 500 damage to your opponent. Each time you inflict effect damage to your opponent from another source, inflict 500 additional damage. This bonus applies once per originating damage event. Damage caused by this relic cannot trigger the bonus.",
+  "en": "At the start of your Standby Phase: Inflict 500 damage to your opponent. Each time you inflict effect damage to your opponent from another source, inflict 500 additional damage. This bonus applies once per originating damage event. Damage caused by this relic cannot trigger the bonus.",
   "kind": "exact",
   "ctx": "relic added after the Nov 17 translation pass (prompt audit 2026-11-18)"
  },
@@ -25603,7 +25597,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, if you Normal or Special Summon a \"Dark Magician\" monster: You can add 1 \"Dark Magician\" monster or card that mentions it in its card text from your Deck to your hand.",
+  "en": "Once per turn, if you Normal or Special Summon a \"Dark Magician\" monster: You can add 1 \"Dark Magician\" monster, or 1 card that mentions \"Dark Magician\", from your Deck to your hand.",
   "kind": "exact",
   "ctx": "Magician's Bond text, 2026-11-20"
  },
@@ -25627,7 +25621,7 @@
  },
  {
   "group": "relic",
-  "en": "Zombie monsters you control gain 1,200 ATK. Once per turn, at the start of your Standby Phase, if you have a free Monster Zone, Special Summon 1 random Zombie monster from your GY in Attack Position. Once per turn, if a Zombie monster you control is destroyed by battle, Special Summon it from your GY at the end of the Battle Phase. All LP you gain are halved.",
+  "en": "Zombie monsters you control gain 1200 ATK. Once per turn, at the start of your Standby Phase, if you have a free Monster Zone: Special Summon 1 random Zombie monster from your GY in Attack Position. Once per turn, if a Zombie monster you control is destroyed by battle: Special Summon it from your GY at the end of the Battle Phase. All LP you gain are halved.",
   "kind": "exact",
   "ctx": "relic effect (undying_legion)"
  },
@@ -26305,7 +26299,7 @@
  },
  {
   "group": "ui",
-  "en": "At the start of each Duel, select 1 Type and 1 Attribute. All of both players' monsters everywhere become the selected Type and Attribute. Monsters you control gain 100 ATK for every face-up monster on the field with the selected Type and Attribute.",
+  "en": "At the start of each Duel: Select 1 Type and 1 Attribute. All of both players' monsters everywhere become the selected Type and Attribute. Monsters you control gain 100 ATK for every face-up monster on the field with the selected Type and Attribute.",
   "kind": "exact",
   "ctx": "relic_fusions.py"
  },
@@ -26449,7 +26443,7 @@
  },
  {
   "group": "relic",
-  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Destiny Board\", \"Spirit Message\" cards, or \"Final Countdown\". When acquired, add 1 random card from this pool to your card pool. \"Destiny Board\" and \"Spirit Message\" cards your card pool is missing come first.",
+  "en": "Every shop and reroll offers 1 additional random card from this pool: \"Destiny Board\", \"Spirit Message\" cards, or \"Final Countdown\". When you acquire this relic: Add 1 random card from this pool to your card pool. \"Destiny Board\" and \"Spirit Message\" cards your card pool is missing come first.",
   "kind": "exact",
   "ctx": "relic effect (destiny_hourglass)"
  },
@@ -26527,7 +26521,7 @@
  },
  {
   "group": "ui",
-  "en": "All your monsters are treated as having every Type and Attribute. Monsters you control gain 300 ATK for each monster on the field. At the start of each Duel, select 1 Type and 1 Attribute. All of your opponent's monsters everywhere become the selected Type and Attribute.",
+  "en": "All your monsters are treated as having every Type and Attribute. Monsters you control gain 300 ATK for each monster on the field. At the start of each Duel: Select 1 Type and 1 Attribute. All of your opponent's monsters everywhere become the selected Type and Attribute.",
   "kind": "exact",
   "ctx": "relic_fusions.py"
  },
@@ -26557,7 +26551,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, during your Standby Phase, if you control a face-up Divine-Beast monster: Gain 1,000 LP for each face-up Divine-Beast monster you control.",
+  "en": "Once per turn, during your Standby Phase, if you control a face-up Divine-Beast monster: Gain 1000 LP for each face-up Divine-Beast monster you control.",
   "kind": "exact",
   "ctx": "relic effect (desert_sunlight)"
  },
@@ -26617,7 +26611,7 @@
  },
  {
   "group": "relic",
-  "en": "Divine-Beast monsters you control gain 1,500 ATK and cannot be destroyed by card effects. Once per turn, during your Standby Phase, if you control a face-up Divine-Beast monster: Gain 1,000 LP for each face-up Divine-Beast monster you control.",
+  "en": "Divine-Beast monsters you control gain 1500 ATK and cannot be destroyed by card effects. Once per turn, during your Standby Phase, if you control a face-up Divine-Beast monster: Gain 1000 LP for each face-up Divine-Beast monster you control.",
   "kind": "exact",
   "ctx": "relic effect (sun_gods_ascension)"
  },
@@ -26689,7 +26683,7 @@
  },
  {
   "group": "relic",
-  "en": "At the start of each Duel, shuffle 1 \"Parasite Paracide\" from outside the Duel into your opponent's Deck face-up.",
+  "en": "At the start of each Duel: Shuffle 1 \"Parasite Paracide\" from outside the Duel into your opponent's Deck face-up.",
   "kind": "exact",
   "ctx": "relic effect (parasite_infestation)"
  },
@@ -29629,7 +29623,7 @@
  },
  {
   "group": "relic",
-  "en": "At the start of each Duel, draw 6 cards, then discard 5 cards.",
+  "en": "At the start of each Duel: Draw 6 cards, then discard 5 cards.",
   "kind": "exact",
   "ctx": "relic effect (grimoire_of_greed)"
  },
@@ -29701,7 +29695,7 @@
  },
  {
   "group": "relic",
-  "en": "If you win the Duel, earn a random 20–100 additional coins for each 1,000 damage the final blow dealt beyond your opponent's remaining LP.",
+  "en": "If you win the Duel, earn a random 20–100 additional coins for each 1000 damage the final blow dealt beyond your opponent's remaining LP.",
   "kind": "exact",
   "ctx": "relic effect (overkill_streak)"
  },
@@ -29737,7 +29731,7 @@
  },
  {
   "group": "relic",
-  "en": "Defense Position monsters you control can attack, using their DEF for damage calculation. You can Normal Summon monsters in face-up Defense Position. Monsters you control gain 600 DEF. During your End Phase, gain LP equal to half the battle damage you inflicted to your opponent this turn.",
+  "en": "Defense Position monsters you control can attack, using their DEF for damage calculation. You can Normal Summon monsters in face-up Defense Position. Monsters you control gain 600 DEF. During your End Phase: Gain LP equal to half the battle damage you inflicted to your opponent this turn.",
   "kind": "exact",
   "ctx": "relic effect (labyrinth_bastion)"
  },
@@ -32269,13 +32263,13 @@
  },
  {
   "group": "curse",
-  "en": "At the start of the Duel, shuffle 5 random cards from the Stinkers pack into your Deck. They are only in your Deck for this Duel.",
+  "en": "At the start of the Duel: Shuffle 5 random cards from the Stinkers pack into your Deck. They are only in your Deck for this Duel.",
   "kind": "exact",
   "ctx": "boss curse text added 2026-12-08"
  },
  {
   "group": "curse",
-  "en": "At the start of the Duel, shuffle 10 random cards from the Stinkers pack into your Deck. They are only in your Deck for this Duel.",
+  "en": "At the start of the Duel: Shuffle 10 random cards from the Stinkers pack into your Deck. They are only in your Deck for this Duel.",
   "kind": "exact",
   "ctx": "boss curse text added 2026-12-08"
  },
@@ -32359,7 +32353,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per Duel, if a Fiend monster you control is destroyed and sent to your GY: You can add 1 Fiend monster with 1,500 or less ATK from your Deck to your hand.",
+  "en": "Once per Duel, if a Fiend monster you control is destroyed and sent to your GY: You can add 1 Fiend monster with 1500 or less ATK from your Deck to your hand.",
   "kind": "exact",
   "ctx": "relic effect (infernal_recruiter)"
  },
@@ -32443,7 +32437,7 @@
  },
  {
   "group": "relic",
-  "en": "Fiend monsters you control gain 600 ATK. Each time you pay LP or take effect damage, Fiend monsters you control gain 300 ATK. Once per turn, if a Fiend monster is sent to your GY: You can Special Summon 1 Fiend monster with 1,500 or less ATK from your Deck.",
+  "en": "Fiend monsters you control gain 600 ATK. Each time you pay LP or take effect damage, Fiend monsters you control gain 300 ATK. Once per turn, if a Fiend monster is sent to your GY: You can Special Summon 1 Fiend monster with 1500 or less ATK from your Deck.",
   "kind": "exact",
   "ctx": "relic effect (dark_rulers_court)"
  },
@@ -32503,7 +32497,7 @@
  },
  {
   "group": "relic",
-  "en": "FIRE monsters you control gain 400 ATK/DEF. Each time a FIRE monster you control is destroyed and sent to your GY: Inflict 1,000 damage to your opponent. Once per turn, if a FIRE monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to half that monster's original ATK.",
+  "en": "FIRE monsters you control gain 400 ATK/DEF. Each time a FIRE monster you control is destroyed and sent to your GY: Inflict 1000 damage to your opponent. Once per turn, if a FIRE monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to half that monster's original ATK.",
   "kind": "exact",
   "ctx": "relic effect (inferno_crown)"
  },
@@ -32551,7 +32545,7 @@
  },
  {
   "group": "relic",
-  "en": "Pyro monsters you control gain 600 ATK. FIRE monsters you control gain 200 ATK/DEF. Each time a Pyro monster you control destroys an opponent's monster by battle: Inflict 1,000 damage to your opponent.",
+  "en": "Pyro monsters you control gain 600 ATK. FIRE monsters you control gain 200 ATK/DEF. Each time a Pyro monster you control destroys an opponent's monster by battle: Inflict 1000 damage to your opponent.",
   "kind": "exact",
   "ctx": "relic effect (wildfire)"
  },
@@ -32923,7 +32917,7 @@
  },
  {
   "group": "relic",
-  "en": "At the start of your opponent's End Phase, they send the top 2 cards of their Deck to the GY. At the start of your End Phase, send the top 2 cards of your Deck to the GY.",
+  "en": "At the start of your opponent's End Phase: They send the top 2 cards of their Deck to the GY. At the start of your End Phase: Send the top 2 cards of your Deck to the GY.",
   "kind": "exact",
   "ctx": "relic effect (cursed_sands_of_time)"
  },
@@ -32947,7 +32941,7 @@
  },
  {
   "group": "relic",
-  "en": "Each time you gain LP, monsters you control gain ATK/DEF equal to half the LP you gained. Each time you lose LP, monsters you control lose ATK/DEF equal to half the LP you lost. At the start of your End Phase, take 500 damage.",
+  "en": "Each time you gain LP, monsters you control gain ATK/DEF equal to half the LP you gained. Each time you lose LP, monsters you control lose ATK/DEF equal to half the LP you lost. At the start of your End Phase: You take 500 damage.",
   "kind": "exact",
   "ctx": "relic effect (cursed_heartstrings)"
  },
@@ -33703,7 +33697,7 @@
  },
  {
   "group": "relic",
-  "en": "At the start of your opponent's Standby Phase, inflict 300 damage to them. Each time this effect inflicts damage, the damage it inflicts during this Duel increases by 100. Once per turn, the first time you would take effect damage, you take no damage instead, and the next damage this effect inflicts is increased by that amount.",
+  "en": "At the start of your opponent's Standby Phase: Inflict 300 damage to them. Each time this effect inflicts damage, the damage it inflicts during this Duel increases by 100. Once per turn, the first time you would take effect damage, you take no damage instead, and the next damage this effect inflicts is increased by that amount.",
   "kind": "exact",
   "ctx": "relic effect (doomsday_clock)"
  },
@@ -33727,7 +33721,7 @@
  },
  {
   "group": "relic",
-  "en": "Your opponent cannot take control of monsters you control. Once per Duel, negate your opponent's first Spell, Trap, or monster effect activation that can be negated; for the rest of the Duel, your opponent cannot activate cards or effects with that card's name. If curses are active, 2 random curses are disabled until the end of the Duel.",
+  "en": "Your opponent cannot take control of monsters you control. Once per Duel, the first time your opponent activates a Spell, Trap, or monster effect that can be negated: Negate that activation, and for the rest of the Duel, your opponent cannot activate cards or effects with that card's name. If curses are active, 2 random curses are disabled until the end of the Duel.",
   "kind": "exact",
   "ctx": "relic effect (royal_guard)"
  },
@@ -33739,7 +33733,7 @@
  },
  {
   "group": "relic",
-  "en": "Before each Duel, choose 1 other relic you own, except \"Blank Relic\"; copy its effects during that Duel. Once per turn, when your opponent Normal or Special Summons a face-up monster: You can Special Summon 1 copy of that monster from outside the Duel to your field, ignoring its Summoning conditions.",
+  "en": "Before each Duel: Choose 1 other relic you own, except \"Blank Relic\"; copy its effects during that Duel. Once per turn, when your opponent Normal or Special Summons a face-up monster: You can Special Summon 1 copy of that monster from outside the Duel to your field, ignoring its Summoning conditions.",
   "kind": "exact",
   "ctx": "relic effect (copycat_mirror)"
  },
@@ -33775,7 +33769,7 @@
  },
  {
   "group": "relic",
-  "en": "Both players start each Duel with exactly 2,000 LP; boss and challenge level LP changes do not apply. If you win a Duel, triple its victory coins (x6 if you win by turn 6).",
+  "en": "Both players start each Duel with exactly 2000 LP; boss and challenge level LP changes do not apply. If you win a Duel, triple its victory coins (x6 if you win by turn 6).",
   "kind": "exact",
   "ctx": "relic effect (sudden_death)"
  },
@@ -34831,7 +34825,7 @@
  },
  {
   "group": "relic",
-  "en": "Fusion Monsters you control gain 500 ATK. Any monster can be used as any Fusion Material for your Fusion Summons. During your Standby Phase, if you control no monsters, Special Summon 1 monster from your Fusion Deck.",
+  "en": "Fusion Monsters you control gain 500 ATK. Any monster can be used as any Fusion Material for your Fusion Summons. During your Standby Phase, if you control no monsters: Special Summon 1 monster from your Extra Deck.",
   "kind": "exact",
   "ctx": "relic effect (fusion_gate)"
  },
@@ -36811,12 +36805,6 @@
  },
  {
   "group": "relic",
-  "en": "Once per Duel, during either player's Standby Phase, if you have \"Umi\" or \"A Legendary Ocean\" in your Deck: Place 1 of them face-up in your Field Zone. Field Spells you control cannot be destroyed by card effects. Aqua, Fish, and Sea Serpent monsters you control gain 600 ATK.",
-  "kind": "exact",
-  "ctx": "relic effect (ocean_dominion)"
- },
- {
-  "group": "relic",
   "en": "Once per Duel, during either player's Standby Phase, if you have \"The Sanctuary in the Sky\" in your Deck: Place it face-up in your Field Zone. Each time you gain LP: Inflict damage to your opponent equal to the LP you gained, and Fairy monsters you control gain ATK equal to the LP you gained until the end of this turn. Once per turn, while \"The Sanctuary in the Sky\" is face-up on the field: You can Tribute 1 Fairy monster; Special Summon 1 Level 7 or higher Fairy monster from your hand or Deck, ignoring its Summoning conditions.",
   "kind": "exact",
   "ctx": "relic effect (heavenly_court)"
@@ -36829,19 +36817,7 @@
  },
  {
   "group": "relic",
-  "en": "Add up to 3 random \"Harpie Lady\" from your Deck to your starting hand. Once per Duel, during either player's Standby Phase, if you have \"Harpie's Pet Dragon\" in your Deck: Special Summon it in Attack Position. Your \"Harpie\" monsters gain 800 ATK. The first time each turn that one or more of your \"Harpie\" monsters would be destroyed by battle or card effect, they are not destroyed.",
-  "kind": "exact",
-  "ctx": "relic effect (harpie_nest)"
- },
- {
-  "group": "relic",
-  "en": "Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. Once per Duel, during either player's Standby Phase, if you have a \"Blue-Eyes\" monster in your Deck: Special Summon 1 in Attack Position, then add 1 card that mentions \"Blue-Eyes White Dragon\" from your Deck to your hand. Once per turn, when a \"Blue-Eyes\" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck, or Extra Deck, ignoring its Summoning conditions.",
-  "kind": "exact",
-  "ctx": "relic effect (my_pride_and_soul)"
- },
- {
-  "group": "relic",
-  "en": "Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. Once per Duel, during either player's Standby Phase, if you have a \"Blue-Eyes\" monster in your Deck: Special Summon 1 in Attack Position, then add 1 card that mentions \"Blue-Eyes White Dragon\" from your Deck to your hand. Once per turn, when a \"Blue-Eyes\" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck, or Extra Deck, ignoring its Summoning conditions.",
+  "en": "Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. Once per Duel, during either player's Standby Phase, if you have a \"Blue-Eyes\" monster in your Deck: Special Summon 1 of them in Attack Position, then add 1 card that mentions \"Blue-Eyes White Dragon\" from your Deck to your hand. Once per turn, when a \"Blue-Eyes\" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck, or Extra Deck, ignoring its Summoning conditions.",
   "kind": "exact",
   "ctx": "relic effect (my_pride_and_soul)"
  },
@@ -37105,7 +37081,7 @@
  },
  {
   "group": "relic",
-  "en": "When acquired, add 1 \"Final Countdown\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Final Countdown\" in your Deck: Add it to your hand.",
+  "en": "When you acquire this relic: Add 1 \"Final Countdown\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Final Countdown\" in your Deck: Add it to your hand.",
   "kind": "exact",
   "ctx": "relic effect (final_hour)"
  },
@@ -37129,7 +37105,7 @@
  },
  {
   "group": "relic",
-  "en": "When acquired, add 1 \"Level Up!\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Level Up!\" in your Deck: Add it to your hand.",
+  "en": "When you acquire this relic: Add 1 \"Level Up!\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Level Up!\" in your Deck: Add it to your hand.",
   "kind": "exact",
   "ctx": "relic effect (level_up_relic)"
  },
@@ -37147,7 +37123,7 @@
  },
  {
   "group": "relic",
-  "en": "When acquired, add 1 \"Stronghold the Moving Fortress\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Stronghold the Moving Fortress\" in your Deck: Add it to your hand.",
+  "en": "When you acquire this relic: Add 1 \"Stronghold the Moving Fortress\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Stronghold the Moving Fortress\" in your Deck: Add it to your hand.",
   "kind": "exact",
   "ctx": "relic effect (gadget_stronghold)"
  },
@@ -37183,7 +37159,7 @@
  },
  {
   "group": "relic",
-  "en": "When acquired, add 1 \"Metalmorph\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Metalmorph\" in your Deck: Add it to your hand.",
+  "en": "When you acquire this relic: Add 1 \"Metalmorph\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Metalmorph\" in your Deck: Add it to your hand.",
   "kind": "exact",
   "ctx": "relic effect (metal_coating)"
  },
@@ -37195,25 +37171,25 @@
  },
  {
   "group": "relic",
-  "en": "When acquired, add 1 \"Necrovalley\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Necrovalley\" in your Deck: Add it to your hand. Your \"Gravekeeper's\" monsters gain 800 ATK/DEF. Your Field Spell cannot be destroyed.",
+  "en": "When you acquire this relic: Add 1 \"Necrovalley\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Necrovalley\" in your Deck: Add it to your hand. Your \"Gravekeeper's\" monsters gain 800 ATK/DEF. Your Field Spell cannot be destroyed.",
   "kind": "exact",
   "ctx": "relic effect (necrovalley_throne)"
  },
  {
   "group": "relic",
-  "en": "When acquired, add 1 \"Ninjitsu Art of Transformation\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Ninjitsu Art of Transformation\" in your Deck: Add it to your hand. \"Ninja\" monsters you control gain 500 ATK/DEF. If a \"Ninja\" monster you control is destroyed by a card effect: Special Summon 1 \"Ninja\" monster with a different name from your hand or GY in face-down Defense Position.",
+  "en": "When you acquire this relic: Add 1 \"Ninjitsu Art of Transformation\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Ninjitsu Art of Transformation\" in your Deck: Add it to your hand. \"Ninja\" monsters you control gain 500 ATK/DEF. If a \"Ninja\" monster you control is destroyed by a card effect: Special Summon 1 \"Ninja\" monster with a different name from your hand or GY in face-down Defense Position.",
   "kind": "exact",
   "ctx": "relic effect (grandmasters_scroll)"
  },
  {
   "group": "relic",
-  "en": "When acquired, add each \"Destiny Board\" and \"Spirit Message\" card your card pool is missing to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Destiny Board\" in your Deck: Add it to your hand. \"Destiny Board\" and \"Spirit Message\" cards you control cannot be targeted by card effects.",
+  "en": "When you acquire this relic: Add each \"Destiny Board\" and \"Spirit Message\" card your card pool is missing to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Destiny Board\" in your Deck: Add it to your hand. \"Destiny Board\" and \"Spirit Message\" cards you control cannot be targeted by card effects.",
   "kind": "exact",
   "ctx": "relic effect (final_message)"
  },
  {
   "group": "relic",
-  "en": "Once per Duel, during either player's Standby Phase, if you have a Trap Monster card in your Deck: Add 1 of them to your hand at random. Trap Monsters you control gain 600 ATK/DEF and cannot be destroyed by your opponent's Spell/Trap effects. The first time each Duel you Special Summon a Trap Monster, you can Set a different Trap Monster directly from your Deck.",
+  "en": "Once per Duel, during either player's Standby Phase, if you have a Trap Monster card in your Deck: Add 1 of them to your hand at random. Trap Monsters you control gain 600 ATK/DEF and cannot be destroyed by your opponent's Spell/Trap effects. The first time each Duel you Special Summon a Trap Monster: You can Set a different Trap Monster directly from your Deck.",
   "kind": "exact",
   "ctx": "relic effect (living_traps)"
  },
@@ -37237,13 +37213,13 @@
  },
  {
   "group": "relic",
-  "en": "When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand. Your starting hand is 3 cards smaller.",
+  "en": "When you acquire this relic: Choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand. Your starting hand is 3 cards smaller.",
   "kind": "exact",
   "ctx": "relic effect (cursed_set_it_up)"
  },
  {
   "group": "relic",
-  "en": "When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand.",
+  "en": "When you acquire this relic: Choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand.",
   "kind": "exact",
   "ctx": "relic effect (cursed_set_it_up upside)"
  },

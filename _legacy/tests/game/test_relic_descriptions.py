@@ -10,7 +10,7 @@ for key,row in content.ARTIFACTS.items():
  assert web['artifacts'][key]==list(row),key+' stale UI description'
  assert all(web['artifactInfo'][key].get(k)==v for k,v in info.items() if k!='art'),key+' stale effect metadata'
  if info['effect']=='atk':
-  assert f"{info['amount']:,} ATK" in text,key
+  assert f"{info['amount']} ATK" in text,key
   for kind in info['filter'].split('/'):
    assert kind in text,key
   if info['filter'] in ('Warrior','Beast'):assert 'Beast-Warrior' in text,key

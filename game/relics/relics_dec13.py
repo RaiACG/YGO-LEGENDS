@@ -13,7 +13,7 @@ FUSED = [
     (
         "grandmasters_scroll",
         "Grandmaster's Scroll",
-        'When acquired, add 1 "Ninjitsu Art of Transformation" to your card pool. Once per Duel, during either player\'s Standby Phase, if you have "Ninjitsu Art of Transformation" in your Deck: Add it to your hand. "Ninja" monsters you control gain 500 ATK/DEF. If a "Ninja" monster you control is destroyed by a card effect: Special Summon 1 "Ninja" monster with a different name from your hand or GY in face-down Defense Position.',
+        'When you acquire this relic: Add 1 "Ninjitsu Art of Transformation" to your card pool. Once per Duel, during either player\'s Standby Phase, if you have "Ninjitsu Art of Transformation" in your Deck: Add it to your hand. "Ninja" monsters you control gain 500 ATK/DEF. If a "Ninja" monster you control is destroyed by a card effect: Special Summon 1 "Ninja" monster with a different name from your hand or GY in face-down Defense Position.',
         "Ninja Grandmaster Sasuke",
         ("ninja_scroll", "substitution_jutsu"),
     ),

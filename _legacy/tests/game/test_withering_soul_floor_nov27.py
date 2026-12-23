@@ -20,8 +20,8 @@ for n,want in ((1,6000),(2,4000),(3,2000),(4,1000),(8,1000)):same(drained(2,n,80
 same(drained(4,4,4000),1000,'LVL 4 (4000 LP start), 4 copies')
 same(drained(2,4,500),500,'LP already under the floor stay put')
 same(drained(0,0,8000),8000,'no curse, no change')
-same(cl.curse_description({'challenge_level':2},'drain',''),'Start this duel with 2000 fewer LP, minimum 1000.','LVL 2 text')
-same(content.CURSES['drain'][1],'Start this boss duel with 1000 fewer LP, minimum 2000.','LVL 0 text')
+same(cl.curse_description({'challenge_level':2},'drain',''),'You start this Duel with 2000 fewer LP (min. 1000).','LVL 2 text')
+same(content.CURSES['drain'][1],'You start this Duel with 1000 fewer LP (min. 2000).','LVL 0 text')
 
 # Real duel preparation: a loop boss with 4 copies (3 per loop + the round's 1).
 def start_lp(level,lp,copies,artifacts=(),boss=True):
