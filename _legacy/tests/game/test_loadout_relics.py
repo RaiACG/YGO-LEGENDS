@@ -20,33 +20,15 @@ for k,v in data.items():
  # Never the loadout's own starting relic.
  i,variant=map(int,k.split(':'));own=CHARACTERS[i].get('starting_relic') if not variant else (CHARACTERS[i].get('alternate') or {}).get('starting_relic')
  assert own not in v,(k,own)
-# Every offerable shop relic (regular: not fused, shadow or retired) is in a loadout list, or here with the reason (2026-12-12).
-DRAFT_STARTERS='Draft starter relic: draft-starters.js shows it to players, so it is never a hidden loadout relic'
-EXCEPTIONS={
- # Shop relics weigh x2 in every offer and skip the loadout boost (archetype_relics.SHOP_RELICS).
- **{k:'shop relic, always x2' for k in ('map','receipt','stamp','faulty_printer','morphing_jar_2','duelist_catalogue','relic_picker','card_picker')},
- # Draft "Starter relics" replacements and Fortune's Favorite's random pool (test_draft_starter_relics_dec1.mjs).
- **{k:DRAFT_STARTERS for k in ('pendulum','menagerie','kindred_bond','village_banner','solo','desperate','stand_tall','fire_extinguisher',
-  'sacrifice_the_weak','token_defender','sealed_fate','toon_premiere','swordsman_oath','traps_no_more','echo_glass','sun_judgment')},
- # Only the loadout they start with plays their cards.
- 'wing':'Harpie Storm starts with it; no other Winged Beast loadout','pollinator':'Overgrown Garden starts with it; no other Plant loadout',
- 'ninja_scroll':'Hidden Blade starts with it; no other Ninja loadout','mimicry':'Cold-Blooded Survivors starts with it; no other Reptile loadout',
- 'ojama_gang':'no loadout plays Ojamas','name_changer':'choice relic: it picks any archetype',
- # Help every Deck alike: a loadout boost would only move their base odds.
- **{k:'generic relic, no Deck or theme' for k in ('ankh','seal','bandage','last_word','golden_sleeve','spells_no_more','phoenix_rebirth',
-  'champion_trophy','rulebook','blank_relic','solemn_relic','cyber_jar','second_wind','battle_proficiency','straw_doll','almighty',
-  'mind_reader','tactical_espionage','typhoon','broken_limiter','protection_charm','loyalty')},
-}
+# Every offerable shop relic (regular: not fused, shadow or retired) is in at least one loadout list (user, 2026-12-23: no
+# exceptions any more; the lists have been public since 2026-12-19, so Draft starter relics may be on them too). Shop relics
+# (archetype_relics.SHOP_RELICS) stay x2 everywhere, so their place on a list changes nothing.
+EXCEPTIONS={}
 listed=set().union(*map(set,data.values()))
 offerable=[k for k in ARTIFACTS if k not in relic_fusions.KEYS and k not in RETIRED_ARTIFACTS and k not in cursed_relics.approved() and not k.startswith('cursed_')]
 assert not [k for k in offerable if k not in listed and k not in EXCEPTIONS],[k for k in offerable if k not in listed and k not in EXCEPTIONS]
 assert not listed&set(EXCEPTIONS),listed&set(EXCEPTIONS)
 assert set(EXCEPTIONS)<=set(offerable),set(EXCEPTIONS)-set(offerable)
-assert {k for k,why in EXCEPTIONS.items() if why=='shop relic, always x2'}<=a.SHOP_RELICS
-starters=(ROOT/'android/web/draft-starters.js').read_text(encoding='utf8')
-pool=re.search(r"STARTER_RANDOM_POOL=\[([^\]]*)\]",starters).group(1)
-shown=set(re.findall(r"'([a-z_0-9]+)'",pool))|set(re.findall(r"^ '\d+:\d+':\['([a-z_0-9]+)'",starters,re.M))
-assert shown and not shown&listed,shown&listed
 # Yami Yugi standard: Tribute Power with no high-Level cards in the Deck still counts x2 (not x0.4); a matching one doubles.
 run=g.new_run(0,random.Random(1));g.auto_deck(run)
 w=a.offer_weights(['tribute','fang','urn'],dict(run,pool=[g.BY_NAME['Celtic Guardian']['id']]*20,selected=list(range(20))))
