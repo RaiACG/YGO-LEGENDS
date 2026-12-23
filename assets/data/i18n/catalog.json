@@ -37330,5 +37330,113 @@
   "en": "Choose materials. Required total: {0}{1}.",
   "kind": "pattern",
   "ctx": "Dec 23b: Ritual material window, names the zones the materials can come from"
+ },
+ {
+  "group": "ui",
+  "en": "Save Replays on This Device",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "Keeps your last 100 duels for Run History and uploading. Off, new duels are not saved; the ones already saved stay.",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "Replays are kept in the game's own storage on this device (the browser's site data on the web, the app's data in the apps), not as files you can open. Clearing the game's data deletes them. They are only uploaded when you press Upload Replays or send a flag.",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "Your save could not be read",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "The saved progress on this device is damaged, so the game cannot load it. Nothing has been deleted.",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "Restore your save",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "If a damaged save stops the game from starting, you can replace it here.",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "A copy of the save on this device is kept, so you can still send it to us.",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "A copy of the save on this device could not be kept. Take it with you before you replace it.",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "Restore my cloud save",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "Copy the damaged save",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "Download the damaged save",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "Start with a new save",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "The damaged save could not be copied and will be replaced. Start with a new save anyway?",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "Cloud save is on. Once the new save makes progress, it replaces your cloud save. To keep your cloud progress, choose Restore my cloud save instead. Start with a new save?",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "You started with a new save. A copy of the damaged save is kept on this device: Settings › Saved Data › Other recovery options.",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "A damaged save is kept on this device.",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "No damaged save is kept on this device.",
+  "kind": "exact",
+  "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
  }
 ]

@@ -125,8 +125,24 @@ export async function replayRows() {
 }
 // meta links a duel to its run for Run History playback; it stays on this device and is never uploaded.
 // Mods on (2026-12-01): duels are kept for Run History and the viewer, marked modded, and never uploaded.
+// Dec 23b (itch.io, Fumiri): Settings › Replays & Stats can turn off keeping duels on this device. Off, new duels are not
+// written (a flag still sends the duel it was made in, from memory); replays already kept stay as they are.
+export const LOCAL_REPLAYS_OFF = "ygo-local-replays-off";
+export function localReplaysOn(storage = globalThis.localStorage) {
+  try {
+    return storage?.getItem(LOCAL_REPLAYS_OFF) !== "1";
+  } catch {
+    return true;
+  }
+}
+export function setLocalReplays(on, storage = globalThis.localStorage) {
+  try {
+    if (on) storage.removeItem(LOCAL_REPLAYS_OFF);
+    else storage.setItem(LOCAL_REPLAYS_OFF, "1");
+  } catch {}
+}
 export function storeReplay(record) {
-  if (!globalThis.indexedDB) return Promise.resolve();
+  if (!globalThis.indexedDB || !localReplaysOn()) return Promise.resolve();
   const copy = clone(record),
     { meta, ...body } = copy;
   const task = saveQueue.then(async () => {

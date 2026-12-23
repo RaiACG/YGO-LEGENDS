@@ -237,6 +237,13 @@ import {
 import { createStorageWatch } from "./src/core/storage-watch.js";
 import { readSaveFiles } from "./src/core/save-files.js";
 import {
+  keepDamagedCopy,
+  damagedCopies,
+  damagedCopyKept,
+  downloadText,
+  saveRescueMarkup,
+} from "./src/core/save-rescue.js"; // Dec 23b
+import {
   startRunPlaytime,
   runPlayId,
   pendingRunSeconds,
@@ -616,6 +623,8 @@ import {
   sendUnsentFlags,
   runReplayIndex,
   loadReplay,
+  localReplaysOn, // Dec 23b
+  setLocalReplays,
 } from "./src/replays/replays.js";
 import {
   SLOW_MS,
@@ -1391,6 +1400,9 @@ const RUN_SET_ASIDE =
   "Your run in progress could not be read after an interrupted save, so it was set aside. Your profile, unlocks and collection are safe.";
 const SAVE_FROM_COPY =
   "Your latest save could not be read, so the last good copy kept on this device was loaded.";
+// Dec 23b: the player chose "Start with a new save" on the unreadable-save screen (saveRescue).
+const SAVE_FRESH =
+  "You started with a new save. A copy of the damaged save is kept on this device: Settings › Saved Data › Other recovery options.";
 const storageWatch = createStorageWatch({
   save: () =>
     modSave.active() || window.ShadowNative
@@ -7990,6 +8002,8 @@ document.addEventListener("change", async (e) => {
 
 document.addEventListener("change", (e) => {
   if (e.target.matches("[data-usage-stats]")) setStatsEnabled(e.target.checked);
+  if (e.target.matches("[data-local-replays]"))
+    setLocalReplays(e.target.checked); // Dec 23b
 });
 
 document.addEventListener("change", async (e) => {
@@ -8047,9 +8061,9 @@ function renderSettings() {
     // Language: the title screen's flag button and picker (user, 2026-11-08).
     display: `<h2>Display</h2><div class="set-row settings-language"><span class="set-text"><b>Language</b></span><button class="settings-language-button" data-do="language" aria-label="Language" title="Language">${flagSvg(currentLanguage())}<span>${esc(LANGUAGES.find(([code]) => code === currentLanguage())?.[1] || "English")}</span></button></div>${dualScreenSetting()}${displaySettings()}${duelBackgroundSetting()}${window.ShadowNative ? "" : settingToggle("Preload Game Assets", "Loads music and artwork at startup.", "data-preload-visuals", preloadVisualPreference() === "all")}`,
     // Saved Data lives in the Devices & App tab (2026-11-06).
-    saves: `<h3 class="saved-data-head">Saved Data</h3><p class="muted">Your progress is always saved on this device, and updating the app keeps it.</p><div class="set-group">${cloudSettingsMarkup({ enabled: deviceBackup.isEnabled(), ...deviceBackup.status() }, btn, esc)}</div><details class="set-group"><summary>Other recovery options</summary><label class="set-file">Import a save file <input id="device-recovery-file" type="file" accept=".json,application/json"></label><p class="muted">A save backup exported from the browser version, or a recovery file from the admin.</p></details><details class="set-group settings-danger"><summary>Reset Progress</summary><p>Remove all saved progress on this device.</p>${btn("Delete All Progress", "reset-progress", "", "danger")}${deviceBackup.status().code ? `<p>Remove your cloud save from the server. Progress on this device stays.</p>${btn("Delete My Cloud Save", "cloud-delete", "", "danger")}` : ""}</details>`,
+    saves: `<h3 class="saved-data-head">Saved Data</h3><p class="muted">Your progress is always saved on this device, and updating the app keeps it.</p><div class="set-group">${cloudSettingsMarkup({ enabled: deviceBackup.isEnabled(), ...deviceBackup.status() }, btn, esc)}</div><details class="set-group"><summary>Other recovery options</summary><label class="set-file">Import a save file <input id="device-recovery-file" type="file" accept=".json,application/json"></label><p class="muted">A save backup exported from the browser version, or a recovery file from the admin.</p>${damagedCopyKept() ? `<p class="muted">A damaged save is kept on this device.</p><div class="settings-actions"><button type="button" data-damaged-save>${window.ShadowNative ? "Copy the damaged save" : "Download the damaged save"}</button></div>` : ""}</details><details class="set-group settings-danger"><summary>Reset Progress</summary><p>Remove all saved progress on this device.</p>${btn("Delete All Progress", "reset-progress", "", "danger")}${deviceBackup.status().code ? `<p>Remove your cloud save from the server. Progress on this device stays.</p>${btn("Delete My Cloud Save", "cloud-delete", "", "danger")}` : ""}</details>`,
     devices: `<h2>Devices &amp; App</h2><p class="muted">Link Devices shares unlocks, achievements, card sleeves and challenge levels between your devices.</p><div class="settings-actions">${window.ShadowNative?.openUpdate ? btn("Check for Updates", "android-update") : window.ShadowDesktop?.checkForUpdates ? btn("Check for Updates", "desktop-update") : ""}${btn("Link Devices", "device-sync-open")}</div>${dataFolderSection()}`,
-    replays: `<h2>Replays &amp; Stats</h2><div class="set-row"><span class="set-text"><b>Duel Replays</b><small>Your last 100 duels. Uploading them helps improve the CPU; no account details are sent.</small></span>${btn("Upload Replays", "upload-replays")}</div><p id="replay-status" role="status" aria-live="polite"></p>${settingToggle("Share Global Statistics", "Anonymous totals only.", "data-usage-stats", statsEnabled())}`,
+    replays: `<h2>Replays &amp; Stats</h2><div class="set-row"><span class="set-text"><b>Duel Replays</b><small>Your last 100 duels. Uploading them helps improve the CPU; no account details are sent.</small></span>${btn("Upload Replays", "upload-replays")}</div><p id="replay-status" role="status" aria-live="polite"></p>${settingToggle("Save Replays on This Device", "Keeps your last 100 duels for Run History and uploading. Off, new duels are not saved; the ones already saved stay.", "data-local-replays", localReplaysOn())}<p class="muted">${esc("Replays are kept in the game's own storage on this device (the browser's site data on the web, the app's data in the apps), not as files you can open. Clearing the game's data deletes them. They are only uploaded when you press Upload Replays or send a flag.")}</p>${settingToggle("Share Global Statistics", "Anonymous totals only.", "data-usage-stats", statsEnabled())}`,
     about: `<h2>About and Tutorial</h2><div class="settings-actions">${btn("Tutorial Duel", "lesson-start")}${btn("How to Play", "tutorial")}${btn("Credits", "credits")}</div><p class="notice settings-about">Yu-Gi-Oh: Rogue Duelist · A private fan experiment.<br>Card and character artwork © Konami. Duel rules: Project Ignis / ocgcore-wasm.</p><details class="set-group settings-advanced"><summary>Advanced</summary><label for="cheat-code">Testing Code</label><div class="settings-code"><input id="cheat-code" placeholder="Enter code">${btn("Apply", "cheat")}</div></details>`,
   };
   panes.devices += panes.saves;
@@ -17656,6 +17670,7 @@ window.addEventListener("keydown", (e) => {
 });
 
 async function boot() {
+  let rescueSave = null; // Dec 23b: the save text as read, for the way out of a failed start (saveRescue)
   try {
     // Interface language: the player's saved choice, else the browser's language (2026-11-08).
     await setLanguage(savedLanguage() || browserLanguage(), {
@@ -17786,16 +17801,17 @@ async function boot() {
         ? await ShadowNative.load()
         : localStorage.getItem("shadow-run-mobile") || "{}";
 
-    // Every readable save file is restored, so a damaged save no longer stops every start (save-files.js); text that is not
-    // a save at all still stops here and is left untouched.
+    // Every readable save file is restored, so a damaged save no longer stops every start (save-files.js). Text that is not
+    // a save at all used to stop here; since Dec 23b (itch.io, xyncht) the player gets a way out instead (saveRescue): a
+    // cloud save code, a save file, or a new save, with the damaged text kept as a copy first.
+    rescueSave = stored;
     let saved = {},
-      saveDamaged = false;
+      saveDamaged = false,
+      saveFresh = false;
     try {
       ({ files: saved, damaged: saveDamaged } = readSaveFiles(stored));
     } catch {
-      throw Error(
-        "Saved progress could not be read. It has not been overwritten.",
-      );
+      saveFresh = await saveRescue(stored, true); // true when the copy was kept
     }
 
     await py.restoreSaves(saved);
@@ -17888,6 +17904,7 @@ async function boot() {
     for (const notice of [
       globalThis.ygoSaveFromCopy && SAVE_FROM_COPY,
       saveDamaged && SAVE_DAMAGED,
+      saveFresh && SAVE_FRESH, // Dec 23b
       bootRestore?.runSetAside && RUN_SET_ASIDE,
     ])
       if (notice) toast(notice);
@@ -17968,6 +17985,9 @@ async function boot() {
         ? "Copied"
         : "Copy failed";
     });
+    // Dec 23b (itch.io, xyncht): a start that failed after the save was read also offers the way out (cloud code, file).
+    if (!retrying && rescueSave !== null && bootDiag?.stage === "campaign")
+      void saveRescue(rescueSave, false, app.querySelector(".loading"));
     // A broken start may already be fixed by a newer version: the web app applies a waiting update at once (pwa.js).
     document.documentElement.dataset.bootFailed = "true";
     window.dispatchEvent(new Event("ygo-boot-failed"));
@@ -21189,6 +21209,91 @@ async function importSaveFile(file) {
   }
 }
 window.ygoImportSaveFile = importSaveFile;
+
+// Dec 23b (itch.io, xyncht, 2026-12-22): the way out of a save that stops the start (save-rescue.js). unreadable: the save
+// text cannot be read; the block replaces the loading screen and the start waits until the player starts with a new save
+// (resolves true when the damaged text was kept as a copy). Otherwise the block sits under the "Could not start" error
+// (host). Restoring from a code or a file reloads the game, as in Settings.
+async function saveRescue(stored, unreadable, host = null) {
+  const text = typeof stored === "string" ? stored : String(stored ?? "");
+  const kept = await keepDamagedCopy(text),
+    native = !!window.ShadowNative,
+    code = deviceBackup.status().code;
+  const box = document.createElement(unreadable ? "section" : "div"),
+    loading = unreadable ? app.querySelector(".loading") : null; // .loading sets display, so [hidden] would not hide it
+  if (unreadable) {
+    box.className = "loading";
+    if (loading) loading.style.display = "none";
+    app.append(box);
+  } else if (host) host.append(box);
+  else return kept;
+  box.innerHTML = saveRescueMarkup(
+    { unreadable, kept, native, imports: !modSave.active(), hasCode: !!code },
+    esc,
+  );
+  const status = box.querySelector(".save-rescue-status");
+  let taken = false;
+  return new Promise((resolve) => {
+    box.addEventListener("click", async (event) => {
+      const which = event.target.closest("[data-save-rescue]")?.dataset
+        .saveRescue;
+      if (!which) return;
+      if (which === "code" || which === "own-code") {
+        await action("cloud-restore-open");
+        const input = modal.querySelector("#cloud-restore-code");
+        if (input && which === "own-code") input.value = code;
+        return;
+      }
+      if (which === "take") {
+        if (native) {
+          const ok = await copyText(text);
+          status.textContent = ok ? "Copied" : "Copy failed";
+          taken ||= ok;
+        } else {
+          downloadText(text, "YGO-Rogue-damaged-save.txt");
+          taken = true;
+        }
+        return;
+      }
+      if (which !== "fresh") return;
+      if (
+        !kept &&
+        !taken &&
+        !confirm(
+          "The damaged save could not be copied and will be replaced. Start with a new save anyway?",
+        )
+      )
+        return;
+      if (
+        code &&
+        deviceBackup.isEnabled() &&
+        !confirm(
+          "Cloud save is on. Once the new save makes progress, it replaces your cloud save. To keep your cloud progress, choose Restore my cloud save instead. Start with a new save?",
+        )
+      )
+        return;
+      box.remove();
+      if (loading) loading.style.display = "";
+      resolve(kept);
+    });
+  });
+}
+// Settings › Saved Data › Other recovery options: the newest damaged save kept by saveRescue.
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-damaged-save]");
+  if (!button) return;
+  try {
+    const [copy] = await damagedCopies();
+    if (!copy) throw Error("No damaged save is kept on this device.");
+    if (window.ShadowNative)
+      button.textContent = (await copyText(copy.text))
+        ? "Copied"
+        : "Copy failed";
+    else downloadText(copy.text, "YGO-Rogue-damaged-save.txt");
+  } catch (error) {
+    toast(error.message);
+  }
+});
 document.addEventListener("change", async (event) => {
   if (event.target.id !== "device-recovery-file") return;
   try {

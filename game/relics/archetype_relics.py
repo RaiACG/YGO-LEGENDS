@@ -490,6 +490,10 @@ def economy_factor(key: str, run: Run, shop):
 # (family/archetype relics, relics with a Deck-theme rule), pieces this offer already lifts (the picked shop category, hidden
 # loadout relics) and the shop relics' fixed x2 are left alone. SECRET like the recipes: never named in player text.
 FUSION_PIECE_BOOST = 2.0
+# Dec 23b (itch.io, texcrash98: getting one Attribute Orb made the others show up less): the Orbs have an Attribute theme
+# rule, so owning one gave the missing Orbs no lift while other relics did gain one. The Orbs count as plain pieces here:
+# x FUSION_PIECE_BOOST like any other set's pieces (still not on top of a category or loadout lift).
+ORB_PIECES = frozenset({"ember", "tide", "gale", "earth", "light", "dark"})
 
 
 def wanted_pieces(run: Run):
@@ -712,7 +716,7 @@ def _offer_weights_one(
         if (
             key in wanted
             and key not in FAMILY
-            and not detail[key][0]
+            and (not detail[key][0] or key in ORB_PIECES)  # Dec 23b: Orbs too
             and not (key in givers and boost[key] > 1)
         ):
             base *= FUSION_PIECE_BOOST
