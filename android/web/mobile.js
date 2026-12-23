@@ -335,6 +335,8 @@ import {
   namePick,
   namePickMarkup,
   namePickResults,
+  relicPeekMarkup,
+  relicPeekList,
 } from "./src/relics/choice-relics-ui.js";
 
 import { DraftUI } from "./src/draft/draft-ui.js";
@@ -1087,6 +1089,18 @@ const deckPeek = (r) =>
   r?.selected?.length
     ? `<details class="deck-peek"><summary>View deck <small>${r.selected.length}</small></summary><div class="deck-peek-cards"></div></details>`
     : "";
+// The Relic Picker's relics fold-out (choice-relics-ui.js relicPeekMarkup), filled when first opened.
+document.addEventListener(
+  "toggle",
+  (e) => {
+    const d = e.target;
+    if (!d.matches?.("details.relic-peek") || !d.open) return;
+    const box = d.querySelector(".relic-peek-list");
+    if (box && !box.childElementCount)
+      box.innerHTML = relicPeekList(content, state?.run, relicImage);
+  },
+  true,
+);
 document.addEventListener(
   "toggle",
   (e) => {
@@ -2939,7 +2953,9 @@ function showRelicChoice(r) {
         relicImage,
         relicArtwork,
         btn,
-      }),
+      }) +
+        deckPeek(r) +
+        relicPeekMarkup(content, r),
       false,
     );
   else if (r.card_picks > 0) {

@@ -27486,6 +27486,38 @@ html:not([lang^=en]) .reward-start-label {
   margin: 8px 0 4px;
 }
 
+/* Relic Picker: the run's relics folded out beside View deck (Kenny, Dec 23). */
+.relic-peek-list {
+  display: grid;
+  gap: 6px;
+  max-height: 40vh;
+  overflow: auto;
+}
+
+.relic-peek-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.relic-peek-item img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex: none;
+}
+
+.relic-peek-item b {
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.relic-peek-item p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
 .pack-fav-row {
   display: flex;
   margin: 0 0 8px;

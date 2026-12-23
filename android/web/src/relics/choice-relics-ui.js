@@ -72,6 +72,26 @@ export function relicOfferMarkup(
     )}</div><footer>${btn("Reroll · Rerolls: " + offer.rerolls_left, "relic-pick-reroll", offer.rerolls_left ? "" : "disabled")}</footer></div>`;
 }
 
+// The Relic Picker also folds out the run's relics (Kenny, Discord Dec 22, dev promise): look through the deck and the
+// relics before choosing one. The list is drawn only when it is opened (mobile.js toggle), names, art and text, no buttons.
+const ownedRelics = (content, run) =>
+  (run?.artifacts || []).filter((k) => content.artifacts[k]);
+export function relicPeekMarkup(content, run) {
+  const n = ownedRelics(content, run).length;
+  return n
+    ? `<details class="deck-peek relic-peek"><summary>Relics <small>${n}</small></summary><div class="relic-peek-list"></div></details>`
+    : "";
+}
+export function relicPeekList(content, run, relicImage) {
+  return ownedRelics(content, run)
+    .map((k) => {
+      const [name, , text] = content.artifacts[k],
+        art = content.artifactInfo?.[k]?.art;
+      return `<div class="relic-peek-item">${art ? `<img loading="lazy" alt="" src="${safe(relicImage(art))}">` : ""}<div><b>${safe(name)}</b><p>${safe(text)}</p></div></div>`;
+    })
+    .join("");
+}
+
 const TYPES = [
   ["all", "All"],
   ["monster", "Monsters"],
