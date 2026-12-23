@@ -11254,6 +11254,9 @@ def impossible_effect(effects, slot):
     no_normal = (
         any(p.get("k") == "cannot_normal" for e in effects for p in e.get("limits", []))
         or "Cannot be Normal Summoned/Set" in whole
+        # Mystic Swordsman LV6's rule: Set only, so "When this card is Normal Summoned" never happens either (real birb,
+        # Discord 2026-12-23: a randomized Yela Warrior).
+        or "Cannot be Normal Summoned, but can be Normal Set" in whole
     )
     for i, t in enumerate(texts):
         why = frame_problem(t, slot)
