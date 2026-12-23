@@ -7,6 +7,7 @@
 // Markup: SHINY_FOIL goes right after the card's <img>. The <b> inside it is the card picture itself (object-fit:
 // contain), found with container units; see .shiny-foil in mobile.css.
 // The glow is drawn once; only the sweep moves (transform), and Performance Mode / reduced motion stop it.
+import { effectChosen, effectOn } from "../ui/effect-options.js";
 const MAX = 3000;
 export function cleanShiny(list) {
   if (!Array.isArray(list)) return [];
@@ -111,8 +112,9 @@ export function isShiny(id, owner = 0) {
   if (!n) return false;
   return (owner === 1 ? partner() : owner === 2 ? mate() : own()).has(n);
 }
+// Settings > Effects > Shiny Cards off (Dec 23): no foil at all, so no ResizeObserver work either.
 export function shinyFoil(id, owner = 0) {
-  if (!isShiny(id, owner)) return "";
+  if (!effectOn("shiny") || !isShiny(id, owner)) return "";
   placeFoils();
   return SHINY_FOIL;
 }
@@ -135,7 +137,8 @@ export function duelShiny(duel, seen = shownShiny) {
 const escText = (s) =>
   String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export function showShinyPopup({ code, name, src, sound } = {}) {
-  if (!code || typeof document === "undefined") return null;
+  if (!code || typeof document === "undefined" || !effectChosen("shiny"))
+    return null;
   const d = document.createElement("dialog");
   d.className = "shiny-popup";
   d.setAttribute("aria-label", "A card turned shiny!");

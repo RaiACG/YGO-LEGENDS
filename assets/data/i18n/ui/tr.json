@@ -7029,5 +7029,7 @@
  "Leave the room?": "Odadan çıkılsın mı?",
  "Your seat is kept for {0} minutes. Reopen Draft Duels to come back to it; if you don't, the room closes for everyone.": "Yerin {0} dakika boyunca senin için tutulur. Geri dönmek için Draft Düelloları'nı yeniden aç; dönmezsen oda herkes için kapanır.",
  "Away · {0}:{1}": "Uzakta · {0}:{1}",
- "{0} did not come back in time, so the room closed.": "{0} zamanında geri dönmedi, bu yüzden oda kapandı."
+ "{0} did not come back in time, so the room closed.": "{0} zamanında geri dönmedi, bu yüzden oda kapandı.",
+ "Shiny Cards": "Parlak Kartlar",
+ "The foil shine on your shiny cards.": "Parlak kartlarındaki folyo parıltısı."
 }

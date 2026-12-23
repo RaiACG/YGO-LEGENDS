@@ -7052,5 +7052,7 @@
  "Leave the room?": "Lasciare la stanza?",
  "Your seat is kept for {0} minutes. Reopen Draft Duels to come back to it; if you don't, the room closes for everyone.": "Il tuo posto resta tuo per {0} minuti. Riapri Duelli Draft per tornarci; altrimenti la stanza si chiude per tutti.",
  "Away · {0}:{1}": "Assente · {0}:{1}",
- "{0} did not come back in time, so the room closed.": "{0} non è tornato in tempo, quindi la stanza è stata chiusa."
+ "{0} did not come back in time, so the room closed.": "{0} non è tornato in tempo, quindi la stanza è stata chiusa.",
+ "Shiny Cards": "Carte brillanti",
+ "The foil shine on your shiny cards.": "La lucentezza olografica delle tue carte brillanti."
 }

@@ -7109,5 +7109,7 @@
  "Leave the room?": "要离开房间吗？",
  "Your seat is kept for {0} minutes. Reopen Draft Duels to come back to it; if you don't, the room closes for everyone.": "你的座位会保留 {0} 分钟。重新打开轮抽决斗即可回来；否则房间将为所有人关闭。",
  "Away · {0}:{1}": "离开中 · {0}:{1}",
- "{0} did not come back in time, so the room closed.": "{0} 没有及时回来，因此房间已关闭。"
+ "{0} did not come back in time, so the room closed.": "{0} 没有及时回来，因此房间已关闭。",
+ "Shiny Cards": "闪卡",
+ "The foil shine on your shiny cards.": "你的闪卡上的闪光效果。"
 }

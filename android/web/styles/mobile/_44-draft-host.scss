@@ -98,6 +98,10 @@
    The <i> is laid over the card image by shiny-cards.js; the <b> is the card picture inside it (object-fit: contain),
    sized with container units; sizes scale with the card (--u = 1% of the card's width). Only the sweep moves
    (transform); Performance Mode and reduced motion keep the glow and drop the sweep. */
+/* Settings > Effects > Shiny Cards off (Dec 23): foils already drawn disappear at once, before the next render. */
+.no-fx-shiny .shiny-foil {
+  display: none !important;
+}
 .shiny-foil {
   position: absolute;
   left: 0;

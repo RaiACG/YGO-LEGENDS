@@ -37270,5 +37270,17 @@
   "en": "{0} did not come back in time, so the room closed.",
   "kind": "pattern",
   "ctx": "Dec 22: draft-ui.js, leaving a Draft room before its first duel (seat kept for the reconnect time)"
+ },
+ {
+  "group": "ui",
+  "en": "Shiny Cards",
+  "kind": "exact",
+  "ctx": "Dec 23: Settings > Effects switch for the shiny card foil"
+ },
+ {
+  "group": "ui",
+  "en": "The foil shine on your shiny cards.",
+  "kind": "exact",
+  "ctx": "Dec 23: Settings > Effects, description of the Shiny Cards switch"
  }
 ]

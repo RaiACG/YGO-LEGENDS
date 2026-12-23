@@ -27,6 +27,9 @@ export const VISUAL_EFFECTS = [
   ["coins", "Coin & Shop Effects", "Coin bursts and shop reels."],
   ["coinText", "Coin Reward Pop-ups", 'The "+15 Tribute Summon" texts.'],
   ["vibration", "Vibration", "On big hits and chain prompts."],
+  // Discord Dec 23 (Eriko; dev: "I can add a toggle to effect settings"): off, no card shows the shiny foil and the
+  // after-duel shiny window stays shut; cards still turn shiny (shiny-cards.js shinyFoil / showShinyPopup).
+  ["shiny", "Shiny Cards", "The foil shine on your shiny cards."],
 ];
 let off = new Set(),
   forced = new Set();

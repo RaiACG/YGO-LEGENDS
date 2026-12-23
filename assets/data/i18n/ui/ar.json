@@ -6538,5 +6538,7 @@
  "Leave the room?": "هل تريد مغادرة الغرفة؟",
  "Your seat is kept for {0} minutes. Reopen Draft Duels to come back to it; if you don't, the room closes for everyone.": "يُحتفظ بمقعدك لمدة {0} دقائق. أعد فتح مبارزات الاختيار للعودة إليه؛ وإلا ستُغلق الغرفة للجميع.",
  "Away · {0}:{1}": "غائب · {0}:{1}",
- "{0} did not come back in time, so the room closed.": "لم يعد {0} في الوقت المحدد، لذا أُغلقت الغرفة."
+ "{0} did not come back in time, so the room closed.": "لم يعد {0} في الوقت المحدد، لذا أُغلقت الغرفة.",
+ "Shiny Cards": "البطاقات اللامعة",
+ "The foil shine on your shiny cards.": "اللمعان المعدني على بطاقاتك اللامعة."
 }

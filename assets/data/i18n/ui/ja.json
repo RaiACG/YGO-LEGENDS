@@ -7107,5 +7107,7 @@
  "Leave the room?": "ルームを退出しますか？",
  "Your seat is kept for {0} minutes. Reopen Draft Duels to come back to it; if you don't, the room closes for everyone.": "あなたの席は{0}分間確保されます。ドラフトデュエルを開き直すと戻れます。戻らなければ、ルームは全員に対して閉じられます。",
  "Away · {0}:{1}": "離席中 · {0}:{1}",
- "{0} did not come back in time, so the room closed.": "{0}が時間内に戻らなかったため、ルームは閉じられました。"
+ "{0} did not come back in time, so the room closed.": "{0}が時間内に戻らなかったため、ルームは閉じられました。",
+ "Shiny Cards": "キラカード",
+ "The foil shine on your shiny cards.": "キラカードのホイルの輝き。"
 }
