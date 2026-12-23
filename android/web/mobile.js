@@ -362,6 +362,8 @@ import {
   modDuelMusic,
   modDuelStartLine,
   modDuelEndLine,
+  modMonsterMusic,
+  modMonsterMusicOn,
 } from "./src/mods/mod-cosmetics-ui.js";
 
 import {
@@ -1932,6 +1934,12 @@ function screenMusic() {
   if (screen === "duel-bets") return duelBetsMusic();
   if (screen === "duel" || screen === "cpu") {
     if (screen === "cpu") return "duel";
+    // A mod's monster track (music.json "monsters", Dec 23) while that monster is face-up; Legendary Monster Music off
+    // (Settings › Effects) keeps the duel track.
+    const monsterTrack =
+      effectOn("summonMusic") &&
+      modMonsterMusic(snapshot?.players, (code) => card(code)?.name, musicContext);
+    if (monsterTrack) return monsterTrack;
     if (activeSummonMusic()) return activeSummonMusic();
     if ((state.run?.encore_active && !snapshot?.tag) || snapshot?.tag?.pvp)
       return "champion";
@@ -10513,8 +10521,7 @@ function renderDuel() {
   if (
     screen === "duel" &&
     engine &&
-    summonMusic.has(engine) &&
-    !activeSummonMusic()
+    ((summonMusic.has(engine) && !activeSummonMusic()) || modMonsterMusicOn())
   )
     track(screenMusic());
   if (sandbox?.tag) {

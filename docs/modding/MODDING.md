@@ -2085,7 +2085,8 @@ Maker's "Looks & sound" group has a page for each.
   },
   "opponents": { "5": "storm-theme", "aria": "storm-theme" },
   "bosses": { "1": "storm-boss" },
-  "characters": { "0": "storm-theme" }
+  "characters": { "0": "storm-theme" },
+  "monsters": { "89631139": "storm-boss", "Dark Magician": "storm-theme" }
 }
 ```
 
@@ -2102,9 +2103,13 @@ Maker's "Looks & sound" group has a page for each.
 - Order in a duel: the player's own picks (Settings) first in normal duels, then the boss's track (boss duels), the
   opponent's, the duelist's, the mod's `duel` screen music, then the game's choice. With "Boss music" turned off in
   Settings › Effects, boss duels keep the game's duel music.
+- **monsters**: a track that takes over the duel music while that monster is face-up on the field, on either side, like
+  a legendary monster's theme. Keys are a passcode or a card name. While several are on the field, the one playing
+  keeps playing; when none is left, the duel's own track comes back. Players who turn off "Legendary Monster Music"
+  (Settings › Effects) keep the duel music.
 - A track with the id of a game track and `assets/music/<id>.m4a` in the mod replaces that track everywhere.
-- Mod Maker: Music (tracks with their sound, music per screen, per opponent, per boss and per duelist, picked from the
-  mod's and the game's tracks).
+- Mod Maker: Music (tracks with their sound, music per screen, per opponent, per boss, per duelist and per monster,
+  picked from the mod's and the game's tracks).
 
 ## Opponent lines: lines.json
 

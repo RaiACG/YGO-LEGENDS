@@ -911,7 +911,7 @@ export function cosmeticEditors(h) {
       icon: "sound",
       file: "music.json",
       intro:
-        "New music tracks, and which track plays on each screen, against each opponent, in each boss duel and with each of your duelists. Players can still pick their own tracks in Settings.",
+        "New music tracks, and which track plays on each screen, against each opponent, in each boss duel, with each of your duelists and while a monster is on the field. Players can still pick their own tracks in Settings.",
       fields: [
         {
           key: "_bulk",
@@ -998,6 +998,24 @@ export function cosmeticEditors(h) {
           title: refName,
           value: trackSelect(),
           hint: "Plays in duels with this duelist, unless the opponent or boss has music of its own above.",
+        },
+        // Dec 23 (Daa Loo Maa, Discord Dec 20): music while a monster is face-up on the field (music.json "monsters").
+        {
+          key: "monsters",
+          label: "Music while a monster is on the field",
+          icon: "sound",
+          type: "map",
+          keyLabel: "Monster (name or passcode)",
+          keyList: "dl-cards",
+          keyNumeric: true,
+          newKey: "card",
+          addLabel: "Add a monster",
+          title: (k) => {
+            const c = game.cards.find((x) => String(x[0]) === String(k));
+            return c ? `${c[1]} (${c[0]})` : k;
+          },
+          value: trackSelect(),
+          hint: "Takes over the duel music while that monster is face-up on either side, like a legendary monster's theme. Players who turn off Legendary Monster Music keep the duel music.",
         },
       ],
     },

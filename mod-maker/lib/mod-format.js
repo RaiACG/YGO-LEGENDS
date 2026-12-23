@@ -642,7 +642,7 @@ export function describeMod(files) {
       join(
         count((music.tracks || []).length, "music track", "music tracks"),
         count(
-          ["screens", "opponents", "bosses", "characters"].reduce(
+          ["screens", "opponents", "bosses", "characters", "monsters"].reduce(
             (n, k) => n + Object.keys(music[k] || {}).length,
             0,
           ),

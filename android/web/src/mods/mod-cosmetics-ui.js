@@ -6,6 +6,7 @@ import {
   musicConfig,
   opponentLines,
   linesFor,
+  monsterTrack,
   duelLooks,
   LOOK_SETTINGS,
   LOOK_FONTS,
@@ -61,6 +62,14 @@ export function modDuelMusic(
   if (mine) return mine;
   return !boss && music.screens.duel ? "duel" : null;
 }
+
+// music.json "monsters" (Dec 23; Daa Loo Maa, Discord Dec 20): called when the duel field redraws (mobile.js screenMusic);
+// nothing to do when no mod sets one (mod-cosmetics.js monsterTrack).
+const monsterMusic = music.monsters,
+  hasMonsterMusic = Object.keys(monsterMusic).length > 0;
+export const modMonsterMusicOn = () => hasMonsterMusic;
+export const modMonsterMusic = (players, nameOf, current = null) =>
+  hasMonsterMusic ? monsterTrack(monsterMusic, players, nameOf, current) : null;
 
 // ---- Opponent lines ------------------------------------------------------------------------------------------------------
 const lines = opponentLines(modsWith("lines.json"));

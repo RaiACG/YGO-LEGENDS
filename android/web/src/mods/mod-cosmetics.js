@@ -1,7 +1,7 @@
 // Cosmetic mod files (user 2026-12-09, Mod Maker batch 2, group A), all code-free:
 //   sleeves.json  {"add": [{"id", "name", "image", "text", "rule", "tier"}], "change": {"<id>": {...}}, "remove": ["<id>"]}
 //   music.json    {"tracks": [{"id", "title", "file"}], "screens": {"title": [ids]...}, "opponents": {"<ref>": id},
-//                  "bosses": {"<ref>": id}, "characters": {"<ref>": id}}
+//                  "bosses": {"<ref>": id}, "characters": {"<ref>": id}, "monsters": {"<passcode or card name>": id}}
 //   lines.json    {"opponents": {"<ref>": {"start" | "boss_start" | "win" | "lose": [{"text", "voice"}],
 //                  "win_picture", "lose_picture"}}}
 //   looks.json    {"add": [{"id", "name", "base", "preview", "settings": {"<setting>": value}}]}
@@ -256,6 +256,7 @@ export function musicConfig(mods, problems = []) {
     opponents: {},
     bosses: {},
     characters: {},
+    monsters: {},
   };
   for (const { mod, data } of entriesOf(mods, "music.json", problems)) {
     const name = mod.manifest.name;
@@ -305,15 +306,30 @@ export function musicConfig(mods, problems = []) {
         .filter((id) => TRACK_ID.test(id));
       if (ids.length) out.screens[screen] = ids;
     }
-    for (const key of ["opponents", "bosses", "characters"])
+    // Dec 23 (Daa Loo Maa, Discord Dec 20): "monsters" plays a track while that monster is face-up on the field.
+    for (const key of ["opponents", "bosses", "characters", "monsters"])
       for (const [ref, id] of Object.entries(plain(data[key]) ? data[key] : {}))
         if (TRACK_ID.test(String(id))) out[key][String(ref)] = String(id);
   }
   return out;
 }
+// The "monsters" track of a face-up monster on the field, by passcode or card name (nameOf(code)). The one already playing
+// (current) stays while its monster is there; else the first found, your side first. A map lookup per monster.
+export function monsterTrack(map, players, nameOf, current = null) {
+  let first = null;
+  for (const p of players || [])
+    for (const c of p?.monsters || []) {
+      if (!c?.code || !(c.position & 5)) continue;
+      const id = map[String(c.code)] || map[nameOf(c.code)];
+      if (!id) continue;
+      if (id === current) return id;
+      first ??= id;
+    }
+  return first;
+}
 // content.soundtrack (the music pickers and the Gallery) with the mods' tracks; a track the game has is not repeated.
 export function patchMusicContent(content, mods, problems = []) {
-  const { tracks, screens, opponents, bosses, characters } = musicConfig(
+  const { tracks, screens, opponents, bosses, characters, monsters } = musicConfig(
     mods,
     problems,
   );
@@ -330,6 +346,7 @@ export function patchMusicContent(content, mods, problems = []) {
     ...Object.values(opponents),
     ...Object.values(bosses),
     ...Object.values(characters),
+    ...Object.values(monsters),
   ].filter((id) => !known.has(id));
   for (const id of new Set(unknown))
     problems.push(
