@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relics · Yu-Gi-Oh! Rogue Duelist</title>
+<meta name="description" content="Every relic, shadow relic and fused relic in Yu-Gi-Oh! Rogue Duelist, with its price and effect. Search and sort.">
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#081923;--panel:#0f2633;--panel2:#143243;--line:#24485c;--text:#e8f1f7;--muted:#9fb7c6;--accent:#bcdff6;--shadow:#d38bff;--fused:#8ff0c8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Roboto,"Segoe UI",system-ui,sans-serif}
+header{padding:28px 20px 8px;max-width:1240px;margin:0 auto;display:flex;gap:16px;align-items:center}
+header img{width:56px;height:56px;border-radius:12px}
+h1{font-size:26px;margin:0;font-weight:600;letter-spacing:.2px}
+header p{margin:2px 0 0;color:var(--muted)}
+.bar{position:sticky;top:0;z-index:5;background:rgba(8,25,35,.96);border-bottom:1px solid var(--line)}
+.controls{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=search],select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit}
+input[type=search]{flex:1 1 260px;min-width:200px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font:inherit;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--accent);color:#0b2433;border-color:var(--accent)}
+#count{color:var(--muted);margin-left:auto;white-space:nowrap}
+main{max-width:1240px;margin:0 auto;padding:16px 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.relic{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:start}
+.relic img{width:84px;height:84px;object-fit:contain;border-radius:10px;background:var(--panel2)}
+.relic h2{font-size:16px;margin:0 0 4px;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.tag{font-size:12px;padding:1px 8px;border-radius:999px;background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.tag.price{color:var(--accent);border-color:#3c6a84}
+.tag.shadow{color:var(--shadow);border-color:#6d4a86}
+.tag.fused{color:var(--fused);border-color:#3f7d68}
+.text{margin:0;color:var(--text);font-size:14px}
+.extra{margin:6px 0 0;color:var(--muted);font-size:13px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px}
+footer{max-width:1240px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+footer a,header a{color:var(--accent)}
+@media (max-width:520px){main{grid-template-columns:1fr;padding:12px}.relic{grid-template-columns:64px minmax(0,1fr)}.relic img{width:64px;height:64px}#count{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="">
+  <div>
+    <h1>Relics</h1>
+    <p>Every relic in <a href="https://ygo-rogue.pages.dev">Yu-Gi-Oh! Rogue Duelist</a> v{{VERSION}}: {{COUNT}} relics, shadow relics and fused relics.</p>
+  </div>
+</header>
+<div class="bar">
+  <div class="controls">
+    <label class="sr" for="q" hidden>Search</label>
+    <input id="q" type="search" placeholder="Search names and effects…" autocomplete="off" aria-label="Search names and effects">
+    <div class="chips" role="group" aria-label="Relic type">
+      <button data-type="" aria-pressed="true">All</button>
+      <button data-type="relic" aria-pressed="false">Relics</button>
+      <button data-type="shadow" aria-pressed="false">Shadow relics</button>
+      <button data-type="fused" aria-pressed="false">Fused relics</button>
+    </div>
+    <select id="kind" aria-label="Kind"><option value="">Every kind</option></select>
+    <select id="sort" aria-label="Sort">
+      <option value="name">Name A–Z</option>
+      <option value="name-desc">Name Z–A</option>
+      <option value="price">Price: low to high</option>
+      <option value="price-desc">Price: high to low</option>
+      <option value="kind">Kind</option>
+    </select>
+    <span id="count" aria-live="polite"></span>
+  </div>
+</div>
+<main id="list"></main>
+<footer>
+  Fan-made and free. Relic texts as in the game; prices are shop prices before relics and curses change them.
+  All card artwork is property of Konami or edited versions of Konami property.
+</footer>
+<script src="relics.js"></script>
+<script>
+const R = window.RELICS, list = document.getElementById("list"), q = document.getElementById("q"),
+  kind = document.getElementById("kind"), sort = document.getElementById("sort"), count = document.getElementById("count");
+const TYPE = { relic: "Relic", shadow: "Shadow relic", fused: "Fused relic" };
+let type = "";
+for (const k of [...new Set(R.map((r) => r.tag))].sort()) kind.append(new Option(k, k));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const hay = R.map((r) => [r.name, r.text, r.tag, TYPE[r.type], ...(r.starts || []), ...(r.parts || []), ...(r.recipe || [])].join(" ").toLowerCase());
+function card(r) {
+  const extra = [];
+  if (r.starts?.length) extra.push("Starting relic of " + r.starts.map(esc).join(", "));
+  if (r.parts?.length) extra.push("Made of " + r.parts.map(esc).join(" + "));
+  if (r.recipe?.length) extra.push((r.needed < r.recipe.length ? `Fuse any ${r.needed} of: ` : "Fused from: ") + r.recipe.map(esc).join(" + "));
+  return `<article class="relic">${r.img ? `<img src="${r.img}" alt="" loading="lazy" width="84" height="84">` : "<span></span>"}<div><h2>${esc(r.name)}</h2><div class="meta"><span class="tag price">${r.price} coins</span><span class="tag">${esc(r.tag)}</span>${r.type !== "relic" ? `<span class="tag ${r.type}">${TYPE[r.type]}</span>` : ""}</div><p class="text">${esc(r.text)}</p>${extra.map((e) => `<p class="extra">${e}</p>`).join("")}</div></article>`;
+}
+function draw() {
+  const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = R.filter((r, i) => (!type || r.type === type) && (!kind.value || r.tag === kind.value) && words.every((w) => hay[i].includes(w)));
+  const by = { name: (a, b) => a.name.localeCompare(b.name), "name-desc": (a, b) => b.name.localeCompare(a.name), price: (a, b) => a.price - b.price || a.name.localeCompare(b.name), "price-desc": (a, b) => b.price - a.price || a.name.localeCompare(b.name), kind: (a, b) => a.tag.localeCompare(b.tag) || a.name.localeCompare(b.name) }[sort.value];
+  shown.sort(by);
+  list.innerHTML = shown.length ? shown.map(card).join("") : '<p class="empty">No relic matches.</p>';
+  count.textContent = shown.length + (shown.length === 1 ? " relic" : " relics");
+}
+for (const b of document.querySelectorAll(".chips button"))
+  b.onclick = () => { type = b.dataset.type; for (const x of document.querySelectorAll(".chips button")) x.setAttribute("aria-pressed", String(x === b)); draw(); };
+q.oninput = kind.onchange = sort.onchange = draw;
+draw();
+</script>
+</body>
+</html>
