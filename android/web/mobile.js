@@ -995,10 +995,15 @@ setUISoundVolume(
 const cardsById = new Map(),
   previewRenders = new WeakMap();
 
-const card = (id) => cardsById.get(Number(id));
+// Dec 23b (TricMagic, Discord: a replay's randomized card showed its donor's scan and the run's card): while a replay is
+// watched, its own randomized cards and pictures (duel-replay-viewer.js) come first; another run reuses the same ids.
+let replayRandom = null;
+const card = (id) =>
+  replayRandom?.randomCard(id) || cardsById.get(Number(id));
 
 // In another language a card shows its translated picture once localized-cards.js has drawn it (2026-11-20).
 const image = (id) =>
+  replayRandom?.randomPicture(id) ||
   localizedImage(Number(id)) ||
   cardImages.get(Number(id)) ||
   `assets/cards/${id}.jpg`;
@@ -19515,10 +19520,12 @@ async function watchReplay(id) {
       openBehaviourReport(captureBehaviour(duel, context)),
     onExit: async () => {
       cpuViewer = null;
+      replayRandom = null; // Dec 23b
       collectionKind = "history";
       go("collection");
     },
   });
+  replayRandom = cpuViewer; // Dec 23b: its randomized cards win over the run's while it is watched
 }
 // Run progress (run-progress.js) on the opponent and shop screens between duels.
 function mountRunStrip() {

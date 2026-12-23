@@ -2462,6 +2462,13 @@ footer {
   font-size: 10px !important;
 }
 
+/* Dec 23b (G, Discord: Copycat at text size 110 / UI 160): the relic box shrank below its text, which then ran over the
+   line under it. It may still grow, but never shrinks below its content; the panel scrolls instead (portrait unchanged). */
+@media (orientation: landscape) {
+  .char-details > .starting-relic {
+    min-height: min-content;
+  }
+}
 .start-run {
   border-radius: 0;
   background: #ba3778;

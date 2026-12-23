@@ -4,6 +4,7 @@ import { CPUViewer } from "./cpu-viewer.js";
 import { loadDuelResources } from "../engine/engine.js";
 import { MobileDuel } from "../engine/duel.js";
 import { installRandomCards } from "./replays.js";
+import { drawReplayPictures } from "../cards/random-cards.js";
 import { replayVersion } from "../generated/replay-version.js";
 import { relicArtwork, relicImage } from "../cosmetics/ui-art.js";
 import {
@@ -27,9 +28,27 @@ export class ReplayViewer extends CPUViewer {
       characters,
       onFlag,
       responses: record.responses || [],
+      // Dec 23b: the replay's own randomized cards, shown ahead of the run's with the same ids (mobile.js card/image)
+      randomCards: new Map(
+        (Array.isArray(record.randomCards) ? record.randomCards : [])
+          .filter((x) => x?.card?.id)
+          .map((x) => [Number(x.card.id), x.card]),
+      ),
     });
     if (this.options?.presenter) this.reveal = false;
     this.start(true, { paused: false });
+  }
+  randomCard(id) {
+    return this.randomCards?.get(Number(id)) || null;
+  }
+  // Its drawn picture once ready, else the art donor's scan.
+  randomPicture(id) {
+    const c = this.randomCard(id);
+    if (!c) return null;
+    return (
+      this.pictures?.get(c.id) ||
+      (c.randomized?.art_from ? `assets/cards/${c.randomized.art_from}.jpg` : null)
+    );
   }
   setup() {
     /* No opponent picker: the CPUViewer constructor calls this before the record is set. */
@@ -63,6 +82,12 @@ export class ReplayViewer extends CPUViewer {
     // the current run's own when the duel is from it (options.prepare). Flag 10b84ca9 (Dec 13): playback stopped there.
     if (!installRandomCards(this.engine, this.record))
       this.options?.prepare?.(this.engine);
+    // Dec 23b (TricMagic, Discord): their pictures are drawn before playback, behind "Preparing replay…", once a session
+    if (this.randomCards?.size && !this.pictures) {
+      const pictures = await drawReplayPictures([...this.randomCards.values()]);
+      if (generation !== this.generation) return;
+      this.pictures = pictures;
+    }
     this.state = this.engine.start(...this.record.start);
     // Watching must never record over the stored duel.
     this.engine.replayRecord = null;

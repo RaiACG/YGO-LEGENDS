@@ -2597,7 +2597,8 @@ R.Act.kunai_with_chain={cat=CATEGORY_POSITION+CATEGORY_EQUIP,damage_step=true,
 		Duel.SetTargetParam(op)
 		if op==1 or op==3 then Duel.SetTargetCard(ac) end
 		if op==2 or op==3 then
-			if op==1 then aux.RemainFieldCost(e,tp,eg,ep,ev,re,r,rp,1) end
+			--Dec 23b: real Kunai with Chain asks e:GetLabel()==1 (the card's own activation); "op==1" never held here
+			aux.RemainFieldCost(e,tp,eg,ep,ev,re,r,rp,1)
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_EQUIP)
 			local g=Duel.SelectTarget(tp,Card.IsFaceup,tp,LOCATION_MZONE,0,1,1,nil)
 			e:SetLabelObject(g:GetFirst())
@@ -6719,6 +6720,9 @@ R.Act.metalmorph_equip={cat=CATEGORY_EQUIP+CATEGORY_ATKCHANGE,target=true,loc1=L
 		end
 		Duel.Equip(tp,c,tc)
 		if c:GetEquipTarget()~=tc then c:CancelToGrave(false) return end
+		--Dec 23b (TricMagic, Discord): a Normal Trap left for the GY as it resolved; real Metalmorph and Blast with Chain
+		--pay aux.RemainFieldCost, so the equipped card stays
+		c:CancelToGrave()
 		local function equip_stat(code,value)
 			local eff=Effect.CreateEffect(c)
 			eff:SetType(EFFECT_TYPE_EQUIP)
@@ -6763,6 +6767,9 @@ R.Act.blast_with_chain_equip={cat=CATEGORY_EQUIP+CATEGORY_ATKCHANGE,target=true,
 		end
 		Duel.Equip(tp,c,tc)
 		if c:GetEquipTarget()~=tc then c:CancelToGrave(false) return end
+		--Dec 23b (TricMagic, Discord): a Normal Trap left for the GY as it resolved; real Metalmorph and Blast with Chain
+		--pay aux.RemainFieldCost, so the equipped card stays
+		c:CancelToGrave()
 		local atk=Effect.CreateEffect(c)
 		atk:SetType(EFFECT_TYPE_EQUIP)
 		atk:SetCode(EFFECT_UPDATE_ATTACK)
@@ -18399,22 +18406,25 @@ R.Rule.sword_hunter={reg=function(c)
 		local ft=Duel.GetLocationCount(tp,LOCATION_SZONE)
 		if #g==0 or #g>ft then return end
 		for ec in g:Iter() do
-			Duel.Equip(tp,ec,c,false)
-			local limit=Effect.CreateEffect(ec)
-			limit:SetType(EFFECT_TYPE_SINGLE)
-			limit:SetProperty(EFFECT_FLAG_OWNER_RELATE)
-			limit:SetCode(EFFECT_EQUIP_LIMIT)
-			limit:SetReset(RESET_EVENT|RESETS_STANDARD)
-			limit:SetValue(Card.EquipByEffectLimit)
-			limit:SetLabelObject(se)
-			ec:RegisterEffect(limit)
-			local atk=Effect.CreateEffect(ec)
-			atk:SetType(EFFECT_TYPE_EQUIP)
-			atk:SetProperty(EFFECT_FLAG_OWNER_RELATE|EFFECT_FLAG_IGNORE_IMMUNE)
-			atk:SetCode(EFFECT_UPDATE_ATTACK)
-			atk:SetReset(RESET_EVENT|RESETS_STANDARD)
-			atk:SetValue(200)
-			c:RegisterEffect(atk)
+			--Dec 23b (TricMagic, Discord: Exarion Universe equipped nothing): Card.EquipByEffectLimit needs a limit owned by
+			--this card and aux.AddEREquipLimit on it, so each monster fell off at once; the 200 ATK was an equip effect on
+			--this monster, which applies to nothing. As Sword Hunter: the limit and the ATK are this card's, on the equip.
+			if Duel.Equip(tp,ec,c,false,true) then
+				local limit=Effect.CreateEffect(c)
+				limit:SetType(EFFECT_TYPE_SINGLE)
+				limit:SetProperty(EFFECT_FLAG_OWNER_RELATE)
+				limit:SetCode(EFFECT_EQUIP_LIMIT)
+				limit:SetReset(RESET_EVENT|RESETS_STANDARD)
+				limit:SetValue(function(le,mc) return mc==le:GetOwner() end)
+				ec:RegisterEffect(limit)
+				local atk=Effect.CreateEffect(c)
+				atk:SetType(EFFECT_TYPE_EQUIP)
+				atk:SetProperty(EFFECT_FLAG_OWNER_RELATE|EFFECT_FLAG_IGNORE_IMMUNE)
+				atk:SetCode(EFFECT_UPDATE_ATTACK)
+				atk:SetReset(RESET_EVENT|RESETS_STANDARD)
+				atk:SetValue(200)
+				ec:RegisterEffect(atk)
+			end
 		end
 		Duel.EquipComplete()
 	end)

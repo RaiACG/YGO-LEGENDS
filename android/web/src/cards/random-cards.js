@@ -188,28 +188,8 @@ async function drawOne(id) {
   const x = entries.get(id),
     started = generation;
   if (!x) return;
-  fontsReady ??= Promise.all([
-    document.fonts.load('600 20px "YGO Card Name"'),
-    document.fonts.load('500 20px "YGO Card Text"'),
-  ]).catch(() => {});
-  await fontsReady;
-  await cardFacesReady(currentLanguage()); // the card typefaces for this language (2026-12-10)
-  const d = donorsFor(x.card, realCards);
-  const [frame, art, orb] = await Promise.all([
-    loadImage(`assets/cards/${d.frame}.jpg`),
-    loadImage(`assets/cards/${d.art}.jpg`),
-    d.orb ? loadImage(`assets/cards/${d.orb}.jpg`) : null,
-  ]);
   const lang = currentLanguage(),
-    shown = inLanguage(x.card);
-  const canvas = drawRandomizedCard(
-    document.createElement("canvas"),
-    shown,
-    { frame, art, orb, keepStars: d.keepStars },
-    { name: "YGO Card Name", text: "YGO Card Text" },
-    { lang, locale: currentLocale() },
-  );
-  const blob = await new Promise((ok) => canvas.toBlob(ok, "image/jpeg", 0.9));
+    blob = await paint(x.card, lang);
   // The run changed while this was drawing: the picture belongs to a card that is gone.
   if (started !== generation || entries.get(id) !== x) return;
   // A picture drawn again in another language replaces the old one on screen.
@@ -223,6 +203,55 @@ async function drawOne(id) {
       if (img.src === old || img.getAttribute("src") === old) img.src = url;
     URL.revokeObjectURL(old);
   }
+}
+// Dec 23b (TricMagic, Discord: "the image is broken", "Replay doesn't save the changed frames"): a replay's randomized
+// cards (replays.js randomCards) get their own drawn pictures, kept apart from the run's: another run reuses the ids.
+// One picture per card and language for the session; resolves to id -> picture URL.
+const replayPictures = new Map(); // card id, name, text and language -> promise of its URL
+export async function drawReplayPictures(cards) {
+  const out = new Map();
+  if (!ctx) return out;
+  realCards ??= ctx.content.cards.filter((c) => c.id < 100000000);
+  const lang = currentLanguage();
+  await Promise.all(
+    (cards || [])
+      .filter((c) => c?.randomized && isRandomCard(c.id))
+      .map(async (c) => {
+        const k = JSON.stringify([c.id, c.name, c.desc, lang]);
+        if (!replayPictures.has(k))
+          replayPictures.set(
+            k,
+            paint(c, lang).then((blob) => URL.createObjectURL(blob)),
+          );
+        const url = await replayPictures.get(k).catch(() => null);
+        if (url) out.set(c.id, url);
+        else replayPictures.delete(k);
+      }),
+  );
+  return out;
+}
+// One randomized card's picture as a JPEG blob.
+async function paint(card, lang) {
+  fontsReady ??= Promise.all([
+    document.fonts.load('600 20px "YGO Card Name"'),
+    document.fonts.load('500 20px "YGO Card Text"'),
+  ]).catch(() => {});
+  await fontsReady;
+  await cardFacesReady(lang); // the card typefaces for this language (2026-12-10)
+  const d = donorsFor(card, realCards);
+  const [frame, art, orb] = await Promise.all([
+    loadImage(`assets/cards/${d.frame}.jpg`),
+    loadImage(`assets/cards/${d.art}.jpg`),
+    d.orb ? loadImage(`assets/cards/${d.orb}.jpg`) : null,
+  ]);
+  const canvas = drawRandomizedCard(
+    document.createElement("canvas"),
+    inLanguage(card),
+    { frame, art, orb, keepStars: d.keepStars },
+    { name: "YGO Card Name", text: "YGO Card Text" },
+    { lang, locale: currentLocale() },
+  );
+  return new Promise((ok) => canvas.toBlob(ok, "image/jpeg", 0.9));
 }
 // The card as its picture shows it: name, text and type line in the player's language (2026-11-29).
 function inLanguage(card) {

@@ -255,12 +255,18 @@ export class CPUViewer {
   }
   pic(code) {
     const n = Number(code);
-    return isRandomId(n)
-      ? cardPicture(
-          this.engine?.cards?.get(n) ||
-            this.content.cards.find((c) => c.id === n) || { id: n },
-        )
-      : `assets/cards/${n}.jpg`;
+    if (!isRandomId(n)) return `assets/cards/${n}.jpg`;
+    // Dec 23b: a replay's own drawn pictures (duel-replay-viewer.js), else the art donor's scan, never a missing
+    // assets/cards/<randomized id>.jpg (TricMagic, Discord: "the image is broken")
+    const c =
+      this.engine?.cards?.get(n) ||
+      this.content.cards.find((x) => x.id === n) || { id: n };
+    return (
+      this.randomPicture?.(n) ||
+      (c.randomized && !c.image && c.randomized.art_from
+        ? `assets/cards/${c.randomized.art_from}.jpg`
+        : cardPicture(c))
+    );
   }
   ownDeckTiles(list) {
     const add =
@@ -598,9 +604,11 @@ export class CPUViewer {
     this.schedule();
   }
   previewMarkup() {
-    const c = this.content.cards.find((c) => c.id === this.preview);
+    const c =
+      this.randomCard?.(this.preview) ||
+      this.content.cards.find((c) => c.id === this.preview);
     return c
-      ? `<img src="assets/cards/${c.id}.jpg" alt="${esc(c.name)}"><h3>${esc(c.name)}</h3><div class="badges">${typeIcon(c)}${esc(c.type || "")} · ${esc(c.race || "")}${c.attribute ? " · " + esc(c.attribute) : ""}</div>${c.data.type & 1 ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${c.level}<br>ATK ${c.atk < 0 ? "?" : statText(c.atk)} / DEF ${c.defense < 0 ? "?" : statText(c.defense)}</div>` : ""}${genreIcons(c)}<div class="card-text">${esc(displayCardText(c.desc))}</div>`
+      ? `<img src="${this.pic(c.id)}" alt="${esc(c.name)}"><h3>${esc(c.name)}</h3><div class="badges">${typeIcon(c)}${esc(c.type || "")} · ${esc(c.race || "")}${c.attribute ? " · " + esc(c.attribute) : ""}</div>${c.data.type & 1 ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${c.level}<br>ATK ${c.atk < 0 ? "?" : statText(c.atk)} / DEF ${c.defense < 0 ? "?" : statText(c.defense)}</div>` : ""}${genreIcons(c)}<div class="card-text">${esc(displayCardText(c.desc))}</div>`
       : "<p>Tap any card to inspect it. Both hands and set cards are revealed to you.</p>";
   }
   zone(c, p, loc, seq, col, row, label = "") {
