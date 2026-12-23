@@ -1,6 +1,30 @@
 [
  {
   "group": "ui",
+  "en": "Show code",
+  "kind": "exact",
+  "ctx": "Dec 23, secret codes: cloud save and room codes hidden until Show"
+ },
+ {
+  "group": "ui",
+  "en": "Hide code",
+  "kind": "exact",
+  "ctx": "Dec 23, secret codes: cloud save and room codes hidden until Show"
+ },
+ {
+  "group": "ui",
+  "en": "Show room code",
+  "kind": "exact",
+  "ctx": "Dec 23, secret codes: cloud save and room codes hidden until Show"
+ },
+ {
+  "group": "ui",
+  "en": "Hide room code",
+  "kind": "exact",
+  "ctx": "Dec 23, secret codes: cloud save and room codes hidden until Show"
+ },
+ {
+  "group": "ui",
   "en": "Separate marks per loadout",
   "kind": "exact",
   "ctx": "Dec 20, Character settings: separate marks per loadout"
@@ -37894,5 +37918,503 @@
   "en": "View collection",
   "kind": "exact",
   "ctx": "Dec 23: Card Picker window, folds out the card pool cards not in the deck (beside View deck)"
+ },
+ {
+  "group": "ui",
+  "en": "Types and attributes:",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window, label before the Type and Attribute icons with their card counts"
+ },
+ {
+  "group": "ui",
+  "en": "The **first English set** (2002). Home of **Blue-Eyes White Dragon**, **Exodia** and **Dark Magician**, plus staples like **Raigeki** and **Pot of Greed**. Mostly **Normal Monsters** for simple beatdown.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-LOB (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "The **second English set** (2002). Brings **Summoned Skull**, **Gate Guardian** and **Harpie Lady Sisters**, plus classics like **Mirror Force**, **Heavy Storm** and **Change of Heart**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-MRD (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Spell Ruler** (2002), a set full of **Spells**. Starts the **Toon** cards, **Relinquished** and **Gravekeeper's Servant**, plus **Snatch Steal**, **Mystical Space Typhoon** and **Megamorph**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-MRL (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Pharaoh's Servant** (2002). Brings **Jinzo**, **Buster Blader**, **Thousand-Eyes Restrict** and **Gearfried**, plus strong cards like **Call of the Haunted**, **Premature Burial** and **Limiter Removal**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-PSV (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Labyrinth of Nightmare** (2003). Home of **Destiny Board**, **Masked Beast** cards and **Dark Necrofear**, plus **Torrential Tribute** and **Magic Cylinder**. Many **Fiends** and **Fairies**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-LON (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Legacy of Darkness** (2003). Brings the **Spirit** monsters and **Yata-Garasu**, **Dragon** support like **Luster Dragon #2**, and **Warrior** cards like **Reinforcement of the Army** and **The A. Forces**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-LOD (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Pharaonic Guardian** (2003). Home of **Gravekeepers**, **Dark Scorpions** and **Zombies**, plus **Book of Moon**, **Ring of Destruction** and **Spirit Reaper**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-PGD (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Magician's Force** (2003). Brings **Dark Magician Girl**, **Spell Counter** Spellcasters, the **XYZ Union** machines and **Amazoness**, plus **Breaker the Magical Warrior**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-MFC (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Dark Crisis** (2003). Home of the **Archfiends**, **Exodia Necross** and **Different Dimension** cards, plus **Skill Drain** and **Dark Master - Zorc**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-DCR (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Invasion of Chaos** (2004). Brings the **Chaos** monsters: **Black Luster Soldier - Envoy of the Beginning** and **Chaos Emperor Dragon**, plus **Dark Magician of Chaos** and many **banish** cards.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-IOC (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Tournament Pack** cards (2003). A mix of older **Warriors**, **Insects** and **Dragons** with useful cards like **Big Shield Gardna**, **Royal Decree** and **Morphing Jar**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-TP4 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Spell of Mask** (2001), a Japanese set. Home of the **Masked Beast** cards, **Revival Jam** and **Darklord Marie**, plus **Torrential Tribute**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-SM (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Labyrinth of Nightmare** (2001), a Japanese set. Home of **Destiny Board** and its **Spirit Messages**, **Dark Necrofear** and **Dark Magician**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-LN (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Struggle of Chaos** (2001), a Japanese set. **Dragons** and **Fiends**: **Luster Dragon #2**, **Tyrant Dragon**, **Dark Ruler Ha Des** and **Summoned Skull**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-SC (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Mythological Age** (2001), a Japanese set. Home of the **Spirit** monsters like **Yamata Dragon** and **Susa Soldier**, plus **Airknight Parshath** and **Black Skull Dragon**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-MA (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Pharaonic Guardian** (2002), a Japanese set. **Zombies** and **Dark Scorpions**: **Don Zaloog**, **Fushioh Richie**, **Book of Life** and **Guardian Sphinx**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-PH (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**The New Ruler** (2002), a Japanese set. Home of the **Gravekeepers** and **Necrovalley**, plus **Red-Eyes B. Dragon** and **Mystical Knight of Jackal**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-301 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Advent of Union** (2002), a Japanese set. Home of the **Union** monsters and the **XYZ-Dragon Cannon** machines, plus **Dark Blade** and **Paladin of White Dragon**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-302 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Champion of Black Magic** (2002), a Japanese set. **Spellcasters** with **Spell Counters**, **Dark Paladin**, **Amazoness** and **Buster Blader**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-303 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Power of the Guardian** (2002), a Japanese set. The **Guardian** monsters and their weapons, **Different Dimension** cards, **Exodia Necross** and **Skill Drain**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-304 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Threat of the Dark Demon World** (2003), a Japanese set. Home of the **Archfiends** with **Terrorking Archfiend**, plus **Dark Master - Zorc**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-305 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Controller of Chaos** (2003), a Japanese set. The **Chaos** monsters: **Envoy of the Beginning**, **Chaos Emperor Dragon** and **Magician of Black Chaos**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-306 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Invader of Darkness** (2003), a Japanese set. **Dark Magician of Chaos**, **Exodia**, **Levia-Dragon - Daedalus** and **Dimension Fusion**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-307 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**The Sanctuary in the Sky** (2003), a Japanese set. **Fairies** with **The Sanctuary in the Sky** and the **Agents**, plus **Jinzo**, **Zaborg** and **Enemy Controller**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-308 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Pharaoh's Inheritance** (2004), a Japanese set. **Spirit of the Pharaoh**, **Dark Magic Attack** and the **Anubis** cards, plus **Gaia the Dragon Champion**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-309 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Booster Chronicle** (2001), a Japanese reprint of early favourites: **Graceful Charity**, **Gemini Elf**, **Axe Raider** and **Cyber-Stein**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-BC (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Duelist Legacy Volume.1** (2002), a big Japanese reprint. **Toons**, **Jinzo**, **Buster Blader** and many strong **Spells** like **Snatch Steal** and **Mystical Space Typhoon**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-DL1 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Duelist Legacy Volume.2** (2002), a big Japanese reprint of the classics: **Blue-Eyes White Dragon**, **Exodia**, **Dark Magician**, **Pot of Greed** and **Raigeki**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-DL2 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Duelist Legacy Volume.3** (2002), a big Japanese reprint. **Destiny Board**, **Masked Beast**, **Thousand-Eyes Restrict** and **Torrential Tribute**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-DL3 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Duelist Legacy Volume.4** (2003), a big Japanese reprint. **Toons**, **Gemini Elf**, **Time Wizard**, **Heavy Storm** and **Mirror Force**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-DL4 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Duelist Legacy Volume.5** (2003), a big Japanese reprint. **Spirits**, **Dragons**, **Zombies** and **Warriors** like **Freed** and **Exiled Force**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-DL5 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "A collection of **Premium Pack** cards (Japan). Big names like **Dark Magician**, **Black Luster Soldier**, **Gate Guardian**, **Exodia** and **Crush Card Virus**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-PP7 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Yami Yugi**'s cards. Builds **Dark Magician**, **Black Luster Soldier**, **Exodia** or **Magnet Warrior** decks, with lots of **staples**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-YAMI-YUGI (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Yugi Muto**'s cards. **Warriors** with **Gaia**, **Black Luster Soldier** and **LV** monsters like **Mystic Swordsman** and **Horus**. Good at **flexible beatdown**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-YUGI-MUTO (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Mai Valentine**'s cards. **Harpies** and **Winged Beasts**, plus **Amazoness** and **Ninja** Warriors. Good at **Harpie** combos and **Spell/Trap removal**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-MAI-VALENTINE (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Anubis**'s cards. **Rocks** and **Zombies** with the **Sphinx** monsters. Good at **defense** and **flip** tricks.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-ANUBIS (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Arkana**'s cards. Almost all **Spellcasters**: **Dark Magician**, **Dark Magician Girl** and **Spell Counter** magicians. Good at **Spell** combos.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-ARKANA (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Bandit Keith**'s cards. A **Machine** deck with **Limiter Removal**, **Jinzo** and **B.E.S.** monsters. Good at **big attacks**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-BANDIT-KEITH (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Bonz**'s cards. A **Zombie** deck with **Vampire Lord** and **Ryu Kokki**. Good at **reviving** monsters from the Graveyard.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-BONZ (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Duke Devlin**'s cards. **Dice** and **luck** cards with **Machines**, **Jars** and **Gatling Dragon**. Good at **gambling** for big swings.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-DUKE-DEVLIN (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Espa Roba**'s cards. **Machines** and **Thunder** monsters with **Jinzo** and **Satellite Cannon**. Good at **Trap-proof** attacks.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-ESPA-ROBA (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Ishizu Ishtar**'s cards. **Fairies** with **Airknight Parshath**, **Gravekeepers** and **Sphinx** monsters. Good at **Graveyard** control.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-ISHIZU-ISHTAR (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Joey Wheeler**'s cards. **Warriors** and **Red-Eyes** with **luck** cards. Good at **Warrior beatdown** and **Fusions**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-JOEY-WHEELER (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Lumis and Umbra**'s cards. A **Fiend** deck with the **Masked Beast** cards. Good at **Ritual** plays and **removal**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-LUMIS-AND-UMBRA (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Mako Tsunami**'s cards. **Aqua**, **Fish** and **Sea Serpents** with **Umi** and **Legendary Fisherman**. Good at **water** field control.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-MAKO-TSUNAMI (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Marik Ishtar**'s cards. **Fiends** and **traps** with **Slifer** and **Ra**. Good at **control** and **Spell/Trap** tricks.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-MARIK-ISHTAR (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Maximillion Pegasus**'s cards. **Toons** and **Spellcasters** with **Thousand-Eyes Restrict** and **Relinquished**. Good at **tricky** control.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-MAXIMILLION-PEGASUS (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Mokuba Kaiba**'s cards. Almost all **Dragons**: **Blue-Eyes**, **Luster Dragons** and **LV** dragons. Good at **Dragon beatdown**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-MOKUBA-KAIBA (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Noah Kaiba**'s cards. **Spirit** monsters, **Fairies** and **Rocks** with **The Creator**. Good at **bouncing** and **controlling** the field.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-NOAH-KAIBA (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Odion**'s cards. A **Trap** deck with **Zombies**, **Gravekeepers** and **Gadgets**. Good at **Trap-heavy** defense.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-ODION (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**PaniK**'s cards. A **Fiend** deck with **Dark Ruler Ha Des** and **Archfiends**. Good at **dark** beatdown.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-PANIK (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Paradox Brothers**' cards. **Gate Guardian** and its parts, **Monarchs** and big **Dragons**. Good at **heavy** monsters and **staples**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-PARADOX-BROTHERS (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Rafael**'s cards. **Guardians** with their **weapons**, **Gadgets** and **Warriors**. Good at **defense** and **Equips**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-RAFAEL (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Rebecca Hawkins**'s cards. A **Dragon** deck with **Luster Dragons**, **Tyrant Dragon** and **King Dragun**. Good at **Dragon beatdown**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-REBECCA-HAWKINS (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Rex Raptor**'s cards. **Dinosaurs** and **Reptiles** with **Black Tyranno** and **Red-Eyes**. Good at **raw ATK**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-REX-RAPTOR (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Serenity Wheeler**'s cards. **Fairies** and **Dragons** with the **Agents** and **Archlord Zerato**. Good at **LIGHT** support.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-SERENITY-WHEELER (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Seto Kaiba**'s cards. **Blue-Eyes**, **Dragons** and the **XYZ** machines with **Obelisk**. Good at **big Dragon** beatdown.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-SETO-KAIBA (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Shadi**'s cards. **Spellcasters** and **Rocks** with **Millennium** cards and **The Creator**. Good at **flip** and **control**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-SHADI (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Solomon Muto**'s cards. **Spellcasters** and classics like **Blue-Eyes** and **Dark Magician**, plus **Ultimate Insect** LV. Good at a **mixed** classic deck.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-SOLOMON-MUTO (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Tea Gardner**'s cards. **Fairies** and **Spellcasters** with **Dark Magician Girl**. Good at **LP gain** and **protection**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-TEA-GARDNER (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Tristan Taylor**'s cards. **Warriors** with **Reinforcement of the Army**, **Robo** cards and **Ninjas**. Good at **Warrior beatdown**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-TRISTAN-TAYLOR (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Weevil Underwood**'s cards. An **Insect** deck with **Great Moth** and **Ultimate Insect** LV. Good at **Insect** tricks.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-WEEVIL-UNDERWOOD (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Yami Bakura**'s cards. **Fiends** and **Zombies** with **Dark Necrofear** and **Destiny Board**. Good at **Graveyard** tricks.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-YAMI-BAKURA (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Yami Marik**'s cards. **Fiends** and **Pyros** with **Ra**, **Monarchs** and **burn** cards. Good at **direct damage**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-YAMI-MARIK (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Dark Revelation Volume 1** (2005), a big reprint of **Pharaonic Guardian**, **Magician's Force** and **Dark Crisis**: **Gravekeepers**, **Archfiends**, **Spellcasters** and **XYZ** machines.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-DR1 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Dark Beginning 1** (2004), a big reprint of the **early sets**: **Blue-Eyes**, **Exodia**, **Dark Magician**, **Jinzo** and many **staples**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-DB1 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Flaming Eternity** (2005). **Sacred Phoenix of Nephthys**, **Gearfried the Swordmaster**, **Blast Magician** and **Spell Counter** cards.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-FET (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Rise of Destiny** (2004). **The Creator**, **Machines** like **Perfect Machine King**, **LV** swordsmen and **Thestalos**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-RDS (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Soul of the Duelist** (2004). Home of the **LV** monsters: **Horus**, **Armed Dragon**, **Mystic Swordsman**, plus **Ojama King** and **Mobius**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-SOD (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Ancient Sanctuary** (2004). **Fairies** with **The Sanctuary in the Sky** and the **Agents**, **Spirit of the Pharaoh** and **Anubis** cards.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of EN-AST (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Beginner's Edition 2** (2004), a big Japanese reprint. **Spirits**, **Warriors**, **Fiends** and staples like **Graceful Charity** and **Mirror Force**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-BE2 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Expert Edition Volume.2** (2005), a big Japanese reprint. **Chaos** monsters, **Agents**, **Anubis** cards and **Dark Magician of Chaos**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-EE2 (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "A collection of **Limited Edition** cards (Japan). **Magician's Valkyria**, the **Gadgets**, **Queen's**, **King's** and **Jack's Knight**, and many **promo** classics.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of JP-LEC (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Dartz**'s cards. **Chaos** monsters with **LIGHT** and **DARK** pieces, **D.D.** banishing and **Fairies**. Good at **removal** and **banishing**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of DRAFT-DARTZ (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Fiends** and **Zombies**. Builds **Vampire** or **Archfiend** decks. Good at **reviving** monsters and **Tribute** plays.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of CUSTOM-NIGHTMARE-LEGION (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Warriors** and **Spellcasters**. Builds **Warrior beatdown**, **Dark Magician**, **Amazoness** or **Toon** decks. Good at **ATK boosts** and **searching** its monsters.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of CUSTOM-KNIGHTS-AND-MAGI (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Dragons**, **Fairies** and the **Egyptian Gods**. Builds **Blue-Eyes**, **Red-Eyes** or **Fairy** decks. Good at **huge monsters**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of CUSTOM-HEAVENS-WRATH (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Beasts**, **Insects** and **Dinosaurs**. Builds **Insect**, **Beast** or **Dinosaur** decks. Good at **strong early attackers**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of CUSTOM-SAVAGE-WILDS (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Machines** and **Rocks**. Builds **Machine**, **Magnet Warrior** or **Sphinx** decks. Good at **tough defense** and **big attacks**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of CUSTOM-STONE-AND-STEEL (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Aqua**, **Fish** and **Thunder**. Builds **Umi** and **Legendary Ocean** decks. Good at **WATER** field power.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of CUSTOM-STORM-TIDE (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Luck** and **dice** cards. Builds **coin-toss**, **dice** and **Jar** decks. Good at **card draw** and **big swings**.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of CUSTOM-FORTUNES-GAMBIT (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.",
+  "kind": "exact",
+  "ctx": "Dec 23: pack window description of CUSTOM-STINKERS (**word** shows bold; keep the markers)"
  }
 ]

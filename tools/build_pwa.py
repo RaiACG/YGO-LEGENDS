@@ -118,7 +118,7 @@ def build(root, out, templates, bundle_artwork=False):
     engine = out / "src/engine/engine.js"
     text = engine.read_text(encoding="utf8")
     text = patch(
-        r"""fetch\(\s*["']scripts\.json["']\s*\)\.then\(\s*\(?r\)?\s*=>\s*r\.json\(\)\s*\)""",
+        r"""fetch\(\s*["']scripts\.json["']\s*\)\.then\(\s*\(?(\w+)\)?\s*=>\s*\1\.json\(\)\s*\)""",
         "Promise.all("
         + json.dumps(paths)
         + '.map(url=>fetch(url).then(r=>{if(!r.ok)throw Error("Could not load card scripts");return r.json()}))).then(parts=>Object.assign({},...parts))',

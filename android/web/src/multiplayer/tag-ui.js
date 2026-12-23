@@ -490,7 +490,7 @@ export class TagUI {
 
   // The page frame (title with room code, tools, exit button) around `body`.
   header(body, tools = "", classes = "") {
-    return `<div class="page tag-page ${classes}"><header><h2>Tag duels${this.session?.code ? " · " + this.session.code : ""}</h2><div class="tools">${chatSlot("landscape")}${tools} ${button(exitIcon, "exit", 'class="navigation-icon-button" aria-label="Exit" title="Exit"')}</div></header>${this.status ? `<div class="tag-status" role="status">${esc(this.status)}</div>` : ""}${body}${this.session && (this.session.seat ?? this.session.peer.seat) === 0 && (!this.view || this.view.phase === "lobby") ? `<footer class="settings-footer">${button("Back", "back")}</footer>` : ""}</div>`;
+    return `<div class="page tag-page ${classes}"><header><h2>Tag duels${this.session?.code && this.started() ? " · " + this.session.code : ""}</h2><div class="tools">${chatSlot("landscape")}${tools} ${button(exitIcon, "exit", 'class="navigation-icon-button" aria-label="Exit" title="Exit"')}</div></header>${this.status ? `<div class="tag-status" role="status">${esc(this.status)}</div>` : ""}${body}${this.session && (this.session.seat ?? this.session.peer.seat) === 0 && (!this.view || this.view.phase === "lobby") ? `<footer class="settings-footer">${button("Back", "back")}</footer>` : ""}</div>`;
   }
 
   // Wide screens: the deck tab splits into Deck and Collection panes, like solo (mobile.js checkDraftSplit).
@@ -631,9 +631,14 @@ export class TagUI {
     Promise.resolve(this.backend("tag-profile", profile)).catch(() => {});
   }
 
+  // The corner "ROOM ABCDE" badge waits for the game to start (streamers, Discord 2026-12-23: user, "only hide the
+  // code until the game starts"): in the lobby the room code control keeps it behind dots.
+  started() {
+    return !!this.view && this.view.phase !== "lobby";
+  }
   // The small room-code badge shown while in a room.
   updateRoomBadge() {
-    const code = this.session?.code;
+    const code = this.started() ? this.session?.code : "";
     if (!code) {
       this.roomBadge?.remove();
       this.roomBadge = null;
@@ -1256,7 +1261,7 @@ export class TagUI {
         .join("");
 
       this.root.innerHTML = this.header(
-        `<section class="tag-room"><div class="tag-room-heading"><div><small>ROOM CODE</small>${roomCodeControl(this.session.code || this.session.peer?.code)}</div><h2>${joined ? 2 : 1} / 2 players</h2></div><div class="tag-room-players">${slots}</div>${resuming && !this.view ? `<p>Resuming the run in save slot ${this.session.resumeSlot}. Whoever joins plays Player 2${resuming.characters?.[1] != null ? ` (${esc(this.content.characters[resuming.characters[1]]?.name || "")})` : ""}.</p>` : seat === 0 ? button("Start run", "start", joined && !this.working ? "" : "disabled") : "<p>Waiting for the host to start…</p>"}</section>`,
+        `<section class="tag-room"><div class="tag-room-heading"><div><small>ROOM CODE</small>${roomCodeControl(this.session.code || this.session.peer?.code, this.started())}</div><h2>${joined ? 2 : 1} / 2 players</h2></div><div class="tag-room-players">${slots}</div>${resuming && !this.view ? `<p>Resuming the run in save slot ${this.session.resumeSlot}. Whoever joins plays Player 2${resuming.characters?.[1] != null ? ` (${esc(this.content.characters[resuming.characters[1]]?.name || "")})` : ""}.</p>` : seat === 0 ? button("Start run", "start", joined && !this.working ? "" : "disabled") : "<p>Waiting for the host to start…</p>"}</section>`,
       );
       return;
     }

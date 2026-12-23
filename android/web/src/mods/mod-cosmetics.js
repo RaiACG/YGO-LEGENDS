@@ -5,6 +5,7 @@
 //   lines.json    {"opponents": {"<ref>": {"start" | "boss_start" | "win" | "lose": [{"text", "voice"}],
 //                  "win_picture", "lose_picture"}}}
 //   looks.json    {"add": [{"id", "name", "base", "preview", "settings": {"<setting>": value}}]}
+//   summons.json  {"monsters": {"<passcode or card name>": {"color": "#rrggbb", "hearts": true}}}
 // <ref> is an opponent or duelist: the game's id, a mod duelist's key, or the name. Pure functions over the loader's mod
 // objects ({id, manifest, files}): mod-merge.js, mod-cosmetics-ui.js, tools/tests and the Mod Maker data export use them.
 import { readJSON, applyPatch } from "./mod-format.js";
@@ -371,7 +372,37 @@ export function monsterTrack(map, players, nameOf, current = null) {
   return first;
 }
 // content.soundtrack (the music pickers and the Gallery) with the mods' tracks; a track the game has is not repeated.
-// Adds the mods' tracks to content.soundtrack and reports names that no track has.
+// summons.json (user, Dec 23: "allow players to add the summon animation to monsters they want in the mod maker"): each
+// monster listed gets the full-screen summon the game's legendary monsters have (legendary-summon.js), in its colour
+// (pastel blue when none is given), with hearts like Dark Magician Girl's when "hearts" is true. The game's own
+// legendary monsters keep their own look.
+export const SUMMON_COLOR = "#bcdff6";
+export function summonConfig(mods, problems = []) {
+  const out = {};
+  for (const { mod, data } of entriesOf(mods, "summons.json", problems))
+    for (const [ref, raw] of Object.entries(
+      plain(data.monsters) ? data.monsters : {},
+    )) {
+      const key = String(ref).trim(),
+        v = plain(raw) ? raw : {},
+        color = String(v.color || "").trim();
+      if (!key) continue;
+      if (color && !/^#[0-9a-f]{6}$/i.test(color))
+        problems.push(
+          `${mod.manifest.name}: summons.json, ${key}: "color" must look like #bcdff6 (got ${JSON.stringify(v.color)}).`,
+        );
+      out[key] = {
+        color: /^#[0-9a-f]{6}$/i.test(color) ? color : SUMMON_COLOR,
+        ...(v.hearts ? { hearts: true } : {}),
+      };
+    }
+  return out;
+}
+// The summons.json look of a monster, by passcode or card name (nameOf(code)), or null. One map lookup.
+export function summonTheme(map, code, nameOf) {
+  const own = map[String(code)] || map[nameOf(code)];
+  return own ? { name: nameOf(code) || String(code), ...own } : null;
+}
 export function patchMusicContent(content, mods, problems = []) {
   const { tracks, screens, opponents, bosses, characters, monsters } =
     musicConfig(mods, problems);

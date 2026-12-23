@@ -12,6 +12,7 @@ import { isRandomCard } from "../cards/random-cards.js";
 import { playUISound } from "../audio/ui-sounds.js";
 import { play3DToss } from "../duel/toss-3d.js";
 import { roomCodeControl } from "../multiplayer/room-code.js";
+import { maskCode } from "../core/secret-code.js";
 import { deckReadyFeedback } from "../duel/selection-feedback.js";
 import {
   validEmote,
@@ -1507,7 +1508,7 @@ export class CollectorUI {
         button("Spectate", "watch-room") +
         "</div></section>";
     } else if (this.mode === "waiting") {
-      body = `<section class="tag-room collector-room"><div class="tag-room-heading"><div><small>ROOM CODE</small><div class="room-code-chat-row">${roomCodeControl(room.code)}${chatSlot("portrait")}</div></div><h2>${room.players.length} / 2 players</h2></div><div class="tag-room-players">${[
+      body = `<section class="tag-room collector-room"><div class="tag-room-heading"><div><small>ROOM CODE</small><div class="room-code-chat-row">${roomCodeControl(room.code, !!room.phase && room.phase !== "waiting")}${chatSlot("portrait")}</div></div><h2>${room.players.length} / 2 players</h2></div><div class="tag-room-players">${[
         0, 1,
       ]
         .map((seat) => {
@@ -1579,7 +1580,7 @@ export class CollectorUI {
     }
     if (this.mode === "home")
       body += `<div class="collector-delete-corner">${button("Delete Collector", "delete-collector")}</div>`;
-    this.root.innerHTML = `<div class="collector-page"><header><h1>Ultimate Collector</h1><small>${room && room.phase !== "complete" && this.mode !== "waiting" ? "Room " + esc(room.code) : ""}</small>${chatSlot()}${button("Help", "help")}${button("Back", "back")}</header><div class="collector-content">${this.status ? `<p role="status">${esc(this.status)}</p>` : ""}${body}</div></div>`;
+    this.root.innerHTML = `<div class="collector-page"><header><h1>Ultimate Collector</h1><small>${room && room.phase !== "complete" && this.mode !== "waiting" ? "Room " + (room.phase === "waiting" ? maskCode(room.code) : esc(room.code)) : ""}</small>${chatSlot()}${button("Help", "help")}${button("Back", "back")}</header><div class="collector-content">${this.status ? `<p role="status">${esc(this.status)}</p>` : ""}${body}</div></div>`;
     if (keepScroll) {
       this.root.querySelector(".collector-content").scrollTop = oldScroll;
       const grid = this.root.querySelector(".cardgrid");

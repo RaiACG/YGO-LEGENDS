@@ -151,14 +151,13 @@ const picture = (key, label, suggest, hint, own = false) => ({
   hint,
 });
 
+// ---- Card sleeves ---------------------------------------------------------------------------------------------------------
+// [rule kind, label] of the sleeve unlock rules (the kinds sleeveRule in lib/mod-cosmetics.js knows).
 // A track id made from a file name keeps 36 characters (ids may have 40, and a -2, -3... may follow); track titles
 // made from file names keep 80.
 const BULK_TRACK_ID_LENGTH = 36;
 const MAX_TRACK_ID = 40;
 const MAX_TRACK_TITLE = 80;
-
-// ---- Card sleeves ---------------------------------------------------------------------------------------------------------
-// [rule kind, label] of the sleeve unlock rules (the kinds sleeveRule in lib/mod-cosmetics.js knows).
 const RULE_KINDS = [
   ["default", "Unlocked from the start"],
   ["mod", "A counter of this mod reaches a number"],
@@ -1109,6 +1108,46 @@ export function cosmeticEditors(helpers) {
         },
       ],
     },
+    // Dec 23 (user): the full-screen summon of the game's legendary monsters, for any monster a mod picks.
+    {
+      id: "summons",
+      title: "Summon animations",
+      icon: "play",
+      file: "summons.json",
+      intro:
+        "Give any monster the full-screen summon the game's legendary monsters have (Blue-Eyes White Dragon, Dark Magician...): its picture and name light up the field with the summon music. Players who turn off Summon Cut-ins in Settings › Effects don't see it.",
+      fields: [
+        {
+          key: "monsters",
+          label: "Monsters",
+          icon: "play",
+          type: "map",
+          keyLabel: "Monster (name or passcode)",
+          keyList: "dl-cards",
+          keyNumeric: true,
+          newKey: "card",
+          addLabel: "Add a monster",
+          title: (k) => {
+            const c = game.cards.find((x) => String(x[0]) === String(k));
+            return c ? `${c[1]} (${c[0]})` : k;
+          },
+          fields: () => [
+            {
+              key: "color",
+              label: "Colour of the light",
+              type: "text",
+              placeholder: "#bcdff6",
+              hint: "A colour like #ff5252. Empty: pastel blue.",
+            },
+            {
+              key: "hearts",
+              label: "Hearts (like Dark Magician Girl)",
+              type: "bool",
+            },
+          ],
+        },
+      ],
+    },
     {
       id: "lines",
       title: "Opponent lines",
@@ -1236,7 +1275,7 @@ export function cosmeticEditors(helpers) {
   ];
 }
 // Ids of the pages above, for schemas.js.
-export const COSMETIC_PAGES = ["sleeves", "music", "lines", "looks"];
+export const COSMETIC_PAGES = ["sleeves", "music", "summons", "lines", "looks"];
 // Checks before export (store.js check): what the game would refuse or report.
 export function cosmeticChecks(files, err, warn) {
   const sleeves = project.files["sleeves.json"];

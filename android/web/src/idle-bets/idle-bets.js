@@ -17,6 +17,7 @@
 import * as M from "./idle-bets-model.js";
 import { DuelSupply } from "./idle-bets-library.js";
 import { assetURL } from "../core/startup-assets.js";
+import { secretCodeMarkup } from "../core/secret-code.js";
 // The phone app (WebView on appassets.androidplatform.net, or any Android WebView) never runs in the background.
 const IS_APP =
   location.hostname === "appassets.androidplatform.net" ||
@@ -138,6 +139,9 @@ const AUTO_START = 10000,
   BET_WINDOW = 1500,
   FINAL_HOLD = 6000,
   RESULT_HOLD = 1800;
+// Destiny Duel button and the upgrades button (user, 2026-11-30): a capital D next to the Time Wizard, and a money icon at the
+// bottom right that opens and closes the upgrades. Whether the upgrades are open is this device's choice (SHOP_OPEN_KEY).
+// The upgrades button and its tutorial row use the main game's coin icon (user, 2026-11-30).
 // Destiny Duel button and the upgrades button (user, 2026-11-30): a capital D next to the Time Wizard, and a money icon at the
 // bottom right that opens and closes the upgrades. Whether the upgrades are open is this device's choice (SHOP_OPEN_KEY).
 // The upgrades button and its tutorial row use the main game's coin icon (user, 2026-11-30).
@@ -3571,7 +3575,7 @@ export class DuelBets {
     const when = status.updatedAt
       ? `Last cloud save: ${new Date(status.updatedAt).toLocaleString()}`
       : "Not saved to the cloud yet";
-    return `<label class="db-set"><input type="checkbox" data-cloud ${status.on ? "checked" : ""}> Save to the cloud every minute</label>${status.on ? `<p class="db-cloud">Your code: <b class="db-cloud-code" data-no-i18n>${esc(status.code)}</b> <button class="db-link" data-cloud-copy>Copy</button><br><small>${esc(status.error || when)}</small><br><small>Keep this code: it restores your progress on any device.</small></p>` : ""}<p class="db-cloud">Restore from a code<br><input class="db-cloud-in" data-cloud-in placeholder="K7QXM-4TB9R" maxlength="11" autocomplete="off" spellcheck="false" data-no-i18n> <button class="db-link" data-cloud-load>Restore</button></p><p class="db-cloud-msg" role="status"></p>`;
+    return `<label class="db-set"><input type="checkbox" data-cloud ${status.on ? "checked" : ""}> Save to the cloud every minute</label>${status.on ? `<p class="db-cloud">Your code: ${secretCodeMarkup(status.code, { tag: "b", cls: "db-cloud-code", buttonClass: "db-link" })} <button class="db-link" data-cloud-copy>Copy</button><br><small>${esc(status.error || when)}</small><br><small>Keep this code: it restores your progress on any device.</small></p>` : ""}<p class="db-cloud">Restore from a code<br><input class="db-cloud-in" data-cloud-in placeholder="K7QXM-4TB9R" maxlength="11" autocomplete="off" spellcheck="false" data-no-i18n> <button class="db-link" data-cloud-load>Restore</button></p><p class="db-cloud-msg" role="status"></p>`;
   }
   // Clicks inside the Cloud save section of Settings: the on / off box and the upload / restore buttons.
   cloudClick(e, dialog) {
@@ -4593,7 +4597,7 @@ class PlayScreen {
     if (zone.classList.contains("st") && slotMatch)
       return {
         controller: seat,
-        location: LOCATION_SZONE,
+        location: 8,
         sequence: +slotMatch[2],
         card: player.spells[+slotMatch[2]],
       };

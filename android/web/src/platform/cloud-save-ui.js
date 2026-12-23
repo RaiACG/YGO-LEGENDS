@@ -3,6 +3,7 @@
 // Cloud save screens (2026-10-29): one code to save on your PC, restore by typing it in. The save is encrypted on
 // the device with that code (device-backup.js), so the wording promises only what the design guarantees.
 import { saveDeckImage } from "../deck/save-deck-image.js";
+import { secretCodeMarkup, copyText } from "../core/secret-code.js";
 
 const CODE_IMAGE_WIDTH = 1000; // the code image saved on Android
 const CODE_IMAGE_HEIGHT = 420;
@@ -30,7 +31,7 @@ export function cloudSettingsMarkup(
     : "";
   const on =
     enabled && code
-      ? `<p>Cloud save is on. Your code: <strong class="cloud-code-inline">${esc(code)}</strong></p><p class="muted">${last}${error ? " The last upload failed and will be retried." : ""}</p>${mods}<div class="settings-actions">${btn("Show my code", "cloud-code-show")}</div>`
+      ? `<p>Cloud save is on. Your code: <span class="secret-code">${secretCodeMarkup(code, { cls: "cloud-code-inline" })}</span></p><p class="muted">${last}${error ? " The last upload failed and will be retried." : ""}</p>${mods}<div class="settings-actions">${btn("Copy code", "cloud-copy-code")}${btn("Show my code", "cloud-code-show")}</div><p class="cloud-code-status muted" role="status"></p>`
       : "";
   // The save a "saves are different" choice replaced (2026-12-01) stays on this device until the next such choice, for at
   // most 7 days (device-backup.js pruneReplacedSave, 2026-12-08).
@@ -47,7 +48,7 @@ export function cloudSettingsMarkup(
 // Shows a new cloud code, with copy and save buttons (the save button saves an image in the Android app).
 export function cloudCodeMarkup(code, intro, btn, esc) {
   const native = !!globalThis.ShadowNative?.saveDeckImage;
-  return `<p>${intro}</p><p class="cloud-code" aria-label="Your cloud save code">${esc(code)}</p><p><strong>Save this code somewhere on your PC</strong>, like a text file or a note. It is the only way to get your save back: on any device, open Settings, Saved Data, Restore from code and type it in.</p><p class="muted">Nobody else can see your save. It is encrypted with this code before it leaves this device.</p><p class="cloud-code-status muted" role="status"></p><div class="settings-actions cloud-code-actions">${btn("Copy code", "cloud-copy-code")}${btn(native ? "Save as image" : "Save as text file", "cloud-save-code-file")}${btn("Done", "close")}</div>`;
+  return `<p>${intro}</p><p class="cloud-code secret-code" aria-label="Your cloud save code">${secretCodeMarkup(code, { tag: "span" })}</p><p><strong>Save this code somewhere on your PC</strong>, like a text file or a note. It is the only way to get your save back: on any device, open Settings, Saved Data, Restore from code and type it in.</p><p class="muted">Nobody else can see your save. It is encrypted with this code before it leaves this device.</p><p class="cloud-code-status muted" role="status"></p><div class="settings-actions cloud-code-actions">${btn("Copy code", "cloud-copy-code")}${btn(native ? "Save as image" : "Save as text file", "cloud-save-code-file")}${btn("Done", "close")}</div>`;
 }
 
 // Form to type a cloud save code and restore it. `message` is an error or status line.
@@ -128,12 +129,9 @@ export function cloudFirstBootMarkup(btn) {
 
 // Copies the code to the clipboard; returns the message to show.
 export async function copyCloudCode(code) {
-  try {
-    await navigator.clipboard.writeText(code);
-    return "Code copied.";
-  } catch {
-    return "Copy failed. Select the code and copy it yourself.";
-  }
+  return (await copyText(code))
+    ? "Code copied."
+    : "Copy failed. Select the code and copy it yourself.";
 }
 
 // A text file on PC, an image on Android (the app can save images, not text files).

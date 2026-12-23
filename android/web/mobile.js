@@ -443,6 +443,7 @@ import {
   modDuelEndLine,
   modMonsterMusic,
   modMonsterMusicOn,
+  modSummonTheme,
 } from "./src/mods/mod-cosmetics-ui.js";
 
 import {
@@ -570,10 +571,13 @@ import {
   cardTextHtml,
   linkSearch,
   packSummaryHtml,
+  packDetailsHtml,
   translateWith,
 } from "./src/cards/card-links.js";
+import { packDescription } from "./src/packs/pack-descriptions.js";
 import {
   packSummaryParts,
+  packTermCounts,
   packTermMatcher,
   packFilterOptions,
   packFilterCount,
@@ -2458,6 +2462,8 @@ const CHEAT_SCREENS = new Set([
 function cheatVisible() {
   if (!cheatModeOn(state?.profile) || cpuViewer || !CHEAT_SCREENS.has(screen))
     return false;
+  // No cheat menu in Draft Duels (user, 2026-12-23), as in Quick Match rooms.
+  if (tagUI instanceof DraftUI) return false;
   if (snapshot?.tag || tagUI?.session)
     return (
       !tagUI?.quickRoom &&
@@ -2468,6 +2474,7 @@ function cheatVisible() {
 }
 // Opens the cheat panel window for the solo run, a Tag room or the open duel.
 function openCheatPanel() {
+  if (tagUI instanceof DraftUI) return;
   const tag = !!(snapshot?.tag || tagUI?.session),
     run = tag ? tagUI?.view?.run : state.run,
     duel =
@@ -2503,6 +2510,7 @@ const cheatCardId = (name) => {
 };
 // Runs one cheat-panel action: solo runs go through the backend, Tag rooms through the room admin messages.
 async function cheatAct(raw) {
+  if (tagUI instanceof DraftUI) return;
   try {
     const act = adminAction(raw),
       tag = !!(snapshot?.tag || tagUI?.session);
@@ -12093,6 +12101,7 @@ function legendaryCutIn(code, field, owner, reduced) {
     sound: duelSound,
     voice: juice.summonVoice,
     music: (name) => summonTrack(name, code),
+    extra: (c) => modSummonTheme(c, (x) => card(x)?.name || engine.name(x)),
     paused: inspectionPaused,
     active: () =>
       engine === owner &&
@@ -17660,8 +17669,11 @@ async function action(a, el = { dataset: {} }, silent = false) {
 
   // Copy code and Save as file in the cloud save code window.
   if (a === "cloud-copy-code" || a === "cloud-save-code-file") {
+    // Settings has its own status line beside its Copy code button (codes hidden on screen, 2026-12-23).
     const code = deviceBackup.status().code,
-      status = modal.querySelector(".cloud-code-status");
+      status =
+        modal.querySelector(".cloud-code-status") ||
+        document.querySelector(".cloud-code-status");
     if (!code) return;
     try {
       const text =
@@ -20198,19 +20210,12 @@ document.addEventListener("change", (e) => {
   renderCollection();
 });
 
-// Plain-text description of a pack: its card list summary plus archetypes.
-function boosterDescription(pack) {
-  const base = allCardsPackDescription(pack),
-    summary = packSummary(content, pack.id),
-    archetypes = summary.match(/Archetypes:[^.]+/);
-  return [base || summary, base && archetypes?.[0]].filter(Boolean).join(" ");
-}
-// Each part in its own span so the Millennium Puzzle sentence translates as one text run.
+// Hover card over a booster (shop, Collection): the pack window's description and counts (user, Dec 23).
 function boosterDescriptionHtml(pack) {
-  const base = allCardsPackDescription(pack);
-  if (!base) return esc(boosterDescription(pack));
-  const archetypes = packSummary(content, pack.id).match(/Archetypes:([^.]+)/);
-  return `<span>${esc(base)}</span>${archetypes ? ` <span>Archetypes:</span> <span>${esc(archetypes[1].trim())}</span>` : ""}`;
+  return packDetailsHtml(
+    packTermCounts(content, pack.id),
+    packDescription(pack),
+  );
 }
 
 // `filter`: the Collection › Packs "Cards" filter ("theme:Equip Spells"), so the window opens on those cards.
@@ -20299,7 +20304,7 @@ async function inspectPack(pid, filter = "") {
   loadActiveFavourites();
   dialog(
     pack.name,
-    `<div class="pack-fav-row">${packFavouriteToggle(pid)}</div>${modLockText(state.profile, "pack", pid) ? `<p class="pack-summary mod-lock">${esc(modLockText(state.profile, "pack", pid))}</p>` : ""}<p class="pack-summary" data-no-i18n>${packSummaryHtml(packSummaryParts(content, pid), allCardsPackDescription(pack))}</p><section data-pack-inspection><p>Loading card odds…</p></section>`,
+    `<div class="pack-fav-row">${packFavouriteToggle(pid)}</div>${modLockText(state.profile, "pack", pid) ? `<p class="pack-summary mod-lock">${esc(modLockText(state.profile, "pack", pid))}</p>` : ""}<p class="pack-summary pack-details" data-no-i18n>${packDetailsHtml(packTermCounts(content, pid), packDescription(pack))}</p><section data-pack-inspection><p>Loading card odds…</p></section>`,
   );
 
   const panel = modal.querySelector("[data-pack-inspection]");
@@ -22462,7 +22467,16 @@ async function saveRescue(stored, unreadable, host = null) {
       if (which === "code" || which === "own-code") {
         await action("cloud-restore-open");
         const input = modal.querySelector("#cloud-restore-code");
-        if (input && which === "own-code") input.value = code;
+        // Filled in for the player, so it starts as dots like every shown code (streamers, 2026-12-23).
+        if (input && which === "own-code") {
+          input.value = code;
+          input.classList.add("secret-input");
+          input.addEventListener(
+            "input",
+            () => input.classList.remove("secret-input"),
+            { once: true },
+          );
+        }
         return;
       }
       if (which === "take") {
@@ -23030,7 +23044,7 @@ installMouseDetails(
       return pack?.randomized
         ? `<h3>${esc(pack.name)}</h3><p>${esc(RANDOM_PACK_TEXT)}</p>`
         : pack
-          ? `<h3>${esc(pack.name)}</h3><p>${boosterDescriptionHtml(pack)}</p>`
+          ? `<h3>${esc(pack.name)}</h3><p class="pack-summary pack-details" data-no-i18n>${boosterDescriptionHtml(pack)}</p>`
           : null;
     };
 

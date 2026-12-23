@@ -6,20 +6,6 @@
 import { inSet } from "../cards/related-cards.js";
 import { GENRES, CARD_GENRES } from "../cards/card-genres.js";
 
-// EDOPro type bits: TYPE_MONSTER 0x1, TYPE_FUSION 0x40, TYPE_RITUAL 0x80, TYPE_SPIRIT 0x200, TYPE_TOON 0x400000.
-// NORMAL_MONSTER is TYPE_MONSTER + TYPE_NORMAL (0x10); EQUIP_SPELL is TYPE_SPELL (0x2) + TYPE_EQUIP (0x40000).
-const TYPE_MONSTER = 0x1,
-  TYPE_FUSION = 0x40,
-  TYPE_RITUAL = 0x80,
-  TYPE_SPIRIT = 0x200,
-  TYPE_TOON = 0x400000,
-  NORMAL_MONSTER = 0x11,
-  EQUIP_SPELL = 0x40002;
-// The low 12 bits of a setcode are the archetype itself (the rest marks a sub-archetype).
-const ARCHETYPE_BITS = 0xfff;
-// How many Types a pack summary names; the rest are listed as other Types.
-const SUMMARY_TYPES = 3;
-
 // Archetypes by name and text. 'Spirit' and 'Toon' also come from the card type, some from their setcode.
 // The custom Moth LV line (2026-11-23) is not an LV monster: its LV numbers used to label seven packs as LV.
 // Discord 2026-12-08 (The D): the LV group (Mystic Swordsman LV6, Silent Swordsman LV3, Horus LV...) is named
@@ -65,10 +51,10 @@ export function cardSeries(card) {
     text = `${card.name} ${card.desc || ""}`;
   for (const [name, pattern] of PACK_SERIES)
     if (pattern?.test(text)) present.add(name);
-  if (card.data?.type & TYPE_SPIRIT) present.add("Spirit");
-  if (card.data?.type & TYPE_TOON) present.add("Toon");
+  if (card.data?.type & 0x200) present.add("Spirit");
+  if (card.data?.type & 0x400000) present.add("Toon");
   for (const code of card.data?.setcodes || []) {
-    const series = SERIES_SETCODES[Number(code) & ARCHETYPE_BITS];
+    const series = SERIES_SETCODES[Number(code) & 0xfff];
     if (series) present.add(series);
   }
   return present;
@@ -137,7 +123,7 @@ export function supportedTypes(card) {
 // A monster of the Type, or a card that supports it.
 export const typeCard = (card, race) =>
   !!card &&
-  ((!!(card.data?.type & TYPE_MONSTER) && card.race === race) ||
+  ((!!(card.data?.type & 1) && card.race === race) ||
     supportedTypes(card).has(race));
 
 // Draw cards: the deck editor's "Draw cards" category (card-search.js genres: the hand list, else the text). Normal
@@ -149,13 +135,13 @@ const DRAW_RE = new RegExp(
 // A Normal Monster (TYPE_MONSTER + TYPE_NORMAL) has no effect.
 export const drawCard = (card) => {
   const typeBits = card?.data?.type | 0;
-  if (!card || (typeBits & NORMAL_MONSTER) === NORMAL_MONSTER) return false;
+  if (!card || (typeBits & 17) === 17) return false;
   const ids = CARD_GENRES[card.id];
   return ids ? ids.includes("increase-draw") : DRAW_RE.test(card.desc || "");
 };
 // An Equip Spell (TYPE_SPELL + TYPE_EQUIP).
 export const equipSpell = (card) =>
-  ((card?.data?.type | 0) & EQUIP_SPELL) === EQUIP_SPELL;
+  ((card?.data?.type | 0) & 0x40002) === 0x40002;
 // Staples (CITYDRIVER and Voda, 2026-11-26: they open packs looking for these): a hand-picked list of cards that fit
 // almost any deck. The link and the Collection › Packs filter show the pack's copies of them.
 export const STAPLES = new Set([
@@ -185,16 +171,16 @@ export const PACK_THEMES = [
   {
     name: "Ritual Summoning",
     min: 1,
-    has: (card) => card.data.type & TYPE_RITUAL,
+    has: (card) => card.data.type & 128,
     match: (card) =>
-      card.data.type & TYPE_RITUAL || /Ritual Summon/i.test(card.desc || ""),
+      card.data.type & 128 || /Ritual Summon/i.test(card.desc || ""),
   },
   {
     name: "Fusion Summoning",
     min: 1,
-    has: (card) => card.data.type & TYPE_FUSION,
+    has: (card) => card.data.type & 64,
     match: (card) =>
-      card.data.type & TYPE_FUSION ||
+      card.data.type & 64 ||
       /Fusion Summon|Polymerization/i.test(card.desc || "") ||
       card.name === "Polymerization",
   },
@@ -215,7 +201,7 @@ export function packSummaryParts(content, pid) {
     counts = {};
   // Each card counts once per Type: as a monster of it, or as support for it.
   for (const card of cards) {
-    const own = card.data.type & TYPE_MONSTER ? card.race : null;
+    const own = card.data.type & 1 ? card.race : null;
     if (own) counts[own] = (counts[own] || 0) + 1;
     for (const race of supportedTypes(card))
       if (race !== own) counts[race] = (counts[race] || 0) + 1;
@@ -223,10 +209,10 @@ export function packSummaryParts(content, pid) {
   const ranked = Object.entries(counts)
       .sort((a, b) => b[1] - a[1])
       .map(([name]) => name),
-    types = ranked.slice(0, SUMMARY_TYPES);
+    types = ranked.slice(0, 3);
   // Every other Type the pack has, as filter links after the summary (CITYDRIVER, 2026-11-26: Machine was missing when it
   // wasn't in a pack's top 3).
-  const otherTypes = ranked.slice(SUMMARY_TYPES);
+  const otherTypes = ranked.slice(3);
   const themes = PACK_THEMES.filter(
     (theme) => cards.filter(theme.has).length >= theme.min,
   ).map((theme) => theme.name);
@@ -253,8 +239,7 @@ export function packSummaryParts(content, pid) {
 export function packTermMatcher(content, kind, value) {
   if (kind === "race") return (card) => typeCard(card, value);
   if (kind === "attribute")
-    return (card) =>
-      !!(card?.data?.type & TYPE_MONSTER) && card.attribute === value;
+    return (card) => !!(card?.data?.type & 1) && card.attribute === value;
   if (kind === "theme") {
     const theme = PACK_THEMES.find((entry) => entry.name === value);
     return (card) => !!card && !!theme?.match(card);
@@ -284,7 +269,7 @@ export function packFilterOptions(content) {
   if (options) return options;
   const races = new Set();
   for (const card of content.cards)
-    if (card.data?.type & TYPE_MONSTER && MONSTER_TYPES.includes(card.race))
+    if (card.data?.type & 1 && MONSTER_TYPES.includes(card.race))
       races.add(card.race);
   options = {
     themes: PACK_THEMES.map((theme) => theme.name),
@@ -322,4 +307,60 @@ export function packFilterCount(content, pid, filter) {
     memo.set(filter, counts);
   }
   return counts.get(pid) || 0;
+}
+
+// Pack window counts (user, Dec 23): how many of the pack's cards each archetype, Type and Attribute link shows, so the
+// numbers always match the filtered list. Types count monsters plus support cards (typeCard), Attributes monsters only.
+// Counted once per content and pack, when the window opens.
+const countMemo = new WeakMap();
+export function packTermCounts(content, pid) {
+  let memo = countMemo.get(content);
+  if (!memo) countMemo.set(content, (memo = new Map()));
+  if (memo.has(pid)) return memo.get(pid);
+  const p = content.packs.find((p) => p.id === pid);
+  if (!p) return null;
+  const ids = new Set([...(p.common || []), ...(p.rare || [])]),
+    cards = content.cards.filter((c) => ids.has(c.id)),
+    tally = (map, key) => map.set(key, (map.get(key) || 0) + 1),
+    races = new Map(),
+    attributes = new Map(),
+    series = new Map();
+  for (const c of cards) {
+    const own = c.data?.type & 1 ? c.race : null;
+    if (own) tally(races, own);
+    for (const r of supportedTypes(c)) if (r !== own) tally(races, r);
+    if (c.data?.type & 1 && c.attribute) tally(attributes, c.attribute);
+  }
+  // Same rule as packTermMatcher's "series", with each card's names read once (not once per archetype): the
+  // Millennium Puzzle packs hold about a thousand cards.
+  const sets = PACK_SERIES.map(([name]) => [
+    name,
+    (content.archetypes || []).find(
+      (a) => a.name.toLowerCase() === name.toLowerCase(),
+    )?.setcode,
+  ]);
+  for (const c of cards) {
+    const own = cardSeries(c),
+      codes = (c.data?.setcodes || []).map(Number);
+    for (const [name, set] of sets)
+      if (
+        own.has(name) ||
+        (set != null && codes.some((code) => inSet(set, code)))
+      )
+        tally(series, name);
+  }
+  const ranked = (map) => [...map].sort((a, b) => b[1] - a[1]);
+  const out = {
+    series: ranked(series).sort(
+      (a, b) =>
+        b[1] - a[1] ||
+        PACK_SERIES.findIndex(([n]) => n === a[0]) -
+          PACK_SERIES.findIndex(([n]) => n === b[0]),
+    ),
+    races: ranked(races),
+    attributes: ranked(attributes),
+    count: ids.size,
+  };
+  memo.set(pid, out);
+  return out;
 }

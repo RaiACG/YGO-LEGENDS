@@ -49,6 +49,7 @@ JSON_FILES.push("starter-decks.json"); // the shop's Starter and Structure Decks
 JSON_FILES.push(
   "sleeves.json",
   "music.json",
+  "summons.json",
   "lines.json",
   "looks.json",
   "deck-rules.json",

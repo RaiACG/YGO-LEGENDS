@@ -2,7 +2,9 @@
 // shop reroll price, material pickers' status line and collection filters. Imported by mobile.js, tag-ui.js and several
 // window modules (cheat-mode, choice-relics-ui, coin-scorecard, collector-ui, duel-replay-viewer, relic-inspect, run-card).
 import { freeJarUse, restockFreeLeft } from "../relics/jar-relics.js";
-import { packSummaryParts } from "./pack-summary.js";
+import { packTermCounts } from "./pack-summary.js";
+import { packDescription } from "./pack-descriptions.js";
+import { t } from "../core/i18n.js";
 import { modCurseIcon } from "../mods/mod-loader.js";
 import { assetURL } from "../core/startup-assets.js";
 // Escapes text for the HTML strings built in this module.
@@ -30,16 +32,31 @@ export function lastPlayed(value) {
       })
     : "Not recorded";
 }
-// The pieces come from pack-summary.js, which also decides the cards each linked term in the pack window stands for.
-// One-line description of a pack for its window.
+// Plain-text pack summary (character pack tooltips, the second screen's shop): the same three parts as the pack window
+// (card-links.js packDetailsHtml, user Dec 23): description, archetype counts, Type/Attribute counts, each translated.
 export function packSummary(content, pid) {
-  const parts = packSummaryParts(content, pid);
-  if (!parts) return "";
-  const { types, attributes, series, themes, count } = parts;
-  const composition = attributes.length
-    ? `Attributes: ${attributes.join(", ")}. `
-    : `${types.length ? "Main monster types: " + types.join(", ") + ". " : ""}`;
-  return `${composition}${series.length ? "Archetypes: " + series.join(", ") + ". " : ""}Support: ${themes.join(", ") || "mixed monsters, Spells and Traps"}. ${count} different cards. Click to inspect.`;
+  const counts = packTermCounts(content, pid);
+  if (!counts) return "";
+  const p = content.packs.find((x) => x.id === pid),
+    desc = t(packDescription(p)).replace(/\*\*/g, ""),
+    label = (en) => {
+      const v = t(en);
+      return v.endsWith("：") ? v : v + " ";
+    },
+    parts = [];
+  if (desc) parts.push(desc);
+  if (counts.series.length)
+    parts.push(
+      label("Archetypes:") +
+        counts.series.map(([name, n]) => `${n} × ${t(name)}`).join(", "),
+    );
+  const terms = [...counts.races, ...counts.attributes];
+  if (terms.length)
+    parts.push(
+      label("Types and attributes:") +
+        terms.map(([v, n]) => `${n} ${t(v)}`).join(", "),
+    );
+  return parts.join("\n");
 }
 // The split comes from the relic data (approved_relics.CURSED_PARTS, shipped as artifactInfo.parts) when the text
 // alone does not split cleanly.

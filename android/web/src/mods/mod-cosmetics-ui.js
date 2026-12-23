@@ -7,6 +7,8 @@ import {
   opponentLines,
   linesFor,
   monsterTrack,
+  summonConfig,
+  summonTheme,
   duelLooks,
   LOOK_SETTINGS,
   LOOK_FONTS,
@@ -77,6 +79,12 @@ export function modDuelMusic(
 const monsterMusic = music.monsters,
   hasMonsterMusic = Object.keys(monsterMusic).length > 0;
 export const modMonsterMusicOn = () => hasMonsterMusic;
+
+// summons.json (user, Dec 23): the full-screen summon for the monsters a mod lists (legendary-summon.js "extra").
+const summons = summonConfig(modsWith("summons.json")),
+  hasSummons = Object.keys(summons).length > 0;
+export const modSummonTheme = (code, nameOf) =>
+  hasSummons ? summonTheme(summons, code, nameOf) : null;
 export const modMonsterMusic = (players, nameOf, current = null) =>
   hasMonsterMusic ? monsterTrack(monsterMusic, players, nameOf, current) : null;
 

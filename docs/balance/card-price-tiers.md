@@ -1,0 +1,2166 @@
+# Shop single price tiers
+
+Written by `tools/card_price_tiers.py` (user, Dec 23). A single's price is random inside its tier's range.
+
+| Tier | Price | Cards |
+|---|---|---|
+| 1 | 8-12 | 422 |
+| 2 | 10-15 | 715 |
+| 3 | 13-20 | 919 |
+| 4 | 20-30 | 88 |
+
+## Tier 4 (20-30 coins)
+
+- Airknight Parshath
+- Black Luster Soldier - Envoy of the Beginning
+- Blue-Eyes Ultimate Dragon
+- Blue-Eyes White Dragon
+- Book of Moon
+- Bottomless Trap Hole
+- Breaker the Magical Warrior
+- Butterfly Dagger - Elma
+- Caius the Shadow Monarch
+- Call of the Haunted
+- Card Destruction
+- Ceasefire
+- Change of Heart
+- Chaos Emperor Dragon - Envoy of the End
+- Chaos Sorcerer
+- Confiscation
+- Creature Swap
+- Cyber Jar
+- D.D. Warrior Lady
+- Dark Hole
+- Dark Magician of Chaos
+- Dark Paladin
+- Delinquent Duo
+- Exiled Force
+- Exodia the Forbidden One
+- Fiber Jar
+- Graceful Charity
+- Harpie's Feather Duster
+- Heavy Storm
+- Imperial Order
+- Injection Fairy Lily
+- Jinzo
+- Last Turn
+- Left Arm of the Forbidden One
+- Left Leg of the Forbidden One
+- Limiter Removal
+- Mage Power
+- Magic Cylinder
+- Magical Scientist
+- Magician of Faith
+- Manticore of Darkness
+- Marauding Captain
+- Metamorphosis
+- Mirage Knight
+- Mirage of Nightmare
+- Mirror Force
+- Mobius the Frost Monarch
+- Monster Reborn
+- Morphing Jar
+- Morphing Jar #2
+- Mystic Tomato
+- Mystical Space Typhoon
+- Night Assailant
+- Nobleman of Crossout
+- Painful Choice
+- Pot of Greed
+- Premature Burial
+- Raigeki
+- Raiza the Storm Monarch
+- Reckless Greed
+- Reflect Bounder
+- Reinforcement of the Army
+- Return from the Different Dimension
+- Right Arm of the Forbidden One
+- Right Leg of the Forbidden One
+- Ring of Destruction
+- Sakuretsu Armor
+- Sangan
+- Scapegoat
+- Sinister Serpent
+- Smashing Ground
+- Snatch Steal
+- Solemn Judgment
+- Spirit Reaper
+- Swords of Revealing Light
+- The Forceful Sentry
+- Thestalos the Firestorm Monarch
+- Thousand-Eyes Restrict
+- Torrential Tribute
+- Tribe-Infecting Virus
+- Tsukuyomi
+- Twin-Headed Behemoth
+- United We Stand
+- Upstart Goblin
+- Vampire Lord
+- Witch of the Black Forest
+- Yata-Garasu
+- Zaborg the Thunder Monarch
+
+## Tier 3 (13-20 coins)
+
+- 4-Starred Ladybug of Doom
+- 7
+- 7 Completed
+- 8-Claws Scorpion
+- A Deal with Dark Ruler
+- A Feather of the Phoenix
+- A Hero Emerges
+- A Legendary Ocean
+- A Wingbeat of Giant Dragon
+- Abare Ushioni
+- Absorbing Kid from the Sky
+- Abyss Soldier
+- Abyssal Designator
+- Acid Trap Hole
+- Agido
+- Alligator's Sword Dragon
+- Altar for Tribute
+- Amazoness Archers
+- Amazoness Chain Master
+- Amazoness Scouts
+- Amazoness Swords Woman
+- Amazoness Tiger
+- Amazoness Trainee
+- Amazoness Village
+- Amphibian Beast
+- Amplifier
+- Ancient Dragon
+- Andro Sphinx
+- Ante
+- Anti Raigeki
+- Anti-Spell
+- Apprentice Magician
+- Aqua Spirit
+- Arcana Knight Joker
+- Archfiend General
+- Archfiend Soldier
+- Archfiend of Gilfer
+- Archfiend's Oath
+- Archfiend's Roar
+- Archlord Zerato
+- Armed Dragon LV3
+- Armed Dragon LV5
+- Armed Dragon LV7
+- Armed Ninja
+- Armed Samurai - Ben Kei
+- Armor Break
+- Armor Exe
+- Armored Glass
+- Array of Revealing Light
+- Arsenal Bug
+- Arsenal Robber
+- Arsenal Summoner
+- Assault on GHQ
+- Asura Priest
+- Aswan Apparition
+- Autonomous Action Unit
+- Avatar of The Pot
+- Axe of Despair
+- Backfire
+- Backup Soldier
+- Bait Doll
+- Ballista of Rampart Smashing
+- Banisher of the Light
+- Bark of Dark Ruler
+- Barrel Dragon
+- Battery Charger
+- Batteryman AA
+- Batteryman C
+- Batteryman Charger
+- Batteryman Micro-Cell
+- Battle-Scarred
+- Bazoo the Soul-Eater
+- Beast Soul Swap
+- Beast of Talwar
+- Beckoning Light
+- Begone, Knave!
+- Behemoth the King of All Animals
+- Berserk Dragon
+- Berserk Gorilla
+- Big Bang Shot
+- Big Burn
+- Big Eye
+- Big Shield Gardna
+- Big Wave Small Wave
+- Birdface
+- Bite Shoes
+- Black Dragon's Chick
+- Black Illusion Ritual
+- Black Luster Soldier
+- Black Pendant
+- Black Skull Dragon
+- Black Tyranno
+- Blade Knight
+- Blade Rabbit
+- Blast Held by a Tribute
+- Blast Sphere
+- Blast with Chain
+- Blessings of the Nile
+- Blind Destruction
+- Blindly Loyal Goblin
+- Blowback Dragon
+- Blue-Eyes Shining Dragon
+- Blue-Eyes Toon Dragon
+- Boar Soldier
+- Bombardment Beetle
+- Book of Life
+- Botanical Girl
+- Bottomless Shifting Sand
+- Brain Control
+- Brain Jacker
+- Bubonic Vermin
+- Burning Algae
+- Burning Beast
+- Burning Spear
+- Burst Stream of Destruction
+- Buster Blader
+- Buster Rancher
+- Canyon
+- Card of Demise
+- Card of Safe Return
+- Castle Gate
+- Castle of Dark Illusions
+- Catapult Turtle
+- Cave Dragon
+- Centrifugal Field
+- Cestus of Dagla
+- Chain Destruction
+- Chain Energy
+- Chakra
+- Chaos Command Magician
+- Chaos End
+- Chaos Greed
+- Chaosrider Gustaph
+- Charm of Shabti
+- Chimera the Flying Mythical Beast
+- Chiron the Mage
+- Chopman the Desperate Outlaw
+- Chosen One
+- Cloning
+- Coach Goblin
+- Cobra Jar
+- Cobraman Sakuzy
+- Cockroach Knight
+- Cocoon of Evolution
+- Coffin Seller
+- Combination Attack
+- Comic Hand
+- Command Knight
+- Compulsory Evacuation Device
+- Cosmo Queen
+- Cost Down
+- Crab Turtle
+- Crass Clown
+- Crimson Ninja
+- Criosphinx
+- Cross Counter
+- Crush Card Virus
+- Cup of Ace
+- Curse of Aging
+- Curse of Anubis
+- Curse of Royal
+- Cursed Seal of the Forbidden Spell
+- Cyber Harpie Lady
+- Cyber Shield
+- Cyber-Stein
+- Cyber-Tech Alligator
+- Cybernetic Fusion Support
+- Cybernetic Zone
+- Cyclon Laser
+- D.D. Assailant
+- D.D. Designator
+- D.D. Dynamite
+- D.D. Scout Plane
+- DNA Checkup
+- Damage Condenser
+- Dancing Fairy
+- Dandylion
+- Dangerous Machine Type-6
+- Dark Balter the Terrible
+- Dark Blade the Dragon Knight
+- Dark Cat with White Tail
+- Dark Coffin
+- Dark Core
+- Dark Driceratops
+- Dark Dust Spirit
+- Dark Elf
+- Dark Flare Knight
+- Dark Magic Attack
+- Dark Magic Curtain
+- Dark Magician
+- Dark Magician Girl
+- Dark Magician Knight
+- Dark Master - Zorc
+- Dark Mimic LV1
+- Dark Mimic LV3
+- Dark Mirror Force
+- Dark Necrofear
+- Dark Renewal
+- Dark Ruler Ha Des
+- Dark Sage
+- Dark Scorpion - Chick the Yellow
+- Dark Scorpion - Cliff the Trap Remover
+- Dark Scorpion - Gorg the Strong
+- Dark Scorpion - Meanae the Thorn
+- Dark Scorpion Burglars
+- Dark Spirit of the Silent
+- Dark Zebra
+- Dark-Eyes Illusionist
+- Darkbishop Archfiend
+- Darkness Approaches
+- De-Fusion
+- De-Spell
+- Decayed Commander
+- Deck Devastation Virus
+- Dedication through Light and Darkness
+- Dekoichi the Battlechanted Locomotive
+- Demotion
+- Des Counterblow
+- Des Dendle
+- Des Feral Imp
+- Des Koala
+- Des Lacooda
+- Des Volstgalph
+- Desertapir
+- Despair from the Dark
+- Desrook Archfiend
+- Destiny Board
+- Destroyersaurus
+- Destruction Ring
+- Dice Jar
+- Dicephoon
+- Different Dimension Capsule
+- Different Dimension Dragon
+- Different Dimension Gate
+- Diffusion Wave-Motion
+- Dimension Distortion
+- Dimension Fusion
+- Dimension Jar
+- Divine Wrath
+- Dokurorider
+- Don Zaloog
+- Doomcaliber Knight
+- Double Snare
+- Double Spell
+- Dragged Down into the Grave
+- Dragon Manipulator
+- Dragon Master Knight
+- Dragon Piper
+- Dragon Seeker
+- Dragon's Rage
+- Dragonic Attack
+- Draining Shield
+- Dramatic Rescue
+- Driving Snow
+- Drop Off
+- Dust Tornado
+- Ekibyo Drakmord
+- Electric Snake
+- Electric Virus
+- Electromagnetic Bagworm
+- Element Doom
+- Element Dragon
+- Element Saurus
+- Elemental Burst
+- Elephant Statue of Blessing
+- Elephant Statue of Disaster
+- Emblem of Dragon Destroyer
+- Emergency Provisions
+- Emes the Infinity
+- Emissary of the Afterlife
+- Emissary of the Oasis
+- Enchanted Javelin
+- Enchanting Fitting Room
+- Enemy Controller
+- Enraged Battle Ox
+- Exarion Universe
+- Exodia Necross
+- Exxod, Master of The Guard
+- Fairy Guardian
+- Fairy Meteor Crush
+- Fairy of the Spring
+- Fake Trap
+- Falling Down
+- Familiar Knight
+- Fatal Abacus
+- Fear from the Dark
+- Fengsheng Mirror
+- Fenrir
+- Fiend Comedian
+- Fiend Skull Dragon
+- Fiend's Mirror
+- Fiend's Sanctuary
+- Fiendish Engine Ω
+- Final Countdown
+- Final Destiny
+- Fire Darts
+- Fire Princess
+- Fire Sorcerer
+- Fissure
+- Five-Headed Dragon
+- Flash Assailant
+- Flint
+- Flying Kamakiri #1
+- Foolish Burial
+- Forgotten Temple of the Deep
+- Formation Union
+- Fortress Whale
+- Freed the Brave Wanderer
+- Freed the Matchless General
+- Freezing Beast
+- Fruits of Kozaky's Studies
+- Fuh-Rin-Ka-Zan
+- Fuhma Shuriken
+- Fulfillment of the Contract
+- Fushi No Tori
+- Fushioh Richie
+- Fusilier Dragon, the Dual-Mode Beast
+- Fusion Sword Murasame Blade
+- Fusion Weapon
+- Gaia Soul the Combustible Collective
+- Gaia the Dragon Champion
+- Gale Dogra
+- Gale Lizard
+- Gambler of Legend
+- Gandora the Dragon of Destruction
+- Garma Sword
+- Garuda the Wind Spirit
+- Gate Guardian
+- Gate Guardian-F
+- Gatling Dragon
+- Gear Golem the Moving Fortress
+- Gearfried the Iron Knight
+- Gearfried the Swordmaster
+- Gemini Elf
+- Gemini Imps
+- Germ Infection
+- Gernia
+- Ghost Knight of Jackal
+- Giant Germ
+- Giant Orc
+- Giant Rat
+- Giant Rex
+- Giant Soldier of Stone
+- Giant Trunade
+- Giga Gagagigo
+- Gigantes
+- Gigantic Cephalotus
+- Gigaplant
+- Gilasaurus
+- Gilford the Lightning
+- Goblin Attack Force
+- Goblin Thief
+- Goblin Zombie
+- Goblin of Greed
+- Goddess of Whim
+- Gogiga Gagagigo
+- Gold Sarcophagus
+- Golem Sentry
+- Graceful Dice
+- Gradius' Option
+- Granadora
+- Granmarg the Rock Monarch
+- Gravekeeper's Chief
+- Gravekeeper's Guard
+- Gravekeeper's Spear Soldier
+- Gravekeeper's Spy
+- Gravekeeper's Vassal
+- Gravekeeper's Watcher
+- Graverobber's Retribution
+- Gravity Axe - Grarl
+- Gravity Bind
+- Gray Wing
+- Great Dezard
+- Great Long Nose
+- Great Moth
+- Great Phantom Thief
+- Great Spirit
+- Green Gadget
+- Ground Collapse
+- Gryphon Wing
+- Gryphon's Feather Duster
+- Guardian Angel Joan
+- Guardian Baou
+- Guardian Ceal
+- Guardian Elma
+- Guardian Grarl
+- Guardian Sphinx
+- Guardian Statue
+- Guardian Tryce
+- Gust
+- Gyaku-Gire Panda
+- Hade-Hane
+- Hammer Shot
+- Hane-Hane
+- Harpie Lady Sisters
+- Harpies' Hunting Ground
+- Heart of Clear Water
+- Heart of the Underdog
+- Heavy Mech Support Platform
+- Helping Robo for Combat
+- Helpoemer
+- Hieracosphinx
+- Hino-Kagu-Tsuchi
+- Hiro's Shadow Scout
+- Homunculus the Alchemic Being
+- Horn of Heaven
+- Horn of Light
+- Horus the Black Flame Dragon LV4
+- Horus the Black Flame Dragon LV6
+- Horus the Black Flame Dragon LV8
+- Howling Insect
+- Huge Revolution
+- Hungry Burger
+- Hydro Pressure Cannon
+- Hydrogeddon
+- Hyena
+- Hyper Hammerhead
+- Hysteric Fairy
+- Inaba White Rabbit
+- Infernal Flame Emperor
+- Infernalqueen Archfiend
+- Inferno
+- Inferno Fire Blast
+- Inferno Hammer
+- Inferno Tempest
+- Insect Knight
+- Insect Princess
+- Insect Queen
+- Inspection
+- Interdimensional Matter Transporter
+- Invader of Darkness
+- Invader of the Throne
+- Invigoration
+- Invitation to a Dark Sleep
+- Iron Blacksmith Kotetsu
+- Jam Breeding Machine
+- Jar Robber
+- Jar of Greed
+- Javelin Beetle
+- Jigen Bakudan
+- Jirai Gumo
+- Jowgen the Spiritualist
+- Jowls of Dark Demise
+- Judgment of Anubis
+- Judgment of the Pharaoh
+- Juragedo
+- KA-2 Des Scissors
+- Kaiser Glider
+- Kazejin
+- King Dragun
+- King Tiger Wanghu
+- King of the Swamp
+- Kiryu
+- Kiseitai
+- Kishido Spirit
+- Knight's Title
+- Koitsu
+- Kotodama
+- Kryuel
+- Kunai with Chain
+- Kuriboh
+- Kycoo the Ghost Destroyer
+- La Jinn the Mystical Genie of the Lamp
+- Labyrinth Tank
+- Lady Assailant of Flames
+- Lady Ninja Yae
+- Larvae Moth
+- Last Day of Witch
+- Last Will
+- Lava Golem
+- Legacy Hunter
+- Legendary Flame Lord
+- Legion the Fiend Jester
+- Lekunga
+- Level Conversion Lab
+- Level Limit - Area B
+- Level Up!
+- Levia-Dragon - Daedalus
+- Light of Judgment
+- Lightforce Sword
+- Lightning Blade
+- Lightning Vortex
+- Lord Poison
+- Lucky Chance
+- Luster Dragon
+- Luster Dragon #2
+- Mad Dog of Darkness
+- Mad Sword Beast
+- Magic Drain
+- Magic Formula
+- Magic Jammer
+- Magical Arm Shield
+- Magical Dimension
+- Magical Hats
+- Magical Mallet
+- Magical Marionette
+- Magical Merchant
+- Magical Plant Mandragola
+- Magical Stone Excavation
+- Magical Thorn
+- Magician of Black Chaos
+- Maha Vailo
+- Maharaghi
+- Major Riot
+- Malevolent Nuzzler
+- Malice Dispersion
+- Malice Doll of Demise
+- Man-Eater Bug
+- Man-Thro' Tro'
+- Manga Ryu-Ran
+- Manju of the Ten Thousand Hands
+- Marshmallon
+- Mask of Brutality
+- Mask of Darkness
+- Mask of Restrict
+- Mask of the Accursed
+- Masked Beast Des Gardius
+- Masked Dragon
+- Masked Sorcerer
+- Mass Driver
+- Master of Oz
+- Mataza the Zapper
+- Maximum Six
+- Mazera DeVille
+- Mecha-Dog Marron
+- Medusa Worm
+- Mefist the Infernal General
+- Mega Ton Magical Cannon
+- Megamorph
+- Megarock Dragon
+- Messenger of Peace
+- Metal Reflect Slime
+- Metallizing Parasite - Lunatite
+- Metalmorph
+- Metalzoa
+- Meteor Black Dragon
+- Meteorain
+- Michizure
+- Minar
+- Mind Control
+- Mind Crush
+- Mind Haxorz
+- Miracle Dig
+- Miracle Restoring
+- Mirror Wall
+- Mirror of Yata
+- Moisture Creature
+- Mokey Mokey King
+- Molten Zombie
+- Monster Eye
+- Monster Gate
+- Monster Recovery
+- Monster Reincarnation
+- Morale Boost
+- Moth LV1
+- Moth LV2
+- Moth LV6
+- Moth LV8
+- Mother Grizzly
+- Ms. Judge
+- Mucus Yolk
+- Mudora
+- Multiplication of Ants
+- Multiply
+- My Body as a Shield
+- Mysterious Guard
+- Mystic Swordsman LV2
+- Mystic Swordsman LV4
+- Mystic Swordsman LV6
+- Mystical Beast of Serket
+- Mystical Elf
+- Mystical Knight of Jackal
+- Mystik Wok
+- Necklace of Command
+- Necrovalley
+- Needle Ball
+- Needle Burrower
+- Needle Wall
+- Needle Worm
+- Negate Attack
+- Newdoria
+- Nightmare Penguin
+- Nightmare Wheel
+- Nimble Momonga
+- Ninja Grandmaster Sasuke
+- Ninjitsu Art of Transformation
+- Nobleman of Extermination
+- Nobleman-Eater Bug
+- Non Aggression Area
+- Nubian Guard
+- Nutrient Z
+- Nuvia the Wicked
+- Obelisk the Tormentor
+- Obnoxious Celtic Guard
+- Ocean Dragon Lord - Neo-Daedalus
+- Offerings to the Doomed
+- Ojama Delta Hurricane!!
+- Ojama Trio
+- Old Vindictive Magician
+- Orb of Yasaka
+- Orca Mega-Fortress of Darkness
+- Order to Charge
+- Order to Smash
+- Otohime
+- Oxygeddon
+- Paladin of White Dragon
+- Pandemonium
+- Panther Warrior
+- Paralyzing Potion
+- Parasite Paracide
+- Penguin Soldier
+- Perfect Machine King
+- Perfectly Ultimate Great Moth
+- Performance of Sword
+- Peten the Dark Clown
+- Pharaoh's Treasure
+- Phoenix Wing Wind Blast
+- Physical Double
+- Pinch Hopper
+- Pitch-Dark Dragon
+- Plant Food Chain
+- Poison Fangs
+- Poison Mummy
+- Poison of the Old Man
+- Pole Position
+- Polymerization
+- Prepare to Strike Back
+- Prickle Fairy
+- Princess of Tsurugi
+- Proton Blast
+- Puppet Master
+- Pyramid Turtle
+- Question
+- Rafflesia Seduction
+- Raging Flame Sprite
+- Raigeki Break
+- Rare Metal Dragon
+- Rare Metalmorph
+- Raregold Armor
+- Re-Fusion
+- Really Eternal Rest
+- Reaper on the Nightmare
+- Reasoning
+- Recycle
+- Red Gadget
+- Red-Eyes Black Dragon
+- Red-Eyes Black Metal Dragon
+- Red-Eyes Darkness Dragon
+- Red-Eyes Wyvern
+- Regenerating Mummy
+- Relieve Monster
+- Relinquished
+- Reload
+- Rescue Cat
+- Return Zombie
+- Return of the Doomed
+- Reversal Quiz
+- Revival Jam
+- Rigorous Reaver
+- Ring of Magnetism
+- Riryoku Field
+- Rite of Spirit
+- Ritual Weapon
+- Robbin' Goblin
+- Robbin' Zombie
+- Roc from the Valley of Haze
+- Rocket Warrior
+- Rod of Silence - Kay'est
+- Rod of the Mind's Eye
+- Rope of Life
+- Roulette Barrel
+- Roulette Spider
+- Royal Decree
+- Royal Keeper
+- Royal Magical Library
+- Royal Oppression
+- Rush Recklessly
+- Ryu Kokki
+- Ryu Senshi
+- Ryu-Kishin Clown
+- Sacred Crane
+- Sacred Phoenix of Nephthys
+- Sand Gambler
+- Sand Moth
+- Sanga of the Thunder
+- Sasuke Samurai #4
+- Satellite Cannon
+- Scroll of Bewitchment
+- Sebek's Blessing
+- Second Goblin
+- Senju of the Thousand Hands
+- Senri Eye
+- Serpentine Princess
+- Seven Tools of the Bandit
+- Shadow Spell
+- Shadow of Eyes
+- Shadowknight Archfiend
+- Shield Crush
+- Shinato, King of a Higher Plane
+- Shine Palace
+- Shining Angel
+- Shooting Star Bow - Ceal
+- Shrink
+- Silent Doom
+- Silent Magician LV4
+- Silent Magician LV8
+- Silent Swordsman LV3
+- Silent Swordsman LV5
+- Silent Swordsman LV7
+- Silpheed
+- Sixth Sense
+- Skelengel
+- Skill Drain
+- Skilled Dark Magician
+- Skilled White Magician
+- Skull Archfiend of Lightning
+- Skull Dice
+- Skull Guardian
+- Skull Invitation
+- Skull Knight
+- Skull Lair
+- Skull-Mark Ladybug
+- Slate Warrior
+- Slifer the Sky Dragon
+- Smoke Grenade of the Thief
+- Snipe Hunter
+- Solemn Wishes
+- Sonic Jammer
+- Sorcerer of Dark Magic
+- Soul Absorption
+- Soul Charge
+- Soul Demolition
+- Soul Exchange
+- Soul Release
+- Soul Resurrection
+- Soul Reversal
+- Soul Rope
+- Soul of Purity and Light
+- Soul-Absorbing Bone Tower
+- Spear Cretin
+- Spear Dragon
+- Special Hurricane
+- Spell Canceller
+- Spell Purification
+- Spell Reproduction
+- Spell Shattering Arrow
+- Spell Shield Type-8
+- Spell Vanishing
+- Spellbinding Circle
+- Spellbook Organization
+- Sphinx Teleia
+- Spiral Spear Strike
+- Spirit Caller
+- Spirit Ryu
+- Spirit of Flames
+- Spirit of the Breeze
+- Spirit of the Pharaoh
+- Spirit's Invitation
+- Spiritual Energy Settle Machine
+- Spring of Rebirth
+- St. Joan
+- Statue of the Wicked
+- Stealth Bird
+- Stim-Pack
+- Stone Statue of the Aztecs
+- Stray Lambs
+- Strike Ninja
+- Stronghold the Moving Fortress
+- Stumbling
+- Suijin
+- Summoned Skull
+- Summoner Monk
+- Summoner of Illusions
+- Super Robolady
+- Super Roboyarou
+- Super War-Lion
+- Supply
+- Surface
+- Susa Soldier
+- Swarm of Locusts
+- Swarm of Scarabs
+- Sword Hunter
+- Sword of Dark Destruction
+- Sword of Dragon's Soul
+- Sword of the Soul-Eater
+- Swords of Concealing Light
+- Temple of the Kings
+- Terraforming
+- Terrorking Archfiend
+- Terrorking Salmon
+- The Agent of Creation - Venus
+- The Agent of Force - Mars
+- The Agent of Judgment - Saturn
+- The Bistro Butcher
+- The Creator
+- The Dark - Hex-Sealed Fusion
+- The Dragon's Bead
+- The Earth - Hex-Sealed Fusion
+- The Emperor's Holiday
+- The End of Anubis
+- The Eye of Truth
+- The Fiend Megacyber
+- The First Sarcophagus
+- The Immortal of Thunder
+- The Kick Man
+- The Last Warrior from Another Planet
+- The Law of the Normal
+- The Legendary Fisherman
+- The Light - Hex-Sealed Fusion
+- The Masked Beast
+- The Paths of Destiny
+- The Puppet Magic of Dark Ruler
+- The Rock Spirit
+- The Sanctuary in the Sky
+- The Seal of Orichalcos
+- The Secret of the Bandit
+- The Shallow Grave
+- The Spell Absorbing Life
+- The Stern Mystic
+- The Thing in the Crater
+- The Tricky
+- The Unfriendly Amazon
+- The Wicked Avatar
+- The Wicked Dreadroot
+- The Wicked Eraser
+- The Winged Dragon of Ra
+- The World Tree
+- Theinen the Great Sphinx
+- Thousand Dragon
+- Thousand Energy
+- Threatening Roar
+- Thunder Crash
+- Thunder Dragon
+- Thunder Nyan Nyan
+- Tiki Curse
+- Tiki Peace
+- Tiki Soul
+- Time Machine
+- Time Seal
+- Time Wizard
+- Timidity
+- Token Thanksgiving
+- Toon Cannon Soldier
+- Toon Dark Magician
+- Toon Dark Magician Girl
+- Toon Gemini Elf
+- Toon Goblin Attack Force
+- Toon Masked Sorcerer
+- Toon Mermaid
+- Toon Summoned Skull
+- Toon World
+- Tornado Bird
+- Total Defense Shogun
+- Tower of Babel
+- Tragedy
+- Trap Dustshoot
+- Trap Hole
+- Trap Jammer
+- Trap of Board Eraser
+- Trap of Darkness
+- Triangle Ecstasy Spark
+- Triangle Power
+- Tribute Doll
+- Tribute to the Doomed
+- Tricky Spell 4
+- Troop Dragon
+- Twin Swords of Flashing Light - Tryce
+- Twin-Headed Thunder Dragon
+- Two-Pronged Attack
+- Type Zero Magic Crusher
+- Tyrant Dragon
+- Tytannial, Princess of Camellias
+- UFO Turtle
+- Ultimate Baseball Kid
+- Ultimate Insect LV1
+- Ultimate Insect LV3
+- Ultimate Insect LV5
+- Ultimate Insect LV7
+- Ultimate Obedient Fiend
+- Ultimate Offering
+- Union Attack
+- Union Rider
+- Valkyrion the Magna Warrior
+- Vampire Baby
+- Vampire Genesis
+- Vampire Lady
+- Vampire's Curse
+- Van'Dalgyon the Dark Dragon Lord
+- Victory Dragon
+- Vilepawn Archfiend
+- Virus Cannon
+- Viser Des
+- Vorse Raider
+- Waboku
+- Wall of Revealing Light
+- Warrior Lady of the Wasteland
+- Watapon
+- Wave-Motion Cannon
+- Weather Report
+- White Magical Hat
+- Wicked-Breaking Flamberge - Baou
+- Widespread Ruin
+- Wild Nature's Release
+- Winged Sage Falcos
+- Witch Doctor of Chaos
+- Woodland Sprite
+- XY-Dragon Cannon
+- XYZ-Dragon Cannon
+- XZ-Tank Cannon
+- Y-Dragon Head
+- YZ-Tank Dragon
+- Yamata Dragon
+- Yellow Gadget
+- Yomi Ship
+- Z-Metal Tank
+- Zera the Mant
+- Zoma the Spirit
+- Zombie Tiger
+- Zombyra the Dark
+
+## Tier 1 (8-12 coins)
+
+- 30,000-Year White Turtle
+- Abyss Flower
+- Acid Crawler
+- Acrobat Monkey
+- Akakieisu
+- Akihiron
+- Alinsection
+- Amazoness Spellcaster
+- Ancient Jar
+- Ancient One of the Deep Forest
+- Ancient Sorcerer
+- Ancient Telescope
+- Ancient Tool
+- Ancient Tree of Enlightenment
+- Ansatsu
+- Anthrosaurus
+- Aqua Madoor
+- Aqua Snake
+- Archfiend Marmot of Nefariousness
+- Archfiend Mirror
+- Arlownay
+- Arma Knight
+- Armored Rat
+- Armored Starfish
+- Atomic Firefly
+- Barrel Lily
+- Barrel Rock
+- Basic Insect
+- Bat
+- Battle Footballer
+- Battle Steer
+- Beaked Snake
+- Beast Fangs
+- Beautiful Beast Trainer
+- Beaver Warrior
+- Big Insect
+- Binding Chain
+- Bio Plant
+- Bio-Mage
+- Blocker
+- Blue-Eyed Silver Zombie
+- Bolt Escargot
+- Bolt Penguin
+- Bone Mouse
+- Boneheimer
+- Boo Koo
+- Book of Secret Arts
+- Boulder Tortoise
+- Brave Scizzar
+- Burglar
+- Burning Land
+- Candle of Fate
+- Castle Walls
+- Change Slime
+- Chaos Necromancer
+- Charcoal Inpachi
+- Checkmate
+- Chu-Ske the Mouse Fighter
+- Claw Reacher
+- Clown Zombie
+- Corroding Shark
+- Crawling Dragon
+- Crow Goblin
+- Cyber Commander
+- Cyber Soldier
+- D. Human
+- D.D. Trainer
+- Dancing Elf
+- Dark Assailant
+- Dark Bat
+- Dark Chimera
+- Dark Energy
+- Dark Gray
+- Dark King of the Abyss
+- Dark Plant
+- Dark Prisoner
+- Dark Rabbit
+- Dark Shade
+- Dark Titan of Terror
+- Dark Witch
+- Dharma Cannon
+- Dian Keto the Cure Master
+- Dice Armadillo
+- Dig Beak
+- Disk Magician
+- Djinn the Watcher of the Wind
+- Dokuroizo the Grim Reaper
+- Dokuroyaiba
+- Doma The Angel of Silence
+- Doriado
+- Doron
+- Dorover
+- Dragon Capture Jar
+- Dragon Statue
+- Dragon Treasure
+- Dreamsprite
+- Droll Bird
+- Drooling Lizard
+- Dungeon Worm
+- Earthbound Spirit
+- Eldeen
+- Electro-Whip
+- Elf's Light
+- Embryonic Beast
+- Emperor of the Land and Sea
+- Eternal Rest
+- Eyearmor
+- Fairy Box
+- Fairy's Hand Mirror
+- Fairywitch
+- Fiend Kraken
+- Fiend Reflection #1
+- Fiend Reflection #2
+- Fiend Scorpion
+- Fiend's Hand
+- Fiend's Hand Mirror
+- Final Flame
+- Fire Eye
+- Fire Reaper
+- Flame Champion
+- Flame Dancer
+- Flying Fish
+- Flying Penguin
+- Follow Wind
+- Forest
+- Fungi of the Musk
+- Gadget Soldier
+- Ganigumo
+- Garoozis
+- Gate Deeg
+- Gatekeeper
+- Genin
+- Giant Mech-Soldier
+- Giant Scorpion of the Tundra
+- Giant Turtle Who Feeds on Flames
+- Giganto
+- Gigobyte
+- Goblin Calligrapher
+- Goblin King
+- Goblin's Secret Remedy
+- Gokibore
+- Golgoil
+- Gorgon Egg
+- Grappler
+- Gravekeeper's Servant
+- Graveyard and the Hand of Invitation
+- Great Bill
+- Green Phantom King
+- Griffore
+- Gust Fan
+- Gyakutenno Megami
+- Haniwa
+- Happy Lover
+- Hard Armor
+- Harpie Girl
+- Hero of the East
+- Hinotama
+- Hitodenchak
+- Hitotsu-Me Giant
+- Holograh
+- Horn Imp
+- Horn of the Unicorn
+- Hourglass of Life
+- Hunter Spider
+- Hurricail
+- Hyo
+- Hyozanryu
+- Ice Water
+- Ill Witch
+- Illusionist Faceless Mage
+- Infinite Dismissal
+- Insect Armor with Laser Cannon
+- Island Turtle
+- Jam Defender
+- Jellyfish
+- Jinzo #7
+- Job-Change Mirror
+- Kagemusha of the Blue Flame
+- Kageningen
+- Kairyu-Shin
+- Kamakiriman
+- Kanikabuto
+- Kappa Avenger
+- Kattapillar
+- Key Mace
+- Key Mace #2
+- Killer Needle
+- King Fog
+- Korogashi
+- Kozaky
+- Krokodilus
+- Kumootoko
+- Kurama
+- LaLa Li-oon
+- LaMoon
+- Laser Cannon Armor
+- Laughing Flower
+- Launcher Spider
+- Legendary Sword
+- Leghul
+- Leo Wizard
+- Leogun
+- Lightning Conger
+- Liquid Beast
+- Lisark
+- Little D
+- Living Vase
+- Lizard Soldier
+- Lord of Zemia
+- Lucky Trinket
+- Lunar Queen Elzaim
+- Mabarrel
+- Machine Attacker
+- Machine Conversion Factory
+- Madjinn Gunn
+- Magical Ghost
+- Magical Labyrinth
+- Mammoth Graveyard
+- Man Eater
+- Man-Eating Plant
+- Masked Clown
+- Master & Expert
+- Mech Bass
+- Mech Mole Zombie
+- Mechaleon
+- Mechanical Snail
+- Meda Bat
+- Megasonic Eye
+- Megazowler
+- Megirus Light
+- Meotoko
+- Metal Fish
+- Metal Guardian
+- Midnight Fiend
+- Mighty Guard
+- Mikazukinoyaiba
+- Millennium Shield
+- Minomushi Warrior
+- Misairuzame
+- Molten Behemoth
+- Mon Larvas
+- Monster Tamer
+- Monsturtle
+- Moon Envoy
+- Morinphen
+- Mountain
+- Mountain Warrior
+- Muse-A
+- Mushroom Man
+- Mystery Hand
+- Mystic Lamp
+- Mystical Capture Chain
+- Mystical Moon
+- Neck Hunter
+- Necrolancer the Time-lord
+- Nekogal #1
+- Nekogal #2
+- Nemuriko
+- Neo Aqua Madoor
+- Night Lizard
+- Nightmare Scorpion
+- Obese Marmot of Nefariousness
+- Octoberser
+- Ogre of the Black Shadow
+- One Who Hunts Souls
+- Ooguchi
+- Ookazi
+- Orion the Battle King
+- Oscillo Hero
+- Peacock
+- Pendulum Machine
+- Phantom Dewan
+- Phantom Ghost
+- Pharaoh's Servant
+- Pharaonic Protector
+- Pot the Trick
+- Power of Kaishin
+- Prevent Rat
+- Prisman
+- Psychic Kappa
+- Queen Bird
+- Queen of Autumn Leaves
+- Queen's Double
+- Rainbow Flower
+- Rainbow Marine Mermaid
+- Raise Body Heat
+- Ray & Temperature
+- Red Medicine
+- Remove Trap
+- Respect Play
+- Reverse Trap
+- Rock Ogre Grotto #1
+- Rock Ogre Grotto #2
+- Rock Spirit
+- Rocket Jumper
+- Root Water
+- Royal Guard
+- Rude Kaiser
+- Ryu-Ran
+- Saggi the Dark Clown
+- Salamandra
+- Sand Stone
+- Science Soldier
+- Sectarian of Secrets
+- Sentinel of the Seas
+- Serpent Marauder
+- Serpent Night Dragon
+- Shadow Specter
+- Shapesnatch
+- Share the Pain
+- Shining Friendship
+- Shovel Crusher
+- Silver Bow and Arrow
+- Skull Dog Marron
+- Skull Stalker
+- Sky Dragon
+- Sleeping Lion
+- Slime Toad
+- Slot Machine
+- Sogen
+- Solitude
+- Soul Tiger
+- Soul of the Pure
+- Souleater
+- Souls of the Forgotten
+- Sparks
+- Spherous Lady
+- Spike Seadra
+- Spikebot
+- Spiked Snail
+- Spirit of the Harp
+- Spirit of the Mountain
+- Spirit of the Pot of Greed
+- Spirit of the Winds
+- Steel Ogre Grotto #2
+- Steel Scorpion
+- Steel Shell
+- Stone Armadiller
+- Stone Dragon
+- Stone Ghost
+- Stone Ogre Grotto
+- Stuffed Animal
+- Succubus Knight
+- Supporter in the Shadows
+- Sword Arm of Dragon
+- Sword Slasher
+- Sword of Deep-Seated
+- Swordsman of Landstar
+- Synchar
+- Tao the Chanter
+- Tatsunootoshigo
+- Tenderness
+- Tentacle Plant
+- Terra the Terrible
+- That Which Feeds on Life
+- The 13th Grave
+- The All-Seeing White Tiger
+- The Bewitching Phantom Thief
+- The Dragon Dwelling in the Cave
+- The Drdek
+- The Furious Sea King
+- The Gross Ghost of Fled Dreams
+- The Melting Red Shadow
+- The Portrait's Secret
+- The Shadow Who Controls the Dark
+- The Statue of Easter Island
+- The Thing That Hides in the Mud
+- The Wandering Doomed
+- Three-Headed Geedo
+- Three-Legged Zombies
+- Thunder Kid
+- Thunder of Ruler
+- Tiger Axe
+- Toad Master
+- Togex
+- Tomozaurus
+- Toon Alligator
+- Torike
+- Tremendous Fire
+- Trent
+- Trial of Nightmare
+- Tripwire Beast
+- Turtle Bird
+- Turtle Raccoon
+- Turtle Tiger
+- Turu-Purun
+- Twin Long Rods #1
+- Twin Long Rods #2
+- Two-Mouth Darkruler
+- Tyhone #2
+- Unknown Warrior of Fiend
+- Vile Germs
+- Violet Crystal
+- Vishwar Randi
+- Wasteland
+- Water Element
+- Water Girl
+- Waterdragon Fairy
+- Wattkid
+- Weather Control
+- Wetha
+- White Dolphin
+- Wicked Dragon with the Ersatz Head
+- Wilmee
+- Wing Eagle
+- Wing Egg Elf
+- Winged Cleaver
+- Winged Egg of New Life
+- Wolf
+- Wood Clown
+- Wood Remains
+- Woodborg Inpachi
+- Wow Warrior
+- Wretched Ghost of the Attic
+- Yaiba Robo
+- Yamadron
+- Yamatano Dragon Scroll
+- Yaranzo
+- Yashinoki
+- Yormungarde
+- Zanki
+- Zarigun
+
+## Tier 2 (10-15 coins)
+
+- 3-Hump Lacooda
+- 7 Colored Fish
+- A Cat of Ill Omen
+- A Feint Plan
+- A Man with Wdjat
+- A-Team: Trap Disposal Unit
+- Absolute End
+- Acid Rain
+- Adhesion Trap Hole
+- Aegis of the Ocean Dragon Lord
+- After the Struggle
+- Air Eater
+- Aitsu
+- Alligator's Sword
+- Alpha The Magnet Warrior
+- Amazon of the Seas
+- Amazoness Archer
+- Amazoness Blowpiper
+- Amazoness Fighter
+- Amazoness Paladin
+- Amazoness Sage
+- Ameba
+- Amphibious Bugroth
+- Amphibious Bugroth MK-3
+- An Owl of Luck
+- Ancient Brain
+- Ancient Elf
+- Ancient Lamp
+- Ancient Lizard Warrior
+- Ancient Treasure
+- Anti-Aircraft Flower
+- Anti-Spell Fragrance
+- Appropriate
+- Aqua Chorus
+- Aqua Dragon
+- Arcane Archer of the Forest
+- Armaill
+- Armored Lizard
+- Armored Zombie
+- Astral Barrier
+- Attack Guidance Armor
+- Attack and Receive
+- Axe Raider
+- B. Dragon Jungle King
+- B.E.S. Big Core
+- Baby Dragon
+- Back to Square One
+- Bad Reaction to Simochi
+- Balloon Lizard
+- Banner of Courage
+- Baron of the Fiend Sword
+- Barox
+- Barrel Behind the Door
+- Batteryman D
+- Battle Ox
+- Battle Warrior
+- Bean Soldier
+- Beastking of the Swamps
+- Beastly Mirror Ritual
+- Beautiful Headhuntress
+- Behegon
+- Berfomet
+- Beta The Magnet Warrior
+- Bickuribox
+- Big Koala
+- Big-Tusked Mammoth
+- Black Luster Ritual
+- Black Magic Ritual
+- Blackland Fire Dragon
+- Bladefly
+- Blast Juggler
+- Blast Magician
+- Blasting the Ruins
+- Blazing Inpachi
+- Block Attack
+- Blue Medicine
+- Blue-Winged Crown
+- Bokoichi the Freightening Car
+- Book of Taiyou
+- Botanical Lion
+- Bottom Dweller
+- Bowganian
+- Bracchio-raidus
+- Breath of Light
+- Bubble Crash
+- Burst Breath
+- Byser Shock
+- Call of Darkness
+- Call of the Earthbound
+- Call of the Grave
+- Call of the Mummy
+- Cannon Soldier
+- Cannonball Spear Shellfish
+- Card Shuffle
+- Card of Sanctity
+- Cat's Ear Tribe
+- Catnipped Kitty
+- Celtic Guardian
+- Cemetary Bomb
+- Ceremonial Bell
+- Chain Burst
+- Chain Disappearance
+- Charubin the Fire Knight
+- Chorus of Sanctuary
+- Cipher Soldier
+- Cocoon of Evolution - S
+- Cold Wave
+- Collected Power
+- Commencement Dance
+- Continuous Destruction Punch
+- Contract with Exodia
+- Contract with the Abyss
+- Contract with the Dark Master
+- Convulsion of Nature
+- Copycat
+- Covering Fire
+- Crawling Dragon #2
+- Crazy Fish
+- Creeping Doom Manta
+- Crimson Sentry
+- Crimson Sunbird
+- Cure Mermaid
+- Curse of Darkness
+- Curse of Dragon
+- Curse of Fiend
+- Curse of the Masked Beast
+- Curtain of the Dark Ones
+- Cyber Archfiend
+- Cyber Falcon
+- Cyber Raider
+- Cyber Saurus
+- Cyber Soldier of Darkworld
+- D. Tribe
+- D.D. Borderline
+- D.D. Crazy Beast
+- D.D. Warrior
+- DNA Surgery
+- DNA Transplant
+- Dark Artist
+- Dark Blade
+- Dark Designator
+- Dark Factory of Mass Production
+- Dark Jeroid
+- Dark Room of Nightmare
+- Dark Scorpion Combination
+- Dark Snake Syndrome
+- Dark-Piercing Light
+- Darkfire Dragon
+- Darkfire Soldier #1
+- Darkfire Soldier #2
+- Darklord Marie
+- Darkworld Thorns
+- Deal of Phantom
+- Deepsea Shark
+- Deepsea Warrior
+- Delta Attacker
+- Des Kangaroo
+- Des Wombat
+- Desert Sunlight
+- Destroyer Golem
+- Destruction Punch
+- Dice Re-Roll
+- Dimensionhole
+- Disappear
+- Disarmament
+- Disc Fighter
+- Dissolverock
+- Disturbance Strategy
+- Divine Dragon Ragnarok
+- Don Turtle
+- Dora of Fate
+- Double Coston
+- Dragon Zombie
+- Dragon's Gunfire
+- Dragoness the Wicked Knight
+- Dream Clown
+- Drill Bug
+- Drillago
+- Dunames Dark Witch
+- Dust Barrier
+- Eagle Eye
+- Earth Chant
+- Earthquake
+- Earthshaker
+- Eatgaboon
+- Ectoplasmer
+- Electric Lizard
+- Elegant Egotist
+- Element Magician
+- Element Soldier
+- Element Valkyrie
+- Embodiment of Apophis
+- Empress Judge
+- Empress Mantis
+- Enchanting Mermaid
+- Energy Drain
+- Enervating Mist
+- Enraged Muka Muka
+- Eradicating Aerosol
+- Eternal Drought
+- Exchange
+- Exchange of the Spirit
+- Exhausting Spell
+- Exile of the Wicked
+- Fairy Dragon
+- Fairy King Truesdale
+- Fairy of the Fountain
+- Fairy's Gift
+- Faith Bird
+- Feral Imp
+- Fiend Sword
+- Final Attack Orders
+- Fire Kraken
+- Firebird
+- Firegrass
+- Firewing Pegasus
+- Fireyarou
+- Fish Depth Charge
+- Fish and Kicks
+- Flame Cerebrus
+- Flame Ghost
+- Flame Manipulator
+- Flame Ruler
+- Flame Swordsman
+- Flame Viper
+- Flower Wolf
+- Flying Kamakiri #2
+- Forced Ceasefire
+- Forced Requisition
+- Fortress Whale's Oath
+- Fox Fire
+- Frenzied Panda
+- Frontier Wiseman
+- Frontline Base
+- Frozen Soul
+- Fusion Gate
+- Fusion Sage
+- Fusionist
+- Gagagigo
+- Gaia Power
+- Gaia The Fierce Knight
+- Gamble
+- Gamma the Magnet Warrior
+- Garma Sword Oath
+- Garnecia Elefantis
+- Garvas
+- Gather Your Mind
+- Gazelle the King of Mythical Beasts
+- Getsu Fuhma
+- Ghoul with an Appetite
+- Giant Axe Mummy
+- Giant Flea
+- Giant Red Seasnake
+- Gift of The Mystical Elf
+- Giga-Tech Wolf
+- Gil Garth
+- Giltia the D. Knight
+- Girochin Kuwagata
+- Goblin Fan
+- Goddess with the Third Eye
+- Good Goblin Housekeeping
+- Gora Turtle
+- Gora Turtle of Illusion
+- Gorgon's Eye
+- Gradius
+- Grand Tiki Elder
+- Grave Protector
+- Gravedigger Ghoul
+- Gravekeeper's Assailant
+- Gravekeeper's Cannonholder
+- Gravekeeper's Curse
+- Graverobber
+- Great Angus
+- Great Maju Garzett
+- Great Mammoth of Goldfine
+- Great White
+- Greed
+- Greenkappa
+- Gren Maju Da Eiza
+- Griggle
+- Ground Attacker Bugroth
+- Gruesome Goo
+- Guardian Kay'est
+- Guardian of the Labyrinth
+- Guardian of the Throne Room
+- Half or Nothing
+- Hallowed Life Barrier
+- Hamburger Recipe
+- Hand of Nephthys
+- Hannibal Necromancer
+- Harpie Lady
+- Harpie Lady 1
+- Harpie Lady 2
+- Harpie Lady 3
+- Harpie's Pet Dragon
+- Hayabusa Knight
+- Headless Knight
+- Heavy Slump
+- Hercules Beetle
+- Hibikime
+- Hidden Soldiers
+- Hidden Spellbook
+- Hieroglyph Lithograph
+- High Tide Gyojin
+- Hinotama Soul
+- Horus' Servant
+- Hoshiningen
+- Hourglass of Courage
+- House of Adhesive Tape
+- Human-Wave Tactics
+- Humanoid Slime
+- Humanoid Worm Drake
+- Hyosube
+- Incandescent Ordeal
+- Infinite Cards
+- Inpachi
+- Insect Barrier
+- Insect Imitation
+- Insect Soldiers of the Sky
+- Invader from Another Dimension
+- Invasion of Flames
+- Jack's Knight
+- Jade Insect Whistle
+- Javelin Beetle Pact
+- Judge Man
+- Judgment of the Desert
+- Jurassic World
+- Just Desserts
+- Kabazauls
+- Kaibaman
+- Kaiser Colosseum
+- Kaiser Dragon
+- Kaiser Sea Horse
+- Kaminari Attack
+- Kamionwizard
+- Kanan the Swordmistress
+- Kangaroo Champ
+- Karakuri Spider
+- Karate Man
+- Karbonala Warrior
+- Kelbek
+- Keldo
+- King of Yamimakai
+- King's Knight
+- Kojikocy
+- Koumori Dragon
+- Kuwagata α
+- Kwagar Hercules
+- Labyrinth Wall
+- Labyrinth of Nightmare
+- Lady Panther
+- Lady of Faith
+- Larvas
+- Lava Battleguard
+- Legacy of Yata-Garasu
+- Legendary Fiend
+- Legendary Jujitsu Master
+- Lesser Dragon
+- Lesser Fiend
+- Life Absorbing Machine
+- Light of Intervention
+- Lighten the Load
+- Little Chimera
+- Little-Winguard
+- Lonefire Blossom
+- Lord of D.
+- Lord of the Lamp
+- Luminous Soldier
+- Luminous Spark
+- M-Warrior #1
+- M-Warrior #2
+- Machine Duplication
+- Machine King
+- Mad Lobster
+- Magic Reflector
+- Magician's Valkyria
+- Maiden of the Aqua
+- Maiden of the Moonlight
+- Maji-Gire Panda
+- Maju Garzett
+- Makiu, the Magical Mist
+- Makyura the Destructor
+- Malevolent Catastrophe
+- Man-Eating Black Shark
+- Man-Eating Treasure Chest
+- Marine Beast
+- Marshmallon Glasses
+- Maryokutai
+- Masaki the Legendary Swordsman
+- Mask of Dispel
+- Mask of Weakness
+- Master Kyonshee
+- Mausoleum of the Emperor
+- Mavelus
+- Mechanicalchaser
+- Mega Thunderball
+- Melchid the Four-Face Beast
+- Mermaid Knight
+- Mesmeric Control
+- Metal Armored Bug
+- Metal Detector
+- Metal Dragon
+- Metalsilver Armor
+- Meteor Dragon
+- Meteor of Destruction
+- Micro Ray
+- Millennium Golem
+- Milus Radiant
+- Mind Wipe
+- Mind on Air
+- Minor Goblin Official
+- Mirage Dragon
+- Mist Archfiend
+- Moai Interceptor Cannons
+- Mokey Mokey
+- Mokey Mokey Smackdown
+- Molten Destruction
+- Monster Egg
+- Monstrous Bird
+- Mooyan Curry
+- Mr. Volcano
+- Muka Muka
+- Muko
+- Mushroom Man #2
+- Musician King
+- Mustering of the Dark Scorpions
+- Mysterious Puppeteer
+- Mystic Box
+- Mystic Clown
+- Mystic Horseman
+- Mystic Plasma Zone
+- Mystic Probe
+- Mystical Refpanel
+- Mystical Sand
+- Mystical Sheep #1
+- Mystical Sheep #2
+- Mystical Shine Ball
+- Narrow Pass
+- Needle Ceiling
+- Neko Mane King
+- Neo Bug
+- Neo the Magic Swordsman
+- Nightmare Horse
+- Nightmare's Steelcage
+- Nin-Ken Dog
+- Ninjitsu Art of Decoy
+- Niwatori
+- Non-Spellcasting Area
+- Novox's Prayer
+- Numinous Healer
+- Ocubeam
+- Ojama Black
+- Ojama Green
+- Ojama King
+- Ojama Yellow
+- Ominous Fortunetelling
+- One-Eyed Shield Dragon
+- Oni Tank T-34
+- Oppressed People
+- Opti-Camouflage Armor
+- Opticlops
+- Ordeal of a Traveler
+- Outstanding Dog Marron
+- Overdrive
+- Overpowering Eye
+- Owner's Seal
+- Pale Beast
+- Pandemonium Watchbear
+- Parrot Dragon
+- Patrician of Darkness
+- Patrol Robo
+- Penalty Game!
+- Penguin Knight
+- Penumbral Soldier Lady
+- People Running About
+- Petit Angel
+- Petit Dragon
+- Petit Moth
+- Pikeru's Circle of Enchantment
+- Pineapple Blast
+- Piranha Army
+- Pitch-Black Power Stone
+- Pitch-Black Warwolf
+- Pixie Knight
+- Possessed Dark Soul
+- Pragtical
+- Precious Cards from Beyond
+- Primal Seed
+- Prohibition
+- Protector of the Sanctuary
+- Protector of the Throne
+- Pumpking the King of Ghosts
+- Punished Eagle
+- Pyramid Energy
+- Pyramid of Light
+- Pyro Clock of Destiny
+- Queen's Knight
+- Rabid Horseman
+- Raimei
+- Rain of Mercy
+- Rare Fish
+- Ray of Hope
+- Ready for Intercepting
+- Reaper of the Cards
+- Red Archery Girl
+- Reinforcements
+- Release Restraint
+- Remove Brainwashing
+- Restructer Revolution
+- Resurrection of Chakra
+- Revival of Dokurorider
+- Rhaimundos of the Red Sword
+- Riryoku
+- Rising Air Current
+- Rivalry of Warlords
+- Roaring Ocean Snake
+- Robolady
+- Robotic Knight
+- Roboyarou
+- Rogue Doll
+- Rose Spectre of Dunn
+- Rose Witch
+- Royal Command
+- Royal Tribute
+- Ryu-Kishin
+- Ryu-Kishin Powered
+- Sage's Stone
+- Salvage
+- Sanwitch
+- Sasuke Samurai
+- Sasuke Samurai #2
+- Sasuke Samurai #3
+- Sea Kamen
+- Sea King Dragon
+- Sea Serpent Warrior of Darkness
+- Seal of the Ancients
+- Sealmaster Meisei
+- Second Coin Toss
+- Secret Barrel
+- Secret Pass to the Treasures
+- Seiyaryu
+- Self-Destruct Button
+- Sengenjin
+- Serial Spell
+- Servant of Catabolism
+- Shadow Ghoul
+- Shadow Tamer
+- Shadowslayer
+- Shield & Sword
+- Shift
+- Shifting Shadows
+- Shinato's Ark
+- Shining Abyss
+- Silver Fang
+- Skelgon
+- Skull Knight #2
+- Skull Mariner
+- Skull Red Bird
+- Skull Servant
+- Skullbird
+- Sky Scout
+- Snake Fang
+- Snakeyashi
+- Solar Flare Dragon
+- Solar Ray
+- Solomon's Lawbook
+- Sonic Bird
+- Sonic Duck
+- Sonic Maid
+- Sorcerer of the Doomed
+- Soul Hunter
+- Soul Taker
+- Space Mambo
+- Spatial Collapse
+- Spell Absorption
+- Spell Economics
+- Spell of Pain
+- Spirit Barrier
+- Spirit Elimination
+- Spirit Message "A"
+- Spirit Message "I"
+- Spirit Message "L"
+- Spirit Message "N"
+- Spirit of the Books
+- Spiritualism
+- Stamping Destruction
+- Star Boy
+- Staunch Defender
+- Steel Ogre Grotto #1
+- Stop Defense
+- Super Rejuvenation
+- Swamp Battleguard
+- Swamp Mirrorer
+- Swift Gaia the Fierce Knight
+- Swordsman from a Distant Land
+- Swordstalker
+- Tactical Espionage Expert
+- Tailor of the Fickle
+- Tainted Wisdom
+- Takriminos
+- Takuhee
+- Talisman of Spell Sealing
+- Talisman of Trap Sealing
+- Taunt
+- Temple of Skulls
+- Teva
+- The A. Forces
+- The Agent of Wisdom - Mercury
+- The Big March of Animals
+- The Cheerful Coffin
+- The Creator Incarnate
+- The Dark Door
+- The Earl of Demise
+- The Flute of Summoning Dragon
+- The Forgiving Maiden
+- The Graveyard in the Fourth Dimension
+- The Hunter with 7 Weapons
+- The Illusory Gentleman
+- The Inexperienced Spy
+- The Judgement Hand
+- The Little Swordsman of Aile
+- The Mask of Remnants
+- The Regulation of Tribe
+- The Reliable Guardian
+- The Second Sarcophagus
+- The Selection
+- The Snake Hair
+- The Third Sarcophagus
+- The Trojan Horse
+- The Unhappy Girl
+- The Unhappy Maiden
+- The Warrior Returning Alive
+- The Wicked Worm Beast
+- Theban Nightmare
+- Thousand Knives
+- Thousand Needles
+- Thousand-Eyes Idol
+- Throwstone Unit
+- Timeater
+- Toll
+- Tongyo
+- Toon Briefcase
+- Toon Defense
+- Toon Mask
+- Toon Table of Contents
+- Tornado Wall
+- Torpedo Fish
+- Tour of Doom
+- Trakodon
+- Trap Master
+- Tri-Horned Dragon
+- Turtle Oath
+- Tutan Mask
+- Twin-Barrel Dragon
+- Twin-Headed Fire Dragon
+- Twin-Headed Wolf
+- Twinheaded Beast
+- Two Thousand Needles
+- Two-Headed King Rex
+- Two-Man Cell Battle
+- Tyhone
+- Ultra Evolution Pill
+- Umi
+- Umiiruka
+- United Resistance
+- Unity
+- Unshaven Angler
+- Uraby
+- Ushi Oni
+- Vampiric Orchis
+- Vengeful Bog Spirit
+- Vermillion Sparrow
+- Versago the Destroyer
+- Violent Rain
+- Wall Shadow
+- Wall of Illusion
+- Wandering Mummy
+- War-Lion Ritual
+- Warrior Dai Grepher
+- Warrior Elimination
+- Warrior of Tradition
+- Warrior of Zera
+- Water Hazard
+- Water Magician
+- Water Omotics
+- Weapon Change
+- Whiptail Crow
+- Whirlwind Prodigy
+- White Dragon Ritual
+- White Hole
+- White Magician Pikeru
+- Windstorm of Etaqua
+- Winged Dragon, Guardian of the Fortress #1
+- Winged Dragon, Guardian of the Fortress #2
+- Winged Minion
+- Wings of Wicked Flame
+- Wingweaver
+- Witch's Apprentice
+- Witty Phantom
+- Wodan the Resident of the Forest
+- Wolf Axwielder
+- World Suppression
+- Worm Drake
+- X-Head Cannon
+- Xing Zhen Hu
+- Yado Karu
+- Yami
+- Yellow Luster Shield
+- Yu-Jo Friendship
+- Zera Ritual
+- Zero Gravity
+- Zoa
+- Zolga
+- Zombie Warrior
+- Zone Eater
