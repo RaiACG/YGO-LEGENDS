@@ -1,14 +1,14 @@
 """Relic and curse text changes between releases (GNiko on Discord, Dec 22: keeping relic texts in step was hard; dev:
 "I'll set something up tomorrow to make it easier for you").
 
-Every release keeps a snapshot of each relic's and curse's name and text (releases/relic-texts/<version>.json, from the
+Every release keeps a snapshot of each relic's and curse's name and text (docs/relic-texts/<version>.json, from the
 built client data android/web/public/content.json). The changelog lists what was added, removed and reworded since the
 last snapshot, with the old and new text, as Markdown.
 
 Fused relics are left out: which relics fuse, and into what, is found in play (never listed for players).
 
 usage:
-  relic_text_changes.py snapshot [content.json]        write releases/relic-texts/<VERSION>.json
+  relic_text_changes.py snapshot [content.json]        write docs/relic-texts/<VERSION>.json
   relic_text_changes.py diff [old.json] [new.json]     print the changelog; old defaults to the newest snapshot
                                                        up to VERSION, new to the built content.json
   relic_text_changes.py diff ... --out <file.md>       also write it to a file
@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from safe_write import write_text  # noqa: E402
 
-SNAPSHOTS = ROOT / "releases" / "relic-texts"
+SNAPSHOTS = ROOT / "docs" / "relic-texts"
 CONTENT = ROOT / "android" / "web" / "public" / "content.json"
 
 
@@ -108,7 +108,7 @@ def main(argv):
         return 0
     old_path = Path(argv[1]) if len(argv) > 1 else previous(version())
     if not old_path:
-        print("No earlier snapshot in releases/relic-texts: run snapshot at a release first.")
+        print("No earlier snapshot in docs/relic-texts: run snapshot at a release first.")
         return 1
     new_path = Path(argv[2]) if len(argv) > 2 else CONTENT
     title = f"({Path(old_path).stem} → {'this build' if len(argv) <= 2 else Path(new_path).stem})"
