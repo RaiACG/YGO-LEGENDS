@@ -373,6 +373,7 @@ import {
   modDuelEndLine,
   modMonsterMusic,
   modMonsterMusicOn,
+  modSummonTheme,
 } from "./src/mods/mod-cosmetics-ui.js";
 
 import {
@@ -11441,6 +11442,7 @@ function legendaryCutIn(code, field, owner, reduced) {
     sound: duelSound,
     voice: juice.summonVoice,
     music: (name) => summonTrack(name, code),
+    extra: (c) => modSummonTheme(c, (x) => card(x)?.name || engine.name(x)),
     paused: inspectionPaused,
     active: () =>
       engine === owner &&

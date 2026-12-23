@@ -2112,6 +2112,26 @@ Maker's "Looks & sound" group has a page for each.
 - Mod Maker: Music (tracks with their sound, music per screen, per opponent, per boss, per duelist and per monster,
   picked from the mod's and the game's tracks).
 
+## Summon animations: summons.json
+
+Any monster can get the full-screen summon the game's legendary monsters have (Blue-Eyes White Dragon, Dark Magician
+and the others): its picture and name light up the field, the field shakes and the summon music plays. Name the
+monster by passcode or card name; `color` is the colour of the light (pastel blue `#bcdff6` when left out) and
+`hearts: true` adds the hearts of Dark Magician Girl's summon (and the cute summon music).
+
+```json
+{
+  "monsters": {
+    "Summoned Skull": { "color": "#c35cff" },
+    "70781052": { "color": "#ff5252" },
+    "Dark Magician Girl the Dragon Knight": { "hearts": true }
+  }
+}
+```
+
+The game's own legendary monsters keep their own look. Players who turn off Summon Cut-ins (Settings › Effects)
+see the normal summon. In the Mod Maker: Looks & sound › Summon animations.
+
 ## Opponent lines: lines.json
 
 ```json
@@ -2673,7 +2693,7 @@ screen shows them, so a large mod starts as fast as a small one and does not fil
   finds it only while the same mods are on. A Mod Maker test uploads nothing.
   Results that name a duelist, an opponent or a relic (Character, CPU and relic stats) are uploaded only while every
   mod on is "looks only": made of `mod.json`, its icon, `changes.json`, notes (`.md`, `.txt`), `cards/art/`,
-  `assets/`, `sound/`, `textures/`, `ui/`, `i18n/`, `sleeves.json`, `music.json`, `lines.json` and `looks.json`, with
+  `assets/`, `sound/`, `textures/`, `ui/`, `i18n/`, `sleeves.json`, `music.json`, `summons.json`, `lines.json` and `looks.json`, with
   no code.
 - If the game does not finish starting with mods on, the next start skips them once.
 - **Tag:** the shared starting coins follow the host's mod rules and mode. Hosts can pick a mod's modes and its

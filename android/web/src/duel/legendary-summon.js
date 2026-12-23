@@ -93,9 +93,11 @@ export async function playLegendarySummon(
     active = () => true,
     paused = () => false,
     reduced = false,
+    // A mod's summons.json look (mod-cosmetics-ui.js modSummonTheme) for a monster the game has none for.
+    extra = () => null,
   },
 ) {
-  const theme = legendarySummons[code];
+  const theme = legendarySummons[code] || extra(code);
   if (!theme || !field || !active()) return false;
   const el = document.createElement("div");
   el.className = "legendary-summon";

@@ -371,9 +371,9 @@ export function applyPatch(target, patch, key = "id") {
 // Results upload (user, 2026-12-08): per-duelist, per-opponent and relic results from modded play stay out of the
 // vanilla stats unless every mod only changes looks or words, never a duelist, deck, card, relic, rule or code. Only
 // these parts count as that; anything else (or a code file anywhere) makes the mod one that changes play.
-// Sleeves, music, opponent lines and Duel Looks (mod-cosmetics.js) change looks and sound only.
+// Sleeves, music, summon animations, opponent lines and Duel Looks (mod-cosmetics.js) change looks and sound only.
 const LOOKS_ONLY =
-    /^(cards\/art\/|(cards\/)?pics\/|assets\/|sound\/|textures\/|ui\/|i18n\/|(sleeves|music|lines|looks)\.json$)/,
+    /^(cards\/art\/|(cards\/)?pics\/|assets\/|sound\/|textures\/|ui\/|i18n\/|(sleeves|music|summons|lines|looks)\.json$)/,
   NOTES = /\.(md|txt)$/i;
 export function looksOnly(files, manifest) {
   const icon = String(manifest?.icon || "").replace(/^\.?\//, "");
@@ -650,6 +650,15 @@ export function describeMod(files) {
           "music choices",
         ),
       ) || "music",
+    );
+  const summons = readJSON(files, "summons.json");
+  if (summons)
+    out.push(
+      count(
+        Object.keys(summons.monsters || {}).length,
+        "summon animation",
+        "summon animations",
+      ) || "summon animations",
     );
   const lines = readJSON(files, "lines.json");
   if (lines)

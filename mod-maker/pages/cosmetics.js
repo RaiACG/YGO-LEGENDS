@@ -1019,6 +1019,46 @@ export function cosmeticEditors(h) {
         },
       ],
     },
+    // Dec 23 (user): the full-screen summon of the game's legendary monsters, for any monster a mod picks.
+    {
+      id: "summons",
+      title: "Summon animations",
+      icon: "play",
+      file: "summons.json",
+      intro:
+        "Give any monster the full-screen summon the game's legendary monsters have (Blue-Eyes White Dragon, Dark Magician...): its picture and name light up the field with the summon music. Players who turn off Summon Cut-ins in Settings › Effects don't see it.",
+      fields: [
+        {
+          key: "monsters",
+          label: "Monsters",
+          icon: "play",
+          type: "map",
+          keyLabel: "Monster (name or passcode)",
+          keyList: "dl-cards",
+          keyNumeric: true,
+          newKey: "card",
+          addLabel: "Add a monster",
+          title: (k) => {
+            const c = game.cards.find((x) => String(x[0]) === String(k));
+            return c ? `${c[1]} (${c[0]})` : k;
+          },
+          fields: () => [
+            {
+              key: "color",
+              label: "Colour of the light",
+              type: "text",
+              placeholder: "#bcdff6",
+              hint: "A colour like #ff5252. Empty: pastel blue.",
+            },
+            {
+              key: "hearts",
+              label: "Hearts (like Dark Magician Girl)",
+              type: "bool",
+            },
+          ],
+        },
+      ],
+    },
     {
       id: "lines",
       title: "Opponent lines",
@@ -1143,7 +1183,7 @@ export function cosmeticEditors(h) {
     },
   ];
 }
-export const COSMETIC_PAGES = ["sleeves", "music", "lines", "looks"];
+export const COSMETIC_PAGES = ["sleeves", "music", "summons", "lines", "looks"];
 // Checks before export (store.js check): what the game would refuse or report.
 export function cosmeticChecks(files, err, warn) {
   const s = project.files["sleeves.json"];
