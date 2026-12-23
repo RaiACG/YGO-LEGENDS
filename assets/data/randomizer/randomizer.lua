@@ -3130,8 +3130,9 @@ R.Act.destroy_any_mon=targeted({cat=CATEGORY_DESTROY,target=true,loc1=LOCATION_M
 R.Act.destroy_target_opp=targeted({cat=CATEGORY_DESTROY,target=true,loc1=0,loc2=LOCATION_MZONE,hint=HINTMSG_DESTROY,
 	filter=function(c,e,tp) return c:IsControler(1-tp) end,
 	op=function(e) local tc=Duel.GetFirstTarget() if relate(e,tc) then Duel.Destroy(tc,REASON_EFFECT) end end})
+--Dec 23c (flag 5cd8d82c): a swap trades zones, so a full field does not stop it (Creature Swap: IsAbleToChangeControler).
 R.Act.swap_control_with_opp_mon=targeted({cat=CATEGORY_CONTROL,target=true,loc1=0,loc2=LOCATION_MZONE,hint=HINTMSG_CONTROL,
-	filter=function(c) return c:IsControlerCanBeChanged() end,
+	filter=function(c,e) return c:IsAbleToChangeControler() and e:GetHandler():IsAbleToChangeControler() end,
 	op=function(e)
 		local c=e:GetHandler()
 		local tc=Duel.GetFirstTarget()
@@ -18367,9 +18368,10 @@ R.Act.big_wave_small_wave={cat=CATEGORY_DESTROY+CATEGORY_SPECIAL_SUMMON,
 		local sg=Duel.SelectMatchingCard(tp,filter,tp,LOCATION_HAND,0,0,count,nil)
 		if #sg>0 then Duel.SpecialSummon(sg,0,tp,tp,false,false,POS_FACEUP) end
 	end}
+--Dec 23c: the swap trades zones, so full fields do not stop it (Creature Swap: IsAbleToChangeControler).
 R.Act.creature_swap={cat=CATEGORY_CONTROL,
 	check=function()
-		local filter=function(c) return c:IsControlerCanBeChanged() end
+		local filter=function(c) return c:IsAbleToChangeControler() end
 		return Duel.GetMatchingGroupCount(filter,0,LOCATION_MZONE,0,nil)>0
 			and Duel.GetMatchingGroupCount(filter,0,0,LOCATION_MZONE,nil)>0
 	end,
@@ -18377,7 +18379,7 @@ R.Act.creature_swap={cat=CATEGORY_CONTROL,
 		Duel.SetOperationInfo(0,CATEGORY_CONTROL,nil,2,0,0)
 	end,
 	op=function(e,tp)
-		local filter=function(c) return c:IsControlerCanBeChanged() end
+		local filter=function(c) return c:IsAbleToChangeControler() end
 		if Duel.GetMatchingGroupCount(filter,tp,LOCATION_MZONE,0,nil)==0
 			or Duel.GetMatchingGroupCount(filter,1-tp,LOCATION_MZONE,0,nil)==0 then return end
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_CONTROL)

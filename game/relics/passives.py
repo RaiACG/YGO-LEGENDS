@@ -898,8 +898,9 @@ def multiplayer_script(run: Run, side):
     # player arguments, while effect target ranges remain relative to their owner.
     import re
 
+    # Dec 23c (Discord TricMagic): IsSummonPlayer too, or the CPU's Copycat Mirror copied its own Summons.
     source = re.sub(
-        r"(Is(?:Previous)?Controler\()([01])\)",
+        r"(Is(?:(?:Previous)?Controler|SummonPlayer)\()([01])\)",
         lambda m: m[1] + str(1 - int(m[2])) + ")",
         source,
     )
@@ -908,16 +909,18 @@ def multiplayer_script(run: Run, side):
         lambda m: m[1] + str(1 - int(m[2])),
         source,
     )
+    # Dec 23c: ~= too (relics_dec10_a's "Duel.GetTurnPlayer()~=1" stayed the player's turn on the CPU's side).
     source = re.sub(
-        r"(Duel.GetTurnPlayer\(\)\s*==\s*)([01])",
+        r"(Duel.GetTurnPlayer\(\)\s*(?:==|~=)\s*)([01])",
         lambda m: m[1] + str(1 - int(m[2])),
         source,
     )
     source = source.replace(":Select(0,", ":Select(1,").replace(
         ":RandomSelect(0,", ":RandomSelect(1,"
     )
+    # Dec 23c: tp too (three Water/Reptile relic conditions read "tp==0"), and a Fusion Monster's GetOwner()==0.
     source = re.sub(
-        r"(\b(?:ep|rp)\s*(?:==|~=)\s*)([01])",
+        r"(\b(?:ep|rp|tp)\s*(?:==|~=)\s*|:GetOwner\(\)\s*(?:==|~=)\s*)([01])\b",
         lambda m: m[1] + str(1 - int(m[2])),
         source,
     )

@@ -455,6 +455,22 @@ export class MobileDuel extends DuelEngine {
       this.core.duelSetResponse(this.h, { type: R.SELECT_EFFECTYN, yes: true });
       result = super.advance();
     }
+    // Dec 23c (flag 9e1e6f8e): a player at 0 LP has lost at once (official rule: the Duel ends immediately, even while an
+    // effect resolves), but the core only checks once the effect is done, so Proton Blast's "destroy 1 card" after its lethal
+    // 500 damage still asked the winner to pick a card and the duel looked frozen at 0 LP. The other player's prompts are
+    // answered automatically until the core ends the duel; a prompt for the player at 0 LP (an effect that saves them) stays.
+    for (
+      let i = 0;
+      i < 50 &&
+      !this.finished &&
+      this.pending &&
+      this.lp?.[1 - this.pending.player] <= 0 &&
+      this.lp?.[this.pending.player] > 0;
+      i++
+    ) {
+      this.core.duelSetResponse(this.h, this.auto(this.pending));
+      result = super.advance();
+    }
     return result;
   }
   // Ordeal of a Traveler shows its controller's random hand card to the attacker, and the hand is shuffled after.
