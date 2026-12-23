@@ -2825,6 +2825,16 @@ export function smartContext(e, p, L, prompt = null) {
       )
     )
       return true;
+    // Dec 23c (2f6291ac): Normal Barrier is the relic's protection, not the monster's own effect, so it still holds while that
+    // side's monster effects are off (their Iron Silence). removalAffects returned early on "not enabled" and Fissure went into
+    // their Blue-Eyes White Dragon.
+    if (
+      opponent &&
+      kind & TYPE_SPELL &&
+      normalMonster(target) &&
+      relic(side, "normal_barrier")
+    )
+      return true;
     // More relic protections the CPU did not read (user, 2026-12-14: "make the existing AI more relic aware"). A wipe such as
     // Raigeki or Mirror Force was valued as if it destroyed these monsters. Invincible: their monsters cannot be targeted or
     // destroyed by our Spell/Trap effects. Commoner's Crown: their Normal Monsters cannot be destroyed by our card effects.
@@ -6947,6 +6957,16 @@ export function smartContext(e, p, L, prompt = null) {
         (!(attacker.attack_count > 0) || same(attacker, e.attackCard)),
     );
   }
+  // Dec 23c (1f618224): every monster of theirs is a face-up Defense Position wall that none of our ready attackers gets past.
+  function wallStalled() {
+    const ready = remainingAttackers();
+    return (
+      ready.length > 0 &&
+      enemy.length > 0 &&
+      enemy.every((x) => face(x) && !(x.position & POS_FACEUP_ATTACK)) &&
+      ready.every((a) => enemy.every((x) => atk(a) <= def(x)))
+    );
+  }
   // True when a Book of Moon or Ready for Intercepting on the chain already targets `c`.
   function moonPending(c) {
     return (
@@ -7033,9 +7053,11 @@ export function smartContext(e, p, L, prompt = null) {
     );
   }
   // flag Dec 20b (3d4ffe0a): a monster whose effect triggers when it leaves the field for the GY (Sangan, Witch of the Black Forest).
+  // Dec 23c (41d901f7): also "If this card is sent to the GY:" (Dandylion), which any destruction triggers; Mobius aimed at a Set
+  // Call of the Haunted with Dandylion in the GY and the Trap went down unused instead of making 2 Fluff Tokens.
   const floatTrigger = (x) =>
     effectsEnabled(p) &&
-    /this card is sent from the field to the (?:GY|Graveyard)|this card is destroyed and sent to the (?:GY|Graveyard):/i.test(
+    /this card is sent from the field to the (?:GY|Graveyard)|this card is destroyed and sent to the (?:GY|Graveyard):|(?:^|\. )(?:If|When) this card is sent to the (?:GY|Graveyard)(?::|,| by a card effect)/i.test(
       e.cards.get(x.code)?.desc || "",
     );
   // While resolving our Call of the Haunted under their Spell/Trap sweep (or a link aimed at our Spell/Trap Zone), the revived
@@ -8448,6 +8470,16 @@ export function smartContext(e, p, L, prompt = null) {
               (backCard) =>
                 enabled(backCard) &&
                 name(backCard) === "Spiritual Energy Settle Machine",
+            ) &&
+            // Dec 23c (81680ae6): only a Spirit that really returns this End Phase (Normal Summoned or flipped this turn) and
+            // carries no Mirror of Yata. A Susa Soldier summoned 2 turns earlier, with Mirror of Yata on it, was handed over
+            // for an unknown Set Beastking of the Swamps.
+            (!e.spiritReturns || e.spiritReturns(x)) &&
+            ![...back, ...theirBack].some(
+              (y) =>
+                face(y) &&
+                name(y) === "Mirror of Yata" &&
+                same(y.equipCard || y.equip_card, x),
             ),
         );
         if (spiritGift && e.player === p && e.phase < PHASE_END)
@@ -11147,6 +11179,21 @@ export function smartContext(e, p, L, prompt = null) {
         e.lp[1 - p]
         ? 90
         : -1;
+    // Dec 23c (1f618224): against a wall none of our attackers beats (Aqua Madoor, 2000 DEF, before five 1900-or-less
+    // attackers), Lightning Vortex clears it and Curse of the Masked Beast makes a 3200 that beats it. Both sat in hand for turns
+    // (Vortex wanted 2 monsters of theirs; the Ritual waited while our total ATK was ahead) and went out for hand size.
+    if (!chain && wallStalled()) {
+      if (
+        cardName === "Lightning Vortex" &&
+        hand.some((x) => !same(x, c) && !exodiaPieces.has(x.code))
+      )
+        return 100;
+      if (cardName === "Curse of the Masked Beast") {
+        const beast = ritualPool().find((x) => name(x) === "The Masked Beast");
+        if (beast && enemy.some((x) => projectedAttack(beast) > def(x)))
+          return ritualGate(c, "The Masked Beast", 95);
+      }
+    }
     // deck.activation: the deck-specific rules (deck_policy.js) get their say here; null means they have no rule for this card.
     const recent = deck.activation(c, chain);
     if (recent !== null) return recent;
@@ -12417,7 +12464,16 @@ export function smartContext(e, p, L, prompt = null) {
           face(x) &&
           removalAffects(c, x, cardName, { destroy: false, targeting: true }) &&
           !reservedForRemoval(x) &&
-          !e.spiritReturns?.(x) /* flag Dec 20b (13f6e103) */,
+          !e.spiritReturns?.(x) /* flag Dec 20b (13f6e103) */ &&
+          // Dec 23c (61c874f6): a Skilled Magician with 3 Spell Counters Tributes itself for Dark Magician / Buster Blader in
+          // its next Main Phase and the Wheel goes with it.
+          !(
+            ["Skilled Dark Magician", "Skilled White Magician"].includes(
+              name(x),
+            ) &&
+            enabled(x) &&
+            spellCounters(x) >= 3
+          ),
       );
       if (!targets.length) return -1;
       // Do not spend the equip when every usable target can already be safely
@@ -20067,6 +20123,16 @@ export function smartContext(e, p, L, prompt = null) {
       )
     )
       return true;
+    // Dec 23c (6007c071): Fusion Fever (shadow relic): its owner's Fusion Monsters inflict piercing battle damage. The CPU Set
+    // La Jinn (1000 DEF) at 2600 LP before their 3600 ATK Gaia the Dragon Champion: exactly lethal through the Set card.
+    if (
+      c &&
+      data(c).type & TYPE_FUSION &&
+      (e.aiModifiers?.statRelics?.[side] || []).some(
+        (statRelic) => statRelic.effect === "approved_fusion_fever",
+      )
+    )
+      return true;
     // Feral Instinct (Dec 9 relic): its owner's Beast, Beast-Warrior and Winged Beast monsters pierce (CPU sees the new relics, Dec 12).
     if (
       c &&
@@ -23833,8 +23899,13 @@ export function smartContext(e, p, L, prompt = null) {
                   POS_FACEUP_ATTACK &&
                 swapGift(own.find((x) => same(x, cand)) || cand)
               ? 60000
-              : /* cpu-decks forum review 2026-12-14: swapGift */ data(cand)
-                    .type & TYPE_SPIRIT || e.returnsAtEnd?.(cand)
+              : /* cpu-decks forum review 2026-12-14: swapGift */ (data(cand)
+                    .type & TYPE_SPIRIT &&
+                    /* Dec 23c (81680ae6): only a Spirit that returns this End Phase */ (!e.spiritReturns ||
+                      e.spiritReturns(
+                        own.find((x) => same(x, cand)) || cand,
+                      ))) ||
+                  e.returnsAtEnd?.(cand)
                 ? 50000
                 : !face(own.find((x) => same(x, cand)) || cand) &&
                     data(cand).type & 0x200000
