@@ -7134,5 +7134,20 @@
  "Deck building {0} min": "Costruzione del mazzo {0} min",
  "Turn limit {0}": "Limite di turni {0}",
  "Reconnect time {0} min": "Tempo di riconnessione {0} min",
- "Turn timer loses the duel": "Il tempo del turno fa perdere il duello"
+ "Turn timer loses the duel": "Il tempo del turno fa perdere il duello",
+ "Choose your opponent": "Scegli il tuo avversario",
+ "These are the duelists you can fight next. Pick one of them: each one offers different rewards.": "Questi sono i duellanti che puoi affrontare dopo. Scegline uno: ognuno offre ricompense diverse.",
+ "Shop boost": "Potenziamento negozio",
+ "Beat this opponent and cards of this kind appear more often in the next shop.": "Sconfiggi questo avversario e le carte di questo tipo compariranno più spesso nel prossimo negozio.",
+ "Guaranteed pack": "Busta garantita",
+ "Beat this opponent and the next shop always sells this booster pack. Tap it to see the cards it can contain.": "Sconfiggi questo avversario e il prossimo negozio venderà sempre questa busta. Toccala per vedere le carte che può contenere.",
+ "This opponent duels with curses that work against you. Hold an icon (right-click on a computer) to read it.": "Questo avversario duella con maledizioni che agiscono contro di te. Tieni premuta un'icona (clic destro su computer) per leggerla.",
+ "Look at this opponent's deck before you choose.": "Guarda il Deck di questo avversario prima di scegliere.",
+ "Your LP and coins": "I tuoi LP e le monete",
+ "Your Life Points carry over from duel to duel. Coins pay for the shop after each win.": "I tuoi Life Points restano da un Duello all'altro. Le monete pagano il negozio dopo ogni vittoria.",
+ "Start the duel": "Inizia il Duello",
+ "Close the tour": "Chiudi la guida",
+ "When you have chosen, press the sword button of that opponent to start the duel.": "Quando hai scelto, premi il pulsante con la spada di quell'avversario per iniziare il Duello.",
+ "Hidden opponent": "Avversario nascosto",
+ "Pay the coins shown to see who this opponent is before you choose.": "Paga le monete indicate per vedere chi è questo avversario prima di scegliere."
 }

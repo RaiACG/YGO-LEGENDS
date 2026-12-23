@@ -7113,5 +7113,20 @@
  "Deck building {0} min": "Menyusun deck {0} mnt",
  "Turn limit {0}": "Batas giliran {0}",
  "Reconnect time {0} min": "Waktu sambung ulang {0} mnt",
- "Turn timer loses the duel": "Waktu giliran habis kalah duel"
+ "Turn timer loses the duel": "Waktu giliran habis kalah duel",
+ "Choose your opponent": "Pilih lawanmu",
+ "These are the duelists you can fight next. Pick one of them: each one offers different rewards.": "Ini adalah duelist yang bisa kamu lawan berikutnya. Pilih salah satu: masing-masing menawarkan hadiah yang berbeda.",
+ "Shop boost": "Boost Toko",
+ "Beat this opponent and cards of this kind appear more often in the next shop.": "Kalahkan lawan ini dan kartu jenis ini akan lebih sering muncul di Toko berikutnya.",
+ "Guaranteed pack": "Pack Pasti",
+ "Beat this opponent and the next shop always sells this booster pack. Tap it to see the cards it can contain.": "Kalahkan lawan ini dan Toko berikutnya selalu menjual Booster Pack ini. Ketuk untuk melihat kartu yang bisa ada di dalamnya.",
+ "This opponent duels with curses that work against you. Hold an icon (right-click on a computer) to read it.": "Lawan ini berduel dengan kutukan yang merugikanmu. Tahan ikonnya (klik kanan di komputer) untuk membacanya.",
+ "Look at this opponent's deck before you choose.": "Lihat Deck lawan ini sebelum memilih.",
+ "Your LP and coins": "LP dan koinmu",
+ "Your Life Points carry over from duel to duel. Coins pay for the shop after each win.": "Life Points-mu terbawa dari Duel ke Duel. Koin dipakai untuk membayar di Toko setelah setiap kemenangan.",
+ "Start the duel": "Mulai Duel",
+ "Close the tour": "Tutup tur",
+ "When you have chosen, press the sword button of that opponent to start the duel.": "Setelah memilih, tekan tombol pedang milik lawan itu untuk memulai Duel.",
+ "Hidden opponent": "Lawan tersembunyi",
+ "Pay the coins shown to see who this opponent is before you choose.": "Bayar koin yang ditampilkan untuk melihat siapa lawan ini sebelum memilih."
 }

@@ -7103,5 +7103,20 @@
  "Deck building {0} min": "Deckbau {0} Min.",
  "Turn limit {0}": "Spielzuglimit {0}",
  "Reconnect time {0} min": "Wiederverbinden {0} Min.",
- "Turn timer loses the duel": "Zug-Timer kostet das Duell"
+ "Turn timer loses the duel": "Zug-Timer kostet das Duell",
+ "Choose your opponent": "Wähle deinen Gegner",
+ "These are the duelists you can fight next. Pick one of them: each one offers different rewards.": "Das sind die Duellanten, gegen die du als Nächstes antreten kannst. Wähle einen davon: Jeder bietet andere Belohnungen.",
+ "Shop boost": "Shop-Boost",
+ "Beat this opponent and cards of this kind appear more often in the next shop.": "Besiege diesen Gegner, und Karten dieser Art erscheinen im nächsten Shop häufiger.",
+ "Guaranteed pack": "Garantierter Booster",
+ "Beat this opponent and the next shop always sells this booster pack. Tap it to see the cards it can contain.": "Besiege diesen Gegner, und der nächste Shop verkauft immer diesen Booster. Tippe darauf, um zu sehen, welche Karten er enthalten kann.",
+ "This opponent duels with curses that work against you. Hold an icon (right-click on a computer) to read it.": "Dieser Gegner duelliert sich mit Flüchen, die gegen dich wirken. Halte ein Symbol gedrückt (am Computer Rechtsklick), um es zu lesen.",
+ "Look at this opponent's deck before you choose.": "Sieh dir das Deck dieses Gegners an, bevor du wählst.",
+ "Your LP and coins": "Deine LP und Münzen",
+ "Your Life Points carry over from duel to duel. Coins pay for the shop after each win.": "Deine Lebenspunkte bleiben von Duell zu Duell erhalten. Mit Münzen bezahlst du nach jedem Sieg im Shop.",
+ "Start the duel": "Duell starten",
+ "Close the tour": "Rundgang schließen",
+ "When you have chosen, press the sword button of that opponent to start the duel.": "Wenn du gewählt hast, drücke den Schwert-Knopf dieses Gegners, um das Duell zu starten.",
+ "Hidden opponent": "Verborgener Gegner",
+ "Pay the coins shown to see who this opponent is before you choose.": "Zahle die angezeigten Münzen, um zu sehen, wer dieser Gegner ist, bevor du wählst."
 }

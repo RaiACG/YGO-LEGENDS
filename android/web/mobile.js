@@ -888,6 +888,10 @@ import {
   startShopTour,
   closeShopTour,
 } from "./src/shop/shop-tour.js";
+import {
+  routesTourAfterRender,
+  closeRoutesTour,
+} from "./src/campaign/routes-tour.js";
 import { installHandDrag, resetHandDrag } from "./src/duel/hand-drag.js";
 import { installHoldToRead, rightClickCard } from "./src/cards/hold-to-read.js";
 import { restartPress } from "./src/campaign/restart-presses.js";
@@ -3778,6 +3782,7 @@ let titleMotion = null;
 
 function render() {
   if (screen !== "shop") closeShopTour();
+  if (screen !== "routes") closeRoutesTour();
   if (screen !== "shop" && (shopkeeperSmall || shopkeeperShrinking)) {
     cancelShopkeeperShrink();
     shopkeeperSmall = false;
@@ -6041,6 +6046,13 @@ function renderRoutes() {
       active: () => screen === "routes",
     }).finally(() => (busy = false));
   }
+  // First-visit tour of this screen (user, Dec 23), after any boss reveal and with no dialog open.
+  setTimeout(() => {
+    if (screen === "routes" && state.run)
+      routesTourAfterRender(
+        modal.open || busy || !!document.querySelector(".encounter-cinematic"),
+      );
+  });
 }
 
 let shopSelection = new Set(),
@@ -10236,6 +10248,8 @@ let battleBlockedUntil = 0,
   chainBuzzed = null;
 // Drag a monster with the sword onto a target to attack (attack-drag.js, user 2026-11-21). The drop replays the same
 // taps: Attack, then the "Attack directly?" answer, then the target, so the tap flow is unchanged.
+// Drags work in the tutorial duel too (user, Dec 23): they answer the same prompts as taps, so the script still checks
+// each move (respond() → lesson.script.check) and nudges a wrong one.
 const attackDrag = installAttackDrag({
   M,
   L,
@@ -10248,7 +10262,6 @@ const attackDrag = installAttackDrag({
       (!busy &&
         !modal.open &&
         !cpuViewer &&
-        !lesson &&
         !inspectionPaused() &&
         engine.pending?.player === 0 &&
         engine.pending.type === M.SELECT_BATTLECMD)),
@@ -10279,7 +10292,6 @@ const attackDrag = installAttackDrag({
     !busy &&
     !modal.open &&
     !cpuViewer &&
-    !lesson &&
     !inspectionPaused() &&
     canDragIntoBattle(engine.pending),
   battleFor: (seq) => {
@@ -10333,7 +10345,6 @@ const handDrag = installHandDrag({
     !busy &&
     !modal.open &&
     !cpuViewer &&
-    !lesson &&
     !inspectionPaused() &&
     engine.pending?.player === 0 &&
     engine.pending.type === M.SELECT_IDLECMD,
@@ -13197,6 +13208,8 @@ async function respond(response) {
   if (busy || screen !== "duel") return;
   if (lesson && !lesson.script.check(engine, response)) {
     lesson.coach.nudge();
+    // A card dragged onto a zone for a refused move goes back to the hand.
+    resetHandDrag();
     renderDuel();
     return;
   }

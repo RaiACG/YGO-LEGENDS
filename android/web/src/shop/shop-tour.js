@@ -11,8 +11,7 @@ import { pageRect, pageWidth, pageHeight } from "../ui/ui-zoom.js";
 
 // Its own glow class: the duel tutorial's lesson-target sets position:relative, which moves the shop's absolutely placed
 // REROLL and Edit deck buttons.
-const KEY = "ygo-shop-tour-v1",
-  GLOW = "shop-tour-target";
+const GLOW = "shop-tour-target";
 const esc = (s) =>
   String(s ?? "").replace(
     /[&<>"']/g,
@@ -39,7 +38,7 @@ const union = (rects) =>
     }),
     { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity },
   );
-const STEPS = [
+const SHOP_STEPS = [
   {
     part: ".shop-stock .shelf",
     all: true,
@@ -91,164 +90,178 @@ const STEPS = [
 const HAND =
   '<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M19 4c2.8 0 5 2.2 5 5v15.5l1.6-.4c2.7-.6 5 .6 5.9 2.7l1.3-.3c2.6-.6 5 .7 5.8 3l1.1-.2c3-.6 5.8 1.6 5.8 4.7V44c0 5-4 9-9 9H26.5c-3 0-5.8-1.4-7.6-3.8L7.3 34.1c-1.6-2.1-1.2-5.1 1-6.6 2-1.4 4.7-1.1 6.3.7L14 29V9c0-2.8 2.2-5 5-5z" fill="#ffffff" stroke="#1d1405" stroke-width="3" stroke-linejoin="round"/><path d="M24 25v10M31 27v8M38 30v6" stroke="#1d1405" stroke-width="2.5" stroke-linecap="round"/></svg>';
 
-let tour = null;
-function seen() {
-  try {
-    return localStorage.getItem(KEY) === "1";
-  } catch {
-    return true;
+// One first-visit tour per screen (opponent select, user Dec 23): key is its localStorage flag, steps its parts.
+export function createScreenTour({ key: KEY, steps: STEPS, closeLabel }) {
+  let tour = null;
+  function seen() {
+    try {
+      return localStorage.getItem(KEY) === "1";
+    } catch {
+      return true;
+    }
   }
-}
-function remember() {
-  try {
-    localStorage.setItem(KEY, "1");
-  } catch {}
-}
-function clearGlow() {
-  for (const x of document.querySelectorAll("." + GLOW))
-    x.classList.remove(GLOW);
-}
-function node(className, html = "") {
-  const el = document.createElement("div");
-  el.className = className;
-  el.setAttribute("aria-hidden", "true");
-  el.innerHTML = html;
-  document.body.append(el);
-  return el;
-}
+  function remember() {
+    try {
+      localStorage.setItem(KEY, "1");
+    } catch {}
+  }
+  function clearGlow() {
+    for (const x of document.querySelectorAll("." + GLOW))
+      x.classList.remove(GLOW);
+  }
+  function node(className, html = "") {
+    const el = document.createElement("div");
+    el.className = className;
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = html;
+    document.body.append(el);
+    return el;
+  }
 
-// After each shop render: starts the tour the first time, or puts the glow back on the redrawn shop.
-export function shopTourAfterRender(dialogOpen) {
-  if (tour) {
+  // After each shop render: starts the tour the first time, or puts the glow back on the redrawn shop.
+  function afterRender(dialogOpen) {
+    if (tour) {
+      draw();
+      return;
+    }
+    if (!dialogOpen && !seen()) start();
+  }
+  function start() {
+    close();
+    remember();
+    const spot = node("shop-tour-spot"),
+      hand = node("shop-tour-hand", HAND);
+    const el = document.createElement("aside");
+    el.className = "lesson-coach shop-tour";
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite");
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tour]");
+      if (!b) return;
+      e.stopPropagation();
+      if (b.dataset.tour === "next") step(1);
+      else close();
+    });
+    document.body.append(el);
+    tour = { el, spot, hand, at: -1, steps: [] };
+    step(1);
+  }
+  function close() {
+    if (!tour) return;
+    clearGlow();
+    tour.el.remove();
+    tour.spot.remove();
+    tour.hand.remove();
+    tour = null;
+    removeEventListener("resize", place);
+  }
+
+  function step(delta) {
+    // Only the steps whose part this shop shows, counted again each step (a purchase can redraw the shop).
+    const steps = STEPS.filter((s) => pick(s.part));
+    let at = 0;
+    if (tour.at >= 0) {
+      const i = steps.indexOf(STEPS[tour.at]);
+      at =
+        i >= 0 ? i + delta : steps.findIndex((s) => STEPS.indexOf(s) > tour.at);
+      if (at < 0) at = steps.length;
+    }
+    if (at < 0 || at >= steps.length) return close();
+    tour.at = STEPS.indexOf(steps[at]);
+    tour.count = `${at + 1} / ${steps.length}`;
+    tour.last = at === steps.length - 1;
+    tour.drawn = "";
     draw();
-    return;
+    removeEventListener("resize", place);
+    addEventListener("resize", place);
   }
-  if (!dialogOpen && !seen()) startShopTour();
-}
-export function startShopTour() {
-  closeShopTour();
-  remember();
-  const spot = node("shop-tour-spot"),
-    hand = node("shop-tour-hand", HAND);
-  const el = document.createElement("aside");
-  el.className = "lesson-coach shop-tour";
-  el.setAttribute("role", "status");
-  el.setAttribute("aria-live", "polite");
-  el.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-tour]");
-    if (!b) return;
-    e.stopPropagation();
-    if (b.dataset.tour === "next") step(1);
-    else closeShopTour();
-  });
-  document.body.append(el);
-  tour = { el, spot, hand, at: -1, steps: [] };
-  step(1);
-}
-export function closeShopTour() {
-  if (!tour) return;
-  clearGlow();
-  tour.el.remove();
-  tour.spot.remove();
-  tour.hand.remove();
-  tour = null;
-  removeEventListener("resize", place);
+  function draw() {
+    const s = STEPS[tour.at];
+    if (!s) return close();
+    const key = [tour.at, tour.count, tour.last].join("|");
+    const fresh = tour.drawn !== key;
+    if (fresh) {
+      tour.drawn = key;
+      tour.el.innerHTML = `<button class="lesson-exit" data-tour="close" aria-label="${esc(closeLabel)}" title="${esc(closeLabel)}">✕</button><h3>${esc(s.title)}</h3><p class="lesson-say">${esc(s.text)}</p><div class="lesson-next"><small>${esc(tour.count)}</small><button class="primary" data-tour="next">${tour.last ? "Done" : "Next"}</button></div>`;
+    }
+    clearGlow();
+    const parts = pickAll(s.part, s.all);
+    for (const p of parts) p.classList.add(GLOW);
+    if (fresh) parts[0]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    place();
+  }
+  // The bubble sits in the half of the screen away from what it explains; the hand points at the part from the first side
+  // with room for it (below, above, right, left), never under the bubble.
+  function place() {
+    if (!tour) return;
+    const s = STEPS[tour.at],
+      parts = s ? pickAll(s.part, s.all) : [],
+      st = tour.el.style,
+      W = pageWidth(),
+      H = pageHeight(),
+      width = Math.min(440, W - 16);
+    const r = parts.length ? union(parts.map(pageRect)) : null,
+      low = !r || (r.top + r.bottom) / 2 < H / 2;
+    Object.assign(st, {
+      width: width + "px",
+      left: Math.round((W - width) / 2) + "px",
+      right: "auto",
+      top: low ? "auto" : "8px",
+      bottom: low ? "8px" : "auto",
+    });
+    tour.spot.hidden = tour.hand.hidden = !r;
+    if (!r) return;
+    const pad = 6;
+    Object.assign(tour.spot.style, {
+      left: r.left - pad + "px",
+      top: r.top - pad + "px",
+      width: r.right - r.left + pad * 2 + "px",
+      height: r.bottom - r.top + pad * 2 + "px",
+    });
+    const b = pageRect(tour.el),
+      w = 52,
+      h = 60,
+      cx = (r.left + r.right) / 2 - w / 2,
+      cy = (r.top + r.bottom) / 2 - h / 2,
+      gap = pad + 2;
+    const clampX = (x) => Math.max(4, Math.min(W - w - 4, x)),
+      clampY = (y) => Math.max(4, Math.min(H - h - 4, y));
+    // turn: the hand is drawn pointing up; rotated, its bob still moves towards the part.
+    const options = [
+      { x: clampX(cx), y: r.bottom + gap, turn: 0 },
+      { x: clampX(cx), y: r.top - gap - h, turn: 180 },
+      { x: r.right + gap, y: clampY(cy), turn: -90 },
+      { x: r.left - gap - w, y: clampY(cy), turn: 90 },
+    ];
+    const fits = (o) =>
+      o.x >= 0 &&
+      o.y >= 0 &&
+      o.x + w <= W &&
+      o.y + h <= H &&
+      (o.x + w <= b.left ||
+        o.x >= b.right ||
+        o.y + h <= b.top ||
+        o.y >= b.bottom);
+    const o = options.find(fits) || {
+      x: clampX(cx),
+      y: clampY(r.bottom - h - 4),
+      turn: 0,
+    };
+    Object.assign(tour.hand.style, {
+      left: Math.round(o.x) + "px",
+      top: Math.round(o.y) + "px",
+      transform: o.turn ? `rotate(${o.turn}deg)` : "",
+    });
+  }
+  return { afterRender, start, close };
 }
 
-function step(delta) {
-  // Only the steps whose part this shop shows, counted again each step (a purchase can redraw the shop).
-  const steps = STEPS.filter((s) => pick(s.part));
-  let at = 0;
-  if (tour.at >= 0) {
-    const i = steps.indexOf(STEPS[tour.at]);
-    at =
-      i >= 0 ? i + delta : steps.findIndex((s) => STEPS.indexOf(s) > tour.at);
-    if (at < 0) at = steps.length;
-  }
-  if (at < 0 || at >= steps.length) return closeShopTour();
-  tour.at = STEPS.indexOf(steps[at]);
-  tour.count = `${at + 1} / ${steps.length}`;
-  tour.last = at === steps.length - 1;
-  tour.drawn = "";
-  draw();
-  removeEventListener("resize", place);
-  addEventListener("resize", place);
-}
-function draw() {
-  const s = STEPS[tour.at];
-  if (!s) return closeShopTour();
-  const key = [tour.at, tour.count, tour.last].join("|");
-  const fresh = tour.drawn !== key;
-  if (fresh) {
-    tour.drawn = key;
-    tour.el.innerHTML = `<button class="lesson-exit" data-tour="close" aria-label="Close the shop tour" title="Close the shop tour">✕</button><h3>${esc(s.title)}</h3><p class="lesson-say">${esc(s.text)}</p><div class="lesson-next"><small>${esc(tour.count)}</small><button class="primary" data-tour="next">${tour.last ? "Done" : "Next"}</button></div>`;
-  }
-  clearGlow();
-  const parts = pickAll(s.part, s.all);
-  for (const p of parts) p.classList.add(GLOW);
-  if (fresh) parts[0]?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  place();
-}
-// The bubble sits in the half of the screen away from what it explains; the hand points at the part from the first side
-// with room for it (below, above, right, left), never under the bubble.
-function place() {
-  if (!tour) return;
-  const s = STEPS[tour.at],
-    parts = s ? pickAll(s.part, s.all) : [],
-    st = tour.el.style,
-    W = pageWidth(),
-    H = pageHeight(),
-    width = Math.min(440, W - 16);
-  const r = parts.length ? union(parts.map(pageRect)) : null,
-    low = !r || (r.top + r.bottom) / 2 < H / 2;
-  Object.assign(st, {
-    width: width + "px",
-    left: Math.round((W - width) / 2) + "px",
-    right: "auto",
-    top: low ? "auto" : "8px",
-    bottom: low ? "8px" : "auto",
-  });
-  tour.spot.hidden = tour.hand.hidden = !r;
-  if (!r) return;
-  const pad = 6;
-  Object.assign(tour.spot.style, {
-    left: r.left - pad + "px",
-    top: r.top - pad + "px",
-    width: r.right - r.left + pad * 2 + "px",
-    height: r.bottom - r.top + pad * 2 + "px",
-  });
-  const b = pageRect(tour.el),
-    w = 52,
-    h = 60,
-    cx = (r.left + r.right) / 2 - w / 2,
-    cy = (r.top + r.bottom) / 2 - h / 2,
-    gap = pad + 2;
-  const clampX = (x) => Math.max(4, Math.min(W - w - 4, x)),
-    clampY = (y) => Math.max(4, Math.min(H - h - 4, y));
-  // turn: the hand is drawn pointing up; rotated, its bob still moves towards the part.
-  const options = [
-    { x: clampX(cx), y: r.bottom + gap, turn: 0 },
-    { x: clampX(cx), y: r.top - gap - h, turn: 180 },
-    { x: r.right + gap, y: clampY(cy), turn: -90 },
-    { x: r.left - gap - w, y: clampY(cy), turn: 90 },
-  ];
-  const fits = (o) =>
-    o.x >= 0 &&
-    o.y >= 0 &&
-    o.x + w <= W &&
-    o.y + h <= H &&
-    (o.x + w <= b.left ||
-      o.x >= b.right ||
-      o.y + h <= b.top ||
-      o.y >= b.bottom);
-  const o = options.find(fits) || {
-    x: clampX(cx),
-    y: clampY(r.bottom - h - 4),
-    turn: 0,
-  };
-  Object.assign(tour.hand.style, {
-    left: Math.round(o.x) + "px",
-    top: Math.round(o.y) + "px",
-    transform: o.turn ? `rotate(${o.turn}deg)` : "",
-  });
-}
+const shopTour = createScreenTour({
+  key: "ygo-shop-tour-v1",
+  steps: SHOP_STEPS,
+  closeLabel: "Close the shop tour",
+});
+// After each shop render: starts the tour the first time, or puts the glow back on the redrawn shop.
+export const shopTourAfterRender = shopTour.afterRender,
+  startShopTour = shopTour.start,
+  closeShopTour = shopTour.close;

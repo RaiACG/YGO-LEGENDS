@@ -7133,5 +7133,20 @@
  "Deck building {0} min": "Montagem do deck {0} min",
  "Turn limit {0}": "Limite de turnos {0}",
  "Reconnect time {0} min": "Tempo de reconexão {0} min",
- "Turn timer loses the duel": "O tempo do turno perde o duelo"
+ "Turn timer loses the duel": "O tempo do turno perde o duelo",
+ "Choose your opponent": "Escolha o seu oponente",
+ "These are the duelists you can fight next. Pick one of them: each one offers different rewards.": "Estes são os duelistas que você pode enfrentar a seguir. Escolha um deles: cada um oferece recompensas diferentes.",
+ "Shop boost": "Reforço da loja",
+ "Beat this opponent and cards of this kind appear more often in the next shop.": "Vença este oponente e cards deste tipo aparecerão com mais frequência na próxima loja.",
+ "Guaranteed pack": "Pacote garantido",
+ "Beat this opponent and the next shop always sells this booster pack. Tap it to see the cards it can contain.": "Vença este oponente e a próxima loja sempre venderá este pacote. Toque nele para ver os cards que ele pode conter.",
+ "This opponent duels with curses that work against you. Hold an icon (right-click on a computer) to read it.": "Este oponente duela com maldições que agem contra você. Mantenha um ícone pressionado (clique direito no computador) para lê-lo.",
+ "Look at this opponent's deck before you choose.": "Veja o deck deste oponente antes de escolher.",
+ "Your LP and coins": "Seus PV e moedas",
+ "Your Life Points carry over from duel to duel. Coins pay for the shop after each win.": "Seus Pontos de Vida passam de um Duelo para o outro. As moedas pagam a loja depois de cada vitória.",
+ "Start the duel": "Começar o Duelo",
+ "Close the tour": "Fechar o guia",
+ "When you have chosen, press the sword button of that opponent to start the duel.": "Depois de escolher, aperte o botão da espada desse oponente para começar o Duelo.",
+ "Hidden opponent": "Oponente oculto",
+ "Pay the coins shown to see who this opponent is before you choose.": "Pague as moedas mostradas para ver quem é este oponente antes de escolher."
 }

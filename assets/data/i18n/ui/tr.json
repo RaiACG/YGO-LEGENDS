@@ -7111,5 +7111,20 @@
  "Deck building {0} min": "Deste kurma {0} dk",
  "Turn limit {0}": "Tur sınırı {0}",
  "Reconnect time {0} min": "Yeniden bağlanma {0} dk",
- "Turn timer loses the duel": "Tur süresi düelloyu kaybettirir"
+ "Turn timer loses the duel": "Tur süresi düelloyu kaybettirir",
+ "Choose your opponent": "Rakibini seç",
+ "These are the duelists you can fight next. Pick one of them: each one offers different rewards.": "Bunlar sıradaki karşılaşabileceğin düellocular. Birini seç: her biri farklı ödüller sunar.",
+ "Shop boost": "Dükkân takviyesi",
+ "Beat this opponent and cards of this kind appear more often in the next shop.": "Bu rakibi yenersen sonraki dükkânda bu türden kartlar daha sık çıkar.",
+ "Guaranteed pack": "Garantili paket",
+ "Beat this opponent and the next shop always sells this booster pack. Tap it to see the cards it can contain.": "Bu rakibi yenersen sonraki dükkân bu paketi her zaman satar. İçinden çıkabilecek kartları görmek için ona dokun.",
+ "This opponent duels with curses that work against you. Hold an icon (right-click on a computer) to read it.": "Bu rakip sana karşı işleyen lanetlerle düello eder. Okumak için bir simgeye basılı tut (bilgisayarda sağ tık).",
+ "Look at this opponent's deck before you choose.": "Seçmeden önce bu rakibin destesine bak.",
+ "Your LP and coins": "CP'n ve paraların",
+ "Your Life Points carry over from duel to duel. Coins pay for the shop after each win.": "Can Puanların düellodan düelloya taşınır. Paralar her galibiyetten sonra dükkânda harcanır.",
+ "Start the duel": "Düelloyu başlat",
+ "Close the tour": "Turu kapat",
+ "When you have chosen, press the sword button of that opponent to start the duel.": "Seçtikten sonra düelloyu başlatmak için o rakibin kılıç düğmesine bas.",
+ "Hidden opponent": "Gizli rakip",
+ "Pay the coins shown to see who this opponent is before you choose.": "Seçmeden önce bu rakibin kim olduğunu görmek için gösterilen parayı öde."
 }

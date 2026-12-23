@@ -7137,5 +7137,20 @@
  "Deck building {0} min": "Construction du deck {0} min",
  "Turn limit {0}": "Limite de tours {0}",
  "Reconnect time {0} min": "Temps de reconnexion {0} min",
- "Turn timer loses the duel": "Le temps du tour fait perdre le duel"
+ "Turn timer loses the duel": "Le temps du tour fait perdre le duel",
+ "Choose your opponent": "Choisis ton adversaire",
+ "These are the duelists you can fight next. Pick one of them: each one offers different rewards.": "Voici les duellistes que tu peux affronter ensuite. Choisis-en un : chacun offre des récompenses différentes.",
+ "Shop boost": "Bonus de boutique",
+ "Beat this opponent and cards of this kind appear more often in the next shop.": "Bats cet adversaire et les cartes de ce type apparaîtront plus souvent dans la prochaine boutique.",
+ "Guaranteed pack": "Booster garanti",
+ "Beat this opponent and the next shop always sells this booster pack. Tap it to see the cards it can contain.": "Bats cet adversaire et la prochaine boutique vendra toujours ce booster. Touche-le pour voir les cartes qu'il peut contenir.",
+ "This opponent duels with curses that work against you. Hold an icon (right-click on a computer) to read it.": "Cet adversaire joue avec des malédictions qui agissent contre toi. Maintiens une icône (clic droit sur ordinateur) pour la lire.",
+ "Look at this opponent's deck before you choose.": "Regarde le deck de cet adversaire avant de choisir.",
+ "Your LP and coins": "Tes LP et tes pièces",
+ "Your Life Points carry over from duel to duel. Coins pay for the shop after each win.": "Tes Points de Vie passent d'un Duel à l'autre. Les pièces paient la boutique après chaque victoire.",
+ "Start the duel": "Lancer le Duel",
+ "Close the tour": "Fermer la visite",
+ "When you have chosen, press the sword button of that opponent to start the duel.": "Une fois ton choix fait, appuie sur le bouton épée de cet adversaire pour lancer le Duel.",
+ "Hidden opponent": "Adversaire caché",
+ "Pay the coins shown to see who this opponent is before you choose.": "Paie les pièces indiquées pour voir qui est cet adversaire avant de choisir."
 }

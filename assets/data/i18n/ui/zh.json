@@ -7191,5 +7191,20 @@
  "Deck building {0} min": "构筑卡组 {0}分钟",
  "Turn limit {0}": "回合上限 {0}",
  "Reconnect time {0} min": "重连时间 {0}分钟",
- "Turn timer loses the duel": "回合超时输掉该局决斗"
+ "Turn timer loses the duel": "回合超时输掉该局决斗",
+ "Choose your opponent": "选择你的对手",
+ "These are the duelists you can fight next. Pick one of them: each one offers different rewards.": "这些是你接下来可以挑战的决斗者。选择其中一位：每位对手提供不同的奖励。",
+ "Shop boost": "商店加成",
+ "Beat this opponent and cards of this kind appear more often in the next shop.": "击败这名对手后，下一个商店中这类卡会更常出现。",
+ "Guaranteed pack": "保底补充包",
+ "Beat this opponent and the next shop always sells this booster pack. Tap it to see the cards it can contain.": "击败这名对手后，下一个商店一定会出售这个补充包。点击它可以查看可能包含的卡。",
+ "This opponent duels with curses that work against you. Hold an icon (right-click on a computer) to read it.": "这名对手会带着对你不利的诅咒决斗。长按图标（电脑上右键）即可查看。",
+ "Look at this opponent's deck before you choose.": "在选择之前查看这名对手的卡组。",
+ "Your LP and coins": "基本分和金币",
+ "Your Life Points carry over from duel to duel. Coins pay for the shop after each win.": "你的基本分会从一场决斗延续到下一场。每次胜利后，金币用于在商店购物。",
+ "Start the duel": "开始决斗",
+ "Close the tour": "关闭导览",
+ "When you have chosen, press the sword button of that opponent to start the duel.": "选好后，按下该对手的剑形按钮开始决斗。",
+ "Hidden opponent": "隐藏的对手",
+ "Pay the coins shown to see who this opponent is before you choose.": "支付显示的金币，即可在选择前看到这名对手是谁。"
 }

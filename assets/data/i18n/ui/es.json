@@ -7153,5 +7153,20 @@
  "Deck building {0} min": "Construcción del mazo {0} min",
  "Turn limit {0}": "Límite de turnos {0}",
  "Reconnect time {0} min": "Tiempo de reconexión {0} min",
- "Turn timer loses the duel": "El tiempo del turno pierde el duelo"
+ "Turn timer loses the duel": "El tiempo del turno pierde el duelo",
+ "Choose your opponent": "Elige a tu rival",
+ "These are the duelists you can fight next. Pick one of them: each one offers different rewards.": "Estos son los duelistas a los que puedes enfrentarte a continuación. Elige a uno: cada uno ofrece recompensas distintas.",
+ "Shop boost": "Impulso de tienda",
+ "Beat this opponent and cards of this kind appear more often in the next shop.": "Vence a este rival y las cartas de este tipo aparecerán más a menudo en la siguiente tienda.",
+ "Guaranteed pack": "Sobre garantizado",
+ "Beat this opponent and the next shop always sells this booster pack. Tap it to see the cards it can contain.": "Vence a este rival y la siguiente tienda siempre venderá este sobre. Tócalo para ver las cartas que puede contener.",
+ "This opponent duels with curses that work against you. Hold an icon (right-click on a computer) to read it.": "Este rival se bate en duelo con maldiciones que juegan en tu contra. Mantén pulsado un icono (clic derecho en un ordenador) para leerlo.",
+ "Look at this opponent's deck before you choose.": "Mira el deck de este rival antes de elegir.",
+ "Your LP and coins": "Tus LP y monedas",
+ "Your Life Points carry over from duel to duel. Coins pay for the shop after each win.": "Tus Puntos de Vida se mantienen de un Duelo a otro. Las monedas pagan la tienda después de cada victoria.",
+ "Start the duel": "Empezar el Duelo",
+ "Close the tour": "Cerrar la guía",
+ "When you have chosen, press the sword button of that opponent to start the duel.": "Cuando hayas elegido, pulsa el botón de la espada de ese rival para empezar el Duelo.",
+ "Hidden opponent": "Rival oculto",
+ "Pay the coins shown to see who this opponent is before you choose.": "Paga las monedas indicadas para ver quién es este rival antes de elegir."
 }

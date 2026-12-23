@@ -37786,5 +37786,95 @@
   "en": "Turn timer loses the duel",
   "kind": "exact",
   "ctx": "Dec 23: Draft Duels Host window (folding Tournament rules / Advanced settings), pick timer, spectator Draft Screen"
+ },
+ {
+  "group": "ui",
+  "en": "Choose your opponent",
+  "kind": "exact",
+  "ctx": "routes-tour.js"
+ },
+ {
+  "group": "ui",
+  "en": "These are the duelists you can fight next. Pick one of them: each one offers different rewards.",
+  "kind": "exact",
+  "ctx": "routes-tour.js"
+ },
+ {
+  "group": "ui",
+  "en": "Shop boost",
+  "kind": "exact",
+  "ctx": "routes-tour.js"
+ },
+ {
+  "group": "ui",
+  "en": "Beat this opponent and cards of this kind appear more often in the next shop.",
+  "kind": "exact",
+  "ctx": "routes-tour.js"
+ },
+ {
+  "group": "ui",
+  "en": "Guaranteed pack",
+  "kind": "exact",
+  "ctx": "routes-tour.js"
+ },
+ {
+  "group": "ui",
+  "en": "Beat this opponent and the next shop always sells this booster pack. Tap it to see the cards it can contain.",
+  "kind": "exact",
+  "ctx": "routes-tour.js"
+ },
+ {
+  "group": "ui",
+  "en": "This opponent duels with curses that work against you. Hold an icon (right-click on a computer) to read it.",
+  "kind": "exact",
+  "ctx": "routes-tour.js"
+ },
+ {
+  "group": "ui",
+  "en": "Look at this opponent's deck before you choose.",
+  "kind": "exact",
+  "ctx": "routes-tour.js"
+ },
+ {
+  "group": "ui",
+  "en": "Your LP and coins",
+  "kind": "exact",
+  "ctx": "routes-tour.js"
+ },
+ {
+  "group": "ui",
+  "en": "Your Life Points carry over from duel to duel. Coins pay for the shop after each win.",
+  "kind": "exact",
+  "ctx": "routes-tour.js"
+ },
+ {
+  "group": "ui",
+  "en": "Start the duel",
+  "kind": "exact",
+  "ctx": "routes-tour.js"
+ },
+ {
+  "group": "ui",
+  "en": "Close the tour",
+  "kind": "exact",
+  "ctx": "routes-tour.js"
+ },
+ {
+  "group": "ui",
+  "en": "When you have chosen, press the sword button of that opponent to start the duel.",
+  "kind": "exact",
+  "ctx": "routes-tour.js"
+ },
+ {
+  "group": "ui",
+  "en": "Hidden opponent",
+  "kind": "exact",
+  "ctx": "routes-tour.js"
+ },
+ {
+  "group": "ui",
+  "en": "Pay the coins shown to see who this opponent is before you choose.",
+  "kind": "exact",
+  "ctx": "routes-tour.js"
  }
 ]
