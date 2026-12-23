@@ -2274,6 +2274,8 @@ const CHEAT_SCREENS = new Set([
 function cheatVisible() {
   if (!cheatModeOn(state?.profile) || cpuViewer || !CHEAT_SCREENS.has(screen))
     return false;
+  // No cheat menu in Draft Duels (user, 2026-12-23), as in Quick Match rooms.
+  if (tagUI instanceof DraftUI) return false;
   if (snapshot?.tag || tagUI?.session)
     return (
       !tagUI?.quickRoom &&
@@ -2283,6 +2285,7 @@ function cheatVisible() {
   return !!state?.run;
 }
 function openCheatPanel() {
+  if (tagUI instanceof DraftUI) return;
   const tag = !!(snapshot?.tag || tagUI?.session),
     run = tag ? tagUI?.view?.run : state.run,
     duel =
@@ -2310,6 +2313,7 @@ const cheatCardId = (name) => {
   return (content.cards.find((c) => c.name.toLowerCase() === n) || {}).id;
 };
 async function cheatAct(raw) {
+  if (tagUI instanceof DraftUI) return;
   try {
     const act = adminAction(raw),
       tag = !!(snapshot?.tag || tagUI?.session);
