@@ -6,12 +6,19 @@ Collectors). Also prints the starting relic of every playable character and load
 Output shape: {"decks": [{opponent, tier, main, extra}] (card ids sorted), "startingRelics": {relic: [character ids]}}.
 """
 
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import campaign as g, content, encounters
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
+import campaign as g
+import content
+import encounters
 from deck_files import read
 
 decks = []
@@ -19,16 +26,39 @@ decks = []
 
 def add(opponent, tier, record):
     """Records one CPU deck (card ids sorted, so a replay's deck matches whatever its order)."""
-    decks.append(dict(opponent=opponent, tier=tier, main=sorted(record['main']), extra=sorted(record.get('extra', []))))
+    decks.append(
+        dict(
+            opponent=opponent,
+            tier=tier,
+            main=sorted(record["main"]),
+            extra=sorted(record.get("extra", [])),
+        )
+    )
 
 
 for opponent, variant in content.TUTORIAL_OPPONENTS.items():
     n = variant % len(encounters.TUTORIALS)
-    add(opponent, 0, dict(main=read('tutorial-' + str(n + 1), encounters.TUTORIALS[n])['main'], extra=[]))
-ids = sorted(set(content.GAME_DECKS) | set(content.TIER_EXCLUSIVE_OPPONENTS) | set(content.UC_OPPONENTS))
+    add(
+        opponent,
+        0,
+        dict(
+            main=read("tutorial-" + str(n + 1), encounters.TUTORIALS[n])["main"],
+            extra=[],
+        ),
+    )
+ids = sorted(
+    set(content.GAME_DECKS)
+    | set(content.TIER_EXCLUSIVE_OPPONENTS)
+    | set(content.UC_OPPONENTS)
+)
 for opponent in ids:
     # Tier -> (round, loop) at which content.opponent_record deals that tier's deck.
-    for tier, (round_index, loop) in {1: (1, 0), 2: (3, 0), 3: (6, 0), 4: (1, 1)}.items():
+    for tier, (round_index, loop) in {
+        1: (1, 0),
+        2: (3, 0),
+        3: (6, 0),
+        4: (1, 1),
+    }.items():
         try:
             add(opponent, tier, content.opponent_record(round_index, opponent, loop))
         except (ValueError, KeyError):
@@ -36,7 +66,10 @@ for opponent in ids:
 relics = {}
 for i in content.PLAYABLE_IDS:
     c = content.CHARACTERS[i]
-    for relic in (c.get('starting_relic'), (c.get('alternate') or {}).get('starting_relic')):
-        if relic and relic != 'none':
+    for relic in (
+        c.get("starting_relic"),
+        (c.get("alternate") or {}).get("starting_relic"),
+    ):
+        if relic and relic != "none":
             relics.setdefault(relic, []).append(i)
 print(json.dumps(dict(decks=decks, startingRelics=relics)))

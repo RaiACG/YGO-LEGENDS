@@ -5,20 +5,28 @@
 //   const edge=startEdge('my-test-',[`--remote-debugging-port=${PORT}`,'--window-size=915,412','about:blank']);
 //   try{...}finally{stopEdge(edge)}            // closes Edge and deletes its profile
 //   const dir=ownTempDir('my-fixtures-');      // any other temp folder, deleted at exit
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { spawn, execFileSync } from 'node:child_process';
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn, execFileSync } from "node:child_process";
 
 export const EDGE =
-  [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA]
+  [
+    process.env["ProgramFiles(x86)"],
+    process.env.ProgramFiles,
+    process.env.LOCALAPPDATA,
+  ]
     .filter(Boolean)
-    .map(base => path.join(base, 'Microsoft', 'Edge', 'Application', 'msedge.exe'))
-    .find(file => fs.existsSync(file)) || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+    .map((base) =>
+      path.join(base, "Microsoft", "Edge", "Application", "msedge.exe"),
+    )
+    .find((file) => fs.existsSync(file)) ||
+  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 
 const owned = new Set(),
   edges = new Set();
-const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const pause = (ms) =>
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 // A new empty folder in %TEMP% named <prefix>XXXXXX, deleted when this process exits.
 export function ownTempDir(prefix) {
@@ -48,9 +56,17 @@ export function removeDir(dir) {
 // `edge.profile` is the folder.
 export function startEdge(prefix, args, { profile } = {}) {
   const dir = profile || ownTempDir(prefix);
-  const edge = spawn(EDGE, ['--headless=new', `--user-data-dir=${dir}`, '--no-first-run', ...args], {
-    stdio: 'ignore'
-  });
+  // Git Bash here sets __COMPAT_LAYER (DetectorsAppHealth): Edge then relaunches itself without it and the process we
+  // spawned exits at once, so stopEdge could not kill the real Edge and its open DevTools socket kept Node running
+  // (test_ui_dec11b hung after passing, Dec 21). Start Edge without the variable.
+  const env = { ...process.env };
+  for (const k of Object.keys(env))
+    if (k.toUpperCase() === "__COMPAT_LAYER") delete env[k];
+  const edge = spawn(
+    EDGE,
+    ["--headless=new", `--user-data-dir=${dir}`, "--no-first-run", ...args],
+    { stdio: "ignore", env },
+  );
   edge.profile = dir;
   edges.add(edge);
   hookExit();
@@ -62,11 +78,13 @@ export function stopEdge(edge) {
   if (!edges.delete(edge)) return;
   if (edge.exitCode === null && edge.signalCode === null) {
     // edge.kill() alone ends only the main process: its renderer, GPU and crash-report processes hold the profile.
-    if (process.platform === 'win32') {
+    if (process.platform === "win32") {
       try {
-        execFileSync('taskkill', ['/pid', String(edge.pid), '/T', '/F'], { stdio: 'ignore' });
+        execFileSync("taskkill", ["/pid", String(edge.pid), "/T", "/F"], {
+          stdio: "ignore",
+        });
       } catch {}
-    } else edge.kill('SIGKILL');
+    } else edge.kill("SIGKILL");
   }
   removeDir(edge.profile);
 }
@@ -75,13 +93,13 @@ let hooked = false;
 function hookExit() {
   if (hooked) return;
   hooked = true;
-  process.on('exit', () => {
+  process.on("exit", () => {
     for (const edge of [...edges]) stopEdge(edge);
     for (const dir of [...owned]) removeDir(dir);
   });
   // A signal ends Node without the 'exit' event: turn it into a normal exit (unless the script handles it).
   const signals = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 };
-  if (process.platform === 'win32') signals.SIGBREAK = 149;
+  if (process.platform === "win32") signals.SIGBREAK = 149;
   for (const [signal, code] of Object.entries(signals))
     process.on(signal, () => {
       if (process.listenerCount(signal) === 1) process.exit(code);

@@ -1,0 +1,383 @@
+/* Collector uses the shared save-slot and tag connection layouts. */
+.collector-content:has(> .tag-join-screen),
+.collector-content:has(> .collector-room) {
+  display: flex;
+  flex-direction: column;
+}
+.collector-lobby-code {
+  font-size: clamp(24px, 5vh, 42px);
+  letter-spacing: 7px;
+  color: #ffffff;
+}
+.collector-room .tag-room-players {
+  min-height: 180px;
+}
+.collector-room .tag-player-portrait img {
+  object-position: center bottom;
+}
+#collector-name {
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: 20px;
+}
+@media (orientation: portrait) {
+  .collector-home {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+  .collector-home button {
+    min-height: clamp(90px, 15vh, 145px);
+  }
+}
+
+/* "Choose who starts" overlay (z-index 220, above the duel screen). */
+.collector-first-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background: #0009;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.collector-first-overlay section {
+  width: min(460px, 100%);
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #122d38;
+  padding: 20px;
+}
+.collector-first-overlay button {
+  margin: 6px;
+  min-height: 44px;
+}
+
+/* Prize pick after a match win: select five prize cards, then the round claim button in the corner. */
+.collector-prizes {
+  padding-bottom: 80px;
+}
+.collector-prizes .cardgrid {
+  overflow: visible;
+}
+.collector-prize-confirm {
+  position: fixed !important;
+  right: calc(var(--screen-right, 0px) + 24px);
+  bottom: calc(var(--safe-bottom) + 24px);
+  z-index: 195;
+  width: 58px !important;
+  height: 58px !important;
+}
+.collector-prizes .cardbtn.selected {
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 8px rgba(var(--ui-accent-rgb), 0.53);
+}
+
+/* Roster of nine save slots on its own (no introduction): a size container so the 3x3 grid fits the space with
+   cqh/cqw units in both directions. */
+.collector-content:has(> .collector-roster):not(:has(.collector-introduction)) {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.collector-content:has(> .collector-roster):not(:has(.collector-introduction))
+  > .collector-roster {
+  width: min(100%, 118cqh);
+  height: min(100cqh, 84cqw);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, 1.5cqh, 12px);
+}
+.collector-content:has(> .collector-roster):not(:has(.collector-introduction))
+  .collector-slot {
+  aspect-ratio: auto;
+  min-height: 0;
+  padding: 3px;
+}
+@media (orientation: landscape) {
+  .collector-roster .collector-slot-name {
+    font-size: 12px;
+    padding: 1px;
+  }
+  .collector-roster .collector-slot small {
+    font-size: 9px;
+    padding: 1px;
+  }
+}
+
+/* Collectors leaderboard in Collection (mobile.js): one square slot per top duelist. */
+.collector-leader-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 220px));
+  justify-content: center;
+  gap: 16px;
+  padding: 14px;
+}
+.collector-leader-grid .collector-slot {
+  aspect-ratio: 1;
+  min-height: 150px;
+}
+
+/* A decklist window (opened from a duelist) and the introduction beside the roster in landscape. */
+@media (orientation: landscape) {
+  #modal:has(.collector-decklist-grid) {
+    width: min(760px, 90vw);
+    max-width: 90vw;
+  }
+  #modal .collector-decklist-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (orientation: landscape) {
+  .collector-content:has(> .collector-introduction):has(> .collector-roster) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    overflow: hidden;
+  }
+  .collector-content > .collector-introduction:has(~ .collector-roster) {
+    overflow-y: auto;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 8px;
+  }
+  .collector-content:has(> .collector-introduction) > .collector-roster {
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    gap: 8px;
+  }
+  .collector-content:has(> .collector-introduction)
+    > .collector-roster
+    .collector-slot {
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+}
+
+/* Surrender confirm buttons. The prize claim button is restyled below as a 78 px round button (these later rules win
+   over the 58 px one above). */
+.collector-surrender-actions,
+.relic-skip-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 12px;
+}
+.relic-skip-actions > .duel-confirm,
+.relic-skip-actions > .duel-cancel {
+  flex: none;
+  margin: 0;
+}
+.collector-content
+  > .collector-introduction:has(~ .collector-roster)
+  > .collector-guide-panel {
+  flex-shrink: 0;
+}
+/* Discord Dec 19 #21: beside the roster the introduction has a fixed height, and its grid rows shrank the open panel
+   (overflow:hidden) instead of scrolling, so the rest of its text was cut off. Rows keep their full height now. */
+.collector-introduction {
+  grid-auto-rows: max-content;
+}
+.collector-surrender-actions > .duel-confirm,
+.collector-surrender-actions > .duel-cancel {
+  flex: none;
+  margin: 0;
+}
+.collector-prize-confirm {
+  width: 78px !important;
+  height: 78px !important;
+  min-width: 78px !important;
+  min-height: 78px !important;
+}
+.collector-prize-confirm .duel-decision-icon {
+  font-size: 48px !important;
+}
+.collector-prize-confirm:not(:disabled) {
+  box-shadow: none !important;
+}
+.collector-prize-confirm:disabled {
+  opacity: 0.45 !important;
+  filter: grayscale(1);
+  box-shadow: none !important;
+}
+.collector-prize-confirm {
+  border-radius: 50% !important;
+}
+.collector-prize-confirm .duel-decision-icon {
+  width: 74px !important;
+  height: 74px !important;
+}
+.collector-prize-confirm:not(:disabled) .duel-decision-icon {
+  box-shadow: none;
+}
+.collector-prize-confirm:disabled .duel-decision-icon {
+  box-shadow: none;
+}
+
+/* Golden sleeve reveal and duel defeat notice. */
+.golden-sleeve-reveal {
+  animation: golden-sleeve-reveal 0.6s ease-out;
+}
+@keyframes golden-sleeve-reveal {
+  from {
+    transform: scale(0.3);
+    filter: brightness(2);
+  }
+  to {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+.duel-defeat-notice {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  background: rgba(15, 0, 7, 0.92);
+  color: #fff;
+  animation: defeat-arrival 0.65s ease-out;
+}
+.duel-defeat-notice strong {
+  font-size: clamp(48px, 12vw, 110px);
+  color: #dd3344;
+  text-shadow: 0 0 24px #a00026;
+}
+.duel-defeat-notice p {
+  max-width: 600px;
+  font-size: clamp(18px, 3vw, 26px);
+}
+@keyframes defeat-arrival {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Challenge badges and April 2004 Collector deck restrictions. */
+.level-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  min-height: 54px;
+  width: 100%;
+}
+.challenge-level-badge {
+  flex: 0 0 auto;
+  text-align: center;
+  border-radius: 5px;
+  min-width: 40px;
+}
+.challenge-level-copy {
+  min-width: 0;
+  line-height: 1.2;
+}
+.challenge-level-copy > b {
+  font-size: 12px;
+}
+.level-list .challenge-level-copy small {
+  font-size: 10px;
+  margin-top: 3px;
+}
+:is(.collector-deck-editor, .collector-prizes) .collector-limit-icon {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #b81822;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  font-style: normal;
+  line-height: 1;
+  box-shadow: 0 1px 5px #000;
+  pointer-events: none;
+}
+:is(.collector-deck-editor, .collector-prizes) .collector-limit-icon.limit-2 {
+  background: #c08016;
+}
+/* Mods' Forbidden/Limited/Semi-Limited cards in the run and Tag deck editors (deck-rules.json, deck-minimum.js banMark). */
+.cardbtn .deck-rules-mark {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #b81822;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  font-style: normal;
+  line-height: 1;
+  box-shadow: 0 1px 5px #000;
+  pointer-events: none;
+}
+.cardbtn .deck-rules-mark.limit-0 {
+  background: #3b0a10;
+}
+.cardbtn .deck-rules-mark.limit-2 {
+  background: #c08016;
+}
+.cardbtn .deck-rules-mark ~ .card-mark {
+  top: 36px;
+}
+
+/* Golden sleeve stage animation. */
+.golden-sleeve-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #06121abd;
+}
+.golden-sleeve-stage img {
+  width: 180px;
+  height: 220px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 24px #ffd766);
+  animation: goldenCenter 1.4s ease both;
+}
+@keyframes goldenCenter {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  35%,
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}

@@ -1,0 +1,819 @@
+/* desktop-style roster portraits: full-bleed art, overlaid outlined names */
+.portrait {
+  display: block;
+  position: relative;
+  padding: 0;
+  min-height: 0;
+  background: #0a1a20;
+  overflow: hidden;
+}
+.portrait img {
+  width: 100%;
+  height: clamp(64px, 12dvh, 92px);
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  margin: 0;
+  max-height: none;
+}
+.portrait span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 26px;
+  padding: 10px 2px 3px;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(8px, 1.5vw, 11px);
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+  -webkit-text-stroke: 0.4px #071015;
+  paint-order: stroke fill;
+  text-shadow:
+    1px 1px 0 #000,
+    -1px 1px 0 #000,
+    1px -1px 0 #000,
+    -1px -1px 0 #000;
+  background: linear-gradient(transparent, #07161bd9);
+  overflow-wrap: anywhere;
+}
+
+/* Draft screen: tabs, card scroll, bounty banner, card buttons. */
+.draft-tabs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+.draft-tabs button {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.draft-tabs button.active {
+  background: var(--ui-active);
+  border-color: var(--ui-accent);
+}
+.draft-tabs select {
+  margin-left: auto;
+  padding: 6px;
+  font-size: 12px;
+  background: #183f50;
+  color: inherit;
+  border: 1px solid #537e8b;
+  border-radius: 5px;
+}
+.page:has(.draft-scroll) > .draft-scroll {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 10px 15px 0;
+}
+.page:has(.draft-scroll) > .draft-scroll > .draft-summary,
+.page:has(.draft-scroll) > .draft-scroll > .draft-tabs {
+  flex: none;
+}
+.page:has(.draft-scroll) > .draft-scroll > .draft-tabs {
+  margin: 6px 0;
+}
+/* Mods' deck builder sections (mod-deck-builder.js): they keep their height; the cards scroll. */
+.mod-deck-section {
+  flex: none;
+  max-height: 30vh;
+  overflow: auto;
+  margin: 6px 0;
+  padding: 6px 10px;
+  border: 1px solid #537e8b;
+  border-radius: 6px;
+  background: rgba(12, 32, 44, 0.6);
+}
+.mod-deck-section > h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: #bcdff6;
+}
+.mod-deck-section-body {
+  font-size: 12px;
+}
+/* Mods' next-opponent screen parts (mod-opponent-select.js): sections, a button row and a replaced screen. */
+.mod-route-section {
+  flex: none;
+  margin: 6px 0;
+  padding: 6px 10px;
+  border: 1px solid #537e8b;
+  border-radius: 6px;
+  background: rgba(12, 32, 44, 0.6);
+}
+.mod-route-section > h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: #bcdff6;
+}
+.mod-route-section-body {
+  font-size: 12px;
+}
+.mod-route-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+.mod-route-screen {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.draft-card-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 0 0 15px;
+}
+.bounty-banner {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 2px 10px;
+  margin: 0 0 5px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: linear-gradient(100deg, #412c13ed, #183644f5 60%, #102630f5);
+  box-shadow: none;
+}
+.bounty-banner > strong {
+  grid-row: span 2;
+  color: #ffffff;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.bounty-banner > span {
+  font-weight: 700;
+  color: #ffffff;
+}
+.bounty-banner > p {
+  margin: 0;
+  font-size: 12px;
+  color: #e1e9e4;
+}
+.bounty-banner > small {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  color: #ffdb81;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* Bounty List in a Duel (user, Dec 19): a compact banner at the top of the card details panel only. */
+.inspection > .duel-bounty {
+  grid-column: 1 / -1;
+  grid-template-columns: auto 1fr;
+  gap: 1px 7px;
+  margin: 0;
+  padding: 5px 7px;
+}
+.inspection > .duel-bounty > strong {
+  font-size: 10px;
+}
+.inspection > .duel-bounty > span {
+  font-size: 12px;
+}
+.inspection > .duel-bounty > p {
+  grid-column: 2;
+  font-size: 11px;
+  line-height: 1.25;
+}
+.inspection > .duel-bounty > small {
+  grid-column: 2;
+  grid-row: auto;
+  font-size: 11px;
+}
+
+.cardbtn {
+  position: relative;
+}
+/* Misprint cards: the misprint overlay, badge and notice icons shown on cards in the collection and draft. */
+.misprint {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: #a11f2e;
+  color: #fff;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  z-index: 2;
+}
+.misprints {
+  background: #3a1418;
+  border: 1px solid #a11f2e;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+.misprints p {
+  margin: 4px 0;
+  font-size: 12px;
+}
+.misprint-badge {
+  position: absolute;
+  top: 4px;
+  z-index: 3;
+  display: flex;
+  gap: 1px;
+  height: 24px;
+  align-items: center;
+  padding: 0 3px;
+  pointer-events: none;
+}
+.cardbtn:has(.misprint-badge) .misprint {
+  left: 4px;
+  right: 4px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 26px;
+  overflow: hidden;
+  white-space: nowrap;
+  letter-spacing: 0.4px;
+  box-shadow: 0 1px 3px #000a;
+}
+.misprint-badge img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 1px 1px #000);
+}
+.misprint-attribute {
+  left: 3px;
+}
+.misprint-type {
+  right: 3px;
+}
+.misprint-notice-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  vertical-align: -3px;
+  margin: 0 2px 0 3px;
+  image-rendering: pixelated;
+}
+
+/* Mobile duelist picker: use the former heading space for square portraits. */
+.character-select-page {
+  position: relative;
+}
+.character-select-page > header {
+  position: absolute;
+  right: 10px;
+  top: 6px;
+  z-index: 3;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.character-select-page > header h2 {
+  display: none;
+}
+.character-select-page > header .tools {
+  gap: 6px;
+}
+.character-select-page > header button {
+  min-height: 36px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.character-select-page .char-layout {
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  height: 100%;
+  padding: 8px;
+  gap: 10px;
+}
+.character-select-page .roster {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  padding: 2px 4px 8px 2px;
+  align-content: start;
+  grid-auto-rows: max-content;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #75a3ad #0b2028;
+  touch-action: pan-y;
+}
+.character-select-page .portrait {
+  width: 100%;
+  aspect-ratio: 4/3;
+  align-self: start;
+  min-height: 0;
+  border-radius: 10px;
+  border-width: 2px;
+  isolation: isolate;
+}
+.character-select-page .portrait.selected {
+  border-color: #ef5992;
+  box-shadow: 0 0 9px #ef599266;
+}
+.character-select-page .portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center 18%;
+}
+.character-select-page .portrait span {
+  bottom: 2px;
+  padding: 12px 3px 2px;
+  min-height: 0;
+  font-family: "Arial Black", Arial, sans-serif;
+  font-weight: 900;
+  font-size: clamp(10px, 1.25vw, 16px);
+  line-height: 0.95;
+  letter-spacing: -0.4px;
+  -webkit-text-stroke: 1px #061014;
+  paint-order: stroke fill;
+  text-shadow:
+    1px 2px 0 #000,
+    -1px -1px 0 #000;
+  background: linear-gradient(transparent, #04101699);
+  overflow-wrap: normal;
+}
+.character-select-page .portrait.locked span {
+  color: #b9bfc2;
+}
+.character-select-page .duelist-selection {
+  padding-top: 42px;
+}
+@media (min-width: 1100px) {
+  .character-select-page .roster {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  .character-select-page > header {
+    position: static;
+    align-self: flex-end;
+    padding: 6px 8px;
+  }
+  .character-select-page .char-layout {
+    height: auto;
+    padding-top: 0;
+    overflow: auto;
+  }
+  .character-select-page .roster {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-height: 38dvh;
+    min-height: 180px;
+  }
+  .character-select-page .portrait span {
+    font-size: 12px;
+  }
+  .character-select-page .duelist-selection {
+    padding-top: 0;
+  }
+}
+
+/* Fit the complete six-column roster within a landscape phone screen. */
+@media (orientation: landscape) {
+  .character-select-page .roster {
+    grid-template-rows: repeat(var(--roster-rows, 6), minmax(0, 1fr));
+    align-content: stretch;
+    overflow: hidden;
+  }
+  .character-select-page .portrait {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    justify-self: center;
+    aspect-ratio: 4/3;
+  }
+  .character-select-page .portrait span {
+    font-size: clamp(8px, 0.95vw, 14px);
+    padding: 8px 1px 1px;
+    letter-spacing: -0.3px;
+    overflow-wrap: anywhere;
+    -webkit-text-stroke: 0.65px #061014;
+  }
+}
+
+/* Deck selection guidance and progression sit above the card list. */
+.draft-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.draft-summary > div {
+  min-width: 0;
+}
+.draft-summary .draft-count {
+  margin: 0 0 5px;
+}
+.draft-inspect-help {
+  margin: 0;
+  font-size: 14px;
+  font-weight: bold;
+  color: #ffffff;
+}
+.draft-next {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 8px 18px;
+}
+@media (max-height: 500px) {
+  .draft-summary {
+    margin-bottom: 4px;
+  }
+  .draft-summary .draft-count {
+    font-size: 11px;
+  }
+  .draft-inspect-help {
+    font-size: 12px;
+  }
+  .draft-next {
+    min-height: 34px;
+    padding: 6px 14px;
+  }
+}
+
+/* Quiet ambient motes behind the duel, with no input interception. */
+.duel-main {
+  position: relative;
+  isolation: isolate;
+}
+body.fusion-animating .selection-dialog,
+body.fusion-animating .field-selection,
+body.fusion-animating .return-prompt,
+body.fusion-animating .reaction-prompt,
+body.fusion-animating .field-reaction,
+body.fusion-animating .reaction-picker,
+body.fusion-animating .reaction-orb,
+body.fusion-animating .prompt,
+.duel-main.fusion-animating .selection-dialog,
+.duel-main.fusion-animating .field-selection,
+.duel-main.fusion-animating .return-prompt,
+.duel-main.fusion-animating .reaction-prompt,
+.duel-main.fusion-animating .field-reaction,
+.duel-main.fusion-animating .reaction-picker,
+.duel-main.fusion-animating .reaction-orb,
+.duel-main.fusion-animating .prompt {
+  display: none !important;
+}
+.duel-main.fusion-animating .fusion-summon-target img {
+  visibility: hidden !important;
+}
+.duel-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+/* Battery (2026-11-07): any running animation makes the browser redraw the whole duel on every display refresh
+   (60-120 times a second), and the motes were the only thing moving while a player thinks. They move about half a
+   pixel per tick, so they step on the shared ambient clock instead (ambient-clock.js): the same path, sampled every
+   50 ms of animation time (60 ms on screen after the game's 1.2x slowdown), every mote changing on the same ticks. Keyframes every 10% (both properties in each) keep all intervals the same
+   length; mobile.js sets --mote-steps to twice the duration in seconds (one step per 50 ms) and delays on 50 ms.
+   android/test_idle_animations.mjs checks the clock. Idle duel: 110 to 17 frames a second. */
+.duel-particles i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffe4a3;
+  box-shadow: 0 0 5px #ffd477;
+  opacity: 0;
+  animation: duel-mote var(--duration) steps(var(--mote-steps, 20)) var(--delay)
+    infinite;
+  pointer-events: none;
+}
+@keyframes duel-mote {
+  0% {
+    transform: translate3d(-8px, 35px, 0);
+    opacity: 0;
+  }
+  10% {
+    transform: translate3d(-5.4px, 25px, 0);
+    opacity: 0.225;
+  }
+  20% {
+    transform: translate3d(-2.8px, 15px, 0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translate3d(-0.2px, 5px, 0);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translate3d(2.4px, -5px, 0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(5px, -15px, 0);
+    opacity: 0.45;
+  }
+  60% {
+    transform: translate3d(7.6px, -25px, 0);
+    opacity: 0.45;
+  }
+  70% {
+    transform: translate3d(10.2px, -35px, 0);
+    opacity: 0.45;
+  }
+  80% {
+    transform: translate3d(12.8px, -45px, 0);
+    opacity: 0.3;
+  }
+  90% {
+    transform: translate3d(15.4px, -55px, 0);
+    opacity: 0.15;
+  }
+  100% {
+    transform: translate3d(18px, -65px, 0);
+    opacity: 0;
+  }
+}
+/* Chain control labels, and the reduced-motion rule for them. */
+.chain-control span {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: clamp(10px, 1.35vw, 17px);
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow:
+    0 2px 3px #000,
+    0 0 5px #000;
+  pointer-events: none;
+  z-index: 1;
+}
+.chain-disabled span {
+  color: #ffaaaa;
+}
+@media (prefers-reduced-motion: reduce) {
+  .duel-particles {
+    display: none;
+  }
+}
+/* Level-unlock banner and its sweep animation. */
+.level-unlock {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  padding: 14px 12px;
+  margin: 12px 0;
+  text-align: center;
+  background: linear-gradient(135deg, #3a2a08, #6b4d0f 40%, #3a2a08);
+  border: 2px solid transparent;
+}
+.level-unlock h2 {
+  margin: 0;
+  font-size: clamp(20px, 3vw, 30px);
+  color: #ffe9a8;
+  text-shadow:
+    0 0 12px #ffb700,
+    0 2px 3px #000;
+}
+.level-unlock p {
+  margin: 6px 0 0;
+  color: #fff4ce;
+}
+.level-unlock .unlock-lights {
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    115deg,
+    transparent 0 40px,
+    rgba(255, 215, 106, 0.14) 40px 80px
+  );
+  animation: unlock-sweep 3.2s linear infinite;
+}
+.level-unlock .unlock-motes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.level-unlock .unlock-motes i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffe9a8;
+  box-shadow: 0 0 8px #ffcf4d;
+  opacity: 0;
+  animation: unlock-rise var(--duration) linear var(--delay) infinite;
+}
+@keyframes unlock-sweep {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(60px);
+  }
+}
+@keyframes unlock-rise {
+  0% {
+    transform: translateY(24px) scale(0.6);
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-70px) scale(1.1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .level-unlock .unlock-lights,
+  .level-unlock .unlock-motes {
+    display: none;
+  }
+}
+
+/* Shop counter controls free the full-height left shelves. */
+.shop-compact {
+  position: relative;
+}
+.shop-compact > header {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  z-index: 5;
+  background: transparent;
+  border: 0;
+  min-height: 0;
+  padding: 0;
+}
+.shop-compact > header h2 {
+  display: none;
+}
+.shop-compact > header .tools {
+  gap: 4px;
+}
+.shop-compact > header button {
+  font-size: 11px;
+  min-height: 32px;
+  padding: 4px 6px;
+}
+.shop-compact > header .ui-icon {
+  width: 19px;
+  height: 19px;
+}
+.shop-compact .shop-layout {
+  height: 100%;
+  padding-top: 5px;
+}
+.shop-compact .shop-layout > aside {
+  grid-template-rows: minmax(145px, 1.2fr) 18px minmax(100px, 1fr) 30px;
+  gap: 4px;
+}
+.shop-compact .shop-reference-buttons {
+  grid-row: 4;
+}
+.shop-counter {
+  position: relative;
+  grid-row: 1;
+  min-height: 0;
+  padding-top: 38px;
+}
+.shop-counter .keeper {
+  position: absolute;
+  bottom: -8px;
+  left: 18%;
+  width: 66%;
+  height: calc(100% - 34px);
+  transform: none;
+  pointer-events: none;
+}
+.shop-balance {
+  position: absolute;
+  right: 4px;
+  top: 39px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #ffe185;
+  text-shadow: 0 2px 3px #000;
+  background: #10232cbf;
+  padding: 4px 7px;
+  border-radius: 7px;
+}
+.shop-balance > img {
+  width: 23px;
+  height: 23px;
+}
+.shop-balance strong {
+  font-size: 24px;
+}
+.shop-balance small {
+  font-size: 10px;
+  color: #e1ece8;
+}
+.shop-buy {
+  position: absolute;
+  left: 0;
+  bottom: 8px;
+  width: clamp(57px, 7vw, 85px);
+  aspect-ratio: 1;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  box-shadow: 0 3px 8px #0008;
+}
+.shop-buy > b {
+  font-size: clamp(15px, 2vw, 23px);
+}
+.shop-buy > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.shop-buy img {
+  width: 20px;
+  height: 20px;
+}
+.shop-next {
+  position: absolute;
+  bottom: 7px;
+  right: 0;
+  width: clamp(65px, 8vw, 96px);
+  height: clamp(65px, 8vw, 96px);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  background: #377bac;
+  border: 0;
+  border-radius: 0;
+  padding: 0 24% 0 5px;
+  color: #ffffff;
+  filter: drop-shadow(0 2px 4px #000);
+  font-weight: bold;
+}
+.shop-next span {
+  position: absolute;
+  left: 9%;
+  top: 32%;
+  font-size: clamp(10px, 1.3vw, 16px);
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+}
+.shop-next:active {
+  background: var(--ui-accent);
+}
+/* Shop price badges, purchase tick and header LP in portrait; blood-price (Blood Toll) display. */
+@media (orientation: portrait) {
+  .shop-compact > header {
+    position: static;
+    align-self: flex-end;
+  }
+  .shop-compact .shop-layout {
+    overflow: auto;
+  }
+  .shop-compact .shop-counter {
+    min-height: 190px;
+  }
+}
+
+.price-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.shop .price-badge img.price-coin,
+.shop .price-badge img.price-lp {
+  position: static;
+  width: 13px;
+  height: 13px;
+  min-height: 0;
+  object-fit: contain;
+  margin: 0;
+}

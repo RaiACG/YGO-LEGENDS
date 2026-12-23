@@ -1,0 +1,183 @@
+<style>@font-face{font-family:Bebas;src:url('assets/fonts/BebasNeue-Regular.ttf')}
+.patch-notes-sheet.pn0_2_66,.patch-notes-sheet.pn0_2_66 *{box-sizing:border-box}
+.patch-notes-sheet.pn0_2_66{width:1400px;margin-bottom:40px;color:#eef3f0;font-family:Arial,sans-serif;background:linear-gradient(#061419d9,#061419f2 300px,#061419),url('assets/character-select-background.png') top/cover;padding:44px 48px 48px}
+.patch-notes-sheet.pn0_2_66 h1{font:400 104px/0.95 Bebas;margin:0;letter-spacing:2px;color:#f3d78e}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-kick{font:400 34px Bebas;letter-spacing:5px;color:#8fd8d2}
+.patch-notes-sheet.pn0_2_66 h2{font:400 38px Bebas;letter-spacing:3px;color:#f3d78e;margin:0 0 14px;border-bottom:2px solid #b5824a;padding-bottom:4px}
+.patch-notes-sheet.pn0_2_66 section{margin-top:30px}
+.patch-notes-sheet.pn0_2_66 b{color:#ffe7a8;font-weight:700}
+.patch-notes-sheet.pn0_2_66 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.patch-notes-sheet.pn0_2_66 li{display:flex;align-items:flex-start;gap:12px;font-size:18px;line-height:1.3}
+.patch-notes-sheet.pn0_2_66 li>span:first-child{font-size:22px;width:30px;text-align:center;flex:none}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-big{position:relative;background:#10232d;border:1px solid #b5824a;border-radius:12px;padding:20px 22px;overflow:hidden}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-big .pn0_2_66-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.14}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-big>*{position:relative}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-big h3{font:400 50px Bebas;letter-spacing:2px;margin:0;color:#fff}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-big em{font:400 22px Bebas;letter-spacing:2px;color:#8fd8d2;font-style:normal}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-big p.pn0_2_66-lead{font-size:20px;margin:4px 0 0;line-height:1.3}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-small li{font-size:17px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-ways{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-way{display:flex;gap:14px;align-items:flex-start;background:#0b1a22cc;border:1px solid #b5824a77;border-radius:10px;padding:12px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-way img,.patch-notes-sheet.pn0_2_66 .pn0_2_66-way .pn0_2_66-art{width:110px;height:110px;object-fit:cover;border-radius:8px;border:2px solid #b5824a;flex:none}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-way .pn0_2_66-art{background-size:136% auto;background-position:50% 27%;background-repeat:no-repeat;background-color:#0b1a22}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-way .pn0_2_66-sprite{object-fit:contain;background:radial-gradient(#2a3f4c,#0b1a22)}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-way p{margin:0;font-size:16px;line-height:1.32}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-way p b:first-child{font-size:21px;display:block;margin-bottom:4px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-way p i{color:#8fd8d2;font-style:normal}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-relics .pn0_2_66-way p{font-size:15px;line-height:1.3}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-packs .pn0_2_66-way p{font-size:16.5px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-marks{display:inline-flex;gap:8px;vertical-align:middle;margin:0 4px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 Arial,sans-serif;background:#07171acc;border:2px solid #9fb4ba;color:#9fb4ba}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-mark.pn0_2_66-yes{background:#3a2a07ee;border-color:#ffd76a;color:#ffd76a;box-shadow:0 0 12px #ffd76a88}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-mark.pn0_2_66-no{background:#3a0b0bee;border-color:#ff6b6b;color:#ff8a8a}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-gear{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#0d2028;border:2px solid #ffe3af;vertical-align:middle;margin:0 4px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-chip{display:inline-block;font:700 15px/1 Arial,sans-serif;padding:4px 8px;border-radius:12px;background:#2a1406;border:1px solid #ffb24a;color:#ffd38a;vertical-align:middle}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-fixhi{background:#2a1416;border-color:#d0675e}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-bal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:12px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-bal h4{font:400 26px Bebas;letter-spacing:2px;margin:0 0 8px;color:#8fd8d2}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-bal ul{gap:6px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-bal li{font-size:17px;gap:8px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-bal li>span:first-child{font-size:16px;width:auto;color:#8fd8d2}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-trade{display:inline-block;font:700 16px/1 Arial,sans-serif;padding:7px 12px;border-radius:6px;background:linear-gradient(#ffd86e,#f0a23a);border:1px solid #fff0b8;color:#2a1600;box-shadow:0 0 10px #ffb84a66;vertical-align:middle}
+.patch-notes-sheet.pn0_2_66 h1,.patch-notes-sheet.pn0_2_66 h2{color:#bcdff6}
+.patch-notes-sheet.pn0_2_66 h2{border-bottom-color:#bcdff633}
+.patch-notes-sheet.pn0_2_66 b{color:#fff}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-gold{color:#efca79}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-big,.patch-notes-sheet.pn0_2_66 .pn0_2_66-way,.patch-notes-sheet.pn0_2_66 .pn0_2_66-way img,.patch-notes-sheet.pn0_2_66 .pn0_2_66-way .pn0_2_66-art{border-color:transparent}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-big{background:#0a1e27b3}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-bul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-bul li{display:block;background:#ffffff0d;border-radius:10px;padding:9px 13px;font-size:16.5px;line-height:1.35}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-two{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:10px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-two .pn0_2_66-bul{margin:0}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-url{font:400 30px Bebas;letter-spacing:1.5px;color:#bcdff6;margin-top:14px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-lead{font-size:17px;color:#dfe9ec;margin:8px 0 0;line-height:1.35}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-tiles div{background:#ffffff0d;border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.35;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-tiles div b:first-child{display:block;font:400 26px/1.05 Bebas;letter-spacing:1.3px;color:#bcdff6;margin-bottom:5px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-duel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-duel div{display:flex;gap:12px;align-items:flex-start;background:#ffffff0d;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.33;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-duel img{width:78px;height:78px;object-fit:cover;object-position:50% 15%;border-radius:10px;flex:none;background:#0b1a22}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-duel b.pn0_2_66-n{display:block;font:400 24px/1.05 Bebas;letter-spacing:1.2px;color:#bcdff6;margin-bottom:3px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-rel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-rel div{display:flex;gap:12px;align-items:center;background:#ffffff0d;border-radius:12px;padding:10px 13px;font-size:15.5px;line-height:1.35;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-rel img{width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 4px 8px #000c);flex:none}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-rel b.pn0_2_66-n{display:block;font:400 25px/1.05 Bebas;letter-spacing:1.2px;color:#bcdff6;margin-bottom:3px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-rel .pn0_2_66-wide{grid-column:1/-1}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-art{display:grid;grid-template-columns:repeat(11,1fr);gap:8px;margin-top:12px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-art img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 6px 10px #000c)}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-mm{background:#0b2419c7!important;box-shadow:inset 0 0 0 1px #6fe3a033}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-mm em{color:#7ee8a8}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-mm h3{color:#c9f7dc}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-mm b{color:#a8f0c6}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-mm .pn0_2_66-bul li{background:#6fe3a014;color:#e4f7ec}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-mm .pn0_2_66-url{color:#7ee8a8}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-opp{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin-top:12px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-opp div{position:relative;padding:0!important;overflow:hidden;aspect-ratio:1}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-opp div img{width:100%;height:100%;margin:0!important;border-radius:10px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-opp div span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;background:linear-gradient(#0000,#000d 55%);border-radius:0 0 10px 10px;line-height:1}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-opp div span b{display:block;font:400 15px/1.05 Bebas;letter-spacing:.8px;color:#fff}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-opp div span i{font:400 12.5px Bebas;letter-spacing:.8px;color:#bcdff6;font-style:normal}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-opp div{background:#ffffff0d;border-radius:12px;padding:9px 11px;font-size:14px;line-height:1.3;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-opp i.pn0_2_66-ph{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:10px;background:#0b1a22;margin-bottom:8px;font:400 72px Bebas;color:#bcdff644;font-style:normal}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-opp img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:10px;background:#0b1a22;margin-bottom:8px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-opp b.pn0_2_66-n{display:block;font:400 22px/1.05 Bebas;letter-spacing:1.2px;color:#bcdff6}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-opp .pn0_2_66-t{display:inline-block;font:400 17px Bebas;letter-spacing:1.2px;color:#06121a;background:#bcdff6;border-radius:6px;padding:1px 7px;margin:3px 0 6px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-art{grid-template-columns:repeat(12,1fr)}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-ex{margin-top:8px;font-size:14.5px;color:#cfdde3;background:#00000033;border-radius:8px;padding:8px 11px;line-height:1.45}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-look{margin-top:10px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-side{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:center;margin:0}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-side .pn0_2_66-bul{margin:0}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-look img{width:100%;border-radius:10px;border:2px solid #bcdff6;box-shadow:0 10px 28px #000a}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-look p{font-size:16px;line-height:1.55;margin:0;color:#e6eff3}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-opph{margin-top:16px}
+.patch-notes-sheet.pn0_2_66 section{margin-top:18px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-big{padding:14px 20px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-big h3{font-size:42px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-tiles{margin-top:8px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-bul{gap:6px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-bul li{padding:7px 12px;font-size:16px}
+.patch-notes-sheet.pn0_2_66 h1{font-size:88px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-strip img{width:100%;display:block;margin-top:10px;border:0;box-shadow:none}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-ex{margin:8px 0 0}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-hero{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:center;margin-top:10px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-hero .pn0_2_66-shot{width:100%;border-radius:10px;border:2px solid #bcdff6;box-shadow:0 10px 28px #000a}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-hero .pn0_2_66-tiles{margin-top:0}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-three-t{grid-template-columns:repeat(3,1fr)}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-withimg{display:grid;gap:16px;align-items:center;margin-top:10px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-withimg .pn0_2_66-tiles{margin-top:0}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-wi-tall{grid-template-columns:minmax(0,1fr) 230px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-wi-wide{grid-template-columns:minmax(0,1fr) 440px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-withimg .pn0_2_66-shot{width:100%;border-radius:10px;border:2px solid #bcdff6;box-shadow:0 10px 28px #000a}
+.patch-notes-sheet.pn0_2_66 section.pn0_2_66-big.pn0_2_66-sb{background:linear-gradient(100deg,#1c0507f5 0%,#2a080ce6 45%,#4a0d14b8 100%),url('assets/menu/83241722.jpg') center 40%/cover!important;border-color:transparent;box-shadow:inset 0 0 0 1px #ff3b4f40}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-sb em{color:#ff9d9d}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-sb h3{color:#ffe6e6!important;text-shadow:0 0 18px #ff3b4f}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-sb b{color:#ffe6e6}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-sb .pn0_2_66-tiles div{background:#14050799}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-sb .pn0_2_66-tiles div b:first-child{color:#ffe6e6}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-mm .pn0_2_66-tiles div{background:#6fe3a014}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-mm .pn0_2_66-tiles div b:first-child{color:#a8f0c6}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-cols3{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-cols3 .pn0_2_66-small li{font-size:16px}
+.patch-notes-sheet.pn0_2_66 .pn0_2_66-two-t{grid-template-columns:1fr 1fr}</style><div class="patch-notes-sheet pn0_2_66" dir="rtl"><div class="pn0_2_66-kick">YGO Rogue Duelist</div><h1>Update 0.2.66</h1>
+
+<section class="pn0_2_66-big"><em>لغة جديدة</em><h3>الإندونيسية</h3>
+<div class="pn0_2_66-withimg pn0_2_66-wi-wide"><div class="pn0_2_66-tiles" style="grid-template-columns:1fr">
+<div><b>اللغة الثانية عشرة</b>اللعبة كاملة <b>بالإندونيسية</b>: كل البطاقات الـ2,173 والقوائم والبطاقات العشوائية.</div>
+<div><b>شكرا BauDarah</b>مبنية على مود البطاقات الإندونيسي من <b>BauDarah</b>. أسماء البطاقات والآثار واللعنات تبقى بالإنجليزية.</div>
+</div><img class="pn0_2_66-shot" src="assets/patch-notes/0.2.66/indonesian-menu.webp" alt=""></div></section>
+
+<section class="pn0_2_66-big pn0_2_66-mm"><em>المودات</em><h3>المودات وإحصاءات الآثار</h3>
+<div class="pn0_2_66-tiles pn0_2_66-two-t">
+<div><b>أنواع بطاقات جديدة</b>بطاقات <b>Synchro وXyz وPendulum</b> و<b>Link</b> في المودات تُحمَّل.</div>
+<div><b>صور البطاقات</b>البطاقات الرسمية التي يضيفها مود بلا صورة <b>تُنزِّلها مرة واحدة</b>.</div>
+<div><b>إحصاءات الآثار</b>تُقرأ تغييرات ATK/DEF والمستوى لكل أثر من سكربته، لذا <b>تُحتسب آثار المودات</b> في منشئ المجموعة ونافذة الوحش.</div>
+<div><b>أخطاء أوضح</b>المبارز من مود لا تكفي حزمه لدرافت صالح يُخبَر <b>بما ينقص</b>.</div>
+</div>
+<div class="pn0_2_66-url">mod-maker.ygo-rogue.pages.dev</div></section>
+
+<section class="pn0_2_66-big"><em>اللعب عبر الإنترنت والمجموعة</em><h3>الدرافت والبطاقات اللامعة</h3>
+<div class="pn0_2_66-hero"><img class="pn0_2_66-shot" src="assets/patch-notes/0.2.66/shiny-window.webp" alt="">
+<div class="pn0_2_66-tiles pn0_2_66-two-t">
+<div><b>نافذة اللمعان</b>بعد مبارزة تصبح فيها بطاقة <b>لامعة</b>، تعرضها نافذة بلمعتها.</div>
+<div><b>إعادة الاتصال في الدرافت</b>قبل بدء الدرافت، اللاعب الذي يغادر يُخلي مقعده. بعد البدء لديه <b>5 دقائق</b> للعودة قبل إغلاق الغرفة.</div>
+<div><b>البحث في الدرافت</b>يرى الضيف ما <b>يبحث عنه</b> المضيف، و<b>سؤال</b> يُخفي المقبرة أثناء السؤال عن الاسم.</div>
+<div><b>إحصاءات منشئ المجموعة</b>بوابة الانصهار وصعود إله الشمس وآثار أخرى تُحتسب الآن في <b>منشئ المجموعة</b>.</div>
+</div></div></section>
+
+<section class="pn0_2_66-big"><em>المبارزات</em><h3>تنبيهات أوضح</h3>
+<div class="pn0_2_66-withimg pn0_2_66-wi-wide"><div class="pn0_2_66-tiles pn0_2_66-two-t">
+<div><b>إعادة السحب</b>نافذة <b>عرض موليجان</b> تظهر فوق الملعب فلا تغطي يدك.</div>
+<div><b>أعلن رقما</b>تشرح النافذة المطلوب وتعرض <b>البطاقة التي تطلب</b>.</div>
+<div><b>مجموعات عشوائية</b>المجموعات المحفوظة تحتفظ <b>بالبطاقات العشوائية</b> وتأثيراتها.</div>
+<div><b>اليد الأولى</b>آثار اليد الأولى تضيف بطاقاتها في <b>مرحلة الاستعداد</b>.</div>
+</div><img class="pn0_2_66-shot" src="assets/patch-notes/0.2.66/mulligan.webp" alt=""></div></section>
+<div style="height:18px"></div>
+
+<section class="pn0_2_66-cols pn0_2_66-cols3">
+<div><h2>الخصوم</h2><ul class="pn0_2_66-small">
+<li><span>🃏</span><span><b>19 مجموعة للحاسوب</b> تم <b>إضعاف بطاقاتها الأساسية</b>، منها Pegasus وNoah وKisara وملك الأوجاما وGansley وJohnson.</span></li>
+<li><span>🐲</span><span>المستوى 3 من <b>Tristan Taylor</b> يستطيع استدعاء <b>ريو شينشي</b> بالدمج.</span></li>
+<li><span>🧠</span><span>يلعب الحاسوب <b>التحكم بالعقل</b> و<b>ضربة المطرقة</b> و<b>قَلْب الماء النقي</b> بشكل صحيح.</span></li>
+<li><span>🤖</span><span><b>24 إصلاحا آخر للحاسوب</b> من بلاغات السلوك: قطة الإنقاذ لإعصار دلتا أوجاما!!، وربط الجاذبية فقط حين يوقف شيئا، ولا هجوم على الجرة الإلكترونية المعروفة، والمزيد.</span></li>
+</ul></div>
+<div><h2>قواعد البطاقات</h2><ul class="pn0_2_66-small">
+<li><span>👑</span><span><b>بلاط الحاكم المظلم</b> لم يعد يستدعي في منتصف استدعاء القربان لـMonarch.</span></li>
+<li><span>📜</span><span><b>الحجر الهيروغليفي</b> يعمل مع آثار ولعنات حد اليد.</span></li>
+<li><span>⚡</span><span><b>سلسلة في بعض الأحيان</b> تعرض الاندفاع المتهور في خطوة الضرر.</span></li>
+<li><span>🔔</span><span>البطاقة التي يكشفها <b>جرس المراسم</b> تبقى معروفة بعد تجهيزها.</span></li>
+<li><span>👻</span><span><b>روح الصمت المظلمة</b> لا تُستخدم مرتين على هجوم واحد.</span></li>
+<li><span>🧬</span><span><b>إلغاء الدمج</b> يعمل على وحوش الدمج المصنوعة بوقت الانصهار.</span></li>
+<li><span>🌱</span><span><b>الحديقة الأبدية</b>: النباتات غير الرموز فقط تشفي وتصنع رمز الهندباء.</span></li>
+</ul></div>
+<div><h2>الحزم والإصلاحات</h2><ul class="pn0_2_66-small">
+<li><span>📦</span><span>سحب أفضل في المجموعات الحقيقية: <b>Super Rare 1 من 3</b>، <b>Ultra 1 من 5</b>، <b>Secret 1 من 10</b>، والدرافت أيضا.</span></li>
+<li><span>📜</span><span>قوائم بطاقات الحزم <b>تحمّل المزيد</b> أثناء التمرير.</span></li>
+<li><span>🎲</span><span>"استدعاء خاص في دور الخصم" للبطاقات العشوائية يعمل.</span></li>
+<li><span>🧤</span><span><b>كم البطاقة الذهبية</b> لم يعد يعلق حين يكون لكل بطاقة كم.</span></li>
+<li><span>🗑️</span><span><b>حذف التقدم</b> يفصل الجهاز، فلا يستطيع جهاز مرتبط استعادته.</span></li>
+<li><span>🪙</span><span>رموز Mod Maker والبطاقات العشوائية لم تعد تدفع كل مستويات <b>عملة التدمير</b>.</span></li>
+<li><span>💻</span><span>تطبيق Windows: لا انهيار عند البدء مع <b>"Access … denied"</b>.</span></li>
+</ul></div>
+</section></div>

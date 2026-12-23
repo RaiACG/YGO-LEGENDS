@@ -6,8 +6,10 @@
 const RealResponse = globalThis.Response;
 globalThis.Response = new Proxy(RealResponse, {
   construct(target, args) {
-    return args[1]?.status === 101 ? { status: 101, webSocket: args[1].webSocket, ok: false } : new target(...args);
-  }
+    return args[1]?.status === 101
+      ? { status: 101, webSocket: args[1].webSocket, ok: false }
+      : new target(...args);
+  },
 });
 globalThis.WebSocketRequestResponsePair ??= class {
   constructor(request, response) {
@@ -30,13 +32,13 @@ globalThis.WebSocketPair = function () {
     set fake(value) {
       target = value;
       for (const text of held.splice(0)) value.fromServer(text);
-    }
+    },
   };
   server.client = client;
   return { 0: client, 1: server };
 };
 // Waits ms of real time (the harness uses real timers); also exported for the tests.
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // The hub's end of a socket: the attachment/tags API of a hibernatable Durable Object WebSocket. readyState 1 = open, 3 = closed.
 class ServerSocket {
   readyState = 1;
@@ -68,7 +70,7 @@ export class FakeStorage {
     return structuredClone(this.data.get(key));
   }
   async put(key, value) {
-    if (typeof key === 'object') {
+    if (typeof key === "object") {
       for (const [rowKey, rowValue] of Object.entries(key)) {
         this.data.set(rowKey, structuredClone(rowValue));
         this.writes++;
@@ -94,16 +96,19 @@ export class FakeStorage {
     this.alarm = at;
     this.writes++;
   }
-  async list({ prefix = '', limit = Infinity, start = '' } = {}) {
+  async list({ prefix = "", limit = Infinity, start = "" } = {}) {
     return new Map(
       [...this.data]
         .filter(([key]) => key.startsWith(prefix) && key >= start)
         .sort(([a], [b]) => (a < b ? -1 : 1))
-        .slice(0, limit)
+        .slice(0, limit),
     );
   }
   async transaction(job) {
-    await job({ put: (key, value) => this.put(key, value), delete: keys => this.delete(keys) });
+    await job({
+      put: (key, value) => this.put(key, value),
+      delete: (keys) => this.delete(keys),
+    });
   }
 }
 // The Durable Object `ctx`: storage, accepted hibernatable sockets with their tags, and the auto ping/pong timestamp
@@ -121,7 +126,9 @@ export class FakeContext {
     this.sockets.push(ws);
   }
   getWebSockets(tag) {
-    return this.sockets.filter(ws => ws.readyState === 1 && (!tag || ws.tags.includes(tag)));
+    return this.sockets.filter(
+      (ws) => ws.readyState === 1 && (!tag || ws.tags.includes(tag)),
+    );
   }
   getWebSocketAutoResponseTimestamp(ws) {
     return ws.pongAt ? new Date(ws.pongAt) : null;
@@ -147,7 +154,11 @@ export class FakeNet {
   }
   client(name) {
     let link = this.clients.get(name);
-    if (!link) this.clients.set(name, (link = { latency: 0, jitter: 0, up: true, sockets: new Set() }));
+    if (!link)
+      this.clients.set(
+        name,
+        (link = { latency: 0, jitter: 0, up: true, sockets: new Set() }),
+      );
     return link;
   }
   // One-way delay of a packet: half the round trip plus random jitter.
@@ -200,9 +211,9 @@ class ClientSocket {
       naming ??
       []
         .concat(protocols)
-        .find(protocol => /^(name|id)\./.test(protocol))
-        ?.split('.')[1] ??
-      'client';
+        .find((protocol) => /^(name|id)\./.test(protocol))
+        ?.split(".")[1] ??
+      "client";
     this.c = net.client(this.name);
     this.c.sockets.add(this);
     net.requests++;
@@ -250,18 +261,19 @@ class ClientSocket {
   // "ping" is answered by the fake runtime (sets the server socket's pong time, like setWebSocketAutoResponse) without
   // reaching the hub; anything else counts as an inbound hub message.
   send(text) {
-    if (this.readyState !== 1) throw Error('Socket is not open.');
-    if (text === 'ping') {
+    if (this.readyState !== 1) throw Error("Socket is not open.");
+    if (text === "ping") {
       this.net.pings = (this.net.pings || 0) + 1;
       this.later(() => {
         this.server.pongAt = Date.now();
-        this.later(() => this.onmessage?.({ data: 'pong' }));
+        this.later(() => this.onmessage?.({ data: "pong" }));
       });
       return;
     }
     this.net.hubMessages++;
     this.later(() => {
-      if (this.server.readyState === 1) this.hub.webSocketMessage(this.server, text);
+      if (this.server.readyState === 1)
+        this.hub.webSocketMessage(this.server, text);
     });
   }
   close() {
@@ -270,7 +282,8 @@ class ClientSocket {
     this.c.sockets.delete(this);
     if (this.server?.readyState === 1) {
       this.server.readyState = 3;
-      if (this.c.up && !this.dead) this.hub.webSocketClose(this.server, 1000, '');
+      if (this.c.up && !this.dead)
+        this.hub.webSocketClose(this.server, 1000, "");
     }
   }
   // The transport broke: the hub sees close 1006 at once and so does the client (no delay, like a local network error).
@@ -280,7 +293,7 @@ class ClientSocket {
     this.c.sockets.delete(this);
     if (this.server?.readyState === 1) {
       this.server.readyState = 3;
-      this.hub.webSocketClose(this.server, 1006, '');
+      this.hub.webSocketClose(this.server, 1006, "");
     }
     this.onclose?.({ code: 1006 });
   }

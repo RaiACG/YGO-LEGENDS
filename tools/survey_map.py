@@ -11,11 +11,13 @@ Antarctica left out, simplified to whole-ish pixels at 1000 px wide. Countries t
 also get a dot so they can be hovered or tapped. tools/survey_report.py embeds it in the page.
 """
 
-import json, math, sys
+import json
+import math
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'tools/survey-map.json'
+OUT = ROOT / "tools/survey-map.json"
 WIDTH, TOLERANCE, MIN_RING = (
     1000,
     0.45,
@@ -24,7 +26,9 @@ WIDTH, TOLERANCE, MIN_RING = (
 # Equal Earth projection constants; X_MAX is the projected x of longitude 180 (half the map's width).
 A1, A2, A3, A4, M = 1.340264, -0.081106, 0.000893, 0.003796, math.sqrt(3) / 2
 X_MAX = 2.7066297319215575
-MAP_MARGIN = 4  # px of empty space kept above the northernmost and below the southernmost point
+MAP_MARGIN = (
+    4  # px of empty space kept above the northernmost and below the southernmost point
+)
 DOT_MAX_SIZE = 3  # px: a country whose largest shape is smaller than this also gets a dot to hover or tap
 
 
@@ -34,7 +38,11 @@ def equal_earth(lon, lat):
     theta = math.asin(M * math.sin(latitude))
     theta2 = theta * theta
     theta6 = theta2 * theta2 * theta2
-    x = longitude * math.cos(theta) / (M * (A1 + 3 * A2 * theta2 + theta6 * (7 * A3 + 9 * A4 * theta2)))
+    x = (
+        longitude
+        * math.cos(theta)
+        / (M * (A1 + 3 * A2 * theta2 + theta6 * (7 * A3 + 9 * A4 * theta2)))
+    )
     y = theta * (A1 + A2 * theta2 + theta6 * (A3 + A4 * theta2))
     scale = WIDTH / (2 * X_MAX)
     return (x + X_MAX) * scale, -y * scale
@@ -56,7 +64,9 @@ def simplify(points, tol):
         for i in range(start + 1, end):
             px, py = points[i]
             distance = (
-                abs(dy * px - dx * py + bx * ay - by * ax) / length if length > 1e-9 else math.hypot(px - ax, py - ay)
+                abs(dy * px - dx * py + bx * ay - by * ax) / length
+                if length > 1e-9
+                else math.hypot(px - ax, py - ay)
             )
             if distance > farthest:
                 farthest, farthest_index = distance, i
@@ -68,25 +78,39 @@ def simplify(points, tol):
 
 def area(ring):
     """A ring's area in px² (shoelace formula)."""
-    return abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]))) / 2
+    return (
+        abs(
+            sum(
+                x1 * y2 - x2 * y1
+                for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1])
+            )
+        )
+        / 2
+    )
 
 
 def main():
     """Reads the GeoJSON given on the command line and writes tools/survey-map.json."""
-    data = json.loads(Path(sys.argv[1]).read_text(encoding='utf8'))
+    data = json.loads(Path(sys.argv[1]).read_text(encoding="utf8"))
     rings_by_code = {}
-    for feature in data['features']:
-        properties = feature['properties']
-        code = properties.get('ISO_A2_EH') or properties.get('ISO_A2')
-        if code in (None, '-99'):
-            code = ''
-        if code == 'AQ':
+    for feature in data["features"]:
+        properties = feature["properties"]
+        code = properties.get("ISO_A2_EH") or properties.get("ISO_A2")
+        if code in (None, "-99"):
+            code = ""
+        if code == "AQ":
             continue
-        geometry = feature['geometry']
-        polygons = geometry['coordinates'] if geometry['type'] == 'MultiPolygon' else [geometry['coordinates']]
+        geometry = feature["geometry"]
+        polygons = (
+            geometry["coordinates"]
+            if geometry["type"] == "MultiPolygon"
+            else [geometry["coordinates"]]
+        )
         for polygon in polygons:
             for _, ring in enumerate(polygon):
-                rings_by_code.setdefault(code, []).append([equal_earth(lon, lat) for lon, lat in ring])
+                rings_by_code.setdefault(code, []).append(
+                    [equal_earth(lon, lat) for lon, lat in ring]
+                )
     ys = [y for rings in rings_by_code.values() for ring in rings for _, y in ring]
     top, bottom = min(ys) - MAP_MARGIN, max(ys) + MAP_MARGIN
     paths, dots = [], []
@@ -99,22 +123,40 @@ def main():
                 continue
             simplified = simplify(country_ring, TOLERANCE)
             simplified = [(round(x, 1), round(y, 1)) for x, y in simplified]
-            simplified = [point for i, point in enumerate(simplified) if i == 0 or point != simplified[i - 1]]
+            simplified = [
+                point
+                for i, point in enumerate(simplified)
+                if i == 0 or point != simplified[i - 1]
+            ]
             if len(simplified) >= 3:
                 kept.append(simplified)
-        path_data = ''.join('M' + 'L'.join(f'{x:g} {y:g}' for x, y in ring) + 'Z' for ring in kept)
+        path_data = "".join(
+            "M" + "L".join(f"{x:g} {y:g}" for x, y in ring) + "Z" for ring in kept
+        )
         if path_data:
             paths.append([code, path_data])
         largest_xs = [x for x, _ in largest]
         largest_ys = [y for _, y in largest]
-        if code and max(max(largest_xs) - min(largest_xs), max(largest_ys) - min(largest_ys)) < DOT_MAX_SIZE:
-            dots.append(
-                [code, round(sum(largest_xs) / len(largest_xs), 1), round(sum(largest_ys) / len(largest_ys), 1)]
+        if (
+            code
+            and max(
+                max(largest_xs) - min(largest_xs), max(largest_ys) - min(largest_ys)
             )
-    map_data = {'w': WIDTH, 'h': round(bottom - top), 'paths': paths, 'dots': dots}
-    OUT.write_text(json.dumps(map_data, separators=(',', ':')), encoding='utf8')
-    print(f'Wrote {OUT.relative_to(ROOT)}: {len(paths)} shapes, {len(dots)} dots, {OUT.stat().st_size // 1024} KB')
+            < DOT_MAX_SIZE
+        ):
+            dots.append(
+                [
+                    code,
+                    round(sum(largest_xs) / len(largest_xs), 1),
+                    round(sum(largest_ys) / len(largest_ys), 1),
+                ]
+            )
+    map_data = {"w": WIDTH, "h": round(bottom - top), "paths": paths, "dots": dots}
+    OUT.write_text(json.dumps(map_data, separators=(",", ":")), encoding="utf8")
+    print(
+        f"Wrote {OUT.relative_to(ROOT)}: {len(paths)} shapes, {len(dots)} dots, {OUT.stat().st_size // 1024} KB"
+    )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

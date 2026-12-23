@@ -1,0 +1,832 @@
+/* Character select skinned per Duel Look (user approved the mockup, 2026-11-19; temp/charselect-looks-demo).
+   Each look sets --cs-* variables on :root[data-duel-theme=...]; the shared rules below are scoped to .character-select-page.
+   Default (no data-duel-theme) is untouched; layout never changes, only colours, frames, fonts and the background tint. */
+/* ---------- Per-look variables ---------- */
+:root[data-duel-theme="duel-disk"] {
+  --cs-tint: linear-gradient(#0a0e14b8, #0a0e14e0);
+  --cs-texture: repeating-linear-gradient(
+    135deg,
+    #ffffff06 0 2px,
+    transparent 2px 7px
+  );
+  --cs-panel-bg: linear-gradient(#262b34f2, #101318f2);
+  --cs-panel-line: #6c6048;
+  --cs-panel-top: 3px solid transparent;
+  --cs-panel-radius: 3px;
+  --cs-panel-shadow: inset 0 1px 0 #ffffff1a, 0 3px 0 #000;
+  --cs-tile-line: #7d6f4f;
+  --cs-tile-radius: 4px;
+  --cs-tile-shadow: inset 0 1px 0 #ffffff26, inset 0 -1px 0 #0009;
+  --cs-tile-clip: none;
+  --cs-sel-line: #5fd2ff;
+  --cs-sel-shadow:
+    0 0 0 1px #0b4c78, 0 0 12px #5fd2ffaa, inset 0 0 10px #5fd2ff66;
+  --cs-strip: linear-gradient(transparent, #0c0f14 70%);
+  --cs-name-font: Impact, "Arial Black", sans-serif;
+  --cs-name-weight: 400;
+  --cs-name-color: #ffffff;
+  --cs-name-stroke: 1px #000;
+  --cs-name-shadow: 1px 2px 0 #000;
+  --cs-name-case: uppercase;
+  --cs-name-spacing: 0.5px;
+  --cs-hero-line: 2px solid transparent;
+  --cs-hero-radius: 2px;
+  --cs-hero-shadow: inset 0 0 0 1px #000, 0 0 0 1px #000, 0 3px 0 #000;
+  --cs-title-font: Impact, "Arial Black", sans-serif;
+  --cs-title-color: var(--ui-accent);
+  --cs-title-shadow: 0 2px 0 #000;
+  --cs-title-spacing: 1px;
+  --cs-accent: var(--ui-accent);
+  --cs-text: #c7cdd6;
+  --cs-badge-line: 2px solid transparent;
+  --cs-badge-radius: 0;
+  --cs-badge-shadow: none;
+  --cs-badge-clip: polygon(0 0, 100% 0, 100% 78%, 78% 100%, 22% 100%, 0 78%);
+  --cs-badge-font: Impact, "Arial Black", sans-serif;
+  --cs-start-font: Impact, "Arial Black", sans-serif;
+  --cs-start-spacing: 3px;
+  --cs-start-clip: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  --cs-start-shadow: none;
+  --cs-scroll: #ffffff #14171d;
+  --lv-m1: linear-gradient(#a3b0bb, #5d6c79 48%, #3e4a56 52%, #76858f);
+  --lv0: linear-gradient(#6fd3a8, #2a8560 48%, #185440 52%, #3fa67c);
+  --lv1: linear-gradient(#7cc0f2, #2a78bb 48%, #173c89 52%, #4d93d6);
+  --lv2: linear-gradient(#c19be6, #8a55bd 48%, #4b2379 52%, #9d6fd0);
+  --lv3: linear-gradient(#f08aa0, #c2405f 48%, #7d183c 52%, #d55a76);
+  --lv4: linear-gradient(#f5b67c, #c26a28 48%, #8b3c12 52%, #dc853d);
+  --lv5: linear-gradient(#fff6c8, #e7c25a 48%, #b07f1e 52%, #ffe38b);
+}
+
+/* Shadow Realm look variables. */
+:root[data-duel-theme="shadow-realm"] {
+  --cs-tint:
+    radial-gradient(ellipse at 50% 115%, #7a3fd166, transparent 62%), #14082cd0;
+  --cs-texture:
+    radial-gradient(ellipse at 15% 10%, #b77bff1f, transparent 40%),
+    radial-gradient(ellipse at 85% 30%, #ff3f7f14, transparent 45%);
+  --cs-panel-bg: #120920e8;
+  --cs-panel-line: #7a3fd1aa;
+  --cs-panel-top: 1px solid #7a3fd1aa;
+  --cs-panel-radius: 16px;
+  --cs-panel-shadow: inset 0 0 26px #6a33d14d, 0 0 20px #000a;
+  --cs-tile-line: #5a2fa8;
+  --cs-tile-radius: 14px;
+  --cs-tile-shadow: inset 0 0 14px #6a33d166;
+  --cs-tile-clip: none;
+  --cs-sel-line: #d2a8ff;
+  --cs-sel-shadow: 0 0 16px #b77bffbb, inset 0 0 14px #b77bff77;
+  --cs-strip: linear-gradient(transparent, #0d0618e6 65%);
+  --cs-name-font: "YGO Card Name", Georgia, serif;
+  --cs-name-weight: 600;
+  --cs-name-color: #f2e6ff;
+  --cs-name-stroke: 0 transparent;
+  --cs-name-shadow: 0 0 6px #a56bff, 0 1px 0 #000, 0 0 2px #000;
+  --cs-name-case: none;
+  --cs-name-spacing: 0.3px;
+  --cs-hero-line: 1px solid #a56bff;
+  --cs-hero-radius: 12px;
+  --cs-hero-shadow: 0 0 18px #7a3fd188, inset 0 0 30px #14082c99;
+  --cs-title-font: "YGO Card Name", Georgia, serif;
+  --cs-title-color: #e6d4ff;
+  --cs-title-shadow: 0 0 10px #a56bff;
+  --cs-title-spacing: 0.5px;
+  --cs-accent: #d9bfff;
+  --cs-text: #e9dcffcc;
+  --cs-badge-line: 2px solid #c7a2ff;
+  --cs-badge-radius: 50%;
+  --cs-badge-shadow: 0 0 12px #a46cffaa, inset 0 0 8px #0008;
+  --cs-badge-clip: none;
+  --cs-badge-font: Georgia, serif;
+  --cs-start-font: "YGO Card Name", Georgia, serif;
+  --cs-start-spacing: 2px;
+  --cs-start-clip: none;
+  --cs-start-shadow: 0 0 16px #a52f6a99, inset 0 0 0 1px #ff9cc955;
+  --cs-scroll: #7d4bc0 #0d0618;
+  --lv-m1: radial-gradient(circle at 50% 105%, #6c8192cc, #150a24 78%);
+  --lv0: radial-gradient(circle at 50% 105%, #31966ccc, #150a24 78%);
+  --lv1: radial-gradient(circle at 50% 105%, #368cd0cc, #150a24 78%);
+  --lv2: radial-gradient(circle at 50% 105%, #9860cfdd, #150a24 78%);
+  --lv3: radial-gradient(circle at 50% 105%, #d14f70cc, #150a24 78%);
+  --lv4: radial-gradient(circle at 50% 105%, #dc853dcc, #150a24 78%);
+  --lv5: radial-gradient(circle at 50% 105%, #ffe38b, #bc791c 55%, #2a1640 92%);
+}
+
+/* Clean Tournament look variables. */
+:root[data-duel-theme="clean-tournament"] {
+  --cs-tint: #0e1419e0;
+  --cs-texture: none;
+  --cs-panel-bg: #121a21;
+  --cs-panel-line: #ffffff1f;
+  --cs-panel-top: 1px solid #ffffff1f;
+  --cs-panel-radius: 10px;
+  --cs-panel-shadow: none;
+  --cs-tile-line: #ffffff17;
+  --cs-tile-radius: 8px;
+  --cs-tile-shadow: none;
+  --cs-tile-clip: none;
+  --cs-sel-line: #ffffff;
+  --cs-sel-shadow: none;
+  --cs-strip: #0e1419d0;
+  --cs-name-font: "Segoe UI", Arial, sans-serif;
+  --cs-name-weight: 700;
+  --cs-name-color: #fff;
+  --cs-name-stroke: 0 transparent;
+  --cs-name-shadow: none;
+  --cs-name-case: none;
+  --cs-name-spacing: 0;
+  --cs-hero-line: 0 solid transparent;
+  --cs-hero-radius: 8px;
+  --cs-hero-shadow: none;
+  --cs-title-font: "Segoe UI", Arial, sans-serif;
+  --cs-title-color: #fff;
+  --cs-title-shadow: none;
+  --cs-title-spacing: 0;
+  --cs-accent: #fff;
+  --cs-text: #b8c7cd;
+  --cs-badge-line: 0 solid transparent;
+  --cs-badge-radius: 8px;
+  --cs-badge-shadow: none;
+  --cs-badge-clip: none;
+  --cs-badge-font: "Segoe UI", Arial, sans-serif;
+  --cs-start-font: "Segoe UI", Arial, sans-serif;
+  --cs-start-spacing: 2px;
+  --cs-start-clip: none;
+  --cs-start-shadow: none;
+  --cs-scroll: #3a4a55 #0e1419;
+  --lv-m1: #3f4d59;
+  --lv0: #24745a;
+  --lv1: #2a6aa6;
+  --lv2: #6c4a9e;
+  --lv3: #a33b56;
+  --lv4: #a85f22;
+  --lv5: #d9a53a;
+}
+
+/* Millennium Stone look variables. */
+:root[data-duel-theme="millennium-stone"] {
+  --cs-tint: linear-gradient(#2a1c0cbb, #1a120ad8);
+  --cs-texture:
+    radial-gradient(#ffe9b00b 1px, transparent 1.5px) 0 0/7px 7px,
+    radial-gradient(#0000002a 1px, transparent 1.5px) 3px 4px/9px 9px;
+  --cs-panel-bg: linear-gradient(160deg, #4f4434f4, #2c241af4 70%);
+  --cs-panel-line: #a68a56;
+  --cs-panel-top: 3px solid #a68a56;
+  --cs-panel-radius: 2px;
+  --cs-panel-shadow:
+    inset 0 0 0 2px #0005, inset 0 0 0 3px #d9b45c33,
+    inset 1px 1px 0 4px #ffffff14, 0 4px 10px #000b;
+  --cs-tile-line: #a68a56;
+  --cs-tile-radius: 3px;
+  --cs-tile-shadow:
+    inset 0 0 0 1px #0007, inset 2px 2px 0 1px #ffffff1c,
+    inset -2px -2px 0 1px #00000055;
+  --cs-tile-clip: none;
+  --cs-sel-line: #f2d27c;
+  --cs-sel-shadow:
+    0 0 0 1px #2a1e0c, 0 0 12px #d9b45caa, inset 0 0 0 2px #f2d27c66;
+  --cs-strip: linear-gradient(transparent, #231b11ee 60%);
+  --cs-name-font: "YGO Card Name", Georgia, serif;
+  --cs-name-weight: 600;
+  --cs-name-color: #ffe9b0;
+  --cs-name-stroke: 0 transparent;
+  --cs-name-shadow: 0 1px 0 #000, 0 -1px 0 #0009, 0 0 3px #000;
+  --cs-name-case: none;
+  --cs-name-spacing: 0.3px;
+  --cs-hero-line: 3px solid #a68a56;
+  --cs-hero-radius: 2px;
+  --cs-hero-shadow: inset 0 0 0 2px #0007, 0 0 0 1px #2a1e0c, 0 3px 8px #000a;
+  --cs-title-font: "YGO Card Name", Georgia, serif;
+  --cs-title-color: #ffe9b0;
+  --cs-title-shadow: 0 1px 0 #000, 0 -1px 0 #0008;
+  --cs-title-spacing: 1px;
+  --cs-accent: #f2d27c;
+  --cs-text: #efe2bdd9;
+  --cs-badge-line: 2px solid #d9b45c;
+  --cs-badge-radius: 4px 4px 16px 16px;
+  --cs-badge-shadow: 0 2px 6px #000a, inset 0 1px 0 #ffffff40;
+  --cs-badge-clip: none;
+  --cs-badge-font: Georgia, serif;
+  --cs-start-font: "YGO Card Name", Georgia, serif;
+  --cs-start-spacing: 3px;
+  --cs-start-clip: none;
+  --cs-start-shadow:
+    inset 1px 1px 0 #ffffff30, inset -1px -1px 0 #00000070, 0 2px 0 #1a120a;
+  --cs-scroll: #a68a56 #231b11;
+  --lv-m1: linear-gradient(160deg, #7c7466, #4a4538);
+  --lv0: linear-gradient(160deg, #4f8a68, #24503a);
+  --lv1: linear-gradient(160deg, #41709f, #1f3a62);
+  --lv2: linear-gradient(160deg, #7a5a96, #41295a);
+  --lv3: linear-gradient(160deg, #a64a3c, #5e221a);
+  --lv4: linear-gradient(160deg, #b07a32, #6b4518);
+  --lv5: linear-gradient(160deg, #ffe9a8, #c0953b 55%, #f2d27c);
+}
+
+/* Kaiba Hologram look variables. */
+:root[data-duel-theme="kaiba-hologram"] {
+  --cs-tint: #021222cc;
+  --cs-texture:
+    linear-gradient(#4fe1ff12 1px, transparent 1px) 0 0/36px 36px,
+    linear-gradient(90deg, #4fe1ff12 1px, transparent 1px) 0 0/36px 36px;
+  --cs-panel-bg:
+    repeating-linear-gradient(0deg, #4fe1ff0b 0 1px, transparent 1px 4px),
+    #04121ee8;
+  --cs-panel-line: #4fe1ff;
+  --cs-panel-top: 1px solid #4fe1ff;
+  --cs-panel-radius: 0;
+  --cs-panel-shadow: inset 0 0 24px #4fe1ff26, 0 0 12px #4fe1ff33;
+  --cs-tile-line: #4fe1ff77;
+  --cs-tile-radius: 0;
+  --cs-tile-shadow: inset 0 0 12px #4fe1ff2a;
+  --cs-tile-clip: polygon(
+    12px 0,
+    100% 0,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    0 100%,
+    0 12px
+  );
+  --cs-sel-line: #5fe0ff;
+  --cs-sel-shadow: inset 0 0 0 1px #5fe0ff, inset 0 0 18px #4fe1ffaa;
+  --cs-strip: linear-gradient(transparent, #04121eee 60%);
+  --cs-name-font: Consolas, "Courier New", monospace;
+  --cs-name-weight: 700;
+  --cs-name-color: #d9f6ff;
+  --cs-name-stroke: 0 transparent;
+  --cs-name-shadow: 0 0 6px #4fe1ff, 0 1px 0 #000;
+  --cs-name-case: uppercase;
+  --cs-name-spacing: 0.5px;
+  --cs-hero-line: 1px solid #4fe1ff;
+  --cs-hero-radius: 0;
+  --cs-hero-shadow: inset 0 0 22px #4fe1ff55, 0 0 10px #4fe1ff55;
+  --cs-title-font: Consolas, "Courier New", monospace;
+  --cs-title-color: #d9f6ff;
+  --cs-title-shadow: 0 0 8px #4fe1ff;
+  --cs-title-spacing: 2px;
+  --cs-accent: #7fd8f2;
+  --cs-text: #d9f6ffcc;
+  --cs-badge-line: 1px solid #4fe1ff;
+  --cs-badge-radius: 0;
+  --cs-badge-shadow: none;
+  --cs-badge-clip: polygon(
+    7px 0,
+    100% 0,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    0 100%,
+    0 7px
+  );
+  --cs-badge-font: Consolas, "Courier New", monospace;
+  --cs-start-font: Consolas, "Courier New", monospace;
+  --cs-start-spacing: 6px;
+  --cs-start-clip: var(--btn-clip);
+  --cs-start-shadow: none;
+  --cs-scroll: #4fe1ff #04121e;
+  --lv-m1: linear-gradient(135deg, #6c819288, #04121e 85%);
+  --lv0: linear-gradient(135deg, #31d69aaa, #04121e 85%);
+  --lv1: linear-gradient(135deg, #2fa0ffaa, #04121e 85%);
+  --lv2: linear-gradient(135deg, #a070ffaa, #04121e 85%);
+  --lv3: linear-gradient(135deg, #ff5a6eaa, #04121e 85%);
+  --lv4: linear-gradient(135deg, #ff9a3daa, #04121e 85%);
+  --lv5: linear-gradient(135deg, #fff0a0, #ffcf4d 45%, #04121e 95%);
+}
+
+/* Pixel Art: flat fills, square corners, stepped frames and hard drop shadows only (no gradients, glows or blur).
+   Pictures are pixelated by pixel-art.js; text stays crisp in DotGothic16. */
+:root[data-duel-theme="pixel-art"] {
+  --cs-tint: #0a0c1ca8;
+  --cs-texture: none;
+  --cs-panel-bg: var(--pix-panel);
+  --cs-panel-line: transparent;
+  --cs-panel-top: 0 solid transparent;
+  --cs-panel-radius: 0;
+  --cs-panel-shadow: var(--pix-bevel), var(--pix-frame), 4px 4px 0 0 #000a;
+  --cs-tile-line: var(--pix-ink);
+  --cs-tile-radius: 0;
+  --cs-tile-shadow:
+    inset 2px 2px 0 0 #ffffff2e, inset -2px -2px 0 0 #0006, 3px 3px 0 0 #000a;
+  --cs-tile-clip: none;
+  --cs-sel-line: var(--pix-gold);
+  --cs-sel-shadow:
+    inset 0 0 0 2px var(--pix-gold), 0 0 0 2px var(--pix-ink),
+    4px 4px 0 2px #000a;
+  --cs-strip: #0c0b14d0;
+  --cs-name-font: "YGO Pixel", "Courier New", monospace;
+  --cs-name-weight: 400;
+  --cs-name-color: var(--pix-text);
+  --cs-name-stroke: 0 transparent;
+  --cs-name-shadow: 1px 1px 0 #000;
+  --cs-name-case: uppercase;
+  --cs-name-spacing: 0;
+  --cs-hero-line: 0 solid transparent;
+  --cs-hero-radius: 0;
+  --cs-hero-shadow: var(--pix-frame), 4px 4px 0 2px #000a;
+  --cs-title-font: "YGO Pixel", "Courier New", monospace;
+  --cs-title-color: var(--pix-gold);
+  --cs-title-shadow: 2px 2px 0 #000;
+  --cs-title-spacing: 0;
+  --cs-accent: var(--pix-gold);
+  --cs-text: #c7cfe8;
+  --cs-badge-line: 0 solid transparent;
+  --cs-badge-radius: 0;
+  --cs-badge-shadow: var(--pix-bevel), var(--pix-frame), 2px 3px 0 2px #000a;
+  --cs-badge-clip: none;
+  --cs-badge-font: "YGO Pixel", "Courier New", monospace;
+  --cs-start-font: "YGO Pixel", "Courier New", monospace;
+  --cs-start-spacing: 2px;
+  --cs-start-clip: none;
+  --cs-start-shadow: var(--btn-shadow);
+  --cs-scroll: var(--pix-gold) var(--pix-ink);
+  --lv-m1: #566c86;
+  --lv0: #38b764;
+  --lv1: #3b5dc9;
+  --lv2: #8f52c8;
+  --lv3: #b13e53;
+  --lv4: #ef7d57;
+  --lv5: #ffcd75;
+}
+
+/* ---------- Shared rules (any look but Default) ---------- */
+/* Background: the scene keeps playing; each look lays its own tint and texture over it, as the duel field does. */
+:root[data-duel-theme] .character-select-page .bg-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--cs-texture), var(--cs-tint);
+}
+:root[data-duel-theme="clean-tournament"]
+  .character-select-page
+  .bg-stage::after,
+:root[data-duel-theme="pixel-art"] .character-select-page .bg-stage::after {
+  background: var(--cs-tint);
+}
+
+/* Header title */
+:root[data-duel-theme] .character-select-page > header h2 {
+  font-family: var(--cs-title-font);
+  color: var(--cs-title-color);
+  text-shadow: var(--cs-title-shadow);
+  letter-spacing: var(--cs-title-spacing);
+  font-weight: 700;
+}
+:root[data-duel-theme="duel-disk"] .character-select-page > header h2,
+:root[data-duel-theme="kaiba-hologram"] .character-select-page > header h2 {
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+/* Roster tiles */
+:root[data-duel-theme] .character-select-page .roster {
+  scrollbar-color: var(--cs-scroll);
+}
+:root[data-duel-theme] .character-select-page .portrait {
+  border-color: var(--cs-tile-line);
+  border-radius: var(--cs-tile-radius);
+  box-shadow: var(--cs-tile-shadow);
+  clip-path: var(--cs-tile-clip);
+}
+:root[data-duel-theme] .character-select-page .portrait.selected {
+  border-color: var(--cs-sel-line);
+  box-shadow: var(--cs-sel-shadow);
+  outline: 0;
+}
+:root[data-duel-theme] .character-select-page .portrait span {
+  background: var(--cs-strip);
+  font-family: var(--cs-name-font);
+  font-weight: var(--cs-name-weight);
+  color: var(--cs-name-color);
+  -webkit-text-stroke: var(--cs-name-stroke);
+  text-shadow: var(--cs-name-shadow);
+  text-transform: var(--cs-name-case);
+  letter-spacing: var(--cs-name-spacing);
+}
+:root[data-duel-theme] .character-select-page .portrait.locked span {
+  color: #aab1b6;
+}
+/* Level colours: the roster tiles keep the game's own level colours in every look, so ranks read at a glance (user, 2026-11-20:
+   Shadow Realm had lost them; Lexi: ranks hard to see in some looks on phones). Only the LVL badge takes the look's material. */
+:root[data-duel-theme]
+  .character-select-page
+  .level-badge[data-challenge-level="-1"] {
+  background: var(--lv-m1);
+}
+:root[data-duel-theme]
+  .character-select-page
+  .level-badge[data-challenge-level="0"] {
+  background: var(--lv0);
+}
+:root[data-duel-theme]
+  .character-select-page
+  .level-badge[data-challenge-level="1"] {
+  background: var(--lv1);
+}
+:root[data-duel-theme]
+  .character-select-page
+  .level-badge[data-challenge-level="2"] {
+  background: var(--lv2);
+}
+:root[data-duel-theme]
+  .character-select-page
+  .level-badge[data-challenge-level="3"] {
+  background: var(--lv3);
+}
+:root[data-duel-theme]
+  .character-select-page
+  .level-badge[data-challenge-level="4"] {
+  background: var(--lv4);
+}
+:root[data-duel-theme]
+  .character-select-page
+  .level-badge[data-challenge-level="5"] {
+  background: var(--lv5);
+}
+
+/* Details panel */
+:root[data-duel-theme] .character-select-page .duelist-selection .char-details {
+  background: var(--cs-panel-bg);
+  border: 1px solid var(--cs-panel-line);
+  border-top: var(--cs-panel-top);
+  border-radius: var(--cs-panel-radius);
+  box-shadow: var(--cs-panel-shadow);
+}
+:root[data-duel-theme] .character-select-page .duelist-hero {
+  border: var(--cs-hero-line);
+  border-radius: var(--cs-hero-radius);
+  box-shadow: var(--cs-hero-shadow);
+}
+:root[data-duel-theme] .character-select-page .duelist-hero h2 {
+  font-family: var(--cs-name-font);
+  font-weight: var(--cs-name-weight);
+  color: var(--cs-name-color);
+  -webkit-text-stroke: var(--cs-name-stroke);
+  text-shadow: var(--cs-name-shadow);
+  letter-spacing: var(--cs-title-spacing);
+}
+:root[data-duel-theme] .character-select-page .starting-relic h3 {
+  font-family: var(--cs-title-font);
+  color: var(--cs-accent);
+}
+:root[data-duel-theme] .character-select-page .starting-relic p {
+  color: var(--cs-text);
+}
+
+/* LVL badge (top right of the portrait) */
+:root[data-duel-theme] .character-select-page .level-badge {
+  border: var(--cs-badge-line);
+  border-radius: var(--cs-badge-radius);
+  box-shadow: var(--cs-badge-shadow);
+  clip-path: var(--cs-badge-clip);
+  font-family: var(--cs-badge-font);
+}
+
+/* Start Run: the shared button rule already gives it the look's primary colours; here only its lettering and edge. */
+:root[data-duel-theme]
+  .character-select-page
+  .start-run:not(.start-run-unlock) {
+  font-family: var(--cs-start-font);
+  letter-spacing: var(--cs-start-spacing);
+  clip-path: var(--cs-start-clip) !important;
+  box-shadow: var(--cs-start-shadow) !important;
+}
+
+/* ---------- Look-specific touches ---------- */
+/* Duel Disk: gold plate lettering on the duelist's name, chrome-cut Start, metal-cut loadout tabs. */
+:root[data-duel-theme="duel-disk"] .character-select-page .duelist-hero h2 {
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  color: transparent;
+  background: linear-gradient(
+    #ffffff,
+    var(--ui-accent) 45%,
+    var(--ui-accent) 56%,
+    var(--ui-accent)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000)
+    drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000)
+    drop-shadow(2px 3px 0 #000);
+}
+:root[data-duel-theme="duel-disk"]
+  .character-select-page
+  .variant-selector
+  > button {
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%) !important;
+  text-transform: uppercase;
+}
+:root[data-duel-theme="duel-disk"] .character-select-page .level-badge {
+  color: #fff;
+  text-shadow: 0 1px 0 #000a;
+}
+:root[data-duel-theme="duel-disk"]
+  .character-select-page
+  .level-badge[data-challenge-level="5"] {
+  color: #2a1600;
+  text-shadow: 0 1px 0 #fff8;
+}
+
+/* Shadow Realm: round, glowing badge; soft purple aura behind the duelist. */
+:root[data-duel-theme="shadow-realm"] .character-select-page .level-badge {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  display: grid;
+  place-content: center;
+  font-size: 11px;
+}
+:root[data-duel-theme="shadow-realm"]
+  .character-select-page
+  .level-badge
+  strong {
+  font-size: 22px;
+}
+:root[data-duel-theme="shadow-realm"] .character-select-page .duelist-hero {
+  overflow: hidden;
+}
+:root[data-duel-theme="shadow-realm"] .character-select-page .duelist-hero h2 {
+  bottom: -2px;
+  font-size: clamp(22px, 2.6vw, 38px);
+}
+:root[data-duel-theme="shadow-realm"]
+  .character-select-page
+  .variant-selector
+  > button {
+  border-radius: 999px !important;
+}
+
+/* Clean Tournament: flat, mixed-case labels, white selection ring, name as plain bold type. */
+:root[data-duel-theme="clean-tournament"]
+  .character-select-page
+  .portrait
+  span {
+  padding: 4px 3px 3px;
+  bottom: 0;
+  font-size: clamp(10px, 1.05vw, 14px);
+}
+:root[data-duel-theme="clean-tournament"]
+  .character-select-page
+  .portrait.selected {
+  box-shadow: 0 0 0 2px #fff;
+}
+:root[data-duel-theme="clean-tournament"]
+  .character-select-page
+  .duelist-hero
+  h2 {
+  font-weight: 800;
+  text-transform: none;
+  text-align: left;
+  padding: 0 12px;
+  bottom: 6px;
+  font-size: clamp(20px, 2.2vw, 32px);
+  text-shadow: 0 1px 4px #000c;
+}
+:root[data-duel-theme="clean-tournament"] .character-select-page .level-badge {
+  font-weight: 700;
+}
+:root[data-duel-theme="clean-tournament"] .character-select-page .start-run {
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+/* Millennium Stone: carved tablet badge, engraved serif names, gold inlay on the selected tile. */
+:root[data-duel-theme="millennium-stone"]
+  .character-select-page
+  .portrait
+  span {
+  font-size: clamp(10px, 1.2vw, 15px);
+}
+:root[data-duel-theme="millennium-stone"]
+  .character-select-page
+  .duelist-hero
+  h2 {
+  text-transform: none;
+  font-size: clamp(22px, 2.6vw, 38px);
+  bottom: -4px;
+  text-shadow:
+    0 2px 0 #3a2a10,
+    0 0 10px #000,
+    0 0 2px #000;
+}
+:root[data-duel-theme="millennium-stone"] .character-select-page .level-badge {
+  color: #ffe9b0;
+  text-shadow: 0 1px 0 #000;
+  padding: 4px 8px 7px;
+}
+:root[data-duel-theme="millennium-stone"]
+  .character-select-page
+  .level-badge[data-challenge-level="5"] {
+  color: #2a1e0c;
+  text-shadow: 0 1px 0 #fff6;
+}
+:root[data-duel-theme="millennium-stone"] .character-select-page .start-run {
+  text-shadow:
+    0 1px 0 #000,
+    0 -1px 0 #0008;
+}
+:root[data-duel-theme="millennium-stone"]
+  .character-select-page
+  .duelist-loadout,
+:root[data-duel-theme="millennium-stone"]
+  .character-select-page
+  .starting-relic {
+  border-top: 1px solid #a68a5666;
+  padding-top: 6px;
+}
+
+/* Kaiba Hologram: cut-corner tiles and badge, HUD double frame on the portrait, monospace readouts. */
+:root[data-duel-theme="kaiba-hologram"] .character-select-page .duelist-hero {
+  outline: 1px solid #4fe1ff55;
+  outline-offset: 3px;
+}
+:root[data-duel-theme="kaiba-hologram"]
+  .character-select-page
+  .duelist-hero
+  h2 {
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  -webkit-text-stroke: 0;
+  text-shadow:
+    0 0 10px #4fe1ff,
+    0 0 2px #4fe1ff,
+    0 2px 0 #000;
+}
+:root[data-duel-theme="kaiba-hologram"] .character-select-page .level-badge {
+  color: #d9f6ff;
+  text-shadow: 0 0 6px #4fe1ff;
+}
+:root[data-duel-theme="kaiba-hologram"]
+  .character-select-page
+  .level-badge[data-challenge-level="5"] {
+  color: #04121e;
+  text-shadow: none;
+}
+:root[data-duel-theme="kaiba-hologram"]
+  .character-select-page
+  .starting-relic
+  h3 {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+:root[data-duel-theme="kaiba-hologram"]
+  .character-select-page
+  .portrait.golden-complete {
+  box-shadow:
+    inset 0 0 0 1px #ffe182,
+    inset 0 0 16px #ffd15d88;
+}
+
+/* Pixel Art: replace every soft glow and gradient on this screen with hard pixels. */
+:root[data-duel-theme="pixel-art"] .character-select-page .portrait span {
+  padding: 3px 2px 2px;
+  bottom: 0;
+  -webkit-text-stroke: 0;
+}
+:root[data-duel-theme="pixel-art"] .character-select-page .duelist-hero h2 {
+  color: var(--ui-accent);
+  -webkit-text-stroke: 0;
+  text-shadow:
+    2px 0 0 #000,
+    -2px 0 0 #000,
+    0 2px 0 #000,
+    0 -2px 0 #000,
+    2px 2px 0 #000,
+    4px 4px 0 #000;
+  bottom: -8px;
+}
+:root[data-duel-theme="pixel-art"] .character-select-page .level-badge {
+  color: var(--pix-text);
+  text-shadow: 1px 1px 0 #000;
+}
+:root[data-duel-theme="pixel-art"]
+  .character-select-page
+  .level-badge[data-challenge-level="5"] {
+  color: #2b1a08;
+  text-shadow: none;
+}
+:root[data-duel-theme="pixel-art"]
+  .character-select-page
+  .portrait.golden-complete {
+  box-shadow:
+    inset 0 0 0 2px #fff6c8,
+    inset 2px 2px 0 2px #ffffff40,
+    3px 3px 0 0 #000a;
+}
+:root[data-duel-theme="pixel-art"]
+  .character-select-page
+  .portrait.golden-complete::before {
+  background: none;
+  box-shadow: inset 0 0 0 2px #ffe9a8;
+}
+:root[data-duel-theme="pixel-art"]
+  .character-select-page
+  .portrait.golden-complete::after {
+  background: linear-gradient(
+    110deg,
+    transparent 46%,
+    #ffffffb0 46% 51%,
+    transparent 51%
+  );
+}
+:root[data-duel-theme="pixel-art"]
+  .character-select-page
+  .portrait[data-completed-level="6"]::before {
+  background: linear-gradient(
+      90deg,
+      #ff4f8b 0 12.5%,
+      #ff9f43 0 25%,
+      #ffe45c 0 37.5%,
+      #5cf08f 0 50%,
+      #45c8ff 0 62.5%,
+      #8f6bff 0 75%,
+      #ff5fd2 0 87.5%,
+      #ff4f8b 0
+    )
+    0 0/50% 100% repeat-x;
+}
+:root[data-duel-theme="pixel-art"]
+  .character-select-page
+  .portrait[data-completed-level="6"] {
+  box-shadow:
+    inset 0 0 0 2px #fff,
+    3px 3px 0 0 #000a;
+}
+:root[data-duel-theme="pixel-art"]
+  .character-select-page
+  .level-badge[data-challenge-level="6"] {
+  background: linear-gradient(
+      100deg,
+      #ff4f8b 0 12.5%,
+      #ff9f43 0 25%,
+      #ffe45c 0 37.5%,
+      #5cf08f 0 50%,
+      #45c8ff 0 62.5%,
+      #8f6bff 0 75%,
+      #ff5fd2 0 87.5%,
+      #ff4f8b 0
+    )
+    0 50%/200% 100%;
+  text-shadow: 1px 1px 0 #000;
+}
+:root[data-duel-theme="pixel-art"]
+  .character-select-page
+  .portrait
+  .relicless-clear-star {
+  border-radius: 0;
+  box-shadow: var(--pix-frame);
+  text-shadow: none;
+}
+:root[data-duel-theme="pixel-art"]
+  .character-select-page
+  .portrait
+  .easy-clear-flower {
+  border-radius: 0;
+  box-shadow: var(--pix-frame);
+}
+/* Georgia's figures are old-style (0 reads as o): badge numbers use a lining serif. */
+:root:is([data-duel-theme="shadow-realm"], [data-duel-theme="millennium-stone"])
+  .character-select-page
+  .level-badge
+  strong {
+  font-family: "Palatino Linotype", "Times New Roman", serif;
+  font-weight: 700;
+}
+/* Stacked curses (Nov 20): repeated curses show once with an xN badge in the corner. */
+.curse-icon,
+.replay-modifiers .replay-curse {
+  position: relative;
+}
+.curse-icon > .curse-count,
+.replay-curse > .curse-count {
+  all: unset;
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 1px 3px;
+  border-radius: 0 7px 0 5px;
+  background: #102632eb;
+  border-left: 1px solid transparent;
+  border-bottom: 1px solid transparent;
+  color: #ffffff;
+  font:
+    700 11px/1 Arial,
+    sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.active-curse-strip .curse-icon > .curse-count,
+.replay-curse > .curse-count {
+  padding: 1px 2px;
+  border: 0;
+  border-radius: 0 0 0 4px;
+  font-size: 9px;
+}
+.curse-stack-count {
+  margin: 0 0 6px;
+}
+.curse-stack-count > .curse-count {
+  position: static;
+  display: inline-block;
+}

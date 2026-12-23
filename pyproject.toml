@@ -1,0 +1,31 @@
+[tool.ruff]
+# Pyodide in the app runs Python 3.12 (android/web/pyodide/pyodide-lock.json), the same as the tools.
+target-version = "py312"
+# Vendored and generated Python is never reformatted.
+extend-exclude = ["_legacy", "third_party", "dependencies", "runtime", "temp", "android/web/pyodide", "node_modules"]
+
+[tool.pytest.ini_options]
+# Python tests: pytest from the project root. Old standalone scripts are archived in _legacy/ and never collected.
+testpaths = ["tests/python"]
+# Campaign modules use flat imports (import campaign, import storage), as under Pyodide; tools/ holds helpers.
+pythonpath = ["game", "tools"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "-p", "no:cacheprovider"]
+markers = ["slow: takes more than a few seconds (deselect with -m 'not slow')"]
+xfail_strict = true
+
+[tool.mypy]
+# Type hints of the campaign code: python -m mypy. New functions get hints; game_types.py names the shared shapes.
+python_version = "3.12"
+files = ["game"]
+mypy_path = ["game", "game/core", "game/run", "game/cards", "game/relics", "game/progression", "game/modding", "tools"]
+cache_dir = "temp/mypy"
+ignore_missing_imports = true
+strict_optional = false
+# Off because the campaign is put together at start-up: campaign_expansion fills in campaign's names, mods replace
+# functions, and the data tables are plain literals of mixed dicts.
+disable_error_code = ["attr-defined", "name-defined", "index", "var-annotated", "union-attr", "dict-item", "operator"]
+
+[[tool.mypy.overrides]]
+# Large literal tables whose value types mypy guesses too narrowly.
+module = ["randomizer", "mod_hooks", "mod_randomizer"]
+disable_error_code = ["arg-type", "assignment", "call-overload"]

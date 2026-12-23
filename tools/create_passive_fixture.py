@@ -8,25 +8,29 @@ duel engine's test runner; a failed assert shows which passive misbehaved.
 Usage: python tools/create_passive_fixture.py   (no arguments; needs the temp/ folder)
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from passives import script
-from content import ARTIFACTS
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
 
-r = {'artifacts': list(ARTIFACTS), 'curses': ['frailty', 'hunger', 'tax', 'mercy']}
+game_path.install()
+from content import ARTIFACTS
+from passives import script
+
+r = {"artifacts": list(ARTIFACTS), "curses": ["frailty", "hunger", "tax", "mercy"]}
 lua = (
-    '''Debug.ReloadFieldBegin(DUEL_MODE_MR1|DUEL_SIMPLE_AI,1)
+    """Debug.ReloadFieldBegin(DUEL_MODE_MR1|DUEL_SIMPLE_AI,1)
 Debug.SetPlayerInfo(0,8000,0,1)
 Debug.SetPlayerInfo(1,8000,0,1)
 local dragon=Debug.AddCard(89631139,0,0,LOCATION_MZONE,0,POS_FACEUP_ATTACK)
 for i=1,20 do Debug.AddCard(40640057,0,0,LOCATION_DECK,0,POS_FACEDOWN_DEFENSE) Debug.AddCard(40640057,1,1,LOCATION_DECK,0,POS_FACEDOWN_DEFENSE) end
 Debug.ReloadFieldEnd()
-'''
+"""
     + script(r)
-    + '''
+    + """
 local e=Effect.GlobalEffect()
 e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
 e:SetCode(EVENT_PREDRAW)
@@ -43,6 +47,6 @@ e:SetOperation(function()
  end
 end)
 Duel.RegisterEffect(e,0)
-'''
+"""
 )
-(ROOT / 'temp/passive-fixture.lua').write_text(lua, encoding='utf8')
+(ROOT / "temp/passive-fixture.lua").write_text(lua, encoding="utf8")

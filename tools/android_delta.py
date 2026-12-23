@@ -11,11 +11,15 @@ Delta format (gzip): MAGIC, base size (u64), base SHA-256, target size (u64), ta
 target; 0x02 = end. Numbers are big-endian.
 """
 
+import gzip
+import hashlib
+import json
+import struct
+import zipfile
 from pathlib import Path
-import gzip, hashlib, json, struct, zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-MAGIC = b'YGODLT01'
+MAGIC = b"YGODLT01"
 # A ZIP local file header is 30 bytes; its file name and extra field lengths (two u16) start at byte 26.
 LOCAL_HEADER_BYTES = 30
 NAME_LENGTHS_AT = 26
@@ -32,8 +36,8 @@ MAX_DELTA_SHARE = 0.8
 def digest(path):
     """SHA-256 of a file (raw bytes), read in 1 MB chunks."""
     sha = hashlib.sha256()
-    with open(path, 'rb') as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b''):
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
             sha.update(chunk)
     return sha.digest()
 
@@ -41,18 +45,22 @@ def digest(path):
 def segments(path):
     """ZIP entry name -> (offset of its compressed data in the file, compressed length, SHA-256 of those bytes)."""
     result = {}
-    with zipfile.ZipFile(path) as archive, open(path, 'rb') as stream:
+    with zipfile.ZipFile(path) as archive, open(path, "rb") as stream:
         for entry in archive.infolist():
             stream.seek(entry.header_offset)
             header = stream.read(LOCAL_HEADER_BYTES)
-            if header[:4] != b'PK\x03\x04':
-                raise ValueError('Bad ZIP header')
-            name_length, extra_length = struct.unpack_from('<HH', header, NAME_LENGTHS_AT)
-            offset = entry.header_offset + LOCAL_HEADER_BYTES + name_length + extra_length
+            if header[:4] != b"PK\x03\x04":
+                raise ValueError("Bad ZIP header")
+            name_length, extra_length = struct.unpack_from(
+                "<HH", header, NAME_LENGTHS_AT
+            )
+            offset = (
+                entry.header_offset + LOCAL_HEADER_BYTES + name_length + extra_length
+            )
             stream.seek(offset)
             data = stream.read(entry.compress_size)
             if len(data) != entry.compress_size:
-                raise ValueError('Truncated ZIP entry')
+                raise ValueError("Truncated ZIP entry")
             result[entry.filename] = (offset, len(data), hashlib.sha256(data).digest())
     return result
 
@@ -64,15 +72,17 @@ def create(base, target, output, base_hash=None, target_hash=None, new=None):
     new = new or segments(target)
     size = target.stat().st_size
     with (
-        open(target, 'rb') as src,
-        open(output, 'wb') as raw,
-        gzip.GzipFile(filename='', mode='wb', fileobj=raw, mtime=0, compresslevel=6) as out,
+        open(target, "rb") as src,
+        open(output, "wb") as raw,
+        gzip.GzipFile(
+            filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=6
+        ) as out,
     ):
         out.write(
             MAGIC
-            + struct.pack('>Q', base.stat().st_size)
+            + struct.pack(">Q", base.stat().st_size)
             + (base_hash or digest(base))
-            + struct.pack('>Q', size)
+            + struct.pack(">Q", size)
             + (target_hash or digest(target))
         )
         position = 0
@@ -82,19 +92,21 @@ def create(base, target, output, base_hash=None, target_hash=None, new=None):
             while length:
                 chunk = src.read(min(length, 1024 * 1024))
                 if not chunk:
-                    raise ValueError('Truncated target')
-                out.write(b'\x01' + struct.pack('>I', len(chunk)) + chunk)
+                    raise ValueError("Truncated target")
+                out.write(b"\x01" + struct.pack(">I", len(chunk)) + chunk)
                 length -= len(chunk)
 
-        for name, (offset, length, hash_) in sorted(new.items(), key=lambda item: item[1][0]):
+        for name, (offset, length, hash_) in sorted(
+            new.items(), key=lambda item: item[1][0]
+        ):
             prior = old.get(name)
             if length < MIN_COPY_BYTES or not prior or prior[1:] != (length, hash_):
                 continue
             literal(position, offset - position)
-            out.write(b'\x00' + struct.pack('>QI', prior[0], length))
+            out.write(b"\x00" + struct.pack(">QI", prior[0], length))
             position = offset + length
         literal(position, size - position)
-        out.write(b'\x02')
+        out.write(b"\x02")
     return output.stat().st_size
 
 
@@ -102,19 +114,19 @@ def archive_base(apk):
     """Keeps a copy of the APK about to be replaced in delta-bases/<sha256>.apk (the 3 newest are kept)."""
     if not apk.exists():
         return
-    folder = apk.parent / 'delta-bases'
+    folder = apk.parent / "delta-bases"
     folder.mkdir(exist_ok=True)
-    dest = folder / (digest(apk).hex() + '.apk')
+    dest = folder / (digest(apk).hex() + ".apk")
     if not dest.exists():
         import shutil
 
         shutil.copy2(apk, dest)
     # Only our content-addressed historical APKs; never touch live releases or saves.
-    bases = sorted(folder.glob('*.apk'), key=lambda p: p.stat().st_mtime, reverse=True)
+    bases = sorted(folder.glob("*.apk"), key=lambda p: p.stat().st_mtime, reverse=True)
     for old in bases[KEPT_BASES:]:
         if (
             len(old.stem) == SHA256_HEX_DIGITS
-            and all(digit in '0123456789abcdef' for digit in old.stem)
+            and all(digit in "0123456789abcdef" for digit in old.stem)
             and old.resolve().parent == folder.resolve()
         ):
             old.unlink()
@@ -125,34 +137,36 @@ def generate(target, target_hash=None):
     the full APK or more is dropped."""
     # Hash and scan the ~330 MB target once, not again for every base.
     rows = {}
-    folder = target.parent / 'delta-bases'
+    folder = target.parent / "delta-bases"
     target_hash = target_hash or digest(target)
     new = None
-    for base in sorted(folder.glob('*.apk'), key=lambda p: p.stat().st_mtime, reverse=True)[:KEPT_BASES]:
+    for base in sorted(
+        folder.glob("*.apk"), key=lambda p: p.stat().st_mtime, reverse=True
+    )[:KEPT_BASES]:
         base_hash = digest(base)
         if base_hash == target_hash:
             continue
-        patch = target.parent / ('ygo-update-' + base_hash.hex() + '.delta.gz')
+        patch = target.parent / ("ygo-update-" + base_hash.hex() + ".delta.gz")
         new = new or segments(target)
         size = create(base, target, patch, base_hash, target_hash, new)
         if size >= target.stat().st_size * MAX_DELTA_SHARE:
             patch.unlink()
             continue
         rows[patch.name] = {
-            'bytes': size,
-            'sha256': digest(patch).hex(),
-            'baseSha256': base_hash.hex(),
-            'targetSha256': target_hash.hex(),
+            "bytes": size,
+            "sha256": digest(patch).hex(),
+            "baseSha256": base_hash.hex(),
+            "targetSha256": target_hash.hex(),
         }
     return rows
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     import argparse
 
     p = argparse.ArgumentParser()
-    p.add_argument('base', type=Path)
-    p.add_argument('target', type=Path)
-    p.add_argument('output', type=Path)
+    p.add_argument("base", type=Path)
+    p.add_argument("target", type=Path)
+    p.add_argument("output", type=Path)
     a = p.parse_args()
     print(create(a.base, a.target, a.output))

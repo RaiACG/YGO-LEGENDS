@@ -9,7 +9,9 @@ Build and data tools call install() at start (import safe_write; safe_write.inst
 Path.write_bytes they make goes through here.
 """
 
-import os, time, uuid
+import os
+import time
+import uuid
 from pathlib import Path
 
 # Seconds to keep retrying the swap before giving up.
@@ -36,18 +38,20 @@ def replace_when_free(temp, target, wait=WAIT):
 def write_bytes(path, data, wait=WAIT):
     """Path.write_bytes that never truncates the target in place; returns the byte count."""
     path = Path(path)
-    temp = path.with_name(f'.{path.name}.{uuid.uuid4().hex[:8]}.tmp')
-    with open(temp, 'wb') as f:
+    temp = path.with_name(f".{path.name}.{uuid.uuid4().hex[:8]}.tmp")
+    with open(temp, "wb") as f:
         f.write(data)
     replace_when_free(temp, path, wait)
     return len(data)
 
 
-def write_text(path, text, encoding='utf-8', errors=None, newline=None):
+def write_text(path, text, encoding="utf-8", errors=None, newline=None):
     """Path.write_text that never truncates the target in place; returns the character count."""
     path = Path(path)
-    temp = path.with_name(f'.{path.name}.{uuid.uuid4().hex[:8]}.tmp')
-    with open(temp, 'w', encoding=encoding or 'utf-8', errors=errors, newline=newline) as f:
+    temp = path.with_name(f".{path.name}.{uuid.uuid4().hex[:8]}.tmp")
+    with open(
+        temp, "w", encoding=encoding or "utf-8", errors=errors, newline=newline
+    ) as f:
         f.write(text)
     replace_when_free(temp, path)
     return len(text)
@@ -55,7 +59,7 @@ def write_text(path, text, encoding='utf-8', errors=None, newline=None):
 
 def install():
     """Route every Path.write_text and Path.write_bytes in this process through the safe writes."""
-    Path.write_text = lambda self, data, encoding=None, errors=None, newline=None: write_text(
-        self, data, encoding, errors, newline
+    Path.write_text = lambda self, data, encoding=None, errors=None, newline=None: (
+        write_text(self, data, encoding, errors, newline)
     )
     Path.write_bytes = lambda self, data: write_bytes(self, data)

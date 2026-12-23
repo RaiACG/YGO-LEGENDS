@@ -6,12 +6,14 @@ back at its original URL from its slice. Also boots index.html through bundle-bo
 (the two snippets below must stay findable in that file).
 """
 
-import hashlib, re
+import hashlib
+import re
 
 
 def pack_artwork(out, templates):
     """Bundles the pictures of the build folder `out` (deleting the originals); returns (entries, packs):
-    picture path -> [bundle name, byte offset, byte length], and bundle name -> size in bytes."""
+    picture path -> [bundle name, byte offset, byte length], and bundle name -> size in bytes.
+    """
     entries = {}
     packs = {}
     data = bytearray()
@@ -24,14 +26,17 @@ def pack_artwork(out, templates):
     images = sorted(
         [
             path
-            for path in out.rglob('*.jpg')
-            if path.relative_to(out).as_posix().split('/', 2)[:2] != ['assets', 'menu']
+            for path in out.rglob("*.jpg")
+            if path.relative_to(out).as_posix().split("/", 2)[:2] != ["assets", "menu"]
         ]
-        + list((out / 'assets/relics').glob('*.png'))
+        + list((out / "assets/relics").glob("*.png"))
         # Icon PNGs too (v0.2.46 reached 1,010 files): the worker serves .png entries as image/png, like relics.
-        + list((out / 'assets/icons').rglob('*.png'))
+        + list((out / "assets/icons").rglob("*.png"))
         # Opponent sprite PNGs too (v0.2.54 reached 1,008 entries: itch counts folders as well as files).
-        + list((out / 'assets/opponents').glob('*.png'))
+        + list((out / "assets/opponents").glob("*.png"))
+        # Boss voice-line MP3s too (v0.2.65 reached 1,022 entries with 69 new voice lines). The game fetches
+        # sounds and decodes them (audio-balance.js loadEffect), so a bundled response plays the same.
+        + list((out / "assets/sfx/boss").glob("*.mp3"))
     )
 
     def flush():
@@ -39,7 +44,7 @@ def pack_artwork(out, templates):
         if not data:
             return
         digest = hashlib.sha256(data).hexdigest()
-        name = f'artwork-{len(packs):02}-{digest[:12]}.bin'
+        name = f"artwork-{len(packs):02}-{digest[:12]}.bin"
         (out / name).write_bytes(data)
         packs[name] = len(data)
         for source, offset, length in pending:
@@ -57,28 +62,27 @@ def pack_artwork(out, templates):
         pending.append((source, len(data), len(raw)))
         data.extend(raw)
     flush()
-    page = out / 'index.html'
-    text = page.read_text(encoding='utf8')
+    page = out / "index.html"
+    text = page.read_text(encoding="utf8")
     text, n = re.subn(
-        r'<script type="module" src="mobile\.js(?:\?[^"]*)?"></script><script type="module" src="pwa\.js"></script>',
+        r'<script type="module" src="mobile\.js(?:\?[^"]*)?"></script>\s*<script type="module" src="pwa\.js"></script>',
         '<script type="module" src="bundle-boot.js"></script>',
         text,
     )
-    assert n == 1, 'Expected one mobile.js + pwa.js entrypoint pair'
-    page.write_text(text, encoding='utf8')
-    (out / 'bundle-boot.js').write_bytes((templates / 'bundle-boot.js').read_bytes())
-    page = out / 'card-assets.js'
-    text = page.read_text(encoding='utf8')
-    # Bundled builds read artwork from the bundles, never from the Cache API, and load it in a fixed id order.
-    # Matched with layout-free patterns because card-assets.js is formatted (docs/STYLE_GUIDE.md).
-    text, n = re.subn(r'const cache\s*=[^;]*;', 'const cache = null;', text, count=1)
-    assert n == 1, 'card-assets.js: const cache declaration not found'
+    assert n == 1, "Expected one mobile.js + pwa.js entrypoint pair"
+    page.write_text(text, encoding="utf8")
+    (out / "bundle-boot.js").write_bytes((templates / "bundle-boot.js").read_bytes())
+    page = out / "src/core/card-assets.js"
+    text = page.read_text(encoding="utf8")
+    # card-assets.js is formatted with Prettier: find its statements by pattern, not by one exact spelling.
+    start = re.search(r"\bconst cache\s*=", text).start()
+    end = text.index(";", start)
+    text = text[:start] + "const cache = null" + text[end:]
     text, n = re.subn(
-        r'(const ids\s*=\s*\[\s*\.\.\.new Set\(cards\.map\(\s*\(?c\)?\s*=>\s*Number\(c\.id\)\s*\)\)\s*\])\s*;',
-        r'\1.sort((a, b) => String(a).localeCompare(String(b)));',
+        r"(const ids\s*=\s*\[\.\.\.new Set\(cards\.map\(\(?c\)?\s*=>\s*Number\(c\.id\)\)\)\])\s*;",
+        r"\1.sort((a, b) => String(a).localeCompare(String(b)));",
         text,
-        count=1,
     )
-    assert n == 1, 'card-assets.js: const ids declaration not found'
-    page.write_text(text, encoding='utf8')
+    assert n == 1, "card-assets.js card ids not found"
+    page.write_text(text, encoding="utf8")
     return entries, packs

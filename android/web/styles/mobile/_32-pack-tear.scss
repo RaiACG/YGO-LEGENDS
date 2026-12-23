@@ -1,0 +1,341 @@
+/* Pack tear (Discord 2026-11-15, mockup approved): the pack art is two copies clipped along one jagged line; opening shakes
+   the pack, flashes a seam, rips the top strip off up-right and drops the rest before the cards deal. Transforms and
+   opacity only. Reduced motion and iOS web keep their existing no-animation rules. */
+.pack-tear-art {
+  position: relative;
+  display: block;
+  line-height: 0;
+}
+/* The glow is a still shadow behind the pack, not a filter on it (user, 2026-11-15: the tear lagged): a drop-shadow on the
+   element whose halves move is redrawn every frame of the tear, which weak GPUs and software rendering can't keep up with. */
+.pack-tear-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 0 22px 2px #ffe8a080;
+  pointer-events: none;
+}
+.opening .pack-tear-art::before {
+  animation: pack-tear-fade 0.2s forwards;
+}
+.opening .pack-tear-art .pack-tear-top,
+.opening .pack-tear-art .pack-tear-body {
+  will-change: transform, opacity;
+}
+.pack-open .pack-tear-art img {
+  filter: none;
+}
+.pack-tear-art .pack-tear-top {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 15%,
+    94% 17.5%,
+    88% 14.5%,
+    81% 17.8%,
+    74% 14.8%,
+    67% 17.6%,
+    60% 14.6%,
+    53% 17.9%,
+    46% 14.7%,
+    39% 17.7%,
+    32% 14.5%,
+    25% 17.6%,
+    18% 14.9%,
+    11% 17.8%,
+    5% 14.8%,
+    0 17%
+  );
+}
+.pack-tear-art .pack-tear-body {
+  clip-path: polygon(
+    0 17%,
+    5% 14.8%,
+    11% 17.8%,
+    18% 14.9%,
+    25% 17.6%,
+    32% 14.5%,
+    39% 17.7%,
+    46% 14.7%,
+    53% 17.9%,
+    60% 14.6%,
+    67% 17.6%,
+    74% 14.8%,
+    81% 17.8%,
+    88% 14.5%,
+    94% 17.5%,
+    100% 15%,
+    100% 100%,
+    0 100%
+  );
+}
+.pack-tear-seam {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 15.5%;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #fff6d0,
+    #ffd36b,
+    #fff6d0,
+    transparent
+  );
+  box-shadow: 0 0 14px 4px #ffd36baa;
+  opacity: 0;
+  transform: scaleX(0.2);
+  pointer-events: none;
+}
+.opening .pack-open {
+  animation: pack-tear-shake 0.14s ease-in-out 2;
+}
+.opening .pack-open strong {
+  animation: pack-tear-fade 0.2s forwards;
+}
+.opening .pack-tear-seam {
+  animation: pack-tear-seam 0.32s 0.2s ease-out forwards;
+}
+.opening .pack-tear-art .pack-tear-top {
+  animation: pack-tear-strip 0.45s 0.26s ease-out forwards;
+}
+.opening .pack-tear-art .pack-tear-body {
+  animation: pack-tear-drop 0.34s 0.42s ease-in forwards;
+}
+@keyframes pack-tear-shake {
+  25% {
+    transform: translateX(-3px) rotate(-1.5deg);
+  }
+  75% {
+    transform: translateX(3px) rotate(1.5deg);
+  }
+}
+@keyframes pack-tear-seam {
+  40% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  to {
+    opacity: 0;
+    transform: scaleX(1.1);
+  }
+}
+@keyframes pack-tear-strip {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(120px, -100px) rotate(26deg);
+    opacity: 0;
+  }
+}
+@keyframes pack-tear-drop {
+  to {
+    transform: translateY(40px) scale(0.96);
+    opacity: 0;
+  }
+}
+@keyframes pack-tear-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Hand cards you can pick right where they are (user, 2026-11-15), lit like selectable zones; picked ones rise. */
+.duel .hand button.selectable {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: -3px;
+  box-shadow:
+    0 0 14px var(--ui-accent),
+    inset 0 0 12px rgba(var(--ui-accent-rgb), 0.4);
+  cursor: pointer;
+}
+.duel .hand button.target-picked {
+  outline: 4px solid var(--ui-accent);
+  outline-offset: -4px;
+  box-shadow: 0 0 24px var(--ui-accent);
+  translate: 0 -10%;
+}
+.field-selection.field-hint .selection-status {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #d9e8ea;
+}
+
+/* Current LP and coins under the shadow relic heading (Discord, 2026-11-16). */
+.cursed-standing {
+  margin: 4px 0 0;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.3px;
+}
+.cloud-save-notice {
+  display: block;
+  max-width: min(560px, 92vw);
+  margin: 2px auto 4px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #3a1f12cc;
+  border: 1px solid transparent;
+  color: #ffffff;
+  text-align: center;
+}
+
+/* Inspection window: card-text links (dotted underline only) and Add/Remove deck buttons (2026-11-16). */
+.inspect-effect .card-link {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.inspect-effect .card-link:hover,
+.inspect-effect .card-link:focus-visible {
+  text-decoration-style: solid;
+}
+/* Add/remove under the card art (user, 2026-11-17): − in deck/owned +. The details column spans both rows beside it. */
+.inspect.has-deck-step {
+  grid-auto-flow: row dense;
+  grid-template-rows: auto 1fr;
+}
+.inspect.has-deck-step > .inspect-step + div {
+  grid-row: span 2;
+}
+/* minmax(auto,1fr), not min-content: the details column spans this row and scrolls, so its minimum is 0; min-content
+   grew the row to the whole card text, which pushed the art row to 0 px and stopped the text scrolling (Discord, Nov 19). */
+#modal.card-inspect-modal .inspect.has-deck-step {
+  grid-template-rows: minmax(0, max-content) minmax(auto, 1fr);
+}
+/* The spanning details column must not size the rows at all: its whole card text still went into row 1's max-content, so on
+   short or large-text windows the grid outgrew the window, the art fell below the clip and the text stopped scrolling
+   (Discord, magna98, 2026-11-20, Chrome PC). contain:size gives it no intrinsic height; it stretches over both rows and scrolls. */
+#modal.card-inspect-modal .inspect.has-deck-step > .inspect-step + div {
+  contain: size;
+  align-self: stretch;
+}
+/* The control fits the art column however narrow it gets (portrait phones give it ~66-90px; Discord, Nov 18: it spilled
+   over the card text), so nothing here has a fixed minimum width. */
+.inspect-step {
+  grid-column: 1;
+  align-self: start;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  max-width: 220px;
+  min-width: 0;
+}
+.inspect-step-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.inspect-step-row button {
+  min-width: 0;
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  font-size: clamp(15px, 4.5vw, 20px);
+  font-weight: 700;
+  line-height: 1;
+}
+.inspect-step .inspect-mark {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  color: #9fb4ba;
+  border-color: #9fb4ba;
+}
+.inspect-mark i {
+  font:
+    700 16px/1 Arial,
+    sans-serif;
+  font-style: normal;
+}
+.inspect-step .inspect-mark.yes {
+  color: #ffffff;
+  border-color: var(--ui-accent);
+  background: #3a2a07ee;
+  box-shadow: 0 0 8px rgba(var(--ui-accent-rgb), 0.33);
+}
+.inspect-step .inspect-mark.no {
+  color: #ff8a8a;
+  border-color: #ff6b6b;
+  background: #3a0b0bee;
+}
+.inspect-step b {
+  min-width: 0;
+  text-align: center;
+  font-size: clamp(12px, 3.6vw, 15px);
+  color: #ffffff;
+  white-space: nowrap;
+}
+/* Card marks in the solo deck editor (2026-11-16): round button top-left, below a MISPRINT banner; No greys the card. */
+.cardbtn .card-mark {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  z-index: 5;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font:
+    700 12px/1 Arial,
+    sans-serif;
+  font-style: normal;
+  background: #07171acc;
+  border: 1px solid #9fb4ba;
+  color: #9fb4ba;
+  box-shadow: 0 1px 4px #000b;
+  cursor: pointer;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+.cardbtn .card-mark.yes {
+  background: #3a2a07ee;
+  border-color: var(--ui-accent);
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(var(--ui-accent-rgb), 0.53);
+}
+.cardbtn .card-mark.no {
+  background: #3a0b0bee;
+  border-color: #ff6b6b;
+  color: #ff8a8a;
+}
+.cardbtn:has(.misprint) .card-mark {
+  top: 30px;
+}
+.cardbtn:has(.card-mark) .new-card-marker {
+  left: 30px;
+}
+.cardbtn.marked-no > img {
+  filter: grayscale(0.85) brightness(0.55);
+}
+.cardbtn.marked-no > span:not(.deck-card-stats):not(.stack-pips) {
+  opacity: 0.55;
+}

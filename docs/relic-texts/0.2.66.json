@@ -1,0 +1,1350 @@
+{
+ "relics": {
+  "absolute_random": [
+   "Absolute Random",
+   "After each victory, open a free Random Pack of 9 randomized cards. Randomized cards last for this run only."
+  ],
+  "all_for_one_terrorking": [
+   "All for One Terrorking",
+   "\"Terrorking Archfiend\" gains 500 ATK for each other \"Archfiend\" monster on the field."
+  ],
+  "almighty": [
+   "Almighty",
+   "The ATK/DEF of monsters you control cannot be reduced."
+  ],
+  "amazoness_hunters": [
+   "Amazoness Hunters",
+   "Your \"Amazoness\" monsters gain 200 ATK for each face-up matching monster on the field."
+  ],
+  "amazoness_standard": [
+   "Amazoness Standard",
+   "Every shop and reroll offers 1 additional random card from this pool: \"Amazoness\" cards and support."
+  ],
+  "anime_rule": [
+   "Anime Rule #1",
+   "You can Normal Summon monsters in face-up Defense Position."
+  ],
+  "ankh": [
+   "Diamond Ankh",
+   "When acquired, gain 2,000 LP. Increase your between-duel healing limit by 2,000 LP, including challenge-level and boss-victory healing limits."
+  ],
+  "arcane_resonance": [
+   "Arcane Resonance",
+   "Monsters you control gain 100 ATK for each face-up Spell/Trap on the field."
+  ],
+  "archfiend_contract": [
+   "Archfiend Contract",
+   "Adds 1 extra random \"Archfiend\" card to every shop and reroll."
+  ],
+  "armory_aid": [
+   "Armory Aid",
+   "Once per Duel, during either player's Standby Phase, if you have an Equip Spell in your Deck: Add 1 of them to your hand at random."
+  ],
+  "armory_crest": [
+   "Armory Crest",
+   "Equipped monsters you control gain 300 ATK."
+  ],
+  "attribute_dark": [
+   "Dark Transplant",
+   "Your monsters in your hand, Deck, GY, and on the field become DARK. With other Transplant relics, they have all of those Attributes."
+  ],
+  "attribute_earth": [
+   "Earth Transplant",
+   "Your monsters in your hand, Deck, GY, and on the field become EARTH. With other Transplant relics, they have all of those Attributes."
+  ],
+  "attribute_fire": [
+   "Fire Transplant",
+   "Your monsters in your hand, Deck, GY, and on the field become FIRE. With other Transplant relics, they have all of those Attributes."
+  ],
+  "attribute_light": [
+   "Light Transplant",
+   "Your monsters in your hand, Deck, GY, and on the field become LIGHT. With other Transplant relics, they have all of those Attributes."
+  ],
+  "attribute_water": [
+   "Water Transplant",
+   "Your monsters in your hand, Deck, GY, and on the field become WATER. With other Transplant relics, they have all of those Attributes."
+  ],
+  "attribute_wind": [
+   "Wind Transplant",
+   "Your monsters in your hand, Deck, GY, and on the field become WIND. With other Transplant relics, they have all of those Attributes."
+  ],
+  "bandage": [
+   "Red Medicine",
+   "After each victory, gain 200 LP for every 10 coins you held before the victory payout, up to your current healing limit."
+  ],
+  "bargain": [
+   "Merchant Sigil",
+   "Shop prices are reduced by 20%."
+  ],
+  "battle_proficiency": [
+   "Battle Proficiency",
+   "Increase battle damage your opponent takes by 50% (rounded down)."
+  ],
+  "bedrock": [
+   "Bedrock",
+   "Any battle damage your opponent takes from battles involving a Defense Position EARTH monster you control is doubled."
+  ],
+  "black_chaos_rite": [
+   "Black Chaos Rite",
+   "Once per Duel: You can Tribute 1 \"Dark Magician\" you control; Special Summon 1 \"Dark Magician of Chaos\" from your hand or Deck, ignoring its Summoning conditions."
+  ],
+  "blade": [
+   "Warrior Blade",
+   "Warrior and Beast-Warrior monsters you control gain 300 ATK."
+  ],
+  "blank_relic": [
+   "Blank Relic",
+   "After your next Duel, this relic becomes an Attribute Orb matching the most common Attribute among monsters in your Main and Extra Decks. If there are no monsters, or the most common Attribute has no matching Orb, it becomes \"Earth Orb\"."
+  ],
+  "blessing_of_mars": [
+   "Blessing of Mars",
+   "While \"The Sanctuary in the Sky\" is face-up on the field, \"The Agent\" monsters you control are unaffected by Spell and Trap Cards other than \"The Sanctuary in the Sky\"."
+  ],
+  "blue_eyes_radiance": [
+   "Blue-Eyes Radiance",
+   "Once per turn: You can send 3 \"Blue-Eyes White Dragon\" from your hand and/or field to the GY; Special Summon 1 \"Blue-Eyes Shining Dragon\" from your hand or Deck, ignoring its Summoning conditions. It is unaffected by other card effects until the end of your opponent's next turn."
+  ],
+  "bond_of_egypt": [
+   "Bond of Egypt",
+   "If you Normal or Tribute Summon a \"Sphinx\" monster: Add 1 \"Sphinx\" card, or 1 card that mentions \"Sphinx\" in its text, from your Deck to your hand."
+  ],
+  "bone": [
+   "Zombie Crystal",
+   "Zombie monsters you control gain 300 ATK."
+  ],
+  "booster_shelf": [
+   "Booster Box",
+   "Shops offer a fourth booster pack. Adds the extra pack immediately when purchased and on every shop visit and reroll."
+  ],
+  "boss_monster": [
+   "Boss Monster",
+   "Once per Duel, when your opponent activates a card or effect that targets a Level 7 or higher monster you control: Negate that effect, and if you do, destroy that card."
+  ],
+  "bounty_list": [
+   "Bounty List",
+   "Each Duel, receive a random bounty objective in the deck editor. Complete it to earn a random 50–120 coins."
+  ],
+  "broken_limiter": [
+   "Broken Limiter",
+   "There is no three-copy limit for cards in your Deck."
+  ],
+  "buckler": [
+   "Millennium Shield",
+   "Monsters you control gain 600 DEF."
+  ],
+  "burn_proficiency": [
+   "Burn Proficiency",
+   "Increase effect damage you inflict to your opponent by 50% (rounded down)."
+  ],
+  "carbon_copy": [
+   "Carbon Copy",
+   "Each card obtained from a booster pack or single-card purchase has a 15% chance to grant an extra copy."
+  ],
+  "card_picker": [
+   "Card Picker",
+   "When acquired, choose any card in the game and add it to your card pool. This relic is then consumed."
+  ],
+  "chalice": [
+   "Silver Chalice",
+   "After each victory, gain 600 LP. After-duel healing past your current healing limit, from any source, is not lost: every 100 LP over becomes 3 coins."
+  ],
+  "champion_trophy": [
+   "Champion Trophy",
+   "You can select a second shadow relic after each boss fight."
+  ],
+  "chitin_carapace": [
+   "Chitin Carapace",
+   "Insect monsters you control gain 800 DEF."
+  ],
+  "cold_blood": [
+   "Cold Blood",
+   "While a Field Spell is face-up on the field, Reptile monsters you control are also treated as each Type that Field Spell gives ATK/DEF to, and gain 300 ATK/DEF."
+  ],
+  "corpse_ritual": [
+   "Corpse Ritual",
+   "When you Ritual Summon, you can banish monsters from your GY as material instead of Tributing them from your hand or field."
+  ],
+  "counterweight": [
+   "Counterweight",
+   "Monsters you control gain 100 ATK for each Spell Counter on your field."
+  ],
+  "court_audience": [
+   "Court Audience",
+   "During your Main Phase, you can Normal Summon 1 \"Queen's Knight\", \"King's Knight\", or \"Jack's Knight\" in addition to your Normal Summon or Set. (You can only gain this effect once per turn.) Once per turn, \"Jack's Knight\" can be Normal Summoned without Tributing."
+  ],
+  "crump_card": [
+   "Crump Card",
+   "Each time a monster on the field is returned to its owner's hand, monsters you control gain 500 ATK/DEF."
+  ],
+  "cursed_anime_rule_2": [
+   "Anime Rule #2",
+   "Each time you destroy an opponent's monster by card effect, inflict damage to your opponent equal to half its ATK. Monsters you control cannot attack directly."
+  ],
+  "cursed_anime_rule_3": [
+   "Anime Rule #3",
+   "You can Normal Summon or Set Level 5 or higher monsters without Tributing. Monsters you control lose 1,000 ATK and DEF unless you control a face-up Field Spell."
+  ],
+  "cursed_ashen_nursery": [
+   "Ashen Nursery",
+   "Level 3 or lower monsters you control gain 700 ATK. Level 5 or higher monsters you control lose 700 ATK."
+  ],
+  "cursed_barbarians_rage": [
+   "Barbarian's Rage",
+   "Attack Position monsters your opponent controls must attack, if able. Attack Position monsters you control must also attack, if able."
+  ],
+  "cursed_berserkers_pact": [
+   "Berserker's Pact",
+   "Monsters you control can make 1 more attack during each Battle Phase than they otherwise could. You cannot Set monsters or Special Summon them in Defense Position. Monsters you control must attack, if able. You must conduct your Battle Phase, if able."
+  ],
+  "cursed_black_market_seal": [
+   "Black Market Seal",
+   "Single-card prices are reduced by 40%. Booster-pack prices are increased by 40%."
+  ],
+  "cursed_blind_fortune": [
+   "Blind Fortune",
+   "Earn 20 additional coins after each victory. You always go second."
+  ],
+  "cursed_blood_crown": [
+   "Blood Crown",
+   "Monsters you control gain 500 ATK. Once per turn, at the start of your End Phase, take 300 damage."
+  ],
+  "cursed_blood_toll": [
+   "Blood Toll",
+   "You pay with LP instead of coins: 10 LP for every coin a purchase or reroll costs, after discounts and refunds. You cannot pay if it would leave you below 1 LP."
+  ],
+  "cursed_brittle_armor": [
+   "Brittle Armor",
+   "Monsters you control gain 900 DEF, but lose 300 ATK."
+  ],
+  "cursed_collectors_burden": [
+   "Collector's Burden",
+   "After each victory, add 2 additional random cards from the defeated opponent's Deck to your card pool. Your Main Deck minimum is 10 cards higher."
+  ],
+  "cursed_commoners_chain": [
+   "Commoner's Chain",
+   "Normal Monsters you control gain 300 ATK/DEF. Effect Monsters you control lose 200 ATK/DEF."
+  ],
+  "cursed_conscription_drum": [
+   "Conscription Drum",
+   "You can Normal Summon or Set 1 additional monster each turn. Monsters you control cannot attack the turn they are Normal Summoned."
+  ],
+  "cursed_cracked_sword": [
+   "Cracked Sword",
+   "Monsters you control gain 300 ATK, but lose 1,000 DEF."
+  ],
+  "cursed_crowded_crypt": [
+   "Crowded Crypt",
+   "Monsters you control gain 75 ATK for each monster in your GY (max. 750). Your hand size limit is reduced by 4 (min. 0)."
+  ],
+  "cursed_cursed_refund": [
+   "Cursed Refund",
+   "After buying a booster pack, receive a refund of 20 coins (up to its price minus 1). Single-card prices are increased by 50%."
+  ],
+  "cursed_cursed_restock": [
+   "Cursed Restock",
+   "You get 2 free rerolls per shop. You can only buy 1 item from each shop stock: the first stock, and each new stock after a reroll."
+  ],
+  "cursed_defense_proficiency": [
+   "Defense Proficiency",
+   "Halve all damage you take (rounded down). Halve all battle damage your opponent takes (rounded down)."
+  ],
+  "cursed_duelists_wager": [
+   "Duelist's Wager",
+   "Increase battle damage either player takes by 50% (rounded down)."
+  ],
+  "cursed_empty_hand_pact": [
+   "Empty-Hand Pact",
+   "While your hand is empty, monsters you control gain 1,000 ATK. Your hand size limit is reduced by 2 (min. 0)."
+  ],
+  "cursed_fusion_fever": [
+   "Fusion Fever",
+   "Fusion Monsters you control gain 1,000 ATK and inflict piercing battle damage. You cannot Tribute Summon or Tribute Set monsters."
+  ],
+  "cursed_giants_oath": [
+   "Giant's Oath",
+   "Level 5 or higher monsters you control gain 800 ATK. Level 4 or lower monsters you control lose 300 ATK."
+  ],
+  "cursed_glass_treasury": [
+   "Glass Treasury",
+   "Earn 25% more victory coins (rounded down). You cannot recover LP between Duels."
+  ],
+  "cursed_golden_grave": [
+   "Golden Grave",
+   "After each victory, earn 6 additional coins for each monster in your GY. Monsters you control lose 400 DEF."
+  ],
+  "cursed_graceful_skull_dice": [
+   "Graceful & Skull Dice",
+   "The first time you roll a die each turn: Gain LP equal to the result x100. Your face-up monsters lose ATK equal to the result x100 until the end of this turn."
+  ],
+  "cursed_heartstrings": [
+   "Heartstrings",
+   "Each time you gain LP, monsters you control gain ATK/DEF equal to half the LP you gained. Each time you lose LP, monsters you control lose ATK/DEF equal to half the LP you lost. At the start of your End Phase, take 500 damage."
+  ],
+  "cursed_hollow_chalice": [
+   "Hollow Chalice",
+   "Once per turn, at the start of your Standby Phase, gain 600 LP. Increase all damage you receive by 50% (rounded down)."
+  ],
+  "cursed_iron_silence": [
+   "Iron Silence",
+   "Monsters you control gain 600 ATK/DEF, but their effects are negated. Negate all your monsters' activated effects everywhere."
+  ],
+  "cursed_jesters_coin": [
+   "Jester's Coin",
+   "At the start of your Standby Phase, toss a coin. Heads: Monsters you control gain 300 ATK/DEF until your next Standby Phase. Tails: They lose 300 ATK/DEF until then."
+  ],
+  "cursed_loaded_purse": [
+   "Loaded Purse",
+   "Earn 60 additional coins after each victory. Your opponent starts each Duel with 4,000 additional LP."
+  ],
+  "cursed_mulligans_offer": [
+   "Mulligan's Offer",
+   "Once per Duel, at the start of your first Standby Phase: You can return any number of cards from your hand to the Deck, shuffle it, then draw that many cards. You cannot add cards from your Deck to your hand except by drawing them."
+  ],
+  "cursed_narrow_gate": [
+   "Narrow Gate",
+   "Neither player can use the leftmost or rightmost Main Monster Zone or Spell & Trap Zone. Field Zones are unaffected."
+  ],
+  "cursed_nocturnal_guard": [
+   "Nocturnal Guard",
+   "During your opponent's turn, monsters you control gain 600 DEF. During your turn, monsters you control lose 300 ATK."
+  ],
+  "cursed_ominous_clock": [
+   "Ominous Clock",
+   "At the start of your opponent's Standby Phase, inflict 600 damage to them. Every 10 turns, across all your Duels, this drops by 100. Below 0, it heals them instead."
+  ],
+  "cursed_poison_of_the_old_man": [
+   "Poison of the Old Man",
+   "Once per turn, during your End Phase: Toss a coin. Heads: Gain 500 LP. Tails: Lose 500 LP."
+  ],
+  "cursed_premature_triumph": [
+   "Premature Triumph",
+   "You always go first. Your opening hand contains 1 fewer card (min. 0)."
+  ],
+  "cursed_reckless_spear": [
+   "Reckless Spear",
+   "Monsters you control can attack directly. They lose 700 ATK."
+  ],
+  "cursed_reversed_remedy": [
+   "Reversed Remedy",
+   "Each time either player would take effect damage or pay LP, they gain that much LP instead. Each time either player would gain LP during a Duel, they take that much damage instead."
+  ],
+  "cursed_ritual_scar": [
+   "Ritual Scar",
+   "Monsters you control lose 300 ATK. They gain 100 ATK for each time you Ritual Summon a monster after getting this relic, across all Duels."
+  ],
+  "cursed_rusted_compass": [
+   "Rusted Compass",
+   "Each shop offers 2 additional regular relics. All shop prices are increased by 15%."
+  ],
+  "cursed_sands_of_time": [
+   "Sands of Time",
+   "At the start of your opponent's End Phase, they send the top 2 cards of their Deck to the GY. At the start of your End Phase, send the top 2 cards of your Deck to the GY."
+  ],
+  "cursed_scorched_clock": [
+   "Scorched Clock",
+   "Once per turn, at the start of your Standby Phase, inflict 400 damage to your opponent. Once per turn, at the start of your End Phase, take 300 damage."
+  ],
+  "cursed_scorching_strikes": [
+   "Scorching Strikes",
+   "Battle damage your opponent would take is inflicted as effect damage instead. Halve that damage (rounded down). Effects that change damage into LP gain do not apply to that damage."
+  ],
+  "cursed_set_it_up": [
+   "Set It Up",
+   "When you gain this relic, choose 1 card in your Deck. Once per Duel, during either player's Standby Phase, if you have that card in your Deck: Add it to your hand. Your starting hand is 3 cards smaller."
+  ],
+  "cursed_shield_bash": [
+   "Shield Bash",
+   "Defense Position monsters you control can attack, using their DEF for damage calculation. Attack Position monsters you control cannot attack."
+  ],
+  "cursed_singleton_pact": [
+   "Singleton Pact",
+   "Your Main Deck minimum is always 20 cards. Your Deck can contain only 1 copy of each card."
+  ],
+  "cursed_solitary_tyrant": [
+   "Solitary Tyrant",
+   "While you control exactly 1 monster, it gains 600 ATK. While you control 2 or more monsters, they lose 400 ATK."
+  ],
+  "cursed_speed_duelist": [
+   "Speed Duelist",
+   "If you win a Duel by turn 8, double that Duel's victory coins. If you win a Duel after turn 12, halve that Duel's victory coins."
+  ],
+  "cursed_spell_sanctuary": [
+   "Spell Sanctuary",
+   "You can activate Spell Cards during your opponent's turn. You cannot activate Spell Cards unless they are Set first. You cannot activate a Set Spell Card the turn it was Set."
+  ],
+  "cursed_starving_library": [
+   "Starving Library",
+   "Draw 1 additional card for your normal draw during your Draw Phase. Your hand size limit is 3."
+  ],
+  "cursed_trapbound_idol": [
+   "Trapbound Idol",
+   "Your Trap Monsters cannot be destroyed by battle. You pay 300 LP to activate each Spell Card."
+  ],
+  "cursed_vampiric_contact": [
+   "Vampiric Contact",
+   "Each time you destroy a monster by battle, gain 500 LP. Each time a monster you control is destroyed by battle, you lose LP equal to its ATK."
+  ],
+  "cursed_warriors_vow": [
+   "Warrior's Vow",
+   "Monsters you control gain 200 ATK. You cannot manually change your monsters from Attack Position to Defense Position."
+  ],
+  "cursed_wounded_merchant": [
+   "Wounded Merchant",
+   "Shop prices are reduced by 50%. You start each Duel with 1,000 fewer LP (min. 1)."
+  ],
+  "cursed_zombies_bargain": [
+   "Zombie's Bargain",
+   "Monsters you control gain 800 ATK. You cannot gain LP."
+  ],
+  "cyber_jar": [
+   "Cyber Jar",
+   "Gain 1 free opponent reveal per encounter and 1 free boss reroll per boss encounter."
+  ],
+  "dark": [
+   "Dark Orb",
+   "DARK monsters you control gain 200 ATK/DEF."
+  ],
+  "dark_lotus": [
+   "Dark Lotus",
+   "Once per Duel, at the start of your first Standby Phase: You can Special Summon 1 monster from your Deck or Extra Deck, ignoring its Summoning conditions."
+  ],
+  "dark_scorpion_squad": [
+   "Dark Scorpion Squad",
+   "Your \"Dark Scorpion\" monsters and \"Don Zaloog\" gain 200 ATK for each face-up matching monster on the field and each matching monster in your GY."
+  ],
+  "deck_spyglass": [
+   "Deck Spyglass",
+   "Reveals opponent portraits and lets you view their Decks on the opponent-selection screen."
+  ],
+  "deck_thinning": [
+   "Deck Thinning",
+   "Your Main Deck minimum is 10 cards lower (min. 20)."
+  ],
+  "deep_pockets": [
+   "Deep Pockets",
+   "Your hand size limit is increased by 3."
+  ],
+  "demonic_pact": [
+   "Demonic Pact",
+   "Recover half the LP cost each time you pay it for an \"Archfiend\" card. If \"Pandemonium\" prevents an \"Archfiend\" monster's Standby Phase cost, recover half of the prevented amount."
+  ],
+  "desert_sunlight": [
+   "Desert Sunlight",
+   "Once per turn, during your Standby Phase, if you control a face-up Divine-Beast monster: Gain 1,000 LP for each face-up Divine-Beast monster you control."
+  ],
+  "desperate": [
+   "Underdog's Emblem",
+   "While your LP are lower than your opponent's and you control fewer monsters than they do, monsters you control gain 900 ATK."
+  ],
+  "destiny_hourglass": [
+   "Destiny Hourglass",
+   "Every shop and reroll offers 1 additional random card from this pool: \"Destiny Board\", \"Spirit Message\" cards, or \"Final Countdown\". When acquired, add 1 random card from this pool to your card pool. \"Destiny Board\" and \"Spirit Message\" cards your card pool is missing come first."
+  ],
+  "dice_jar": [
+   "Dice Jar",
+   "Gain 1 free reroll in each shop and 1 additional reroll for each shadow relic choice."
+  ],
+  "dimensional_rift": [
+   "Dimensional Rift",
+   "All cards that would be sent to the GY are banished instead. This relic appears less often than other relics."
+  ],
+  "disturbed_sleep": [
+   "Disturbed Sleep",
+   "During each player's End Phase, flip all face-down Defense Position monsters to face-up Attack Position."
+  ],
+  "divine_knowledge": [
+   "The Divine Knowledge from Agents",
+   "Once per turn, when you Normal or Special Summon a \"The Agent\" monster: You can add 1 \"The Sanctuary in the Sky\", or 1 \"The Agent\" monster with a different name, from your Deck to your hand."
+  ],
+  "divine_might": [
+   "Divine Might",
+   "Divine-Beast monsters you control gain 1,000 ATK."
+  ],
+  "dna_rewrite": [
+   "DNA Rewrite",
+   "When acquired, choose a monster Type. All your monsters become that Type, including future cards and Extra Deck monsters."
+  ],
+  "dragon": [
+   "Dragon Crest",
+   "Dragon monsters you control gain 400 ATK/DEF."
+  ],
+  "dragon_blood_fusion": [
+   "Dragon Blood Fusion",
+   "Once per turn: You can banish 1 \"Blue-Eyes\" or \"Red-Eyes\" monster you control; Special Summon 1 Fusion Monster from your Extra Deck that lists the banished monster as Fusion Material, ignoring its Summoning conditions."
+  ],
+  "dragon_lords_decree": [
+   "Dragon Lord's Decree",
+   "Once per Duel: You can discard 2 Dragon monsters; Special Summon 1 Level 7 or higher Dragon monster from your hand."
+  ],
+  "dragon_triumph": [
+   "Dragon's Claws",
+   "Each time a Dragon monster you control destroys an opponent's monster by battle, inflict 500 damage to your opponent."
+  ],
+  "duelist_catalogue": [
+   "Duelist's Catalogue",
+   "Character draft packs can appear in the random booster slots on shop visits and rerolls."
+  ],
+  "earth": [
+   "Earth Orb",
+   "EARTH monsters you control gain 200 ATK/DEF."
+  ],
+  "echo_glass": [
+   "Echo Glass",
+   "Once per Duel, the first time your opponent Normal, Flip, or Special Summons a face-up Level 4 or lower monster, add a copy of 1 such monster to your hand."
+  ],
+  "eclipse": [
+   "Eclipse Locket",
+   "While you have both a LIGHT and a DARK monster in your GY, monsters you control gain 350 ATK/DEF."
+  ],
+  "ember": [
+   "Ember Orb",
+   "FIRE monsters you control gain 200 ATK/DEF."
+  ],
+  "epitaph": [
+   "Commoner's Epitaph",
+   "Monsters you control gain 75 ATK for each Normal Monster in your GY (max. 600)."
+  ],
+  "evolution_tablet": [
+   "Evolution Tablet",
+   "Every shop and reroll offers 1 additional random card from this pool: \"LV\" monsters and dedicated support."
+  ],
+  "exile_standard": [
+   "Exile Standard",
+   "Monsters you control gain 50 ATK for each banished monster belonging to either player."
+  ],
+  "eye": [
+   "Millennium Eye",
+   "Your opening hand contains 1 additional card."
+  ],
+  "fang": [
+   "Beast Fang",
+   "Beast and Beast-Warrior monsters you control gain 300 ATK."
+  ],
+  "faulty_printer": [
+   "Faulty Printer",
+   "Each monster purchased as a single or pulled from a purchased booster has a 20% chance to become a misprint. A misprint changes that copy's original ATK and DEF independently by a random amount from -1,000 to +1,000 (min. 0) and gives it a random Type and Attribute. Free Random Packs count too."
+  ],
+  "feral_instinct": [
+   "Feral Instinct",
+   "If a Beast, Beast-Warrior, or Winged Beast monster you control attacks a Defense Position monster, inflict piercing battle damage to your opponent. Those monsters gain 300 ATK during your Battle Phase only."
+  ],
+  "field_amplifier": [
+   "Field Amplifier",
+   "Double ATK/DEF increases applied by the effects of face-up Field Spells you control. ATK/DEF decreases are unchanged."
+  ],
+  "field_of_attraction": [
+   "Field of Attraction",
+   "Each time you Normal Summon a \"Magnet Warrior\" monster, add 1 \"Magnet Warrior\" monster with a different name, or 1 \"Valkyrion the Magna Warrior\", from your Deck to your hand."
+  ],
+  "final_hour": [
+   "Final Hour",
+   "When acquired, add 1 \"Final Countdown\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Final Countdown\" in your Deck: Add it to your hand."
+  ],
+  "fire_extinguisher": [
+   "Fire Extinguisher",
+   "Once per turn, negate the first effect damage you would take from a card. LP costs and relics are not affected."
+  ],
+  "flame": [
+   "Eternal Flame",
+   "Once per turn, at the start of your End Phase, inflict 200 damage to your opponent."
+  ],
+  "fossil": [
+   "Scales and Claws",
+   "Dinosaur and Reptile monsters you control gain 300 ATK."
+  ],
+  "funeral_pyre": [
+   "Funeral Pyre",
+   "Each time a FIRE monster you control is destroyed and sent to your GY: Inflict 600 damage to your opponent."
+  ],
+  "fusion_chamber": [
+   "Fusion Chamber",
+   "Every shop and reroll offers 1 additional random card from this pool: Fusion support cards, and Fusion Monsters you own at least 1 Fusion Material for."
+  ],
+  "fusion_rescue": [
+   "Fusion Rescue",
+   "Once per turn, when a Fusion Monster you control is destroyed and sent to the GY: Target the monsters in your GY and/or banishment that were used as Fusion Material for its Fusion Summon; add them to your hand."
+  ],
+  "fusion_time": [
+   "Fusion Time",
+   "Fusion Summon Fusion Monsters from your Extra Deck using Fusion Materials from your field, without \"Polymerization\"."
+  ],
+  "gadget_call": [
+   "Gadget Call",
+   "Once per turn, when a \"Gadget\" monster's effect would add another \"Gadget\" monster to your hand, Special Summon it instead, if you can."
+  ],
+  "gadget_stronghold": [
+   "Gadget Stronghold",
+   "When acquired, add 1 \"Stronghold the Moving Fortress\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Stronghold the Moving Fortress\" in your Deck: Add it to your hand."
+  ],
+  "gale": [
+   "Gale Orb",
+   "WIND monsters you control gain 200 ATK/DEF."
+  ],
+  "gate_calling": [
+   "Gate Calling",
+   "Once per turn, when you Tribute Summon or Special Summon \"Sanga of the Thunder\", \"Kazejin\", or \"Suijin\": You can Special Summon 1 of the other 2 from your hand."
+  ],
+  "gear": [
+   "Ancient Gear",
+   "Machine monsters you control gain 300 ATK."
+  ],
+  "ghost_destruction": [
+   "Ghost Destruction",
+   "If a monster you control inflicts battle damage to your opponent: You can target 1 monster in your or your opponent's GY; banish it."
+  ],
+  "glass_shard": [
+   "Glass Shard",
+   "Your starting LP become 2,000 in each Duel, before boss LP penalties. Triple your victory coin rewards."
+  ],
+  "golden_sleeve": [
+   "Golden Card Sleeve",
+   "Designate 1 card in the deck editor. If you win a Duel, earn 10 additional coins for each time you Summoned, Set, or activated a card with that name during that Duel."
+  ],
+  "good_spirits": [
+   "Good Spirits",
+   "Spirit monsters you control do not have to return to the hand during the End Phase. You choose for each one."
+  ],
+  "grave_lantern": [
+   "Grave Lantern",
+   "Monsters you control gain 100 DEF for each monster in your GY (max. 800)."
+  ],
+  "gravekeepers_union": [
+   "Gravekeeper's Union",
+   "Your \"Gravekeeper's\" monsters gain 200 ATK for each face-up matching monster on the field."
+  ],
+  "guardian_arsenal": [
+   "Guardian Arsenal",
+   "Every shop and reroll offers 1 additional random card from this pool: \"Guardian\" monsters and their dedicated equipment. When acquired, add 1 random card from this pool to your card pool."
+  ],
+  "guardians_call": [
+   "Guardian's Call",
+   "Once per turn, you can Special Summon a \"Guardian\" monster from your hand while you control a face-up Equip Spell that lists its name."
+  ],
+  "halo": [
+   "Silver Halo",
+   "Fairy monsters you control gain 300 ATK."
+  ],
+  "harpie_feather": [
+   "Harpie Feather",
+   "Every shop and reroll offers 1 additional random card from this pool: \"Harpie\" cards and support."
+  ],
+  "harpies_call": [
+   "Harpie's Call",
+   "Once per Duel, during either player's Standby Phase, if you have \"Harpie Lady\" in your Deck: Add up to 3 of them to your hand at random."
+  ],
+  "harpies_of_a_feather": [
+   "Harpies of a Feather",
+   "Your \"Harpie\" monsters gain 200 ATK for each face-up matching monster on the field."
+  ],
+  "healing_echo": [
+   "Healing Echo",
+   "Each time you gain LP by an effect other than \"Healing Echo\", gain 200 additional LP."
+  ],
+  "herald_of_heaven": [
+   "Herald of Heaven",
+   "Once per Duel, while \"The Sanctuary in the Sky\" is face-up on the field: You can Tribute 1 Fairy monster; Special Summon 1 Level 7 or higher Fairy monster from your hand or Deck, ignoring its Summoning conditions."
+  ],
+  "hive": [
+   "Wildwood Charm",
+   "Insect and Plant monsters you control gain 300 ATK."
+  ],
+  "horn": [
+   "Fiend Horn",
+   "Fiend monsters you control gain 300 ATK."
+  ],
+  "hot_deck": [
+   "Hot Deck",
+   "Each time your opponent draws 1 or more cards, they also send that many cards from the top of their Deck to the GY."
+  ],
+  "illusionary_tribute": [
+   "Illusionary Tribute",
+   "Once per Duel, you can Tribute Spells and Traps you control for a Tribute Summon in place of monsters."
+  ],
+  "infernal_recruiter": [
+   "Infernal Recruiter",
+   "Once per Duel, if a Fiend monster you control is destroyed and sent to your GY: You can add 1 Fiend monster with 1,500 or less ATK from your Deck to your hand."
+  ],
+  "infernal_tithe": [
+   "Infernal Tithe",
+   "Each time you pay LP or take effect damage, Fiend monsters you control gain 400 ATK until the end of this turn."
+  ],
+  "inherited_blade": [
+   "Inherited Blade",
+   "Once per turn, if a monster you control that is equipped with an Equip Spell is destroyed: You can equip that Equip Spell from your GY to another face-up monster you control."
+  ],
+  "inkwell": [
+   "Bottomless Draw",
+   "Once per turn, at the start of your End Phase, if you have no cards in your hand, draw 1 card."
+  ],
+  "interest": [
+   "Golden Scale",
+   "After each victory, earn additional coins equal to 30% of your held coins, rounded down."
+  ],
+  "jar_of_echoes": [
+   "Jar of Echoes",
+   "Once per turn, during your Standby Phase, change 1 face-up monster you control to face-down Defense Position."
+  ],
+  "jin_trio": [
+   "Jin Trio",
+   "Your \"Sanga of the Thunder\", \"Kazejin\", and \"Suijin\" gain these effects, depending on how many of them you control.\n● 1 or more: When this card attacks an opponent's monster, that monster's ATK becomes 0 in the Damage Step, until the End Phase.\n● 2 or more: Once per turn, during your opponent's turn, when your opponent activates a Trap Card or monster effect: You can negate the activation, and if you do, destroy that card.\n● 3: Once per turn, you can Special Summon \"Gate Guardian\" from your Deck, ignoring its Summoning conditions."
+  ],
+  "kindred_bond": [
+   "Kindred Bond",
+   "Monsters you control gain 100 ATK/DEF for each other face-up monster you control with the same Type."
+  ],
+  "last_word": [
+   "Last Word",
+   "While you have no cards in your hand, monsters you control gain 700 ATK."
+  ],
+  "legendary_shackles": [
+   "Legendary Shackles",
+   "Adds 1 extra random Exodia piece you do not own yet to every shop and reroll. Once you own all five, it adds a random Exodia support card instead."
+  ],
+  "lets_go_gambling": [
+   "Let's Go Gambling",
+   "Once per turn, retry a coin toss or dice roll."
+  ],
+  "level_one": [
+   "Level One",
+   "Once per Duel, during either player's Standby Phase, if you have a Level 1–4 \"LV\" monster in your Deck: Add 1 of them to your hand at random."
+  ],
+  "level_up_relic": [
+   "LEVEL UP",
+   "When acquired, add 1 \"Level Up!\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Level Up!\" in your Deck: Add it to your hand."
+  ],
+  "light": [
+   "Light Orb",
+   "LIGHT monsters you control gain 200 ATK/DEF."
+  ],
+  "loyalty": [
+   "Loyalty",
+   "Your opponent cannot take control of monsters you control."
+  ],
+  "machine_duplication": [
+   "Machine Duplication",
+   "Once per turn, during your End Phase: You can target 1 Machine monster you control; Special Summon 1 \"Clone Token\" in Attack Position with half that monster's ATK and DEF (rounded down)."
+  ],
+  "machine_foundry": [
+   "Fusion Dividend",
+   "Earn 30 coins each time you Fusion Summon. Coins are collected after the Duel."
+  ],
+  "mage": [
+   "Magician Staff",
+   "Spellcaster and \"Dark Magician\" monsters you control gain 300 ATK. \"Dark Magician\" monsters you control gain 300 more ATK."
+  ],
+  "magic_mirror": [
+   "Magic Mirror",
+   "At the start of each Duel, copy the effects of 1 random other relic you own, except \"Blank Relic\". Keep those effects until the next Duel starts."
+  ],
+  "magicians_bond": [
+   "Magician's Bond",
+   "Once per turn, if you Normal or Special Summon a \"Dark Magician\" monster: You can add 1 \"Dark Magician\" monster or card that mentions it in its card text from your Deck to your hand."
+  ],
+  "map": [
+   "Treasure Map",
+   "Shops offer 1 additional relic."
+  ],
+  "master_and_apprentice": [
+   "Master and Apprentice",
+   "Once per turn, if a \"Dark Magician\" monster you control is destroyed: You can Special Summon 1 \"Dark Magician\" monster from your hand, ignoring its Summoning conditions."
+  ],
+  "menagerie": [
+   "Prismatic Menagerie",
+   "Monsters you control gain 100 ATK for each different Type among face-up monsters you control (max. 500)."
+  ],
+  "metal_coating": [
+   "Metal Coating",
+   "When acquired, add 1 \"Metalmorph\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Metalmorph\" in your Deck: Add it to your hand."
+  ],
+  "mimicry": [
+   "Mimicry",
+   "Reptile monsters you control gain this effect.\n● Once per turn: You can target this card and 1 monster in either GY; until the end of this turn, this card's name and original ATK/DEF become the same as that monster's."
+  ],
+  "mind_reader": [
+   "Mind Reader",
+   "Once per turn, at the start of your Standby Phase, look at 1 Set card your opponent controls. It stays Set."
+  ],
+  "morphing_jar_2": [
+   "Morphing Jar #2",
+   "Shop rerolls restock your character booster pack, allowing you to buy it again."
+  ],
+  "moth_brood": [
+   "Moth Brood",
+   "Once per turn, during your Standby Phase, if you control a face-up Insect monster: Special Summon 1 \"Moth Token\" with the same Level and Type as the face-up Insect monster you control with the highest ATK, and half its ATK/DEF."
+  ],
+  "name_changer": [
+   "Name Changer",
+   "When acquired, choose an archetype. Monsters in your hand, Deck, GY, and on the field are also treated as that archetype. Choosing Toon also makes them Toon monsters."
+  ],
+  "necrovalley_tablet": [
+   "Necrovalley Tablet",
+   "Every shop and reroll offers 1 additional random card from this pool: \"Gravekeeper's\" cards and \"Necrovalley\" support."
+  ],
+  "ninja_scroll": [
+   "Ninja Scroll",
+   "Every shop and reroll offers 1 additional random card from this pool: \"Ninja\" monsters and \"Ninjitsu Art\" support. When acquired, add 1 random card from this pool to your card pool."
+  ],
+  "no_pain_no_gain": [
+   "No Pain No Gain",
+   "Earn 5 coins every time you lose LP, paid after each victory."
+  ],
+  "normal": [
+   "Normal Power",
+   "Normal Monsters you control gain 400 ATK."
+  ],
+  "normal_barrier": [
+   "Normal Barrier",
+   "Normal Monsters you control are unaffected by your opponent's Spell Cards."
+  ],
+  "ocean_relic": [
+   "Ocean Relic",
+   "Every shop and reroll offers 1 additional random card from this pool: \"Umi\" cards and dedicated support."
+  ],
+  "ojama_gang": [
+   "Ojama Gang",
+   "\"Ojama\" monsters gain 1,000 ATK for each face-up \"Ojama\" monster on the field."
+  ],
+  "omni_banishment": [
+   "Omni Banishment",
+   "Once per turn, during your Standby Phase: You can banish 1 card from your Deck."
+  ],
+  "overcharge": [
+   "Overcharge",
+   "Thunder monsters you control gain 200 ATK for each other face-up Thunder monster you control."
+  ],
+  "overkill_bounty": [
+   "Overkill Bounty",
+   "If you win the Duel, earn 20 additional coins for each 1,000 damage the final blow dealt beyond your opponent's remaining LP."
+  ],
+  "parasite_infestation": [
+   "Parasite Infestation",
+   "At the start of each Duel, shuffle 1 \"Parasite Paracide\" from outside the Duel into your opponent's Deck face-up."
+  ],
+  "parting_gift": [
+   "Parting Gift",
+   "Once per turn, when a monster you own is sent to your GY by an opponent's card effect: Draw 1 card."
+  ],
+  "patient_guardian": [
+   "Patient Guardian",
+   "Once per turn, at the start of your Standby Phase, if you control no Attack Position monsters, gain 300 LP."
+  ],
+  "pendulum": [
+   "Sun and Moon Dial",
+   "During your turn, monsters you control gain 200 ATK. During your opponent's turn, monsters you control gain 200 DEF."
+  ],
+  "phoenix_debt": [
+   "Phoenix IOU",
+   "If you win a Duel with less than 2,000 LP, earn 40 additional coins. Check your LP before post-duel healing."
+  ],
+  "phoenix_rebirth": [
+   "Phoenix Feather",
+   "Once per Duel, if your LP become 0, your LP become 1,000 instead and you do not lose the Duel for having 0 LP. After this effect is applied, this relic is consumed."
+  ],
+  "photosynthesis": [
+   "Photosynthesis",
+   "Once per turn, during your Standby Phase: Gain 300 LP for each face-up Plant monster you control."
+  ],
+  "pierce": [
+   "Lancer Spear",
+   "If a monster you control attacks a Defense Position monster, inflict piercing battle damage."
+  ],
+  "pollinator": [
+   "Pollinator",
+   "Once per turn, during your End Phase, if you control a face-up Plant monster: Special Summon 1 \"Moth Token\" (Insect/EARTH/Level 1/ATK 300/DEF 300) in Defense Position."
+  ],
+  "prism": [
+   "Life Shield",
+   "Each time you would take effect damage, reduce that damage by 400 (min. 0)."
+  ],
+  "prospector_lens": [
+   "Prospector's Lens",
+   "Each shop visit and reroll offers 1 additional ultra rare card in the general stock."
+  ],
+  "protect_the_weak": [
+   "Protect the Weak",
+   "While you control 2 or more monsters, your face-up monster with the lowest ATK cannot be attacked."
+  ],
+  "protection_charm": [
+   "Protection Charm",
+   "If curses are active, 1 random curse is disabled until the end of the Duel. \"Relic Seal\" stops this."
+  ],
+  "pure_chaos": [
+   "Pure Chaos",
+   "Randomly generates an effect that works with your current Deck. The effect of this relic changes after every Duel."
+  ],
+  "pyramid_of_lightning": [
+   "Pyramid of Lightning",
+   "Once per Duel, during either player's Standby Phase, if you have \"Pyramid of Light\" in your Deck: Place it face-up in your Spell & Trap Zone."
+  ],
+  "quiet_library": [
+   "Quiet Library",
+   "Once per turn, at the start of your End Phase, if you did not declare an attack this turn, gain 250 LP."
+  ],
+  "razor": [
+   "Razor Ledger",
+   "If you win a Duel while your Main Deck has exactly this run's current minimum number of cards, earn 30 additional coins."
+  ],
+  "receipt": [
+   "Golden Receipt",
+   "After buying a booster pack, receive a refund of 12 coins (up to the price paid minus 1)."
+  ],
+  "relic_picker": [
+   "Relic Picker",
+   "When acquired, choose 1 of 3 random regular relics you do not own and gain it (1 reroll). This relic is then consumed."
+  ],
+  "restless_dead": [
+   "Restless Dead",
+   "Once per turn, at the start of your opponent's Standby Phase, if you control no monsters, Special Summon 1 random Zombie monster from your GY in Defense Position."
+  ],
+  "restless_stone": [
+   "Restless Stone",
+   "Once per turn, a Rock monster you control can change its battle position the turn it was Summoned or Set."
+  ],
+  "resupply": [
+   "Resupply",
+   "Your shop's boosted single-card category stays when you reroll the shop, instead of becoming general stock."
+  ],
+  "returning_tide": [
+   "Returning Tide",
+   "Once per turn, at the start of your Standby Phase, return 1 Spell/Trap on the field to the hand."
+  ],
+  "ring_of_defense": [
+   "Ring of Defense",
+   "After each Duel, recover the LP you lost to your own card effects and costs during it (up to your LP limit)."
+  ],
+  "riptide": [
+   "Riptide",
+   "Once per Duel, if a WATER monster you control is destroyed by battle: Return the monster that destroyed it to the hand."
+  ],
+  "ritual_archive": [
+   "Ritual Archive",
+   "Ritual Spell Cards you activate can Ritual Summon their Ritual Monster from your Deck, as well as from your hand."
+  ],
+  "ritual_dagger": [
+   "Ritual Dagger",
+   "Every shop and reroll offers 1 additional random card from this pool: Ritual Monsters and Ritual Spells."
+  ],
+  "ritual_incense": [
+   "Ritual Incense",
+   "Each time you Ritual Summon, draw 1 card."
+  ],
+  "ritual_vestment": [
+   "Ritual Vestment",
+   "Ritual Monsters you control gain 300 ATK/DEF."
+  ],
+  "rulebook": [
+   "Broke Man's Rulebook",
+   "Both players start each Duel with 1 card in their hand, regardless of other opening-hand bonuses."
+  ],
+  "sacrifice_the_weak": [
+   "Sacrifice the Weak",
+   "While you control 2 or more monsters, your face-up monster with the highest ATK cannot be attacked."
+  ],
+  "sanctuary_hymn": [
+   "Sanctuary Hymn",
+   "While \"The Sanctuary in the Sky\" is face-up on the field, each time you gain LP by the effect of a Fairy monster, inflict damage to your opponent equal to the LP you gained."
+  ],
+  "satchel": [
+   "Travel Satchel",
+   "After each victory, add 1 additional random card from your opponent's Duel decklist to your card pool. Dueling Engine gains 1 additional Deck choice instead. Does not apply to Copycat."
+  ],
+  "scarab": [
+   "Jade Pendant",
+   "After each victory, gain 1,000 LP before entering the shop, up to your current healing limit."
+  ],
+  "scorpion_emblem": [
+   "Scorpion Emblem",
+   "Every shop and reroll offers 1 additional random card from this pool: \"Dark Scorpion\" cards and \"Don Zaloog\". When acquired, add 1 random card from this pool to your card pool."
+  ],
+  "seal": [
+   "Broken Seal",
+   "Your opponent starts each Duel with 2,000 fewer LP. Apply this reduction after challenge-level starting LP rules (minimum 1 LP)."
+  ],
+  "seal_of_the_sun": [
+   "Seal of the Sun",
+   "Each time a Divine-Beast monster is Summoned to your field, it cannot be destroyed by card effects until the end of your next Standby Phase."
+  ],
+  "sealed_fate": [
+   "Sealed Fate",
+   "\"Destiny Board\" and \"Spirit Message\" cards you control cannot be targeted by card effects."
+  ],
+  "second_wind": [
+   "Second Wind",
+   "Once per Duel, at the start of your End Phase, if your hand is empty, draw 2 cards."
+  ],
+  "shadow_of_anubis": [
+   "Shadow of Anubis",
+   "While you control \"Andro Sphinx\" or \"Sphinx Teleia\", \"Sphinx\" monsters in your hand become Level 4."
+  ],
+  "shell": [
+   "Shell Spikes",
+   "Aqua, Fish, and Sea Serpent monsters you control gain 300 ATK."
+  ],
+  "silent_rite": [
+   "Silent Rite",
+   "Once per turn, you can Ritual Summon 1 Ritual Monster from your hand without a Ritual Spell Card, by Tributing monsters from your hand or field whose total Levels equal or exceed its Level."
+  ],
+  "small": [
+   "Tiny Courage",
+   "Level 3 or lower monsters you control gain 400 ATK."
+  ],
+  "solemn_relic": [
+   "Solemn Relic",
+   "Once per Duel, negate your opponent's first Spell, Trap, or monster effect activation that can be negated."
+  ],
+  "solo": [
+   "Lone Champion",
+   "While you control exactly 1 monster, it gains 200 ATK."
+  ],
+  "soul_fusion": [
+   "Soul Fusion",
+   "Once per Duel, you can Fusion Summon a monster from your Extra Deck by banishing its Fusion Materials from your GY. It cannot attack the turn it is Summoned."
+  ],
+  "spell_provider": [
+   "Spell Provider",
+   "Once per turn, during your Standby Phase: You can place 1 Spell Counter on a card you control that can hold a Spell Counter."
+  ],
+  "spells_no_more": [
+   "Spells No More",
+   "Negate all Spell effects on the field and all activated Spell effects."
+  ],
+  "spiritual_retribution": [
+   "Spiritual Retribution",
+   "Once per Duel, you can Tribute Summon a Spirit monster by banishing monsters from your GY as the Tributes."
+  ],
+  "spring": [
+   "Healing Spring",
+   "Once per turn, at the start of your Standby Phase, gain 200 LP."
+  ],
+  "spring_growth": [
+   "Spring Growth",
+   "Once per turn, during your Standby Phase: Each face-up Plant monster you control gains 200 ATK."
+  ],
+  "stamp": [
+   "Collector's Stamp",
+   "Each single-card purchase includes 1 additional random unlocked card at no cost."
+  ],
+  "stampede": [
+   "Stampede",
+   "Once per turn, if a Dinosaur monster you control destroys an opponent's monster by battle: It can make a second attack in a row."
+  ],
+  "stand_tall": [
+   "Stand Tall",
+   "Stat reductions on monsters you control are halved."
+  ],
+  "stars_aligned": [
+   "Stars Aligned",
+   "Once per turn, during your End Phase, if you have at least 1 monster in your GY and all monsters in your GY and on your field have the same Level: Special Summon 1 monster of that Level from your hand."
+  ],
+  "static_coil": [
+   "Damage Echo",
+   "Each time you deal effect damage to your opponent, inflict 200 additional effect damage. This cannot trigger itself."
+  ],
+  "stone": [
+   "Granite Heart",
+   "Rock monsters you control gain 300 ATK."
+  ],
+  "storm_core": [
+   "Lightning Fire",
+   "Pyro and Thunder monsters you control gain 300 ATK."
+  ],
+  "straw_doll": [
+   "Straw Doll",
+   "Once per turn, during your opponent's turn, the first time you would take battle damage, you take no damage instead."
+  ],
+  "structured_approach": [
+   "Structured Approach",
+   "Each shop has at least a 20% chance to offer a Starter or Structure Deck."
+  ],
+  "substitution_jutsu": [
+   "Substitution Jutsu",
+   "Once per turn, when a card or effect your opponent activates targets a \"Ninja\" monster you control: You can return that monster to the hand, then Special Summon 1 \"Ninja\" monster with a different name from your hand or Deck in face-down Defense Position."
+  ],
+  "sun_judgment": [
+   "Sun's Judgment",
+   "Each time you pay LP for an effect, inflict damage to your opponent equal to half the LP you paid (rounded down)."
+  ],
+  "sword": [
+   "Demonic Sword",
+   "Monsters you control gain 100 ATK."
+  ],
+  "sword_and_shield": [
+   "Sword and Shield",
+   "Swap the original ATK and DEF of all monsters."
+  ],
+  "swordsman_oath": [
+   "Level Bonus",
+   "Your \"LV\" monsters gain 400 ATK."
+  ],
+  "tactical_espionage": [
+   "Tactical Espionage",
+   "When you Normal Summon a monster, no Trap Cards can be activated."
+  ],
+  "tailwind": [
+   "Tailwind",
+   "Once per turn, when you Normal or Flip Summon a WIND monster: You can target 1 Spell/Trap your opponent controls; return it to the hand."
+  ],
+  "tainted_goddess_blessing": [
+   "Tainted Goddess Blessing",
+   "Monsters you control gain this effect.\n● Once per turn, during your Main Phase: You can reveal 1 Fusion Monster in your Extra Deck, then target 2 monsters you control; until the end of this turn, they are treated as the Fusion Materials listed on the revealed monster."
+  ],
+  "ten_thousand_hands": [
+   "Ten-thousand Hands",
+   "Once per Duel, during either player's Standby Phase, if you have a Ritual Monster or Ritual Spell in your Deck: Add 1 of them to your hand at random."
+  ],
+  "tenacity_of_the_weak": [
+   "Tenacity of the Weak",
+   "Your Level 3 or lower Normal Monsters cannot be destroyed by card effects."
+  ],
+  "terraforming_relic": [
+   "Terraforming",
+   "Once per Duel, during either player's Standby Phase, if you have a Field Spell in your Deck: Add 1 of them to your hand at random."
+  ],
+  "territory": [
+   "Territory",
+   "While you control 2 or more face-up Beast monsters, each monster your opponent Normal or Special Summons loses 500 ATK/DEF."
+  ],
+  "the_creator": [
+   "The Creator",
+   "Once per turn, during your Standby Phase, Special Summon 1 monster from your GY. This relic appears less often than other relics."
+  ],
+  "third_gate": [
+   "The Third Gate",
+   "Count non-Token cards from either player that would be sent to the GY. Banish every third card instead. The count resets at the start of each Duel."
+  ],
+  "this_life_mine": [
+   "This Life Is Mine",
+   "The first time you pay LP to activate a card each Duel, recover the same amount."
+  ],
+  "tide": [
+   "Tide Orb",
+   "WATER monsters you control gain 200 ATK/DEF."
+  ],
+  "titans_charge": [
+   "Titan's Charge",
+   "Once per turn, when a Level 7 or higher monster you control destroys an opponent's monster by battle: It can make a second attack in a row."
+  ],
+  "token_defender": [
+   "Token Defender",
+   "During your End Phase, if you control no monsters, Special Summon 1 \"Lamb Token\" (Beast/EARTH/Level 1/ATK 0/DEF 0) in Defense Position."
+  ],
+  "token_martyrs": [
+   "Token Martyrs",
+   "Each time a Token you control is destroyed, inflict 500 damage to your opponent."
+  ],
+  "token_regiment": [
+   "Token Regiment",
+   "Tokens you control gain 750 ATK."
+  ],
+  "token_resonance": [
+   "Token Resonance",
+   "Tokens you control gain double the ATK and DEF from any card or relic."
+  ],
+  "toon_premiere": [
+   "Toon Premiere",
+   "Once per Duel, during either player's Standby Phase, if you have \"Toon World\" in your Deck: Place it face-up in your Spell & Trap Zone."
+  ],
+  "toon_world": [
+   "Toon World",
+   "Adds 1 extra random card with \"Toon\" in its name to every shop and reroll."
+  ],
+  "trap_weaver": [
+   "Trap Weaver",
+   "Trap Monsters you control gain 400 ATK/DEF."
+  ],
+  "traps_no_more": [
+   "Traps No More",
+   "Negate all Trap effects on the field and all activated Trap effects."
+  ],
+  "tribute": [
+   "Tribute Power",
+   "Level 5 or higher monsters you control gain 400 ATK."
+  ],
+  "tribute_dividend": [
+   "Tribute Dividend",
+   "Earn 15 additional coins for each successful Tribute Summon if you win the Duel."
+  ],
+  "tribute_free": [
+   "Tribute Free",
+   "Level 7 or higher monsters you Tribute Summon require 1 less Tribute."
+  ],
+  "twin_banner": [
+   "Twin Banner",
+   "While you control exactly 2 face-up monsters with different Types and no other monsters, they gain 200 ATK/DEF."
+  ],
+  "twin_eyes": [
+   "Twin Eyes",
+   "Once per Duel, during your first Standby Phase: Special Summon 1 \"Blue-Eyes\" or \"Red-Eyes\" monster from your hand or Deck in Attack Position."
+  ],
+  "typhoon": [
+   "Typhoon",
+   "Once per turn, during your opponent's End Phase: You can destroy 1 Spell/Trap you control, and if you do, destroy 1 Spell/Trap your opponent controls."
+  ],
+  "ultimate_armory": [
+   "Ultimate Armory",
+   "While a monster you control is equipped with 3 or more Equip Spells, it cannot be destroyed by card effects."
+  ],
+  "underdog_clause": [
+   "The Underdog Clause",
+   "After each victory, earn 3 additional coins for each Level 3 or lower monster in your Main Deck."
+  ],
+  "union_dock": [
+   "Union Dock",
+   "Every shop and reroll offers 1 additional random card from this pool: Union monsters, Union support, and XYZ Fusion Monsters."
+  ],
+  "union_hangar": [
+   "Union Hangar",
+   "Once per Duel, during either player's Standby Phase, if you have a Union monster in your Deck: Add 1 of them to your hand at random."
+  ],
+  "unionize": [
+   "Unionize",
+   "Monsters you control gain 300 ATK for each Union monster equipped to them."
+  ],
+  "urn": [
+   "Merchant Urn",
+   "Earn 20 additional coins after each victory."
+  ],
+  "vanguard_call": [
+   "Vanguard Call",
+   "Once per turn, when you Normal Summon a Warrior monster: You can Special Summon 1 Level 4 or lower Warrior monster from your hand in Defense Position."
+  ],
+  "village_banner": [
+   "Veteran's Might",
+   "Level 4 monsters you control gain 200 ATK/DEF."
+  ],
+  "waning_star": [
+   "Waning Star",
+   "Once per turn, at the start of your Standby Phase, reduce the Level of 1 random Level 2 or higher monster in your hand by 1 until the end of this turn."
+  ],
+  "weighted_coins": [
+   "Weighted Coins",
+   "When acquired, choose heads or tails. Your coins are twice as likely to land on the chosen face."
+  ],
+  "weighted_dice": [
+   "Weighted Dice",
+   "When acquired, choose a number from 1 to 6. Your dice are three times as likely to land on the chosen number."
+  ],
+  "wing": [
+   "Wind Plume",
+   "Winged Beast monsters you control gain 300 ATK."
+  ]
+ },
+ "curses": {
+  "ashen_droll": [
+   "Ashen Droll",
+   "You cannot add cards from your Deck to your hand, except by drawing them."
+  ],
+  "blindfold": [
+   "Blindfold",
+   "Each monster your opponent controls has a 50% chance to be shown to you as a face-down card, until it declares an attack or activates its effect."
+  ],
+  "brittle": [
+   "Brittle Guard",
+   "Your monsters lose 100 ATK and 200 DEF."
+  ],
+  "drain": [
+   "Withering Soul",
+   "Start this boss duel with 1000 fewer LP, minimum 2000."
+  ],
+  "effect_reverser": [
+   "Effect Reverser",
+   "For both players, effect damage becomes healing and healing becomes damage during this duel."
+  ],
+  "enemy_power": [
+   "Empowered Rival",
+   "The boss's monsters gain 200 ATK."
+  ],
+  "exposed": [
+   "Open Wound",
+   "You take 50% more battle damage during this duel."
+  ],
+  "fireproof_vest": [
+   "Fireproof Vest",
+   "Effect damage to your opponent is halved during this duel."
+  ],
+  "frailty": [
+   "Cracked Blade",
+   "Your monsters lose 200 ATK during this boss duel."
+  ],
+  "hand_limiter": [
+   "Hand Limiter",
+   "Your hand size limit is reduced by 2 (min. 0)."
+  ],
+  "hunger": [
+   "Empty Scabbard",
+   "Your monsters lose 300 DEF."
+  ],
+  "junk": [
+   "Junk",
+   "At the start of the Duel, shuffle 5 random cards from the Stinkers pack into your Deck. They are only in your Deck for this Duel."
+  ],
+  "mercy": [
+   "Dulled Edge",
+   "Your outgoing battle damage is halved."
+  ],
+  "miller": [
+   "Miller",
+   "Once per Duel, during your Standby Phase, send the top 10 cards of your Deck to the GY."
+  ],
+  "mirror_stats": [
+   "Reversed Might",
+   "Swap the original ATK and DEF of all monsters."
+  ],
+  "monster_jammer": [
+   "Monster Jammer",
+   "Activating a monster effect costs 300 LP."
+  ],
+  "no_recovery": [
+   "Withered Hope",
+   "Your LP recovery is halved during this duel."
+  ],
+  "no_specials": [
+   "No Specials Allowed",
+   "Neither player can Special Summon monsters."
+  ],
+  "ojamagic": [
+   "Ojamagic",
+   "During each of your Standby Phases: Special Summon 1 \"Ojama Token\" (Beast/LIGHT/Level 2/ATK 0/DEF 1000) to your field in Defense Position. It cannot be Tributed for a Tribute Summon. Each time one of these Tokens leaves the field, its controller takes 500 damage."
+  ],
+  "rain_of_mercy": [
+   "Rain of Mercy",
+   "At the start of your opponent's Standby Phase, they gain 400 LP."
+  ],
+  "relic_mirror": [
+   "Relic Mirror",
+   "Your opponent gets 2 random relics you have during this duel."
+  ],
+  "relic_seal": [
+   "Relic Seal",
+   "Negate the effects of half of your relics (rounded up) during this Duel, including their benefits and drawbacks. Shop and post-duel effects are unaffected."
+  ],
+  "shield_breaker": [
+   "Shield Breaker",
+   "You cannot Set monsters, except by Special Summon."
+  ],
+  "short_handed": [
+   "Thin Ranks",
+   "Start this duel with 2 fewer cards in your hand, minimum 0."
+  ],
+  "spell_jammer": [
+   "Spell Jammer",
+   "Activating a Spell Card costs 300 LP."
+  ],
+  "tax": [
+   "Shadow Toll",
+   "Take 200 damage at the end of each of your turns."
+  ],
+  "time_limit": [
+   "Time Limit",
+   "At the start of your opponent's first turn, they apply the effect of \"Final Countdown\" without paying its cost: after 20 turns have passed (counting that turn as the 1st turn), they win the Duel."
+  ],
+  "trap_jammer": [
+   "Trap Jammer",
+   "Activating a Trap Card costs 300 LP."
+  ],
+  "tribute_payment": [
+   "Tribute Payment",
+   "You must Tribute 1 additional monster to Tribute Summon or Tribute Set a monster."
+  ]
+ }
+}

@@ -5,23 +5,29 @@ useless on another account or PC. tools/backup_admin.py reads it with load_key()
 YGO_BACKUP_ADMIN_TOKEN takes precedence (and is the only way off Windows).
 """
 
-import base64, ctypes, os
+import base64
+import ctypes
+import os
 from ctypes import wintypes
 
 
 # DATA_BLOB of the Windows CryptProtectData API.
 class Blob(ctypes.Structure):
-    _fields_ = [('size', wintypes.DWORD), ('data', ctypes.POINTER(ctypes.c_ubyte))]
+    _fields_ = [("size", wintypes.DWORD), ("data", ctypes.POINTER(ctypes.c_ubyte))]
 
 
 def crypt(data, decrypt=False):
     """DPAPI-encrypts (or decrypts) bytes for the current Windows user; flag 1 = CRYPTPROTECT_UI_FORBIDDEN (no prompt)."""
-    if os.name != 'nt':
-        raise RuntimeError('Use YGO_BACKUP_ADMIN_TOKEN on non-Windows systems')
+    if os.name != "nt":
+        raise RuntimeError("Use YGO_BACKUP_ADMIN_TOKEN on non-Windows systems")
     buf = ctypes.create_string_buffer(data)
     source = Blob(len(data), ctypes.cast(buf, ctypes.POINTER(ctypes.c_ubyte)))
     target = Blob()
-    api = ctypes.windll.crypt32.CryptUnprotectData if decrypt else ctypes.windll.crypt32.CryptProtectData
+    api = (
+        ctypes.windll.crypt32.CryptUnprotectData
+        if decrypt
+        else ctypes.windll.crypt32.CryptProtectData
+    )
     if not api(ctypes.byref(source), None, None, None, None, 1, ctypes.byref(target)):
         raise ctypes.WinError()
     try:
@@ -38,4 +44,7 @@ def save_key(path, key):
 
 def load_key(path):
     """The token: YGO_BACKUP_ADMIN_TOKEN if set, else decrypted from the key file."""
-    return os.environ.get('YGO_BACKUP_ADMIN_TOKEN') or crypt(base64.b64decode(path.read_bytes()), True).decode()
+    return (
+        os.environ.get("YGO_BACKUP_ADMIN_TOKEN")
+        or crypt(base64.b64decode(path.read_bytes()), True).decode()
+    )

@@ -25,7 +25,7 @@ local.properties
 /sim-balance/
 /exports/
 /local/
-/assets/music/potential sound effects/
+/assets/audio/music/potential sound effects/
 /android/build/
 /ios/
 node_modules/
@@ -51,7 +51,6 @@ __pycache__/
 !/runtime/config/
 /runtime/config/*
 !/runtime/config/strings.conf
-!/runtime/expansions/
 !/runtime/script/
 !/runtime/sound/
 !/runtime/textures/
@@ -59,13 +58,15 @@ __pycache__/
 !/runtime/lflists/
 
 # Recreated by the Android/web build from shared source and assets
-/android/web/assets/
-/android/web/sound/
-/android/web/textures/
-/android/web/campaign-files.json
-/android/web/content.json
-/android/web/build.json
-/android/web/system-strings.js
+/android/web/public/assets/
+/android/web/public/sound/
+/android/web/public/textures/
+/android/web/public/campaign-files.json
+/android/web/public/content.json
+/android/web/public/build.json
+/android/web/src/generated/system-strings.js
+# Compiled from android/web/styles (tools/build_styles.mjs)
+/android/web/*.css
 
 # Editor / OS files
 .DS_Store
@@ -74,5 +75,21 @@ Thumbs.db
 *.tmp
 
 # User-supplied soundtrack masters; selected, normalized tracks are tracked separately.
-/assets/music/Yu-Gi-Oh! 5D's World Championship 2011 - Over The Nexus Music (DS) (2011)/
-/assets/music/Yu-Gi-Oh! GX Tag Force 3 (PSP) (gamerip) (2008)/
+/assets/audio/music/Yu-Gi-Oh! 5D's World Championship 2011 - Over The Nexus Music (DS) (2011)/
+/assets/audio/music/Yu-Gi-Oh! GX Tag Force 3 (PSP) (gamerip) (2008)/
+
+# Generated from git submodules and pinned packages (see tools/card_scripts.py, tools/card_databases.py and
+# tools/ocgcore_package.py): EDOPro's card scripts with card-scripts/ applied, the engine's script bundle, the card
+# databases and the duel engine package.
+/runtime/script/
+/runtime/expansions/
+/android/web/public/scripts.json
+/android/web/vendor/
+/third_party/.cache/
+
+# Ignore python virtual environments
+.venv/
+venv/
+
+# Snapshots and screenshots of the Playwright MCP browser
+/.playwright-mcp/

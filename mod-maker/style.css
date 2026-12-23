@@ -41,17 +41,17 @@
    error, warning and success text colours. color-scheme: dark makes the browser draw scrollbars and form controls
    dark. */
 :root {
-  --bg:#0b1820;
-  --panel:#11232d;
-  --panel2:#0e1f28;
-  --line:#2c4a57;
-  --text:#e8f3f7;
-  --muted:#9bb8c4;
-  --accent:#bcdff6;
-  --accent2:#7fb8dc;
-  --danger:#ffb4b4;
-  --warn:#ffd9a8;
-  --ok:#b8f0cf;
+  --bg: #0b1820;
+  --panel: #11232d;
+  --panel2: #0e1f28;
+  --line: #2c4a57;
+  --text: #e8f3f7;
+  --muted: #9bb8c4;
+  --accent: #bcdff6;
+  --accent2: #7fb8dc;
+  --danger: #ffb4b4;
+  --warn: #ffd9a8;
+  --ok: #b8f0cf;
   color-scheme: dark;
 }
 * {
@@ -833,6 +833,31 @@ details.code-field[open] > summary {
   color: var(--muted);
   font-style: italic;
 }
+.effect-names {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.effect-names h4 {
+  margin: 0;
+}
+.effect-names label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.effect-names label code {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.effect-names input {
+  flex: 1;
+  min-width: 0;
+}
+.effect-names > button {
+  justify-self: start;
+}
 /* Joined toggle buttons (one active); .langs wraps them for the language list. */
 .segmented {
   display: inline-flex;
@@ -1092,6 +1117,10 @@ details.code-field[open] > summary {
   background: #183f50;
   border-color: var(--line);
 }
+/* Cards tab "Find a card" hides rows with [hidden]; button{display:inline-flex} kept them showing (Discord Dec 13: "card search doesn't work"). */
+.card-row[hidden] {
+  display: none;
+}
 .card-row-icon {
   position: relative;
   width: 34px;
@@ -1197,7 +1226,7 @@ details.code-field[open] > summary {
    the frame-* classes, and the box is a grid of name, stars, art, text and stats rows. The game draws the real card;
    this is an approximation. */
 .card-face {
-  --f:#b5653a;
+  --f: #b5653a;
   width: 270px;
   aspect-ratio: 59/86;
   border-radius: 10px;
@@ -1221,22 +1250,22 @@ details.code-field[open] > summary {
 }
 /* Frame colours: normal monster tan, effect orange-brown, fusion purple, ritual blue, spell green, trap magenta. */
 .frame-normal {
-  --f:#c39b62;
+  --f: #c39b62;
 }
 .frame-effect {
-  --f:#b5653a;
+  --f: #b5653a;
 }
 .frame-fusion {
-  --f:#7d4f9b;
+  --f: #7d4f9b;
 }
 .frame-ritual {
-  --f:#4f73b5;
+  --f: #4f73b5;
 }
 .frame-spell {
-  --f:#1f8a7a;
+  --f: #1f8a7a;
 }
 .frame-trap {
-  --f:#a0467c;
+  --f: #a0467c;
 }
 .cf-name {
   display: flex;
@@ -1893,6 +1922,46 @@ img.icon.pixel {
 .cp-group h4 small {
   font-weight: 400;
 }
+/* Dragging a chosen card to another list (a pack's Common and Rare), Dec 14. */
+.cp-card.cp-drag {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cp-card.dragging {
+  opacity: 0.4;
+}
+.cp-ghost,
+.mm-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0.85;
+  box-shadow: 0 6px 18px #0008;
+  border-radius: 6px;
+}
+.mm-ghost {
+  background: #183f50;
+  margin: 0;
+}
+.mm-dragging,
+.mm-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mm-dragging .cp-group {
+  border-radius: 8px;
+  outline: 1px dashed transparent;
+  transition: outline-color 0.12s;
+}
+.cp-group.drop-here {
+  background: #bcdff622;
+  outline-color: #bcdff6;
+}
 .cp-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
@@ -2094,7 +2163,7 @@ select.add-select {
   gap: 2px;
   margin: 6px 0;
   padding: 6px 0;
-  border-top: 1px solid var(--line,#24323a);
+  border-top: 1px solid var(--line, #24323a);
 }
 .tuning-group .form {
   margin-bottom: 8px;
@@ -2255,7 +2324,7 @@ pre.game-code {
   height: 44px;
   padding: 4px;
   border-radius: 8px;
-  border: 1px solid var(--line,#2a3a4a);
+  border: 1px solid var(--line, #2a3a4a);
   background: transparent;
   cursor: pointer;
   display: grid;
@@ -2602,9 +2671,10 @@ button.add {
   flex: none;
   margin: 3px 0 0;
 }
+
 /* Shop preview (pages/shop-preview.js): the game's shop screen drawn at its own size, scaled into two frames. */
 .shop-preview {
-  border: 1px solid var(--line,#2c4a57);
+  border: 1px solid var(--line, #2c4a57);
   border-radius: 8px;
   padding: 10px;
   background: #0c1a21;
@@ -3039,7 +3109,11 @@ button.add {
   filter: grayscale(1);
 }
 .sp-off {
-  background: repeating-linear-gradient(45deg, #ffffff0d 0 6px, transparent 6px 12px);
+  background: repeating-linear-gradient(
+    45deg,
+    #ffffff0d 0 6px,
+    transparent 6px 12px
+  );
   border-radius: 4px;
 }
 /* Portrait: header, stock, relics and specials, then the counter fixed at the bottom (mobile.css portrait shop). */
@@ -3425,4 +3499,264 @@ dialog.texts-preview p {
 .row-end {
   display: flex;
   justify-content: flex-end;
+}
+/* Run timeline page (pages/timeline.js): the run at a glance. Duels filled, bosses pastel blue, the screens between
+   duels (choices, shops, packs, events, menus) outlined, events and menus dashed. */
+.timeline-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.timeline-chip.boss {
+  background: #bcdff6;
+  color: #0b1a2a;
+  font-weight: 600;
+}
+.timeline-chip.timeline-event,
+.timeline-chip.timeline-menu {
+  background: transparent;
+  border: 1px dashed #bcdff688;
+  color: #bcdff6;
+}
+.timeline-chip.timeline-choose,
+.timeline-chip.timeline-shop,
+.timeline-chip.timeline-packs {
+  background: transparent;
+  border: 1px solid #bcdff655;
+  color: #d8ecfa;
+}
+/* "New folder" beside the card search, folders cards are dragged onto (folders.js), and the right-click card window
+   (card-peek.js), Dec 13. */
+.card-list-head .new-folder {
+  margin-left: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.card-list-head .new-folder .icon {
+  width: 15px;
+  height: 15px;
+}
+.card-row.mm-drag {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.card-row.dragging {
+  opacity: 0.45;
+}
+details.folder > summary.drop-here,
+.card-list-head.drop-here {
+  background: #bcdff622;
+  outline: 1px dashed #bcdff6;
+  border-radius: 6px;
+}
+details.folder:not(:has(.folder-rows > [data-find])) > summary {
+  opacity: 0.75;
+  font-style: italic;
+}
+.card-peek {
+  position: fixed;
+  z-index: 200;
+  display: flex;
+  gap: 12px;
+  width: min(460px, calc(100vw - 16px));
+  max-height: min(380px, calc(100vh - 16px));
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 14px 40px #000b;
+  outline: none;
+}
+.card-peek .peek-art {
+  width: 132px;
+  height: 192px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex: none;
+}
+.card-peek .peek-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.card-peek .peek-name {
+  font-size: 16px;
+  color: var(--text);
+}
+.card-peek .peek-stats {
+  color: var(--accent);
+}
+.card-peek .peek-text {
+  margin: 6px 0 0;
+  white-space: pre-line;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+.card-peek .peek-from {
+  margin-top: 4px;
+  font-size: 11px;
+}
+[data-card-id] {
+  -webkit-touch-callout: none;
+}
+/* "Make one…" for a pack picture (pack-art.js), Dec 14. */
+.pack-art-maker {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.pack-art-maker .pack-art-preview {
+  width: 150px;
+  height: 300px;
+  border-radius: 4px;
+  flex: none;
+  background: #0d1418;
+}
+.pack-art-maker .stack {
+  display: grid;
+  gap: 8px;
+  min-width: 220px;
+  flex: 1;
+}
+.pack-art-maker .field {
+  display: grid;
+  gap: 3px;
+}
+.pack-art-maker .field > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pack-art-maker input[type="color"] {
+  width: 64px;
+  height: 32px;
+  padding: 2px;
+}
+.pack-art-maker .field[hidden] {
+  display: none;
+}
+/* "From a card…" for a relic picture (pack-art.js makeRelicPicture), Dec 14. */
+.relic-art-maker {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.relic-art-maker .relic-art-preview {
+  width: 160px;
+  height: 160px;
+  border-radius: 8px;
+  flex: none;
+  background: #0d1418;
+}
+.relic-art-maker .stack {
+  display: grid;
+  gap: 8px;
+  min-width: 220px;
+  flex: 1;
+}
+.relic-art-maker .field {
+  display: grid;
+  gap: 3px;
+}
+.relic-art-maker .field > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+/* Card picker finer filters and chosen-card search (Dec 14). */
+.cp-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  align-items: center;
+}
+.cp-filters select {
+  min-width: 0;
+  width: 100%;
+}
+.cp-check {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cp-check input {
+  width: auto;
+  margin: 0;
+}
+.cp-search button.on {
+  background: #183f50;
+  border-color: var(--accent2);
+}
+.cp-find {
+  width: 100%;
+}
+/* Duel background chooser (opponents, user Dec 15). */
+.duel-bg-row {
+  align-items: center;
+}
+.duel-bg-row > .duel-bg-preview {
+  flex: none;
+}
+.duel-bg-preview {
+  width: 112px;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #05080c;
+}
+.duel-bg-item {
+  display: grid;
+  gap: 4px;
+}
+/* Dependencies (deps.js, Discord #51/58): one tab per mod, read-only. */
+.dep-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+.dep-tabs button.on {
+  background: #183f50;
+  border-color: var(--accent2);
+}
+.dep-panel h3 small {
+  font-weight: 400;
+}
+.dep-card-name {
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dep-files {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  max-height: 480px;
+  overflow: auto;
+}
+.dep-file {
+  max-height: 320px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 12px;
+  background: #05080c;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  margin: 4px 0;
 }

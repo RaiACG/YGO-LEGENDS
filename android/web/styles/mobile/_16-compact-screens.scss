@@ -1,0 +1,1091 @@
+/* Compact screens keep controls visible without scrolling. */
+@media (orientation: portrait) {
+  .page.boss .routes .opponent .encounter-hero {
+    height: clamp(80px, calc(100dvh - 580px), 190px);
+    min-height: 0;
+    max-height: 190px;
+  }
+  .page.boss .routes .opponent .encounter-hero > img {
+    max-height: 100%;
+  }
+  .page:not(.boss) .routes:not(.tag-routes) {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    overflow: hidden;
+    padding: 5px 8px;
+  }
+  .page:not(.boss) .routes:not(.tag-routes) .opponent {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) 26px;
+    gap: 2px 7px;
+    min-height: 0;
+    height: 100%;
+    padding: 4px;
+    overflow: hidden;
+  }
+  .page:not(.boss) .routes:not(.tag-routes) .opponent .encounter-hero {
+    grid-column: 1;
+    grid-row: 1/3;
+    width: 76px;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+    align-self: stretch;
+  }
+  .page:not(.boss) .routes:not(.tag-routes) .opponent .encounter-hero > img {
+    height: 100%;
+    max-height: 100%;
+  }
+  .page:not(.boss) .routes:not(.tag-routes) .opponent .encounter-hero h2 {
+    font-size: 10px;
+    bottom: 0;
+  }
+  .page:not(.boss) .routes:not(.tag-routes) .opponent > .reward {
+    grid-column: 2;
+    grid-row: auto;
+    font-size: 10px;
+    line-height: 1.1;
+    min-height: 0;
+    margin: 0;
+    gap: 5px;
+  }
+  .page:not(.boss) .routes:not(.tag-routes) .opponent > .reward img {
+    width: 18px;
+    height: 22px;
+  }
+  .page:not(.boss)
+    .routes:not(.tag-routes)
+    .opponent
+    > button:not(.primary):not(.encounter-pack):not(.encounter-reveal) {
+    grid-column: 1;
+    grid-row: 3;
+    width: 76px;
+    min-height: 24px;
+    height: 26px;
+    padding: 2px;
+    margin: 0;
+    font-size: 10px;
+  }
+  .page:not(.boss) .routes:not(.tag-routes) .opponent > button.primary {
+    grid-column: 2;
+    grid-row: 3;
+    min-height: 24px;
+    height: 26px;
+    padding: 2px;
+    margin: 0;
+    font-size: 12px;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .page.boss .routes {
+    padding: 5px 12px;
+  }
+  .page.boss .routes .opponent {
+    padding: 7px;
+    gap: 4px 14px;
+  }
+  .page.boss .routes .opponent .encounter-hero {
+    height: clamp(90px, calc(100dvh - 235px), 155px);
+    min-height: 0;
+    max-height: 155px;
+  }
+  .page.boss .routes .opponent > .reward {
+    min-height: 25px;
+    font-size: 11px;
+  }
+  .page.boss .routes .opponent > .reward img {
+    height: 27px;
+    width: 22px;
+  }
+  .page.boss .routes .opponent > .opponent-curses {
+    padding: 0;
+  }
+  .page.boss .routes .opponent .curse-icon {
+    height: 28px;
+    width: 28px;
+    padding: 3px;
+  }
+  .page.boss
+    .routes
+    .opponent
+    > button:not(.encounter-pack):not(.encounter-reveal) {
+    min-height: 30px;
+    padding: 4px;
+    font-size: 12px;
+  }
+  .page:not(.boss) .routes .opponent .encounter-hero {
+    margin-bottom: 3px;
+    height: 48px;
+    min-height: 0;
+    max-height: 48px;
+  }
+  .page:not(.boss) .routes .opponent > button.opponent-reveal {
+    min-height: 27px;
+    height: 27px;
+    font-size: 11px;
+    padding: 3px;
+    margin: 2px 0;
+  }
+  .page:not(.boss) .routes .opponent > button.primary {
+    min-height: 27px;
+    height: 27px;
+    padding: 3px;
+    margin: 2px 0;
+  }
+  .page:not(.boss) .routes .opponent .encounter-mystery > span {
+    font-size: 36px;
+  }
+}
+/* Portrait reveal flash, equip target marker, relic count badge. */
+.portrait-reveal-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: #fff;
+  box-shadow: 0 0 26px #e6f6ff;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Selected equip overlays its live target without intercepting card taps. */
+.zone .equip-target-marker {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.5;
+  background: url("assets/icons/equip-target.png") center/contain no-repeat;
+}
+.zone.defense .equip-target-marker {
+  transform: rotate(90deg) scale(0.85);
+}
+
+/* Compact count badges stay separate from portrait captions. */
+.active-relic-strip button > .relic-count {
+  all: unset;
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 1px 2px;
+  border-radius: 0 0 0 4px;
+  background: #102632eb;
+  color: #ffffff;
+  font:
+    700 9px/1 Arial,
+    sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Settings screen (organized layout): sections, actions, code box, footer. */
+.settings-page .settings-organized {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 16px;
+  width: min(940px, 100%);
+  margin: 0 auto;
+  padding: 18px;
+  min-height: 0;
+}
+.settings-organized .settings-section {
+  margin: 0;
+  padding: 18px;
+  border: 1px solid transparent;
+  border-top: 2px solid transparent;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #173a46, #102833);
+  min-width: 0;
+}
+.settings-organized h2 {
+  font:
+    600 20px Georgia,
+    serif;
+  color: var(--ui-accent);
+  margin-bottom: 8px;
+  letter-spacing: 0.3px;
+}
+.settings-organized p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.settings-organized p:empty {
+  display: none;
+}
+.settings-organized label {
+  display: grid;
+  grid-template-columns: 90px minmax(40px, 1fr) 42px;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 0;
+  font-size: 13px;
+}
+.settings-organized input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--ui-accent);
+}
+.settings-organized output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.settings-actions {
+  display: grid;
+  gap: 9px;
+}
+.settings-organized button {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 7px;
+}
+.settings-organized summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 600;
+}
+.settings-organized details + details {
+  border-top: 1px solid #66858d55;
+  margin-top: 8px;
+}
+.settings-organized details p {
+  margin-top: 8px;
+}
+.settings-organized input[type="file"] {
+  max-width: 100%;
+  font-size: 12px;
+}
+.settings-organized .settings-danger {
+  color: #ffc1ba;
+}
+.settings-organized .danger {
+  border-color: #c67572;
+  background: #642d3a;
+}
+.settings-organized .settings-advanced {
+  grid-column: 1/-1;
+  margin: 0;
+  border-radius: 10px;
+  padding: 6px 18px;
+}
+.settings-advanced label {
+  display: block;
+  margin: 8px 0;
+}
+.settings-code {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.settings-code input {
+  flex: 1;
+  min-width: 0;
+}
+.settings-organized .settings-about {
+  grid-column: 1/-1;
+  text-align: center;
+  font-size: 11px;
+  color: #92aeb9;
+  margin: 0;
+}
+.settings-footer {
+  flex: none;
+  padding: 10px 18px;
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid #53798466;
+  background: #0c222d;
+}
+.settings-footer button {
+  min-width: 140px;
+}
+@media (max-width: 620px) {
+  .settings-page .settings-organized {
+    grid-template-columns: 1fr;
+    padding: 12px;
+    gap: 12px;
+  }
+  .settings-organized .settings-section {
+    padding: 15px;
+  }
+}
+/* Settings (2026-10-29 redesign): a section rail beside one pane on wide screens, a scrolling tab strip on
+   phones. Each setting is a row: name and one-line description on the left, its control on the right. */
+.settings-v2 {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 18px;
+  width: min(980px, 100%);
+  margin: 0 auto;
+  padding: 18px;
+  box-sizing: border-box;
+}
+.settings-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.settings-tabs button {
+  flex: none;
+}
+.settings-tabs button {
+  justify-content: flex-start;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cfe0e6;
+  font-size: 15px;
+  text-align: left;
+}
+.settings-tabs button:hover {
+  background: #173a4699;
+}
+.settings-tabs button.active {
+  background: linear-gradient(90deg, #2b4b57, #173a46);
+  border-color: rgba(var(--ui-accent-rgb), 0.6);
+  color: var(--ui-accent);
+  box-shadow: inset 3px 0 0 var(--ui-accent);
+}
+.settings-pane {
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 18px 18px;
+  border: 1px solid transparent;
+  border-top: 2px solid transparent;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #173a46, #102833);
+}
+.settings-pane h2 {
+  font:
+    600 22px Georgia,
+    serif;
+  color: var(--ui-accent);
+  margin: 16px 0 6px;
+  letter-spacing: 0.3px;
+}
+.settings-pane > p,
+.settings-pane .set-group p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid #53798444;
+  cursor: pointer;
+}
+.set-row:last-child {
+  border-bottom: 0;
+}
+.settings-v2 label.set-row,
+.settings-v2 .set-row {
+  margin: 0;
+  padding: 14px 0;
+  background: none;
+  border-radius: 0;
+  min-height: 0;
+  width: auto;
+  grid-template-columns: none;
+}
+.set-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.set-text b {
+  font-size: 15px;
+  color: #f2f6f3;
+  font-weight: 600;
+}
+.set-text small {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #9fb8c1;
+}
+.set-slider {
+  flex-wrap: wrap;
+  cursor: default;
+}
+.set-slider .set-text {
+  flex: 1 1 220px;
+}
+.set-control {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.set-control input[type="range"] {
+  flex: 1;
+  margin: 0;
+  accent-color: var(--ui-accent);
+}
+.set-control output {
+  min-width: 62px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+.set-row select {
+  min-height: 38px;
+  max-width: 50%;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: #0c222d;
+  color: #f2f6f3;
+  border: 1px solid #537984;
+}
+/* Toggles as switches: the checkbox keeps its role and keyboard behaviour. */
+input.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 26px;
+  margin: 0;
+  border-radius: 13px;
+  background: #284450;
+  border: 1px solid #537984;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+input.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #cfe0e6;
+  transition: translate 0.15s;
+}
+input.switch:checked {
+  background: #4a8cbb;
+  border-color: var(--ui-accent);
+}
+input.switch:checked::after {
+  translate: 20px 0;
+  background: var(--ui-accent);
+}
+input.switch:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+.settings-pane .set-group {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #0c222d66;
+}
+.settings-pane .set-group > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.set-text label {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+.settings-pane .settings-actions {
+  display: grid;
+  gap: 9px;
+  margin-top: 12px;
+}
+.settings-pane button {
+  min-height: 42px;
+}
+.settings-pane .settings-danger {
+  color: #ffc1ba;
+}
+.settings-pane .danger {
+  border-color: #c67572;
+  background: #642d3a;
+}
+.settings-pane .set-file {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.settings-pane .settings-code {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.settings-pane .settings-code input {
+  flex: 1;
+  min-width: 0;
+}
+.settings-pane .settings-about {
+  text-align: left;
+  font-size: 13px;
+  color: #b9d2da;
+  margin: 8px 0;
+}
+.settings-v2.settings-dialog {
+  display: block;
+  width: min(520px, 100%);
+  padding: 0 4px;
+}
+.settings-dialog .set-row {
+  padding: 10px 0;
+}
+/* In-duel settings tabs (2026-11-04). */
+.settings-v2.duel-settings {
+  width: min(600px, 100%);
+}
+.duel-set-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  margin: 0 0 6px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #0b1d26;
+  border: 1px solid transparent;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.duel-set-tabs::-webkit-scrollbar {
+  display: none;
+}
+.duel-set-tabs button {
+  flex: 1 0 auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cfe0e6;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.duel-set-tabs button:hover {
+  background: #173a4699;
+}
+.duel-set-tabs button.active {
+  background: linear-gradient(#2b4b57, #173a46);
+  border-color: rgba(var(--ui-accent-rgb), 0.6);
+  color: var(--ui-accent);
+}
+.duel-set-pane[hidden] {
+  display: none;
+}
+.duel-settings .duel-looks {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.duel-set-pane h3 {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #53798455;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8fd8d2;
+}
+@media (max-width: 420px) {
+  .duel-set-tabs button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+/* Short landscape phones: one row of looks so the rest of the tab stays in view. */
+@media (max-height: 520px) and (min-width: 600px) {
+  .duel-settings .duel-looks {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .duel-settings .duel-look span {
+    font-size: 11px;
+    padding: 3px 2px;
+  }
+}
+@media (max-width: 700px) {
+  .settings-v2 {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+  }
+  .settings-tabs {
+    flex-direction: row;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .settings-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .settings-tabs button {
+    flex: none;
+    min-height: 38px;
+    white-space: nowrap;
+  }
+  .settings-tabs button.active {
+    box-shadow: inset 0 -3px 0 var(--ui-accent);
+  }
+  .settings-pane {
+    padding: 2px 14px 14px;
+  }
+  .set-row {
+    gap: 12px;
+  }
+  .set-row select {
+    max-width: 46%;
+  }
+}
+/* Keep inspection controls visible; only the detail pane scrolls for long effects. */
+#modal.card-inspect-modal[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* Its layout rules need [open], so an inspection closes at once instead of fading through the default dialog layout. */
+#modal.card-inspect-modal:not([open]),
+#modal.card-inspect-modal:not([open])::backdrop {
+  transition: none;
+}
+#modal.card-inspect-modal .modal-head {
+  position: static;
+  flex: 0 0 auto;
+  min-width: 0;
+  gap: 8px;
+}
+#modal.card-inspect-modal .modal-head h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(15px, 2.8vw, 24px);
+  margin: 0;
+}
+#modal.card-inspect-modal .modal-head button {
+  flex-shrink: 0;
+}
+/* One row as tall as the window: without it the detail column grew past the window and was clipped, not scrolled
+   (Discord, 2026-11-15: landscape phones lost the end of long card texts). */
+#modal.card-inspect-modal .inspect {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  grid-template-columns: minmax(80px, 28%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+#modal.card-inspect-modal .inspect > img {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  align-self: start;
+}
+#modal.card-inspect-modal .inspect > div {
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+}
+#modal.card-inspect-modal .inspect-card-name {
+  margin-top: 0;
+}
+.duel-log .log-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  gap: 12px;
+  margin: 5px 0;
+  padding: 12px;
+  white-space: normal;
+}
+.duel-log .log-action span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.duel-log .log-action small {
+  flex: 0 0 auto;
+  color: #ffffff;
+  font-size: 11px;
+}
+.duel-log .log-event {
+  padding: 6px 12px;
+  margin: 0;
+  color: #a9b8c0;
+}
+.duel-log .log-help {
+  font-size: 12px;
+  color: #a9b8c0;
+}
+.log-song {
+  margin: 0 0 6px;
+  padding: 5px 9px;
+  border: 1px solid #46626c;
+  border-radius: 6px;
+  background: #0b2230;
+  color: #e8f3f1;
+  font-size: 13px;
+  font-weight: 700;
+}
+.log-song > span {
+  color: var(--ui-accent);
+  margin-right: 3px;
+}
+.log-song > small {
+  font-weight: 400;
+  opacity: 0.7;
+  margin-left: 4px;
+}
+@media (max-width: 480px) and (orientation: portrait) {
+  #modal.card-inspect-modal .inspect {
+    grid-template-columns: minmax(66px, 25%) minmax(0, 1fr);
+    gap: 10px;
+  }
+  #modal.card-inspect-modal .inspect-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .duel-log .log-action {
+    gap: 6px;
+    padding: 9px;
+  }
+  .duel-log .log-action small {
+    font-size: 10px;
+  }
+}
+
+/* Victory rewards occupy one viewport; every reward owns its own reroll (reward-slots.js). The window fills the
+   visible height: --modal-viewport-height is set by mobile.js from visualViewport (the part of the page actually on
+   screen); 100dvh is the fallback and the cap. */
+dialog:has(> .reward-screen) {
+  box-sizing: border-box;
+  width: min(1100px, calc(100vw - 16px));
+  height: calc(var(--modal-viewport-height, 100dvh) - 20px);
+  max-height: calc(100dvh - 20px);
+  padding: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+dialog:not([open]):has(> .reward-screen) {
+  display: none;
+}
+dialog:has(> .reward-screen) > .modal-head {
+  flex: 0 0 auto;
+  margin: 0;
+  min-height: 0;
+}
+dialog:has(> .reward-screen) > .modal-head h2 {
+  font-size: clamp(16px, 3vw, 24px);
+  margin: 0;
+}
+.reward-screen {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+.reward-screen > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.reward-screen > header small {
+  display: block;
+  font-size: 12px;
+  color: #bdcdd2;
+}
+.reward-wallet {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffe395;
+  font-size: clamp(18px, 4vw, 28px);
+}
+.reward-wallet img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+/* One slot per reward card: the card, its name, its own reroll button and a status line. */
+.reward-slot-grid {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  overflow: hidden;
+}
+.reward-slot {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 5px;
+  background: radial-gradient(ellipse at center, #294455, #0b1728);
+  overflow: hidden;
+}
+.reward-card {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.reward-card img {
+  display: block;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.reward-card:disabled {
+  opacity: 1;
+}
+.reward-slot.spinning .reward-card img {
+  animation: reward-reel 0.16s linear infinite;
+  filter: blur(1px);
+}
+.reward-name {
+  font-size: var(--reward-font, 12px);
+  line-height: 1.1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  text-align: center;
+  flex: 0 0 auto;
+  color: #ffe395;
+}
+.reward-reroll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 0;
+  padding: 5px 2px;
+  font-size: var(--reward-font, 12px);
+  line-height: 1;
+  border: 1px solid transparent;
+  background: linear-gradient(#983954, #632038);
+  color: #ffffff;
+  border-radius: 6px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.reward-reroll img {
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+}
+.reward-reroll:disabled {
+  opacity: 0.45;
+}
+.reward-status {
+  flex: 0 0 auto;
+  font-size: 11px;
+  line-height: 1.15;
+  margin: 0;
+  text-align: center;
+  color: #b9cbd0;
+}
+/* Footer: Spin all (with two or more slots) and the run shortcuts (View relics, Coin breakdown, the online
+   chat button). */
+.reward-screen > footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.reward-screen > footer button {
+  min-width: 0;
+  min-height: 0;
+  padding: 8px;
+  font-size: clamp(11px, 2.5vw, 15px);
+  line-height: 1.1;
+}
+.reward-shortcuts {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.reward-screen > footer .reward-shortcut {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #214454, #102734);
+  box-shadow: inset 0 1px #ffffff22;
+}
+.reward-shortcut img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.reward-shortcut .navigation-icon {
+  display: block;
+  width: 26px;
+  height: 26px;
+  color: #ffffff;
+  pointer-events: none;
+}
+/* Sub-window inside the reward dialog (mobile.js showRewardOverlay), e.g. the relic list from View relics. */
+.reward-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: clamp(10px, 3vw, 20px);
+  overflow: auto;
+  color: #f2f6f3;
+  background: #07131bcb;
+  backdrop-filter: blur(4px);
+}
+.reward-overlay > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid #54717c;
+}
+.reward-overlay > header h2 {
+  margin: 0;
+  font-size: clamp(17px, 4vw, 24px);
+}
+.reward-overlay > header button {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 27px;
+  line-height: 1;
+}
+.reward-overlay .relic-ledger {
+  min-height: 0;
+}
+.reward-overlay .relic-ledger-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 10px;
+}
+.reward-overlay .relic-ledger-grid > .panel {
+  padding: 10px;
+}
+.reward-overlay .relic-ledger-grid .relic-artwork {
+  width: 80px;
+  height: 78px;
+  margin-bottom: 8px;
+}
+.reward-spin-all {
+  flex: 1;
+}
+/* The card picture slides up and down while its slot spins. */
+@keyframes reward-reel {
+  from {
+    transform: translateY(-28%);
+  }
+  to {
+    transform: translateY(28%);
+  }
+}
+/* Short landscape phones: tighter reward window. */
+@media (max-height: 440px) {
+  dialog:has(> .reward-screen) {
+    padding: 7px;
+    gap: 3px;
+  }
+  .reward-screen {
+    gap: 4px;
+  }
+  .reward-screen > header small {
+    font-size: 10px;
+  }
+  .reward-wallet {
+    font-size: 18px;
+  }
+  .reward-wallet img {
+    width: 20px;
+    height: 20px;
+  }
+  .reward-screen > footer button {
+    padding: 5px;
+  }
+  .reward-screen > footer .reward-shortcut {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+  .reward-shortcuts {
+    gap: 7px;
+  }
+  .reward-reroll {
+    padding: 4px 1px;
+  }
+  .reward-status {
+    font-size: 10px;
+  }
+  .reward-slot {
+    padding: 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reward-slot.spinning .reward-card img {
+    animation: none;
+    filter: none;
+  }
+}
+
+.reward-reroll {
+  min-height: 28px;
+  font-size: max(10px, var(--reward-font, 12px));
+}

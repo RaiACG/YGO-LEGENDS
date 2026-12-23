@@ -2,14 +2,16 @@
 that opens a window to choose the effect). "Choose effect", "Activate" and "Cancel" are already translated. An effect
 with no name of its own is "Effect N" (exact entries, so no "Effect {0}" pattern catches other text); an effect another
 card or a relic gave is "From <its name>" ({0} is looked up, so a relic's name is translated too).
-Existing translations are never overwritten. Run once; running it again changes nothing."""
+Existing translations are never overwritten. Run once; running it again changes nothing.
+"""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-runpy.run_path(str(ROOT / 'tools/safe_write.py'))['install']()
-LANGS = ('de', 'es', 'fr', 'it', 'pt', 'ja', 'ko', 'zh')
+runpy.run_path(str(ROOT / "tools/safe_write.py"))["install"]()
+LANGS = ("de", "es", "fr", "it", "pt", "ja", "ko", "zh")
 TERMS = {
     "From {0}": (
         "Durch {0}",
@@ -68,36 +70,48 @@ for n in range(1, 9):
 
 
 def main():
-    catalog_path = ROOT / 'data/i18n/catalog.json'
-    catalog = json.loads(catalog_path.read_text(encoding='utf8'))
-    rows = catalog if isinstance(catalog, list) else catalog.get('strings', catalog.get('entries'))
-    known = {r['en'] for r in rows}
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
+    catalog = json.loads(catalog_path.read_text(encoding="utf8"))
+    rows = (
+        catalog
+        if isinstance(catalog, list)
+        else catalog.get("strings", catalog.get("entries"))
+    )
+    known = {r["en"] for r in rows}
     added = {}
     for index, lang in enumerate(LANGS):
-        path = ROOT / f'data/i18n/ui/{lang}.json'
-        table = json.loads(path.read_text(encoding='utf8'))
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
+        table = json.loads(path.read_text(encoding="utf8"))
         count = 0
         for key, values in TERMS.items():
             if key not in table:
                 table[key] = values[index]
                 count += 1
         if count:
-            path.write_text(json.dumps(table, ensure_ascii=False, indent=1) + '\n', encoding='utf8', newline='\n')
+            path.write_text(
+                json.dumps(table, ensure_ascii=False, indent=1) + "\n",
+                encoding="utf8",
+                newline="\n",
+            )
         added[lang] = count
     fresh = [key for key in TERMS if key not in known]
     for key in fresh:
         rows.append(
             {
-                'group': 'ui',
-                'en': key,
-                'kind': 'pattern' if '{0}' in key else 'exact',
-                'ctx': 'Duel effect chooser, 2026-11-29',
+                "group": "ui",
+                "en": key,
+                "kind": "pattern" if "{0}" in key else "exact",
+                "ctx": "Duel effect chooser, 2026-11-29",
             }
         )
     if fresh:
-        catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + '\n', encoding='utf8', newline='\n')
-    print('added', added, 'catalog rows', len(fresh))
+        catalog_path.write_text(
+            json.dumps(catalog, ensure_ascii=False, indent=1) + "\n",
+            encoding="utf8",
+            newline="\n",
+        )
+    print("added", added, "catalog rows", len(fresh))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

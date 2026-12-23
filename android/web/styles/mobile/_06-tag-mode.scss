@@ -1,0 +1,406 @@
+/* Tag mode uses the offline mobile components on both desktop and Android. */
+.tag-offline-select .tag-character-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.tag-offline-select .tag-character-grid img {
+  padding: 0;
+}
+.tag-level-label {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.tag-offline-select .tag-connect-buttons button {
+  min-height: 32px;
+  font-size: 20px;
+}
+.tag-offline-draft .tag-deck-scroll {
+  padding: 10px;
+}
+.tag-offline-draft .tag-opponent .reward {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 32px;
+}
+.tag-offline-draft .tag-opponent .reward img {
+  width: 30px;
+  height: 42px;
+  object-fit: contain;
+}
+.tag-offline-draft .tag-opponent .reward span {
+  font-size: 12px;
+}
+.tag-offline-draft .tag-opponent .opponent-curses:empty {
+  display: none;
+}
+.tag-shop .shop-product img[data-tag],
+img[data-tag="pack"] {
+  cursor: pointer;
+}
+@media (max-height: 500px) {
+  .tag-offline-draft .tag-opponent .encounter-hero {
+    aspect-ratio: 2.8/1;
+  }
+  .tag-offline-draft .tag-opponent .reward {
+    gap: 5px;
+    min-height: 24px;
+  }
+  .tag-offline-draft .tag-opponent .reward img {
+    height: 28px;
+    width: 23px;
+  }
+  .tag-offline-draft .tag-opponent .reward span {
+    font-size: 10px;
+  }
+  .tag-offline-select .duelist-selection .char-details {
+    gap: 3px;
+  }
+  .tag-offline-select .duelist-loadout {
+    min-height: 48px;
+  }
+  .tag-offline-select .tag-connect-buttons button {
+    min-height: 28px;
+    font-size: 17px;
+  }
+  .tag-level-label {
+    font-size: 10px;
+  }
+}
+
+/* Tag hidden deck and deck warnings. */
+.tag-hidden-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  text-align: center;
+  padding: 15px;
+}
+.tag-hidden-deck > img {
+  height: min(38vh, 240px);
+  width: auto;
+}
+.tag-hidden-deck h2 {
+  color: var(--ui-accent);
+  font-size: clamp(18px, 2.5vw, 30px);
+  margin: 0;
+}
+
+.tag-deck-warning {
+  color: #ffffff;
+  font-size: 12px;
+}
+.tag-status {
+  max-height: 72px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+/* One artwork-only mask for relic cards, independent of viewport proportions. */
+.relic-artwork {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+}
+.starting-relic-art > .relic-artwork {
+  position: absolute;
+  inset: 0;
+}
+.shop .product-art > .relic-artwork {
+  position: absolute;
+  inset: 3%;
+  width: 94%;
+  height: 94%;
+  cursor: pointer;
+}
+
+/* Spectator mode shares the offline duel's field, LP bars, zones and portraits. */
+.cpu-watch .cpu-inspect-card {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cpu-inspect-card > img {
+  width: 100%;
+  max-height: 42dvh;
+  object-fit: contain;
+}
+/* Play/Pause and speed controls of Watch CPU duel (cpu-viewer.js; the replay viewer reuses them). */
+.cpu-playback {
+  flex-shrink: 0;
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid #476673;
+  padding-top: 6px;
+}
+.cpu-playback > div {
+  display: flex;
+  gap: 3px;
+}
+.cpu-playback button,
+.cpu-playback select {
+  font-size: clamp(10px, 1vw, 14px);
+  padding: 5px;
+  min-width: 0;
+  flex: 1;
+}
+.cpu-playback small {
+  text-align: center;
+  font-size: 10px;
+  color: #9ebec6;
+}
+/* Watch CPU duel shows both hands face up as buttons, a status line under the field and a SET tag on set cards. */
+.cpu-watch .enemy-hand {
+  height: 15%;
+  max-width: 52%;
+  width: auto;
+  left: 24%;
+  right: 24%;
+  top: 0;
+  pointer-events: auto;
+  opacity: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  justify-content: safe center;
+}
+.cpu-watch .enemy-hand button {
+  padding: 0;
+  border: 0;
+  flex: 0 0 auto;
+  height: 100%;
+  aspect-ratio: 0.685;
+  background: none;
+  border-radius: 0;
+}
+.cpu-watch .enemy-hand img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  margin: 0;
+}
+.cpu-watch .mat {
+  height: 78%;
+  align-self: center;
+  margin-top: 9%;
+}
+.cpu-watch .cpu-status {
+  position: absolute;
+  bottom: 0;
+  left: 17%;
+  right: 15%;
+  font-size: clamp(9px, 1vw, 13px);
+  text-align: center;
+  color: #ffffff;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.cpu-set-badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #091a24df;
+  color: #ffffff;
+  font-size: 8px;
+  padding: 1px 3px;
+  z-index: 2;
+}
+/* Blindfold curse: a face-up opponent monster drawn as a card back (masked-monsters.js). */
+.masked-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  background: #091a24df;
+  border: 1px solid #bcdff6;
+  color: #bcdff6;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.5em;
+  text-align: center;
+  z-index: 2;
+  pointer-events: none;
+}
+.cpu-log {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+/* Watch CPU duel setup (cpu-viewer.js): the duelist picker reuses the duelist select layout; the right column has
+   one tab per side, the deck and tier pickers, the seat tags and the Start button. */
+.cpu-picker-title {
+  height: 48px;
+  flex-shrink: 0;
+  padding: 6px 12px;
+}
+.cpu-picker-title h2 {
+  margin: 0;
+  color: var(--ui-accent);
+  font-size: 18px;
+}
+.cpu-picker-title p {
+  margin: 2px 0;
+  color: #abc5c8;
+  font-size: 11px;
+}
+.cpu-setup .char-layout {
+  height: calc(100% - 48px);
+  min-height: 0;
+  grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+}
+.cpu-setup .roster {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--roster-rows), minmax(0, 1fr));
+  gap: 7px;
+}
+.cpu-setup .duelist-selection {
+  padding-top: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* One tab per side (which duelist each seat plays); the active one is the side being picked. */
+.cpu-side-tabs {
+  display: flex;
+  gap: 6px;
+}
+.cpu-side-tabs button {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  padding: 6px 9px;
+}
+.cpu-side-tabs small {
+  display: block;
+  font-size: 10px;
+  color: #a5c5ca;
+}
+.cpu-side-tabs strong {
+  font-size: clamp(11px, 1.1vw, 16px);
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cpu-side-tabs button.active {
+  border-color: #ef5992;
+  background: #543046;
+}
+.cpu-setup .char-details {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 7px;
+  overflow: auto;
+}
+.cpu-setup .duelist-hero {
+  flex: 1;
+  min-height: 65px;
+  height: auto;
+  max-height: none;
+}
+.cpu-setup .duelist-hero > img {
+  max-height: none;
+}
+/* Deck and tier pickers of the active side. */
+.cpu-deck-select {
+  flex-shrink: 0;
+  text-align: center;
+  padding-top: 5px;
+}
+.cpu-deck-select h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--ui-accent);
+  margin: 2px;
+}
+.cpu-deck-select p {
+  font-size: 10px;
+  margin: 4px;
+}
+.cpu-tier-tabs {
+  display: flex;
+  gap: 5px;
+}
+.cpu-tier-tabs button {
+  flex: 1;
+  padding: 5px;
+  font-size: 11px;
+}
+.cpu-tier-tabs .active {
+  border-color: var(--ui-accent);
+  background: var(--ui-active);
+}
+.cpu-deck-select > button {
+  font-size: 10px;
+  padding: 3px 10px;
+}
+.cpu-seat {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  font-size: 9px;
+  padding: 2px 4px;
+  background: #af3477;
+  z-index: 2;
+  border-radius: 3px;
+}
+.cpu-fair-match {
+  text-align: center;
+  color: #abc5c8;
+  font-size: 10px;
+  margin: 0;
+}
+.cpu-setup .cpu-start {
+  font-family: Impact, "Arial Black", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 5px;
+  min-height: 30px;
+  background: #b33677;
+  font-size: 20px;
+}
+/* Watch CPU duel setup in portrait. */
+@media (orientation: portrait) {
+  .cpu-setup .char-layout {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  .cpu-setup .roster {
+    min-height: 220px;
+    max-height: 40dvh;
+  }
+  .cpu-setup .duelist-selection {
+    min-height: 380px;
+  }
+  .cpu-watch .cpu-playback > div {
+    flex-wrap: wrap;
+  }
+  .cpu-watch .life span {
+    font-size: 10px;
+  }
+  .cpu-watch .duel-tools button {
+    font-size: 9px;
+  }
+}

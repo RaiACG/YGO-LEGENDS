@@ -12,26 +12,28 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INSECT_ARMOR = 3492538
 # Pack id -> card ids taken out of every list of that pack.
-REMOVE = {'DRAFT-REX-RAPTOR': (INSECT_ARMOR,)}
+REMOVE = {"DRAFT-REX-RAPTOR": (INSECT_ARMOR,)}
 
 
 def main():
     """Removes the cards from data/packs.json."""
-    path = ROOT / 'data/packs.json'
-    packs = json.loads(path.read_text(encoding='utf8'))
+    path = ROOT / "assets/data/packs.json"
+    packs = json.loads(path.read_text(encoding="utf8"))
     changed = False
     for pack in packs:
-        for cid in REMOVE.get(pack['id'], ()):
-            for key in ('common', 'rare', 'rare_display'):
+        for cid in REMOVE.get(pack["id"], ()):
+            for key in ("common", "rare", "rare_display"):
                 if cid in pack.get(key, []):
                     pack[key] = [x for x in pack[key] if x != cid]
                     changed = True
-                    print('removed', pack['id'], key, cid)
-            if pack.get('rarities', {}).pop(str(cid), None) is not None:
+                    print("removed", pack["id"], key, cid)
+            if pack.get("rarities", {}).pop(str(cid), None) is not None:
                 changed = True
     if changed:
-        path.write_text(json.dumps(packs, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
+        path.write_text(
+            json.dumps(packs, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
+        )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -12,7 +12,7 @@
 //   poll {after, generation} -> {messages, joined, generation, relay};  signal {generation, message:{type: offer|answer|candidate}}.
 // Rooms older than 24 h (86400000 ms) without activity are dropped. Create/join/watch are limited to 12 per address per minute.
 // Room codes: 5 characters from this alphabet (no I, O, 0, 1, which look alike).
-const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 // Size of the code alphabet.
 const ALPHABET_SIZE = 32;
 // Characters in a room code.
@@ -41,18 +41,23 @@ const EARTH_DIAMETER_KM = 12742;
 const BASE_PING_MS = 15;
 const KM_PER_PING_MS = 60;
 // count random characters of the alphabet; 256 is a multiple of 32, so `byte % 32` favours no character.
-const random = count =>
-  Array.from(crypto.getRandomValues(new Uint8Array(count)), byte => alphabet[byte % ALPHABET_SIZE]).join('');
+const random = (count) =>
+  Array.from(
+    crypto.getRandomValues(new Uint8Array(count)),
+    (byte) => alphabet[byte % ALPHABET_SIZE],
+  ).join("");
 // 64 hex characters, a seat's secret.
 const token = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(TOKEN_BYTES)), byte => byte.toString(16).padStart(2, '0')).join('');
+  Array.from(crypto.getRandomValues(new Uint8Array(TOKEN_BYTES)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
 // Rooms close only after an hour with nobody in them (user, 2026-11-27; was 10 minutes).
 export const EMPTY_ROOM_MS = 3600000,
   PRUNE_BATCH = 50;
 // A lobby seat whose player has been off the room hub this long after joining can go to someone else (SEAT_GRACE covers
 // the moment between the join answer and the player's hub connect).
 export const SEAT_GRACE = 30000;
-export const SEAT_TAKEN = 'Room already has two players.';
+export const SEAT_TAKEN = "Room already has two players.";
 // Room list (user, 2026-11-26; built 2026-11-27 for the release after v0.2.47). A host may list a lobby under a name; the
 // list shows listed rooms that have not started and still have a free seat, on the asker's game version only. Private
 // rooms (the default) stay code-only, as before. Listing reads memory only, so it costs one request and no storage.
@@ -62,18 +67,24 @@ export const SEAT_TAKEN = 'Room already has two players.';
 export const LIST_LIMIT = 90,
   ROOM_NAME_MAX = 24;
 // Rounds a coordinate to the nearest 0.5 degree.
-const coarse = degrees => Math.round(Number(degrees) * 2) / 2;
+const coarse = (degrees) => Math.round(Number(degrees) * 2) / 2;
 // Coarse "lat,lon" (rounded to 0.5 degrees) from Cloudflare's request.cf, or '' when unknown. Only a rough location is ever kept.
 export function placeOf(cf) {
   const lat = Number(cf?.latitude),
     lon = Number(cf?.longitude);
-  return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat || lon)
+  return Number.isFinite(lat) &&
+    Number.isFinite(lon) &&
+    Math.abs(lat) <= 90 &&
+    Math.abs(lon) <= 180 &&
+    (lat || lon)
     ? `${coarse(lat)},${coarse(lon)}`
-    : '';
+    : "";
 }
 // Reads back placeOf's text into [lat, lon] or null.
 export function parsePlace(place) {
-  const match = /^(-?\d{1,2}(?:\.5|\.0)?),(-?\d{1,3}(?:\.5|\.0)?)$/.exec(typeof place === 'string' ? place : '');
+  const match = /^(-?\d{1,2}(?:\.5|\.0)?),(-?\d{1,3}(?:\.5|\.0)?)$/.exec(
+    typeof place === "string" ? place : "",
+  );
   if (!match) return null;
   const lat = +match[1],
     lon = +match[2];
@@ -88,39 +99,50 @@ export function estimatePing(from, to) {
     dLat = (to[0] - from[0]) * radians,
     dLon = (to[1] - from[1]) * radians,
     haversine =
-      Math.sin(dLat / 2) ** 2 + Math.cos(from[0] * radians) * Math.cos(to[0] * radians) * Math.sin(dLon / 2) ** 2,
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(from[0] * radians) *
+        Math.cos(to[0] * radians) *
+        Math.sin(dLon / 2) ** 2,
     km = EARTH_DIAMETER_KM * Math.asin(Math.min(1, Math.sqrt(haversine)));
   return Math.round(BASE_PING_MS + km / KM_PER_PING_MS);
 }
 // Room name typed by the host: control characters and angle brackets removed, spaces collapsed, cut to ROOM_NAME_MAX.
-export const cleanRoomName = value =>
-  typeof value === 'string'
+export const cleanRoomName = (value) =>
+  typeof value === "string"
     ? value
-        .replace(/[\u0000-\u001f\u007f<>]/g, '')
-        .replace(/\s+/g, ' ')
+        .replace(/[\u0000-\u001f\u007f<>]/g, "")
+        .replace(/\s+/g, " ")
         .trim()
         .slice(0, ROOM_NAME_MAX)
-    : '';
+    : "";
 // Game version a room belongs to (the list only shows rooms of the asker's own version), or null.
-const listVersion = value => (typeof value === 'string' && /^\d[\w.+-]{0,23}$/.test(value) ? value : null);
+const listVersion = (value) =>
+  typeof value === "string" && /^\d[\w.+-]{0,23}$/.test(value) ? value : null;
 // The public listing stored with a room, or null when the host did not list it (body.listed must be exactly true) or the data is invalid.
-export function tagListing(body, place = '') {
+export function tagListing(body, place = "") {
   if (body?.listed !== true) return null;
   const name = cleanRoomName(body.name),
     version = listVersion(body.version);
   if (!name || !version) return null;
   const character =
-      Number.isInteger(body.character) && body.character >= 0 && body.character < CHARACTER_LIMIT
+      Number.isInteger(body.character) &&
+      body.character >= 0 &&
+      body.character < CHARACTER_LIMIT
         ? body.character
         : null,
-    level = Number.isInteger(body.level) && body.level >= -1 && body.level <= MAX_TAG_LEVEL ? body.level : 0;
+    level =
+      Number.isInteger(body.level) &&
+      body.level >= -1 &&
+      body.level <= MAX_TAG_LEVEL
+        ? body.level
+        : 0;
   return {
     name,
     version,
     character,
     level,
     ...(body.easy === true ? { easy: true } : {}),
-    ...(parsePlace(place) ? { place } : {})
+    ...(parsePlace(place) ? { place } : {}),
   };
 }
 // Spectating (user, 2026-12-07). A full room (both seats held, or a started run) answers a new client's join that sends
@@ -151,7 +173,7 @@ export class Registry {
     save = async () => {},
     ice = async () => [],
     presence = async () => true,
-    seatOnline = async () => true
+    seatOnline = async () => true,
   } = {}) {
     this.clock = clock;
     this.saveState = save;
@@ -168,7 +190,7 @@ export class Registry {
           ...room,
           generation: room.generation,
           queues: room.queues || [[], []],
-          seq: room.seq || 0
+          seq: room.seq || 0,
         });
   }
   // Tag rooms that have been empty for EMPTY_ROOM_MS (an hour since 2026-11-27; 10 minutes when added on 2026-11-17) are
@@ -204,7 +226,9 @@ export class Registry {
     const data = {};
     for (const [code, room] of this.rooms)
       data[code] = {
-        ...(room.listing ? { listing: room.listing, created: room.created } : {}),
+        ...(room.listing
+          ? { listing: room.listing, created: room.created }
+          : {}),
         ...(room.watch ? { watch: room.watch } : {}),
         ...(room.hostAway ? { hostAway: room.hostAway } : {}),
         tokens: room.tokens,
@@ -215,7 +239,7 @@ export class Registry {
         started: room.started,
         relay: !!room.relay,
         queues: room.queues,
-        seq: room.seq
+        seq: room.seq,
       };
     await this.saveState(data);
     this.lastSave = this.clock();
@@ -223,34 +247,53 @@ export class Registry {
   // The host's last hub socket closed at `at` (hub.mjs) / the host connected again (worker.mjs /v3/hub sets hostSeen in
   // memory, then hostBack). A report older than the host's latest connect is late and ignored. Every room counts (Dec 10).
   async hostAway(code, at) {
-    const room = this.rooms.get(String(code || ''));
-    if (!room || room.hostAway || (room.hostSeen && Number.isFinite(at) && room.hostSeen >= at)) return;
+    const room = this.rooms.get(String(code || ""));
+    if (
+      !room ||
+      room.hostAway ||
+      (room.hostSeen && Number.isFinite(at) && room.hostSeen >= at)
+    )
+      return;
     room.hostAway = this.clock();
     await this.save();
   }
   // The host's hub socket is back: the room no longer counts as host-away.
   async hostBack(code) {
-    const room = this.rooms.get(String(code || ''));
+    const room = this.rooms.get(String(code || ""));
     if (!room?.hostAway) return;
     delete room.hostAway;
     await this.save();
   }
   // Runs one operation (see the list at the top). `auth` is the seat token from the Authorization header, `address` the caller's IP for the
   // attempt limit, `place` the X-Place header the Worker set.
-  async request(action, body, auth = '', address = 'unknown', place = '') {
+  async request(action, body, auth = "", address = "unknown", place = "") {
     const now = this.clock();
-    for (const [code, room] of this.rooms) if (now - room.touched >= ROOM_LIFETIME) this.rooms.delete(code);
-    if (['create', 'join', 'watch'].includes(action)) {
-      for (const [key, list] of this.attempts) if (now - list.at(-1) > ATTEMPT_WINDOW) this.attempts.delete(key);
-      if (this.attempts.size > MAX_TRACKED_ADDRESSES && !this.attempts.has(address))
-        throw Error('Room service is busy. Try again shortly.');
-      const list = (this.attempts.get(address) || []).filter(at => now - at < ATTEMPT_WINDOW);
-      if (list.length >= ATTEMPT_LIMIT) throw Error('Too many attempts. Wait one minute.');
+    for (const [code, room] of this.rooms)
+      if (now - room.touched >= ROOM_LIFETIME) this.rooms.delete(code);
+    if (["create", "join", "watch"].includes(action)) {
+      for (const [key, list] of this.attempts)
+        if (now - list.at(-1) > ATTEMPT_WINDOW) this.attempts.delete(key);
+      if (
+        this.attempts.size > MAX_TRACKED_ADDRESSES &&
+        !this.attempts.has(address)
+      )
+        throw Error("Room service is busy. Try again shortly.");
+      const list = (this.attempts.get(address) || []).filter(
+        (at) => now - at < ATTEMPT_WINDOW,
+      );
+      if (list.length >= ATTEMPT_LIMIT)
+        throw Error("Too many attempts. Wait one minute.");
       list.push(now);
       this.attempts.set(address, list);
     }
-    if (action === 'create' || action === 'join' || action === 'list' || action === 'watch') await this.pruneEmpty(now);
-    if (action === 'list') {
+    if (
+      action === "create" ||
+      action === "join" ||
+      action === "list" ||
+      action === "watch"
+    )
+      await this.pruneEmpty(now);
+    if (action === "list") {
       // A client that can spectate (watch:true) also sees full rooms, marked watch, after the open ones. A started room
       // with a free seat stays hidden, as before.
       const version = listVersion(body.version),
@@ -271,18 +314,18 @@ export class Registry {
           ...(listing.easy ? { easy: true } : {}),
           ...(full ? { watch: true } : {}),
           ping: estimatePing(here, parsePlace(listing.place)),
-          at: room.created || 0
+          at: room.created || 0,
         });
       }
       return {
         rooms: rooms
           .sort((a, b) => (a.watch ? 1 : 0) - (b.watch ? 1 : 0) || b.at - a.at)
           .slice(0, LIST_LIMIT)
-          .map(({ at, ...room }) => room)
+          .map(({ at, ...room }) => room),
       };
     }
     // No room limit (user, 2026-11-17): rooms left empty for EMPTY_ROOM_MS are deleted instead (pruneEmpty).
-    if (action === 'create') {
+    if (action === "create") {
       const iceServers = await this.ice();
       let code;
       do {
@@ -298,25 +341,36 @@ export class Registry {
         queues: [[], []],
         seq: 0,
         touched: now,
-        started: false
+        started: false,
       });
       await this.save();
-      return { code, token: secret, seat: 0, protocol: 1, generation: 0, started: false, iceServers };
+      return {
+        code,
+        token: secret,
+        seat: 0,
+        protocol: 1,
+        generation: 0,
+        started: false,
+        iceServers,
+      };
     }
-    const code = String(body.code || '').toUpperCase(),
+    const code = String(body.code || "").toUpperCase(),
       room = this.rooms.get(code);
-    if (!room) throw Error('Room not found or expired.');
-    if (action === 'watch') return this.watchTicket(code, room);
-    if (action === 'join') {
+    if (!room) throw Error("Room not found or expired.");
+    if (action === "watch") return this.watchTicket(code, room);
+    if (action === "join") {
       let seat,
         secret,
         resumed = false,
         again = false;
-      const joinId = typeof body.joinId === 'string' && body.joinId.length <= JOIN_ID_MAX ? body.joinId : null;
+      const joinId =
+        typeof body.joinId === "string" && body.joinId.length <= JOIN_ID_MAX
+          ? body.joinId
+          : null;
       // Resume: a device that still has its seat token reconnects to the same seat; the generation rises so old connections are told they were replaced.
       if (body.resumeToken) {
         seat = room.tokens.indexOf(body.resumeToken);
-        if (seat < 0) throw Error('This device cannot resume that seat.');
+        if (seat < 0) throw Error("This device cannot resume that seat.");
         secret = body.resumeToken;
         resumed = true;
       }
@@ -334,7 +388,10 @@ export class Registry {
             if (body.watch === true) return this.watchTicket(code, room);
             throw Error(SEAT_IN_RUN);
           }
-          if (now - (room.joinedAt || 0) < SEAT_GRACE || (await this.seatOnline(code, 1).catch(() => true))) {
+          if (
+            now - (room.joinedAt || 0) < SEAT_GRACE ||
+            (await this.seatOnline(code, 1).catch(() => true))
+          ) {
             if (body.watch === true) return this.watchTicket(code, room);
             throw Error(SEAT_TAKEN);
           }
@@ -363,20 +420,20 @@ export class Registry {
         started: room.started,
         relay: !!room.relay,
         resumed,
-        iceServers
+        iceServers,
       };
     }
     const seat = room.tokens.indexOf(auth);
-    if (!auth || seat < 0) throw Error('Invalid room session.');
+    if (!auth || seat < 0) throw Error("Invalid room session.");
     room.touched = now;
     if (seat === 0 && room.hostAway) delete room.hostAway;
-    if (action === 'started') {
-      if (seat !== 0) throw Error('Only the host can start.');
+    if (action === "started") {
+      if (seat !== 0) throw Error("Only the host can start.");
       room.started = true;
       await this.save();
       return { ok: true };
     }
-    if (action === 'fallback') {
+    if (action === "fallback") {
       if (!room.relay) {
         room.relay = true;
         room.generation++;
@@ -385,30 +442,39 @@ export class Registry {
       }
       return { ok: true };
     }
-    if (action === 'poll') {
-      if (!Number.isSafeInteger(body.after) || body.after < 0) throw Error('Invalid message cursor.');
+    if (action === "poll") {
+      if (!Number.isSafeInteger(body.after) || body.after < 0)
+        throw Error("Invalid message cursor.");
       if (body.generation === room.generation)
-        room.queues[seat] = room.queues[seat].filter(signal => signal.sequence > body.after);
+        room.queues[seat] = room.queues[seat].filter(
+          (signal) => signal.sequence > body.after,
+        );
       if (now - this.lastSave >= POLL_SAVE_EVERY) await this.save();
       return {
         messages: room.queues[seat],
         joined: !!room.tokens[1],
         generation: room.generation,
-        relay: !!room.relay
+        relay: !!room.relay,
       };
     }
-    if (action === 'signal') {
-      if (body.generation !== room.generation) throw Error('Connection was replaced. Reconnect this peer.');
-      if (!body.message || !['offer', 'answer', 'candidate'].includes(body.message.type))
-        throw Error('Only connection signals are accepted.');
-      if (JSON.stringify(body.message).length > SIGNAL_MAX) throw Error('Signal too large.');
+    if (action === "signal") {
+      if (body.generation !== room.generation)
+        throw Error("Connection was replaced. Reconnect this peer.");
+      if (
+        !body.message ||
+        !["offer", "answer", "candidate"].includes(body.message.type)
+      )
+        throw Error("Only connection signals are accepted.");
+      if (JSON.stringify(body.message).length > SIGNAL_MAX)
+        throw Error("Signal too large.");
       const queue = room.queues[1 - seat];
-      if (queue.length >= SIGNAL_QUEUE_MAX) throw Error('Peer is not receiving signals.');
+      if (queue.length >= SIGNAL_QUEUE_MAX)
+        throw Error("Peer is not receiving signals.");
       queue.push({ sequence: ++room.seq, message: body.message });
       await this.save();
       return { ok: true };
     }
-    if (action === 'leave') {
+    if (action === "leave") {
       if (seat === 0) this.rooms.delete(code);
       else {
         room.tokens[1] = null;
@@ -418,6 +484,6 @@ export class Registry {
       await this.save();
       return { ok: true };
     }
-    throw Error('Unknown room operation.');
+    throw Error("Unknown room operation.");
   }
 }

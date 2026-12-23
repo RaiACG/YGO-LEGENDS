@@ -12,14 +12,25 @@ const MAX_LOCAL = U - 35; // table leaf: largest payload kept fully on the page
 const MIN_LOCAL = Math.floor(((U - 12) * 32) / 255) - 23;
 // The two tables EDOPro expects, with the exact CREATE statements it (and sqlite_master) record.
 const DATAS_SQL =
-  'CREATE TABLE datas(id integer primary key,ot integer,alias integer,setcode integer,type integer,atk integer,def integer,level integer,race integer,attribute integer,category integer)';
+  "CREATE TABLE datas(id integer primary key,ot integer,alias integer,setcode integer,type integer,atk integer,def integer,level integer,race integer,attribute integer,category integer)";
 const TEXTS_SQL =
-  'CREATE TABLE texts(id integer primary key,name text,desc text,' +
-  Array.from({ length: 16 }, (_, i) => `str${i + 1} text`).join(',') +
-  ')';
+  "CREATE TABLE texts(id integer primary key,name text,desc text," +
+  Array.from({ length: 16 }, (_, i) => `str${i + 1} text`).join(",") +
+  ")";
 // Column order of the datas table after id; must match DATAS_SQL. Values come from a card row's fields of the same name
 // (ot, alias, setcode, type, atk, def, level, race, attribute, category: EDOPro's numeric card data).
-const DATA_COLS = ['ot', 'alias', 'setcode', 'type', 'atk', 'def', 'level', 'race', 'attribute', 'category'];
+const DATA_COLS = [
+  "ot",
+  "alias",
+  "setcode",
+  "type",
+  "atk",
+  "def",
+  "level",
+  "race",
+  "attribute",
+  "category",
+];
 const utf8 = new TextEncoder();
 // The database header at the start of page 1, in bytes.
 const DATABASE_HEADER_SIZE = 100;
@@ -63,7 +74,10 @@ function varint(value) {
   return out;
 }
 // Any number-like value -> BigInt (non-numbers become 0, fractions are cut off).
-const toInt = value => (typeof value === 'bigint' ? BigInt.asIntN(64, value) : BigInt(Math.trunc(Number(value) || 0)));
+const toInt = (value) =>
+  typeof value === "bigint"
+    ? BigInt.asIntN(64, value)
+    : BigInt(Math.trunc(Number(value) || 0));
 
 // Smallest integer serial type, as SQLite itself picks (8/9 = literal 0/1, allowed from schema format 4).
 // Returns [serial type, bytes].
@@ -77,10 +91,11 @@ function intField(value) {
     [2, 2],
     [3, 3],
     [4, 4],
-    [5, 6]
+    [5, 6],
   ]) {
     const limit = 1n << BigInt(bytes * 8 - 1);
-    if (value >= -limit && value < limit) return [serialType, bigEndian(value, bytes)];
+    if (value >= -limit && value < limit)
+      return [serialType, bigEndian(value, bytes)];
   }
   return [SERIAL_INT64, bigEndian(value, 8)];
 }
@@ -104,7 +119,7 @@ function record(values) {
       types.push(SERIAL_NULL);
       continue;
     }
-    if (typeof value === 'string') {
+    if (typeof value === "string") {
       const bytes = utf8.encode(value);
       types.push(2 * bytes.length + SERIAL_TEXT_BASE);
       bodies.push(bytes);
@@ -119,7 +134,8 @@ function record(values) {
   // The header size counts its own varint.
   while (varint(headerSize).length + typeBytes.length !== headerSize)
     headerSize = varint(headerSize).length + typeBytes.length;
-  const size = headerSize + bodies.reduce((sum, bytes) => sum + bytes.length, 0),
+  const size =
+      headerSize + bodies.reduce((sum, bytes) => sum + bytes.length, 0),
     out = new Uint8Array(size);
   let offset = 0;
   for (const bytes of [varint(headerSize), typeBytes, ...bodies]) {
@@ -147,7 +163,9 @@ export function writeCdb(cards) {
       local = K <= MAX_LOCAL ? K : MIN_LOCAL;
     }
     const head = [...varint(P), ...varint(rowid)],
-      cell = new Uint8Array(head.length + local + (local < P ? OVERFLOW_POINTER_SIZE : 0));
+      cell = new Uint8Array(
+        head.length + local + (local < P ? OVERFLOW_POINTER_SIZE : 0),
+      );
     cell.set(head);
     cell.set(payload.subarray(0, local), head.length);
     if (local < P) {
@@ -156,12 +174,19 @@ export function writeCdb(cards) {
         previousPage = null;
       for (let offset = local; offset < P; offset += U - 4) {
         const pageNumber = newPage();
-        if (previousPage) new DataView(previousPage.buffer).setUint32(0, pageNumber);
+        if (previousPage)
+          new DataView(previousPage.buffer).setUint32(0, pageNumber);
         else first = pageNumber;
-        pages[pageNumber].set(payload.subarray(offset, Math.min(P, offset + U - 4)), OVERFLOW_POINTER_SIZE);
+        pages[pageNumber].set(
+          payload.subarray(offset, Math.min(P, offset + U - 4)),
+          OVERFLOW_POINTER_SIZE,
+        );
         previousPage = pages[pageNumber];
       }
-      new DataView(cell.buffer).setUint32(cell.length - OVERFLOW_POINTER_SIZE, first);
+      new DataView(cell.buffer).setUint32(
+        cell.length - OVERFLOW_POINTER_SIZE,
+        first,
+      );
     }
     return cell;
   }
@@ -177,7 +202,10 @@ export function writeCdb(cards) {
     cells.forEach((cell, i) => {
       end -= cell.length;
       page.set(cell, end);
-      view.setUint16(headerOffset + (leaf ? LEAF_HEADER_SIZE : INTERIOR_HEADER_SIZE) + 2 * i, end);
+      view.setUint16(
+        headerOffset + (leaf ? LEAF_HEADER_SIZE : INTERIOR_HEADER_SIZE) + 2 * i,
+        end,
+      );
     });
     page[headerOffset] = leaf ? LEAF_TABLE_PAGE : INTERIOR_TABLE_PAGE;
     view.setUint16(headerOffset + 3, cells.length);
@@ -209,7 +237,7 @@ export function writeCdb(cards) {
       writePage(root, true, level[0]?.cells || []);
       return;
     }
-    level = level.map(leafPage => {
+    level = level.map((leafPage) => {
       const pageNumber = newPage();
       writePage(pageNumber, true, leafPage.cells);
       return { page: pageNumber, key: leafPage.key };
@@ -218,7 +246,10 @@ export function writeCdb(cards) {
       // Interior nodes: one cell (left child, its largest key) per child except the last, which is the right-most pointer.
       // Children are spread evenly, so no interior page is left holding a lone child.
       // Children per interior page: a cell is a 2-byte pointer, a 4-byte page number and the key's varint.
-      const perPage = Math.floor((PAGE - 12) / (2 + 4 + Math.max(...level.map(child => varint(child.key).length))));
+      const perPage = Math.floor(
+        (PAGE - 12) /
+          (2 + 4 + Math.max(...level.map((child) => varint(child.key).length))),
+      );
       const groups = Math.ceil(level.length / perPage),
         top = groups === 1,
         next = [];
@@ -226,7 +257,7 @@ export function writeCdb(cards) {
         const take = Math.floor((level.length - i) / (groups - group)),
           children = level.slice(i, i + take);
         i += take;
-        const interiorCells = children.slice(0, -1).map(child => {
+        const interiorCells = children.slice(0, -1).map((child) => {
           const keyBytes = varint(child.key),
             cell = new Uint8Array(4 + keyBytes.length);
           new DataView(cell.buffer).setUint32(0, child.page);
@@ -244,7 +275,8 @@ export function writeCdb(cards) {
 
   const sorted = [...cards].sort((a, b) => Number(a.id) - Number(b.id));
   for (let i = 1; i < sorted.length; i++)
-    if (Number(sorted[i].id) === Number(sorted[i - 1].id)) throw new Error(`Duplicate card id ${sorted[i].id}`);
+    if (Number(sorted[i].id) === Number(sorted[i - 1].id))
+      throw new Error(`Duplicate card id ${sorted[i].id}`);
 
   newPage(); // reserves page 1 for sqlite_master
   const datasRoot = newPage(),
@@ -252,32 +284,34 @@ export function writeCdb(cards) {
   // The id column aliases the rowid, so SQLite stores it as NULL in the record.
   buildTable(
     datasRoot,
-    sorted.map(card => ({
+    sorted.map((card) => ({
       rowid: Number(card.id),
-      payload: record([null, ...DATA_COLS.map(column => card[column] ?? 0)])
-    }))
+      payload: record([null, ...DATA_COLS.map((column) => card[column] ?? 0)]),
+    })),
   );
   buildTable(
     textsRoot,
-    sorted.map(card => ({
+    sorted.map((card) => ({
       rowid: Number(card.id),
       payload: record([
         null,
-        String(card.name ?? ''),
-        String(card.desc ?? ''),
-        ...Array.from({ length: 16 }, (_, i) => String(card.strings?.[i] ?? ''))
-      ])
-    }))
+        String(card.name ?? ""),
+        String(card.desc ?? ""),
+        ...Array.from({ length: 16 }, (_, i) =>
+          String(card.strings?.[i] ?? ""),
+        ),
+      ]),
+    })),
   );
   writePage(1, true, [
-    leafCell(1, record(['table', 'datas', 'datas', datasRoot, DATAS_SQL])),
-    leafCell(2, record(['table', 'texts', 'texts', textsRoot, TEXTS_SQL]))
+    leafCell(1, record(["table", "datas", "datas", datasRoot, DATAS_SQL])),
+    leafCell(2, record(["table", "texts", "texts", textsRoot, TEXTS_SQL])),
   ]);
 
   // Database header (first 100 bytes of page 1).
   const firstPage = pages[1],
     view = new DataView(firstPage.buffer);
-  firstPage.set(utf8.encode('SQLite format 3\0'));
+  firstPage.set(utf8.encode("SQLite format 3\0"));
   view.setUint16(16, PAGE);
   firstPage[18] = 1;
   firstPage[19] = 1; // legacy journal mode (no WAL)
@@ -293,6 +327,7 @@ export function writeCdb(cards) {
   view.setUint32(96, SQLITE_VERSION); // version of SQLite that "wrote" the file (3.46.0)
 
   const out = new Uint8Array((pages.length - 1) * PAGE);
-  for (let pageNumber = 1; pageNumber < pages.length; pageNumber++) out.set(pages[pageNumber], (pageNumber - 1) * PAGE);
+  for (let pageNumber = 1; pageNumber < pages.length; pageNumber++)
+    out.set(pages[pageNumber], (pageNumber - 1) * PAGE);
   return out;
 }

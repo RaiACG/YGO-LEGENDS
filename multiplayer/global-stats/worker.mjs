@@ -11,15 +11,23 @@
 // Storage keys: 'total', 'results', 'cpu:t0'..'cpu:t4', receipts 'rcpt:<slot>' (batch ids grouped by expiry, plus older 'batch:'/'expiry:' rows),
 // and migration markers 'migration:aggregate-v2', 'migration:cpu-seed-v1', 'migration:cpu-foreign-v1' (each runs once; never re-add them).
 const headers = {
-  'Content-Type': 'application/json',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-  'Cache-Control': 'no-store'
+  "Content-Type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+  "Cache-Control": "no-store",
 };
-const reply = (data, status = 200) => new Response(JSON.stringify(data), { status, headers });
+const reply = (data, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers });
 // The counters a batch may carry (all non-negative integers); firstTimePlayers is at most 1 per batch.
-export const fields = ['runs', 'duels', 'wins', 'losses', 'seconds', 'firstTimePlayers'];
+export const fields = [
+  "runs",
+  "duels",
+  "wins",
+  "losses",
+  "seconds",
+  "firstTimePlayers",
+];
 // Results are "character:level:w|l" per finished run, or "r:relic:w|l" for each relic it ended with (2026-11-03).
 // RECEIPT_LIFETIME = how long a retry receipt is kept (7 days); RESULT = a character result key "character:challenge level:w|l" or a relic result "r:relic:w|l"; MAX_RESULT_KEYS caps the stored result rows.
 const RECEIPT_LIFETIME = 7 * 86400000,
@@ -27,15 +35,16 @@ const RECEIPT_LIFETIME = 7 * 86400000,
   MAX_RESULT_KEYS = 2000;
 // Key of an older per-batch expiry-index row (stored data, format must stay); only cleanup still reads them. The
 // zero-padded time makes keys sort by expiry.
-const expiryKey = (at, id) => 'expiry:' + String(at).padStart(16, '0') + ':' + id;
+const expiryKey = (at, id) =>
+  "expiry:" + String(at).padStart(16, "0") + ":" + id;
 // Retry receipts (2026-11-11): rows written are the scarce daily allowance. Receipts are grouped by when they expire,
 // ten minutes to a row, so a new batch writes one receipt row (was a receipt plus an expiry-index row, and two deletes
 // later) and cleanup deletes one row per ten minutes. Older 'batch:' receipts are still honoured until they expire.
 // slotEnd: the slot number follows the 5-character 'rcpt:' prefix.
 const SLOT = 600000,
-  slotOf = at => Math.floor(at / SLOT),
-  slotKey = slot => 'rcpt:' + String(slot).padStart(12, '0'),
-  slotEnd = key => (Number(key.slice(5)) + 1) * SLOT;
+  slotOf = (at) => Math.floor(at / SLOT),
+  slotKey = (slot) => "rcpt:" + String(slot).padStart(12, "0"),
+  slotEnd = (key) => (Number(key.slice(5)) + 1) * SLOT;
 // Uploads gathered in memory and written together (2026-11-12): one write of the totals (and receipts) per window
 // instead of per upload. An instance restarting inside a window loses that window's not-yet-written increments
 // (an undercount, never a double count).
@@ -50,7 +59,7 @@ const FLUSH = 30000,
 const CPU = /^(\d{1,3}):([0-4]):(\d{1,3}):([wl])$/,
   MAX_CPU = 16,
   MAX_CPU_KEYS = 12000,
-  cpuRow = tier => 'cpu:t' + tier,
+  cpuRow = (tier) => "cpu:t" + tier,
   CPU_TIERS = [0, 1, 2, 3, 4];
 // POSTs per address per RATE_WINDOW ms, and addresses tracked at most.
 const POST_LIMIT = 30;
@@ -75,42 +84,66 @@ function totals(value) {
   return {
     ...stored,
     ...Object.fromEntries(
-      fields.map(field => [field, stored[field] ?? (field === 'firstTimePlayers' ? stored.devices || 0 : 0)])
-    )
+      fields.map((field) => [
+        field,
+        stored[field] ??
+          (field === "firstTimePlayers" ? stored.devices || 0 : 0),
+      ]),
+    ),
   };
 }
 // Official builds only, a per-address limit and a daily ceiling (user, 2026-11-24). The STATS namespace, class and
 // global-v1 object are unchanged (AGENTS.md aggregate migration rule). See ../shared/official-build.mjs.
-import { officialBuild, rateLimited, UNOFFICIAL, TOO_MANY } from '../shared/official-build.mjs';
-import { overCap } from '../cloudflare/meter.mjs';
-export { RequestMeter } from '../cloudflare/meter.mjs';
+import {
+  officialBuild,
+  rateLimited,
+  UNOFFICIAL,
+  TOO_MANY,
+} from "../shared/official-build.mjs";
+import { overCap } from "../cloudflare/meter.mjs";
+export { RequestMeter } from "../cloudflare/meter.mjs";
 // The 10K player survey: its own Durable Object and routes (survey.mjs).
-import { adminAllowed, surveyFor } from './survey.mjs';
-import cpuSeed from './cpu-seed.mjs';
-import cpuForeign from './cpu-foreign.mjs';
-export { SurveyAnswers } from './survey.mjs';
+import { adminAllowed, surveyFor } from "./survey.mjs";
+import cpuSeed from "./cpu-seed.mjs";
+import cpuForeign from "./cpu-foreign.mjs";
+export { SurveyAnswers } from "./survey.mjs";
 // Requests per address per minute for every route (rateLimited in shared/official-build.mjs).
 const RATE_LIMIT = 60;
 export default {
   async fetch(request, env, ctx) {
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+    if (request.method === "OPTIONS")
+      return new Response(null, { status: 204, headers });
     // Each survey (10K, 50K) keeps its answers in its own object of the SURVEY namespace (survey.mjs SURVEYS).
     const path = new URL(request.url).pathname,
       survey = surveyFor(path);
-    if (!survey && !['/v1/stats', '/v2/stats', '/v2/cpu-stats'].includes(path))
-      return reply({ error: 'Not found' }, 404);
+    if (!survey && !["/v1/stats", "/v2/stats", "/v2/cpu-stats"].includes(path))
+      return reply({ error: "Not found" }, 404);
     // The CSV export is for the maintainer's tool only (tools/export_survey.mjs), so it skips the build check.
-    if (survey && path.endsWith('.csv')) {
-      if (!adminAllowed(request, env)) return reply({ error: 'Unauthorized' }, 401);
-      return env.SURVEY.get(env.SURVEY.idFromName(survey.object)).fetch(request);
+    if (survey && path.endsWith(".csv")) {
+      if (!adminAllowed(request, env))
+        return reply({ error: "Unauthorized" }, 401);
+      return env.SURVEY.get(env.SURVEY.idFromName(survey.object)).fetch(
+        request,
+      );
     }
     if (overCap(env, ctx))
-      return reply({ error: "The online servers have reached today's usage limit.", serverLimit: true }, 503);
-    if (rateLimited(request, RATE_LIMIT)) return reply(TOO_MANY.body, TOO_MANY.status);
-    if (!(await officialBuild(request, env))) return reply(UNOFFICIAL.body, UNOFFICIAL.status);
-    if (survey) return env.SURVEY.get(env.SURVEY.idFromName(survey.object)).fetch(request);
-    return env.STATS.get(env.STATS.idFromName('global-v1')).fetch(request);
-  }
+      return reply(
+        {
+          error: "The online servers have reached today's usage limit.",
+          serverLimit: true,
+        },
+        503,
+      );
+    if (rateLimited(request, RATE_LIMIT))
+      return reply(TOO_MANY.body, TOO_MANY.status);
+    if (!(await officialBuild(request, env)))
+      return reply(UNOFFICIAL.body, UNOFFICIAL.status);
+    if (survey)
+      return env.SURVEY.get(env.SURVEY.idFromName(survey.object)).fetch(
+        request,
+      );
+    return env.STATS.get(env.STATS.idFromName("global-v1")).fetch(request);
+  },
 };
 export class GlobalStats {
   constructor(ctx, env, seed = cpuSeed, foreign = cpuForeign) {
@@ -121,61 +154,76 @@ export class GlobalStats {
     this.rates = new Map();
     this.pending = null;
     this.ready = ctx.blockConcurrencyWhile(() =>
-      ctx.storage.transaction(async storage => {
+      ctx.storage.transaction(async (storage) => {
         const rows = {};
-        if (!(await storage.get('migration:aggregate-v2'))) {
-          const previous = await storage.get('total'),
+        if (!(await storage.get("migration:aggregate-v2"))) {
+          const previous = await storage.get("total"),
             total = totals(previous);
           Object.assign(rows, {
-            'migration:aggregate-v2': {
+            "migration:aggregate-v2": {
               capturedAt: new Date().toISOString(),
               previous: previous || null,
-              baseline: total
+              baseline: total,
             },
-            total
+            total,
           });
         }
         // CPU Stats seed (user, 2026-11-24): duels from player-submitted replays before the tab existed (cpu-seed.mjs, made by
         // tools/cpu_stats_seed.mjs), added exactly once: the marker is written in the same transaction, so a restart or a
         // later deploy never adds it again. It only adds to the CPU rows; the totals and the aggregate baseline are untouched.
-        if (seed?.cpu && !(await storage.get('migration:cpu-seed-v1'))) {
+        if (seed?.cpu && !(await storage.get("migration:cpu-seed-v1"))) {
           let added = 0;
           for (const tier of CPU_TIERS) {
-            const counts = seed.cpu['t' + tier];
+            const counts = seed.cpu["t" + tier];
             if (!counts) continue;
             const tally = (await storage.get(cpuRow(tier))) || {
               since: seed.from || new Date().toISOString(),
-              counts: {}
+              counts: {},
             };
             if (seed.from && seed.from < tally.since) tally.since = seed.from;
             for (const [key, count] of Object.entries(counts)) {
-              if (!/^\d{1,3}:\d{1,3}:[wl]$/.test(key) || !Number.isSafeInteger(count) || count < 1) continue;
-              if (!(key in tally.counts) && Object.keys(tally.counts).length >= MAX_CPU_KEYS) continue;
+              if (
+                !/^\d{1,3}:\d{1,3}:[wl]$/.test(key) ||
+                !Number.isSafeInteger(count) ||
+                count < 1
+              )
+                continue;
+              if (
+                !(key in tally.counts) &&
+                Object.keys(tally.counts).length >= MAX_CPU_KEYS
+              )
+                continue;
               tally.counts[key] = (tally.counts[key] || 0) + count;
               added += count;
             }
             rows[cpuRow(tier)] = tally;
           }
-          rows['migration:cpu-seed-v1'] = {
+          rows["migration:cpu-seed-v1"] = {
             addedAt: new Date().toISOString(),
             from: seed.from || null,
             to: seed.to || null,
-            duels: added
+            duels: added,
           };
         }
         // Foreign CPU rows (user, 2026-12-08): duels a client with another roster sent before unsigned builds were refused
         // (UNSIGNED_UNTIL), under opponent numbers this game never fielded in that tier. Subtracted exactly once, never below
         // zero, with the marker in the same transaction. Only CPU rows change; totals and the aggregate baseline stay.
-        if (foreign?.cpu && !(await storage.get('migration:cpu-foreign-v1'))) {
+        if (foreign?.cpu && !(await storage.get("migration:cpu-foreign-v1"))) {
           let removed = 0;
           for (const tier of CPU_TIERS) {
-            const counts = foreign.cpu['t' + tier];
+            const counts = foreign.cpu["t" + tier];
             if (!counts) continue;
-            const tally = rows[cpuRow(tier)] || (await storage.get(cpuRow(tier)));
+            const tally =
+              rows[cpuRow(tier)] || (await storage.get(cpuRow(tier)));
             if (!tally?.counts) continue;
             for (const [key, count] of Object.entries(counts)) {
               const have = tally.counts[key];
-              if (!Number.isSafeInteger(have) || !Number.isSafeInteger(count) || count < 1) continue;
+              if (
+                !Number.isSafeInteger(have) ||
+                !Number.isSafeInteger(count) ||
+                count < 1
+              )
+                continue;
               const cut = Math.min(have, count);
               removed += cut;
               if (have - cut > 0) tally.counts[key] = have - cut;
@@ -183,10 +231,13 @@ export class GlobalStats {
             }
             rows[cpuRow(tier)] = tally;
           }
-          rows['migration:cpu-foreign-v1'] = { removedAt: new Date().toISOString(), duels: removed };
+          rows["migration:cpu-foreign-v1"] = {
+            removedAt: new Date().toISOString(),
+            duels: removed,
+          };
         }
         if (Object.keys(rows).length) await storage.put(rows);
-      })
+      }),
     );
   }
   // All requests run one at a time behind this.tail, after the constructor's migrations (this.ready).
@@ -194,19 +245,23 @@ export class GlobalStats {
     const work = async () => {
       await this.ready;
       const url = new URL(request.url);
-      if (url.pathname === '/v2/cpu-stats')
-        return request.method === 'GET'
-          ? this.cpuStats(url.searchParams.get('opponent'), url.searchParams.get('character'))
-          : reply({ error: 'Method not allowed' }, 405);
-      if (request.method === 'GET') {
-        const total = totals(await this.ctx.storage.get('total')),
-          stored = await this.ctx.storage.get('results'),
+      if (url.pathname === "/v2/cpu-stats")
+        return request.method === "GET"
+          ? this.cpuStats(
+              url.searchParams.get("opponent"),
+              url.searchParams.get("character"),
+            )
+          : reply({ error: "Method not allowed" }, 405);
+      if (request.method === "GET") {
+        const total = totals(await this.ctx.storage.get("total")),
+          stored = await this.ctx.storage.get("results"),
           waiting = this.pending,
           counts = { ...(stored?.counts || {}) };
         // Totals include uploads still waiting in memory, so the numbers are live.
         if (waiting) {
           for (const field of fields) total[field] += waiting.counts[field];
-          for (const [key, count] of Object.entries(waiting.results)) counts[key] = (counts[key] || 0) + count;
+          for (const [key, count] of Object.entries(waiting.results))
+            counts[key] = (counts[key] || 0) + count;
         }
         return reply({
           ...total,
@@ -214,23 +269,31 @@ export class GlobalStats {
           results: counts,
           resultsSince:
             stored?.since ||
-            (waiting && Object.keys(waiting.results).length ? new Date(waiting.since).toISOString() : null)
+            (waiting && Object.keys(waiting.results).length
+              ? new Date(waiting.since).toISOString()
+              : null),
         });
       }
-      if (request.method !== 'POST') return reply({ error: 'Method not allowed' }, 405);
+      if (request.method !== "POST")
+        return reply({ error: "Method not allowed" }, 405);
       // Retire cumulative device uploads: old clients must not double-count v2 increments.
-      if (new URL(request.url).pathname !== '/v2/stats') return reply({ error: 'Update required' }, 426);
+      if (new URL(request.url).pathname !== "/v2/stats")
+        return reply({ error: "Update required" }, 426);
       const now = Date.now(),
-        ip = request.headers.get('CF-Connecting-IP') || 'local';
-      for (const [address, entry] of this.rates) if (entry.until <= now) this.rates.delete(address);
+        ip = request.headers.get("CF-Connecting-IP") || "local";
+      for (const [address, entry] of this.rates)
+        if (entry.until <= now) this.rates.delete(address);
       const rate = this.rates.get(ip) || { n: 0, until: now + RATE_WINDOW };
-      if (++rate.n > POST_LIMIT || (!this.rates.has(ip) && this.rates.size >= MAX_TRACKED_ADDRESSES))
-        return reply({ error: 'Retry later' }, 429);
+      if (
+        ++rate.n > POST_LIMIT ||
+        (!this.rates.has(ip) && this.rates.size >= MAX_TRACKED_ADDRESSES)
+      )
+        return reply({ error: "Retry later" }, 429);
       this.rates.set(ip, rate);
       const reader = request.body?.getReader();
-      if (!reader) return reply({ error: 'Missing body' }, 400);
+      if (!reader) return reply({ error: "Missing body" }, 400);
       let size = 0,
-        raw = '';
+        raw = "";
       const decoder = new TextDecoder();
       for (;;) {
         const { done, value } = await reader.read();
@@ -238,7 +301,7 @@ export class GlobalStats {
         size += value.byteLength;
         if (size > MAX_BODY_BYTES) {
           await reader.cancel();
-          return reply({ error: 'Too large' }, 413);
+          return reply({ error: "Too large" }, 413);
         }
         raw += decoder.decode(value, { stream: true });
       }
@@ -246,76 +309,107 @@ export class GlobalStats {
       const data = JSON.parse(raw);
       if (
         !data ||
-        Object.keys(data).some(key => !['batchId', 'expiresAt', 'counts', 'results', 'cpu'].includes(key)) ||
-        !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(data.batchId || '')
+        Object.keys(data).some(
+          (key) =>
+            !["batchId", "expiresAt", "counts", "results", "cpu"].includes(key),
+        ) ||
+        !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(
+          data.batchId || "",
+        )
       )
-        throw Error('Invalid batch');
+        throw Error("Invalid batch");
       if (
         !Number.isSafeInteger(data.expiresAt) ||
         data.expiresAt <= now ||
         data.expiresAt > now + RECEIPT_LIFETIME + EXPIRY_SLACK
       )
-        throw Error('Expired batch');
+        throw Error("Expired batch");
       if (
         !data.counts ||
-        typeof data.counts !== 'object' ||
+        typeof data.counts !== "object" ||
         Array.isArray(data.counts) ||
-        Object.keys(data.counts).some(field => !fields.includes(field))
+        Object.keys(data.counts).some((field) => !fields.includes(field))
       )
-        throw Error('Invalid counts');
-      const counts = Object.fromEntries(fields.map(field => [field, data.counts[field] ?? 0]));
+        throw Error("Invalid counts");
+      const counts = Object.fromEntries(
+        fields.map((field) => [field, data.counts[field] ?? 0]),
+      );
       if (
-        fields.some(field => !Number.isSafeInteger(counts[field]) || counts[field] < 0 || counts[field] > MAX_COUNT) ||
+        fields.some(
+          (field) =>
+            !Number.isSafeInteger(counts[field]) ||
+            counts[field] < 0 ||
+            counts[field] > MAX_COUNT,
+        ) ||
         counts.firstTimePlayers > 1
       )
-        throw Error('Invalid counts');
+        throw Error("Invalid counts");
       // Character Stats: finished runs as "character:challenge level:w|l" increments. No run or device identity.
       const results = data.results ?? {};
       if (
         !results ||
-        typeof results !== 'object' ||
+        typeof results !== "object" ||
         Array.isArray(results) ||
         Object.keys(results).length > MAX_RESULTS ||
         Object.entries(results).some(
-          ([key, count]) => !RESULT.test(key) || !Number.isSafeInteger(count) || count < 1 || count > MAX_RESULT_COUNT
+          ([key, count]) =>
+            !RESULT.test(key) ||
+            !Number.isSafeInteger(count) ||
+            count < 1 ||
+            count > MAX_RESULT_COUNT,
         )
       )
-        throw Error('Invalid results');
+        throw Error("Invalid results");
       const cpu = data.cpu ?? {};
       if (
         !cpu ||
-        typeof cpu !== 'object' ||
+        typeof cpu !== "object" ||
         Array.isArray(cpu) ||
         Object.keys(cpu).length > MAX_CPU ||
         Object.entries(cpu).some(
-          ([key, count]) => !CPU.test(key) || !Number.isSafeInteger(count) || count < 1 || count > MAX_RESULT_COUNT
+          ([key, count]) =>
+            !CPU.test(key) ||
+            !Number.isSafeInteger(count) ||
+            count < 1 ||
+            count > MAX_RESULT_COUNT,
         )
       )
-        throw Error('Invalid CPU results');
-      if (!fields.some(field => counts[field]) && !Object.keys(results).length && !Object.keys(cpu).length)
+        throw Error("Invalid CPU results");
+      if (
+        !fields.some((field) => counts[field]) &&
+        !Object.keys(results).length &&
+        !Object.keys(cpu).length
+      )
         return reply({ accepted: true });
-      const key = 'batch:' + data.batchId,
+      const key = "batch:" + data.batchId,
         slot = slotKey(slotOf(data.expiresAt)),
-        id = data.batchId.replace(/-/g, '');
+        id = data.batchId.replace(/-/g, "");
       // A retry is recognised from memory, from a written receipt slot, or from an older per-batch receipt.
       if (this.pending?.ids.has(id)) return reply({ accepted: true });
       const receipts = (await this.ctx.storage.get(slot)) || [];
-      if (receipts.includes(id) || (await this.ctx.storage.get(key)) !== undefined) return reply({ accepted: true });
+      if (
+        receipts.includes(id) ||
+        (await this.ctx.storage.get(key)) !== undefined
+      )
+        return reply({ accepted: true });
       const fresh = !this.pending,
         waiting = (this.pending ??= {
-          counts: Object.fromEntries(fields.map(field => [field, 0])),
+          counts: Object.fromEntries(fields.map((field) => [field, 0])),
           results: {},
           cpu: {},
           slots: new Map(),
           ids: new Set(),
-          since: now
+          since: now,
         });
       for (const field of fields) {
         waiting.counts[field] += counts[field];
-        if (!Number.isSafeInteger(waiting.counts[field])) throw Error('Counter overflow');
+        if (!Number.isSafeInteger(waiting.counts[field]))
+          throw Error("Counter overflow");
       }
-      for (const [key, count] of Object.entries(results)) waiting.results[key] = (waiting.results[key] || 0) + count;
-      for (const [key, count] of Object.entries(cpu)) waiting.cpu[key] = (waiting.cpu[key] || 0) + count;
+      for (const [key, count] of Object.entries(results))
+        waiting.results[key] = (waiting.results[key] || 0) + count;
+      for (const [key, count] of Object.entries(cpu))
+        waiting.cpu[key] = (waiting.cpu[key] || 0) + count;
       // A receipt is only the random batch id in its expiry slot, never a per-device identity or activity history.
       waiting.ids.add(id);
       if (!waiting.slots.has(slot)) waiting.slots.set(slot, []);
@@ -323,7 +417,8 @@ export class GlobalStats {
       if (waiting.ids.size >= FLUSH_AT) await this.flush();
       else if (fresh) {
         const alarm = await this.ctx.storage.getAlarm();
-        if (!alarm || alarm > now + FLUSH) await this.ctx.storage.setAlarm(now + FLUSH);
+        if (!alarm || alarm > now + FLUSH)
+          await this.ctx.storage.setAlarm(now + FLUSH);
       }
       return reply({ accepted: true });
     };
@@ -332,27 +427,36 @@ export class GlobalStats {
     try {
       return await task;
     } catch {
-      return reply({ error: 'Invalid stats request' }, 400);
+      return reply({ error: "Invalid stats request" }, 400);
     }
   }
   // Writes the waiting uploads: totals, results and receipt slots, in one transaction.
   async flush() {
     const waiting = this.pending;
     if (!waiting) return;
-    await this.ctx.storage.transaction(async storage => {
-      const total = totals(await storage.get('total'));
+    await this.ctx.storage.transaction(async (storage) => {
+      const total = totals(await storage.get("total"));
       for (const field of fields) {
         total[field] += waiting.counts[field];
-        if (!Number.isSafeInteger(total[field])) throw Error('Counter overflow');
+        if (!Number.isSafeInteger(total[field]))
+          throw Error("Counter overflow");
       }
       const rows = { total };
       // Tracking starts with the first recorded result; that date is shown as "since".
       if (Object.keys(waiting.results).length) {
-        const tally = (await storage.get('results')) || { since: new Date(waiting.since).toISOString(), counts: {} };
+        const tally = (await storage.get("results")) || {
+          since: new Date(waiting.since).toISOString(),
+          counts: {},
+        };
         for (const [key, count] of Object.entries(waiting.results)) {
-          if (!(key in tally.counts) && Object.keys(tally.counts).length >= MAX_RESULT_KEYS) continue;
+          if (
+            !(key in tally.counts) &&
+            Object.keys(tally.counts).length >= MAX_RESULT_KEYS
+          )
+            continue;
           tally.counts[key] = (tally.counts[key] || 0) + count;
-          if (!Number.isSafeInteger(tally.counts[key])) throw Error('Counter overflow');
+          if (!Number.isSafeInteger(tally.counts[key]))
+            throw Error("Counter overflow");
         }
         rows.results = tally;
       }
@@ -361,15 +465,25 @@ export class GlobalStats {
       for (const [key, count] of Object.entries(waiting.cpu || {})) {
         const [, opponent, tier, character, outcome] = CPU.exec(key);
         if (!byTier.has(tier)) byTier.set(tier, []);
-        byTier.get(tier).push([opponent + ':' + character + ':' + outcome, count]);
+        byTier
+          .get(tier)
+          .push([opponent + ":" + character + ":" + outcome, count]);
       }
       for (const [tier, list] of byTier) {
         const row = cpuRow(tier),
-          tally = (await storage.get(row)) || { since: new Date(waiting.since).toISOString(), counts: {} };
+          tally = (await storage.get(row)) || {
+            since: new Date(waiting.since).toISOString(),
+            counts: {},
+          };
         for (const [key, count] of list) {
-          if (!(key in tally.counts) && Object.keys(tally.counts).length >= MAX_CPU_KEYS) continue;
+          if (
+            !(key in tally.counts) &&
+            Object.keys(tally.counts).length >= MAX_CPU_KEYS
+          )
+            continue;
           tally.counts[key] = (tally.counts[key] || 0) + count;
-          if (!Number.isSafeInteger(tally.counts[key])) throw Error('Counter overflow');
+          if (!Number.isSafeInteger(tally.counts[key]))
+            throw Error("Counter overflow");
         }
         rows[row] = tally;
       }
@@ -386,18 +500,25 @@ export class GlobalStats {
   // ?opponent=N that opponent's record per player character ("tiers":{"1":{"5":[w,l]}}), or with ?character=N that
   // player character's record per opponent ("tiers":{"1":{"12":[w,l]}}, for Character Stats). Waiting uploads are included.
   async cpuStats(param, characterParam = null) {
-    const parseId = value => (value === null ? null : /^\d{1,3}$/.test(value) ? Number(value) : NaN),
+    const parseId = (value) =>
+        value === null ? null : /^\d{1,3}$/.test(value) ? Number(value) : NaN,
       opponent = parseId(param),
       character = parseId(characterParam);
-    if (Number.isNaN(opponent) || Number.isNaN(character) || (opponent !== null && character !== null))
-      return reply({ error: 'Invalid opponent' }, 400);
-    const rows = await Promise.all(CPU_TIERS.map(tier => this.ctx.storage.get(cpuRow(tier)))),
+    if (
+      Number.isNaN(opponent) ||
+      Number.isNaN(character) ||
+      (opponent !== null && character !== null)
+    )
+      return reply({ error: "Invalid opponent" }, 400);
+    const rows = await Promise.all(
+        CPU_TIERS.map((tier) => this.ctx.storage.get(cpuRow(tier))),
+      ),
       waiting = this.pending,
       tiers = {};
     let since = null;
     // Adds one stored or waiting "opponent:character:w|l" count to the answer if it matches the filter.
     const add = (tier, key, count) => {
-      const [rowOpponent, rowCharacter, outcome] = key.split(':');
+      const [rowOpponent, rowCharacter, outcome] = key.split(":");
       if (
         (opponent !== null && Number(rowOpponent) !== opponent) ||
         (character !== null && Number(rowCharacter) !== character)
@@ -406,18 +527,23 @@ export class GlobalStats {
       const group = (tiers[tier] ||= {}),
         id = opponent === null ? rowOpponent : rowCharacter,
         cell = (group[id] ||= [0, 0]);
-      cell[outcome === 'w' ? 0 : 1] += Number(count) || 0;
+      cell[outcome === "w" ? 0 : 1] += Number(count) || 0;
     };
     CPU_TIERS.forEach((tier, i) => {
       const row = rows[i];
       if (!row) return;
       if (!since || row.since < since) since = row.since;
-      for (const [key, count] of Object.entries(row.counts || {})) add(tier, key, count);
+      for (const [key, count] of Object.entries(row.counts || {}))
+        add(tier, key, count);
     });
     if (waiting)
       for (const [key, count] of Object.entries(waiting.cpu || {})) {
         const [, rowOpponent, tier, rowCharacter, outcome] = CPU.exec(key);
-        add(Number(tier), rowOpponent + ':' + rowCharacter + ':' + outcome, count);
+        add(
+          Number(tier),
+          rowOpponent + ":" + rowCharacter + ":" + outcome,
+          count,
+        );
         const at = new Date(waiting.since).toISOString();
         if (!since || at < since) since = at;
       }
@@ -425,7 +551,7 @@ export class GlobalStats {
       since,
       ...(opponent === null ? {} : { opponent }),
       ...(character === null ? {} : { character }),
-      tiers
+      tiers,
     });
   }
   // Alarm: writes waiting uploads, then deletes expired receipts in small batches and schedules the next cleanup.
@@ -438,24 +564,40 @@ export class GlobalStats {
     // Each alarm handles at most CLEANUP_PAGES x CLEANUP_PAGE (512) older receipts, then yields before continuing.
     const storage = this.ctx.storage,
       now = Date.now(),
-      end = expiryKey(now, '~');
+      end = expiryKey(now, "~");
     // Receipt slots that have fully expired: one row each.
-    const slots = [...(await storage.list({ prefix: 'rcpt:', end: slotKey(slotOf(now)), limit: CLEANUP_PAGE })).keys()];
+    const slots = [
+      ...(
+        await storage.list({
+          prefix: "rcpt:",
+          end: slotKey(slotOf(now)),
+          limit: CLEANUP_PAGE,
+        })
+      ).keys(),
+    ];
     if (slots.length) await storage.delete(slots);
     for (let page = 0; page < CLEANUP_PAGES; page++) {
-      const rows = await storage.list({ prefix: 'expiry:', end, limit: CLEANUP_PAGE });
+      const rows = await storage.list({
+        prefix: "expiry:",
+        end,
+        limit: CLEANUP_PAGE,
+      });
       if (!rows.size) break;
       const keys = [...rows].flatMap(([index, receipt]) => [index, receipt]);
-      for (let i = 0; i < keys.length; i += CLEANUP_PAGE) await storage.delete(keys.slice(i, i + CLEANUP_PAGE));
+      for (let i = 0; i < keys.length; i += CLEANUP_PAGE)
+        await storage.delete(keys.slice(i, i + CLEANUP_PAGE));
       if (rows.size < CLEANUP_PAGE) break;
     }
-    const next = await storage.list({ prefix: 'expiry:', limit: 1 }),
-      nextSlot = await storage.list({ prefix: 'rcpt:', limit: 1 });
+    const next = await storage.list({ prefix: "expiry:", limit: 1 }),
+      nextSlot = await storage.list({ prefix: "rcpt:", limit: 1 });
     const at = Math.min(
-      next.size ? Number([...next.keys()][0].split(':')[1]) : Infinity,
-      nextSlot.size ? slotEnd([...nextSlot.keys()][0]) : Infinity
+      next.size ? Number([...next.keys()][0].split(":")[1]) : Infinity,
+      nextSlot.size ? slotEnd([...nextSlot.keys()][0]) : Infinity,
     );
     const soon = this.pending ? now + FLUSH : Infinity;
-    if (Math.min(at, soon) < Infinity) await storage.setAlarm(Math.min(Math.max(now + MIN_ALARM_DELAY, at), soon));
+    if (Math.min(at, soon) < Infinity)
+      await storage.setAlarm(
+        Math.min(Math.max(now + MIN_ALARM_DELAY, at), soon),
+      );
   }
 }

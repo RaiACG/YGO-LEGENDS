@@ -2,16 +2,27 @@
 its screens, shop items, tips, the cheering/cheats tutorial, Destiny Duels, brackets, the star tree and the standalone's
 own messages, in the 8 game languages. Patterns use {0} placeholders like the rest of data/i18n/ui (i18n.js matches whole
 text runs and splits " · " parts). Names follow the game's glossary (Opening Duel, Endless, Tier 1, LP, Spell/Trap Card).
-Existing translations are never overwritten. Run once; running it again changes nothing."""
+Existing translations are never overwritten. Run once; running it again changes nothing.
+"""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-runpy.run_path(str(ROOT / 'tools/safe_write.py'))['install']()
-LANGS = ('de', 'es', 'fr', 'it', 'pt', 'ja', 'ko', 'zh')
+runpy.run_path(str(ROOT / "tools/safe_write.py"))["install"]()
+LANGS = ("de", "es", "fr", "it", "pt", "ja", "ko", "zh")
 TERMS = {
-    "Opening": ("Eröffnung", "Inicial", "Ouverture", "Apertura", "Abertura", "最初", "첫 듀얼", "开场"),
+    "Opening": (
+        "Eröffnung",
+        "Inicial",
+        "Ouverture",
+        "Apertura",
+        "Abertura",
+        "最初",
+        "첫 듀얼",
+        "开场",
+    ),
     "TOTAL MONEY": (
         "GESAMTGELD",
         "DINERO TOTAL",
@@ -112,7 +123,16 @@ TERMS = {
         "토너먼트 {0}개",
         "{0}个锦标赛",
     ),
-    "Regress": ("Neustart", "Retroceder", "Régresser", "Regredire", "Regredir", "リグレス", "회귀", "回溯"),
+    "Regress": (
+        "Neustart",
+        "Retroceder",
+        "Régresser",
+        "Regredire",
+        "Regredir",
+        "リグレス",
+        "회귀",
+        "回溯",
+    ),
     "Tap again: start over for {0} ★": (
         "Erneut tippen: neu beginnen für {0} ★",
         "Toca otra vez: empezar de nuevo por {0} ★",
@@ -254,8 +274,26 @@ TERMS = {
         "당신의 {0} 듀얼리스트를 고르세요",
         "选择你的{0}决斗者",
     ),
-    "{0} deck": ("{0}-Deck", "Deck de {0}", "Deck {0}", "Deck {0}", "Deck {0}", "{0}デッキ", "{0} 덱", "{0}卡组"),
-    "OWNED": ("IM BESITZ", "OBTENIDO", "POSSÉDÉ", "POSSEDUTO", "OBTIDO", "所持", "보유", "已拥有"),
+    "{0} deck": (
+        "{0}-Deck",
+        "Deck de {0}",
+        "Deck {0}",
+        "Deck {0}",
+        "Deck {0}",
+        "{0}デッキ",
+        "{0} 덱",
+        "{0}卡组",
+    ),
+    "OWNED": (
+        "IM BESITZ",
+        "OBTENIDO",
+        "POSSÉDÉ",
+        "POSSEDUTO",
+        "OBTIDO",
+        "所持",
+        "보유",
+        "已拥有",
+    ),
     "this character": (
         "diesen Charakter",
         "este personaje",
@@ -266,7 +304,16 @@ TERMS = {
         "이 캐릭터",
         "该角色",
     ),
-    "Payout": ("Auszahlung", "Pago", "Gain", "Pagamento", "Pagamento", "払い戻し", "지급", "奖金"),
+    "Payout": (
+        "Auszahlung",
+        "Pago",
+        "Gain",
+        "Pagamento",
+        "Pagamento",
+        "払い戻し",
+        "지급",
+        "奖金",
+    ),
     "Each {0} win pays +{1}{2}.": (
         "Jeder Sieg von {0} zahlt +{1}{2}.",
         "Cada victoria de {0} paga +{1}{2}.",
@@ -417,12 +464,66 @@ TERMS = {
         "베팅에 이기면 상점이 열립니다.",
         "赢一次下注即可开启商店。",
     ),
-    "Expansion": ("Erweiterung", "Expansión", "Expansion", "Espansione", "Expansão", "拡張", "확장", "扩展"),
-    "Cheer!": ("Jubel!", "¡Ánimo!", "Encouragez !", "Fai il tifo!", "Torcida!", "応援！", "응원!", "欢呼！"),
-    "CHEER!": ("JUBEL!", "¡ÁNIMO!", "HOURRA !", "TIFO!", "TORCIDA!", "応援！", "응원!", "欢呼！"),
-    "Got it": ("Verstanden", "Entendido", "Compris", "Capito", "Entendi", "OK", "알겠어요", "知道了"),
-    "Cheering": ("Anfeuern", "Animar", "Encourager", "Fare il tifo", "Torcer", "応援", "응원", "欢呼"),
-    "Cheats": ("Cheats", "Trampas", "Triches", "Trucchi", "Trapaças", "チート", "치트", "作弊"),
+    "Expansion": (
+        "Erweiterung",
+        "Expansión",
+        "Expansion",
+        "Espansione",
+        "Expansão",
+        "拡張",
+        "확장",
+        "扩展",
+    ),
+    "Cheer!": (
+        "Jubel!",
+        "¡Ánimo!",
+        "Encouragez !",
+        "Fai il tifo!",
+        "Torcida!",
+        "応援！",
+        "응원!",
+        "欢呼！",
+    ),
+    "CHEER!": (
+        "JUBEL!",
+        "¡ÁNIMO!",
+        "HOURRA !",
+        "TIFO!",
+        "TORCIDA!",
+        "応援！",
+        "응원!",
+        "欢呼！",
+    ),
+    "Got it": (
+        "Verstanden",
+        "Entendido",
+        "Compris",
+        "Capito",
+        "Entendi",
+        "OK",
+        "알겠어요",
+        "知道了",
+    ),
+    "Cheering": (
+        "Anfeuern",
+        "Animar",
+        "Encourager",
+        "Fare il tifo",
+        "Torcer",
+        "応援",
+        "응원",
+        "欢呼",
+    ),
+    "Cheats": (
+        "Cheats",
+        "Trampas",
+        "Triches",
+        "Trucchi",
+        "Trapaças",
+        "チート",
+        "치트",
+        "作弊",
+    ),
     "Tiers": ("Tiers", "Tiers", "Paliers", "Tier", "Tiers", "ティア", "티어", "阶级"),
     "The badge under each name is their deck's tier: Opening → T1 → T2 → T3 → Endless. Higher tiers win more often; a correct call pays the same either way.": (
         "Das Abzeichen unter jedem Namen ist die Stufe des Decks: Eröffnung → T1 → T2 → T3 → Endlos. Höhere Stufen gewinnen öfter; ein richtiger Tipp zahlt immer gleich viel.",
@@ -654,7 +755,16 @@ TERMS = {
         "번 돈: {0}",
         "赚到的钱：{0}",
     ),
-    "Progress": ("Fortschritt", "Progreso", "Progression", "Progressi", "Progresso", "進行状況", "진행 상황", "进度"),
+    "Progress": (
+        "Fortschritt",
+        "Progreso",
+        "Progression",
+        "Progressi",
+        "Progresso",
+        "進行状況",
+        "진행 상황",
+        "进度",
+    ),
     "Reset Shadow Betting": (
         "Shadow Betting zurücksetzen",
         "Reiniciar Shadow Betting",
@@ -675,7 +785,16 @@ TERMS = {
         "다시 탭하면 섀도 베팅 진행이 모두 지워집니다",
         "再次点击以清除所有暗影赌局进度",
     ),
-    "Language": ("Sprache", "Idioma", "Langue", "Lingua", "Idioma", "言語", "언어", "语言"),
+    "Language": (
+        "Sprache",
+        "Idioma",
+        "Langue",
+        "Lingua",
+        "Idioma",
+        "言語",
+        "언어",
+        "语言",
+    ),
     "{0} · Who takes it?": (
         "{0} · Wer holt es sich?",
         "{0} · ¿Quién se lo lleva?",
@@ -876,9 +995,36 @@ TERMS = {
         "{0} 승리 · 운명이 거절했습니다",
         "{0}获胜 · 命运说不",
     ),
-    "DUEL!": ("DUELL!", "¡DUELO!", "DUEL !", "DUELLO!", "DUELO!", "デュエル！", "듀얼!", "决斗！"),
-    "CORRECT!": ("RICHTIG!", "¡ACIERTO!", "GAGNÉ !", "ESATTO!", "ACERTOU!", "的中！", "적중!", "猜中！"),
-    "MISS": ("DANEBEN", "FALLO", "RATÉ", "SBAGLIATO", "ERROU", "ハズレ", "빗나감", "未中"),
+    "DUEL!": (
+        "DUELL!",
+        "¡DUELO!",
+        "DUEL !",
+        "DUELLO!",
+        "DUELO!",
+        "デュエル！",
+        "듀얼!",
+        "决斗！",
+    ),
+    "CORRECT!": (
+        "RICHTIG!",
+        "¡ACIERTO!",
+        "GAGNÉ !",
+        "ESATTO!",
+        "ACERTOU!",
+        "的中！",
+        "적중!",
+        "猜中！",
+    ),
+    "MISS": (
+        "DANEBEN",
+        "FALLO",
+        "RATÉ",
+        "SBAGLIATO",
+        "ERROU",
+        "ハズレ",
+        "빗나감",
+        "未中",
+    ),
     "Bet {0} · win {1}": (
         "Einsatz {0} · Gewinn {1}",
         "Apuesta {0} · gana {1}",
@@ -899,7 +1045,16 @@ TERMS = {
         "테이블 {0} · {1}",
         "赌桌{0} · {1}",
     ),
-    "Board {0}": ("Tisch {0}", "Mesa {0}", "Table {0}", "Tavolo {0}", "Mesa {0}", "卓{0}", "테이블 {0}", "赌桌{0}"),
+    "Board {0}": (
+        "Tisch {0}",
+        "Mesa {0}",
+        "Table {0}",
+        "Tavolo {0}",
+        "Mesa {0}",
+        "卓{0}",
+        "테이블 {0}",
+        "赌桌{0}",
+    ),
     "Shuffling decks…": (
         "Decks werden gemischt…",
         "Barajando decks…",
@@ -930,8 +1085,26 @@ TERMS = {
         "베팅하려면 {0} 필요",
         "需要{0}才能下注",
     ),
-    "Nobody": ("Niemand", "Nadie", "Personne", "Nessuno", "Ninguém", "該当なし", "없음", "无人"),
-    "{0} wins": ("{0} gewinnt", "Gana {0}", "{0} gagne", "Vince {0}", "{0} vence", "{0}の勝ち", "{0} 승리", "{0}获胜"),
+    "Nobody": (
+        "Niemand",
+        "Nadie",
+        "Personne",
+        "Nessuno",
+        "Ninguém",
+        "該当なし",
+        "없음",
+        "无人",
+    ),
+    "{0} wins": (
+        "{0} gewinnt",
+        "Gana {0}",
+        "{0} gagne",
+        "Vince {0}",
+        "{0} vence",
+        "{0}の勝ち",
+        "{0} 승리",
+        "{0}获胜",
+    ),
     "Start without a bet": (
         "Ohne Wette starten",
         "Empezar sin apostar",
@@ -942,9 +1115,36 @@ TERMS = {
         "베팅 없이 시작",
         "不下注直接开始",
     ),
-    "CHAMPION": ("CHAMPION", "CAMPEÓN", "CHAMPION", "CAMPIONE", "CAMPEÃO", "優勝", "챔피언", "冠军"),
-    "Winner": ("Sieger", "Ganador", "Vainqueur", "Vincitore", "Vencedor", "勝者", "승자", "胜者"),
-    "Starting…": ("Startet…", "Empezando…", "Démarrage…", "Inizio…", "Começando…", "開始中…", "시작 중…", "正在开始…"),
+    "CHAMPION": (
+        "CHAMPION",
+        "CAMPEÓN",
+        "CHAMPION",
+        "CAMPIONE",
+        "CAMPEÃO",
+        "優勝",
+        "챔피언",
+        "冠军",
+    ),
+    "Winner": (
+        "Sieger",
+        "Ganador",
+        "Vainqueur",
+        "Vincitore",
+        "Vencedor",
+        "勝者",
+        "승자",
+        "胜者",
+    ),
+    "Starting…": (
+        "Startet…",
+        "Empezando…",
+        "Démarrage…",
+        "Inizio…",
+        "Começando…",
+        "開始中…",
+        "시작 중…",
+        "正在开始…",
+    ),
     "Waiting for your champion bet": (
         "Warte auf deine Champion-Wette",
         "Esperando tu apuesta al campeón",
@@ -995,7 +1195,16 @@ TERMS = {
         "베팅 {0}",
         "下注{0}",
     ),
-    "pays {0}": ("zahlt {0}", "paga {0}", "rapporte {0}", "paga {0}", "paga {0}", "払い戻し{0}", "지급 {0}", "支付{0}"),
+    "pays {0}": (
+        "zahlt {0}",
+        "paga {0}",
+        "rapporte {0}",
+        "paga {0}",
+        "paga {0}",
+        "払い戻し{0}",
+        "지급 {0}",
+        "支付{0}",
+    ),
     "Your pick: {0}": (
         "Deine Wahl: {0}",
         "Tu elección: {0}",
@@ -1156,7 +1365,16 @@ TERMS = {
         "천년 컵",
         "千年杯",
     ),
-    "Bracket": ("Turnier", "Torneo", "Tournoi", "Torneo", "Torneio", "トーナメント", "토너먼트", "锦标赛"),
+    "Bracket": (
+        "Turnier",
+        "Torneo",
+        "Tournoi",
+        "Torneo",
+        "Torneio",
+        "トーナメント",
+        "토너먼트",
+        "锦标赛",
+    ),
     "Free Table": (
         "Freier Tisch",
         "Mesa libre",
@@ -1217,7 +1435,16 @@ TERMS = {
         "럭키 콜",
         "幸运押注",
     ),
-    "Calls": ("Tipps", "Aciertos", "Pronostics", "Pronostici", "Palpites", "コール", "콜", "押注"),
+    "Calls": (
+        "Tipps",
+        "Aciertos",
+        "Pronostics",
+        "Pronostici",
+        "Palpites",
+        "コール",
+        "콜",
+        "押注",
+    ),
     "+{0} per correct call on board {1}.": (
         "+{0} pro richtigem Tipp an Tisch {1}.",
         "+{0} por acierto en la mesa {1}.",
@@ -1308,7 +1535,16 @@ TERMS = {
         "함정 발동마다 +0.2.",
         "每发动一张陷阱+0.2。",
     ),
-    "Megaphone": ("Megafon", "Megáfono", "Mégaphone", "Megafono", "Megafone", "メガホン", "메가폰", "扩音器"),
+    "Megaphone": (
+        "Megafon",
+        "Megáfono",
+        "Mégaphone",
+        "Megafono",
+        "Megafone",
+        "メガホン",
+        "메가폰",
+        "扩音器",
+    ),
     "Each tap fills the cheer bar {0}% (now {1}%).": (
         "Jedes Tippen füllt die Jubelleiste um {0} % (jetzt {1} %).",
         "Cada toque llena la barra de ánimo un {0}% (ahora {1}%).",
@@ -1319,7 +1555,16 @@ TERMS = {
         "탭할 때마다 응원 게이지가 {0}% 찹니다 (현재 {1}%).",
         "每次点击填充欢呼条{0}%（当前{1}%）。",
     ),
-    "Crowd": ("Publikum", "Público", "Foule", "Folla", "Torcida", "観客", "관중", "观众"),
+    "Crowd": (
+        "Publikum",
+        "Público",
+        "Foule",
+        "Folla",
+        "Torcida",
+        "観客",
+        "관중",
+        "观众",
+    ),
     "The crowd fills the cheer bar {0}% a second (now {1}%).": (
         "Das Publikum füllt die Jubelleiste um {0} % pro Sekunde (jetzt {1} %).",
         "El público llena la barra de ánimo un {0}% por segundo (ahora {1}%).",
@@ -1341,7 +1586,16 @@ TERMS = {
         "응원 효과 +{0}%: 게이지가 가득 찬 동안 수입 ×{1} (현재 ×{2}).",
         "欢呼收益+{0}%：欢呼条满时收入×{1}（当前×{2}）。",
     ),
-    "Applause": ("Applaus", "Aplausos", "Applaudissements", "Applausi", "Aplausos", "拍手", "박수", "掌声"),
+    "Applause": (
+        "Applaus",
+        "Aplausos",
+        "Applaudissements",
+        "Applausi",
+        "Aplausos",
+        "拍手",
+        "박수",
+        "掌声",
+    ),
     "Each cheer tap earns {0} coin (now {1}).": (
         "Jedes Jubel-Tippen bringt {0} Münze (jetzt {1}).",
         "Cada toque de ánimo da {0} moneda (ahora {1}).",
@@ -1432,7 +1686,16 @@ TERMS = {
         "드로우 치트가 {0}장 드로우합니다 (현재 {1}).",
         "抽卡作弊抽{0}张卡（当前{1}）。",
     ),
-    "Afterglow": ("Nachglühen", "Resplandor", "Rémanence", "Bagliore", "Brilho residual", "余韻", "여운", "余晖"),
+    "Afterglow": (
+        "Nachglühen",
+        "Resplandor",
+        "Rémanence",
+        "Bagliore",
+        "Brilho residual",
+        "余韻",
+        "여운",
+        "余晖",
+    ),
     "After the double income ends, the bar keeps {0}% (now {1}%).": (
         "Nach dem doppelten Einkommen behält die Leiste {0} % (jetzt {1} %).",
         "Al acabar los ingresos dobles, la barra conserva un {0}% (ahora {1}%).",
@@ -2073,7 +2336,16 @@ TERMS = {
         "모든 치트 아이콘이 자동으로 탭됩니다 (현재: 전부).",
         "所有作弊图标自动点击（当前：全部）。",
     ),
-    "Payouts": ("Auszahlungen", "Pagos", "Gains", "Pagamenti", "Pagamentos", "払い戻し", "지급", "奖金"),
+    "Payouts": (
+        "Auszahlungen",
+        "Pagos",
+        "Gains",
+        "Pagamenti",
+        "Pagamentos",
+        "払い戻し",
+        "지급",
+        "奖金",
+    ),
     "Card Fees": (
         "Kartengebühren",
         "Tasas de cartas",
@@ -2104,7 +2376,16 @@ TERMS = {
         "자동화",
         "自动化",
     ),
-    "Cheer": ("Jubel", "Ánimo", "Encouragements", "Tifo", "Torcida", "応援", "응원", "欢呼"),
+    "Cheer": (
+        "Jubel",
+        "Ánimo",
+        "Encouragements",
+        "Tifo",
+        "Torcida",
+        "応援",
+        "응원",
+        "欢呼",
+    ),
     "every summon": (
         "jede Beschwörung",
         "cada invocación",
@@ -2275,7 +2556,16 @@ TERMS = {
         "특수 승리(엑조디아 제외)로 듀얼이 끝났을 때",
         "决斗以特殊胜利结束时（艾克佐迪亚除外）",
     ),
-    "Now: …": ("Jetzt: …", "Ahora: …", "Actuel : …", "Ora: …", "Agora: …", "現在：…", "현재: …", "当前：…"),
+    "Now: …": (
+        "Jetzt: …",
+        "Ahora: …",
+        "Actuel : …",
+        "Ora: …",
+        "Agora: …",
+        "現在：…",
+        "현재: …",
+        "当前：…",
+    ),
     "Next level: …": (
         "Nächste Stufe: …",
         "Siguiente nivel: …",
@@ -2306,7 +2596,16 @@ TERMS = {
         "다음 레벨: {0}",
         "下一级：{0}",
     ),
-    "a call": ("ein Tipp", "un acierto", "un pronostic", "un pronostico", "um palpite", "的中", "적중", "一次押注"),
+    "a call": (
+        "ein Tipp",
+        "un acierto",
+        "un pronostic",
+        "un pronostico",
+        "um palpite",
+        "的中",
+        "적중",
+        "一次押注",
+    ),
     "A correct call there pays {0} coins in total.": (
         "Ein richtiger Tipp dort zahlt insgesamt {0} Münzen.",
         "Un acierto ahí paga {0} monedas en total.",
@@ -2617,7 +2916,16 @@ TERMS = {
         "궁극의 수집가 승리",
         "终极收藏家获胜",
     ),
-    "Flawless": ("Makellos", "Impecable", "Sans faute", "Impeccabile", "Impecável", "完勝", "완승", "完胜"),
+    "Flawless": (
+        "Makellos",
+        "Impecable",
+        "Sans faute",
+        "Impeccabile",
+        "Impecável",
+        "完勝",
+        "완승",
+        "完胜",
+    ),
     "Long game": (
         "Langes Spiel",
         "Partida larga",
@@ -2628,7 +2936,16 @@ TERMS = {
         "장기전",
         "持久战",
     ),
-    "Blitz": ("Blitz", "Relámpago", "Éclair", "Lampo", "Relâmpago", "速攻", "속공", "闪电"),
+    "Blitz": (
+        "Blitz",
+        "Relámpago",
+        "Éclair",
+        "Lampo",
+        "Relâmpago",
+        "速攻",
+        "속공",
+        "闪电",
+    ),
     "Buy 5x, 10x, 50x or MAX": (
         "5×, 10×, 50× oder MAX kaufen",
         "Comprar 5x, 10x, 50x o MÁX",
@@ -2700,8 +3017,26 @@ TERMS = {
         "매 판을 {0} 코인으로 시작합니다.",
         "每轮开局拥有{0}金币。",
     ),
-    "Bankroll": ("Spielkasse", "Bote propio", "Bankroll", "Bankroll", "Banca", "軍資金", "판돈", "本金"),
-    "Nest Egg": ("Notgroschen", "Ahorros", "Bas de laine", "Gruzzolo", "Pé-de-meia", "へそくり", "비상금", "积蓄"),
+    "Bankroll": (
+        "Spielkasse",
+        "Bote propio",
+        "Bankroll",
+        "Bankroll",
+        "Banca",
+        "軍資金",
+        "판돈",
+        "本金",
+    ),
+    "Nest Egg": (
+        "Notgroschen",
+        "Ahorros",
+        "Bas de laine",
+        "Gruzzolo",
+        "Pé-de-meia",
+        "へそくり",
+        "비상금",
+        "积蓄",
+    ),
     "Starter Kit": (
         "Starterpaket",
         "Kit de inicio",
@@ -2762,7 +3097,16 @@ TERMS = {
         "테이블 {0}개가 열린 상태로 시작합니다.",
         "开局开启{0}张赌桌。",
     ),
-    "Interest": ("Zinsen", "Intereses", "Intérêts", "Interessi", "Juros", "利子", "이자", "利息"),
+    "Interest": (
+        "Zinsen",
+        "Intereses",
+        "Intérêts",
+        "Interessi",
+        "Juros",
+        "利子",
+        "이자",
+        "利息",
+    ),
     "Compound Interest": (
         "Zinseszins",
         "Interés compuesto",
@@ -2863,7 +3207,16 @@ TERMS = {
         "티어 2 덱이 이기면 그 듀얼의 모든 지급액 +{0}%.",
         "阶级2卡组获胜时，该决斗所有奖金+{0}%。",
     ),
-    "Veterans": ("Veteranen", "Veteranos", "Vétérans", "Veterani", "Veteranos", "ベテラン", "베테랑", "老将"),
+    "Veterans": (
+        "Veteranen",
+        "Veteranos",
+        "Vétérans",
+        "Veterani",
+        "Veteranos",
+        "ベテラン",
+        "베테랑",
+        "老将",
+    ),
     "+{0}% on everything a duel pays when a Tier 3 deck wins.": (
         "+{0} % auf alles, was ein Duell zahlt, wenn ein Tier-3-Deck gewinnt.",
         "+{0}% en todo lo que paga un duelo cuando gana un deck de Tier 3.",
@@ -2874,7 +3227,16 @@ TERMS = {
         "티어 3 덱이 이기면 그 듀얼의 모든 지급액 +{0}%.",
         "阶级3卡组获胜时，该决斗所有奖金+{0}%。",
     ),
-    "Legends": ("Legenden", "Leyendas", "Légendes", "Leggende", "Lendas", "レジェンド", "전설", "传奇"),
+    "Legends": (
+        "Legenden",
+        "Leyendas",
+        "Légendes",
+        "Leggende",
+        "Lendas",
+        "レジェンド",
+        "전설",
+        "传奇",
+    ),
     "+{0}% on everything a duel pays when an Endless deck wins.": (
         "+{0} % auf alles, was ein Duell zahlt, wenn ein Endlos-Deck gewinnt.",
         "+{0}% en todo lo que paga un duelo cuando gana un deck de Infinito.",
@@ -2965,7 +3327,16 @@ TERMS = {
         "챔피언 자동 베팅을 가지고 시작합니다.",
         "开局拥有冠军自动下注。",
     ),
-    "Legacy": ("Vermächtnis", "Legado", "Héritage", "Eredità", "Legado", "レガシー", "유산", "传承"),
+    "Legacy": (
+        "Vermächtnis",
+        "Legado",
+        "Héritage",
+        "Eredità",
+        "Legado",
+        "レガシー",
+        "유산",
+        "传承",
+    ),
     "Star Power": (
         "Sternenkraft",
         "Poder estelar",
@@ -3136,8 +3507,26 @@ TERMS = {
         "페이지를 새로고침해 다시 시도하세요.",
         "重新加载页面再试一次。",
     ),
-    "Continue": ("Weiter", "Continuar", "Continuer", "Continua", "Continuar", "続ける", "계속", "继续"),
-    "Start": ("Start", "Empezar", "Commencer", "Inizia", "Começar", "スタート", "시작", "开始"),
+    "Continue": (
+        "Weiter",
+        "Continuar",
+        "Continuer",
+        "Continua",
+        "Continuar",
+        "続ける",
+        "계속",
+        "继续",
+    ),
+    "Start": (
+        "Start",
+        "Empezar",
+        "Commencer",
+        "Inizia",
+        "Começar",
+        "スタート",
+        "시작",
+        "开始",
+    ),
     "Loading…": (
         "Lädt…",
         "Cargando…",
@@ -3188,7 +3577,16 @@ TERMS = {
         "세계 대회",
         "世界大赛",
     ),
-    "Volume": ("Lautstärke", "Volumen", "Volume", "Volume", "Volume", "音量", "볼륨", "音量"),
+    "Volume": (
+        "Lautstärke",
+        "Volumen",
+        "Volume",
+        "Volume",
+        "Volume",
+        "音量",
+        "볼륨",
+        "音量",
+    ),
     "Sound": ("Ton", "Sonido", "Son", "Suoni", "Som", "効果音", "효과음", "音效"),
     "Background": (
         "Hintergrund",
@@ -3200,10 +3598,46 @@ TERMS = {
         "백그라운드",
         "后台",
     ),
-    "Full": ("Voll", "Completos", "Complets", "Completi", "Completos", "フル", "전체", "完整"),
-    "Light": ("Leicht", "Ligeros", "Légers", "Leggeri", "Leves", "軽め", "가볍게", "轻量"),
-    "Off": ("Aus", "Desactivados", "Désactivés", "Disattivati", "Desativados", "オフ", "끄기", "关闭"),
-    "stars": ("Sterne", "estrellas", "étoiles", "stelle", "estrelas", "星", "별", "星星"),
+    "Full": (
+        "Voll",
+        "Completos",
+        "Complets",
+        "Completi",
+        "Completos",
+        "フル",
+        "전체",
+        "完整",
+    ),
+    "Light": (
+        "Leicht",
+        "Ligeros",
+        "Légers",
+        "Leggeri",
+        "Leves",
+        "軽め",
+        "가볍게",
+        "轻量",
+    ),
+    "Off": (
+        "Aus",
+        "Desactivados",
+        "Désactivés",
+        "Disattivati",
+        "Desativados",
+        "オフ",
+        "끄기",
+        "关闭",
+    ),
+    "stars": (
+        "Sterne",
+        "estrellas",
+        "étoiles",
+        "stelle",
+        "estrelas",
+        "星",
+        "별",
+        "星星",
+    ),
     "Reach {0} coins to unlock": (
         "Erreiche {0} Münzen zum Freischalten",
         "Consigue {0} monedas para desbloquear",
@@ -3254,7 +3688,16 @@ TERMS = {
         "내 코드:",
         "你的代码：",
     ),
-    "Copy": ("Kopieren", "Copiar", "Copier", "Copia", "Copiar", "コピー", "복사", "复制"),
+    "Copy": (
+        "Kopieren",
+        "Copiar",
+        "Copier",
+        "Copia",
+        "Copiar",
+        "コピー",
+        "복사",
+        "复制",
+    ),
     "Last cloud save: {0}": (
         "Letzte Cloud-Speicherung: {0}",
         "Último guardado en la nube: {0}",
@@ -3295,7 +3738,16 @@ TERMS = {
         "코드로 복원",
         "通过代码恢复",
     ),
-    "Restore": ("Wiederherstellen", "Restaurar", "Restaurer", "Ripristina", "Restaurar", "復元", "복원", "恢复"),
+    "Restore": (
+        "Wiederherstellen",
+        "Restaurar",
+        "Restaurer",
+        "Ripristina",
+        "Restaurar",
+        "復元",
+        "복원",
+        "恢复",
+    ),
     "Found a save with {0} earned. Tap Restore again to replace this device's progress.": (
         "Spielstand mit {0} verdient gefunden. Tippe erneut auf Wiederherstellen, um den Fortschritt auf diesem Gerät zu ersetzen.",
         "Se encontró una partida con {0} ganados. Toca Restaurar otra vez para reemplazar el progreso de este dispositivo.",
@@ -3316,7 +3768,16 @@ TERMS = {
         "진행 상황을 온라인에 저장할까요? 플레이 중 1분에 한 번 업로드되며, 코드로 어떤 기기에서든 복원할 수 있습니다.",
         "要在线保存你的进度吗？游戏时每分钟上传一次，凭代码可在任何设备上恢复。",
     ),
-    "Turn on": ("Einschalten", "Activar", "Activer", "Attiva", "Ativar", "オンにする", "켜기", "开启"),
+    "Turn on": (
+        "Einschalten",
+        "Activar",
+        "Activer",
+        "Attiva",
+        "Ativar",
+        "オンにする",
+        "켜기",
+        "开启",
+    ),
     "This code belongs to a save from another game.": (
         "Dieser Code gehört zu einem Spielstand aus einem anderen Spiel.",
         "Este código pertenece a una partida de otro juego.",
@@ -3527,7 +3988,16 @@ TERMS = {
         "표시 형식 선택",
         "选择表示形式",
     ),
-    "Defense": ("Verteidigung", "Defensa", "Défense", "Difesa", "Defesa", "守備表示", "수비 표시", "守备表示"),
+    "Defense": (
+        "Verteidigung",
+        "Defensa",
+        "Défense",
+        "Difesa",
+        "Defesa",
+        "守備表示",
+        "수비 표시",
+        "守备表示",
+    ),
     "Face-down Defense": (
         "Verdeckte Verteidigung",
         "Defensa boca abajo",
@@ -3629,7 +4099,16 @@ TERMS = {
         "石头剪刀布",
     ),
     "Paper": ("Papier", "Papel", "Feuille", "Carta", "Papel", "パー", "보", "布"),
-    "Scissors": ("Schere", "Tijera", "Ciseaux", "Forbici", "Tesoura", "チョキ", "가위", "剪刀"),
+    "Scissors": (
+        "Schere",
+        "Tijera",
+        "Ciseaux",
+        "Forbici",
+        "Tesoura",
+        "チョキ",
+        "가위",
+        "剪刀",
+    ),
     "Card name": (
         "Kartenname",
         "Nombre de la carta",
@@ -3660,10 +4139,46 @@ TERMS = {
         "당신의 묘지",
         "你的墓地",
     ),
-    "Empty.": ("Leer.", "Vacío.", "Vide.", "Vuoto.", "Vazio.", "空です。", "비어 있음.", "空的。"),
-    "YOU WIN!": ("GEWONNEN!", "¡GANASTE!", "VICTOIRE !", "HAI VINTO!", "VOCÊ VENCEU!", "勝利！", "승리!", "你赢了！"),
-    "YOU LOSE": ("VERLOREN", "PERDISTE", "DÉFAITE", "HAI PERSO", "VOCÊ PERDEU", "敗北", "패배", "你输了"),
-    "DRAW": ("UNENTSCHIEDEN", "EMPATE", "ÉGALITÉ", "PAREGGIO", "EMPATE", "引き分け", "무승부", "平局"),
+    "Empty.": (
+        "Leer.",
+        "Vacío.",
+        "Vide.",
+        "Vuoto.",
+        "Vazio.",
+        "空です。",
+        "비어 있음.",
+        "空的。",
+    ),
+    "YOU WIN!": (
+        "GEWONNEN!",
+        "¡GANASTE!",
+        "VICTOIRE !",
+        "HAI VINTO!",
+        "VOCÊ VENCEU!",
+        "勝利！",
+        "승리!",
+        "你赢了！",
+    ),
+    "YOU LOSE": (
+        "VERLOREN",
+        "PERDISTE",
+        "DÉFAITE",
+        "HAI PERSO",
+        "VOCÊ PERDEU",
+        "敗北",
+        "패배",
+        "你输了",
+    ),
+    "DRAW": (
+        "UNENTSCHIEDEN",
+        "EMPATE",
+        "ÉGALITÉ",
+        "PAREGGIO",
+        "EMPATE",
+        "引き分け",
+        "무승부",
+        "平局",
+    ),
     "You play {0}": (
         "Du spielst {0}",
         "Juegas como {0}",
@@ -3748,36 +4263,48 @@ TERMS = {
 
 
 def main():
-    catalog_path = ROOT / 'data/i18n/catalog.json'
-    catalog = json.loads(catalog_path.read_text(encoding='utf8'))
-    rows = catalog if isinstance(catalog, list) else catalog.get('strings', catalog.get('entries'))
-    known = {r['en'] for r in rows}
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
+    catalog = json.loads(catalog_path.read_text(encoding="utf8"))
+    rows = (
+        catalog
+        if isinstance(catalog, list)
+        else catalog.get("strings", catalog.get("entries"))
+    )
+    known = {r["en"] for r in rows}
     added = {}
     for index, lang in enumerate(LANGS):
-        path = ROOT / f'data/i18n/ui/{lang}.json'
-        table = json.loads(path.read_text(encoding='utf8'))
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
+        table = json.loads(path.read_text(encoding="utf8"))
         count = 0
         for key, values in TERMS.items():
             if key not in table:
                 table[key] = values[index]
                 count += 1
         if count:
-            path.write_text(json.dumps(table, ensure_ascii=False, indent=1) + '\n', encoding='utf8', newline='\n')
+            path.write_text(
+                json.dumps(table, ensure_ascii=False, indent=1) + "\n",
+                encoding="utf8",
+                newline="\n",
+            )
         added[lang] = count
     fresh = [key for key in TERMS if key not in known]
     for key in fresh:
         rows.append(
             {
-                'group': 'ui',
-                'en': key,
-                'kind': 'pattern' if '{0}' in key else 'exact',
-                'ctx': 'Shadow Betting minigame, 2026-11-29',
+                "group": "ui",
+                "en": key,
+                "kind": "pattern" if "{0}" in key else "exact",
+                "ctx": "Shadow Betting minigame, 2026-11-29",
             }
         )
     if fresh:
-        catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + '\n', encoding='utf8', newline='\n')
-    print('added', added, 'catalog rows', len(fresh))
+        catalog_path.write_text(
+            json.dumps(catalog, ensure_ascii=False, indent=1) + "\n",
+            encoding="utf8",
+            newline="\n",
+        )
+    print("added", added, "catalog rows", len(fresh))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

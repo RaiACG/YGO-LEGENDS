@@ -1,0 +1,1225 @@
+/* Compact icon-only category search and card information. */
+.genre-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  vertical-align: middle;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+.effect-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0;
+  align-items: center;
+}
+.effect-icons:empty {
+  display: none;
+}
+.effect-icons .genre-icon {
+  width: 22px;
+  height: 22px;
+}
+.effect-search {
+  width: min(510px, 94vw);
+  max-height: 90dvh;
+  padding: 12px;
+  box-sizing: border-box;
+  background: #122b35;
+  color: #e5f0f4;
+  border: 1px solid #8dc4cf;
+  border-radius: 14px;
+}
+.effect-search form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 82dvh;
+}
+.effect-search header,
+.effect-search footer,
+.search-fields {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.effect-search header input {
+  flex: 1;
+  min-width: 120px;
+}
+.search-fields select {
+  max-width: 130px;
+  min-width: 60px;
+}
+.search-fields .stat-filter {
+  width: 88px;
+  min-height: 34px;
+  padding: 4px 8px;
+} /* ATK/DEF range, 50K survey Dec 10 */
+.effect-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
+  gap: 5px;
+  overflow: auto;
+  padding: 3px;
+}
+.effect-icon-grid button {
+  padding: 7px;
+  border: 1px solid #456371;
+  border-radius: 7px;
+  background: #183642;
+  min-height: 42px;
+}
+.effect-icon-grid img {
+  width: 26px;
+  height: 26px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+.effect-icon-grid [aria-pressed="true"] {
+  background: var(--ui-active);
+  border: 2px solid var(--ui-accent);
+  padding: 6px;
+  box-shadow: 0 0 5px rgba(var(--ui-accent-rgb), 0.4);
+}
+.effect-search footer output {
+  flex: 1;
+}
+.effect-search footer {
+  flex-shrink: 0;
+}
+[data-effect-search] {
+  padding: 6px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Responsive audit fixes: portrait is a separate layout, not a squeezed landscape. */
+.inspect > *,
+.inspect-facts > div > span {
+  min-width: 0;
+}
+.slot-detail,
+.save-slot small,
+.save-slot-detail {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.3;
+}
+/* Cursed reward details, opponent curse list and curse icons. */
+.cursed-options {
+  align-content: start;
+  align-items: start;
+  overflow: auto;
+}
+.cursed-options article {
+  overflow: visible;
+  height: auto;
+  min-height: 0;
+}
+.cursed-options article > button {
+  position: static;
+  margin-top: 12px;
+  flex-shrink: 0;
+}
+.cursed-reward > header p {
+  margin-bottom: 0;
+}
+.opponent-curses {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  overflow: visible;
+  max-height: none;
+  padding: 6px 0;
+}
+.curse-icon {
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  background: #49192bd9;
+  border: 1px solid #dc879a;
+  border-radius: 8px;
+  flex: none;
+}
+.curse-icon img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.curse-enemy_power {
+  border-color: transparent;
+}
+.curse-hunger {
+  border-style: dashed;
+}
+.curse-drain {
+  border-color: #af8fff;
+}
+.selection-actions {
+  background: #102c36f5;
+  border: 1px solid #8eaeb5;
+  border-radius: 8px;
+  padding: 6px;
+}
+/* Selection prompt and the card-place hint. */
+.selection-dialog > .prompt {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 10px;
+  gap: 5px;
+}
+.selection-dialog > .prompt > h3,
+.selection-dialog > .prompt > p {
+  margin: 0;
+  flex: none;
+}
+.selection-dialog > .prompt > .cardgrid {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+}
+.selection-dialog .prompt-card {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  height: 48px;
+  width: 33px;
+  float: none;
+  margin: 0;
+}
+.selection-dialog > .prompt:has(.prompt-card) > h3,
+.selection-dialog > .prompt:has(.prompt-card) > p {
+  padding-right: 42px;
+}
+.selection-dialog .notice:empty {
+  display: none;
+}
+.selection-dialog .cardbtn {
+  min-width: 0;
+}
+.selection-dialog .cardbtn span {
+  overflow-wrap: anywhere;
+}
+/* In flow under the art so it never covers the card's name or ATK/DEF. Colours follow the LP bars. */
+.card-place {
+  display: block;
+  flex: none;
+  align-self: stretch;
+  margin-top: 3px;
+  padding: 1px 2px;
+  border: 1px solid #80b2e4;
+  border-radius: 3px;
+  background: #1b3d7c;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  pointer-events: none;
+}
+.card-place.enemy {
+  border-color: #c96777;
+  background: #60112d;
+}
+/* Victory receipt window: summary, loot and next-duel button. */
+dialog:has(.victory-receipt) {
+  width: min(850px, 94vw);
+  padding: 12px;
+  overflow: hidden;
+}
+dialog:has(.victory-receipt)[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.victory-receipt {
+  display: grid;
+  grid-template-columns: minmax(170px, 1fr) 2fr;
+  gap: 16px;
+  min-height: 0;
+  overflow: auto;
+}
+.victory-summary h1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #f4ce70;
+  font-size: 30px;
+}
+.victory-summary h1 img {
+  width: 32px;
+  height: 32px;
+}
+.victory-summary .row {
+  justify-content: space-between;
+}
+.victory-loot {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.victory-loot .duel-loot {
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  min-width: 0;
+  font-size: 12px;
+  text-align: center;
+}
+.victory-loot .duel-loot img {
+  height: 110px;
+  max-width: 100%;
+}
+.victory-next {
+  flex: none;
+  text-align: right;
+}
+/* Portrait (phone upright) overrides, large block: duel, shop, route and menu screens. */
+@media (orientation: portrait) {
+  /* Card inspect window: art above the facts in one column. */
+  dialog:has(.inspect) {
+    padding: 12px;
+  }
+  .inspect {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .inspect > img {
+    width: auto;
+    height: min(32dvh, 290px);
+    max-width: 100%;
+    justify-self: center;
+  }
+  .inspect-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .inspect-card-name {
+    font-size: 18px;
+  }
+  .inspect-effect {
+    font-size: 14px;
+  }
+  /* Duel screen: the inspection panel becomes a strip above the field instead of a left column. */
+  .duel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(130px, 1fr) minmax(0, 1.75fr);
+  }
+  .duel > .inspection {
+    border-right: 0;
+    border-bottom: 2px solid #46626c;
+    display: grid;
+    grid-template-columns: minmax(70px, 26%) minmax(0, 1fr);
+    grid-template-rows: repeat(4, min-content) minmax(0, 1fr);
+    gap: 4px 9px;
+    overflow: auto;
+    padding: 8px;
+  }
+  .duel > .inspection > img {
+    grid-column: 1;
+    grid-row: 1/7;
+    width: 100%;
+    height: 100%;
+    max-height: 30dvh;
+    align-self: start;
+  }
+  .duel > .inspection > :not(img) {
+    grid-column: 2;
+    min-width: 0;
+    margin: 0;
+  }
+  .duel > .inspection .card-text {
+    font-size: 12px;
+    overflow: visible;
+  }
+  .duel > .inspection .badges {
+    font-size: 11px;
+  }
+  .duel > .inspection h3 {
+    font-size: 15px;
+  }
+  .duel-main {
+    grid-template-rows: 28px minmax(0, 1fr) 100px;
+    padding-bottom: 75px;
+  }
+  .duel .mat {
+    width: 99%;
+    height: 91%;
+    transform: none;
+    gap: 2px;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) 22px repeat(2, minmax(0, 1fr));
+  }
+  .duel .field-wrap {
+    perspective: none;
+  }
+  .duel .zone .power {
+    font-size: 9px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .duel .zone .zone-name {
+    font-size: 7px;
+  }
+  .duel .zone .count {
+    font-size: 15px;
+  }
+  .duel .field-character {
+    width: 9%;
+    height: 16%;
+    z-index: 1;
+    opacity: 0.85;
+  }
+  .duel .hand {
+    padding: 4px 4px 0;
+    gap: 3px;
+    overflow-x: auto;
+    justify-content: safe center;
+  }
+  .duel .hand button {
+    max-width: 17%;
+    flex-shrink: 0;
+  }
+  .duel .enemy-hand {
+    height: 16px;
+    top: 0;
+  }
+  .duel .life {
+    padding: 3px;
+    gap: 4px;
+  }
+  .duel .life span {
+    font-size: 10px;
+  }
+  .duel .life strong {
+    font-size: 19px;
+  }
+  .duel .lpbar {
+    grid-template-columns: 1fr 42px 1fr;
+  }
+  .duel .turn {
+    font-size: 8px;
+  }
+  .duel .turn b {
+    font-size: 17px;
+  }
+  .duel .phases {
+    grid-column: 2/9;
+  }
+  .duel .phases button {
+    font-size: 10px;
+  }
+  /* Duel corner buttons share the bottom edge: relic strip and Log on the left, the rest on the right. */
+  .duel .duel-tools-left {
+    width: 60%;
+    left: 3px;
+    bottom: 3px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .duel .duel-tools-right {
+    width: 36%;
+    right: 3px;
+    bottom: 3px;
+    gap: 3px;
+  }
+  .duel .duel-tools button {
+    min-height: 31px;
+    font-size: 10px;
+    width: auto;
+    flex: 1;
+  }
+  .duel .duel-tools-left > .active-relic-strip {
+    flex-basis: 100%;
+    max-width: 100%;
+    height: 28px;
+  }
+  .duel .active-relic-strip button {
+    width: 28px;
+    min-height: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+  }
+  .duel .duel-reference-pair {
+    flex: 2;
+  }
+  .duel .duel-tools-left > [data-do="log"] {
+    flex: 1;
+  }
+  /* Card selection dialog inside the duel uses nearly the full width. */
+  .duel .selection-dialog {
+    left: 2%;
+    right: 2%;
+    top: 0;
+    bottom: 0;
+    gap: 4px;
+  }
+  .duel .selection-actions {
+    gap: 5px;
+    padding: 5px;
+  }
+  .duel .selection-status {
+    font-size: 11px;
+  }
+  /* Draft, Collector and Tag deck lists: smaller card tiles with names clamped to two lines; Draft tabs wrap. */
+  :is(.draft-scroll, .collector-deck-editor) .cardgrid {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 6px;
+  }
+  .draft-scroll .cardbtn,
+  .tag-deck-scroll .cardbtn {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .draft-scroll .cardbtn span,
+  .tag-deck-scroll .cardbtn span {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    min-height: 30px;
+  }
+  .draft-tabs {
+    flex-wrap: wrap;
+  }
+  .draft-summary {
+    align-items: flex-start;
+  }
+  .draft-count {
+    font-size: 12px;
+  }
+  /* Phone shop (.shop-compact): the stock scrolls and the counter (balance, Buy, Edit deck, Next) is a bar fixed to
+       the bottom; z-index 6 keeps it above the shelves. */
+  .shop-compact .shop-layout {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    overflow: auto;
+    padding: 8px 8px 155px;
+  }
+  .shop-compact .shop-layout > .shop-stock {
+    display: block;
+    flex: none;
+    overflow: visible;
+  }
+  .shop-compact .shop-stock .shelf {
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: 160px;
+    margin-bottom: 12px;
+  }
+  .shop-compact .shop-stock .packs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 165px;
+    height: auto;
+    margin-bottom: 12px;
+  }
+  .shop-compact .shop-layout > aside {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    overflow: visible;
+    gap: 8px;
+  }
+  .shop-compact .shop-layout > aside > .relics {
+    height: auto;
+    min-height: 145px;
+    grid-auto-rows: 130px;
+    align-self: stretch;
+  }
+  .shop-compact .shop-counter {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 6;
+    min-height: 0;
+    height: 145px;
+    padding: 8px;
+    background: #102c36f5;
+    border-top: 1px solid #9cb6bd;
+  }
+  .shop-compact .shop-counter .keeper {
+    display: none;
+  }
+  .shop-counter .shop-balance {
+    top: 8px;
+    right: 8px;
+  }
+  .shop-counter .shop-buy {
+    left: 8px;
+    bottom: 8px;
+    width: 68px;
+    height: 68px;
+  }
+  .shop-counter .shop-edit-deck {
+    left: 8px;
+    bottom: 84px;
+    right: auto;
+    width: 110px;
+    min-height: 40px;
+  }
+  .shop-counter .shop-next {
+    bottom: 8px;
+    right: 8px;
+    width: 75px;
+    height: 75px;
+  }
+  /* Shadow relic choice and win screen loot in portrait. */
+  .cursed-options article {
+    display: flex;
+    gap: 0;
+  }
+  .cursed-options .relic-artwork {
+    width: 90px;
+    height: 88px;
+    align-self: center;
+  }
+  .victory-receipt {
+    grid-template-columns: 1fr;
+  }
+  .victory-loot .duel-loot img {
+    height: 100px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Card inspect window on short landscape phones: smaller art beside the text, header scrolls with the content. */
+  dialog:has(.inspect) {
+    padding: 10px;
+    max-height: 96dvh;
+    width: min(1000px, 96vw);
+    max-width: 96vw;
+  }
+  dialog:has(.inspect) .modal-head {
+    position: relative;
+    top: auto;
+    padding: 0 0 6px;
+    min-height: 32px;
+  }
+  dialog:has(.inspect) .modal-head h2 {
+    font-size: 15px;
+  }
+  .inspect {
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .inspect > img {
+    max-height: 70dvh;
+    width: 110px;
+  }
+  .inspect-card-name {
+    display: none;
+  }
+  .inspect-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    margin: 0 0 5px;
+  }
+  .inspect-facts b {
+    font-size: 12px;
+  }
+  .inspect-facts small {
+    font-size: 10px;
+  }
+  .inspect .inspect-facts .pixel-badge {
+    width: 20px;
+    height: 20px;
+  }
+  .inspect p,
+  .inspect-effect {
+    font-size: 12px;
+    line-height: 1.35;
+    margin: 5px 0;
+  }
+  .inspect .effect-icons {
+    margin: 4px 0;
+  }
+  /* Shadow relic choice window (.cursed-reward), compacted to fit the short height. */
+  .cursed-reward {
+    padding: 7px 10px;
+  }
+  .cursed-reward > header {
+    padding-bottom: 4px;
+  }
+  .cursed-reward h1 {
+    font-size: 22px;
+    margin: 2px;
+  }
+  .cursed-reward > header p {
+    font-size: 12px;
+  }
+  .cursed-reward > header small {
+    display: none;
+  }
+  .cursed-options {
+    padding: 5px 0;
+    gap: 8px;
+  }
+  .cursed-options article {
+    padding: 8px;
+  }
+  .cursed-options h2 {
+    font-size: 15px;
+    margin-bottom: 5px;
+  }
+  .cursed-options .relic-artwork {
+    height: 65px;
+    width: 68px;
+    margin: auto;
+  }
+  .cursed-options article > button {
+    margin-top: 5px;
+  }
+  .cursed-reward > footer {
+    padding: 4px;
+  }
+  .relic-benefit,
+  .relic-drawback {
+    font-size: 12px;
+    margin: 5px 0;
+    padding: 4px;
+  }
+  /* Card selection dialogs. */
+  .selection-dialog {
+    left: 2%;
+    right: 2%;
+    top: 1%;
+    bottom: 1%;
+    gap: 4px;
+  }
+  .selection-dialog .prompt {
+    padding: 6px;
+  }
+  .selection-dialog .prompt > h3 {
+    font-size: 13px;
+  }
+  .selection-dialog .prompt > p {
+    font-size: 11px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .selection-dialog .prompt-card {
+    height: 35px;
+    width: 24px;
+  }
+  .selection-dialog .cardgrid {
+    grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+    gap: 5px;
+  }
+  .selection-dialog .cardbtn img {
+    max-height: 70px;
+  }
+  .selection-dialog .selection-status {
+    font-size: 11px;
+  }
+  .selection-actions {
+    padding: 4px;
+    gap: 4px;
+  }
+  .selection-actions button {
+    min-height: 36px;
+    padding: 5px 12px;
+  }
+  dialog:has(.save-slot-grid) {
+    width: min(650px, 94vw);
+    max-height: 96dvh;
+    padding: 10px;
+  }
+  /* Save slot picker. */
+  .save-slot-grid {
+    margin: 6px 0;
+    gap: 10px;
+  }
+  .save-slot {
+    gap: 4px;
+  }
+  .slot-portrait {
+    width: 76px;
+    border-radius: 14px;
+  }
+  .slot-detail,
+  .save-slot small {
+    font-size: 11px;
+  }
+  .save-slot-grid ~ p {
+    margin-bottom: 0;
+  }
+  dialog:has(.save-slot-grid) .modal-head {
+    min-height: 34px;
+    padding: 0 0 5px;
+    position: static;
+  }
+  .save-slot-grid ~ button {
+    padding: 5px;
+  }
+  dialog:has(.victory-receipt) {
+    max-height: 96dvh;
+  }
+  /* Win screen (receipt, loot, Next button). */
+  .victory-receipt {
+    gap: 10px;
+  }
+  .victory-summary p {
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+  .victory-summary h1 {
+    font-size: 24px;
+    margin-bottom: 6px;
+  }
+  .victory-loot .duel-loot img {
+    height: 90px;
+  }
+  .victory-next button {
+    min-height: 36px;
+  }
+  /* Card search by effect icons (card-search.js). */
+  .effect-search {
+    width: min(740px, 96vw);
+    max-width: 96vw;
+    max-height: 96dvh;
+    padding: 8px;
+  }
+  .effect-search form {
+    max-height: 90dvh;
+    gap: 5px;
+  }
+  .effect-search header {
+    min-height: 0;
+    padding: 3px;
+  }
+  .effect-icon-grid {
+    grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
+    gap: 4px;
+  }
+  /* Route opponents (shorter portraits) and the boss banner with its curse icons. */
+  .opponent .encounter-hero {
+    min-height: 65px;
+    max-height: 85px;
+  }
+  .opponent .reward {
+    margin: 4px 0;
+    min-height: 32px;
+  }
+  .boss-banner {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .boss-banner br {
+    display: none;
+  }
+  .opponent-curses {
+    gap: 4px;
+    padding: 4px 0;
+  }
+  .curse-icon {
+    width: 40px;
+    height: 40px;
+  }
+}
+/* Only the shortest landscape pack stage needs smaller gaps/cards. */
+@media (orientation: landscape) and (max-height: 380px) {
+  .pack-stage {
+    padding: 6px 12px;
+  }
+  .pack-pulls {
+    gap: 6px;
+  }
+  .pack-pull {
+    padding: 3px;
+  }
+  .pack-pull img {
+    max-height: 21dvh;
+  }
+  .pack-pull span {
+    margin-top: 2px;
+    font-size: 10px;
+  }
+  .pack-theatre header,
+  .pack-theatre footer {
+    padding: 8px 12px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .cursed-options .relic-artwork {
+    height: 42px;
+    width: 44px;
+  }
+  .cursed-options h2 {
+    font-size: 14px;
+  }
+  .cursed-options article {
+    padding: 6px;
+  }
+  .cursed-options .relic-benefit,
+  .cursed-options .relic-drawback {
+    margin: 3px 0;
+    padding: 3px;
+    font-size: 11px;
+  }
+  .cursed-options p {
+    line-height: 1.25;
+  }
+  .cursed-options article > button {
+    min-height: 36px;
+    padding: 6px;
+  }
+  .cursed-reward h1 {
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+}
+/* Curse buttons stay in document flow so the fight action never covers them. */
+.opponent > button.primary {
+  position: static;
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+/* Landscape phone overrides (height 500px or less). */
+@media (orientation: landscape) and (max-height: 500px) {
+  .opponent .encounter-hero {
+    height: 58px;
+    min-height: 58px;
+    max-height: 58px;
+    flex: none;
+  }
+  .opponent .encounter-hero > img {
+    max-height: 58px;
+  }
+  .opponent .reward {
+    min-height: 26px;
+    margin: 3px 0;
+  }
+  .opponent .reward img {
+    height: 28px;
+    width: 28px;
+  }
+  .opponent > button.primary {
+    min-height: 34px;
+    padding: 5px;
+    margin-top: 4px;
+  }
+  .opponent-curses {
+    padding: 3px 0;
+  }
+  .curse-icon {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (orientation: portrait) {
+  .shop-compact:not(.tag-offline-shop) .basket-summary {
+    position: fixed;
+    z-index: 7;
+    bottom: 18px;
+    left: 84px;
+    right: 88px;
+    padding: 6px;
+    font-size: 11px;
+    line-height: 1.35;
+    pointer-events: none;
+  }
+}
+/* Keep Close visible while unusually long card text scrolls below it. */
+dialog:has(.inspect)[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+dialog:has(.inspect) .modal-head {
+  position: static;
+  flex-shrink: 0;
+  top: auto;
+}
+dialog:has(.inspect) .inspect {
+  min-height: 0;
+  overflow: auto;
+  flex: 1;
+}
+
+/* Battle bonuses list. */
+.battle-bonuses {
+  border-top: 1px solid #688993;
+  padding-top: 5px;
+}
+.battle-bonuses summary {
+  cursor: pointer;
+  padding: 8px 0;
+  min-height: 40px;
+  color: #ffe1a2;
+}
+.battle-bonuses summary > b {
+  float: right;
+}
+.battle-bonuses summary > span {
+  margin-right: 8px;
+}
+.battle-bonus-list {
+  max-height: clamp(80px, 23dvh, 210px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 8px;
+  background: #071b2499;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  scrollbar-gutter: stable;
+}
+.battle-bonus-list .row {
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 12px;
+  line-height: 1.35;
+  margin: 7px 0;
+}
+.battle-bonus-list b {
+  white-space: nowrap;
+}
+.battle-bonus-list span {
+  min-width: 0;
+}
+/* Short landscape overrides, second pass. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .battle-bonus-list {
+    max-height: 90px;
+  }
+  .battle-bonuses summary {
+    padding: 5px 0;
+    min-height: 32px;
+  }
+}
+/* Portrait relic offers size to their text; never shrink rows into each other. */
+@media (orientation: portrait) {
+  .cursed-options {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
+    align-content: start;
+    align-items: stretch;
+    gap: 14px;
+    padding: 10px 0;
+  }
+  .cursed-options article {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    gap: 6px 10px;
+    min-height: max-content;
+    height: auto;
+    padding: 10px;
+  }
+  .cursed-options article > h2 {
+    grid-column: 1/-1;
+    grid-row: 1;
+    margin: 0 0 4px;
+  }
+  .cursed-options article > .relic-artwork {
+    grid-column: 1;
+    grid-row: 2/4;
+    width: 80px;
+    height: 78px;
+    margin: 0;
+    align-self: center;
+  }
+  .cursed-options article > .relic-benefit {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .cursed-options article > .relic-drawback {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .cursed-options article > .relic-benefit,
+  .cursed-options article > .relic-drawback {
+    min-width: 0;
+    margin: 0;
+    padding: 5px 7px;
+    overflow-wrap: break-word;
+    font-size: 12px;
+  }
+  .cursed-options article > button {
+    grid-column: 1/-1;
+    grid-row: 4;
+    position: static;
+    margin-top: 5px;
+    min-height: 44px;
+  }
+}
+/* Portrait opponent choices: three compact rows instead of tall posters. */
+@media (orientation: portrait) {
+  .routes,
+  .tag-page .tag-routes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    padding: 7px;
+    align-content: start;
+    min-height: 0;
+    overflow: auto;
+  }
+  .routes .opponent,
+  .boss .opponent,
+  .tag-routes .tag-opponent {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto;
+    gap: 3px 9px;
+    min-height: 0;
+    height: auto;
+    max-width: none;
+    width: 100%;
+    overflow: visible;
+    padding: 7px;
+    align-items: center;
+  }
+  .routes .opponent .encounter-hero {
+    grid-column: 1;
+    grid-row: 1/5;
+    width: 90px;
+    height: 105px;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+    margin: 0;
+    align-self: center;
+  }
+  .routes .opponent .encounter-hero > img {
+    height: 100%;
+    max-height: 105px;
+  }
+  .routes .opponent .encounter-hero h2 {
+    font-size: 13px;
+    bottom: 0;
+    line-height: 1.05;
+  }
+  .routes .opponent > small {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 10px;
+    text-align: left;
+  }
+  .routes .opponent > .reward {
+    grid-column: 2;
+    margin: 0;
+    min-height: 24px;
+    font-size: 10px;
+    gap: 6px;
+  }
+  .routes .opponent > .reward img {
+    width: 21px;
+    height: 27px;
+  }
+  .routes .opponent > .opponent-curses {
+    grid-column: 2;
+    gap: 4px;
+    padding: 0;
+    justify-content: flex-start;
+  }
+  .routes .opponent .curse-icon {
+    width: 32px;
+    height: 32px;
+    padding: 4px;
+  }
+  .routes .opponent > button:not(.encounter-pack):not(.encounter-reveal) {
+    grid-column: 1/-1;
+    position: static;
+    min-height: 34px;
+    padding: 5px 10px;
+    margin: 3px 0 0;
+    font-size: 12px;
+  }
+  .boss-banner {
+    padding: 5px;
+    font-size: 11px;
+  }
+  .boss-banner small {
+    font-size: 10px;
+  }
+  .tag-lock-in {
+    padding: 5px;
+    gap: 5px;
+  }
+  .tag-lock-in > .tag-edit-deck,
+  .tag-lock-in > button {
+    min-height: 36px;
+    min-width: 0;
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+  .tag-lock-in > span {
+    font-size: 12px;
+  }
+  .tag-lock-in > small {
+    font-size: 10px;
+  }
+}
+@media (orientation: portrait) {
+  .character-select-page .roster .portrait > span,
+  .tag-character-grid button > span {
+    display: none;
+  }
+  .character-select-page .roster .portrait img,
+  .tag-character-grid button img {
+    padding-bottom: 0;
+  }
+}
+/* Portrait relics strip and portrait route layout. */
+.portrait-relics {
+  display: none;
+}
+@media (orientation: portrait) {
+  .duel:has(> .portrait-relics) {
+    grid-template-rows: minmax(130px, 1fr) auto minmax(0, 1.75fr);
+  }
+  .portrait-relics {
+    display: block;
+    min-width: 0;
+    background: #0b202bd9;
+    padding: 4px 7px;
+    border-bottom: 1px solid #557781;
+  }
+  .portrait-relics:has(.active-relic-strip:empty):not(:has(.tag-duel-banner)) {
+    display: none;
+  }
+  .duel:has(> .portrait-relics .active-relic-strip:empty):not(
+      :has(.tag-duel-banner)
+    ) {
+    grid-template-rows: minmax(130px, 1fr) minmax(0, 1.75fr);
+  }
+  .portrait-relics .active-relic-strip {
+    max-width: none;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    overflow-x: hidden;
+    max-height: 15dvh;
+    overflow-y: auto;
+    scrollbar-width: none;
+    justify-content: center;
+  }
+  .portrait-relics .active-relic-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .portrait-relics .active-relic-strip button {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+  }
+  .duel .duel-tools-left > .active-relic-strip {
+    display: none;
+  }
+  .duel:has(> .portrait-relics) .duel-main {
+    padding-bottom: 70px;
+  }
+}

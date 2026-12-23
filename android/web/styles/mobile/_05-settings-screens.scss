@@ -1,0 +1,1139 @@
+/* Blood Toll prices: LP in blood red where the coin icon would be. */
+img.price-lp {
+  width: 1.15em;
+  height: 1.15em;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-left: 2px;
+}
+.purchase-tick {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid currentColor;
+  margin: auto;
+  border-radius: 2px;
+}
+.purchase-check[aria-checked="true"] .purchase-tick {
+  width: 7px;
+  height: 12px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  border-radius: 0;
+}
+
+.shop-header-lp {
+  font-size: 12px;
+  white-space: nowrap;
+  color: #e6f1ef;
+  text-shadow: 0 2px 3px #000;
+  margin-right: 4px;
+}
+.shop-balance strong {
+  font-size: clamp(26px, 3.4vw, 38px);
+  line-height: 1;
+}
+/* Bridge the 18px heading row and two 4px gaps; the relic counter masks the base. */
+.shop-counter .keeper {
+  bottom: -26px;
+  height: calc(100% - 8px);
+  object-position: center bottom;
+}
+.shop-compact .shop-layout > aside > .relics {
+  position: relative;
+  z-index: 2;
+}
+
+.shop-compact .shop-layout > .shop-stock {
+  grid-template-rows: 20px minmax(0, 1fr) 27px minmax(0, 1fr) 20px minmax(
+      0,
+      1fr
+    );
+  gap: 4px;
+}
+.shop-stock .general-stock-heading {
+  padding-top: 7px;
+}
+.shop-stock .shelf {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.shop-compact .shop-stock {
+  row-gap: 2px !important;
+}
+.shop-compact .shop-layout > .shop-stock {
+  grid-template-rows: 20px minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(
+      0,
+      1fr
+    );
+}
+.shop-stock .general-stock-heading {
+  padding-top: 0;
+}
+.shop-compact .shop-stock .shop-product {
+  grid-template-rows: minmax(0, 1fr);
+}
+.shop-compact .shop-layout h3 {
+  font-family: "Arial Black", Arial, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.3px;
+  color: white;
+  -webkit-text-stroke: 0.65px #061014;
+  paint-order: stroke fill;
+  text-shadow:
+    1px 2px 0 #000,
+    -1px -1px 0 #000;
+}
+
+/* Keep the relic counter close to its bottom reference buttons. */
+.shop-compact .shop-layout > aside {
+  grid-template-rows: minmax(145px, 1.2fr) 18px minmax(100px, 1fr) 30px;
+  align-content: stretch;
+}
+.shop-compact .shop-layout > aside > .relics {
+  align-self: end;
+  height: 100%;
+  margin: 0;
+}
+.shop-compact .shop-layout > aside > .shop-reference-buttons {
+  grid-row: 4;
+  align-self: stretch;
+  margin: 0;
+}
+
+/* Challenge level badge and level list on the duelist screen. */
+.duelist-hero .level-badge {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+}
+.level-badge {
+  background: #a82445;
+  border: 2px solid transparent;
+  box-shadow: 0 2px 8px #000a;
+  padding: 3px 7px;
+  line-height: 1;
+  font-weight: 900;
+  font-size: 12px;
+  color: white;
+  z-index: 3;
+}
+.level-badge strong {
+  display: block;
+  font-size: 25px;
+}
+.level-list {
+  display: grid;
+  gap: 7px;
+}
+.level-list button {
+  text-align: left;
+}
+.level-list small {
+  display: block;
+  margin-top: 4px;
+}
+.character-select-page .portrait.golden-complete {
+  background: linear-gradient(135deg, #fff0a0, #bc791c, #ffe38b);
+  border-color: #ffe182;
+  box-shadow: 0 0 10px #ffd15d88;
+}
+
+/* Native pixel icons from the supplied atlas. */
+.badges .pixel-badge {
+  width: auto;
+  height: 18px;
+  max-width: 22px;
+  display: inline-block;
+  vertical-align: middle;
+  object-fit: contain;
+  image-rendering: pixelated;
+  margin: 0 3px;
+}
+
+.inspect .badges .pixel-badge {
+  width: auto;
+  height: 18px;
+  max-width: 22px;
+  flex: none;
+}
+
+.meerkat-overlay {
+  background: transparent;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow: hidden;
+  pointer-events: auto;
+}
+/* contain, not cover (Deds, Discord 2026-11-29): on a portrait phone the 50vw x 100vh box blew the square picture up
+   to the screen's height and cut off the meerkat's head and tail. The whole meerkat now stands on the bottom edge. */
+.meerkat-overlay img {
+  position: absolute;
+  bottom: 0;
+  width: 50vw;
+  height: 100vh;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform: translateY(105%);
+}
+@media (orientation: portrait) {
+  .meerkat-overlay img {
+    width: 100vw;
+    margin-left: -25vw;
+  }
+}
+/* Gallery (2026-11-25): Audio and Images tabs. */
+.gallery-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+.gallery-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 12px 15px 0;
+  flex: none;
+}
+.gallery-tabs button {
+  min-height: 42px;
+  padding: 0 22px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: #0c222bcc;
+  color: #cfe0e6;
+  font-size: 15px;
+}
+.gallery-tabs button:hover {
+  background: #173a46;
+}
+.gallery-tabs button.active {
+  background: linear-gradient(#2b4b57, #173a46);
+  border-color: rgba(var(--ui-accent-rgb), 0.6);
+  color: var(--ui-accent);
+  box-shadow: inset 0 -3px 0 var(--ui-accent);
+}
+.gallery-pane {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.gallery-section + .gallery-section {
+  margin-top: 22px;
+}
+.gallery-section h3 {
+  margin: 0 0 10px;
+  color: var(--ui-accent);
+  font-size: 18px;
+}
+.gallery-section h4 {
+  margin: 16px 0 8px;
+  color: #cfe0e6;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.gallery-note {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #3a2a10cc;
+  border: 1px solid transparent;
+  color: #ffffff;
+  font-size: 14px;
+}
+.gallery-tracks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 8px;
+}
+.gallery-voices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 6px;
+}
+.gallery-track,
+.gallery-voice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #2b4b57;
+  background: #0c222bdd;
+  color: #e6f1f4;
+  text-align: left;
+  justify-content: flex-start;
+}
+.gallery-voice {
+  min-height: 42px;
+  font-size: 14px;
+}
+.gallery-track:hover,
+.gallery-voice:hover {
+  background: #173a46;
+}
+.gallery-track[aria-pressed="true"],
+.gallery-voice[aria-pressed="true"] {
+  border-color: var(--ui-accent);
+  background: linear-gradient(90deg, #2b4b57, #173a46);
+  color: var(--ui-accent);
+}
+.gallery-track-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gallery-track-text b,
+.gallery-track-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gallery-track-text small {
+  color: #9fb6bd;
+  font-size: 12px;
+}
+.gallery-voice > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A play triangle; a pause sign while that line or track is playing. */
+.gallery-play {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 7px 0 7px 12px;
+  border-color: transparent transparent transparent currentColor;
+}
+[aria-pressed="true"] > .gallery-play {
+  width: 4px;
+  height: 14px;
+  border-width: 0 4px;
+  border-color: currentColor;
+  box-sizing: content-box;
+  background: transparent;
+}
+.gallery-sleeves {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+}
+.gallery-sleeve {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.gallery-sleeve-art {
+  aspect-ratio: 214/307;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #04101899;
+  box-shadow: 0 3px 10px #0008;
+}
+.gallery-sleeve-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.06);
+}
+.gallery-sleeve figcaption {
+  font-size: 12px;
+  color: #cfe0e6;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Sub tabs and the Portraits and Backgrounds groups (2026-11-30). The sub tabs reuse .duel-set-tabs (sticky in the pane). */
+.gallery-pane .gallery-subtabs {
+  top: -15px;
+  margin-bottom: 12px;
+}
+.gallery-section h3 + h4 {
+  margin-top: 0;
+}
+.gallery-portraits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(132px, 27vw), 1fr));
+  gap: 10px;
+}
+.gallery-backdrops {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 42vw), 1fr));
+  gap: 10px;
+}
+.gallery-portrait,
+.gallery-backdrop {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.gallery-portrait-art,
+.gallery-backdrop-art {
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid #2b4b57;
+  background: radial-gradient(circle at 50% 35%, #1d3c52, #07161d);
+}
+.gallery-portrait-art {
+  aspect-ratio: 1;
+}
+.gallery-backdrop-art {
+  aspect-ratio: 16/9;
+}
+.gallery-portrait-art img,
+.gallery-backdrop-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gallery-backdrop-art img {
+  object-fit: cover;
+}
+.gallery-portrait figcaption,
+.gallery-backdrop figcaption {
+  font-size: 12px;
+  color: #cfe0e6;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Gallery viewer (dev's idea, user 2026-12-09): the tiles are buttons that open the picture big; white / pastel blue only. */
+button.gallery-portrait,
+button.gallery-backdrop {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  align-items: stretch;
+}
+.gallery-portrait-art,
+.gallery-backdrop-art {
+  display: block;
+  transition: border-color 0.12s;
+}
+button.gallery-portrait:hover .gallery-portrait-art,
+button.gallery-backdrop:hover .gallery-backdrop-art,
+button.gallery-portrait:focus-visible .gallery-portrait-art,
+button.gallery-backdrop:focus-visible .gallery-backdrop-art {
+  border-color: #bcdff6;
+}
+button.gallery-portrait:focus-visible,
+button.gallery-backdrop:focus-visible {
+  outline: 2px solid #bcdff6;
+  outline-offset: 2px;
+}
+.gallery-caption {
+  display: block;
+  font-size: 12px;
+  color: #cfe0e6;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#modal:has(.gallery-viewer) {
+  width: min(1100px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+}
+.gallery-viewer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.gallery-viewer-art {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+}
+.gallery-viewer-portrait .gallery-viewer-art img {
+  display: block;
+  max-width: 100%;
+  max-height: 68dvh;
+  object-fit: contain;
+}
+.gallery-viewer-backdrop .gallery-viewer-art {
+  width: min(100%, calc(74dvh * 16 / 9));
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid #2b4b57;
+  background: #04101a;
+}
+.gallery-viewer-backdrop .gallery-viewer-art img,
+.gallery-viewer-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gallery-info {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #2b4b57;
+  background: #0c222bdd;
+  color: #e6f1f4;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+}
+.gallery-info-who {
+  margin: 0;
+}
+.gallery-info h3 {
+  margin: 12px 0 4px;
+  color: #bcdff6;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.gallery-info ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.gallery-info li + li {
+  margin-top: 2px;
+}
+.gallery-info-source {
+  display: block;
+  margin-top: 12px;
+  color: #9fb6bd;
+  font-size: 12px;
+}
+.gallery-info-source a {
+  color: #bcdff6;
+}
+@media (orientation: landscape) {
+  .gallery-viewer-portrait.has-info {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .gallery-viewer-portrait.has-info .gallery-viewer-art {
+    flex: 0 1 44%;
+  }
+  .gallery-viewer-portrait.has-info .gallery-viewer-art img {
+    max-height: 74dvh;
+  }
+  .gallery-viewer-portrait.has-info .gallery-info {
+    flex: 1 1 56%;
+    max-height: 74dvh;
+    overflow: auto;
+  }
+}
+/* Shop category card lists (dev's idea, user 2026-12-09): the SHOP BOOST row opens the category's cards. */
+.reward.shop-category[role="button"] {
+  cursor: pointer;
+}
+.reward.shop-category:focus-visible {
+  outline: 2px solid #bcdff6;
+  outline-offset: 2px;
+}
+.reward-view-cards {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 400;
+  color: #ffffff;
+}
+@media (max-width: 420px) {
+  .gallery-tabs {
+    padding: 10px 10px 0;
+  }
+  .gallery-tabs button {
+    flex: 1;
+    padding: 0 12px;
+  }
+  .gallery-voices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gallery-voice {
+    gap: 8px;
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+}
+
+/* Duel reference button pair (the small buttons next to the duel). */
+.duel-reference-pair {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+}
+.duel-reference-pair button {
+  flex: 1;
+  min-width: 0;
+  padding: 3px;
+  font-size: 10px;
+}
+.duel-reference-pair .ui-icon {
+  display: none;
+}
+/* Shared tag campaign controls; the duel renderer stays platform-specific. */
+.tag-lobby {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  min-height: 0;
+  padding: 10px;
+  overflow: auto;
+}
+.tag-character-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+.tag-character-grid button {
+  position: relative;
+  padding: 0;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+}
+.tag-character-grid img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.tag-character-grid span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  font-size: 10px;
+  text-shadow: 0 2px 2px #000;
+  background: #0008;
+}
+/* Tag connect screen: labels and inputs, and the status line. */
+.tag-connect {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tag-connect label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.tag-connect input {
+  min-width: 0;
+  width: 100%;
+}
+.tag-status {
+  padding: 6px 14px;
+  background: #77374b;
+  flex: none;
+}
+/* Tag route status line (the pick, team coins), then the stock, pack and relic grids. */
+.tag-draft-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  flex: none;
+}
+.tag-stock-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.tag-stock {
+  position: relative;
+  min-width: 0;
+  background: #0a1928bb;
+  border: 1px solid #94b4bf;
+  border-radius: 6px;
+  text-align: center;
+}
+.tag-stock > button:first-child {
+  border: 0;
+  background: none;
+  padding: 3px;
+  width: 100%;
+  height: 100%;
+}
+.tag-stock > button:first-child > img {
+  height: clamp(55px, 20vh, 160px);
+  max-width: 100%;
+  object-fit: contain;
+}
+.tag-stock .price {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  pointer-events: none;
+  background: #00191cdd;
+  color: #fff0ac;
+  padding: 3px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  text-shadow: 1px 2px #000;
+}
+.tag-stock .price img {
+  width: 15px;
+  height: 15px;
+}
+.tag-check {
+  position: absolute;
+  right: 3px;
+  bottom: 4px;
+  padding: 4px;
+  min-width: 32px;
+  min-height: 32px;
+}
+.tag-stock span {
+  display: block;
+  font-size: 11px;
+  padding-bottom: 6px;
+}
+.tag-pack-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.tag-relic-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.tag-ending {
+  margin: auto;
+  text-align: center;
+}
+/* Tag pages: the picked button and the scrolling route list. */
+.tag-page button.selected {
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 6px var(--ui-accent);
+}
+.tag-page .routes {
+  overflow: auto;
+}
+.tag-duel-banner {
+  position: absolute;
+  top: 48px;
+  left: 23%;
+  right: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #08242aca;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.tag-duel-banner button {
+  padding: 3px 8px;
+}
+.tag-duel-paused {
+  position: absolute;
+  inset: 55px 0 0 22%;
+  z-index: 300;
+  background: #071720bb;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.tag-duel-paused button {
+  min-height: 44px;
+}
+
+/* Keep room controls scrollable above Android's on-screen keyboard. */
+.tag-page {
+  height: var(--tag-visible-height, 100%);
+  max-height: 100%;
+  box-sizing: border-box;
+}
+.tag-connect > * {
+  flex-shrink: 0;
+}
+
+.menu-card .art.card-art-crop {
+  position: relative;
+  overflow: hidden;
+}
+.menu-card .art.card-art-crop img {
+  position: absolute;
+  width: 131.578947%;
+  height: 250%;
+  max-width: none;
+  object-fit: fill;
+  left: -15.789474%;
+  top: -55%;
+}
+
+/* Compact two-player room flow, including the phone's landscape viewport. */
+.tag-select {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(190px, 1fr);
+  gap: 12px;
+  padding: 8px 12px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.tag-select .tag-character-grid {
+  min-height: 0;
+  overflow: auto;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-content: start;
+}
+.tag-select .tag-character-grid button {
+  background-size: cover;
+  background-position: center;
+  min-width: 0;
+}
+.tag-select .tag-character-grid button:disabled {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+.tag-select-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.tag-select-details label {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+.tag-player-portrait {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border: 2px solid #91b6ba;
+  border-radius: 12px;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}
+.tag-player-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+  padding-bottom: 32px;
+  box-sizing: border-box;
+}
+.tag-player-portrait strong {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--name-font, Impact), sans-serif;
+  font-size: clamp(16px, 2.5vw, 28px);
+  text-transform: uppercase;
+  color: white;
+  text-shadow: 2px 2px 3px black;
+  background: #071c2477;
+}
+.tag-player-portrait small {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  background: #102a34dd;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.tag-connect-buttons {
+  display: flex;
+  gap: 10px;
+}
+.tag-connect-buttons button {
+  flex: 1;
+  min-height: 44px;
+  font-size: 20px;
+}
+/* Tag room waiting area and the join screen. */
+.tag-room {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(740px, 90%);
+  margin: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 8px 0 12px;
+}
+.tag-room-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+}
+.tag-room-heading small {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+.tag-room-code {
+  font-size: clamp(24px, 5vh, 42px);
+  letter-spacing: 7px;
+  color: #ffffff;
+}
+.tag-room-heading h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.tag-room-players {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+.tag-room > button {
+  min-height: 44px;
+  flex: none;
+}
+.tag-empty {
+  background: #102832bb;
+  border-style: dashed;
+}
+.tag-room > p {
+  margin: 0;
+  text-align: center;
+  flex: none;
+}
+.tag-join-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: auto;
+  width: min(360px, 85%);
+  padding: 16px;
+  overflow: auto;
+  box-sizing: border-box;
+}
+.tag-join-screen h2 {
+  margin: 0;
+}
+.tag-join-screen input {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  font-size: 26px;
+  min-height: 48px;
+}
+.tag-join-screen > div {
+  display: flex;
+  gap: 10px;
+}
+.tag-join-screen button {
+  flex: 1;
+  min-height: 44px;
+}
+.tag-join-screen > * {
+  flex-shrink: 0;
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .tag-select {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+  .tag-select-details {
+    min-height: 240px;
+  }
+  .tag-room-players {
+    max-height: 55vh;
+  }
+}
+
+.tag-select .tag-character-grid {
+  width: min(
+    100%,
+    calc((var(--tag-visible-height, 100vh) - 90px) * 1.333 + 25px)
+  );
+  height: 100%;
+  justify-self: center;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  align-content: stretch;
+  overflow: hidden;
+}
+.tag-select .tag-character-grid button {
+  height: 100%;
+  aspect-ratio: auto;
+}
+.tag-select .tag-character-grid span {
+  font-family: var(--name-font, Impact), sans-serif;
+  color: white;
+  font-size: clamp(9px, 1.1vw, 13px);
+  line-height: 1.05;
+  bottom: 2px;
+}
+.tag-select .tag-character-grid img {
+  padding-bottom: 9px;
+  box-sizing: border-box;
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .tag-select .tag-character-grid {
+    height: 350px;
+    width: 100%;
+  }
+}
+
+/* Keep the loading mascot and progress visible in phone landscape layouts. */
+.loading {
+  padding: 16px;
+  overflow: auto;
+}
+.loading-wizard {
+  display: block;
+  width: clamp(72px, 27dvh, 180px);
+  height: clamp(72px, 27dvh, 180px);
+  justify-self: center;
+  margin: 0 auto 10px;
+  object-fit: contain;
+}
+.loading h1 {
+  font-size: clamp(20px, 6dvh, 42px);
+}
+.loading progress {
+  margin-top: 12px;
+}
+
+/* Desktop room entry works entirely with the mouse inside embedded Chromium. */
+.tag-join-desktop {
+  width: min(620px, 95%);
+  gap: 8px;
+  max-height: 100%;
+  min-height: 0;
+}
+.tag-join-screen > .tag-code-keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tag-key-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.tag-key-row button {
+  flex: 0 1 50px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 2px;
+  font-size: 18px;
+}
+.tag-key-row:last-child button {
+  flex: 1;
+  max-width: 200px;
+  font-size: 16px;
+}
+@media (max-height: 500px) {
+  .tag-join-desktop {
+    gap: 4px;
+    padding: 6px 12px;
+  }
+  .tag-join-desktop h2 {
+    display: none;
+  }
+  .tag-join-desktop .tag-key-row button {
+    min-height: 32px;
+    padding: 3px 2px;
+  }
+  .tag-join-desktop input {
+    min-height: 38px;
+  }
+  .tag-join-desktop > .tag-code-keyboard {
+    gap: 4px;
+  }
+}
+
+/* Tag route screen: opponent cards. */
+.tag-page .tag-routes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 10px;
+  align-content: start;
+  align-items: start;
+  flex: 1;
+  min-height: 0;
+}
+.tag-routes .tag-opponent {
+  min-height: 0;
+  height: auto;
+  max-width: 420px;
+  width: 100%;
+  box-sizing: border-box;
+  justify-self: center;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tag-routes .tag-opponent.selected {
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 10px rgba(var(--ui-accent-rgb), 0.31);
+}
+.tag-opponent .encounter-hero {
+  height: auto;
+  aspect-ratio: 4/3;
+  min-height: 0;
+  width: 100%;
+}
+.tag-opponent-info small {
+  color: #ffffff;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.tag-opponent-info p {
+  margin: 3px 0;
+}
+.tag-opponent > button:not(.encounter-reveal) {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+}
+@media (max-height: 500px) {
+  .tag-page .tag-routes {
+    gap: 8px;
+    padding: 6px;
+  }
+  .tag-routes .tag-opponent {
+    padding: 7px;
+    gap: 5px;
+  }
+  .tag-opponent .encounter-hero {
+    aspect-ratio: 2/1;
+  }
+  .tag-opponent .encounter-hero h2 {
+    font-size: 20px;
+  }
+  .tag-draft-controls {
+    font-size: 12px;
+    padding: 4px;
+  }
+}

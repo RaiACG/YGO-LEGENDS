@@ -4,12 +4,13 @@ top-right toast, and Ghost Destruction's banish gets a Random button. The new st
 the game's existing terms (Battle Phase stays "Battle Phase" in de/es/fr/it, as the phase button does). Existing
 translations are never overwritten. Run once; running it again changes nothing."""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-runpy.run_path(str(ROOT / 'tools/safe_write.py'))['install']()
-LANGS = ('de', 'es', 'fr', 'it', 'pt', 'ja', 'ko', 'zh')
+runpy.run_path(str(ROOT / "tools/safe_write.py"))["install"]()
+LANGS = ("de", "es", "fr", "it", "pt", "ja", "ko", "zh")
 EXACT = {
     "Mandatory effect": (
         "Pflichteffekt",
@@ -21,7 +22,16 @@ EXACT = {
         "강제 효과",
         "强制效果",
     ),
-    "Random": ("Zufällig", "Al azar", "Au hasard", "Casuale", "Aleatório", "ランダム", "무작위", "随机"),
+    "Random": (
+        "Zufällig",
+        "Al azar",
+        "Au hasard",
+        "Casuale",
+        "Aleatório",
+        "ランダム",
+        "무작위",
+        "随机",
+    ),
     "Choose one at random": (
         "Zufällig eine auswählen",
         "Elegir una al azar",
@@ -108,39 +118,58 @@ PATTERN = {
 
 
 def main():
-    catalog_path = ROOT / 'data/i18n/catalog.json'
-    catalog = json.loads(catalog_path.read_text(encoding='utf8'))
-    rows = catalog if isinstance(catalog, list) else catalog.get('strings', catalog.get('entries'))
-    known = {r['en'] for r in rows}
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
+    catalog = json.loads(catalog_path.read_text(encoding="utf8"))
+    rows = (
+        catalog
+        if isinstance(catalog, list)
+        else catalog.get("strings", catalog.get("entries"))
+    )
+    known = {r["en"] for r in rows}
     terms = {**EXACT, **PATTERN}
     added = {}
     for index, lang in enumerate(LANGS):
-        path = ROOT / f'data/i18n/ui/{lang}.json'
-        table = json.loads(path.read_text(encoding='utf8'))
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
+        table = json.loads(path.read_text(encoding="utf8"))
         count = 0
         for key, values in terms.items():
             if key not in table:
                 table[key] = values[index]
                 count += 1
         if count:
-            path.write_text(json.dumps(table, ensure_ascii=False, indent=1) + '\n', encoding='utf8', newline='\n')
+            path.write_text(
+                json.dumps(table, ensure_ascii=False, indent=1) + "\n",
+                encoding="utf8",
+                newline="\n",
+            )
         added[lang] = count
     fresh = [key for key in terms if key not in known]
     for key in fresh:
         ctx = (
-            'mandatory effect card pop-up (selection-feedback.js)'
-            if key == 'Mandatory effect'
-            else "Ghost Destruction's Random button (mobile.js)"
-            if 'andom' in key
-            else 'Battle Phase lock toast when the Battle Phase button is tapped (mobile.js battlePhaseNotice)'
+            "mandatory effect card pop-up (selection-feedback.js)"
+            if key == "Mandatory effect"
+            else (
+                "Ghost Destruction's Random button (mobile.js)"
+                if "andom" in key
+                else "Battle Phase lock toast when the Battle Phase button is tapped (mobile.js battlePhaseNotice)"
+            )
         )
         rows.append(
-            {'group': 'ui', 'en': key, 'kind': 'pattern' if key in PATTERN else 'exact', 'ctx': ctx + ', 2026-12-01'}
+            {
+                "group": "ui",
+                "en": key,
+                "kind": "pattern" if key in PATTERN else "exact",
+                "ctx": ctx + ", 2026-12-01",
+            }
         )
     if fresh:
-        catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + '\n', encoding='utf8', newline='\n')
-    print('added', added, 'catalog rows', len(fresh))
+        catalog_path.write_text(
+            json.dumps(catalog, ensure_ascii=False, indent=1) + "\n",
+            encoding="utf8",
+            newline="\n",
+        )
+    print("added", added, "catalog rows", len(fresh))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

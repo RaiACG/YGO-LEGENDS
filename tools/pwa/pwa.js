@@ -5,46 +5,49 @@
 // and SKIP_WAITING and listens for CACHE_PROGRESS, CACHE_READY, CACHE_ERROR and UPDATE_BLOCKED.
 // The buttons that open the window (#web-app-options, [data-web-install], .web-install-menu) are added to mobile.js
 // by build_pwa.py; pwa.css styles the ids and classes made here.
-import { webStorage, validateSave, storageError } from './pwa-storage.js';
+import { webStorage, validateSave, storageError } from "./pwa-storage.js";
 let registration,
-  status = 'Online play available. Download game files for offline play.',
+  status = "Online play available. Download game files for offline play.",
   restarting = false,
   storageFull = false,
   observer;
 // The itch.io build (bundle-boot.js sets the flag): its worker always runs and serves the artwork bundles.
-const bundled = () => document.documentElement.dataset.bundledArtwork === 'true';
+const bundled = () =>
+  document.documentElement.dataset.bundledArtwork === "true";
 // Ask the browser to keep this site's storage, so a save is not cleared to free space (Max, Discord 2026-11-09:
 // saves vanished after a few days in Brave). Chrome and Edge grant it to installed or often used sites; it is a no-op
 // where already granted or unsupported, and never prompts in those browsers.
 navigator.storage
   ?.persisted?.()
-  .then(kept => kept || navigator.storage.persist())
+  .then((kept) => kept || navigator.storage.persist())
   .catch(() => {});
-const panel = document.createElement('dialog');
-panel.id = 'web-app-settings';
+const panel = document.createElement("dialog");
+panel.id = "web-app-settings";
 // Desktop apps (Windows, and Linux since v0.2.42) hide their own downloads: they update themselves.
 // (game.shadowrun.invalid is the address the Windows launcher's WebView2 serves the game files from.)
-const desktopApp = !!window.ShadowDesktop || location.origin === 'https://game.shadowrun.invalid';
+const desktopApp =
+  !!window.ShadowDesktop ||
+  location.origin === "https://game.shadowrun.invalid";
 // itch.io Dec 11: the main menu's "Download the app" button showed inside the Windows app itself; pwa.css hides it there.
-if (desktopApp) document.documentElement.dataset.desktopApp = 'true';
-panel.innerHTML = `<h2>Download the app</h2><p class="web-downloads"><a class="web-android-download" href="https://github.com/Thronior/ygo-rogue-duelist/releases/latest/download/YGO-Rogue-Android.apk" target="_blank" rel="noopener noreferrer">Download for Android (APK)</a>${desktopApp ? '' : '<a class="web-android-download" href="https://github.com/Thronior/ygo-rogue-duelist/releases/latest/download/YGO-Rogue-Windows-Setup.exe" rel="noopener noreferrer">Download for Windows</a><a class="web-android-download" href="https://github.com/Thronior/ygo-rogue-duelist/releases/latest/download/YGO-Rogue-Linux-x86_64.tar.gz" rel="noopener noreferrer">Download for Linux</a>'}</p>${desktopApp ? '' : '<p class="web-windows-note">The Windows download is large (about 240 MB) and appears in your browser’s downloads list. If the browser says the file isn’t commonly downloaded, choose Keep. If Windows warns when you open it, choose More info, then Run anyway.</p><p class="web-windows-note">Linux (64-bit): extract the download and open ygo-rogue-duelist. The first start downloads the game (about 240 MB). It needs WebKitGTK 4.1, adds itself to your app menu and updates itself.</p>'}<p>On iPhone: open this page in Safari, tap Share, then Add to Home Screen and enable Open as Web App.</p><p id="web-status" role="status"></p><progress id="web-progress" hidden></progress><div class="web-actions"><button id="web-restart" hidden>Restart to update</button><button id="web-offline">Download / update offline game</button><button id="web-export">Export save backup</button><button id="web-import">Import save backup</button><button id="web-close">Close</button></div><input id="web-file" type="file" accept=".json,application/json" hidden><p>Keep a backup before clearing browser data or moving devices. Multiplayer needs an internet connection. Updates download in the background and apply when you restart the game.</p>`;
+if (desktopApp) document.documentElement.dataset.desktopApp = "true";
+panel.innerHTML = `<h2>Download the app</h2><p class="web-downloads"><a class="web-android-download" href="https://github.com/Thronior/ygo-rogue-duelist/releases/latest/download/YGO-Rogue-Android.apk" target="_blank" rel="noopener noreferrer">Download for Android (APK)</a>${desktopApp ? "" : '<a class="web-android-download" href="https://github.com/Thronior/ygo-rogue-duelist/releases/latest/download/YGO-Rogue-Windows-Setup.exe" rel="noopener noreferrer">Download for Windows</a><a class="web-android-download" href="https://github.com/Thronior/ygo-rogue-duelist/releases/latest/download/YGO-Rogue-Linux-x86_64.tar.gz" rel="noopener noreferrer">Download for Linux</a>'}</p>${desktopApp ? "" : '<p class="web-windows-note">The Windows download is large (about 240 MB) and appears in your browser’s downloads list. If the browser says the file isn’t commonly downloaded, choose Keep. If Windows warns when you open it, choose More info, then Run anyway.</p><p class="web-windows-note">Linux (64-bit): extract the download and open ygo-rogue-duelist. The first start downloads the game (about 240 MB). It needs WebKitGTK 4.1, adds itself to your app menu and updates itself.</p>'}<p>On iPhone: open this page in Safari, tap Share, then Add to Home Screen and enable Open as Web App.</p><p id="web-status" role="status"></p><progress id="web-progress" hidden></progress><div class="web-actions"><button id="web-restart" hidden>Restart to update</button><button id="web-offline">Download / update offline game</button><button id="web-export">Export save backup</button><button id="web-import">Import save backup</button><button id="web-close">Close</button></div><input id="web-file" type="file" accept=".json,application/json" hidden><p>Keep a backup before clearing browser data or moving devices. Multiplayer needs an internet connection. Updates download in the background and apply when you restart the game.</p>`;
 document.body.append(panel);
-const report = text => {
+const report = (text) => {
   status = text;
-  panel.querySelector('#web-status').textContent = text;
+  panel.querySelector("#web-status").textContent = text;
 };
-document.addEventListener('click', event => {
-  if (event.target.closest('#web-app-options,[data-web-install]')) {
+document.addEventListener("click", (event) => {
+  if (event.target.closest("#web-app-options,[data-web-install]")) {
     report(status);
     panel.showModal();
   }
-  if (event.target.closest('[data-web-update]')) restart();
+  if (event.target.closest("[data-web-update]")) restart();
 });
-panel.querySelector('#web-close').onclick = () => panel.close();
-panel.querySelector('#web-restart').onclick = () => restart();
+panel.querySelector("#web-close").onclick = () => panel.close();
+panel.querySelector("#web-restart").onclick = () => restart();
 // Older workers never answer; callers fall back after the timeout.
 function ask(worker, type, timeout = 2000) {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     if (!worker) return resolve(null);
     const channel = new MessageChannel(),
       timer = setTimeout(() => resolve(null), timeout);
@@ -62,26 +65,27 @@ function placeUpdateButton() {
     observer = null;
     return;
   }
-  const menu = document.querySelector('.web-install-menu');
-  if (menu && !menu.parentElement.querySelector('.web-update-ready'))
+  const menu = document.querySelector(".web-install-menu");
+  if (menu && !menu.parentElement.querySelector(".web-update-ready"))
     menu.insertAdjacentHTML(
-      'afterend',
-      '<button class="web-update-ready" data-web-update>Update ready · Restart</button>'
+      "afterend",
+      '<button class="web-update-ready" data-web-update>Update ready · Restart</button>',
     );
 }
 // The game failed to start (2026-11-14: v0.2.33 kept crashing on load after its fix had shipped, because the cached
 // version runs until the player restarts it). No duel can be running, so a fixed version is applied without asking.
-const bootFailed = () => document.documentElement.dataset.bootFailed === 'true';
+const bootFailed = () => document.documentElement.dataset.bootFailed === "true";
 function recoverFromBootFailure() {
   if (!bootFailed() || restarting) return;
   if (registration?.waiting) {
-    report('A newer version is ready. Restarting…');
+    report("A newer version is ready. Restarting…");
     restart();
     return;
   }
-  if (registration?.active && !registration.installing) registration.update().catch(() => {});
+  if (registration?.active && !registration.installing)
+    registration.update().catch(() => {});
 }
-window.addEventListener('ygo-boot-failed', recoverFromBootFailure);
+window.addEventListener("ygo-boot-failed", recoverFromBootFailure);
 function updateReady() {
   if (bootFailed() && !restarting) {
     recoverFromBootFailure();
@@ -89,10 +93,10 @@ function updateReady() {
   }
   report(
     storageFull
-      ? 'Update downloaded without offline files (not enough browser storage). Restart the game to apply it.'
-      : 'Update downloaded. Restart the game to apply it.'
+      ? "Update downloaded without offline files (not enough browser storage). Restart the game to apply it."
+      : "Update downloaded. Restart the game to apply it.",
   );
-  panel.querySelector('#web-restart').hidden = false;
+  panel.querySelector("#web-restart").hidden = false;
   if (!observer) {
     observer = new MutationObserver(placeUpdateButton);
     observer.observe(document.body, { childList: true, subtree: true });
@@ -102,22 +106,22 @@ function updateReady() {
 function restart() {
   const waiting = registration?.waiting;
   if (!waiting) return;
-  if (document.querySelector('.duel')) {
-    report('Finish the duel first, then restart from the main menu.');
+  if (document.querySelector(".duel")) {
+    report("Finish the duel first, then restart from the main menu.");
     return;
   }
   restarting = true;
-  report('Restarting…');
-  waiting.postMessage({ type: 'SKIP_WAITING' });
+  report("Restarting…");
+  waiting.postMessage({ type: "SKIP_WAITING" });
   // A worker that cannot switch on request still applies after every game window closes.
   setTimeout(() => {
     if (restarting && registration?.waiting === waiting) {
       restarting = false;
-      report('Close all game windows and reopen to apply the update.');
+      report("Close all game windows and reopen to apply the update.");
     }
   }, 5000);
 }
-navigator.serviceWorker?.addEventListener('controllerchange', () => {
+navigator.serviceWorker?.addEventListener("controllerchange", () => {
   if (restarting) location.reload();
 });
 const watched = new WeakSet();
@@ -126,27 +130,27 @@ function watch(worker) {
   if (!worker || watched.has(worker)) return;
   watched.add(worker);
   const changed = () => {
-    if (worker.state === 'installed') {
+    if (worker.state === "installed") {
       if (registration?.active) updateReady();
-      else report('Offline game is ready.');
-      worker.removeEventListener('statechange', changed);
+      else report("Offline game is ready.");
+      worker.removeEventListener("statechange", changed);
     }
-    if (worker.state === 'redundant') {
+    if (worker.state === "redundant") {
       if (!storageFull)
         report(
-          'Offline download interrupted. Check your connection and available storage, then retry. Downloaded files will be reused.'
+          "Offline download interrupted. Check your connection and available storage, then retry. Downloaded files will be reused.",
         );
-      worker.removeEventListener('statechange', changed);
+      worker.removeEventListener("statechange", changed);
     }
   };
-  worker.addEventListener('statechange', changed);
+  worker.addEventListener("statechange", changed);
   changed();
 }
 // Adopts the service worker registration this page works with (once).
 function use(reg) {
   if (!reg || registration === reg) return reg;
   registration = reg;
-  reg.addEventListener('updatefound', () => watch(reg.installing));
+  reg.addEventListener("updatefound", () => watch(reg.installing));
   recoverFromBootFailure();
   return reg;
 }
@@ -156,23 +160,25 @@ async function describe() {
   if (registration?.installing) return watch(registration.installing);
   if (!registration?.active) return;
   if (bundled()) {
-    if (document.documentElement.dataset.offlineReady === 'true') report('Offline game is ready.');
+    if (document.documentElement.dataset.offlineReady === "true")
+      report("Offline game is ready.");
     return;
   }
-  const info = await ask(registration.active, 'OFFLINE_STATUS');
-  if (!info || info.complete) report('Offline game is ready.');
+  const info = await ask(registration.active, "OFFLINE_STATUS");
+  if (!info || info.complete) report("Offline game is ready.");
   else
     report(
       info.quota
-        ? 'Not enough browser storage for offline files. The game runs online and your saves are kept. Free some space, then download again.'
-        : 'Some offline files are missing. Download again to finish.'
+        ? "Not enough browser storage for offline files. The game runs online and your saves are kept. Free some space, then download again."
+        : "Some offline files are missing. Download again to finish.",
     );
 }
 // The "Download / update offline game" button: checks free storage, registers the worker and asks it to download
 // the game files. Throws a message for the player when it can't start.
 async function offline() {
-  if (!('serviceWorker' in navigator) || !isSecureContext) throw Error('Offline play needs HTTPS or localhost.');
-  report('Downloading game files. Keep this window open…');
+  if (!("serviceWorker" in navigator) || !isSecureContext)
+    throw Error("Offline play needs HTTPS or localhost.");
+  report("Downloading game files. Keep this window open…");
   storageFull = false;
   // Leave headroom for saves. Estimates cannot guarantee the physical free space.
   let estimate;
@@ -180,16 +186,18 @@ async function offline() {
     estimate = await navigator.storage?.estimate?.();
   } catch {}
   const available =
-    estimate && Number.isFinite(estimate.quota) && Number.isFinite(estimate.usage)
+    estimate &&
+    Number.isFinite(estimate.quota) &&
+    Number.isFinite(estimate.usage)
       ? estimate.quota - estimate.usage
       : null;
   if (available !== null && available < 64 * 1024 * 1024)
     throw Error(
-      'Not enough browser storage for offline files and saves. Free some device space first. Export your save before clearing any site data.'
+      "Not enough browser storage for offline files and saves. Free some device space first. Export your save before clearing any site data.",
     );
   let bytes = 0;
   try {
-    const r = await fetch('./offline-size.json');
+    const r = await fetch("./offline-size.json");
     if (r.ok) bytes = Number((await r.json()).bytes) || 0;
   } catch {}
   if (
@@ -197,11 +205,15 @@ async function offline() {
     bytes &&
     available < bytes * 1.2 + 64 * 1024 * 1024 &&
     !confirm(
-      'There may not be enough space for the full offline download and your saves. Already cached files may be reused. Continue downloading?'
+      "There may not be enough space for the full offline download and your saves. Already cached files may be reused. Continue downloading?",
     )
   )
     return;
-  use(await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }));
+  use(
+    await navigator.serviceWorker.register("./sw.js", {
+      updateViaCache: "none",
+    }),
+  );
   if (registration.active && !registration.installing && !registration.waiting)
     await registration.update().catch(() => {});
   if (bundled()) {
@@ -209,108 +221,124 @@ async function offline() {
       updateReady();
       return;
     }
-    if (!navigator.serviceWorker.controller) throw Error('Offline worker is still starting. Please retry in a moment.');
-    navigator.serviceWorker.controller.postMessage({ type: 'DOWNLOAD_OFFLINE' });
+    if (!navigator.serviceWorker.controller)
+      throw Error(
+        "Offline worker is still starting. Please retry in a moment.",
+      );
+    navigator.serviceWorker.controller.postMessage({
+      type: "DOWNLOAD_OFFLINE",
+    });
     navigator.storage?.persist?.().catch(() => {});
     return;
   }
   if (registration.installing) watch(registration.installing);
   else if (registration.waiting) updateReady();
   else if (registration.active) {
-    const info = await ask(registration.active, 'OFFLINE_STATUS');
-    if (!info || info.complete) report('Offline game is ready.');
+    const info = await ask(registration.active, "OFFLINE_STATUS");
+    if (!info || info.complete) report("Offline game is ready.");
     else {
-      report('Downloading missing offline files…');
-      registration.active.postMessage({ type: 'DOWNLOAD_OFFLINE' });
+      report("Downloading missing offline files…");
+      registration.active.postMessage({ type: "DOWNLOAD_OFFLINE" });
     }
   }
   navigator.storage?.persist?.().catch(() => {});
 }
-panel.querySelector('#web-offline').onclick = () => offline().catch(e => report(storageError(e)));
-navigator.serviceWorker?.addEventListener('message', ({ data }) => {
-  if (data?.type === 'CACHE_PROGRESS') {
-    const p = panel.querySelector('#web-progress');
+panel.querySelector("#web-offline").onclick = () =>
+  offline().catch((e) => report(storageError(e)));
+navigator.serviceWorker?.addEventListener("message", ({ data }) => {
+  if (data?.type === "CACHE_PROGRESS") {
+    const p = panel.querySelector("#web-progress");
     p.hidden = false;
     p.max = data.total;
     p.value = data.done;
     report(`Saving offline files: ${data.done} / ${data.total}`);
   }
-  if (data?.type === 'CACHE_READY') {
-    panel.querySelector('#web-progress').hidden = true;
+  if (data?.type === "CACHE_READY") {
+    panel.querySelector("#web-progress").hidden = true;
     if (data.complete === false) {
       report(
-        'Most offline files are saved, but the game was updated meanwhile. Reload, then download again to finish.'
+        "Most offline files are saved, but the game was updated meanwhile. Reload, then download again to finish.",
       );
       return;
     }
-    document.documentElement.dataset.offlineReady = 'true';
+    document.documentElement.dataset.offlineReady = "true";
     report(
       registration?.active && (registration.waiting || registration.installing)
-        ? 'Update downloaded. Restart the game to apply it.'
-        : 'Offline game is ready.'
+        ? "Update downloaded. Restart the game to apply it."
+        : "Offline game is ready.",
     );
   }
-  if (data?.type === 'CACHE_ERROR') {
-    panel.querySelector('#web-progress').hidden = true;
+  if (data?.type === "CACHE_ERROR") {
+    panel.querySelector("#web-progress").hidden = true;
     storageFull = !!data.storage;
     report(
       data.storage
-        ? 'Not enough browser storage for offline files. They were removed so your progress can still be saved; the game keeps working online. Free some space, then download again.'
-        : 'Offline download failed: ' +
-            (data.message || 'Browser storage is full or unavailable') +
-            '. Retry when connected and storage is available.'
+        ? "Not enough browser storage for offline files. They were removed so your progress can still be saved; the game keeps working online. Free some space, then download again."
+        : "Offline download failed: " +
+            (data.message || "Browser storage is full or unavailable") +
+            ". Retry when connected and storage is available.",
     );
   }
-  if (data?.type === 'UPDATE_BLOCKED') {
+  if (data?.type === "UPDATE_BLOCKED") {
     restarting = false;
-    report('The game is open in another tab or window. Close the others, then restart again.');
-    for (const button of document.querySelectorAll('.web-update-ready'))
-      button.textContent = 'Close other game tabs, then tap again';
+    report(
+      "The game is open in another tab or window. Close the others, then restart again.",
+    );
+    for (const button of document.querySelectorAll(".web-update-ready"))
+      button.textContent = "Close other game tabs, then tap again";
   }
 });
 // Export and import use the same YGO-Rogue-save-backup.json format as pwa-storage.js exportSave.
-panel.querySelector('#web-export').onclick = async () => {
+panel.querySelector("#web-export").onclick = async () => {
   try {
     const text = await webStorage.load();
     validateSave(text);
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-    const link = document.createElement('a');
+    const url = URL.createObjectURL(
+      new Blob([text], { type: "application/json" }),
+    );
+    const link = document.createElement("a");
     link.href = url;
-    link.download = 'YGO-Rogue-save-backup.json';
+    link.download = "YGO-Rogue-save-backup.json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-    report('Save backup exported.');
+    report("Save backup exported.");
   } catch (e) {
     report(storageError(e));
   }
 };
-panel.querySelector('#web-import').onclick = () => panel.querySelector('#web-file').click();
-panel.querySelector('#web-file').onchange = async event => {
+panel.querySelector("#web-import").onclick = () =>
+  panel.querySelector("#web-file").click();
+panel.querySelector("#web-file").onchange = async (event) => {
   try {
     const file = event.target.files[0];
     if (!file) return;
     // A running game imports with Settings › Devices & App's own code (mobile.js importSaveFile), which also writes the
     // desktop apps' saves; this copy is only for a game that failed to start (survey, 2026-11-25).
-    if (typeof window.ygoImportSaveFile === 'function' && !bootFailed()) {
+    if (typeof window.ygoImportSaveFile === "function" && !bootFailed()) {
       panel.close();
       await window.ygoImportSaveFile(file);
       return;
     }
-    if (file.size > 20 * 1024 * 1024) throw Error('Backup is too large.');
+    if (file.size > 20 * 1024 * 1024) throw Error("Backup is too large.");
     const text = validateSave(await file.text());
-    if (!confirm('Replace all three run slots and progress with this backup? The game will reload.')) return;
+    if (
+      !confirm(
+        "Replace all three run slots and progress with this backup? The game will reload.",
+      )
+    )
+      return;
     await webStorage.store(text);
     location.reload();
   } catch (e) {
     report(storageError(e));
   } finally {
-    event.target.value = '';
+    event.target.value = "";
   }
 };
-if ('serviceWorker' in navigator)
+if ("serviceWorker" in navigator)
   navigator.serviceWorker
-    .getRegistration('./')
-    .then(reg => {
+    .getRegistration("./")
+    .then((reg) => {
       use(reg);
       return describe();
     })
@@ -319,24 +347,31 @@ if ('serviceWorker' in navigator)
 // Offer offline storage once, only after a genuinely fresh save has booted.
 // Existing players retain the manual download option in Settings.
 document.addEventListener(
-  'game-startup-ready',
+  "game-startup-ready",
   ({ detail }) => {
-    if (!detail?.newDevice || !('serviceWorker' in navigator) || !isSecureContext) return;
+    if (
+      !detail?.newDevice ||
+      !("serviceWorker" in navigator) ||
+      !isSecureContext
+    )
+      return;
     // localStorage flags 'ygo-offline-offer-seen' and 'ygo-brave-warning-seen' (below): '1' once shown; keep the names.
-    const key = 'ygo-offline-offer-seen';
+    const key = "ygo-offline-offer-seen";
     try {
       if (localStorage.getItem(key)) return;
-      localStorage.setItem(key, '1');
+      localStorage.setItem(key, "1");
     } catch {
       /* The initialized save also prevents repeat offers. */
     }
-    const offer = document.createElement('dialog');
-    offer.id = 'web-offline-offer';
+    const offer = document.createElement("dialog");
+    offer.id = "web-offline-offer";
     const arabic = (() => {
       try {
-        return String(localStorage.getItem('ygo-language') || navigator.language || '')
+        return String(
+          localStorage.getItem("ygo-language") || navigator.language || "",
+        )
           .toLowerCase()
-          .startsWith('ar');
+          .startsWith("ar");
       } catch {
         return false;
       }
@@ -345,17 +380,17 @@ document.addEventListener(
       ? '<h2>تحميل بيانات اللعبة؟</h2><p>هل تريد تنزيل البيانات لتجربة أكثر سلاسة واللعب دون اتصال؟</p><p>احفظ ملفات اللعبة على هذا الجهاز لتحميل أسرع في المستقبل وتقليل الانقطاعات. لا تزال الأوضاع عبر الإنترنت تحتاج إلى اتصال بالإنترنت.</p><p>يمكنك أيضًا التنزيل لاحقًا من الإعدادات.</p><div class="web-actions"><button data-download>تحميل</button><button data-later>ليس الآن</button></div>'
       : '<h2>Download game data?</h2><p>Would you like to download data for a smoother experience and offline play?</p><p>Save game files on this device for faster future loading and fewer interruptions. Online modes still need an internet connection.</p><p>You can also download later from Settings.</p><div class="web-actions"><button data-download>Download</button><button data-later>Not now</button></div>';
     document.body.append(offer);
-    offer.addEventListener('close', () => offer.remove(), { once: true });
-    offer.querySelector('[data-later]').onclick = () => offer.close();
-    offer.querySelector('[data-download]').onclick = () => {
+    offer.addEventListener("close", () => offer.remove(), { once: true });
+    offer.querySelector("[data-later]").onclick = () => offer.close();
+    offer.querySelector("[data-download]").onclick = () => {
       offer.close();
       report(status);
       panel.showModal();
-      offline().catch(e => report(storageError(e)));
+      offline().catch((e) => report(storageError(e)));
     };
     offer.showModal();
   },
-  { once: true }
+  { once: true },
 );
 
 // Brave keeps the storage of a page embedded in another site only until that site is closed, so the save of the game
@@ -370,30 +405,30 @@ function inItchFrame() {
     framed = true;
   }
   if (!framed) return false;
-  let parent = '';
+  let parent = "";
   try {
     parent = new URL(document.referrer).hostname;
   } catch {}
   return ITCH_FRAME.test(location.hostname) || ITCH_FRAME.test(parent);
 }
-document.addEventListener('game-startup-ready', async () => {
+document.addEventListener("game-startup-ready", async () => {
   if (!inItchFrame()) return;
   let brave = false;
   try {
     brave = !!(await navigator.brave?.isBrave?.());
   } catch {}
   if (!brave) return;
-  const key = 'ygo-brave-warning-seen';
+  const key = "ygo-brave-warning-seen";
   try {
     if (localStorage.getItem(key)) return;
-    localStorage.setItem(key, '1');
+    localStorage.setItem(key, "1");
   } catch {}
-  const warning = document.createElement('dialog');
-  warning.id = 'web-brave-warning';
+  const warning = document.createElement("dialog");
+  warning.id = "web-brave-warning";
   warning.innerHTML =
     '<h2>Brave can delete your save</h2><p>Brave deletes the save of games played inside the itch.io page, usually when the browser closes.</p><p>To keep your progress, play on ygo-rogue.pages.dev, or turn on cloud save in Settings.</p><div class="web-actions"><a class="web-android-download" href="https://ygo-rogue.pages.dev/" target="_blank" rel="noopener noreferrer">Play on ygo-rogue.pages.dev</a><button data-ok>OK</button></div>';
   document.body.append(warning);
-  warning.addEventListener('close', () => warning.remove(), { once: true });
-  warning.querySelector('[data-ok]').onclick = () => warning.close();
+  warning.addEventListener("close", () => warning.remove(), { once: true });
+  warning.querySelector("[data-ok]").onclick = () => warning.close();
   warning.showModal();
 });

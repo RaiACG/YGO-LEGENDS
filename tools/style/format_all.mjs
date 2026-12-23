@@ -17,23 +17,17 @@ const STYLE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(STYLE_DIR, '..', '..');
 
 const INCLUDED = [
-  /^android\/web\/[^/]+\.(js|mjs|css)$/,
+  /^android\/web\/(src\/.+|mobile)\.(js|mjs)$/,
+  /^android\/web\/styles\/.+\.scss$/,
   /^android\/[^/]+\.(mjs|js)$/,
-  /^tools\/.+\.(mjs|js|py)$/,
+  /^(game|tests|tools)\/.+\.(mjs|js|py)$/,
   /^multiplayer\/.+\.(mjs|js|py)$/,
   /^mod-maker\/.+\.(mjs|js|css|py)$/,
   /^[^/]+\.py$/
 ];
 
 // Written by a tool (format the generator instead) or read by a tool at fixed text positions.
-const GENERATED = new Set([
-  'android/web/card-genres.js',
-  'android/web/champion-cards.js',
-  'android/web/collector-rules.js',
-  'android/web/official-build.js',
-  'android/web/replay-version.js',
-  'android/web/system-strings.js'
-]);
+const GENERATED = /^android\/web\/src\/generated\//;
 
 const EXCLUDED = [
   /(^|\/)node_modules\//,
@@ -64,7 +58,7 @@ export function filesInScope() {
     file =>
       INCLUDED.some(pattern => pattern.test(file)) &&
       !EXCLUDED.some(pattern => pattern.test(file)) &&
-      !GENERATED.has(file) &&
+      !GENERATED.test(file) &&
       fs.existsSync(path.join(REPO_ROOT, file))
   );
 }
@@ -136,17 +130,13 @@ function main() {
   const webFiles = files.filter(file => !file.endsWith('.py'));
   console.log(`${webFiles.length} JS/CSS/HTML files and ${pythonFiles.length} Python files in scope`);
   if (!options.checkOnly) {
-    const prettier = path.join(STYLE_DIR, 'node_modules', 'prettier', 'bin', 'prettier.cjs');
-    runInBatches(
-      process.execPath,
-      [prettier, '--config', path.join(STYLE_DIR, '.prettierrc.json'), '--write'],
-      webFiles
-    );
-    webFiles.filter(file => file.endsWith('.css')).forEach(keepCustomPropertyValues);
-    const ruff = path.join(STYLE_DIR, '.venv', 'Scripts', 'ruff.exe');
-    runInBatches(ruff, ['format', '--quiet', '--config', path.join(STYLE_DIR, 'ruff.toml')], pythonFiles);
+    // The project's own Prettier and Black, with the settings main uses (package.json js:fix and py:fix).
+    const prettier = path.join(REPO_ROOT, 'node_modules', 'prettier', 'bin', 'prettier.cjs');
+    runInBatches(process.execPath, [prettier, '--write'], webFiles);
+    webFiles.filter(file => /\.s?css$/.test(file)).forEach(keepCustomPropertyValues);
+    runInBatches('python', ['-m', 'black', '-q', '-l', '88'], pythonFiles);
   }
-  const checked = webFiles.filter(file => !file.endsWith('.html'));
+  const checked = webFiles.filter(file => !/\.(html|scss)$/.test(file));
   const result = spawnSync(
     process.execPath,
     [

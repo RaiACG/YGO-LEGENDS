@@ -1,0 +1,1203 @@
+/* Size choices to their content; keep the confirmation directly beneath. */
+/* The default window starts 12% down, so it may only grow to the rest: a long Deck list (Omni Banishment) pushed the
+   ✓ / ✕ row off the bottom and the pick could not be skipped (flag 3e70dec7). Portrait and short landscape start at the top. */
+.duel .duel-main .selection-dialog {
+  bottom: auto;
+  max-height: calc(88% - 8px);
+}
+@media (orientation: portrait),
+  (orientation: landscape) and (max-height: 500px) {
+  .duel .duel-main .selection-dialog {
+    max-height: calc(100% - 50px);
+  }
+}
+.duel .selection-dialog > .prompt {
+  flex: 0 1 auto;
+  overflow: auto;
+}
+.duel .selection-dialog > .selection-actions {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.duel .selection-dialog .choices {
+  flex: none;
+}
+.duel .choices button.selected {
+  border: 2px solid var(--ui-accent);
+  box-shadow:
+    0 0 10px rgba(var(--ui-accent-rgb), 0.53),
+    inset 0 0 8px rgba(var(--ui-accent-rgb), 0.2);
+}
+.prompt .notice:empty {
+  display: none;
+}
+.prompt-context {
+  color: #ffffff;
+}
+.duel .chain-control {
+  z-index: 80;
+}
+.chain-cue {
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(14px, 2vw, 22px);
+  animation: none;
+}
+.chain-cue img {
+  height: 90px;
+  max-height: 22dvh;
+  width: auto;
+}
+.chain-cue div {
+  display: grid;
+  gap: 5px;
+}
+.chain-cue small {
+  font-size: 0.8em;
+}
+
+/* Fixed-deck characters buy relics; stock is omitted from the markup as well. */
+.shop-compact.relic-only-shop .shop-layout > .shop-stock {
+  display: none;
+}
+@media (orientation: portrait) {
+  .shop-compact.relic-only-shop .shop-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .shop-compact.relic-only-shop .shop-layout > aside {
+    min-height: 0;
+    grid-template-rows: 22px minmax(0, 1fr) 32px;
+  }
+  .shop-compact.relic-only-shop .shop-layout > aside > .relics {
+    min-height: 0;
+    align-items: center;
+  }
+  .shop-compact.relic-only-shop .relics .shop-product {
+    height: auto;
+    max-height: 100%;
+    aspect-ratio: 0.8;
+  }
+}
+
+#chain-toggle {
+  visibility: hidden;
+}
+.duel-cue {
+  z-index: 100;
+}
+
+.title .smooth-menu .menu-card {
+  transform-origin: 50% 50%;
+  touch-action: none;
+}
+
+/* Give the carousel explicit card dimensions. An auto width can collapse with inline-size containment. */
+@media (orientation: landscape) {
+  .title .menu-card {
+    --landscape-card-height: min(calc(60 * var(--menu-vh)), 400px);
+    height: var(--landscape-card-height);
+    max-height: calc(100% - 32px);
+    width: calc(var(--landscape-card-height) * var(--menu-card-ratio));
+  }
+}
+@media (orientation: landscape) and (min-width: 1000px) and (min-height: 650px) {
+  .title .menu-card {
+    --landscape-card-height: min(calc(68 * var(--menu-vh)), 760px);
+  }
+}
+
+/* Keep the complete character roster in consistent six-column rows. */
+.character-select-page .roster {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: 100%;
+  max-width: 1080px;
+  justify-self: center;
+  margin-inline: auto;
+}
+
+.duelist-hero > img {
+  position: absolute;
+  inset: auto 0 0;
+  object-position: center bottom;
+}
+
+/* Shopkeeper remains reachable on phones without occupying a stock shelf. */
+.secret-shopkeeper {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.secret-shopkeeper img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.shop-counter .secret-shopkeeper {
+  pointer-events: auto;
+}
+
+.shop-reference-buttons {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.shop-reference-buttons button {
+  min-width: 0;
+  padding-inline: 3px;
+}
+
+.shop-compact:not(.tag-offline-shop) .shop-reference-buttons {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.shop-reroll-counter {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: 76px;
+  height: 68px;
+  padding: 5px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  box-shadow: 0 3px 8px #0008;
+  background: linear-gradient(#a83d4d, #732436);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  z-index: 2;
+}
+.shop-reroll-counter b {
+  font-size: 9px;
+}
+.shop-reroll-counter span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 16px;
+}
+.shop-reroll-counter img {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+}
+.shop-reroll-counter:disabled {
+  opacity: 0.45;
+}
+@media (orientation: portrait) {
+  .shop-counter .shop-reroll-counter {
+    bottom: 6px;
+    width: 68px;
+    height: 58px;
+  }
+}
+
+.shop-reroll-landscape {
+  background: linear-gradient(#a83d4d, #732436);
+  border-color: #e69191;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: min(6px, 4cqi);
+  min-width: 0;
+  container-type: inline-size;
+  white-space: nowrap;
+}
+.shop-reroll-landscape b,
+.shop-reroll-landscape span,
+.shop-reroll-landscape strong {
+  font-size: min(11px, 10cqi);
+  line-height: 1.1;
+}
+.shop-reroll-landscape span {
+  display: flex;
+  align-items: center;
+  gap: min(3px, 2cqi);
+}
+.shop-reroll-landscape img {
+  width: min(16px, 16cqi);
+  height: auto;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+@media (orientation: landscape) {
+  .shop-reroll-counter {
+    display: none;
+  }
+  .shop-compact:not(.tag-offline-shop) .shop-reference-buttons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (orientation: portrait) {
+  .shop-reroll-landscape {
+    display: none;
+  }
+}
+
+@media (orientation: portrait) {
+  .shop-compact.relicless-shop .shop-layout {
+    grid-template-rows: minmax(0, 1fr) 28px;
+  }
+  .shop-compact.relicless-shop .shop-layout > aside {
+    grid-template-rows: 28px;
+  }
+  .shop-compact.relicless-shop .shop-layout > aside > .shop-reference-buttons {
+    grid-row: 1;
+  }
+  .shop-compact.relicless-shop.relic-only-shop .shop-layout {
+    grid-template-rows: 28px;
+    align-content: end;
+  }
+}
+
+/* On-board chain/activation selection. Leave the field and inspection usable. */
+.field-reaction {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 21;
+  max-width: 80%;
+  pointer-events: none;
+  text-align: center;
+}
+.reaction-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.reaction-buttons button,
+.reaction-orb {
+  pointer-events: auto;
+  border: 2px solid #e8fbff;
+  background: #4596d0e8;
+  color: #111b16;
+  border-radius: 24px;
+  padding: 8px 13px;
+  font-size: clamp(11px, 1.3vw, 16px);
+  font-weight: 700;
+  box-shadow: 0 0 9px rgba(var(--ui-accent-rgb), 0.53);
+  min-height: 34px;
+}
+.reaction-buttons button:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+.reaction-context {
+  font-size: clamp(9px, 1vw, 12px);
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow: 0 1px 3px #000;
+  background: #071923ba;
+  border-radius: 5px;
+  padding: 2px 5px;
+  margin: 0 auto 3px;
+  width: max-content;
+  max-width: 100%;
+}
+.reaction-orb {
+  position: absolute;
+  left: 2%;
+  top: 54%;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  z-index: 21;
+  font-size: 23px;
+}
+.reaction-orb[hidden] {
+  display: none;
+}
+/* .zone.pile repeats the selector so the Deck/GY/banished pile styling further down cannot hide it. */
+/* Discord Dec 1: the activation outline was lost when v0.2.51 swapped yellow for transparent; white rim + blue glow. */
+.zone.reaction-available,
+.zone.pile.reaction-available,
+.reaction-orb.reaction-available {
+  border: 2px solid #e8fbff;
+  box-shadow:
+    0 0 14px 2px var(--ui-accent),
+    inset 0 0 12px rgba(var(--ui-accent-rgb), 0.67);
+  cursor: pointer;
+}
+.zone.reaction-picked,
+.zone.pile.reaction-picked,
+.reaction-orb.reaction-picked {
+  border-color: var(--ui-accent);
+  box-shadow:
+    0 0 0 2px var(--ui-accent),
+    0 0 20px var(--ui-accent),
+    inset 0 0 14px rgba(var(--ui-accent-rgb), 0.6);
+}
+.reaction-picker {
+  position: absolute;
+  z-index: 23;
+  left: 50%;
+  top: 57%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 85%;
+  max-height: 40%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px;
+  background: #102b36f5;
+  border: 1px solid var(--ui-accent);
+  border-radius: 8px;
+}
+.reaction-picker button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  text-align: left;
+  padding: 5px 8px;
+  font-size: 12px;
+  min-height: 34px;
+}
+.reaction-picker img {
+  height: 42px;
+  width: 29px;
+  object-fit: contain;
+}
+.reaction-picker .reaction-picked {
+  border-color: var(--ui-accent);
+  box-shadow: inset 0 0 8px var(--ui-accent);
+}
+@media (orientation: portrait) {
+  .reaction-buttons {
+    gap: 6px;
+  }
+  .reaction-buttons button {
+    padding: 5px 9px;
+    min-height: 30px;
+  }
+  .reaction-orb {
+    left: 1%;
+    width: 30px;
+    height: 30px;
+    min-height: 30px;
+    font-size: 18px;
+  }
+  .reaction-context {
+    font-size: 9px;
+    max-width: 65vw;
+  }
+  .reaction-picker {
+    max-height: 38%;
+    max-width: 90%;
+  }
+}
+
+/* Compact reaction controls straddle the middle card zone on the phase strip. */
+.field-reaction .reaction-context {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 65vw;
+}
+.field-reaction .reaction-buttons {
+  gap: max(
+    8px,
+    calc(var(--reaction-spacing, 64px) - var(--reaction-size, 34px))
+  );
+}
+.field-reaction .reaction-buttons button {
+  width: var(--reaction-size, 34px);
+  height: var(--reaction-size, 34px);
+  min-height: 0;
+  flex: 0 0 auto;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #e8fbff;
+  background: rgba(48, 132, 192, 0.9);
+  box-shadow:
+    0 0 10px rgba(var(--ui-accent-rgb), 0.53),
+    inset 0 0 7px rgba(var(--ui-accent-rgb), 0.33);
+  font-size: 25px;
+  font-weight: 900;
+  line-height: 1;
+}
+.field-reaction .reaction-confirm {
+  color: #56ef72;
+  text-shadow: 0 0 5px #39e95699;
+}
+.field-reaction .reaction-buttons .reaction-decline {
+  color: #d93636;
+  font-size: 20px;
+  -webkit-text-stroke: 0.6px currentColor;
+  text-shadow: 0 0 3px #d9363655;
+}
+.field-reaction .reaction-buttons button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+@media (orientation: portrait) {
+  .field-reaction {
+    --reaction-size: 30px;
+  }
+  .field-reaction .reaction-buttons button {
+    font-size: 23px;
+  }
+}
+
+/* Keep the existing control footprint; center the round icon within it. */
+:is(.phases, .selection-actions, .prompt, dialog)
+  button:is(.duel-confirm, .duel-cancel),
+button:is(.duel-confirm, .duel-cancel) {
+  position: relative;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  min-height: 36px;
+}
+.duel-decision-label {
+  visibility: hidden;
+}
+.duel-decision-icon {
+  box-sizing: border-box;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #ffffff;
+  background: rgba(228, 242, 252, 0.96);
+  box-shadow:
+    0 0 10px rgba(var(--ui-accent-rgb), 0.53),
+    inset 0 0 6px rgba(110, 160, 200, 0.35);
+  color: #1f9a3c;
+  font-size: 25px;
+  font-weight: 900;
+  line-height: 1;
+  -webkit-text-stroke: 1.2px currentColor;
+  text-shadow: none;
+  pointer-events: none;
+}
+/* Confirm/cancel orbs (user, 2026-12-01): the red cross clashed with the blue orb, so the orb is near-white and both
+   marks are thicker (the ✓ darker green to stay readable on it). Kaiba Hologram and Millennium Stone keep their own look below. */
+.duel-cancel .duel-decision-icon {
+  color: #d42a2a;
+  font-size: 20px;
+  -webkit-text-stroke: 2px currentColor;
+  text-shadow: none;
+}
+:where(:root[data-duel-theme="kaiba-hologram"]) .duel-decision-icon {
+  border-color: #e8fbff;
+  color: #56ef72;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 0 5px #39e95699;
+  box-shadow:
+    0 0 10px rgba(var(--ui-accent-rgb), 0.53),
+    inset 0 0 7px rgba(var(--ui-accent-rgb), 0.33);
+}
+:where(:root[data-duel-theme="kaiba-hologram"])
+  .duel-cancel
+  .duel-decision-icon {
+  color: #d93636;
+  -webkit-text-stroke: 0.6px currentColor;
+  text-shadow: 0 0 3px #d9363655;
+}
+:where(:root[data-duel-theme="millennium-stone"]) .duel-decision-icon {
+  border-color: #ffe642;
+  background: rgba(205, 145, 35, 0.9);
+  box-shadow:
+    0 0 10px #ffe84b88,
+    inset 0 0 7px #ffe84b55;
+  color: #56ef72;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 0 5px #39e95699;
+}
+:where(:root[data-duel-theme="millennium-stone"])
+  .duel-cancel
+  .duel-decision-icon {
+  color: #d93636;
+  -webkit-text-stroke: 0.6px currentColor;
+  text-shadow: 0 0 3px #d9363655;
+}
+:is(.phases, .selection-actions, .prompt, dialog)
+  button:is(.duel-confirm, .duel-cancel):disabled {
+  opacity: 0.3;
+}
+@media (orientation: portrait) {
+  .duel-decision-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 23px;
+  }
+  .duel-cancel .duel-decision-icon {
+    font-size: 20px;
+  }
+}
+/* Bigger confirm/cancel orbs on bigger screens (user, 2026-12-01): they grow with the screen from desktop size up and stop
+   at 56px; phones and small windows keep the sizes above. */
+@media (orientation: landscape) and (min-width: 1100px) and (min-height: 600px) {
+  .duel-decision-icon {
+    width: clamp(34px, 4.6vmin, 56px);
+    height: clamp(34px, 4.6vmin, 56px);
+    font-size: clamp(25px, 3.3vmin, 40px);
+  }
+  .duel-cancel .duel-decision-icon {
+    font-size: clamp(20px, 2.7vmin, 33px);
+  }
+  :is(.phases, .selection-actions, .prompt, dialog)
+    button:is(.duel-confirm, .duel-cancel),
+  button:is(.duel-confirm, .duel-cancel) {
+    min-height: clamp(36px, 4.8vmin, 58px);
+  }
+}
+
+/* Floating confirmation controls, without a second panel. */
+.selection-dialog > .selection-actions,
+.field-selection > .selection-actions {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* Ultimate Collector keeps nine stable slots in three columns at every size. */
+.collector-roster {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1.4vw, 14px);
+  width: min(100%, 960px);
+  margin: auto;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.collector-slot {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1.2;
+  overflow: hidden;
+  border: 2px solid #849da3;
+  border-radius: 10px;
+  background: #132b35;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 6px;
+  color: #fff;
+}
+.collector-slot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+}
+.collector-slot-name,
+.collector-slot small {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  background: #07171de6;
+  line-height: 1.2;
+  padding: 3px;
+}
+.collector-slot-name {
+  font-weight: bold;
+  font-size: clamp(12px, 2vw, 22px);
+}
+.collector-slot small {
+  font-size: clamp(10px, 1.4vw, 15px);
+}
+.collector-slot.empty {
+  justify-content: center;
+  border-style: dashed;
+}
+.collector-slot:focus-visible {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+/* Ultimate Collector page (collector-ui.js): header, scrolling content, the home menu (Edit deck, Host, Join...) and
+   card tiles. */
+.collector-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.collector-page header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.collector-page h1 {
+  font-size: clamp(18px, 3vw, 28px);
+  margin: 4px;
+  flex: 1;
+}
+.collector-content {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  padding: 8px;
+}
+.collector-home {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 700px;
+  margin: auto;
+}
+.collector-home button {
+  min-height: 90px;
+}
+.collector-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.collector-card {
+  min-width: 0;
+}
+.collector-card button {
+  width: 100%;
+  padding: 4px;
+}
+.collector-card img {
+  width: 100%;
+  object-fit: contain;
+  max-height: 190px;
+}
+.collector-card span {
+  display: block;
+  font-size: 12px;
+}
+.collector-card.selected {
+  outline: 3px solid var(--ui-accent);
+  border-radius: 6px;
+}
+.collector-introduction {
+  max-width: 850px;
+  margin: auto;
+}
+.collector-content nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* Online Collector clocks, added to <body> by collector-ui.js: the opponent-reconnect countdown at the top (shown
+   after 20 s without contact), clear of the notch. #collector-turn-timer is the older bottom turn clock:
+   collector-ui.js now only removes it (the clock is drawn beside the portraits). z-index 9000/8000 keep them above
+   the duel screen; only the coin toss (10000) covers them. */
+#collector-reconnect-timer {
+  position: fixed;
+  top: max(8px, var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 85vw;
+  background: #291d09ed;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #ffffff;
+  padding: 9px 14px;
+  z-index: 9000;
+  pointer-events: none;
+  text-align: center;
+  font-size: clamp(12px, 2vw, 17px);
+}
+
+#collector-turn-timer {
+  position: fixed;
+  bottom: max(6px, var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #102630eb;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 5px 9px;
+  color: #fff;
+  z-index: 8000;
+  pointer-events: none;
+  font-size: 12px;
+}
+
+/* 3D coin toss at the start of a match (collector-ui.js): a full-screen layer above the rest of the page. */
+.collector-coin-toss {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #001019dd;
+  z-index: 10000;
+  color: #ffe59a;
+}
+.collector-coin {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #b57b22;
+  border: 5px solid #efd66f;
+  font-weight: bold;
+  animation: collector-toss 0.8s ease-out;
+}
+@keyframes collector-toss {
+  from {
+    transform: rotateY(1080deg) translateY(-70px);
+  }
+  to {
+    transform: rotateY(0) translateY(0);
+  }
+}
+
+/* Result screen of a Collector or Draft match: kicker line, title, portrait and a glowing aura. Losing sends the
+   duelist to the Shadow Realm (.shadow-realm greys and fades the portrait); .triumph is the win version. */
+.collector-result {
+  position: relative;
+  isolation: isolate;
+  min-height: min(650px, 78dvh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  padding: 24px 12px;
+  background: radial-gradient(
+    ellipse at center,
+    #341022 0%,
+    #09050f 65%,
+    #010308 100%
+  );
+  border-radius: 12px;
+  gap: 10px;
+}
+.collector-result h2 {
+  z-index: 1;
+  font-size: clamp(28px, 5vw, 64px);
+  line-height: 1.05;
+  max-width: 920px;
+  color: #e32c42;
+  text-shadow:
+    0 3px 0 #460912,
+    0 0 22px #98061a;
+  margin: 8px 0;
+  animation: collector-verdict 1.3s ease-out both;
+}
+.collector-result p {
+  z-index: 1;
+  margin: 2px;
+}
+.collector-result-kicker {
+  letter-spacing: 0.2em;
+  font-size: 12px;
+  color: #b98799;
+}
+.collector-result-name {
+  font-size: clamp(20px, 3vw, 32px);
+  font-weight: bold;
+  color: #eedce5;
+}
+.collector-result-portrait {
+  height: clamp(100px, 25dvh, 270px);
+  max-width: 70%;
+  object-fit: contain;
+  z-index: 1;
+}
+.shadow-realm .collector-result-portrait {
+  filter: grayscale(1);
+  animation: collector-fade 2.8s ease-out forwards;
+}
+.collector-result button {
+  z-index: 1;
+  margin-top: 15px;
+  padding: 12px 24px;
+  border-color: #963c50;
+  background: #25111c;
+  color: #f1d3dd;
+}
+.collector-result-aura {
+  position: absolute;
+  inset: -40%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    transparent 0deg 18deg,
+    #6d13302b 19deg 28deg,
+    transparent 29deg 40deg
+  );
+  animation: collector-shadow-spin 40s linear infinite;
+  pointer-events: none;
+}
+.collector-result.triumph {
+  background: radial-gradient(ellipse at center, #31412d, #081721 70%);
+}
+.triumph h2 {
+  color: #ffdb72;
+  text-shadow: 0 0 26px #aa722a;
+}
+.triumph .collector-result-kicker {
+  color: #ebcf8b;
+}
+.triumph button {
+  border-color: transparent;
+  background: #43351c;
+  color: #ffffff;
+}
+.triumph .collector-result-aura {
+  background: repeating-conic-gradient(
+    transparent 0deg 18deg,
+    #d7ad3830 19deg 28deg,
+    transparent 29deg 40deg
+  );
+}
+/* Result screen and coin toss animations; reduced motion turns them off. */
+@keyframes collector-fade {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+    filter: grayscale(0);
+  }
+  to {
+    opacity: 0.25;
+    transform: translateY(16px);
+    filter: grayscale(1) brightness(0.6);
+  }
+}
+@keyframes collector-verdict {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes collector-shadow-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .collector-result *,
+  .collector-coin {
+    animation: none !important;
+  }
+}
+
+/* Collector deck editor: the grid grows with its content and the footer (deck count, Save) sticks to the bottom.
+   touch-action pan-y lets a finger scroll the list over the card buttons. */
+.collector-deck-editor .cardgrid {
+  overflow: visible;
+  height: auto;
+}
+.collector-deck-footer {
+  position: sticky;
+  bottom: 0;
+  background: #102a34f5;
+  padding: 10px;
+  border-top: 1px solid #647d83;
+  z-index: 3;
+}
+.collector-deck-footer p {
+  font-size: 12px;
+  margin: 3px;
+}
+.collector-deck-editor .draft-tabs {
+  flex-wrap: wrap;
+}
+.collector-deck-editor .cardbtn {
+  touch-action: pan-y;
+}
+.collector-content .collector-deck-editor {
+  padding-bottom: 0;
+}
+
+/* Introduction and guide panels (collector-introduction.js): numbered folding sections; .collector-guide-danger and
+   .collector-guide-reward colour the risky and the rewarding ones. */
+.collector-introduction {
+  display: grid;
+  gap: 10px;
+  padding: 8px 0 16px;
+}
+.collector-guide-panel {
+  --guide-accent: var(--ui-accent);
+  border: 1px solid transparent;
+  border-left: 3px solid transparent;
+  border-radius: 10px;
+  background: linear-gradient(125deg, #1a3540, #0b1e29);
+  box-shadow: 0 4px 12px #0004;
+  overflow: hidden;
+}
+.collector-guide-panel summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 13px;
+  box-sizing: border-box;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.collector-guide-panel summary::-webkit-details-marker {
+  display: none;
+}
+.collector-guide-panel summary:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -4px;
+  border-radius: 9px;
+}
+.collector-guide-number {
+  flex: 0 0 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #07182180;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.collector-guide-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ui-accent);
+  line-height: 1.3;
+}
+.collector-guide-chevron {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: none;
+  stroke: var(--ui-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.18s ease;
+}
+.collector-guide-panel[open] .collector-guide-chevron {
+  transform: rotate(180deg);
+}
+.collector-guide-panel[open] summary {
+  background: #ffffff04;
+  border-bottom: 1px solid #9fb8ba22;
+}
+.collector-guide-body {
+  padding: 0 15px 4px;
+}
+.collector-guide-body p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #cbdade;
+  margin: 12px 0;
+}
+.collector-guide-danger {
+  --guide-accent: #de7889;
+  background: linear-gradient(125deg, #35212c, #191524);
+  border-color: #69404d;
+}
+.collector-guide-danger .collector-guide-title {
+  color: #f4bac3;
+}
+.collector-guide-reward {
+  --guide-accent: var(--ui-accent);
+  background: linear-gradient(125deg, #353324, #14272a);
+}
+@media (prefers-reduced-motion: reduce) {
+  .collector-guide-chevron {
+    transition: none;
+  }
+}
+
+/* Collector rank badges (bronze, silver, ...). */
+.collector-slot[data-rank="bronze"] {
+  background: radial-gradient(ellipse at 50% 25%, #8d6440, #32221e);
+  border-color: #ad784a;
+}
+.collector-slot[data-rank="silver"] {
+  background: radial-gradient(ellipse at 50% 25%, #acbec9, #283d4b);
+  border-color: #bbcad4;
+}
+.collector-slot[data-rank="gold"] {
+  background: radial-gradient(ellipse at 50% 25%, #d8b94b, #5b3c13);
+  border-color: #f0d376;
+}
+.collector-slot[data-rank="legend"] {
+  background: radial-gradient(ellipse at 50% 25%, #aa7ad8, #362052);
+  border-color: #d3a5ff;
+  box-shadow:
+    0 0 7px 2px #bc78ee88,
+    0 0 15px #9552d344;
+}
+.collector-slot[data-rank="god"] {
+  background: radial-gradient(
+    ellipse at 50% 25%,
+    #fff4be,
+    #62b9ce 48%,
+    #264b68
+  );
+  border-color: #fff0a4;
+  box-shadow:
+    0 0 7px 2px #ffde8599,
+    0 0 17px #81e0ff88;
+}
+.collector-rank-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 1;
+  border: 1px solid currentColor;
+  background: #0b182ccc;
+  border-radius: 5px;
+  font-size: clamp(8px, 1.3vw, 12px);
+  padding: 3px 5px;
+  color: #ffffff;
+  line-height: 1;
+}
+[data-rank="silver"] .collector-rank-badge {
+  color: #dae6f2;
+}
+[data-rank="gold"] .collector-rank-badge {
+  color: #ffe57d;
+}
+[data-rank="legend"] .collector-rank-badge {
+  color: #dfbaff;
+}
+[data-rank="god"] .collector-rank-badge {
+  color: #fff1b2;
+}
+
+.collector-defeat-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.collector-defeat-particles i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #d83751;
+  box-shadow: 0 0 7px 2px #b6173680;
+  opacity: 0.65;
+  animation: collector-embers var(--duration) ease-in-out var(--delay) infinite
+    alternate;
+}
+@keyframes collector-embers {
+  from {
+    transform: translate(0, 35px);
+    opacity: 0.2;
+  }
+  to {
+    transform: translate(var(--drift), -80px);
+    opacity: 0.85;
+  }
+}
+@media (orientation: landscape) {
+  .collector-result {
+    box-sizing: border-box;
+    min-height: 0;
+    height: calc(100dvh - 100px);
+    padding: 12px 18px 12px 34%;
+    gap: 5px;
+    justify-content: center;
+  }
+  .collector-result-portrait {
+    position: absolute;
+    left: 3%;
+    bottom: 8%;
+    height: 84%;
+    width: 28%;
+    max-width: 28%;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+  .collector-result h2 {
+    font-size: clamp(22px, 4.2vw, 52px);
+    margin: 4px 0;
+  }
+  .collector-result-kicker {
+    font-size: clamp(9px, 1.3vw, 12px);
+  }
+  .collector-result-name {
+    font-size: clamp(18px, 2.6vw, 28px);
+  }
+  .collector-result button {
+    margin-top: 8px;
+    padding: 9px 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .collector-defeat-particles i {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+/* Defeated collectors memorial, room lobby, prizes and confirm buttons. */
+#defeated-collectors {
+  margin-top: 24px;
+  border-top: 1px solid #6b3c49;
+  padding-top: 12px;
+}
+.collector-memorial {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  padding: 14px;
+  margin: 12px 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #271722, #0b202a);
+}
+.collector-memorial > img {
+  width: clamp(60px, 20vw, 125px);
+  height: 125px;
+  object-fit: contain;
+  object-position: bottom;
+  filter: grayscale(0.8);
+}
+.collector-memorial h3 {
+  color: #efbbc7;
+  margin: 0;
+}
+.collector-memorial p {
+  font-size: 13px;
+  color: #cbd2d8;
+}

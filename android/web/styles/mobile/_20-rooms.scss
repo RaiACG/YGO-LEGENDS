@@ -1,0 +1,704 @@
+/* Shared room code and icon-only copy control, kept together in every lobby. */
+.tag-room-heading {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.room-code-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+.room-lobby-code {
+  font-size: clamp(24px, 5vh, 42px);
+  letter-spacing: 5px;
+  color: #ffffff;
+  line-height: 1.2;
+}
+.room-copy-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 9px;
+  min-height: 44px;
+}
+.room-copy-button svg {
+  width: 22px;
+  height: 22px;
+}
+.room-copy-button .room-copied-icon,
+.room-copy-button.copied .room-copy-icon {
+  display: none;
+}
+.room-copy-button.copied .room-copied-icon {
+  display: block;
+  color: #a5edc2;
+}
+.room-copy-feedback {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.room-copy-dialog input {
+  display: block;
+  width: 100%;
+  font-size: 26px;
+  letter-spacing: 5px;
+  text-align: center;
+  margin: 12px 0;
+}
+
+/* Online player feedback is anchored beside portraits, not over the phase bar. */
+.duel-emote-picker {
+  bottom: auto;
+  left: 0;
+  top: 0;
+  transform: none;
+  width: min(220px, calc(100vw - 8px));
+  padding: 4px;
+  border-radius: 8px;
+}
+.duel-emote-picker button {
+  font-size: 26px;
+  min-height: 40px;
+}
+.duel-emote {
+  font-size: clamp(52px, 12vmin, 100px);
+  min-width: 1em;
+  text-align: center;
+}
+.duel-portrait-timer {
+  position: fixed;
+  z-index: 16;
+  pointer-events: none;
+  box-sizing: border-box;
+  text-align: center;
+  white-space: nowrap;
+  font-size: clamp(10px, 1.6vmin, 14px);
+  line-height: 16px;
+  padding: 1px 2px;
+  border: 1px solid #688e9c;
+  border-radius: 4px;
+  background: #071b27ed;
+  color: #e5edf0;
+  font-variant-numeric: tabular-nums;
+}
+.duel-portrait-timer.active {
+  border-color: var(--ui-accent);
+  color: var(--ui-accent);
+}
+.duel-portrait-timer.paused {
+  border-style: dashed;
+  opacity: 0.75;
+}
+
+/* Lifetime collection progress: static frame, no animation or extra layout. */
+.cardbtn.card-registered {
+  border-color: #69cbb1;
+  box-shadow: inset 0 0 0 2px #69cbb188;
+}
+.registration-progress {
+  color: #9ddfcf;
+  flex-basis: 100%;
+  text-align: center;
+}
+
+.collector-delete-corner {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding: 16px 0 max(8px, var(--safe-bottom));
+}
+.collector-delete-corner button {
+  font-size: 12px;
+  padding: 7px 10px;
+  min-height: 36px;
+  opacity: 0.8;
+}
+.collector-content:has(.collector-delete-corner) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* CPU category tabs, defeat transition, rays and title. */
+.cpu-category-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 5px 0;
+}
+.cpu-category-tabs button {
+  padding: 5px 12px;
+  font-size: clamp(11px, 1.5vh, 15px);
+}
+.cpu-category-tabs button[aria-pressed="true"] {
+  background: var(--ui-active);
+  border-color: var(--ui-accent);
+}
+
+.cpu-setup .cpu-picker-title {
+  height: auto;
+  flex-shrink: 0;
+}
+.cpu-setup .char-layout {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.duel-defeat-transition {
+  position: absolute;
+  inset: 0;
+  z-index: 600;
+  display: grid;
+  place-items: center;
+  background: #31080de8;
+  color: #ffd5ce;
+  font-size: clamp(42px, 9vw, 110px);
+  font-weight: bold;
+  text-shadow: 0 3px 14px #000;
+  pointer-events: none;
+}
+
+/* Defeat uses the same visual hierarchy as victory, with restrained crimson light. */
+.duel-defeat-transition {
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 48%, #591522d9, #090e18ed 78%);
+  color: #ffe3da;
+}
+.defeat-rays {
+  position: absolute;
+  inset: -60%;
+  z-index: -1;
+  background: repeating-conic-gradient(
+    from 8deg,
+    #b9475515 0deg 10deg,
+    transparent 10deg 36deg
+  );
+  animation: defeat-rays 14s linear infinite;
+  pointer-events: none;
+}
+.defeat-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 2vh, 20px);
+  width: min(82%, 720px);
+  padding: clamp(20px, 5vh, 46px) 0;
+  text-align: center;
+  background: linear-gradient(90deg, transparent, #200b1488, transparent);
+  animation: defeat-title-arrive 0.5s ease-out both;
+}
+.defeat-title > span {
+  font-size: clamp(12px, 2vw, 20px);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  color: #dba0a4;
+  text-shadow: 0 2px 6px #000;
+}
+.defeat-title > strong {
+  font-size: clamp(38px, 8vw, 96px);
+  line-height: 1.1;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffd9d1;
+  text-shadow:
+    0 3px 6px #000,
+    0 0 28px #a52d48;
+  max-width: 100%;
+}
+.defeat-rule {
+  position: relative;
+  width: 82%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c6787a, transparent);
+}
+.defeat-rule:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  background: #dfa292;
+  transform: translateX(-50%) rotate(45deg);
+  box-shadow: 0 0 10px #c65265;
+}
+@keyframes defeat-title-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes defeat-rays {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .defeat-rays,
+  .defeat-title {
+    animation: none;
+  }
+}
+
+/* Deck prizes use the same reels as card prizes, without printed names or rarity. */
+.engine-rewards .reward-name,
+.engine-rewards .reward-rarity {
+  visibility: hidden;
+}
+.engine-rewards .deck-selected .reward-slot-frame {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+}
+.engine-rewards .reward-reel-strip img {
+  object-fit: contain;
+}
+@media (orientation: landscape) {
+}
+
+@media (orientation: landscape) {
+  .shop-compact .shop-layout,
+  .shop-compact .shop-layout > aside {
+    min-height: 0;
+  }
+  .shop-compact .shop-layout > aside {
+    grid-template-rows: minmax(0, 1.2fr) 18px minmax(0, 1fr) 30px;
+  }
+}
+/* Refresh the usable height after mobile browser chrome and orientation changes. */
+body {
+  height: var(--app-viewport-height, 100dvh);
+}
+
+/* Keep the counter controls in place; only Solomon is anchored to the lower shop. */
+.shop-compact.relicless-shop .shop-layout > aside {
+  position: relative;
+}
+.shop-compact.relicless-shop .shop-layout > aside {
+  isolation: isolate;
+}
+.shop-compact.relicless-shop .shop-layout > aside > .shop-reference-buttons {
+  position: relative;
+  z-index: 1;
+}
+.shop-compact.relicless-shop {
+  position: relative;
+  isolation: isolate;
+}
+.shop-compact.relicless-shop > .shop-layout {
+  position: relative;
+  z-index: 1;
+}
+.shop-compact.relicless-shop > .shop-layout {
+  pointer-events: none;
+}
+.shop-compact.relicless-shop
+  > .shop-layout
+  :is(
+    button,
+    a,
+    input,
+    select,
+    [data-do],
+    [data-inspect],
+    [data-open-pack],
+    [data-shop-item]
+  ) {
+  pointer-events: auto;
+}
+.shop-compact.relicless-shop > .secret-shopkeeper {
+  display: block;
+}
+@media (orientation: portrait) {
+  .shop-compact.relicless-shop > .secret-shopkeeper {
+    display: none !important;
+  }
+}
+.shop-compact.relicless-shop .shop-layout > aside > .keeper {
+  display: none;
+}
+@media (orientation: landscape) {
+  .shop-compact.relicless-shop .shop-layout > aside > .keeper {
+    display: block;
+    position: absolute;
+    left: 18%;
+    bottom: 34px;
+    width: 66%;
+    height: min(45vh, 230px);
+    margin: 0;
+    transform: none;
+  }
+  .shop-compact.relicless-shop .shop-layout > aside > .keeper img {
+    object-position: center bottom;
+  }
+  .shop-compact.relicless-shop .shop-counter {
+    z-index: 1;
+    pointer-events: none;
+  }
+  .shop-compact.relicless-shop .shop-counter > button {
+    pointer-events: auto;
+  }
+}
+/* Portrait prizes have square frames; normal card reels remain unchanged. */
+.engine-rewards .reward-name,
+.engine-rewards .reward-rarity {
+  display: none;
+}
+.engine-rewards .reward-slot {
+  align-items: center;
+  justify-content: center;
+}
+.engine-rewards .reward-slot-frame {
+  flex: none;
+  width: var(--deck-slot-size);
+  height: var(--deck-slot-size);
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+.engine-rewards .reward-slot > .reward-reroll {
+  max-width: var(--deck-slot-size);
+}
+
+/* The hand ends above the bottom controls; avoid a gradient ending at that seam. */
+.duel .hand {
+  background: transparent;
+}
+
+/* Android WebView can drop unrelated board tiles when a filter starts/stops.
+   Keep only small duel controls/art in stable layers; released with the duel DOM. */
+.duel button,
+.duel .zone > img,
+.duel [data-relic],
+.duel .card-counter,
+/* Floating chain control, navigation icon buttons and tutorial page. */
+.floating-chain-control {
+  will-change: filter;
+}
+
+/* Compact navigation, with accessible labels and full touch targets. */
+button.navigation-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px;
+}
+button.navigation-icon-button > .navigation-icon {
+  display: block;
+  width: 25px;
+  height: 25px;
+  pointer-events: none;
+}
+
+/* Illustrated tutorial: one content scroller; categories wrap on phones. */
+.tutorial-page .tutorial-layout {
+  flex: 1;
+  overflow: hidden;
+  grid-template-columns: minmax(180px, 24%) minmax(0, 1fr);
+}
+.tutorial-page nav {
+  overflow: auto;
+  min-height: 0;
+}
+.tutorial-page nav button {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+}
+.tutorial-page article {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background: rgba(7, 22, 30, 0.9);
+}
+.tutorial-section + .tutorial-section {
+  border-top: 1px solid #45616b;
+  margin-top: 24px;
+  padding-top: 12px;
+}
+.tutorial-page figure {
+  margin: 14px 0 20px;
+}
+.tutorial-shot {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  padding: 0;
+  overflow: hidden;
+  background: #081923;
+  border: 1px solid #557380;
+  border-radius: 8px;
+}
+.tutorial-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tutorial-page figcaption {
+  font-size: 12px;
+  color: #b5cbd1;
+  margin-top: 6px;
+}
+.tutorial-mode {
+  margin: 12px 0;
+  border: 1px solid transparent;
+  background: #0c222d66;
+  border-radius: 8px;
+  padding: 12px;
+}
+.tutorial-mode summary {
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 18px;
+  min-height: 30px;
+}
+.tutorial-video {
+  display: inline-block;
+  padding: 18px;
+  border: 1px solid #577a8b;
+  border-radius: 8px;
+  color: #ffffff;
+  line-height: 1.5;
+}
+.tutorial-enlarged {
+  display: block;
+  max-width: 100%;
+  max-height: 75dvh;
+  object-fit: contain;
+  margin: auto;
+}
+@media (max-width: 600px) {
+  .tutorial-page .tutorial-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+  }
+  .tutorial-page nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    max-height: 28dvh;
+  }
+  .tutorial-page nav button {
+    font-size: 12px;
+    padding: 7px;
+    line-height: 1.25;
+  }
+  .tutorial-page article {
+    padding: 12px;
+  }
+  .tutorial-page article p {
+    font-size: 15px;
+  }
+  .tutorial-page article h2 {
+    font-size: 21px;
+  }
+}
+
+/* Mouse-only classes are driven by pointerType, never sticky CSS :hover on touch. */
+.draft-scroll .cardbtn,
+.cde-card > button[data-id],
+.cardbtn[data-collector="toggle"],
+.shop-product .product-art {
+  transition: scale 160ms ease-out;
+}
+.mouse-card-hover {
+  scale: 1.045;
+  position: relative;
+  z-index: 8;
+}
+.mouse-details {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  box-sizing: border-box;
+  width: min(330px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: hidden;
+  padding: 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #10202bf5;
+  color: #edf1f5;
+  box-shadow: 0 6px 20px #0008;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.mouse-details h3 {
+  margin: 0 0 8px;
+  color: var(--ui-accent);
+  font-size: 16px;
+}
+.mouse-details p {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+}
+.mouse-details .inspect-facts {
+  font-size: 12px;
+}
+.mouse-details .pixel-badge,
+.mouse-details .genre-icon {
+  max-width: 22px;
+  max-height: 22px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .draft-scroll .cardbtn,
+  .cde-card > button[data-id],
+  .cardbtn[data-collector="toggle"],
+  .shop-product .product-art {
+    transition: none;
+  }
+}
+
+/* Body-level action menus must cover the floating chain control (z-index 1000). */
+.action-pop {
+  z-index: 1100;
+}
+.duel .hand > button[data-hand] {
+  transition: scale 160ms ease-out;
+  transform-origin: center center;
+}
+.duel .hand > button.mouse-hand-hover {
+  scale: 1.04;
+  z-index: 5;
+}
+@media (any-hover: hover) and (any-pointer: fine) {
+  .duel .hand {
+    padding-top: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .duel .hand > button[data-hand] {
+    transition: none;
+  }
+}
+
+/* Compact reward and menu labels, without changing the card footprint. */
+.earned-coin {
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+  vertical-align: -0.1em;
+}
+.modal-head:empty {
+  display: none;
+}
+.menu-card {
+  container-type: inline-size;
+}
+.title .menu-card h3.compact-menu-title {
+  white-space: nowrap;
+  font-size: clamp(8px, 7.8cqw, 22px);
+}
+
+.duel .field-character {
+  object-position: center bottom;
+}
+.startup-choice {
+  max-width: 560px;
+  padding: 16px;
+  text-align: center;
+}
+.startup-choice p {
+  font-size: 15px;
+}
+.startup-choice .actions {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.duelist-selection .engine-character-description {
+  flex: 1 1 62%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  margin: 0;
+  padding: 12px;
+  line-height: 1.5;
+}
+
+/* Startup artwork: prominent logo above the smaller loading mascot. */
+.startup-loading > .game-logo {
+  width: auto;
+  height: clamp(72px, 27dvh, 180px);
+  max-width: 80vw;
+  margin: 0 auto 10px;
+}
+.startup-loading > .loading-wizard {
+  width: 80px;
+  height: 80px;
+  margin: 8px auto;
+}
+
+.reward-tally .deck-minimum-increase {
+  color: #ff6b6b;
+  font-weight: 700;
+  font-size: 18px;
+  text-align: center;
+  margin: 0 0 12px;
+}
+
+.pack-registration-count {
+  display: block;
+  margin: 6px 0 12px;
+  font-size: 12px;
+}
+[data-pack-sort] {
+  max-width: 100%;
+  padding: 5px 8px;
+  background: #173744;
+  color: #e8f2f3;
+  border: 1px solid #577a86;
+  border-radius: 4px;
+}
+
+/* Performance mode only suppresses ambient decoration, not action/reveal timing. */
+.performance-mode .title .smooth-menu .menu-card {
+  animation: none !important;
+  will-change: auto;
+}
+.performance-mode .particle,
+.performance-mode .pack-aura,
+.performance-mode .victory-rays,
+.performance-mode .defeat-rays,
+.performance-mode .collector-result-aura,
+.performance-mode .collector-defeat-particles {
+  display: none !important;
+}
+.performance-mode .reward-start-label,
+.performance-mode .reward-slot.spinning::before,
+.performance-mode .reward-slot.spinning .reward-slot-frame::before,
+.performance-mode .character-select-page .portrait.golden-complete::before {
+  animation: none !important;
+}
+.performance-mode .reward-slot.ultra-reward .reward-card::before,
+.performance-mode .reward-slot.ultra-reward .reward-card::after,
+.performance-mode .character-select-page .portrait.golden-complete::after {
+  display: none !important;
+}
+.performance-mode dialog::backdrop {
+  backdrop-filter: none !important;
+}
+
+.performance-mode .duel-particles,
+.performance-mode .level-unlock .unlock-lights,
+.performance-mode .level-unlock .unlock-motes {
+  display: none !important;
+}
+.performance-mode .pack-open img {
+  animation: none !important;
+}

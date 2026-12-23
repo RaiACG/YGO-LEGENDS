@@ -1,0 +1,39 @@
+{
+  "name": "ygo-rogue-duelist",
+  "version": "1.0.0",
+  "description": "A single-player roguelike deckbuilder built on Yu-Gi-Oh! duels: pick a duelist, draft from era-accurate booster packs, collect relics and fight through a campaign of CPU opponents.",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build:vite": "vite build -c vite.build.config.mjs",
+    "preview:vite": "vite preview -c vite.build.config.mjs",
+    "test": "vitest run & python -m pytest",
+    "test:watch": "vitest",
+    "test:py": "python -m pytest",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "types": "python -m mypy",
+    "styles": "node tools/build_styles.mjs",
+    "test:legacy": "python _legacy/run/run.py",
+    "js:fix": "prettier --write .",
+    "py:fix": "black -l 88 game tests tools"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Thronior/ygo-rogue-duelist.git"
+  },
+  "keywords": [],
+  "bugs": {
+    "url": "https://github.com/Thronior/ygo-rogue-duelist/issues"
+  },
+  "homepage": "https://github.com/Thronior/ygo-rogue-duelist#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "prettier": "^3.10.3",
+    "sass": "^1.109.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

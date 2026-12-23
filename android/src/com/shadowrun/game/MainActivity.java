@@ -19,6 +19,7 @@ import java.util.*;
 public final class MainActivity extends Activity {
     // The WebView that shows the game; set to null in onDestroy.
     private WebView web;
+    private DualScreenCompanion dualScreen;
     // Request codes for startActivityForResult (any unique numbers); onActivityResult tells the answers apart. 4102
     // is used for both deck images and mod ZIPs (see pendingIsMod).
     private static final int SAVE_DECK_IMAGE = 4102;
@@ -103,9 +104,9 @@ public final class MainActivity extends Activity {
             }catch(IOException | SecurityException e){exportNotice(mod?"Could not save the mod. Please try again.":"Could not save the image. Please try again.");}
         },"Deck-image-export").start();
     }
-    // Closing the screen: drop any waiting export, remove the bridge so nothing can call into a closed activity, and
-    // free the WebView.
-    @Override protected void onDestroy(){synchronized(this){pendingDeckImage=null;}if(web!=null){web.removeJavascriptInterface("ShadowNative");web.stopLoading();web.destroy();web=null;}super.onDestroy();}
+    @Override protected void onStart(){super.onStart();if(dualScreen!=null)dualScreen.start();}
+    @Override protected void onStop(){if(dualScreen!=null)dualScreen.stop();super.onStop();}
+    @Override protected void onDestroy(){if(dualScreen!=null){dualScreen.destroy();dualScreen=null;}synchronized(this){pendingDeckImage=null;}if(web!=null){web.removeJavascriptInterface("ShadowNative");web.stopLoading();web.destroy();web=null;}super.onDestroy();}
 
     // Made-up https host the game loads from. No network request is made for it: shouldInterceptRequest below answers
     // it from the APK's assets/web folder.
@@ -117,16 +118,32 @@ public final class MainActivity extends Activity {
     private static boolean bundled(Uri uri) {
         return "https".equals(uri.getScheme()) && HOST.equals(uri.getHost()) && uri.getUserInfo()==null && (uri.getPort()==-1 || uri.getPort()==443);
     }
+    /** Discord Dec 19 #34 (Jitna, Galaxy Note 10+ on Android 12; the same grey bars in GreatBabySas's Retroid photos):
+        on Android 14 and older the game left grey or black bars where the status bar, the navigation bar and the camera
+        cutout were. LAYOUT_STABLE alone keeps room for the hidden bars, and the default cutout mode keeps the game out of
+        the cutout's strip. Android 15 draws edge to edge for this targetSdk anyway, which is why it looked right there.
+        Now every version lays the game out over the whole screen, short-edge cutouts included; Settings › Display › Notch
+        Space (env(safe-area-inset-*)) still keeps the buttons clear of the cutout. Applied again when the window gets
+        focus back, because a dialog, the file picker or the share sheet can bring the bars back. */
+    private void edgeToEdge() {
+        final android.view.Window window=getWindow();
+        if(android.os.Build.VERSION.SDK_INT>=30)window.setDecorFitsSystemWindows(false);
+        final android.view.WindowManager.LayoutParams params=window.getAttributes();
+        if(params.layoutInDisplayCutoutMode!=android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES){
+            params.layoutInDisplayCutoutMode=android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            window.setAttributes(params);
+        }
+        window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+    @Override public void onWindowFocusChanged(boolean hasFocus) { super.onWindowFocusChanged(hasFocus); if(hasFocus)edgeToEdge(); }
     // Builds the WebView, locks it down and loads the game.
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         // If an update was just installed, delete the leftover downloaded APK from the cache (some phone makers block
         // the broadcast that normally does this).
         UpdateCleanupReceiver.clearInstalled(this);
-        // Full-screen immersive mode: hide the status and navigation bars (a swipe brings them back for a moment).
-        // setSystemUiVisibility is deprecated since Android 11 (SDK_INT 30) but still works on the Android 10+ phones
-        // this app supports (minSdkVersion 29 in AndroidManifest.xml).
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        edgeToEdge();
         web = new WebView(this); setContentView(web);
         // A controller's D-pad focusing the view before any touch made Android draw its grey focus highlight over the
         // whole game (Discord, 2026-11-15). The game draws its own controller cursor.
@@ -147,9 +164,8 @@ public final class MainActivity extends Activity {
         // suspendAudio/resumeAudio in onPause/onResume).
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        // Exposes SaveStore to the page as window.ShadowNative: the page's only door to Android. Safe because the
-        // WebView never shows anything but the bundled game (see shouldOverrideUrlLoading).
-        web.addJavascriptInterface(new SaveStore(), "ShadowNative");
+        final SaveStore store=new SaveStore();
+        web.addJavascriptInterface(store, "ShadowNative");
         // File inputs (save import, recovery files) need the app to open the picker; a bare WebChromeClient ignores them.
         // Any file type is offered because browsers save .json downloads with assorted MIME types; the game checks the contents.
         web.setWebChromeClient(new WebChromeClient() {
@@ -179,6 +195,8 @@ public final class MainActivity extends Activity {
                 Uri uri=r.getUrl(); String path=uri.getPath();
                 try {
                     if (!HOST.equals(uri.getHost()) && "https".equals(uri.getScheme())) return null;
+                    // A ZIP of the mods folder (SaveStore.modsFolderFileUrl): streamed from the file, never held in memory.
+                    if (bundled(uri) && path!=null && path.startsWith(MODS_FOLDER_PATH)) return store.modFileResponse(path.substring(MODS_FOLDER_PATH.length()));
                     if (!bundled(uri) || path==null || path.contains("..") || path.contains("\\")) throw new IOException("Blocked");
                     path=path.substring(1); if(path.isEmpty()) path="index.html";
                     String ext=path.substring(path.lastIndexOf('.')+1).toLowerCase(Locale.ROOT);
@@ -199,6 +217,7 @@ public final class MainActivity extends Activity {
                 } catch(IOException e) { return new WebResourceResponse("text/plain","UTF-8",404,"Not Found",Collections.emptyMap(),new ByteArrayInputStream(new byte[0])); }
             }
         });
+        dualScreen = new DualScreenCompanion(this, web);
         // Start the game.
         web.loadUrl("https://"+HOST+"/index.html");
     }
@@ -210,13 +229,19 @@ public final class MainActivity extends Activity {
         try{bytes=android.util.Base64.decode(base64,android.util.Base64.DEFAULT);}catch(IllegalArgumentException e){return null;}
         return bytes.length<8 || bytes[0]!=(byte)137 || bytes[1]!=80 || bytes[2]!=78 || bytes[3]!=71 ? null : bytes;
     }
-    // Mod ZIPs exported from the Mod Manager (android/web/mod-manager.js): up to about 96 MB, must start with "PK".
+    // Mod ZIPs exported from the Mod Manager (android/web/src/mods/mod-manager.js): up to about 96 MB, must start with "PK".
     private static byte[] zip(String base64) {
         if(base64==null || base64.length()>128000000)return null;
         final byte[] bytes;
         try{bytes=android.util.Base64.decode(base64,android.util.Base64.DEFAULT);}catch(IllegalArgumentException e){return null;}
         return bytes.length<22 || bytes[0]!=80 || bytes[1]!=75 ? null : bytes;
     }
+    // Mods folder ZIPs reach the game as a stream at https://HOST/__mods-folder/<name> (Dec 12). Before, readModFile
+    // handed over a whole ZIP as Base64 text: a large mod ran the app out of memory, which the game showed as "Java
+    // exception was raised during method invocation" (tKwNw's Era card mods on Discord, Dec 11-12), so ZIPs over 64 MB
+    // were refused. Streamed, a ZIP is read like one picked with "Install a mod...", up to the game's 2 GB limit.
+    private static final String MODS_FOLDER_PATH="/__mods-folder/";
+    private static final long MAX_MOD_BYTES=2L*1024*1024*1024;
     // The object the page sees as window.ShadowNative. Android runs each @JavascriptInterface method on a background
     // thread, never the UI thread, so anything that touches windows or views goes through runOnUiThread.
     public final class SaveStore {
@@ -235,7 +260,7 @@ public final class MainActivity extends Activity {
             +"- Removing a mod in the Mods window keeps it removed, even if its ZIP is still here. Put a newer ZIP here to\n"
             +"  install an update.\n"
             +"- Deleting a ZIP from this folder does not uninstall its mod: use Remove in the Mods window.\n"
-            +"- ZIPs larger than 64 MB are not installed from here: use \"Install a mod...\" in the Mods window.\n"
+            +"- ZIPs up to 2 GB are installed from here. A large one takes a minute or more: it is ready at the next start.\n"
             +"- While a mod is on, online rooms only match players with the same mods, and only global statistics are\n"
             +"  uploaded.\n\n"
             +"This folder is Android/data/com.shadowrun.game/files/Mods: connect the phone to a PC with USB to copy ZIPs\n"
@@ -322,13 +347,37 @@ public final class MainActivity extends Activity {
                         }
                     }
                     return "";
-                }catch(IOException | RuntimeException e){return "";}
+                }catch(IOException | RuntimeException | OutOfMemoryError e){return "";}
             }
             // No chosen folder (or it is gone): read from the app's own mods folder.
             final File f=new File(modsFolder(),name);
             if(!f.isFile() || f.length()>64L*1024*1024)return "";
             try{return android.util.Base64.encodeToString(java.nio.file.Files.readAllBytes(f.toPath()),android.util.Base64.NO_WRAP);}
-            catch(IOException | SecurityException e){return "";}
+            catch(IOException | SecurityException | OutOfMemoryError e){return "";}
+        }
+        /** Where the game reads a mods folder ZIP as a stream (modFileResponse); "" for a name that is not a ZIP's. */
+        @JavascriptInterface public String modsFolderFileUrl(String name) {
+            return name!=null && modName.matcher(name).matches() ? "https://"+HOST+MODS_FOLDER_PATH+Uri.encode(name) : "";
+        }
+        /** The ZIP's bytes as they are read from the file (the chosen folder's document, or the app's own Mods folder). */
+        WebResourceResponse modFileResponse(String name) {
+            InputStream in=null;
+            if(name!=null && modName.matcher(name).matches()){
+                try{
+                    final Uri tree=modsTree();
+                    if(tree!=null){
+                        for(String[] f:treeFiles(tree))
+                            if(f[0].equals(name) && Long.parseLong(f[1])<=MAX_MOD_BYTES){in=getContentResolver().openInputStream(android.provider.DocumentsContract.buildDocumentUriUsingTree(tree,f[3]));break;}
+                    }else{
+                        final File f=new File(modsFolder(),name);
+                        if(f.isFile() && f.length()<=MAX_MOD_BYTES)in=new FileInputStream(f);
+                    }
+                }catch(IOException | RuntimeException e){in=null;}
+            }
+            final Map<String,String> headers=new HashMap<>();
+            headers.put("X-Content-Type-Options","nosniff");headers.put("Cache-Control","no-store");
+            if(in==null)return new WebResourceResponse("text/plain","UTF-8",404,"Not Found",headers,new ByteArrayInputStream(new byte[0]));
+            return new WebResourceResponse("application/zip",null,200,"OK",headers,in);
         }
         /** "Change mods folder..." in the Mods window: the system folder picker; the answer comes through modsFolderAnswer. */
         @JavascriptInterface public boolean modsFolderChoose() {

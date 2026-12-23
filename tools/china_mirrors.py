@@ -2,21 +2,26 @@
 
 The mirrors relay GitHub's release files, so nothing is uploaded to them: publishing on GitHub publishes there too.
 The list lives in android/src/com/shadowrun/game/UpdatePolicy.java (MIRRORS); the web check uses the CORS ones
-(android/web/android-update.js MANIFEST_MIRRORS). Usage: python tools/china_mirrors.py [VERSION]
-tools/publish_android_release.py runs check() after publishing.
+(android/web/src/platform/android-update.js MANIFEST_MIRRORS). Usage: python tools/china_mirrors.py [VERSION]
 """
 
-import json, re, sys, time, urllib.request
+import json
+import re
+import sys
+import time
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = 'https://github.com/Thronior/ygo-rogue-duelist/releases/latest/download/release-manifest.json'
+MANIFEST = "https://github.com/Thronior/ygo-rogue-duelist/releases/latest/download/release-manifest.json"
 
 
 def mirrors():
     """The mirror prefixes listed in UpdatePolicy.java's MIRRORS (each is put before the GitHub URL)."""
-    source = (ROOT / 'android/src/com/shadowrun/game/UpdatePolicy.java').read_text(encoding='utf-8')
-    block = re.search(r'MIRRORS\s*=\s*\{([^}]*)\}', source).group(1)
+    source = (ROOT / "android/src/com/shadowrun/game/UpdatePolicy.java").read_text(
+        encoding="utf-8"
+    )
+    block = re.search(r"MIRRORS\s*=\s*\{([^}]*)\}", source).group(1)
     return re.findall(r'"(https://[^"]+/)"', block)
 
 
@@ -27,12 +32,15 @@ def check(version, attempts=3, wait=20):
         for attempt in range(attempts):
             try:
                 req = urllib.request.Request(
-                    f'{mirror}{MANIFEST}?t={int(time.time())}', headers={'User-Agent': 'YGO-Rogue-Updater'}
+                    f"{mirror}{MANIFEST}?t={int(time.time())}",
+                    headers={"User-Agent": "YGO-Rogue-Updater"},
                 )
                 with urllib.request.urlopen(req, timeout=30) as r:
                     manifest = json.loads(r.read())
-                if manifest.get('version') == version and 'YGO-Rogue-Android.apk' in manifest.get('files', {}):
-                    print('China mirror OK', mirror, version, flush=True)
+                if manifest.get(
+                    "version"
+                ) == version and "YGO-Rogue-Android.apk" in manifest.get("files", {}):
+                    print("China mirror OK", mirror, version, flush=True)
                     break
                 note = f"serves {manifest.get('version')}"
             except Exception as error:
@@ -40,11 +48,21 @@ def check(version, attempts=3, wait=20):
             if attempt < attempts - 1:
                 time.sleep(wait)
         else:
-            print('WARNING China mirror not serving', version, 'from', mirror, '-', note, flush=True)
+            print(
+                "WARNING China mirror not serving",
+                version,
+                "from",
+                mirror,
+                "-",
+                note,
+                flush=True,
+            )
             failed.append(mirror)
     return failed
 
 
-if __name__ == '__main__':
-    version = sys.argv[1] if len(sys.argv) > 1 else (ROOT / 'VERSION').read_text().strip()
+if __name__ == "__main__":
+    version = (
+        sys.argv[1] if len(sys.argv) > 1 else (ROOT / "VERSION").read_text().strip()
+    )
     sys.exit(1 if check(version) else 0)

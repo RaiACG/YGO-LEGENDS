@@ -21,22 +21,26 @@ WEIGHT = 3
 
 def main():
     """Sets the weight in every pack that holds the card, plus the two Millennium Puzzle packs filled at load."""
-    path = ROOT / 'data/packs.json'
-    packs = json.loads(path.read_text(encoding='utf8'))
+    path = ROOT / "assets/data/packs.json"
+    packs = json.loads(path.read_text(encoding="utf8"))
     changed = []
     for pack in packs:
         # The Green (every Spell) and Purple (every card) Millennium Puzzle packs are filled in content.py at load,
         # so the card is not in their lists here; their rarity_weights still apply.
-        if SANCTUARY not in pack.get('common', []) + pack.get('rare', []) and pack['id'] not in ('WC4-20', 'WC4-23'):
+        if SANCTUARY not in pack.get("common", []) + pack.get("rare", []) and pack[
+            "id"
+        ] not in ("WC4-20", "WC4-23"):
             continue
-        weights = pack.setdefault('rarity_weights', {})
+        weights = pack.setdefault("rarity_weights", {})
         if weights.get(str(SANCTUARY)) != WEIGHT:
             weights[str(SANCTUARY)] = WEIGHT
-            changed.append(pack['id'])
+            changed.append(pack["id"])
     if changed:
-        path.write_text(json.dumps(packs, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
-    print('weighted in', changed or 'nothing new')
+        path.write_text(
+            json.dumps(packs, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
+        )
+    print("weighted in", changed or "nothing new")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

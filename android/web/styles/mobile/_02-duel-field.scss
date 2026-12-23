@@ -1,0 +1,1156 @@
+/* Classic EDOPro/Tag Force geometry. Monster rows meet at the phase strip. */
+.duel {
+  width: 100vw;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 22% 78%;
+  background:
+    linear-gradient(#04171988, #031017aa),
+    url("textures/bg.png") center/cover;
+  overflow: hidden;
+}
+/* Card inspection panel: the left column of the duel screen with the picked card's art, stats and text. */
+.inspection {
+  padding: 8px;
+  background: #061218d9;
+  border-right: 2px solid #46626c;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.inspection > img {
+  width: 100%;
+  max-height: 52dvh;
+  object-fit: contain;
+}
+.inspection h3 {
+  font-size: clamp(12px, 1.4vw, 20px);
+  color: var(--ui-accent);
+  margin: 0;
+}
+.inspection .stats {
+  font-weight: bold;
+  color: #ffffff;
+  letter-spacing: 1px;
+}
+.inspection .summoned-stats {
+  color: #8fe3ff;
+  font-size: 0.9em;
+  letter-spacing: 0;
+}
+.inspection .card-text {
+  white-space: pre-line;
+  font-size: clamp(10px, 1.1vw, 15px);
+  line-height: 1.4;
+  overflow: auto;
+  flex: 1;
+}
+.badges {
+  font-size: 11px;
+  color: #95e4c8;
+}
+.duel-main {
+  position: relative;
+  display: grid;
+  grid-template-rows: 34px 1fr 24%;
+  min-height: 0;
+}
+/* LP bar across the top of the field: both duelists' life points and the turn counter between them. */
+.lpbar {
+  display: grid;
+  grid-template-columns: 1fr 65px 1fr;
+  align-items: stretch;
+  z-index: 2;
+}
+.life {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background: linear-gradient(#568ee5, #1b3d7c);
+  border-bottom: 4px solid #80b2e4;
+}
+.life.enemy {
+  justify-content: flex-end;
+  background: linear-gradient(#bc4f65, #60112d);
+  border-color: #c96777;
+}
+.life strong {
+  font-size: clamp(19px, 2.8vw, 34px);
+  color: #ffffff;
+  text-shadow: 2px 2px #263516;
+}
+.life span {
+  font-size: clamp(11px, 1.5vw, 19px);
+}
+.turn {
+  background: #16375c;
+  border: 2px ridge #aed1e0;
+  text-align: center;
+  padding: 3px;
+  font-weight: bold;
+  font-size: 12px;
+}
+.turn b {
+  display: block;
+  font-size: 22px;
+}
+/* The field: the mat of card zones. .power is a monster's ATK/DEF, .count a pile's size, .sword the
+   "Can attack" mark. */
+.field-wrap {
+  perspective: 900px;
+  position: relative;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mat {
+  width: 86%;
+  height: 94%;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(2, 1fr) 25px repeat(2, 1fr);
+  gap: 3px 5px;
+  transform: rotateX(17deg);
+  transform-origin: center;
+  max-width: 960px;
+}
+.zone {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #a3afaa;
+  border-radius: 3px;
+  background: #062b36b3;
+  overflow: visible;
+  box-shadow: inset 0 0 8px #6db2b325;
+}
+.zone.empty {
+  color: #a9c4c777;
+  font-size: 10px;
+}
+.zone.pile {
+  border-color: transparent;
+}
+.zone.enemy {
+  border-color: #9ac2b4;
+}
+.zone img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #000);
+}
+.zone.defense img {
+  transform: rotate(90deg) scale(0.85);
+}
+/* Dec 23b: a face-up negated card (mobile.js zone(), is_disabled) is greyed out. Compatibility mode drops filters,
+   so it dims there instead (_21-compatibility-mode.scss). */
+.zone.negated img {
+  filter: drop-shadow(0 1px 2px #000) grayscale(1) brightness(0.72);
+}
+.zone .power {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: white;
+  background: #071011d9;
+  font-size: clamp(10px, 1.2vw, 15px);
+  line-height: 1.1;
+  text-shadow: 1px 1px black;
+  pointer-events: none;
+}
+.zone .count {
+  position: absolute;
+  inset: 25% 0;
+  text-align: center;
+  font-size: 21px;
+  font-weight: bold;
+  text-shadow: 2px 2px black;
+  pointer-events: none;
+}
+.zone .zone-name {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  font-size: 9px;
+  background: #03151bdf;
+  padding: 1px;
+  pointer-events: none;
+}
+/* A zone the player can pick pulses with the rim animation (keyframes below). */
+.zone.selectable {
+  border: 3px solid var(--ui-accent);
+  box-shadow:
+    0 0 14px var(--ui-accent),
+    inset 0 0 12px rgba(var(--ui-accent-rgb), 0.4);
+  animation: rim 1s steps(2) infinite alternate;
+}
+.zone .sword {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 25px;
+  height: 25px;
+  background: url("textures/attack.png") center/contain no-repeat;
+  filter: none;
+  pointer-events: none;
+}
+/* Phase strip: one button per duel phase; .active is the current phase. */
+.phases {
+  grid-column: 3/8;
+  grid-row: 3;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.phases button {
+  padding: 1px 2px;
+  border-radius: 2px;
+  min-width: 0;
+  flex: 1;
+  font-weight: bold;
+  font-size: 12px;
+  background: linear-gradient(#a7b5be, #456474);
+  color: #163344;
+}
+.phases .phase-confirm {
+  border-color: transparent;
+  color: #ffffff;
+  font-weight: 700;
+  flex: 0 0 auto;
+  min-width: 44px;
+}
+.phases .phase-confirm:disabled {
+  opacity: 0.45;
+}
+.phases button.active {
+  background: var(--ui-accent);
+  color: #0e3f5c;
+  box-shadow: 0 0 9px var(--ui-accent);
+}
+.phases button:disabled {
+  opacity: 0.6;
+}
+/* The player's hand (card buttons) and the opponent's hand (card backs, or revealed cards as buttons). */
+.hand {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 5px;
+  min-height: 0;
+  padding: 6px 18px 0;
+  background: linear-gradient(transparent, #06121ed9);
+}
+.hand button {
+  height: 100%;
+  aspect-ratio: 0.685;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  position: relative;
+  max-width: 16%;
+}
+.hand img {
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+}
+.hand button:active {
+  transform: translateY(-8px);
+}
+.enemy-hand {
+  position: absolute;
+  top: 0;
+  left: 32%;
+  width: 36%;
+  height: 35px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.9;
+}
+.enemy-hand img {
+  height: 100%;
+  margin-right: 2px;
+  aspect-ratio: auto 0.685;
+} /* Dec 12 hand audit: a card back that is still loading keeps its width instead of 0 (the row jumped) */
+/* Dec 12 hand audit: a card back that is still loading keeps its width instead of 0 (the row jumped) */
+/* Duelist sprites beside the field; the player's own (.own) is a button that opens the emotes. */
+.field-character {
+  position: absolute;
+  width: 8%;
+  height: 23%;
+  object-fit: contain;
+  pointer-events: none;
+  top: 2%;
+  right: 0;
+}
+.field-character.own {
+  top: auto;
+  bottom: 2%;
+  left: 0;
+  right: auto;
+}
+/* Corner button groups of the duel screen (relics on the left; Options, Log and online buttons on the right).
+   Watch CPU duel (cpu-viewer.js) reuses them. */
+.duel-tools {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: flex;
+  gap: 4px;
+  z-index: 10;
+}
+.duel-tools button {
+  font-size: 11px;
+  padding: 5px;
+  background: #142936dd;
+}
+/* Pop-up action menu on a tapped card (Summon, Set, Activate...). z-index 30 keeps it above .prompt (20). */
+.action-pop {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #132f3af5;
+  border: 2px solid transparent;
+  padding: 5px;
+  box-shadow: 0 5px 18px #000c;
+  border-radius: 5px;
+  max-height: 75dvh;
+  overflow: auto;
+  min-width: 150px;
+}
+.action-pop button {
+  text-align: left;
+  padding: 9px;
+  font-size: 13px;
+}
+/* Prompt box over the field: a question with cards to pick or choice buttons. */
+.prompt {
+  position: absolute;
+  z-index: 20;
+  left: 16%;
+  right: 10%;
+  top: 28%;
+  max-height: 60%;
+  overflow: auto;
+  box-shadow: 0 4px 30px #000c;
+  background: #132d39f5;
+  border: 2px solid #b2c6bb;
+  padding: 12px;
+  border-radius: 6px;
+}
+.prompt h3 {
+  font-size: 15px;
+}
+.prompt .cardgrid {
+  grid-template-columns: repeat(auto-fit, minmax(62px, 1fr));
+  max-height: 25dvh;
+  overflow: auto;
+}
+.prompt .cardbtn img {
+  max-height: 90px;
+}
+.prompt .choices button {
+  font-size: 12px;
+  padding: 7px;
+}
+.select-hint {
+  position: absolute;
+  bottom: 0;
+  left: 15%;
+  right: 8%;
+  background: #153b3be6;
+  color: #ffffff;
+  padding: 7px;
+  text-align: center;
+  z-index: 12;
+  font-size: 12px;
+}
+/* LP change numbers that float up over the field: red for damage, green (.heal) for gains; .enemy sits on the
+   opponent's half. */
+.float-lp {
+  position: absolute;
+  top: 65%;
+  left: 47%;
+  font-size: clamp(35px, 6vw, 70px);
+  font-weight: bold;
+  color: #ff5a5a;
+  text-shadow:
+    3px 3px #000,
+    0 0 20px #ff3434;
+  z-index: 24;
+  pointer-events: none;
+  animation: lp 1.6s ease-out forwards;
+}
+.float-lp.enemy {
+  top: 16%;
+}
+.float-lp.heal {
+  color: #75ff8c;
+  text-shadow:
+    3px 3px #000,
+    0 0 20px #37f483;
+}
+.phase-banner {
+  position: absolute;
+  left: 6%;
+  right: 3%;
+  top: 46%;
+  background: linear-gradient(90deg, transparent, #245370e8, transparent);
+  text-align: center;
+  padding: 15px;
+  font-size: 26px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  z-index: 25;
+  pointer-events: none;
+  animation: phase 0.9s forwards;
+}
+/* Animations of the float-up LP number, the phase banner and the selectable-zone rim. */
+@keyframes lp {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+}
+@keyframes phase {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.3);
+  }
+  30%,
+  70% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* The rim pulse is an eased curve sampled every 10%; with steps(2) per segment over 1 s it changes every 50 ms
+   (the ambient-clock tick, see the Battery note above .duel-particles i). */
+@keyframes rim {
+  0% {
+    box-shadow:
+      0 0 14px var(--ui-accent),
+      inset 0 0 12px rgba(var(--ui-accent-rgb), 0.4);
+  }
+  10% {
+    box-shadow:
+      0 0 13.15px var(--ui-accent),
+      inset 0 0 11.34px rgba(var(--ui-accent-rgb), 0.4);
+  }
+  20% {
+    box-shadow:
+      0 0 11.34px var(--ui-accent),
+      inset 0 0 9.93px rgba(var(--ui-accent-rgb), 0.4);
+  }
+  30% {
+    box-shadow:
+      0 0 9.38px var(--ui-accent),
+      inset 0 0 8.41px rgba(var(--ui-accent-rgb), 0.4);
+  }
+  40% {
+    box-shadow:
+      0 0 7.86px var(--ui-accent),
+      inset 0 0 7.22px rgba(var(--ui-accent-rgb), 0.4);
+  }
+  50% {
+    box-shadow:
+      0 0 6.78px var(--ui-accent),
+      inset 0 0 6.38px rgba(var(--ui-accent-rgb), 0.4);
+  }
+  60% {
+    box-shadow:
+      0 0 6.03px var(--ui-accent),
+      inset 0 0 5.8px rgba(var(--ui-accent-rgb), 0.4);
+  }
+  70% {
+    box-shadow:
+      0 0 5.53px var(--ui-accent),
+      inset 0 0 5.41px rgba(var(--ui-accent-rgb), 0.4);
+  }
+  80% {
+    box-shadow:
+      0 0 5.22px var(--ui-accent),
+      inset 0 0 5.17px rgba(var(--ui-accent-rgb), 0.4);
+  }
+  90% {
+    box-shadow:
+      0 0 5.05px var(--ui-accent),
+      inset 0 0 5.04px rgba(var(--ui-accent-rgb), 0.4);
+  }
+  100% {
+    box-shadow:
+      0 0 5px var(--ui-accent),
+      inset 0 0 5px rgba(var(--ui-accent-rgb), 0.4);
+  }
+}
+/* A selectable pile keeps the field refresh's own pile shadow, which cannot blend into the rim, so its rim has always
+   flipped: the pile's look until the ease curve passed half-way (31.5% of each pulse), then the faint rim. The stepped
+   rim above would make piles pulse smoothly instead, so they keep that flip, written out (battery, 2026-11-07). */
+:where(html:not(.classic-field):not(.ios-web)) .zone.pile.selectable {
+  animation-name: rim-pile;
+  animation-timing-function: step-end;
+}
+@keyframes rim-pile {
+  31.5%,
+  100% {
+    box-shadow:
+      0 0 5px var(--ui-accent),
+      inset 0 0 5px rgba(var(--ui-accent-rgb), 0.4);
+  }
+}
+/* Short landscape screens (phones turned sideways, height 550px or less): compact duel layout. */
+@media (max-height: 550px) {
+  header {
+    min-height: 46px;
+    padding: 5px 12px;
+  }
+  header button {
+    padding: 6px 10px;
+  }
+  .portrait img {
+    height: 60px;
+  }
+  .portrait {
+    min-height: 74px;
+  }
+  .char-details > .face {
+    height: 95px;
+  }
+  .signatures img {
+    width: 48px;
+  }
+  .char-details h2 {
+    font-size: 18px;
+  }
+  .char-layout {
+    padding: 8px;
+    gap: 8px;
+  }
+  .char-details p {
+    font-size: 10px;
+    margin: 5px;
+  }
+  .opponent > img {
+    height: 80px;
+  }
+  .opponent {
+    padding: 8px;
+  }
+  .opponent h2 {
+    font-size: 18px;
+  }
+  .opponent .reward {
+    margin: 6px 0;
+    min-height: 40px;
+    font-size: 11px;
+  }
+  .reward img {
+    width: 32px;
+  }
+  .routes {
+    gap: 12px;
+    padding: 10px;
+  }
+  .duel-main {
+    grid-template-rows: 25px 1fr 24%;
+  }
+  .turn {
+    font-size: 9px;
+  }
+  .turn b {
+    font-size: 16px;
+  }
+  .mat {
+    height: 93%;
+    width: 86%;
+    grid-template-rows: repeat(2, 1fr) 19px repeat(2, 1fr);
+  }
+  .enemy-hand {
+    height: 20px;
+    top: -3px;
+  }
+  .zone .zone-name {
+    font-size: 8px;
+  }
+  .shop-product img {
+    height: 85px;
+  }
+  .keeper {
+    height: 100px;
+  }
+  .welcome {
+    font-size: 16px;
+    padding: 8px;
+  }
+  .relics {
+    padding: 6px;
+    gap: 5px;
+  }
+  .relics img {
+    height: 42px;
+  }
+  .menu-card {
+    max-height: 69dvh;
+    width: auto;
+    height: 69dvh;
+  }
+  .title h1 {
+    padding-top: 8px;
+    margin-bottom: 0;
+  }
+  .title-footer {
+    padding: 5px;
+  }
+  .title-footer button {
+    padding: 6px 14px;
+  }
+  .shelf {
+    gap: 6px;
+    padding: 5px;
+    border-bottom-width: 7px;
+  }
+  .shop-layout {
+    padding: 8px;
+    gap: 8px;
+  }
+}
+
+/* Touch drafting keeps the scroll container and card nodes stable. */
+.draft-scroll {
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+.cardbtn {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.cardbtn img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+[data-pick] {
+  touch-action: pan-y;
+}
+.field-selection {
+  position: absolute;
+  grid-area: 2/1;
+  bottom: 2px;
+  left: 4%;
+  right: 4%;
+  z-index: 25;
+  text-align: center;
+  pointer-events: none;
+  background: #071923e8;
+  border: 1px solid #a4e7e2;
+  border-radius: 9px;
+  padding: 6px;
+  font-size: 13px;
+}
+.field-selection button,
+.off-field-options {
+  pointer-events: auto;
+}
+.off-field-options {
+  display: flex;
+  overflow-x: auto;
+  max-height: 130px;
+  gap: 6px;
+}
+.off-field-options .cardbtn {
+  min-width: 65px;
+  width: 65px;
+}
+.zone.target-picked {
+  outline: 4px solid var(--ui-accent);
+  box-shadow: 0 0 24px var(--ui-accent);
+}
+.duel-cue {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: 40%;
+  z-index: 30;
+  text-align: center;
+  background: linear-gradient(90deg, transparent, #06141df2, transparent);
+  border-block: 2px solid #d4d984;
+  padding: 16px;
+  color: #fff7b4;
+  font-size: clamp(19px, 3vw, 40px);
+  font-weight: 900;
+  text-shadow: 0 2px 5px #000;
+  pointer-events: none;
+  animation: cue-in 0.65s ease both;
+}
+.attack-beam {
+  position: fixed;
+  height: 6px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #fff6a1, #ff622c);
+  box-shadow: 0 0 14px #ff9638;
+  z-index: 200;
+  pointer-events: none;
+  animation: attack-streak 0.75s ease both;
+}
+.attack-pending {
+  position: fixed;
+  height: 5px;
+  transform-origin: left center;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #ffd06b40, #ff622ca6);
+  z-index: 150;
+  pointer-events: none;
+}
+.attack-pending:after {
+  content: "";
+  position: absolute;
+  right: -12px;
+  top: -6.5px;
+  border-left: 14px solid #ff622ca6;
+  border-block: 9px solid transparent;
+}
+.attack-beam:after {
+  content: "";
+  position: absolute;
+  right: -9px;
+  top: -7px;
+  border-left: 18px solid #ff622c;
+  border-block: 10px solid transparent;
+}
+@keyframes cue-in {
+  0% {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  20%,
+  80% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes attack-streak {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  35%,
+  75% {
+    opacity: 1;
+    clip-path: inset(-20px -20px);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* All shop stock stays visible in the Android landscape viewport. */
+.shop header {
+  flex-shrink: 0;
+}
+.shop-layout {
+  min-height: 0;
+  overflow: hidden;
+  padding: 8px;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+}
+.shop-layout > div {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 20px minmax(0, 2fr) 20px minmax(0, 1fr);
+  gap: 4px;
+}
+.shop-layout h3 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+/* Shop shelves: card and pack products, their art, price line and Buy button. */
+.shop .shelf {
+  min-height: 0;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 3px;
+  border-bottom-width: 5px;
+}
+.shop .packs {
+  min-height: 0;
+  gap: 8px;
+}
+.shop .shop-product {
+  min-width: 0;
+  min-height: 0;
+  padding: 3px;
+  gap: 2px;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 14px 28px;
+}
+.shop .shop-product img {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+}
+.shop .shop-product small {
+  min-height: 0;
+  font-size: 10px;
+  line-height: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.shop .shop-product button {
+  padding: 3px;
+  font-size: 11px;
+  min-height: 28px;
+}
+.shop .packs .shop-product {
+  grid-template-columns: 40% 1fr;
+  grid-template-rows: 1fr 30px;
+}
+.shop .packs img {
+  grid-row: 1/3;
+}
+.shop .packs small {
+  align-self: center;
+  white-space: normal;
+  max-height: 28px;
+}
+/* Shopkeeper column: welcome line, keeper portrait, relic shelf, notice and the Scorecard button. */
+.shop-layout > aside {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 36px minmax(30px, 1fr) 20px minmax(110px, 1.2fr) 28px 28px;
+  gap: 4px;
+}
+.shop .welcome {
+  height: 36px;
+  font-size: 16px;
+  padding: 5px;
+  border-width: 2px;
+  max-width: 100%;
+  width: 100%;
+}
+.shop .keeper {
+  height: 100%;
+  min-height: 0;
+  max-width: 100%;
+}
+.shop .relics {
+  min-height: 0;
+  padding: 4px;
+  border-width: 4px;
+  gap: 4px;
+}
+.shop .relics .shop-product {
+  grid-template-rows: minmax(0, 1fr) 14px 25px 28px;
+}
+.shop .relics button {
+  min-height: 25px;
+}
+.shop .notice {
+  padding: 0;
+  margin: 0;
+  font-size: 10px;
+  line-height: 13px;
+  overflow: hidden;
+}
+.shop-layout > aside > [data-do="scorecard"] {
+  padding: 3px;
+  font-size: 11px;
+}
+/* Short landscape phones: smaller header, tighter gaps and shorter rows in the keeper column. */
+@media (max-height: 450px) {
+  .shop header {
+    min-height: 42px;
+  }
+  .shop header h2 {
+    font-size: 15px;
+  }
+  .shop header .tools {
+    gap: 4px;
+  }
+  .shop header button {
+    font-size: 11px;
+    padding: 5px;
+  }
+  .shop header .coins {
+    font-size: 22px;
+  }
+  .shop-layout {
+    padding: 4px;
+    gap: 6px;
+  }
+  .shop-layout > aside {
+    grid-template-rows:
+      30px minmax(20px, 1fr) 18px minmax(110px, 1.3fr)
+      26px 26px;
+    gap: 2px;
+  }
+  .shop .welcome {
+    height: 30px;
+    font-size: 13px;
+  }
+  .shop-layout h3 {
+    font-size: 12px;
+  }
+  .shop .shop-product small {
+    font-size: 9px;
+  }
+}
+
+/* Moving-card animation layer, achievement and unlock art, stat change flashes, prompt card and the chain hold button. */
+.moving-card {
+  position: fixed;
+  z-index: 180;
+  width: 44px;
+  height: 64px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px #fff1ae);
+}
+.achievement-art {
+  width: 65px;
+  height: 80px;
+}
+.unlock-art {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 10px;
+  width: 115px;
+}
+.unlock-art img {
+  width: 90px;
+  height: 110px;
+}
+.shop-reference-buttons {
+  display: flex;
+  gap: 4px;
+}
+.shop-reference-buttons button {
+  flex: 1;
+  padding: 3px;
+  font-size: 10px;
+}
+
+.stat-up {
+  color: #ffdf45;
+}
+.stat-down {
+  color: #ff5b64;
+}
+.prompt-card {
+  height: 120px;
+  max-width: 30%;
+  float: left;
+  margin: 0 14px 8px 0;
+}
+#chain-hold {
+  touch-action: none;
+  user-select: none;
+}
+#chain-hold:active {
+  background: var(--ui-accent);
+  color: #14252c;
+}
+
+/* Shop product tiles: art, price badges, purchase check marks. */
+.shop .shop-product,
+.shop .relics .shop-product,
+.shop .packs .shop-product {
+  grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1fr) 14px;
+}
+.product-art {
+  position: relative;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+.shop .product-art img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  cursor: pointer;
+}
+.price-badge {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  background: #071822dd;
+  color: #ffdc75;
+  border-radius: 4px;
+  padding: 3px 5px;
+  font-weight: bold;
+  font-size: 12px;
+  pointer-events: none;
+}
+.shop .purchase-check {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  font-size: 22px;
+  background: #122b3be8;
+  padding: 0;
+  border: 1px solid var(--ui-accent);
+  line-height: 28px;
+}
+.purchase-check[aria-checked="true"] {
+  background: #599ac9;
+  color: #091a23;
+}
+.shop .packs .product-art {
+  grid-row: auto;
+}
+
+/* Chain control (the auto-chain toggle in the duel) and its disabled look. */
+.chain-control {
+  align-self: center;
+  justify-self: center;
+  width: clamp(46px, 6vw, 76px);
+  height: clamp(46px, 6vw, 76px);
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: #102c42dd;
+  box-shadow: 0 0 12px #0b101b;
+  touch-action: none;
+  z-index: 14;
+  padding: 5px;
+}
+.chain-control img {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.chain-control:active {
+  box-shadow: 0 0 20px var(--ui-accent);
+}
+.achievement.complete {
+  background: #193e32e8;
+}
+.field-character {
+  width: 10%;
+  height: 27%;
+  top: 1%;
+  right: 0.4%;
+  object-fit: contain;
+  background: linear-gradient(#153849cc, #071825cc);
+  border: 2px solid #b48776;
+  border-radius: 8px;
+  filter: drop-shadow(0 3px 5px #0008);
+}
+.field-character.own {
+  bottom: 2%;
+  left: 0.4%;
+  border-color: #77b9d6;
+}
+.shop-layout > aside {
+  grid-template-rows: 0px minmax(60px, 1.6fr) 20px minmax(100px, 1fr) 28px 28px;
+}
+.shop .welcome {
+  display: none;
+}
+.shop .keeper {
+  object-fit: contain;
+  object-position: center bottom;
+  align-self: end;
+  height: 100%;
+  width: 100%;
+  filter: drop-shadow(0 3px 8px #0007);
+}
+.duel-loot {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  margin: 12px 0;
+}
+.duel-loot img {
+  height: 100px;
+  cursor: pointer;
+}
+.float-lp {
+  animation-duration: 1.5s;
+}
+
+/* UI icons, the tutorial layout and pictures. */
+.ui-icon {
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-right: 6px;
+  pointer-events: none;
+}
+.tutorial-layout {
+  display: grid;
+  grid-template-columns: 24% 1fr;
+  gap: 16px;
+  overflow: auto;
+  padding: 16px;
+  min-height: 0;
+}
+.tutorial-layout nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tutorial-layout article p {
+  font-size: clamp(14px, 1.7vw, 21px);
+  line-height: 1.6;
+}
+.tutorial-picture {
+  display: block;
+  max-width: 100%;
+  height: 32vh;
+  object-fit: contain;
+  margin: auto;
+}
+.tutorial-layout article {
+  overflow: auto;
+}
+.shop-product .product-art img {
+  cursor: pointer;
+}
+/* Reduced-motion rule for the shop tiles. */
+@media (prefers-reduced-motion: reduce) {
+  .menu-card,
+  .particles {
+    animation: none !important;
+  }
+}

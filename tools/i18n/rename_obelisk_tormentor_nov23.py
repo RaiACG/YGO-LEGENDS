@@ -9,23 +9,29 @@ Old release notes keep the spelling they shipped with. Safe to run again.
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OLD, NEW = 'Obelisk the Tormenter', 'Obelisk the Tormentor'
+OLD, NEW = "Obelisk the Tormenter", "Obelisk the Tormentor"
 FILES = [
-    'data/tier-exclusive-opponents.json',
-    'data/tier4-decks.json',
-    'data/tutorial.json',
-    'data/decks/README.md',
-    'data/i18n/catalog.json',
-    *[f'data/i18n/ui/{c}.json' for c in ('de', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'zh')],
-    *[f'android/web/i18n/{c}.json' for c in ('de', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'zh')],
-    'android/web/content.json',
-    'android/web/campaign-files.json',
-    'android/web/mobile.js',
-    'android/web/opponent-backgrounds.js',
-    'android/web/run-card.js',
-    'character_progression.py',
-    'endless.py',
-    'tools/test_obelisk_loop_gate.py',
+    "assets/data/tier-exclusive-opponents.json",
+    "assets/data/tier4-decks.json",
+    "assets/data/tutorial.json",
+    "assets/data/decks/README.md",
+    "assets/data/i18n/catalog.json",
+    *[
+        f"assets/data/i18n/ui/{c}.json"
+        for c in ("de", "es", "fr", "it", "ja", "ko", "pt", "zh")
+    ],
+    *[
+        f"android/web/i18n/{c}.json"
+        for c in ("de", "es", "fr", "it", "ja", "ko", "pt", "zh")
+    ],
+    "android/web/content.json",
+    "android/web/campaign-files.json",
+    "android/web/mobile.js",
+    "android/web/src/cosmetics/opponent-backgrounds.js",
+    "android/web/src/campaign/run-card.js",
+    "game/progression/character_progression.py",
+    "game/run/endless.py",
+    "tools/test_obelisk_loop_gate.py",
 ]
 
 for name in FILES:
@@ -36,4 +42,4 @@ for name in FILES:
     count = raw.count(OLD.encode())
     if count:
         path.write_bytes(raw.replace(OLD.encode(), NEW.encode()))
-    print(f'{name}: {count}')
+    print(f"{name}: {count}")

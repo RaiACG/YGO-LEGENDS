@@ -1,0 +1,37 @@
+"""Order of the Deck Spyglass window (Discord, Nori, 2026-11-23): Monsters, then Spells, then Traps, then the Extra Deck,
+copies of a card side by side (by name).
+
+Used by the mobile backend (android/mobile_backend.py) and tag_campaign.py when they list a deck for the viewer.
+"""
+
+from game_types import Run
+
+# EDOPro TYPE_ bit flags that put a monster in the Extra Deck.
+EXTRA = 0x40 | 0x2000 | 0x800000 | 0x4000000  # Fusion, Synchro, Xyz, Link
+
+
+def ordered(ids, by_id):
+    """Return card ids sorted for display; by_id maps card id to its card record (with data.type and name)."""
+
+    def key(cid: int):
+        card = by_id.get(cid) or {}
+        t = int((card.get("data") or {}).get("type", 0))
+        # Group: 0 Monster, 1 Spell, 2 Trap, 3 Extra Deck monster, 4 anything else. Type bits: 1 monster, 2 spell, 4 trap.
+        group = (
+            3
+            if t & 1 and t & EXTRA
+            else 0 if t & 1 else 1 if t & 2 else 2 if t & 4 else 4
+        )
+        return group, card.get("name", ""), cid
+
+    return sorted(ids, key=key)
+
+
+def revealed(run: Run, opponent: int) -> bool:
+    """Discord Dec 22 (Dingosig; dev: "if an opponent is revealed you can check their deck list"): a revealed opponent's
+    deck can be viewed without Deck Spyglass. Bosses are always shown revealed."""
+    import run_timeline
+
+    return opponent in (run.get("revealed_opponents") or []) or bool(
+        run_timeline.is_boss(run)
+    )

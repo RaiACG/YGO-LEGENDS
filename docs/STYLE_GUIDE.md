@@ -14,7 +14,7 @@ A clean-up must not change what the game does. These stay exactly as they are, c
   new shape, the game keeps reading the old shape and converts it on load; that is a feature change, not a clean-up.
 - **Mods:** everything a mod can see or call. That is the `api` object of `code/main.js`, the Python hooks
   (`on_content_loaded`, `on_cards_installed`, relic and rule functions and their `run`/`info` arguments), every
-  module and top-level function name in the root Python files (a hand-written `.py` mod may import them), every Lua
+  module and top-level function name in the campaign's Python files (`game/`) (a hand-written `.py` mod may import them), every Lua
   function in `randomizer.lua` and the relic/curse script helpers, the JSON file formats in `docs/modding/MODDING.md`,
   and the paths of the game's files (mods patch files by path). Screen-edit mods (`ui/layout.json`, `ui/*.css`)
   select the game's elements with CSS selectors, so the HTML the game builds keeps its tags, classes, ids and
@@ -28,7 +28,7 @@ A clean-up must not change what the game does. These stay exactly as they are, c
 
 ## 2. Speed and size on low-end phones
 
-- The shipped game is the source files as they are, with no minifier (the user's choice, 2026-12-10). Readable
+- Releases bundle the client's modules and drop comments and spaces, but never rename anything. Readable
   formatting adds spaces and line breaks, which the web server and the APK compress well; a clean-up must not add
   work at runtime (no extra loops, copies, closures in
   hot paths, polyfills or new libraries).
@@ -64,23 +64,21 @@ From Clean Code, applied where it helps and never at the cost of section 1:
   only repeat the code or describe code that is gone. Never describe secret features in a comment.
 - **Files:** one area per file. A file over ~1,500 lines after formatting is split by area (see section 8).
 
-## 4. JavaScript (`android/web/`, `multiplayer/`, `tools/*.mjs`)
+## 4. JavaScript (`android/web/src/`, `multiplayer/`, `tools/*.mjs`)
 
-- Formatted with Prettier (settings in `tools/style/.prettierrc.json`): 2-space indent, 120 columns, single quotes,
-  semicolons, no trailing commas, `x => ...` without parentheses for one parameter (the code's existing
-  habits, so diffs and source-reading tests change as little as possible).
+- Formatted with Prettier's defaults, as on main (`npm run js:fix`): 2-space indent, 80 columns, double quotes,
+  semicolons and trailing commas.
 - One statement per line. Braces on every multi-line `if`/`for`; a one-line guard `if (!card) return;` is fine.
 - `const` by default, `let` when reassigned, never `var` in new code.
 - ES modules: named exports, imports sorted by path at the top. Keep every existing export name; when code moves to
   a new file, the old file re-exports it so other files, tests and mods keep working.
 - Strings: template literals for text with values. Player-facing text goes through the existing i18n helpers.
 - Prefer plain loops in hot paths; `map`/`filter` chains are fine elsewhere.
-- No new dependencies in the game. No TypeScript, no bundler.
+- No new dependencies in the game. No TypeScript. Releases bundle the client (`tools/bundle_client.mjs`); the source stays plain ES modules.
 
-## 5. Python (root campaign modules, `tools/*.py`)
+## 5. Python (`game/`, `tools/*.py`)
 
-- PEP 8, formatted with Ruff's formatter (settings in `tools/style/ruff.toml`): 4-space indent, 120 columns,
-  quotes left as written.
+- PEP 8, formatted with Black at 88 columns, as on main (`npm run py:fix`).
 - `snake_case` functions and variables, `UPPER_CASE` constants, `PascalCase` classes.
 - Type hints on new and touched public functions where they help reading; not required for old code.
 - Docstrings on public functions that a mod or another module calls: one line on what it returns or does.
@@ -92,7 +90,7 @@ From Clean Code, applied where it helps and never at the cost of section 1:
 - Google Java Style: 4-space indent in this project (as the existing files), 120 columns, one class per file.
 - Keep the package name, class names, intent extras, file names and the update/signing logic unchanged.
 
-## 7. CSS and HTML (`android/web/*.css`, `index.html`)
+## 7. CSS and HTML (`android/web/styles/*.scss`, `index.html`)
 
 - One selector per line, one declaration per line, 2-space indent, a blank line between rules, lowercase hex
   colours.

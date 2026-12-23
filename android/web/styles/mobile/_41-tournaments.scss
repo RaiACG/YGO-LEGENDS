@@ -1,0 +1,1161 @@
+/* Watch CPU duel tournaments (cpu-tournament.js, user Dec 10): size choice, a two-sided portrait bracket with lines on the
+   fire background (embers, vector-backgrounds.js), the duelist picker, the VS intro, win animations and the champion
+   screen. Animations move only transform and opacity. */
+.cpu-tournament {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 10px 12px;
+  gap: 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.cpu-tournament > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cpu-tournament > header h2 {
+  margin: 0 auto 0 4px;
+  font-size: 20px;
+  text-shadow: 0 2px 6px #000;
+}
+.cpu-tournament .t-status {
+  margin: 0;
+  color: #bcdff6;
+  text-shadow: 0 1px 4px #000;
+}
+.cpu-tournament .t-winner-text {
+  color: #ffd35a;
+  font-weight: 800;
+}
+/* Tournament buttons and the bracket size choice (4, 8, 16 or 32 duelists). */
+.t-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.t-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.t-sizes {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 26px;
+  border-radius: 14px;
+  background: #08121bcc;
+}
+.t-sizes p {
+  margin: 0;
+  font-size: 18px;
+}
+.t-sizes button {
+  min-width: 220px;
+  font-size: 18px;
+  padding: 12px 18px;
+}
+.t-sizes small {
+  opacity: 0.75;
+}
+/* The bracket: an SVG of lines (.lit for decided paths, .fresh draws in) under columns of matches per round. */
+.t-bracket {
+  --face: 64px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+}
+.t-size-16 {
+  --face: 48px;
+}
+.t-size-32 {
+  --face: 38px;
+}
+.t-tree {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: calc(var(--face) * 0.55);
+  margin: auto;
+  padding: 6px 10px 10px;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+.t-lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.t-lines path {
+  fill: none;
+  stroke: #bcdff655;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.t-lines path.lit {
+  stroke: #bcdff6;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 3px #bcdff6);
+}
+.t-lines path.fresh {
+  stroke-dasharray: 1;
+  animation: t-draw 0.9s 0.35s ease-out both;
+}
+@keyframes t-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.t-col {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.t-col h3 {
+  margin: 0 0 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #bcdff6;
+  text-shadow: 0 1px 3px #000;
+}
+.t-col .t-matches {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: calc(var(--face) * 0.22);
+}
+/* A match: two duelist faces. The current match pulses; faces show won / lost, and a fresh result animates
+   (the loser falls, the winner arrives in the next round). */
+.t-match {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #08121bb3;
+  border: 1px solid #bcdff633;
+}
+.t-match.current {
+  border-color: #bcdff6;
+  animation: t-pulse 1.6s steps(16) infinite;
+}
+@keyframes t-pulse {
+  50% {
+    box-shadow: 0 0 14px 2px #bcdff6aa;
+  }
+}
+.t-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--face);
+  height: var(--face);
+  padding: 0;
+  border: 2px solid #bcdff655;
+  border-radius: 9px;
+  background: #0c1c2a;
+  overflow: hidden;
+  color: #bcdff6;
+  font: inherit;
+}
+.t-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.t-face b {
+  font-size: calc(var(--face) * 0.42);
+  line-height: 1;
+}
+.t-face.empty {
+  border-style: dashed;
+  cursor: pointer;
+}
+.t-face.later {
+  opacity: 0.5;
+}
+button.t-face:hover {
+  border-color: #bcdff6;
+  transform: scale(1.06);
+}
+.t-face.won {
+  border-color: #bcdff6;
+  box-shadow: 0 0 8px #bcdff6aa;
+}
+.t-face.lost img {
+  filter: grayscale(1) brightness(0.45);
+}
+.t-face.lost {
+  border-color: #ffffff22;
+}
+.t-face.fresh-won {
+  animation: t-winflash 0.9s ease-out both;
+}
+@keyframes t-winflash {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.22);
+    box-shadow: 0 0 22px 6px #bcdff6;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.t-face.fall {
+  animation: t-fall 0.8s ease-in both;
+}
+@keyframes t-fall {
+  0% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-4px) rotate(-4deg);
+  }
+  40% {
+    transform: translateX(4px) rotate(4deg);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  100% {
+    transform: translateY(3px) scale(0.92);
+  }
+}
+.t-face.arrive {
+  animation: t-arrive 0.7s 1.05s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes t-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* The final in the centre, under the crown that shows the champion. */
+.t-center .t-matches {
+  justify-content: center;
+  gap: 8px;
+}
+.t-match.t-final {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+}
+.t-final .t-face {
+  width: calc(var(--face) * 1.25);
+  height: calc(var(--face) * 1.25);
+}
+.t-vs {
+  font-size: 16px;
+  font-weight: 900;
+  font-style: italic;
+  color: #fff;
+  text-shadow: 0 0 8px #bcdff6;
+}
+.t-crown {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: calc(var(--face) * 0.4);
+}
+.t-crown small {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #bcdff6;
+  text-shadow: 0 1px 3px #000;
+}
+.t-crown.has-champion small {
+  color: #ffd35a;
+}
+.t-crown .t-face {
+  width: calc(var(--face) * 1.6);
+  height: calc(var(--face) * 1.6);
+  border-radius: 12px;
+}
+.t-crown.has-champion .t-face {
+  border-color: #fff;
+  box-shadow: 0 0 18px 4px #bcdff6cc;
+}
+/* Duelist picker for an empty slot: a dimmed full-screen layer (z-index 30, above the bracket). */
+.t-picker {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  background: #000a;
+}
+/* Discord/flag Dec 11: max-height:100% of the picker's auto-sized grid row never held the box, so on phones it grew past the screen and the duelist grid could not scroll. */
+.t-picker-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(900px, 100%);
+  max-height: calc(100vh - 20px);
+  max-height: calc(100dvh - 20px);
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #2e4f5b;
+  border-radius: 12px;
+  background: #0f2230;
+}
+.t-picker-box header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.t-picker-box header h3 {
+  margin: 0 auto 0 0;
+}
+.t-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.t-picker-grid {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 6px;
+}
+.t-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #ffffff0d;
+  color: #fff;
+  font: inherit;
+}
+.t-pick img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 6px;
+}
+.t-pick.selected {
+  border-color: #bcdff6;
+}
+.t-pick span {
+  font-size: 11px;
+  line-height: 1.15;
+  text-align: center;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+/* VS intro before each duel. */
+.t-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vw;
+  background: #000c;
+  overflow: hidden;
+  animation: t-fade 0.25s both;
+}
+.t-intro-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  animation: t-flash 0.5s 0.55s both;
+  pointer-events: none;
+}
+@keyframes t-flash {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.t-intro-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.t-intro-side img {
+  width: min(30vw, 34vh);
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: top;
+  border: 3px solid #bcdff6;
+  border-radius: 16px;
+  box-shadow: 0 0 28px #bcdff688;
+}
+.t-intro-side strong {
+  font-size: clamp(15px, 2.4vw, 24px);
+  text-shadow: 0 2px 6px #000;
+}
+.t-intro-side.a {
+  animation: t-in-left 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.t-intro-side.b {
+  animation: t-in-right 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes t-in-left {
+  from {
+    transform: translateX(-70vw) rotate(-8deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes t-in-right {
+  from {
+    transform: translateX(70vw) rotate(8deg);
+  }
+  to {
+    transform: none;
+  }
+}
+.t-intro-vs {
+  z-index: 1;
+  font-size: clamp(40px, 8vw, 86px);
+  font-weight: 900;
+  font-style: italic;
+  color: #fff;
+  text-shadow:
+    0 0 18px #bcdff6,
+    0 4px 0 #000;
+  animation: t-slam 0.45s 0.5s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+@keyframes t-slam {
+  from {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.t-intro-round {
+  position: absolute;
+  bottom: 12%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(14px, 2vw, 20px);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #bcdff6;
+  animation: t-fade 0.4s 0.8s both;
+}
+@keyframes t-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Champion screen. */
+.t-champion-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #000d;
+  animation: t-reveal 0.6s 1.6s both;
+}
+.t-champion-screen.again {
+  animation-delay: 0s;
+}
+@keyframes t-reveal {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+/* Rotating rays and sparks behind the champion card. */
+.t-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 160vmax;
+  height: 160vmax;
+  margin: -80vmax 0 0 -80vmax;
+  background: repeating-conic-gradient(
+    #bcdff62e 0 6deg,
+    transparent 6deg 18deg
+  );
+  -webkit-mask: radial-gradient(circle, #000 0, transparent 55%);
+  mask: radial-gradient(circle, #000 0, transparent 55%);
+  animation: t-spin 24s linear infinite;
+}
+@keyframes t-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.t-sparks {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+}
+.t-sparks i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  border-radius: 50%;
+  background: #ffd35a;
+  box-shadow: 0 0 10px #ffd35a;
+  opacity: 0;
+  animation: t-spark 2.4s var(--d) ease-out infinite;
+  transform: rotate(var(--a));
+}
+@keyframes t-spark {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(0) scale(0.4);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-34vmin) scale(1);
+  }
+}
+/* Champion card: portrait rising in, name, text and buttons. .again (the screen opened again from the bracket)
+   starts every animation at once instead of after its entrance delay. */
+.t-champ-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  padding: 10px;
+}
+.t-champ-card > small {
+  font-size: clamp(14px, 2vw, 20px);
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: #ffd35a;
+  text-shadow: 0 0 10px #000;
+  animation: t-fade 0.5s 2s both;
+}
+.t-champ-portrait {
+  width: min(42vw, 40vh);
+  aspect-ratio: 1;
+  border: 3px solid #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 0 40px 8px #bcdff6aa;
+  animation: t-rise 0.9s 1.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.t-champ-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+@keyframes t-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.t-champ-card h2 {
+  margin: 6px 0 0;
+  font-size: clamp(22px, 3.6vw, 40px);
+  color: #ffd35a;
+  text-shadow:
+    0 3px 0 #000,
+    0 0 16px #000;
+  animation: t-slam 0.5s 2.2s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+.t-champ-card p {
+  margin: 0;
+  color: #bcdff6;
+  animation: t-fade 0.5s 2.4s both;
+}
+.t-champ-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  animation: t-fade 0.5s 2.6s both;
+}
+.t-champion-screen.again * {
+  animation-delay: 0s !important;
+}
+.t-champion-screen.again .t-sparks i {
+  animation-delay: var(--d) !important;
+}
+/* Narrow phones: a tighter tournament layout. Reduced motion stops every tournament animation. */
+@media (max-width: 560px) {
+  .cpu-tournament {
+    padding: 8px;
+  }
+  .cpu-tournament > header h2 {
+    font-size: 15px;
+    white-space: normal;
+  }
+  .t-bracket {
+    --face: 46px;
+  }
+  .t-size-16 {
+    --face: 38px;
+  }
+  .t-size-32 {
+    --face: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cpu-tournament * {
+    animation-duration: 0.01s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+/* Tournament settings (user, Dec 12): the gear in the header, the rules line, best-of scores, the double-elimination
+   grand final and losers' bracket (plain columns, no lines), and the settings window. White and pastel blue only. */
+.cpu-tournament > header .t-gear {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 6px;
+  color: #fff;
+}
+.t-rules {
+  margin: 0;
+  font-size: 12px;
+  color: #bcdff6;
+  text-shadow: 0 1px 3px #000;
+}
+.t-rules i {
+  font-style: normal;
+  white-space: nowrap;
+}
+.t-sizes .t-rules {
+  text-align: center;
+  max-width: 260px;
+  font-size: 13px;
+}
+.t-status-score {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid #bcdff6;
+  border-radius: 8px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+/* Free Duels tournaments (sandbox-setup.js, user Dec 13): the player's own face has a pastel blue ring and a small "You"
+   tag; the note under the size buttons; "You are out" in the status line. */
+.t-face.t-you {
+  border-color: #bcdff6;
+  box-shadow: 0 0 0 2px #bcdff655;
+}
+.t-you-tag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1px 0;
+  background: #08121bdd;
+  color: #bcdff6;
+  font: 700 calc(var(--face) * 0.2)/1.1 inherit;
+  font-style: normal;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.t-uc-tag {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: #352250;
+  color: #fff;
+  font:
+    700 calc(var(--face) * 0.17)/1.1 Arial,
+    sans-serif;
+  font-style: normal;
+  letter-spacing: 0.3px;
+  pointer-events: none;
+  text-shadow: 0 1px 2px #000;
+}
+.t-crown .t-you-tag,
+.t-final .t-you-tag {
+  font-size: calc(var(--face) * 0.24);
+}
+.t-face.lost .t-you-tag {
+  opacity: 0.6;
+}
+.t-sizes .t-player-note {
+  max-width: 260px;
+  font-size: 13px;
+  text-align: center;
+  color: #bcdff6;
+  opacity: 0.9;
+}
+.t-status .t-out {
+  font-weight: 700;
+  color: #fff;
+}
+/* Tag tournaments (Dec 14): the size screen's Tag Duel switch, a team's two portraits side by side, the picker's seat switch. */
+.t-sizes .t-tag-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-size: 16px;
+  padding: 8px 16px;
+}
+.t-team {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+.t-team > span {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.t-team > span + span {
+  border-left: 1px solid #bcdff655;
+}
+.t-team img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.t-intro-team .t-team {
+  gap: 8px;
+  width: auto;
+  height: auto;
+}
+.t-intro-team .t-team > span {
+  overflow: visible;
+}
+.t-intro-team .t-team > span + span {
+  border: 0;
+}
+.t-intro-side.t-intro-team img {
+  width: min(17vw, 22vh);
+}
+.t-champ-portrait.t-champ-team {
+  width: min(60vw, 46vh);
+  aspect-ratio: 2/1;
+}
+.t-seat-switch {
+  display: inline-flex;
+  gap: 4px;
+  margin: 0 auto 0 10px;
+}
+.t-seat-switch button {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.t-seat-switch button.active {
+  background: #bcdff6;
+  color: #08121b;
+  border-color: #bcdff6;
+}
+.t-match {
+  position: relative;
+}
+.t-score {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  z-index: 2;
+  padding: 0 5px;
+  border: 1px solid #bcdff6;
+  border-radius: 8px;
+  background: #0c1c2a;
+  color: #fff;
+  font: 700 10px/16px sans-serif;
+  font-style: normal;
+  pointer-events: none;
+}
+.t-intro-round b {
+  font-weight: inherit;
+}
+.t-bracket.t-double {
+  flex-direction: column;
+  gap: 12px;
+}
+.t-double > .t-tree,
+.t-double > .t-losers {
+  flex-shrink: 0;
+}
+.t-double .t-tree {
+  margin: 0 auto;
+  min-height: 0;
+}
+.t-gf {
+  margin-bottom: 4px;
+}
+.t-losers {
+  margin: 0 auto;
+  padding: 8px 10px 12px;
+  border-top: 1px solid #bcdff633;
+}
+.t-losers-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #bcdff6;
+  text-shadow: 0 1px 3px #000;
+}
+.t-lcols {
+  display: flex;
+  align-items: stretch;
+  gap: calc(var(--face) * 0.4);
+}
+.t-losers .t-face {
+  width: calc(var(--face) * 0.8);
+  height: calc(var(--face) * 0.8);
+}
+.t-settings {
+  width: min(520px, 78vw);
+  display: flex;
+  flex-direction: column;
+}
+.t-settings .t-settings-note {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: #bcdff6;
+}
+.t-settings .set-row {
+  padding: 10px 0;
+}
+.t-settings .set-text b {
+  font-size: 14px;
+}
+.t-settings .set-text small {
+  font-size: 12px;
+}
+.t-settings .set-row select {
+  flex: none;
+  max-width: 56%;
+}
+.t-set-lp {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 55%;
+}
+.t-set-lp select {
+  max-width: 100% !important;
+}
+.t-set-lp input {
+  width: 110px;
+  min-height: 38px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: #0c222d;
+  color: #f2f6f3;
+  border: 1px solid #537984;
+}
+.t-settings.locked .set-row {
+  cursor: default;
+  opacity: 0.7;
+}
+/* Secret-type rarities a mod names (Secret, Ghost, Starlight, Collector's...; pack-opening.js shineOf, Dec 10): the Ultra
+   look and effects with their own pink-and-cyan frame and label. Static colours only (cheap on low-end phones). */
+.pack-pull.turned.secret {
+  border-color: #ffc2f4;
+  box-shadow:
+    0 0 22px #ff8ae699,
+    0 0 6px #9afcffcc;
+}
+.pack-pull.turned.secret::before {
+  border-color: #9afcff;
+}
+.pack-pull.secret b,
+.secret > .pack-summary-rarity {
+  background: linear-gradient(100deg, #ffd0f6, #c4f8ff 50%, #e3ccff);
+  color: #2b1236;
+}
+.pack-summary-card.secret {
+  border-color: #ffc2f4;
+  box-shadow: 0 0 10px #ff8ae677;
+}
+/* Watch CPU duel / Free Duels: Exit is a cross at the far right of the header (user, 2026-12-11) */
+.cpu-setup > header .cpu-exit {
+  width: 36px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  font:
+    400 24px/1 Arial,
+    sans-serif;
+}
+/* Credits window, Settings › About and Tutorial (user, 2026-12-11): one folding group per section, pastel blue titles */
+.credits {
+  line-height: 1.45;
+}
+.credits > details.credits-group {
+  margin: 8px 0;
+  padding: 10px 14px;
+  background: #0c222d99;
+  border-radius: 10px;
+}
+.credits-group > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #bcdff6;
+}
+.credits-group[open] > summary {
+  margin-bottom: 6px;
+}
+.credits-group ul {
+  margin: 6px 0 2px;
+  padding-left: 20px;
+}
+.credits-group li {
+  margin: 4px 0;
+}
+.credits-group p {
+  margin: 6px 0;
+}
+.credits-group a {
+  color: #bcdff6;
+}
+.credits > p.muted {
+  margin-top: 12px;
+}
+.credits > h2 {
+  margin: 0 0 8px;
+  font-size: 1.5em;
+  line-height: 1.2;
+  color: #fff;
+}
+.credits > p:first-of-type {
+  margin-top: 0;
+}
+/* A run timeline's duel with "shop": false (run_timeline.py, mobile.js renderClosedShop): no shop, only the way on. */
+.closed-shop {
+  margin: clamp(24px, 8vh, 90px) auto 0;
+  max-width: min(520px, 86vw);
+  padding: 18px 22px;
+  border: 1px solid #bcdff655;
+  border-radius: 10px;
+  background: #0b1a2acc;
+  color: #fff;
+  text-align: center;
+  font-size: clamp(14px, 1.6vw, 18px);
+  line-height: 1.4;
+}
+.closed-shop h3 {
+  margin: 0 0 6px;
+  color: #bcdff6;
+  font-size: 1.15em;
+}
+/* Near-square portrait screens (open foldables, Discord Dec 13: 2256x2504): the field filled the screen and the hand
+   row stayed 100px, so hand cards were tiny. From 4:5 up to square the hand row grows with the screen width (14vw, up to
+   180px) and the field gives up that height. Phones (narrower) and landscape screens keep their layout. */
+@media (orientation: portrait) and (min-aspect-ratio: 4/5) {
+  .duel-main {
+    grid-template-rows: 28px minmax(0, 1fr) clamp(100px, 14vw, 180px);
+  }
+}
+/* A large UI Scale on a small screen (Discord Dec 13, Omni Banishment): the duel prompts shrank until their header and
+   cards were gone, the confirm and decline buttons wrapped onto two rows, and the Chain button could sit on the decline
+   cross (mobile.js syncModalChain). A short landscape duel area lets the window cover the space it kept free below
+   (portrait keeps it for Log and Options), one row of cards stays (the window scrolls to it) and ✓ and ✕ sit side by
+   side; at ordinary sizes the first value of each max() wins. */
+.duel .duel-main .selection-dialog {
+  max-height: max(calc(88% - 8px), min(88%, 240px));
+}
+@media (orientation: portrait) {
+  .duel .duel-main .selection-dialog {
+    max-height: calc(100% - 50px);
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .duel .duel-main .selection-dialog {
+    max-height: max(calc(100% - 50px), min(98%, 240px));
+  }
+}
+.duel
+  .selection-dialog
+  > .selection-actions
+  > button:is(.duel-confirm, .duel-cancel) {
+  max-width: calc(50% - 4px);
+}
+.duel .selection-dialog > .prompt > .cardgrid {
+  min-height: 64px;
+}
+/* The row around ✓ and ✕ spans the window: taps on its empty part reach what lies under it (Log and Options on
+   a phone in landscape), as in field selections. */
+.duel .selection-dialog > .selection-actions {
+  pointer-events: none;
+}
+.duel .selection-dialog > .selection-actions > button {
+  pointer-events: auto;
+}
+/* A field selection grows up from the foot of the field; when it would be taller than the duel area its panel scrolls
+   (heading first) instead of the heading going up under the LP bar. */
+.duel .field-selection {
+  max-height: calc(100% - 4px);
+}
+.duel .field-selection > .field-selection-panel {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* A pick from the own hand (Mulligan's Offer, user 2026-12-21): the line sits at the top of the field, over the opponent's
+   side, so the hand stays in view and the ✓ and ✕ by the phases stay clear. Only the field row holds it. */
+.duel .duel-main .field-selection.hand-pick {
+  grid-area: 2/1/3/2;
+  top: 4px;
+  bottom: auto;
+  max-height: calc(100% - 8px);
+}
+/* Prompts without a selection (Activate effect?, Confirm effect): their ✓ and ✕ stay at the foot of the window while
+   the rest scrolls. */
+.duel .duel-main > .prompt > .choices:has(> :is(.duel-confirm, .duel-cancel)) {
+  position: sticky;
+  bottom: -12px;
+  margin-bottom: -12px;
+  padding-bottom: 12px;
+  background: #132d39;
+}
+/* The duel area measures itself (in zoomed pixels, so UI Scale counts); when it is shorter than 300px the prompt header
+   is compact (the relic name without its "Relic effect" label), View field sits beside the heading, ✓ and ✕ sit
+   close together in the middle and a prompt without a selection moves up and grows. The Chain button keeps off them in
+   mobile.js (syncModalChain). */
+.duel:not(.cpu-watch) > .duel-main {
+  container: duel-area/size;
+}
+@container duel-area (max-height:300px) {
+  .duel
+    :is(
+      .selection-dialog > .selection-actions,
+      .field-selection > .selection-actions,
+      .duel-main > .prompt > .choices
+    )
+    > button:is(.duel-confirm, .duel-cancel) {
+    flex: 0 0 56px;
+    min-width: 0;
+  }
+  .duel .duel-main > .prompt > .choices:has(> .duel-cancel) {
+    justify-content: center;
+  }
+  .duel .duel-main > .prompt {
+    top: 4%;
+    max-height: 92%;
+  }
+  .prompt > .view-field-button {
+    flex: none;
+    min-height: 0;
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+  .selection-dialog > .prompt {
+    padding: 5px;
+    gap: 3px;
+  }
+  .selection-dialog > .prompt:not(:has(> .prompt-card)) > .view-field-button {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    z-index: 1;
+  }
+  .selection-dialog > .prompt:not(:has(> .prompt-card, > .prompt-relic)) > h3 {
+    padding-right: 80px;
+  }
+  :is(.prompt, .field-selection-panel) .prompt-relic {
+    margin: 0;
+  }
+  :is(.prompt, .field-selection-panel) .prompt-relic img {
+    width: 20px;
+    height: 20px;
+  }
+  :is(.prompt, .field-selection-panel) .prompt-relic small {
+    display: none;
+  }
+  /* Portrait: a selection window also covers the LP bar and the strip kept for Log and Options, with ✓ and ✕ at the left,
+    clear of them; a field selection also reaches over the LP bar, so its heading stays in view above its scrolling
+    cards; a prompt without a selection stops above Log and Options. */
+  @media (orientation: portrait) {
+    .duel .duel-main .selection-dialog {
+      top: -28px;
+      max-height: calc(100% + 28px);
+    }
+    .duel .duel-main .field-selection:not(.field-hint) {
+      top: -28px;
+      max-height: none;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+    .duel :is(.selection-dialog, .field-selection) > .selection-actions {
+      justify-content: flex-start;
+    }
+    .duel
+      .duel-main
+      :is(
+        .selection-dialog > .selection-actions,
+        .field-selection > .selection-actions,
+        .duel-main > .prompt > .choices
+      )
+      > button:is(.duel-confirm, .duel-cancel) {
+      flex-basis: 44px;
+    }
+    .duel .duel-main > .prompt {
+      max-height: calc(96% - 54px);
+    }
+  }
+}

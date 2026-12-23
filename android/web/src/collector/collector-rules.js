@@ -1,0 +1,431 @@
+// April 19, 2004 TCG: no forbidden cards; restrictions apply across all decks.
+import { isExtraDeckCard } from "../engine/extra-deck.js";
+export const LIMITS = Object.freeze({
+  72989439: 1,
+  71413901: 1,
+  69243953: 1,
+  97077563: 1,
+  72892473: 1,
+  36468556: 1,
+  4031928: 1,
+  82301904: 1,
+  17375316: 1,
+  31036355: 2,
+  34124316: 1,
+  53129443: 1,
+  44763025: 1,
+  74131780: 1,
+  33396948: 1,
+  78706415: 1,
+  79571449: 1,
+  18144506: 1,
+  19613556: 1,
+  61740673: 1,
+  79575620: 1,
+  77585513: 1,
+  28566710: 2,
+  7902349: 1,
+  44519536: 1,
+  83746708: 1,
+  62279055: 1,
+  34206604: 1,
+  77121851: 2,
+  2460565: 2,
+  41482598: 1,
+  44095762: 1,
+  83764718: 1,
+  33508719: 2,
+  79106360: 2,
+  71044499: 2,
+  74191942: 1,
+  55144522: 1,
+  70828912: 1,
+  12580477: 1,
+  37576645: 1,
+  2851070: 1,
+  32807846: 2,
+  70903634: 1,
+  8124921: 1,
+  83555666: 1,
+  26202165: 1,
+  8131171: 1,
+  45986603: 1,
+  72302403: 1,
+  42829885: 1,
+  33184167: 1,
+  43586926: 1,
+  56747793: 1,
+  70368879: 1,
+  53839837: 1,
+  78010363: 1,
+  3078576: 1,
+});
+export const RANKS = Object.freeze([
+  "Bronze",
+  "Silver",
+  "Gold",
+  "Legend",
+  "God",
+]);
+export const rankFor = (wins) => RANKS[Math.min(4, Math.max(0, wins | 0))];
+const counts = (cards) =>
+  cards.reduce((tally, id) => ((tally[id] = (tally[id] || 0) + 1), tally), {});
+const COPY_LIMIT = 3; // copies of one card name, unless LIMITS says fewer
+export const deckCards = (deck) => [
+  ...(deck.main || []),
+  ...(deck.side || []),
+  ...(deck.extra || []),
+];
+// Draft Random Pack cards (user, 2026-11-16): made on each device from a seed, so the Worker has no data for them.
+// Booster k of seat s numbers its cards inside 199,000,000 + s x 1,000,000 + k x 1,000 (random_cards.draft_booster).
+// 2v2 rooms (2026-11-26): seats 2 and 3 take the upper halves of seat 0's and seat 1's blocks, so every id stays below
+// 201,000,000 (isRandomId) and seats 0 and 1 keep their numbers. That leaves 500 boosters per seat (random_cards.py).
+export const RANDOM_FIRST = 199000000,
+  RANDOM_SEAT = 1000000,
+  RANDOM_HALF = 500000,
+  RANDOM_BLOCK = 1000,
+  RANDOM_MAX = RANDOM_HALF / RANDOM_BLOCK;
+export const isRandomId = (id) => {
+  const number = Number(id);
+  return number >= 191000000 && number < 201000000;
+};
+// Randomized cards kept in saved decks (My decks; Discord, TricMagic; user Dec 21): each saved copy gets its own id here,
+// clear of every run's cards (191,000,000 up) and the Draft/Tag blocks (199,000,000 up) (cpu-deck-editor.js packRunDeck).
+export const SAVED_RANDOM_FIRST = 196000000,
+  SAVED_RANDOM_END = 199000000;
+export const isSavedRandomId = (id) => {
+  const n = Number(id);
+  return n >= SAVED_RANDOM_FIRST && n < SAVED_RANDOM_END;
+};
+const seatBase = (seat) =>
+  RANDOM_FIRST + (seat % 2) * RANDOM_SEAT + (seat >> 1) * RANDOM_HALF;
+export const randomBlock = (seat, booster) =>
+  seatBase(seat) + booster * RANDOM_BLOCK;
+export const randomBooster = (id, seat) => {
+  const booster = Math.floor((id - seatBase(seat)) / RANDOM_BLOCK);
+  return Number.isInteger(id) && booster >= 0 && booster < RANDOM_MAX
+    ? booster
+    : -1;
+};
+// 2v2 Draft rooms (room.size 4, user 2026-11-26): four seats in join order, two teams. The lobby has four slots: slots 1
+// and 2 are always Team A, slots 3 and 4 Team B (room.slots: slot -> seat, null while open). Joiners fill the first
+// open slot and the host drags players between slots. Seats never move, because a hub socket that gets replaced stops
+// for good; room.teams (seat -> team) follows the slots. room.first, room.winner and room.score count teams. A 1v1
+// room is the same with team = seat.
+export const roomSize = (room) => (room?.size === 4 ? 4 : 2);
+export const teamOf = (room, seat) =>
+  room?.size === 4 ? (room.teams?.[seat] ?? seat % 2) : seat;
+export const teamSeats = (room, team) =>
+  Array.from({ length: roomSize(room) }, (_, seat) => seat).filter(
+    (seat) => teamOf(room, seat) === team,
+  );
+// The engine's duelist order: the team going first, then the other, partners in seat order. Partners take turns
+// leading off: in even-numbered games the higher seat goes first.
+export const duelOrder = (room) =>
+  [room.first, 1 - room.first].map((team) => {
+    const seats = teamSeats(room, team);
+    return (room.game | 0) % 2 === 0 ? seats.reverse() : seats;
+  });
+// Ominous Clock in Draft (Heartless, Discord Dec 10: "across all your duels" reset every Draft duel). The turns of the room's
+// finished duels (room.games) since one of these seats drafted it: room.relics[seat] holds the starter relic first, then
+// one pick per Draft Screen, and the Draft Screen of round k opens after duel k. Read from the room, so both clients agree.
+export function draftClockTurns(room, seats, key = "cursed_ominous_clock") {
+  const from = seats.map((seat) => {
+    const index = (room.relics?.[seat] || []).indexOf(key);
+    return index < 0
+      ? Infinity
+      : Math.max(0, index - (room.starters?.[seat] ? 1 : 0) + 1);
+  });
+  const first = Math.min(Infinity, ...from);
+  return Number.isFinite(first)
+    ? (room.games || [])
+        .slice(first)
+        .reduce(
+          (total, game) => total + Math.max(0, Number(game?.turns) || 0),
+          0,
+        )
+    : 0;
+}
+// Room seats and engine duelists. A 1v1 room's engine player is seat ^ first. A 2v2 Draft room (room.size 4) plays
+// EDOPro's tag duel: duelist slot = engine team x 2 + partner, in duelOrder.
+export function duelMap(room) {
+  if (room?.size !== 4)
+    return {
+      team: false,
+      slot: (seat) => seat ^ room.first,
+      seat: (slot) => slot ^ room.first,
+    };
+  const order = duelOrder(room),
+    slots = new Map(
+      order.flatMap((seats, team) =>
+        seats.map((seat, partner) => [seat, team * 2 + partner]),
+      ),
+    );
+  return {
+    team: true,
+    order,
+    slot: (seat) => slots.get(seat),
+    seat: (slot) => order[slot >> 1]?.[slot & 1],
+  };
+}
+export const teamsFromSlots = (slots) => {
+  const teams = [0, 1, 0, 1];
+  slots.forEach((seat, slot) => {
+    if (seat != null) teams[seat] = slot < 2 ? 0 : 1;
+  });
+  return teams;
+};
+// The host's move: the player in slot `from` goes to slot `to`, and whoever was there (or the open seat) takes `from`.
+export const moveSlot = (slots, from, to) => {
+  const next = [...slots];
+  [next[from], next[to]] = [next[to], next[from]];
+  return next;
+};
+// The randomized ids a seat may use: one copy each, inside one of its first `count` booster blocks.
+export const randomAllowance = (seat, count) => (id) => {
+  const booster = randomBooster(id, seat);
+  return booster >= 0 && booster < count;
+};
+// randomOk (Draft Duels only): a check for randomized ids. They skip the catalog, copy and name checks; the clients
+// know their frames and keep Fusion Monsters in the Fusion Deck themselves.
+export function validateDeck(
+  deck,
+  pool,
+  cards,
+  original = null,
+  unrestricted = false,
+  minimum = 40,
+  randomOk = null,
+) {
+  const errors = [],
+    all = deckCards(deck),
+    catalog = new Map(cards.map((card) => [card.id, card]));
+  if (
+    !Array.isArray(deck.main) ||
+    deck.main.length < minimum ||
+    deck.main.length > 60
+  )
+    errors.push(`Main Deck must contain ${minimum}–60 cards.`);
+  if (!Array.isArray(deck.side) || deck.side.length > (unrestricted ? 0 : 15))
+    errors.push(
+      unrestricted
+        ? "Draft duels have no Side Deck."
+        : "Side Deck may contain 0–15 cards.",
+    );
+  if (!Array.isArray(deck.extra) || deck.extra.length > 15)
+    errors.push("Fusion Deck may contain 0–15 cards.");
+  if (all.some((id) => !Number.isInteger(id))) errors.push("Invalid card ID.");
+  const owned = counts(pool),
+    used = counts(all),
+    names = {};
+  for (const [id, copies] of Object.entries(used)) {
+    const card = catalog.get(+id);
+    if (randomOk && isRandomId(id)) {
+      if (!randomOk(+id) || copies > 1)
+        errors.push("Unknown randomized card: " + id);
+      continue;
+    }
+    if (!card) {
+      errors.push("Unknown card: " + id);
+      continue;
+    }
+    if (copies > (owned[id] || 0))
+      errors.push("Not enough owned copies of " + card.name + ".");
+    const alias = card.name;
+    names[alias] = (names[alias] || 0) + copies;
+  }
+  for (const [name, copies] of Object.entries(names))
+    if (
+      copies >
+      (unrestricted
+        ? COPY_LIMIT
+        : Math.min(
+            ...cards
+              .filter((card) => card.name === name)
+              .map((card) => LIMITS[card.id] ?? COPY_LIMIT),
+          ))
+    )
+      errors.push(
+        name +
+          (unrestricted
+            ? " exceeds the three-copy limit."
+            : " exceeds the April 2004 TCG copy limit."),
+      );
+  for (const id of deck.main || [])
+    if (isExtraDeckCard(catalog.get(id)))
+      errors.push("Fusion Monsters belong in the Fusion Deck.");
+  for (const id of deck.extra || [])
+    if (
+      !(randomOk && isRandomId(id) && !catalog.has(id)) &&
+      !isExtraDeckCard(catalog.get(id))
+    )
+      errors.push("Only Fusion Monsters belong in the Fusion Deck.");
+  if (original) {
+    if (deck.main.length !== original.main.length)
+      errors.push("Keep your starting Main Deck size.");
+    const previous = counts(deckCards(original));
+    if (
+      Object.keys({ ...previous, ...used }).some(
+        (id) => previous[id] !== used[id],
+      )
+    )
+      errors.push("Siding must preserve all cards in your match decks.");
+  }
+  return [...new Set(errors)];
+}
+
+// During siding every click transfers one owned copy; no unassigned pool.
+export function moveSideCard(deck, from, id, cards) {
+  if (!["main", "side", "extra"].includes(from)) return false;
+  const index = deck[from].indexOf(id),
+    card = cards.find((entry) => entry.id === id);
+  if (index < 0 || !card) return false;
+  const to =
+    from === "side" ? (isExtraDeckCard(card) ? "extra" : "main") : "side";
+  deck[from].splice(index, 1);
+  deck[to].push(id);
+  return true;
+}
+
+// Draft loop rooms raise the minimum from 20 to 30 to 40 (draft-pool.mjs minDeckFor).
+export const validateDraftDeck = (
+  deck,
+  pool,
+  cards,
+  minimum = 40,
+  randomOk = null,
+) => validateDeck(deck, pool, cards, null, true, minimum, randomOk);
+
+// Draft tournament rules (Nori, Discord 2026-12-17; user 2026-12-19). The host's window sets them; room fields the rooms
+// Worker keeps only for clients with draft protocol 7 (draft-ui.js DRAFT_PROTOCOL). A room without them plays as before.
+// deckTime: ms each deck-building phase may take (0 = no limit). turnLimit: total duel turns (0 = none); when turn
+// turnLimit + 1 would start, the duel ends: more LP wins, equal LP is a draw. allowance: reconnect time per player and
+// match, ms. timeoutDuel: running out of turn time loses that duel only, not the match.
+export const DECK_TIMES = [0, 300000, 600000, 900000],
+  TURN_LIMITS = [0, 20, 30, 40],
+  ALLOWANCES = [300000, 600000, 900000];
+export const DECK_TIME_GRACE = 30000;
+export function tournamentRules(v) {
+  const r = {};
+  if (!v || typeof v !== "object") return r;
+  if (DECK_TIMES.includes(v.deckTime) && v.deckTime > 0)
+    r.deckTime = v.deckTime;
+  if (TURN_LIMITS.includes(v.turnLimit) && v.turnLimit > 0)
+    r.turnLimit = v.turnLimit;
+  if (ALLOWANCES.includes(v.allowance) && v.allowance !== ALLOWANCES[0])
+    r.allowance = v.allowance;
+  if (v.timeoutDuel === true) r.timeoutDuel = true;
+  return r;
+}
+export const hasTournamentRules = (room) =>
+  !!(room?.deckTime || room?.turnLimit || room?.allowance || room?.timeoutDuel);
+// Advanced settings (user, 2026-12-23), the Host window's collapsed "Advanced settings" section. The Worker keeps them
+// only for clients with draft protocol 9 and refuses older joiners; every value left at its default is not stored, so a
+// room without them plays exactly as before. size: the room's players (2 or 4).
+// wins: duel wins that take the match (the "play on" step too: 3 → 6 → 9). relicOffer / packOffer: relics and character
+// packs on each Draft Screen (default players + 1: 3, or 5 in 2v2). boosters: boosters of the picked pack. pickTime: ms
+// per pick on the Draft Screen; when it runs out the Worker picks for that player. lp: starting LP. noFusions: relic sets
+// never fuse. relicRounds: Draft Screens that offer relics (0 = every one; later ones offer packs only).
+export const WIN_TARGETS = [1, 2, 3, 4, 5],
+  BOOSTER_COUNTS = [2, 3, 4, 5],
+  PICK_TIMES = [0, 30000, 60000, 120000],
+  START_LPS = [4000, 8000, 12000, 16000],
+  RELIC_ROUNDS = [0, 1, 2, 3, 5],
+  PICK_TIME_GRACE = 3000;
+export const ADVANCED_DEFAULTS = Object.freeze({
+  wins: 3,
+  relicOffer: 0,
+  packOffer: 0,
+  boosters: 3,
+  pickTime: 0,
+  lp: 8000,
+  noFusions: false,
+  relicRounds: 0,
+});
+// Choices per Draft Screen: at least one more than the players, at most three more again. 0 in the settings = default.
+export const offerCounts = (size) => {
+  const n = size === 4 ? 4 : 2;
+  return [n + 1, n + 2, n + 3, n + 4];
+};
+export function advancedRules(v, size = 2) {
+  const r = {};
+  if (!v || typeof v !== "object") return r;
+  const counts = offerCounts(size);
+  if (WIN_TARGETS.includes(v.wins) && v.wins !== 3) r.wins = v.wins;
+  if (counts.includes(v.relicOffer) && v.relicOffer !== counts[0])
+    r.relicOffer = v.relicOffer;
+  if (counts.includes(v.packOffer) && v.packOffer !== counts[0])
+    r.packOffer = v.packOffer;
+  if (BOOSTER_COUNTS.includes(v.boosters) && v.boosters !== 3)
+    r.boosters = v.boosters;
+  if (PICK_TIMES.includes(v.pickTime) && v.pickTime > 0)
+    r.pickTime = v.pickTime;
+  if (START_LPS.includes(v.lp) && v.lp !== 8000) r.lp = v.lp;
+  if (v.noFusions === true) r.noFusions = true;
+  if (RELIC_ROUNDS.includes(v.relicRounds) && v.relicRounds > 0)
+    r.relicRounds = v.relicRounds;
+  return r;
+}
+export const hasAdvancedRules = (room) =>
+  Object.keys(ADVANCED_DEFAULTS).some((k) => room?.[k] !== undefined);
+// A room's value, or today's default.
+export const roomWins = (room) => room?.wins || 3;
+export const roomLP = (room) => room?.lp || 8000;
+export const roomBoosters = (room) => room?.boosters || 3;
+export const roomOffer = (room, kind) =>
+  room?.[kind === "relic" ? "relicOffer" : "packOffer"] ||
+  offerCounts(roomSize(room))[0];
+// Columns of a Draft Screen offer row: 3 as always (5 offers in 2v2 take two rows of 3), 4 for 4, 7 or 8 offers.
+export const offerColumns = (n) => (n === 4 || n > 6 ? 4 : 3);
+// Whether round's Draft Screen offers relics (a "No relics" room never does).
+export const relicRound = (room, round) =>
+  !room?.noRelics && !(room?.relicRounds && round > room.relicRounds);
+// The turn-limit result: engine LP of the two sides -> winner side (0 or 1), or 2 for a draw.
+export const turnLimitWinner = (lp) =>
+  lp[0] > lp[1] ? 0 : lp[1] > lp[0] ? 1 : 2;
+// When deck-building time runs out: the player's deck as far as it is legal, then filled from the pool in pool order up to
+// `minimum`. One copy each of a randomized card; no Side Deck. Used by the client (auto-ready) and the Worker (backstop).
+export function autoDraftDeck(
+  deck,
+  pool,
+  cards,
+  minimum = 40,
+  randomOk = null,
+) {
+  const catalog = new Map(cards.map((c) => [c.id, c])),
+    left = counts(pool),
+    names = {},
+    out = { main: [], side: [], extra: [] },
+    usedRandom = new Set();
+  const take = (id, where) => {
+    if (!Number.isInteger(id)) return false;
+    if (randomOk && isRandomId(id)) {
+      if (!randomOk(id) || usedRandom.has(id)) return false;
+      const known = catalog.get(id),
+        extra = where === "extra";
+      if (known && isExtraDeckCard(known) !== extra) return false;
+      if (extra ? out.extra.length >= 15 : out.main.length >= 60) return false;
+      usedRandom.add(id);
+      out[where].push(id);
+      return true;
+    }
+    const card = catalog.get(id);
+    if (!card || !(left[id] > 0) || (names[card.name] || 0) >= 3) return false;
+    const extra = isExtraDeckCard(card);
+    if (extra !== (where === "extra")) return false;
+    if (extra ? out.extra.length >= 15 : out.main.length >= 60) return false;
+    left[id]--;
+    names[card.name] = (names[card.name] || 0) + 1;
+    out[where].push(id);
+    return true;
+  };
+  for (const id of deck?.main || []) take(id, "main");
+  for (const id of deck?.extra || []) take(id, "extra");
+  // A randomized card fills in only where `cards` knows it (the client); the Worker has no data for them.
+  for (const id of pool) {
+    if (out.main.length >= minimum) break;
+    const card = catalog.get(id);
+    if (card && !isExtraDeckCard(card)) take(id, "main");
+  }
+  return out;
+}

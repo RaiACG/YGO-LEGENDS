@@ -5,15 +5,21 @@ Usage: python tools/cache_tokens.py   -> data/tokens.json, and each token's pict
 pool creates a token that is not listed in SUMMONERS.
 """
 
-import sys, json, re, sqlite3, urllib.request, shutil
+import json
+import re
+import shutil
+import sqlite3
+import sys
+import urllib.request
 from pathlib import Path
+
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-# EDOPro TYPE_TOKEN (16384): every catalogued token must have this type bit in cards.cdb.
-TYPE_TOKEN = 0x4000
 # Variant ranges are the actual IDs in the bundled summoning scripts.
 # Token-making card id -> the token card ids its script creates.
+# EDOPro TYPE_TOKEN (16384): every catalogued token must have this type bit in cards.cdb.
+TYPE_TOKEN = 0x4000
 SUMMONERS = {
     75622824: [75622825],
     86871614: [86871615],
@@ -38,23 +44,27 @@ SUMMONERS = {
 def audit(cards):
     # The client only has a name and art for catalogued tokens; any other token looks like an empty zone.
     for card in cards:
-        path = ROOT / 'runtime/script/official' / f'c{card["id"]}.lua'
-        if path.exists() and 'Duel.CreateToken' in path.read_text(encoding='utf8'):
-            assert card['id'] in SUMMONERS, ('Uncatalogued token summoner', card['name'])
+        path = ROOT / "runtime/script/official" / f"c{card['id']}.lua"
+        if path.exists() and "Duel.CreateToken" in path.read_text(encoding="utf8"):
+            assert card["id"] in SUMMONERS, (
+                "Uncatalogued token summoner",
+                card["name"],
+            )
 
 
 def manifest():
     """Writes data/tokens.json (id, name, summoner, summoner_name, image per token, custom tokens included)."""
-    cards = json.loads((ROOT / 'data/era-cards.json').read_text(encoding='utf8'))
-    byid = {card['id']: card for card in cards}
+    cards = json.loads((ROOT / "assets/data/era-cards.json").read_text(encoding="utf8"))
+    byid = {card["id"]: card for card in cards}
     audit(cards)
-    db = sqlite3.connect(ROOT / 'runtime/expansions/cards.cdb')
+    db = sqlite3.connect(ROOT / "runtime/expansions/cards.cdb")
     entries = []
     for summoner, ids in SUMMONERS.items():
         assert summoner in byid
         for token_id in ids:
             row = db.execute(
-                'SELECT t.name,d.type FROM texts t JOIN datas d ON d.id=t.id WHERE t.id=?', (token_id,)
+                "SELECT t.name,d.type FROM texts t JOIN datas d ON d.id=t.id WHERE t.id=?",
+                (token_id,),
             ).fetchone()
             assert row and row[1] & TYPE_TOKEN, (token_id, row)
             entries.append(
@@ -62,38 +72,46 @@ def manifest():
                     id=token_id,
                     name=row[0],
                     summoner=summoner,
-                    summoner_name=byid[summoner]['name'],
-                    image=f'https://images.ygoprodeck.com/images/cards/{token_id}.jpg',
+                    summoner_name=byid[summoner]["name"],
+                    image=f"https://images.ygoprodeck.com/images/cards/{token_id}.jpg",
                 )
             )
     # Custom tokens (data/custom-tokens.json, Moth Token 2026-11-23) are not in cards.cdb: keep their entries; art is local.
-    for token in json.loads((ROOT / 'data/custom-tokens.json').read_text(encoding='utf8')):
+    for token in json.loads(
+        (ROOT / "assets/data/custom-tokens.json").read_text(encoding="utf8")
+    ):
         entries += [
             dict(
-                id=token['id'],
-                name=token['name'],
+                id=token["id"],
+                name=token["name"],
                 summoner=summoner_id,
                 summoner_name=next(
-                    card['name']
-                    for card in json.loads((ROOT / 'data/custom-cards.json').read_text(encoding='utf8'))
-                    if card['id'] == summoner_id
+                    card["name"]
+                    for card in json.loads(
+                        (ROOT / "assets/data/custom-cards.json").read_text(
+                            encoding="utf8"
+                        )
+                    )
+                    if card["id"] == summoner_id
                 ),
-                image=token['image'],
+                image=token["image"],
             )
-            for summoner_id in token['summoners']
+            for summoner_id in token["summoners"]
         ]
-    (ROOT / 'data/tokens.json').write_text(json.dumps(entries, indent=2), encoding='utf8')
+    (ROOT / "assets/data/tokens.json").write_text(
+        json.dumps(entries, indent=2), encoding="utf8"
+    )
     return entries
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     tokens = manifest()
     for t in tokens:
-        path = ROOT / 'assets/cards' / f'{t["id"]}.jpg'
-        dest = ROOT / 'runtime/pics' / path.name
+        path = ROOT / "assets/img/cards" / f"{t['id']}.jpg"
+        dest = ROOT / "runtime/pics" / path.name
         if not path.exists():
-            data = urllib.request.urlopen(t['image'], timeout=20).read()
-            tmp = path.with_suffix('.token-download')
+            data = urllib.request.urlopen(t["image"], timeout=20).read()
+            tmp = path.with_suffix(".token-download")
             tmp.write_bytes(data)
             with Image.open(tmp) as im:
                 im.verify()
@@ -101,5 +119,11 @@ if __name__ == '__main__':
         with Image.open(path) as im:
             im.verify()
         shutil.copy2(path, dest)
-        print('Cached', t['id'], t['name'], flush=True)
-    print('PASS:', len(tokens), 'token variants from', len(SUMMONERS), 'era token summoners')
+        print("Cached", t["id"], t["name"], flush=True)
+    print(
+        "PASS:",
+        len(tokens),
+        "token variants from",
+        len(SUMMONERS),
+        "era token summoners",
+    )

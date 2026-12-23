@@ -223,6 +223,24 @@
 "md5": "e29590f70586",
 "a": "2026-11-21"
 },
+"amazoness-paladin": {
+"h": 24,
+"l": 47,
+"md5": "02dccc0e051b",
+"a": "2026-12-21"
+},
+"amazoness-swords-woman": {
+"h": 23,
+"l": 43,
+"md5": "7ebeac337ed4",
+"a": "2026-12-21"
+},
+"amazoness-tiger": {
+"h": 6,
+"l": 49,
+"md5": "249bd0756f52",
+"a": "2026-12-21"
+},
 "ancient-golem": {
 "h": 14,
 "l": 47,
@@ -690,6 +708,12 @@
 "l": 43,
 "md5": "48b960789582",
 "a": "2026-12-08"
+},
+"fire-princess": {
+"h": 16,
+"l": 34,
+"md5": "87550e27e1d8",
+"a": "2026-12-21"
 },
 "five-headed-dragon": {
 "h": 6,
@@ -1512,6 +1536,24 @@
 "l": 39,
 "md5": "10e58892d790",
 "a": "2026-11-21"
+},
+"silent-magician-lv4": {
+"h": 58,
+"l": 43,
+"md5": "2adefb8a61fd",
+"a": "2026-12-19"
+},
+"silent-magician-lv8": {
+"h": 27,
+"l": 62,
+"md5": "9f4ded4bef16",
+"a": "2026-12-19"
+},
+"silent-magician-the-silent-fighter": {
+"h": 218,
+"l": 54,
+"md5": "7d393338b476",
+"a": "2026-12-19"
 },
 "silent-swordsman-lv3": {
 "h": 205,

@@ -1,0 +1,1080 @@
+/* Highlighted zones draw a solid frame, as in the other looks; only idle zones are dashed (2026-11-12). */
+:root[data-duel-theme="pixel-art"]
+  .duel
+  .zone:is(
+    .selectable,
+    .reaction-available,
+    .reaction-picked,
+    .target-picked,
+    .attack-source,
+    .attack-target,
+    .summon-ready
+  ) {
+  border-style: solid !important;
+}
+:root[data-duel-theme="pixel-art"] .duel .zone .power {
+  background: var(--pix-ink) !important;
+  color: var(--pix-text) !important;
+  text-shadow: 1px 1px 0 #000;
+}
+:root[data-duel-theme="pixel-art"] .duel .inspection {
+  background: #141830f2 !important;
+  border-right: 4px solid var(--pix-ink) !important;
+  box-shadow: 4px 0 0 0 #0007;
+}
+:root[data-duel-theme="pixel-art"] .duel .inspection h3 {
+  color: var(--ui-accent) !important;
+}
+:root.duel-on-screen[data-duel-theme="pixel-art"] .bg-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0a0c1c5c;
+  pointer-events: none;
+}
+/* Pixel Art readability (user, 2026-11-19). Deck editor cards (solo, Tag, Draft: .draft-card-scroll) are not pixelated:
+   the shared img[src] swap rules from pixel-art.js are undone here, and pixel-art.js never measures these pictures. */
+:root[data-duel-theme="pixel-art"]
+  .draft-card-scroll
+  img:not([src*="/pixel/"]) {
+  content: normal !important;
+  image-rendering: auto !important;
+}
+/* Language flags stay smooth too (user, 2026-11-19); pixel-art.js skips assets/i18n/flags. */
+:root[data-duel-theme="pixel-art"] img[src*="/flags/"] {
+  content: normal !important;
+  image-rendering: auto !important;
+}
+/* Card marks as pixel art (user, 2026-11-19): a 7x7 star and cross (crispEdges SVG masks over the mark's own colour),
+   drawn at whole multiples of the grid (2px cells, 3px on the card window's mark), so they stay hard-edged at every
+   Text Size and card size. The glyph stays in the DOM for screen readers and paintMarks; only its paint is hidden.
+   An unmarked card (☆) shows the star dimmed. Glyphs inside sentences and dropdown options stay text. */
+:root[data-duel-theme="pixel-art"] {
+  --pix-mark-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1h-1zM2 1h3v1h-3zM0 2h7v1h-7zM1 3h5v1h-5zM2 4h3v1h-3zM1 5h2v1h-2zM4 5h2v1h-2zM1 6h1v1h-1zM5 6h1v1h-1z'/%3E%3C/svg%3E");
+  --pix-mark-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1h-2zM5 0h2v1h-2zM0 1h3v1h-3zM4 1h3v1h-3zM1 2h5v1h-5zM2 3h3v1h-3zM1 4h5v1h-5zM0 5h3v1h-3zM4 5h3v1h-3zM0 6h2v1h-2zM5 6h2v1h-2z'/%3E%3C/svg%3E");
+}
+:root[data-duel-theme="pixel-art"]
+  :is(.card-mark, .inspect-mark > i, .char-mark-sample) {
+  -webkit-text-fill-color: transparent;
+}
+:root[data-duel-theme="pixel-art"] :is(.inspect-mark > i, .char-mark-sample) {
+  position: relative;
+}
+:root[data-duel-theme="pixel-art"]
+  :is(.card-mark, .inspect-mark > i, .char-mark-sample)::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  translate: -50% -50%;
+  background: currentColor;
+  -webkit-mask: var(--pix-mark-star) center/100% 100% no-repeat;
+  mask: var(--pix-mark-star) center/100% 100% no-repeat;
+}
+:root[data-duel-theme="pixel-art"] .inspect-mark > i::before {
+  width: 21px;
+  height: 21px;
+}
+:root[data-duel-theme="pixel-art"]
+  :is(.card-mark.no, .inspect-mark.no > i, .char-mark-sample.no)::before {
+  -webkit-mask-image: var(--pix-mark-cross);
+  mask-image: var(--pix-mark-cross);
+}
+:root[data-duel-theme="pixel-art"]
+  :is(
+    .card-mark:not(.yes):not(.no),
+    .inspect-mark:not(.yes):not(.no) > i
+  )::before {
+  opacity: 0.55;
+}
+/* Duel cards face up in hand and on the field (data-frame, set by mobile.js) are a frame in the card's colour with the
+   art large inside it, cropped from the same card picture with object-view-box (the art box, as in the sleeve
+   generator and randomized-card-art.js), so no new images and no canvas. The card panel keeps the full card.
+   Face-down cards have no data-frame and keep their sleeve. Without object-view-box (Safari, Firefox) cards stay as before. */
+@supports (object-view-box: inset(0)) {
+  :root[data-duel-theme="pixel-art"] .duel [data-frame] {
+    --pix-card: #ee7d32;
+  }
+  :root[data-duel-theme="pixel-art"] .duel [data-frame^="normal"] {
+    --pix-card: #f4c84a;
+  }
+  :root[data-duel-theme="pixel-art"] .duel [data-frame^="ritual"] {
+    --pix-card: #3f78d8;
+  }
+  :root[data-duel-theme="pixel-art"] .duel [data-frame^="fusion"] {
+    --pix-card: #8f52c8;
+  }
+  :root[data-duel-theme="pixel-art"] .duel [data-frame^="spell"] {
+    --pix-card: #2fa86a;
+  }
+  :root[data-duel-theme="pixel-art"] .duel [data-frame^="trap"] {
+    --pix-card: #cc3f93;
+  }
+  :root[data-duel-theme="pixel-art"] .duel [data-frame^="token"] {
+    --pix-card: #8b909c;
+  }
+  /* A card-shaped tile: a thin frame (4% of its width) round a tall art box at the top, the frame colour below it (where
+    the field's ATK/DEF label sits). The art's sides are trimmed (x 15-85%, y 19-70% of the card: aspect .94).
+    The view box only sets the picture's shape and does not clip it, so the padding gives the content box that shape
+    and object-fit:cover fills it with the art alone. Flat colours and hard edges only (user, 2026-11-19): no
+    gradients, bevels or soft shadows, so the field's drop-shadow is removed too. */
+  :root[data-duel-theme="pixel-art"]
+    .duel
+    :is(.zone, .hand > button)[data-frame]
+    > img {
+    box-sizing: border-box;
+    object-view-box: inset(19% 15% 30% 15%);
+    object-fit: cover;
+    background: var(--pix-card);
+    box-shadow: inset 0 0 0 1px var(--pix-ink);
+  }
+  /* Hand: the button is the card's width. */
+  :root[data-duel-theme="pixel-art"] .duel .hand > button[data-frame] > img {
+    height: auto;
+    aspect-ratio: 0.685;
+    padding: 4% 4% 44.2%;
+  }
+  /* Field: the zone is any shape (wider than a card on phones), so the tile is the largest card shape that fits it,
+    from the zone's own size (a size container; zones are sized by the field grid, never by their content). */
+  :root[data-duel-theme="pixel-art"] .duel .zone[data-frame] {
+    container-type: size;
+  }
+  :root[data-duel-theme="pixel-art"] .duel .zone[data-frame] > img {
+    --th: min(100cqh, 146cqw);
+    height: var(--th);
+    width: calc(var(--th) * 0.685);
+    max-width: none;
+    margin: auto;
+    filter: none;
+    padding: calc(var(--th) * 0.0274) calc(var(--th) * 0.0274)
+      calc(var(--th) * 0.3031);
+  }
+  /* Randomized cards keep a rainbow edge: four solid colours round the frame (their ? marker sits in the art box). */
+  :root[data-duel-theme="pixel-art"] .duel [data-frame~="random"] > img {
+    border: 3px solid;
+    border-color: #ff4d6d #ffe14d #4dc3ff #b05cff;
+  }
+}
+/* Draft Duels loop: Draft Screen (relic + character pack picks) and match point (draft-ui.js, 2026-11-13).
+   Art-only tiles like the shop (hover tooltip, hold or right-click for details); fits one screen without scrolling. */
+.collector-content:has(> .draft-pick-screen) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 4px 8px;
+}
+.draft-pick-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1.2vh, 10px);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.draft-pick-head {
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  flex: none;
+}
+.draft-pick-head h2 {
+  margin: 0;
+  font-size: clamp(16px, 2.6vh, 22px);
+}
+.draft-pick-head .draft-standing {
+  flex: 1;
+  justify-content: center;
+  flex-wrap: nowrap;
+  min-width: 0;
+  white-space: nowrap;
+}
+.draft-pick-head .draft-standing b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.draft-pick-head .draft-goal {
+  display: none;
+}
+.draft-pick-head .draft-min {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.draft-pick-head .draft-relic-set {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+/* Tall or square screens: the standing takes a full row of its own under the title, with smaller relic icons. */
+@media (max-aspect-ratio: 5/4) {
+  .draft-pick-head .draft-standing {
+    order: 3;
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 2px 8px;
+  }
+  .draft-pick-head .draft-side,
+  .draft-pick-head .draft-side.mine {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .draft-pick-head .draft-side.mine b {
+    text-align: right;
+  }
+  .draft-pick-head .draft-side.mine .draft-relic-set {
+    justify-content: flex-end;
+  }
+  .draft-pick-head .draft-owned-relic {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+  }
+  .draft-pick-head .draft-owned-relic img {
+    width: 22px;
+    height: 22px;
+  }
+}
+.draft-min {
+  font-weight: bold;
+  opacity: 0.85;
+  font-size: 13px;
+}
+/* The offers: Relics and Character packs groups, stacked (side by side on wide screens), of tappable offer tiles. */
+.draft-offers {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(4px, 1.2vh, 10px);
+}
+@media (min-aspect-ratio: 5/4) {
+  .draft-offers {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.draft-offer-group {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.draft-offer-group h3 {
+  margin: 0;
+  font-size: clamp(12px, 1.9vh, 16px);
+  flex: none;
+}
+.draft-offer-row {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  /* --cols: draft-ui.js offerColumns (3, or 4 for 4, 7 and 8 offers: advanced setting, 2026-12-23). */
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: clamp(4px, 1vw, 10px);
+}
+.draft-offer {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: normal;
+  padding: clamp(4px, 1vh, 10px);
+  overflow: hidden;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.draft-offer img {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+.draft-offer b {
+  flex: none;
+  font-size: clamp(11px, 1.7vh, 15px);
+  line-height: 1.15;
+  max-height: 2.3em;
+  overflow: hidden;
+}
+.draft-offer.selected {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: -3px;
+}
+.draft-offer.taken {
+  opacity: 0.5;
+}
+.draft-pick-owner {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  right: 4px;
+  font-style: normal;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: #152e34e6;
+}
+/* Confirm button and the match point standing (score, goal, relic set). */
+.draft-confirm {
+  flex: none;
+  width: 100%;
+  min-height: clamp(46px, 9vh, 72px);
+  margin: 0;
+  font-size: clamp(18px, 3.2vh, 28px);
+}
+.draft-standing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+}
+.draft-score {
+  font-weight: bold;
+  font-size: 1.1em;
+}
+.draft-goal {
+  opacity: 0.85;
+}
+.draft-goal::before {
+  content: "·";
+  margin-right: 8px;
+}
+.draft-relic-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.draft-relic-set:empty {
+  display: none;
+}
+/* Each player's name and relics framed together, yours gold and your opponent's red (draft-ui.js standing, 2026-11-23). */
+.draft-side {
+  display: flex;
+  align-items: center;
+  gap: 3px 6px;
+  min-width: 0;
+  padding: 3px 8px;
+  border-radius: 10px;
+  border: 1px solid #e0707088;
+  background: #e0707018;
+}
+.draft-side.mine {
+  flex-direction: row-reverse;
+  border-color: rgba(var(--ui-accent-rgb), 0.6);
+  background: #e5c58a1c;
+}
+.draft-side b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.draft-standing .draft-side .draft-relic-set {
+  justify-content: center;
+}
+.draft-pick-head .draft-side .draft-relic-set {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.draft-pick-head .draft-side b {
+  flex: none;
+  max-width: 11em;
+}
+.draft-view-deck {
+  flex: none;
+  white-space: nowrap;
+}
+.draft-editor-relics {
+  margin-top: 4px;
+}
+.draft-owned-relic {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 0;
+  padding: 2px !important;
+}
+.draft-owned-relic img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.draft-decided {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+/* Draft Duels deck editor (draft-ui.js renderEditor, 2026-11-13): solo's editor; short landscape phones keep the
+   header and summary to one slim row so the cards get the height. */
+.draft-deck-page > header h2 {
+  margin: 0;
+}
+@media (max-height: 500px) {
+  .draft-deck-page > header {
+    padding-block: 2px;
+    min-height: 0;
+  }
+  .draft-deck-page > header h2 {
+    font-size: 16px;
+  }
+  .draft-deck-page {
+    position: relative;
+  }
+  .draft-deck-page > header button {
+    min-height: 34px !important;
+    padding: 4px 12px;
+  }
+  /* The count and Ready arrow ride in the header row. */
+  .draft-deck-page .draft-scroll > .draft-summary {
+    position: absolute;
+    top: 6px;
+    left: 150px;
+    right: 96px;
+    margin: 0;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .draft-deck-page .draft-scroll {
+    padding-top: 4px !important;
+  }
+  .draft-deck-page .draft-summary {
+    min-height: 0;
+    padding-block: 2px;
+    align-items: center;
+  }
+  .draft-deck-page .draft-inspect-help {
+    display: none;
+  }
+  .draft-deck-page .draft-summary .deck-count-arrow {
+    position: static;
+    width: 96px;
+    height: 40px;
+    flex: none;
+  }
+  .draft-deck-page .draft-summary .deck-count-arrow > span {
+    font-size: 13px;
+  }
+  .draft-deck-page .draft-tabs.deck-filter-row {
+    margin: 2px 0;
+  }
+}
+/* Ultimate Collector deck editor (collector-ui.js editorPage, 2026-11-21): Draft's layout, with the Deck / Side Deck
+   sections leading the filter row and a footer whose legality messages scroll instead of squeezing the cards. */
+.collector-deck-editor > .collector-deck-footer {
+  position: static;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px 10px;
+}
+.collector-deck-editor > .collector-deck-footer > p:first-child {
+  flex: 1 1 220px;
+  max-height: 5.6em;
+  overflow: auto;
+}
+.collector-deck-editor .collector-section-gap {
+  flex: none;
+  width: 1px;
+  align-self: stretch;
+  margin: 4px 4px;
+  background: #647d83;
+}
+@media (max-height: 500px) {
+  .collector-deck-editor .draft-scroll > .draft-summary {
+    left: 190px;
+    right: 150px;
+  }
+  .collector-deck-editor > .collector-deck-footer {
+    padding: 3px 10px;
+  }
+  .collector-deck-editor > .collector-deck-footer > p:first-child {
+    max-height: 2.8em;
+  }
+  /* Slimmer section tabs keep the filter row on one line at phone landscape width. */
+  .collector-deck-editor .deck-filter-row > [data-collector="section"] {
+    padding-inline: 7px;
+  }
+  .collector-deck-editor .collector-section-gap {
+    margin-inline: 1px;
+  }
+}
+/* Portrait phones: the sections get their own line, with Deselect all at its end, so the type tabs stay together. */
+@media (max-width: 480px) {
+  .collector-deck-editor .deck-filter-row > [data-collector="section"] {
+    order: -3;
+  }
+  .collector-deck-editor .deck-filter-row > .deck-deselect {
+    order: -2;
+    margin-left: auto;
+  }
+  .collector-deck-editor .collector-section-gap {
+    order: -1;
+    flex-basis: 100%;
+    height: 0;
+    margin: 0;
+    background: none;
+  }
+}
+/* Related Cards tab (2026-11-14): three tabs share the row and wrap their words instead of squeezing on phones. */
+.inspection-tabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.related-tab-count {
+  flex: none;
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 9px;
+  background: var(--ui-accent);
+  color: #13242c;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  box-sizing: border-box;
+}
+@media (max-width: 480px) {
+  .inspection-tabs {
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .inspection-tabs button {
+    font-size: 12px;
+    padding: 6px 4px;
+    min-height: 38px;
+  }
+}
+.related-cards-panel h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+.related-cards-panel h4:first-child {
+  margin-top: 0;
+}
+.related-total {
+  font-size: 11px;
+  color: #ffffff;
+  font-weight: 400;
+}
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+}
+.related-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+.related-card .related-art {
+  width: 100%;
+  padding: 0;
+  min-height: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: none;
+  line-height: 0;
+  overflow: hidden;
+}
+.related-card.in-deck .related-art {
+  border-color: transparent;
+  box-shadow: none;
+}
+.related-card.not-owned img {
+  filter: grayscale(0.75) brightness(0.7);
+}
+.related-card img {
+  width: 100%;
+  aspect-ratio: 59/86;
+  object-fit: cover;
+  display: block;
+}
+.related-name {
+  font-size: 11px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  max-height: 2.4em;
+  overflow: hidden;
+}
+.related-status {
+  font-size: 10px;
+  color: #9fb6bf;
+}
+.related-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+.related-step button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 30px;
+  padding: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+.related-step b {
+  flex: none;
+  font-size: 12px;
+  color: #ffffff;
+  min-width: 26px;
+}
+.related-empty {
+  margin: 12px 0;
+}
+/* Selection hint over the cards (Discord 2026-11-14): a dark backing box where the action bar has no background. */
+:is(.selection-dialog, .field-selection)
+  > .selection-actions
+  .selection-status:not(:empty) {
+  background: #000000b8;
+  border-radius: 6px;
+  padding: 3px 8px;
+  box-sizing: border-box;
+  text-shadow: 0 1px 2px #000;
+}
+/* Tag end screen scrolls on short portrait screens so the final 1v1 and Exit buttons stay reachable (Discord 2026-11-14). */
+.tag-page > .tag-ending {
+  min-height: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Favourite stars on the Where to Find tab's packs (Discord 2026-11-14). */
+.source-pack {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+/* Windows app (Discord 2026-11-14): its menu cards drew the title shrink-wrapped and the art box 0 px wide, as if the
+   card's children were not stretched. Not reproduced in Edge; stretch them explicitly so the art always has a width. */
+.menu-card > h3,
+.menu-card > .art {
+  align-self: stretch;
+}
+/* Why a card has no Activate option, shown when its greyed Activate is tapped. */
+.action-pop .action-note {
+  margin: 0;
+  max-width: 220px;
+  padding: 4px 6px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #ffffff;
+}
+/* "Why can't I?": looks disabled but stays tappable so it can explain itself (activation-reasons.js). */
+.action-pop button.greyed {
+  opacity: 0.5;
+  filter: grayscale(1);
+  cursor: help;
+  box-shadow: none;
+}
+/* Achievements sort (2026-11-14) */
+.achievement-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.achievement-tools label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.achievement-tools select {
+  min-height: 40px;
+  padding: 0 8px;
+  background: var(--ui-bar);
+  color: #e8f3f1;
+  border: 1px solid #537e8b;
+  border-radius: 5px;
+  font-size: 14px;
+  color-scheme: dark;
+}
+/* Stacked duplicates in the deck editors (deck-stacks.js, 2026-11-14): one pip per copy (gold = in the Deck) above
+   ATK/DEF and a − top right. The deck editors' card-name rule (.draft-scroll .cardbtn span) is undone for both first. */
+.cardbtn.stacked :is(.stack-minus, .stack-pips) {
+  position: absolute;
+  z-index: 4;
+  min-height: 0;
+  max-width: none;
+  padding: 0;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: unset;
+  overflow: visible;
+  font-family: Arial, sans-serif;
+  font-weight: 700;
+  box-shadow: 0 1px 4px #000b;
+  pointer-events: none;
+}
+.cardbtn.stacked .stack-minus {
+  display: grid;
+  place-items: center;
+  top: 3px;
+  right: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #0b1a22ee;
+  color: #ffffff;
+  border: 1px solid var(--ui-accent);
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.cardbtn.stacked .stack-minus:hover {
+  background: #1d3b47;
+}
+.cardbtn.stacked .stack-pips {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 26px;
+  padding: 3px 5px;
+  border-radius: 999px;
+  background: #0b1a22e6;
+}
+/* Discord Dec 1: Collection-pane pips are all "off", and v0.2.51 made the off ring transparent, so the copy count vanished. */
+.stack-pips i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid #e8fbff;
+  display: block;
+  flex: none;
+}
+.stack-pips i.on {
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+}
+.stack-pips b {
+  font-size: 9px;
+  color: #ffffff;
+}
+/* Discord Dec 19 #12 (user's pick): from 6 copies a stack shows one dot with the count in it ("4/9"; deck-stacks.js STACK_PIP_MAX). */
+.cardbtn.stacked .stack-pips.counted {
+  padding: 2px;
+}
+.stack-pips i.stack-count {
+  width: auto;
+  min-width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stack-pips i.stack-count.on {
+  color: #06121a;
+}
+/* Open all (2026-11-14): the button under OPEN PACK when more packs wait, and the one-grid summary of every remaining
+   pack. Static: no flips, foil or loops, so a big batch costs only its (lazy) images. */
+.pack-stage:has(> .pack-open-all) {
+  align-content: center;
+  row-gap: 14px;
+}
+.pack-open-all {
+  position: relative;
+  z-index: 1;
+  min-width: min(240px, 70vw);
+  padding: 9px 22px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #1a1c36cc;
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.opening .pack-open-all {
+  display: none;
+}
+.pack-stage.pack-summary {
+  display: block;
+  place-items: initial;
+  padding: 10px 14px 16px;
+}
+.pack-summary-group + .pack-summary-group {
+  margin-top: 14px;
+}
+.pack-summary-group h3 {
+  margin: 0 0 7px;
+  color: var(--ui-accent);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.pack-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+  gap: 10px;
+}
+.pack-summary-card {
+  position: relative;
+  min-width: 0;
+  padding: 4px;
+  border: 1px solid #6d719a;
+  border-radius: 4px;
+  background: #101725;
+  color: white;
+  text-align: center;
+}
+.pack-summary-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 59/86;
+  object-fit: contain;
+  background: #0a0f19;
+}
+.pack-summary-card span {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pack-summary-card.rare {
+  border: 2px solid transparent;
+  background: linear-gradient(140deg, #59422c, #131326);
+}
+.pack-summary-card.super-rare {
+  border: 2px solid #d6c4f4;
+  background: linear-gradient(140deg, #443755, #171528);
+}
+.pack-summary-card.ultra {
+  border: 2px solid #a5f5ff;
+  background: linear-gradient(135deg, #362462, #143747);
+  box-shadow: 0 0 10px #af65ff88;
+}
+.pack-summary-rarity {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  z-index: 2;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: #ffe497;
+  color: #271805;
+  font-size: 9px;
+  pointer-events: none;
+}
+.super-rare > .pack-summary-rarity {
+  background: linear-gradient(90deg, #f2eaff, #c9aff1, #f7efff);
+  color: #291c37;
+}
+.ultra > .pack-summary-rarity {
+  background: linear-gradient(110deg, #b8feff, #d7adff, #a5f5ff);
+  color: #231139;
+}
+@media (max-width: 600px) {
+  .pack-summary-grid {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 7px;
+  }
+  .pack-stage.pack-summary {
+    padding: 8px 10px 14px;
+  }
+}
+/* Previous / Next at the foot of the card window, and the card's art full screen (card-nav.js, 2026-11-14). */
+#modal > .card-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 0 0;
+  border-top: 1px solid #7798a233;
+}
+/* In a window that scrolls (a pack's card list) the bar stays at the window's foot over the list. */
+#modal:not(.card-inspect-modal):not(:has(> .relic-card)) > .card-nav {
+  bottom: -20px;
+  margin-bottom: -20px;
+  padding-bottom: 20px;
+  background: inherit;
+}
+#modal > .card-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 112px;
+  min-height: 40px;
+  padding: 6px 14px;
+}
+#modal > .card-nav button > span[aria-hidden] {
+  font-size: 1.4em;
+  line-height: 1;
+}
+#modal > .card-nav button:disabled {
+  visibility: hidden;
+}
+#modal > .card-nav .card-nav-count {
+  font-size: 13px;
+  color: #a9b8c0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#modal .inspect > img.card-art-zoom {
+  cursor: zoom-in;
+}
+#modal .card-art-full {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000eb;
+  cursor: zoom-out;
+}
+#modal .card-art-full img {
+  width: auto;
+  height: min(calc(100dvh - 24px), calc((100vw - 24px) * 1.458));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  object-fit: contain;
+  border-radius: 1.5%;
+  -webkit-user-drag: none;
+}
+/* Sideways swipes step cards; never let the browser take them as Back / Forward. */
+#modal:has(> .card-nav) {
+  touch-action: pan-y pinch-zoom;
+}
+/* Favourite star on an opponent's guaranteed pack (Discord, Nov 15). */
+.pack-fav-mark {
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 0 6px rgba(var(--ui-accent-rgb), 0.4);
+}
+/* Deck card ATK / DEF scales with its own card (user, Nov 15): the card is a size container and the label is 15% of its
+   width (the widest label, "8888 / 8888", is about 5.5em even in the monospace Pixel Art look, so it fills ~83%), so it stays on one line at every card size
+   and screen without per-screen rules. Capped at 26px on very large cards. */
+.deck-card-stats {
+  white-space: nowrap !important;
+}
+/* Next boss preview (Kzulu, Nov 15): the run progress strip opens it (run-progress.js). */
+.run-strip.has-boss-preview {
+  cursor: pointer;
+}
+.run-strip.has-boss-preview:hover,
+.run-strip.has-boss-preview:focus-visible {
+  outline: 1px solid rgba(var(--ui-accent-rgb), 0.53);
+  outline-offset: -1px;
+}
+.boss-preview {
+  display: grid;
+  gap: 10px;
+  max-width: 440px;
+}
+.boss-preview-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #0a1620 center/cover;
+  box-shadow: inset 0 0 0 200px #0a1620a8;
+}
+.boss-preview-hero img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  flex: none;
+  filter: drop-shadow(0 2px 4px #000c);
+}
+.boss-preview-hero small {
+  color: #ffffff;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 3px #000;
+}
+.boss-preview-hero h3 {
+  margin: 2px 0 0;
+  font-size: 18px;
+  text-shadow: 0 1px 4px #000;
+}
+.boss-preview-curses {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.boss-preview-curses li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.boss-preview-curses img {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.boss-preview-curses p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #c8d6da;
+}
+.boss-preview > .muted {
+  margin: 0;
+}
+.boss-preview + .boss-preview {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid transparent;
+}
+/* Pack tear animation (the pack ripping open). */
+.run-end-final p {
+  font-size: 14px;
+  color: #ffd76e;
+}

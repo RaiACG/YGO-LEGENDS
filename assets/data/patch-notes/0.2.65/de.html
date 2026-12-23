@@ -1,0 +1,244 @@
+<style>@font-face{font-family:Bebas;src:url('assets/fonts/BebasNeue-Regular.ttf')}
+.patch-notes-sheet.pn0_2_65,.patch-notes-sheet.pn0_2_65 *{box-sizing:border-box}
+.patch-notes-sheet.pn0_2_65{width:1400px;margin-bottom:40px;color:#eef3f0;font-family:Arial,sans-serif;background:linear-gradient(#061419d9,#061419f2 300px,#061419),url('assets/character-select-background.png') top/cover;padding:44px 48px 48px}
+.patch-notes-sheet.pn0_2_65 h1{font:400 104px/0.95 Bebas;margin:0;letter-spacing:2px;color:#f3d78e}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-kick{font:400 34px Bebas;letter-spacing:5px;color:#8fd8d2}
+.patch-notes-sheet.pn0_2_65 h2{font:400 38px Bebas;letter-spacing:3px;color:#f3d78e;margin:0 0 14px;border-bottom:2px solid #b5824a;padding-bottom:4px}
+.patch-notes-sheet.pn0_2_65 section{margin-top:30px}
+.patch-notes-sheet.pn0_2_65 b{color:#ffe7a8;font-weight:700}
+.patch-notes-sheet.pn0_2_65 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.patch-notes-sheet.pn0_2_65 li{display:flex;align-items:flex-start;gap:12px;font-size:18px;line-height:1.3}
+.patch-notes-sheet.pn0_2_65 li>span:first-child{font-size:22px;width:30px;text-align:center;flex:none}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big{position:relative;background:#10232d;border:1px solid #b5824a;border-radius:12px;padding:20px 22px;overflow:hidden}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big .pn0_2_65-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.14}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big>*{position:relative}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big h3{font:400 50px Bebas;letter-spacing:2px;margin:0;color:#fff}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big em{font:400 22px Bebas;letter-spacing:2px;color:#8fd8d2;font-style:normal}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big p.pn0_2_65-lead{font-size:20px;margin:4px 0 0;line-height:1.3}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-small li{font-size:17px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-ways{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-way{display:flex;gap:14px;align-items:flex-start;background:#0b1a22cc;border:1px solid #b5824a77;border-radius:10px;padding:12px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-way img,.patch-notes-sheet.pn0_2_65 .pn0_2_65-way .pn0_2_65-art{width:110px;height:110px;object-fit:cover;border-radius:8px;border:2px solid #b5824a;flex:none}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-way .pn0_2_65-art{background-size:136% auto;background-position:50% 27%;background-repeat:no-repeat;background-color:#0b1a22}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-way .pn0_2_65-sprite{object-fit:contain;background:radial-gradient(#2a3f4c,#0b1a22)}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-way p{margin:0;font-size:16px;line-height:1.32}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-way p b:first-child{font-size:21px;display:block;margin-bottom:4px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-way p i{color:#8fd8d2;font-style:normal}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-relics .pn0_2_65-way p{font-size:15px;line-height:1.3}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-packs .pn0_2_65-way p{font-size:16.5px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-marks{display:inline-flex;gap:8px;vertical-align:middle;margin:0 4px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 Arial,sans-serif;background:#07171acc;border:2px solid #9fb4ba;color:#9fb4ba}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mark.pn0_2_65-yes{background:#3a2a07ee;border-color:#ffd76a;color:#ffd76a;box-shadow:0 0 12px #ffd76a88}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mark.pn0_2_65-no{background:#3a0b0bee;border-color:#ff6b6b;color:#ff8a8a}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-gear{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#0d2028;border:2px solid #ffe3af;vertical-align:middle;margin:0 4px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-chip{display:inline-block;font:700 15px/1 Arial,sans-serif;padding:4px 8px;border-radius:12px;background:#2a1406;border:1px solid #ffb24a;color:#ffd38a;vertical-align:middle}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-fixhi{background:#2a1416;border-color:#d0675e}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:12px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bal h4{font:400 26px Bebas;letter-spacing:2px;margin:0 0 8px;color:#8fd8d2}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bal ul{gap:6px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bal li{font-size:17px;gap:8px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bal li>span:first-child{font-size:16px;width:auto;color:#8fd8d2}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-trade{display:inline-block;font:700 16px/1 Arial,sans-serif;padding:7px 12px;border-radius:6px;background:linear-gradient(#ffd86e,#f0a23a);border:1px solid #fff0b8;color:#2a1600;box-shadow:0 0 10px #ffb84a66;vertical-align:middle}
+.patch-notes-sheet.pn0_2_65 h1,.patch-notes-sheet.pn0_2_65 h2{color:#bcdff6}
+.patch-notes-sheet.pn0_2_65 h2{border-bottom-color:#bcdff633}
+.patch-notes-sheet.pn0_2_65 b{color:#fff}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-gold{color:#efca79}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big,.patch-notes-sheet.pn0_2_65 .pn0_2_65-way,.patch-notes-sheet.pn0_2_65 .pn0_2_65-way img,.patch-notes-sheet.pn0_2_65 .pn0_2_65-way .pn0_2_65-art{border-color:transparent}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big{background:#0a1e27b3}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bul li{display:block;background:#ffffff0d;border-radius:10px;padding:9px 13px;font-size:16.5px;line-height:1.35}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-two{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:10px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-two .pn0_2_65-bul{margin:0}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-url{font:400 30px Bebas;letter-spacing:1.5px;color:#bcdff6;margin-top:14px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-lead{font-size:17px;color:#dfe9ec;margin:8px 0 0;line-height:1.35}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-tiles div{background:#ffffff0d;border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.35;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-tiles div b:first-child{display:block;font:400 26px/1.05 Bebas;letter-spacing:1.3px;color:#bcdff6;margin-bottom:5px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-duel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-duel div{display:flex;gap:12px;align-items:flex-start;background:#ffffff0d;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.33;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-duel img{width:78px;height:78px;object-fit:cover;object-position:50% 15%;border-radius:10px;flex:none;background:#0b1a22}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-duel b.pn0_2_65-n{display:block;font:400 24px/1.05 Bebas;letter-spacing:1.2px;color:#bcdff6;margin-bottom:3px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-rel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-rel div{display:flex;gap:12px;align-items:center;background:#ffffff0d;border-radius:12px;padding:10px 13px;font-size:15.5px;line-height:1.35;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-rel img{width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 4px 8px #000c);flex:none}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-rel b.pn0_2_65-n{display:block;font:400 25px/1.05 Bebas;letter-spacing:1.2px;color:#bcdff6;margin-bottom:3px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-rel .pn0_2_65-wide{grid-column:1/-1}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-art{display:grid;grid-template-columns:repeat(11,1fr);gap:8px;margin-top:12px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-art img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 6px 10px #000c)}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm{background:#0b2419c7!important;box-shadow:inset 0 0 0 1px #6fe3a033}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm em{color:#7ee8a8}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm h3{color:#c9f7dc}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm b{color:#a8f0c6}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm .pn0_2_65-bul li{background:#6fe3a014;color:#e4f7ec}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm .pn0_2_65-url{color:#7ee8a8}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin-top:12px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp div{position:relative;padding:0!important;overflow:hidden;aspect-ratio:1}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp div img{width:100%;height:100%;margin:0!important;border-radius:10px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp div span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;background:linear-gradient(#0000,#000d 55%);border-radius:0 0 10px 10px;line-height:1}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp div span b{display:block;font:400 15px/1.05 Bebas;letter-spacing:.8px;color:#fff}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp div span i{font:400 12.5px Bebas;letter-spacing:.8px;color:#bcdff6;font-style:normal}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp div{background:#ffffff0d;border-radius:12px;padding:9px 11px;font-size:14px;line-height:1.3;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp i.pn0_2_65-ph{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:10px;background:#0b1a22;margin-bottom:8px;font:400 72px Bebas;color:#bcdff644;font-style:normal}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:10px;background:#0b1a22;margin-bottom:8px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp b.pn0_2_65-n{display:block;font:400 22px/1.05 Bebas;letter-spacing:1.2px;color:#bcdff6}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opp .pn0_2_65-t{display:inline-block;font:400 17px Bebas;letter-spacing:1.2px;color:#06121a;background:#bcdff6;border-radius:6px;padding:1px 7px;margin:3px 0 6px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-art{grid-template-columns:repeat(12,1fr)}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-ex{margin-top:8px;font-size:14.5px;color:#cfdde3;background:#00000033;border-radius:8px;padding:8px 11px;line-height:1.45}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-look{margin-top:10px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-side{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:center;margin:0}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-side .pn0_2_65-bul{margin:0}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-look img{width:100%;border-radius:10px;border:2px solid #bcdff6;box-shadow:0 10px 28px #000a}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-look p{font-size:16px;line-height:1.55;margin:0;color:#e6eff3}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-opph{margin-top:16px}
+.patch-notes-sheet.pn0_2_65 section{margin-top:18px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big{padding:14px 20px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-big h3{font-size:42px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-tiles{margin-top:8px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bul{gap:6px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-bul li{padding:7px 12px;font-size:16px}
+.patch-notes-sheet.pn0_2_65 h1{font-size:88px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-strip img{width:100%;display:block;margin-top:10px;border:0;box-shadow:none}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-ex{margin:8px 0 0}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-hero{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:center;margin-top:10px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-hero .pn0_2_65-shot{width:100%;border-radius:10px;border:2px solid #bcdff6;box-shadow:0 10px 28px #000a}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-hero .pn0_2_65-tiles{margin-top:0}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-three-t{grid-template-columns:repeat(3,1fr)}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-withimg{display:grid;gap:16px;align-items:center;margin-top:10px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-withimg .pn0_2_65-tiles{margin-top:0}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-wi-tall{grid-template-columns:minmax(0,1fr) 230px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-wi-wide{grid-template-columns:minmax(0,1fr) 440px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-withimg .pn0_2_65-shot{width:100%;border-radius:10px;border:2px solid #bcdff6;box-shadow:0 10px 28px #000a}
+.patch-notes-sheet.pn0_2_65 section.pn0_2_65-big.pn0_2_65-sb{background:linear-gradient(100deg,#1c0507f5 0%,#2a080ce6 45%,#4a0d14b8 100%),url('assets/menu/83241722.jpg') center 40%/cover!important;border-color:transparent;box-shadow:inset 0 0 0 1px #ff3b4f40}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-sb em{color:#ff9d9d}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-sb h3{color:#ffe6e6!important;text-shadow:0 0 18px #ff3b4f}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-sb b{color:#ffe6e6}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-sb .pn0_2_65-tiles div{background:#14050799}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-sb .pn0_2_65-tiles div b:first-child{color:#ffe6e6}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm .pn0_2_65-tiles div{background:#6fe3a014}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-mm .pn0_2_65-tiles div b:first-child{color:#a8f0c6}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-cols3{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-cols3 .pn0_2_65-small li{font-size:16px}
+.patch-notes-sheet.pn0_2_65 .pn0_2_65-two-t{grid-template-columns:1fr 1fr}</style><div class="patch-notes-sheet pn0_2_65"><div class="pn0_2_65-kick">YGO Rogue Duelist</div><h1>Update 0.2.65</h1>
+
+
+
+<section class="pn0_2_65-big"><em>Duelle</em><h3>Weniger Klicks</h3>
+<div class="pn0_2_65-tiles pn0_2_65-three-t">
+<div><b>Tribut per Ziehen</b>Ziehe eine Tributbeschwörung auf <b>dein eigenes Monster</b>, um es als Tribut anzubieten.</div>
+<div><b>Doppeltippen</b>Eine Karte mit <b>einem Effekt</b> wird per schnellem Doppeltippen aktiviert.</div>
+<div><b>Doppelklick bestätigt</b>Doppelklicke eine Duellauswahl, statt das Häkchen zu drücken.</div>
+<div><b>Doppelklick zum Spielen</b>Beschwören, Setzen oder Angreifen mit einem Doppelklick. <b>Einstellungen &gt; Gameplay</b>.</div>
+<div><b>Schneller Neustart</b>Halte <b>R</b> oder drücke es 3-mal, um einen Run jederzeit neu zu starten.</div>
+<div><b>Warum ausgegraut?</b>Ein ausgegrautes Aktivieren nennt den <b>Fluch oder das Relikt</b>, das es blockieren könnte.</div>
+</div></section>
+
+<section class="pn0_2_65-big"><em>Deckbau</em><h3>Jede Karte finden</h3>
+<div class="pn0_2_65-withimg pn0_2_65-wi-tall"><div class="pn0_2_65-tiles pn0_2_65-two-t">
+<div><b>Kartensuche</b>Drücke <b>K</b>: jede Karte, ob in deinem Besitz oder nicht, und die Booster, die sie enthalten.</div>
+<div><b>Fundort</b>In <b>jedem Kartenfenster</b>.</div>
+<div><b>Markierungen je Ausrüstung</b>Sterne und Markierungen getrennt für jede <b>Ausrüstung</b>.</div>
+<div><b>Filter zurücksetzen</b>Rechtsklick auf einen Filter setzt <b>nur diesen</b> zurück, oder nutze <b>Filter zurücksetzen</b>.</div>
+<div><b>Klügere Textlinks</b>„FINSTERNIS-Hexer der Stufe 4 oder niedriger“ filtert nach <b>jedem Teil</b>.</div>
+<div><b>Echte Zugraten</b>Shop-Booster nutzen die Zugraten der <b>echten Sets</b>.</div>
+</div><img class="pn0_2_65-shot" src="assets/patch-notes/0.2.65/card-lookup.webp" alt=""></div></section>
+
+<section class="pn0_2_65-big"><em>Sammlung</em><h3>Glanzkarten</h3>
+<div class="pn0_2_65-hero" style="grid-template-columns:150px minmax(0,1fr)"><img class="pn0_2_65-shot" src="assets/patch-notes/0.2.65/shiny-card.webp" alt="">
+<div class="pn0_2_65-tiles" style="grid-template-columns:1fr">
+<div><b>Glanzkarten</b>Nach jedem Solo-Duell wird mit einer Chance von <b>1 zu 100</b> eine Karte deines Decks dauerhaft zur <b>Glanzkarte</b>. Sie bleibt es für alle weiteren Runs.</div>
+<div><b>Glanz im Tag</b>Die Glanzkarten deines Teamkameraden glänzen auch auf <b>deiner Seite</b> des Spielfelds.</div>
+</div></div></section>
+
+<section class="pn0_2_65-big"><em>Online</em><h3>Draft &amp; Tag</h3>
+<div class="pn0_2_65-withimg pn0_2_65-wi-wide"><div class="pn0_2_65-tiles pn0_2_65-two-t">
+<div><b>Host-Fenster</b>Turnierregeln: <b>Deckzeit</b>, <b>Spielzuglimit</b> und <b>Wiederverbindungszeit</b>.</div>
+<div><b>Relikt-Fusion</b>Relikte <b>fusionieren im Draft</b>, wenn du alle Teile draftest, wie in Solo-Runs.</div>
+<div><b>Karten ansehen</b>Dein <b>ganzer Draft-Pool</b> beim Auswählen, mit Filtern.</div>
+<div><b>Booster-Inhalt</b>Klicke in der Draft-Charakterwahl auf einen Startbooster, um <b>seine Karten zu sehen</b>.</div>
+<div><b>Stufenfarben</b>Draft-Porträts zeigen deinen geschafften <b>Schwierigkeitsgrad</b>, LV6 in Regenbogen.</div>
+<div><b>Tag am Handy</b>Tausch passt auf <b>Handys im Querformat</b>; ein 4. Exemplar wird beim Tippen abgelehnt.</div>
+</div><img class="pn0_2_65-shot" src="assets/patch-notes/0.2.65/tag-trade.webp" alt=""></div></section>
+
+<section class="pn0_2_65-big pn0_2_65-mm"><em>Mods</em><h3>Mod Maker &amp; Mods</h3>
+<div class="pn0_2_65-tiles pn0_2_65-three-t">
+<div><b>Ein Lua-Skript</b>Wandelt die Blöcke einer Karte auf einmal in Lua um; <b>Auf offiziellen Effekt zurücksetzen</b> macht Änderungen rückgängig.</div>
+<div><b>Schutz-Blöcke</b>Einmal pro Spielzug kann diese Karte <b>nicht zerstört werden</b>, weder durch Kampf noch durch Karteneffekte.</div>
+<div><b>Mehr Auswahl</b>Wähle aus dem <b>Deck</b> und wähle <b>„bis zu“</b> N Karten.</div>
+<div><b>Neue Untertypen</b>Erstelle Monster-Untertypen wie <b>Toon</b> oder <b>Spirit</b>.</div>
+<div><b>Abhängigkeiten</b>Mods können Karten aus <b>anderen Mods</b> nutzen.</div>
+<div><b>Alle Mods entfernen</b>Baut das Spiel neu auf, auch wenn ein Mod <b>defekt</b> ist.</div>
+</div>
+<div class="pn0_2_65-url">mod-maker.ygo-rogue.pages.dev</div></section>
+
+<section class="pn0_2_65-big"><em>Neue Grafiken</em><h3>Relikt-Art &amp; Hüllen von Nori &amp; Deds</h3>
+<div class="pn0_2_65-strip pn0_2_65-look"><img src="assets/patch-notes/0.2.65/relic-art.webp" alt=""></div>
+<p class="pn0_2_65-ex"><b>11 Relikte</b> haben neue Bilder, darunter Zähigkeit der Schwachen, Photosynthese, Schicksalsziehung, Gaias Bollwerk und ein neues Skorpion-Emblem.</p>
+<div class="pn0_2_65-strip pn0_2_65-look"><img src="assets/patch-notes/0.2.65/sleeves.webp" alt=""></div>
+<p class="pn0_2_65-ex">Neue Hüllen von Deds: drei <b>Schweigsamer-Magier</b>-Hüllen (Runs mit Yugi Muto gewinnen), <b>Amazonische Tigerdame</b>, <b>Amazonische Schwertkämpferin</b>, <b>Amazonische Paladinin</b> und <b>Feuerprinzessin</b>.</p></section>
+<section class="pn0_2_65-big pn0_2_65-sb"><em>Shadow Betting</em><h3>Shadow Betting 1.15</h3>
+<div class="pn0_2_65-tiles pn0_2_65-three-t">
+<div><b>Neustart-Fix</b>Neustart öffnet den <b>Talentbaum</b> vor dem neuen Run, damit dort gekaufte „Start mit“-Upgrades gelten.</div>
+<div><b>Flüssigere Abzeichen</b>Die Regenbogen-Abzeichen in der Charakterwahl <b>kosten weniger</b> auf schwachen Handys.</div>
+<div><b>Spiel 0.2.65</b>Duelle nutzen die neue Spielversion: <b>60 CPU-Fixes</b>, echte Zugraten und die Kartenregel-Fixes.</div>
+</div></section>
+<div style="height:18px"></div>
+
+<section class="pn0_2_65-cols pn0_2_65-cols3">
+<div><h2>Shop &amp; Runs</h2><ul class="pn0_2_65-small">
+<li><span>👛</span><span><b>Bodenloser Beutel</b> gibt nach jedem Bosskampf auch bis zu <b>3 Schattenrelikt-Auswahlen</b>.</span></li>
+<li><span>🔁</span><span>Jedes <b>Aktualisieren</b> im Shop erhöht bis zum nächsten Duell die Chance auf Zauber/Fallen-Entfernung als Einzelkarte.</span></li>
+<li><span>📦</span><span>Shop-Booster tendieren leicht zu deinem <b>Deck</b> und der gewählten Kategorie.</span></li>
+<li><span>🪙</span><span>Einen Gegner aufzudecken kostet <b>10 Münzen</b> statt 15.</span></li>
+<li><span>♾️</span><span>Der <b>Endlosmodus</b> öffnet den Deck-Editor, dann den Shop.</span></li>
+<li><span>🔎</span><span>Bei Alles vorbereitet und Glücksbeute kannst du eine <b>Karte lesen</b>, bevor du sie wählst.</span></li>
+</ul><h2 class="pn0_2_65-opph">Gegner &amp; Booster</h2><ul class="pn0_2_65-small">
+<li><span>🙈</span><span><b>Augenbinde</b>, ein neuer Boss-Fluch: Die Monster des Gegners erscheinen <b>verdeckt</b>, bis sie angreifen oder einen Effekt aktivieren.</span></li>
+<li><span>🗿</span><span><b>Orichalcos-Soldat</b> (Tier-3) bekommt <b>Letzter Spielzug</b> zurück.</span></li>
+<li><span>🧱</span><span>Stall-Decks haben etwas <b>Zauber/Fallen-Entfernung</b>.</span></li>
+<li><span>📦</span><span>Booster-Änderungen für <b>Ishizu</b>, <b>Mako</b>, <b>Duke Devlin</b> und Power of the Guardian.</span></li>
+<li><span>🗣️</span><span><b>51 Boss-</b> und <b>18 Beschwörungs</b>-Sprachzeilen.</span></li>
+</ul></div>
+<div><h2>Design &amp; Einstellungen</h2><ul class="pn0_2_65-small">
+<li><span>✨</span><span>Ein helleres weiß-gelbes <b>Leuchten</b> auf allem, was du aktivieren kannst.</span></li>
+<li><span>🃏</span><span>Mehr als 4 Signaturkarten erscheinen in <b>zwei Reihen</b>.</span></li>
+<li><span>📜</span><span>96 Relikttexte folgen dem echten <b>Kartentext</b>-Stil.</span></li>
+<li><span>🖼️</span><span>Das Booster-Fenster zeigt Typen und Eigenschaften als <b>Symbole</b>.</span></li>
+<li><span>🎵</span><span>Das Duellprotokoll nennt den <b>Song</b>; Kopfgelder erscheinen als <b>Banner</b>.</span></li>
+<li><span>🖥️</span><span>Zwei Bildschirme sind anfangs aus (<b>Einstellungen &gt; Anzeige</b>). Anzeige-Einstellungen gelten pro <b>Gerät</b>.</span></li>
+<li><span>💾</span><span>Windows-App: Spieldaten weg von C: verschieben; Installationen brauchen etwa <b>halb so viel Platz</b>.</span></li>
+<li><span>⚡</span><span>Flüssigerer Deck-Editor, Duelleffekte und Booster-Öffnen auf <b>schwachen Handys</b>.</span></li>
+</ul></div>
+<div><h2>Fixes</h2><ul class="pn0_2_65-small">
+<li><span>☁️</span><span>Ein frischer Spielstand ersetzt nie einen <b>größeren Cloud-Spielstand</b>; die Server haben doppelt so viel Tageskapazität.</span></li>
+<li><span>🌀</span><span><b>Reines Chaos</b> friert ein gewonnenes Duell nicht mehr ein.</span></li>
+<li><span>🎲</span><span>Zufallskarten: keine <b>unmöglichen Effekte</b>, und Werte passen zu dem, was sie tun.</span></li>
+<li><span>👻</span><span><b>Ruf der Gejagten</b> zeigt das Monster, das es wiederbelebt hat.</span></li>
+<li><span>🗂️</span><span>Stapel im Deck-Editor <b>bleiben an ihrem Platz</b>; Im-Deck-Filter aktualisieren sofort.</span></li>
+<li><span>🧭</span><span>Klarere Tasten <b>DECK BEARBEITEN</b>, <b>Shop</b> und <b>HAUPTMENÜ</b> auf breiten Bildschirmen.</span></li>
+<li><span>📄</span><span><b>Papier &amp; Tinte</b>: Booster-Chancen, Suche, Speicherplätze und Duellprotokoll sind lesbar.</span></li>
+<li><span>⚖️</span><span>Unsterbliche Legion, Ojamagie, Himmlischer Hof und Jin-Trio wirken <b>wie beschrieben</b>.</span></li>
+<li><span>🛠️</span><span><b>39 kleinere Fixes</b>, auf Discord versprochen.</span></li>
+</ul></div>
+</section>
+
+<div style="height:18px"></div>
+<section class="pn0_2_65-cols"><div><h2>Kartenregeln</h2><ul class="pn0_2_65-small">
+<li><span>🐉</span><span><b>Segen der befleckten Göttin</b> wird für Fusionen aus zwei Exemplaren eines Monsters angeboten, etwa Doppelköpfiger Donnerdrache.</span></li>
+<li><span>🚫</span><span>Eine ausgegraute Angriffstaste nennt die Karte, die sie blockieren könnte (Plündernder Hauptmann, Tausendäugiges Opfer, Goraschildkröte).</span></li>
+<li><span>⏱️</span><span><b>Manchmal anketten</b> überspringt keine optionalen Standby-Phase-Effekte mehr, und eine gesetzte Reise ins Verderben fragt in ihrer Phase.</span></li>
+<li><span>🧊</span><span>Kein Einfrieren mehr, wenn zwei <b>Doppel-Zauber</b> aufeinandertreffen.</span></li>
+<li><span>🪦</span><span><b>Grabhüter</b> mischt Monster ins Deck zurück; mit <b>Grimoire der Gier</b> abgelegte Karten nutzen ihre Friedhof-Effekte.</span></li>
+<li><span>🛡️</span><span><b>Gate Guardian-F</b> akzeptiert Ersatz-Fusionsmaterial, wie sein Text erlaubt.</span></li>
+<li><span>↩️</span><span>Fusionsrelikte, die aus Deck, Friedhof oder Spielfeld beschwören, lassen sich bei der Materialwahl <b>abbrechen</b>.</span></li>
+<li><span>🎯</span><span><b>BP</b> bleibt im Zug des Gegners nicht mehr leuchten; das Chat-Symbol <b>schließt</b> einen offenen Chat.</span></li>
+</ul></div><div><h2>Klügere CPU</h2><ul class="pn0_2_65-small">
+<li><span>👁️</span><span>Beschwört Monster <b>offen</b>, wenn ihr Effekt es braucht, und spielt <b>Jinzo</b>, bevor sie gesetzte Karten angreift.</span></li>
+<li><span>🧱</span><span>Greift <b>Großschild-Wache</b> zuerst mit dem schwächsten Monster an und lässt tödliche Angriffe auf Schädelzoma oder Reflektor-Lump.</span></li>
+<li><span>🚨</span><span>Hält Dimensionsfusion, Ruf der Gejagten, Raigeki-Brecher und Feindkontrolle als <b>Notfallantworten</b> zurück.</span></li>
+<li><span>🎴</span><span>Eine Antwort pro Angriff statt gestapelter Fallen; <b>Sakuretsu-Rüstung</b> wartet auf den Angriff, der gewinnen würde.</span></li>
+<li><span>🧠</span><span>Klüger mit Spiegelwand, Kartenzerstörung, Kreaturentausch, Schrumpfen, Stämmeinfizierender Virus, Austausch und Reißender Tribut.</span></li>
+<li><span>⚔️</span><span>Keine endlosen Angriffe mehr auf Monster, die verdeckt zurückkehren, und kein Eintauschen ihres <b>letzten Monsters</b>.</span></li>
+<li><span>🤖</span><span>Insgesamt rund <b>60 Fixes</b> aus euren <b>Verhaltensmeldungen</b>.</span></li>
+</ul></div></section></div>

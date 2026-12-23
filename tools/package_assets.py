@@ -14,14 +14,19 @@ Encoded images are cached in temp/build/packaged-assets, keyed by the source byt
 Used by tools/build_android.py (APK) and tools/build_pwa.py (webapp) through packaged_files().
 """
 
-from pathlib import Path
+import base64
+import hashlib
+import io
+import json
+import os
+import re
 from concurrent.futures import ProcessPoolExecutor
-import base64, hashlib, io, json, os, re
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CACHE = ROOT / 'temp/build/packaged-assets'
-VERSION = 'webp-1'  # bump to re-encode every image
-IMAGE_TYPES = {'.jpg', '.jpeg', '.png', '.gif'}
+CACHE = ROOT / "temp/build/packaged-assets"
+VERSION = "webp-1"  # bump to re-encode every image
+IMAGE_TYPES = {".jpg", ".jpeg", ".png", ".gif"}
 # Replace an image only when WebP is at least 10% smaller; PNGs up to 128 px on their longer side stay lossless.
 MIN_SAVING = 0.10
 LOSSLESS_MAX = 128
@@ -32,15 +37,17 @@ OTHER_QUALITY = 82
 WEBP_METHOD = 4
 # Frame length (ms) for a GIF frame that does not give one.
 DEFAULT_FRAME_MS = 100
-CARD_ID = re.compile(r'(?<![A-Za-z0-9_.])c?(\d{4,9})(?![0-9])')  # also matches c12345.lua
+CARD_ID = re.compile(
+    r"(?<![A-Za-z0-9_.])c?(\d{4,9})(?![0-9])"
+)  # also matches c12345.lua
 # CARD_*/TOKEN_* names scripts use for card ids, and their definitions in card_counter_constants.lua.
-CARD_NAME = re.compile(r'\b(?:CARD|TOKEN)_\w+')
-CARD_CONSTANT = re.compile(r'^\s*((?:CARD|TOKEN)_\w+)\s*=\s*(\d+)', re.M)
+CARD_NAME = re.compile(r"\b(?:CARD|TOKEN)_\w+")
+CARD_CONSTANT = re.compile(r"^\s*((?:CARD|TOKEN)_\w+)\s*=\s*(\d+)", re.M)
 
 
 def _quality(relative):
     """WebP quality: 85 for card pictures, 82 for everything else."""
-    return CARD_QUALITY if relative.parts[:2] == ('assets', 'cards') else OTHER_QUALITY
+    return CARD_QUALITY if relative.parts[:2] == ("assets", "cards") else OTHER_QUALITY
 
 
 def _encode_image(data, suffix, quality):
@@ -48,44 +55,58 @@ def _encode_image(data, suffix, quality):
     from PIL import Image
 
     with Image.open(io.BytesIO(data)) as image:
-        frames = getattr(image, 'n_frames', 1)
+        frames = getattr(image, "n_frames", 1)
         out = io.BytesIO()
-        if suffix == '.gif' and frames > 1:
+        if suffix == ".gif" and frames > 1:
             durations, images = [], []
             for i in range(frames):
                 image.seek(i)
-                durations.append(image.info.get('duration', DEFAULT_FRAME_MS))
-                images.append(image.convert('RGBA'))
+                durations.append(image.info.get("duration", DEFAULT_FRAME_MS))
+                images.append(image.convert("RGBA"))
             images[0].save(
                 out,
-                'WEBP',
+                "WEBP",
                 save_all=True,
                 append_images=images[1:],
                 duration=durations,
-                loop=image.info.get('loop', 0),
+                loop=image.info.get("loop", 0),
                 quality=quality,
                 method=WEBP_METHOD,
             )
             return out.getvalue()
         image.load()
-        alpha = image.mode in ('RGBA', 'LA') or (image.mode == 'P' and 'transparency' in image.info)
-        lossless = suffix == '.png' and (max(image.size) <= LOSSLESS_MAX or image.mode == 'P')
-        image.convert('RGBA' if alpha else 'RGB').save(
-            out, 'WEBP', quality=100 if lossless else quality, lossless=lossless, method=WEBP_METHOD
+        alpha = image.mode in ("RGBA", "LA") or (
+            image.mode == "P" and "transparency" in image.info
+        )
+        lossless = suffix == ".png" and (
+            max(image.size) <= LOSSLESS_MAX or image.mode == "P"
+        )
+        image.convert("RGBA" if alpha else "RGB").save(
+            out,
+            "WEBP",
+            quality=100 if lossless else quality,
+            lossless=lossless,
+            method=WEBP_METHOD,
         )
         return out.getvalue()
 
 
 def _encode_svg(data, quality):
     """SVGs that only wrap embedded PNG/JPEG images get those images re-encoded as WebP."""
-    text = data.decode('utf8')
+    text = data.decode("utf8")
 
     def swap(match):
         raw = base64.b64decode(match.group(2))
-        webp = _encode_image(raw, '.' + match.group(1).replace('jpeg', 'jpg'), quality)
-        return 'data:image/webp;base64,' + base64.b64encode(webp).decode() if len(webp) < len(raw) else match.group(0)
+        webp = _encode_image(raw, "." + match.group(1).replace("jpeg", "jpg"), quality)
+        return (
+            "data:image/webp;base64," + base64.b64encode(webp).decode()
+            if len(webp) < len(raw)
+            else match.group(0)
+        )
 
-    return re.sub(r'data:image/(png|jpeg|jpg);base64,([A-Za-z0-9+/=\s]+)', swap, text).encode('utf8')
+    return re.sub(
+        r"data:image/(png|jpeg|jpg);base64,([A-Za-z0-9+/=\s]+)", swap, text
+    ).encode("utf8")
 
 
 def _cached(job):
@@ -95,38 +116,54 @@ def _cached(job):
     data = Path(source).read_bytes()
     suffix = Path(relative).suffix.lower()
     quality = _quality(Path(relative))
-    key = hashlib.sha256(data + f'|{VERSION}|{suffix}|{quality}'.encode()).hexdigest()
+    key = hashlib.sha256(data + f"|{VERSION}|{suffix}|{quality}".encode()).hexdigest()
     cached = CACHE / key
     if cached.exists():
         result = cached.read_bytes()
     else:
         try:
-            result = _encode_svg(data, quality) if suffix == '.svg' else _encode_image(data, suffix, quality)
+            result = (
+                _encode_svg(data, quality)
+                if suffix == ".svg"
+                else _encode_image(data, suffix, quality)
+            )
         except Exception:
-            result = b''
+            result = b""
         CACHE.mkdir(parents=True, exist_ok=True)
-        tmp = cached.with_name(f'{key}.{os.getpid()}.tmp')
+        tmp = cached.with_name(f"{key}.{os.getpid()}.tmp")
         tmp.write_bytes(result)
         os.replace(tmp, cached)
-    return relative, (result if result and len(result) <= len(data) * (1 - MIN_SAVING) else None)
+    return relative, (
+        result if result and len(result) <= len(data) * (1 - MIN_SAVING) else None
+    )
 
 
 def shrinkable(relative):
     """Whether a file is an image worth re-encoding: images under assets/ or textures/, and relic SVGs."""
     relative = Path(relative)
-    if relative.parts[0] not in ('assets', 'textures'):
+    if relative.parts[0] not in ("assets", "textures"):
         return False
     suffix = relative.suffix.lower()
-    return suffix in IMAGE_TYPES or (suffix == '.svg' and relative.parts[:2] == ('assets', 'relics'))
+    return suffix in IMAGE_TYPES or (
+        suffix == ".svg" and relative.parts[:2] == ("assets", "relics")
+    )
 
 
 def shrink_images(files, workers=None):
     """files: [(source path, relative path)]. Returns {relative posix path: WebP bytes} for files worth replacing."""
-    jobs = [(str(source), relative.as_posix()) for source, relative in files if shrinkable(relative)]
+    jobs = [
+        (str(source), relative.as_posix())
+        for source, relative in files
+        if shrinkable(relative)
+    ]
     if not jobs:
         return {}
     with ProcessPoolExecutor(workers or max(1, (os.cpu_count() or 2) - 1)) as pool:
-        return {relative: data for relative, data in pool.map(_cached, jobs, chunksize=16) if data}
+        return {
+            relative: data
+            for relative, data in pool.map(_cached, jobs, chunksize=16)
+            if data
+        }
 
 
 def _numbers(text):
@@ -136,7 +173,32 @@ def _numbers(text):
 
 def _named_cards(scripts):
     """Card IDs that scripts use by name, such as TOKEN_ENGINE, so no number appears in the script itself."""
-    return {name: int(code) for name, code in CARD_CONSTANT.findall(scripts.get('card_counter_constants.lua', ''))}
+    return {
+        name: int(code)
+        for name, code in CARD_CONSTANT.findall(
+            scripts.get("card_counter_constants.lua", "")
+        )
+    }
+
+
+def client_code(web, kinds=(".js",)):
+    """The client's own files: at the root, in public/ and, for the modules, in every folder of src/."""
+    web = Path(web)
+    found = [
+        p
+        for files in (
+            web.glob("*"),
+            (web / "public").glob("*"),
+            (web / "src").rglob("*"),
+        )
+        for p in files
+        if p.suffix in kinds and p.is_file()
+    ]
+    if ".js" in kinds and not any((web / "src") in p.parents for p in found):
+        raise RuntimeError(
+            f"No client modules in {web / 'src'}: what they name would be left out of the build."
+        )
+    return found
 
 
 def duel_card_ids(web, engine_data, scripts):
@@ -144,14 +206,14 @@ def duel_card_ids(web, engine_data, scripts):
     web = Path(web)
     seeds = set()
     for path in [
-        web / 'content.json',
-        web / 'campaign-files.json',
-        *web.glob('*.js'),
-        *(ROOT / 'data/decks').glob('*.ydk'),
-        *(ROOT / 'multiplayer/cloudflare').glob('*.json'),
+        web / "public" / "content.json",
+        web / "public" / "campaign-files.json",
+        *client_code(web),
+        *(ROOT / "assets/data/decks").glob("*.ydk"),
+        *(ROOT / "multiplayer/cloudflare").glob("*.json"),
     ]:
         if path.is_file():
-            seeds |= _numbers(path.read_text(encoding='utf8', errors='ignore'))
+            seeds |= _numbers(path.read_text(encoding="utf8", errors="ignore"))
     known = {int(card_key) for card_key in engine_data}
     named = _named_cards(scripts)
     keep, queue = set(), [card_id for card_id in seeds if card_id in known]
@@ -161,20 +223,26 @@ def duel_card_ids(web, engine_data, scripts):
             continue
         keep.add(code)
         row = engine_data.get(str(code)) or {}
-        found = {int(row['alias'])} if row.get('alias') else set()
-        script = scripts.get(f'c{code}.lua', '')
-        found |= _numbers(script) | {named[name] for name in CARD_NAME.findall(script) if name in named}
-        queue.extend(card_id for card_id in found if card_id in known and card_id not in keep)
+        found = {int(row["alias"])} if row.get("alias") else set()
+        script = scripts.get(f"c{code}.lua", "")
+        found |= _numbers(script) | {
+            named[name] for name in CARD_NAME.findall(script) if name in named
+        }
+        queue.extend(
+            card_id for card_id in found if card_id in known and card_id not in keep
+        )
     return keep
 
 
 def pruned_engine_files(web):
     """Return (scripts, engine_data, kept card IDs) restricted to cards a duel can reach."""
     web = Path(web)
-    scripts = json.loads((web / 'scripts.json').read_text(encoding='utf8'))
-    engine_data = json.loads((web / 'engine-data.json').read_text(encoding='utf8'))
+    scripts = json.loads((web / "public" / "scripts.json").read_text(encoding="utf8"))
+    engine_data = json.loads(
+        (web / "public" / "engine-data.json").read_text(encoding="utf8")
+    )
     keep = duel_card_ids(web, engine_data, scripts)
-    card_script = re.compile(r'c(\d+)\.lua')
+    card_script = re.compile(r"c(\d+)\.lua")
     pruned_scripts = {
         name: text
         for name, text in scripts.items()
@@ -186,69 +254,81 @@ def pruned_engine_files(web):
 
 # The cards pruned_engine_files leaves out, for mods (Discord, Dec 11: a mod's Elemental HERO cards added from EDOPro
 # by the Mod Maker had no effects in the released game; the Maker counts on the game shipping EDOPro's official script
-# for every card, which only the full android/web/scripts.json does). Their scripts and duel data go in EXTRA_BUCKETS
+# for every card, which only the full android/web/public/scripts.json does). Their scripts and duel data go in EXTRA_BUCKETS
 # files under EXTRA_DIR, by card ID % EXTRA_BUCKETS, plus index.json listing the IDs. Only mod-loader.js reads them,
 # and only for the cards active mods add, so a game without mods loads nothing more.
-EXTRA_DIR = 'edopro-cards'
+EXTRA_DIR = "edopro-cards"
 EXTRA_BUCKETS = 64
 
 
 def extra_engine_files(web, keep=None):
     """{relative path: bytes} of the left-out cards' scripts and data (see EXTRA_DIR)."""
     web = Path(web)
-    scripts = json.loads((web / 'scripts.json').read_text(encoding='utf8'))
-    engine_data = json.loads((web / 'engine-data.json').read_text(encoding='utf8'))
+    scripts = json.loads((web / "public" / "scripts.json").read_text(encoding="utf8"))
+    engine_data = json.loads(
+        (web / "public" / "engine-data.json").read_text(encoding="utf8")
+    )
     if keep is None:
         keep = duel_card_ids(web, engine_data, scripts)
     buckets = [dict(s={}, d={}) for _ in range(EXTRA_BUCKETS)]
     ids = set()
-    card_script = re.compile(r'c(\d+)\.lua')
+    card_script = re.compile(r"c(\d+)\.lua")
     for name, text in scripts.items():
         match = card_script.fullmatch(name)
         if match and int(match.group(1)) not in keep:
             ids.add(int(match.group(1)))
-            buckets[int(match.group(1)) % EXTRA_BUCKETS]['s'][name] = text
+            buckets[int(match.group(1)) % EXTRA_BUCKETS]["s"][name] = text
     for code, row in engine_data.items():
         if int(code) not in keep:
             ids.add(int(code))
-            buckets[int(code) % EXTRA_BUCKETS]['d'][code] = row
+            buckets[int(code) % EXTRA_BUCKETS]["d"][code] = row
     files = {
-        f'{EXTRA_DIR}/index.json': json.dumps(
-            dict(buckets=EXTRA_BUCKETS, ids=sorted(ids)), separators=(',', ':')
+        f"{EXTRA_DIR}/index.json": json.dumps(
+            dict(buckets=EXTRA_BUCKETS, ids=sorted(ids)), separators=(",", ":")
         ).encode()
     }
     for i, bucket in enumerate(buckets):
-        files[f'{EXTRA_DIR}/{i}.json'] = json.dumps(bucket, ensure_ascii=False, separators=(',', ':')).encode('utf8')
+        files[f"{EXTRA_DIR}/{i}.json"] = json.dumps(
+            bucket, ensure_ascii=False, separators=(",", ":")
+        ).encode("utf8")
     return files
 
 
 def unused_textures(web):
     """EDOPro textures no client page, script or stylesheet mentions by file name."""
     web = Path(web)
-    sources = ''.join(
-        path.read_text(encoding='utf8', errors='ignore')
-        for path in [*web.glob('*.js'), *web.glob('*.css'), *web.glob('*.html')]
-        if path.name not in ('scripts.json', 'engine-data.json')
+    sources = "".join(
+        path.read_text(encoding="utf8", errors="ignore")
+        for path in client_code(web, (".js", ".css", ".html"))
     )
+    # Paths in the app: public/ ships at its root.
     return {
-        path.relative_to(web).as_posix()
-        for path in (web / 'textures').glob('*')
-        if path.is_file() and path.suffix.lower() != '.txt' and path.name not in sources
+        path.relative_to(web / "public").as_posix()
+        for path in (web / "public" / "textures").glob("*")
+        if path.is_file() and path.suffix.lower() != ".txt" and path.name not in sources
     }  # keep credit notices
 
 
 def packaged_files(web, files):
     """Apply every packaging reduction. files: [(source, relative)] from mobile_bundle.web_files.
-    Returns [(relative, source path or bytes)] in the original order, minus dropped files."""
+    Returns [(relative, source path or bytes)] in the original order, minus dropped files.
+    """
     web = Path(web)
     drop = unused_textures(web)
-    files = [(source, relative) for source, relative in files if relative.as_posix() not in drop]
+    files = [
+        (source, relative)
+        for source, relative in files
+        if relative.as_posix() not in drop
+    ]
     images = shrink_images(files)
     scripts, engine_data, keep = pruned_engine_files(web)
     replaced = {
-        'scripts.json': json.dumps(scripts, ensure_ascii=False).encode('utf8'),
-        'engine-data.json': json.dumps(engine_data, ensure_ascii=False).encode('utf8'),
+        "scripts.json": json.dumps(scripts, ensure_ascii=False).encode("utf8"),
+        "engine-data.json": json.dumps(engine_data, ensure_ascii=False).encode("utf8"),
         **images,
     }
     extra = [(Path(name), data) for name, data in extra_engine_files(web, keep).items()]
-    return [(relative, replaced.get(relative.as_posix(), source)) for source, relative in files] + extra
+    return [
+        (relative, replaced.get(relative.as_posix(), source))
+        for source, relative in files
+    ] + extra

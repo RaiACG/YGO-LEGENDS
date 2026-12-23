@@ -1,0 +1,762 @@
+/* Difficulty before the save slot (user 2026-11-24): Normal is the main choice; Easy is small and quiet, on the left. */
+/* New-run dialog (user, 2026-12-07): small Easy mode button with its warning underneath, an "or" divider, then the
+   challenge level beside a big "Start a normal run". */
+/* Discord 2026-12-08 (Thronior): on a phone the dialog's padding left less room than 86vw, so "Start a normal run"
+   ran past the dialog's right edge. The choice now stays inside the dialog, and on narrow screens the button wraps. */
+.difficulty-choice {
+  display: grid;
+  gap: 14px;
+  width: min(520px, 86vw);
+  max-width: 100%;
+  min-width: 0;
+}
+@media (max-width: 520px) {
+  .difficulty-normal-row {
+    gap: 8px;
+  }
+  .difficulty-choice .difficulty-level {
+    padding: 10px 8px;
+  }
+  .difficulty-choice .difficulty-normal {
+    min-width: 0;
+    min-height: 96px;
+    padding: 10px 8px;
+    font-size: 1.05em;
+    overflow-wrap: break-word;
+  }
+}
+.difficulty-easy-row {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.difficulty-easy {
+  padding: 5px 16px;
+  background: #3f6d93;
+  color: #fff;
+  border: 0;
+  box-shadow: none;
+  font-weight: 700;
+  font-size: 0.85em;
+}
+.difficulty-easy:hover,
+.difficulty-easy:focus-visible {
+  background: #4c7ca4;
+}
+.difficulty-warn {
+  font-size: 0.66em;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #ffffffb8;
+  text-align: center;
+}
+.difficulty-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff90;
+  font-size: 0.75em;
+}
+.difficulty-or::before,
+.difficulty-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #ffffff30;
+}
+.difficulty-normal-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.difficulty-choice .difficulty-level {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: #ffffff14;
+  box-shadow: none;
+}
+.difficulty-choice .difficulty-level small {
+  color: #ffffffb0;
+  font-size: 0.75em;
+}
+.difficulty-choice .difficulty-normal {
+  min-height: 120px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ui-accent);
+  color: #10202e;
+  font-size: 1.25em;
+  font-weight: 800;
+  white-space: normal;
+}
+.difficulty-choice .difficulty-normal:hover,
+.difficulty-choice .difficulty-normal:focus-visible {
+  background: #d3eafa;
+}
+.difficulty-confirm {
+  margin: 0 0 14px;
+  max-width: 440px;
+  line-height: 1.45;
+}
+.difficulty-confirm-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+/* A once-per-Duel relic that already acted this Duel (user 2026-11-24). */
+.active-relic-strip button.used > .relic-artwork {
+  filter: grayscale(1) brightness(0.55);
+}
+.active-relic-strip button.used {
+  opacity: 0.75;
+}
+html.compatibility-mode .active-relic-strip button.used > .relic-artwork {
+  filter: none;
+  opacity: 0.45;
+}
+/* A relic the player can activate right now (user 2026-12-08; relic-usable.js): a static pastel-blue ring inside the
+   icon (the strip clips anything outside it) and a small "play" badge, so colour is not the only sign. One short pulse
+   when it turns on; none with Performance Mode, Compatibility Mode or Reduce Motion. No yellow. */
+.active-relic-strip button.usable::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 2px var(--ui-accent),
+    inset 0 0 6px 2px rgba(var(--ui-accent-rgb), 0.55);
+  pointer-events: none;
+  animation: relic-usable-on 0.7s ease-out 1;
+}
+@keyframes relic-usable-on {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+    box-shadow:
+      inset 0 0 0 2px var(--ui-accent),
+      inset 0 0 12px 6px rgba(var(--ui-accent-rgb), 0.95);
+  }
+}
+.active-relic-strip button > .relic-usable-badge {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 11px;
+  height: 11px;
+  border-radius: 0 5px 0 0;
+  background: var(--ui-accent);
+  pointer-events: none;
+}
+.active-relic-strip button > .relic-usable-badge::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 2.5px;
+  border-style: solid;
+  border-width: 3px 0 3px 5px;
+  border-color: transparent transparent transparent #0c1824;
+}
+html.performance-mode .active-relic-strip button.usable::after,
+html.compatibility-mode .active-relic-strip button.usable::after {
+  animation: none;
+}
+html.compatibility-mode .active-relic-strip button.usable::after {
+  box-shadow: inset 0 0 0 2px var(--ui-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .active-relic-strip button.usable::after {
+    animation: none;
+  }
+}
+/* CPU Stats (2026-11-24): opponents by tier, then one CPU's record against each duelist. */
+.cpu-stats-table th[scope="row"] img {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 6px;
+}
+.cpu-stats-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px;
+  font-weight: 700;
+}
+.cpu-stats-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 6px;
+}
+.cpu-stats-head img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 8px;
+}
+.cpu-stats-head h2 {
+  margin: 0;
+}
+.cpu-tier-tabs {
+  margin: 10px 0 2px;
+}
+/* Sandbox duels (sandbox-setup.js): the relic row in each seat's panel and the relic picker. Static styles only. */
+/* Free Duels' Tag Duel switch and Random button beside Exit / Deck editor (user, 2026-12-09), and the four seat tabs of a
+   Tag Duel in two rows. White and the theme's pastel blue only; one short transform on the knob, nothing animates idle. */
+.cpu-setup > header .sandbox-tag-toggle,
+.cpu-setup > header .sandbox-random {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.sandbox-switch {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 16px;
+  border-radius: 8px;
+  background: #1b2b33;
+  border: 1px solid #7f98a3;
+}
+.sandbox-switch::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #dfe9ee;
+  transition: transform 0.15s;
+}
+.sandbox-tag-toggle[aria-checked="true"] {
+  border-color: var(--ui-accent, #bcdff6);
+  color: #fff;
+}
+.sandbox-tag-toggle[aria-checked="true"] .sandbox-switch {
+  background: var(--ui-accent, #bcdff6);
+  border-color: var(--ui-accent, #bcdff6);
+}
+.sandbox-tag-toggle[aria-checked="true"] .sandbox-switch::after {
+  transform: translateX(14px);
+  background: #0b1820;
+}
+.sandbox-random svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sandbox-switch::after {
+    transition: none;
+  }
+}
+.cpu-side-tabs.cpu-side-tabs-four {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* Relics of a Free Duels seat: a button showing the chosen relic icons, which opens the relic picker dialog. */
+.sandbox-relics {
+  flex-shrink: 0;
+  text-align: center;
+  padding-top: 4px;
+}
+.sandbox-relics h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--ui-accent);
+  margin: 2px;
+}
+.sandbox-relic-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  padding: 4px 6px;
+}
+.sandbox-relic-icons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  min-height: 26px;
+}
+.sandbox-relic-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #0b1a20;
+  border: 1px solid #52727c;
+}
+.sandbox-relic-icon .relic-artwork {
+  object-fit: cover;
+}
+.sandbox-relic-icons em {
+  font-style: normal;
+  color: #9fb4ba;
+  font-size: 11px;
+}
+.sandbox-relic-icons b {
+  font-size: 11px;
+  color: #ffffff;
+}
+.sandbox-relic-button small {
+  font-size: 10px;
+  color: #b4c5cd;
+}
+/* Relic picker dialog: search and filter tools, a count, and the relic list (contain: content keeps the long list's
+   layout work inside it); aria-pressed marks the chosen relics. */
+dialog.sandbox-relic-picker {
+  width: min(760px, 96vw);
+}
+.sandbox-relic-tools {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.sandbox-relic-tools input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+}
+.sandbox-relic-tools [aria-pressed="true"] {
+  border-color: var(--ui-accent);
+  color: var(--ui-accent);
+}
+.sandbox-relic-count {
+  margin: 6px 0;
+  font-size: 12px;
+  color: #b4c5cd;
+}
+.sandbox-relic-hint {
+  margin: -4px 0 6px;
+  font-size: 11px;
+  color: #8fa5ad;
+}
+.sandbox-relic-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+  max-height: 62dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  contain: content;
+}
+.sandbox-relic {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 6px;
+  background: #18343f;
+  border: 1px solid #2f4f59;
+}
+.sandbox-relic[hidden] {
+  display: none;
+}
+.sandbox-relic[aria-pressed="true"] {
+  background: #3a3418;
+  border-color: var(--ui-accent);
+  box-shadow: inset 0 0 0 1px var(--ui-accent);
+}
+.sandbox-relic .relic-artwork {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.sandbox-relic span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.sandbox-relic strong {
+  font-size: 12px;
+}
+.sandbox-relic small {
+  font-size: 10.5px;
+  color: #b4c5cd;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sandbox-done {
+  display: grid;
+  gap: 8px;
+}
+/* The relic list gets more height in portrait, less on short landscape screens. */
+@media (orientation: portrait) {
+  .sandbox-relic-list {
+    grid-template-columns: 1fr;
+    max-height: 64dvh;
+  }
+}
+@media (max-height: 550px) {
+  .sandbox-relic-list {
+    max-height: 54dvh;
+  }
+  .sandbox-relic-icon {
+    width: 22px;
+    height: 22px;
+  }
+}
+/* CPU Stats layout C (2026-11-25): opponent list beside the picked opponent's record. Sandbox's .cpu-tier-tabs rule
+   (flex:1, 11px) is for its deck picker, not these tabs. */
+.cpu-stats .cpu-tier-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cpu-stats .cpu-tier-tabs button {
+  flex: 0 1 auto;
+  padding: 7px 12px;
+  font-size: 13px;
+}
+/* CPU deck list and details (list, sorts, pill, hero, facts, versus). */
+.cpu-split {
+  display: grid;
+  grid-template-columns: minmax(260px, 380px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin-top: 10px;
+}
+.cpu-list {
+  background: #0b1c25e6;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.cpu-list-tools {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-bottom: 1px solid #ffffff12;
+}
+.cpu-list-tools .stats-search {
+  margin: 0;
+  max-width: none;
+}
+.cpu-sorts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cpu-sorts button {
+  border-radius: 16px;
+  padding: 4px 11px;
+  font-size: 12px;
+  min-height: 0;
+}
+/* One opponent per row in the list (.on is the open one); the pill shows the win rate, coloured by the rate. */
+.cpu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 10px;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid #ffffff0d;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  min-height: 0;
+}
+.cpu-item:first-child {
+  border-top: 0;
+}
+.cpu-item:hover,
+.cpu-item:focus-visible {
+  background: #173a4699;
+}
+.cpu-item.on {
+  background: #225e89aa;
+  box-shadow: inset 3px 0 var(--ui-accent);
+}
+.cpu-item img {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 50%;
+  background: #1d3d47;
+  border: 1px solid #628994;
+}
+.cpu-item b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cpu-item small {
+  color: #b4c5cd;
+  white-space: nowrap;
+}
+.cpu-pill {
+  font-weight: 700;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #061018;
+  border: 1px solid;
+  min-width: 46px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* Detail of the picked opponent: portrait, name, facts and the versus rows (one bar per duelist, scaled to the
+   highest rate). */
+.cpu-detail {
+  position: sticky;
+  top: 0;
+  background: #122934e8;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 12px 16px;
+  min-width: 0;
+}
+.cpu-detail:empty {
+  display: none;
+}
+.cpu-detail .cpu-back {
+  display: none;
+  margin-bottom: 10px;
+}
+.cpu-detail-body {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 16px;
+}
+.cpu-hero {
+  text-align: center;
+}
+.cpu-hero-pic {
+  height: 190px;
+  border-radius: 12px;
+  background: linear-gradient(#416b73, #071d28);
+  overflow: hidden;
+  border: 2px solid #96a2a5;
+}
+.cpu-hero-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.cpu-hero h2 {
+  margin: 8px 0 2px;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 21px;
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+.cpu-hero strong {
+  display: block;
+  font-size: 34px;
+  line-height: 1.1;
+}
+.cpu-hero > small {
+  display: block;
+  color: #b4c5cd;
+}
+.cpu-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.cpu-facts div {
+  background: #0b1c25;
+  border-radius: 7px;
+  padding: 6px 2px;
+}
+.cpu-facts b {
+  display: block;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.cpu-facts span {
+  font-size: 10px;
+  color: #b4c5cd;
+}
+.cpu-vs h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--ui-accent);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.cpu-vs-row {
+  display: grid;
+  grid-template-columns: minmax(0, 160px) minmax(40px, 1fr) 44px auto;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.cpu-vs-who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.cpu-vs-who span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cpu-vs-who img {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  background: #1d3d47;
+}
+.cpu-vs-track {
+  height: 12px;
+  background: #ffffff14;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.cpu-vs-track i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+}
+.cpu-vs-row b {
+  text-align: right;
+}
+.cpu-vs-row small {
+  color: #b4c5cd;
+  text-align: right;
+  white-space: nowrap;
+}
+/* Narrow screens: list or detail, one at a time (.cpu-open shows the detail, with a Back button). */
+@media (max-width: 759px) {
+  .cpu-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cpu-split.cpu-open .cpu-list,
+  .cpu-split:not(.cpu-open) .cpu-detail {
+    display: none;
+  }
+  .cpu-detail {
+    position: static;
+  }
+  .cpu-detail .cpu-back {
+    display: inline-flex;
+  }
+  .cpu-detail-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cpu-hero-pic {
+    height: 150px;
+    max-width: 150px;
+    margin: auto;
+  }
+}
+/* Character Stats layout F (2026-11-25): shares the CPU Stats list + detail; adds the Challenge Level chart. */
+.char-levels {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  height: 140px;
+  padding: 0 2px;
+  border-bottom: 1px solid #ffffff22;
+}
+.char-level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 3px;
+  min-width: 0;
+}
+.char-level b {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.char-level i {
+  width: 100%;
+  border-radius: 5px 5px 0 0;
+}
+.char-level-labels {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+  text-align: center;
+  font-size: 11px;
+  color: #b4c5cd;
+  margin: 4px 0 14px;
+}
+.char-level-labels > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.char-level-labels small {
+  font-size: 10px;
+  color: #8aa6ae;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.char-all-cpu {
+  margin-top: 6px;
+  font-size: 12px;
+  padding: 5px 12px;
+}
+@media (max-width: 759px) {
+  .char-levels {
+    gap: 4px;
+    height: 110px;
+  }
+  .char-level-labels {
+    gap: 4px;
+    font-size: 10px;
+  }
+  .char-level b {
+    font-size: 10px;
+  }
+}
+.char-level-note {
+  margin: -4px 0 6px;
+  font-size: 11px;
+  color: #8aa6ae;
+}
+/* Phones: name, % and count on one line, the bar full width under them (names were cut off beside a tiny bar). */
+@media (max-width: 759px) {
+  .cpu-vs-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    row-gap: 4px;
+    margin-bottom: 10px;
+  }
+  .cpu-vs-track {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}

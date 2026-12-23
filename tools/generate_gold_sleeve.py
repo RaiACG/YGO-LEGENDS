@@ -5,6 +5,7 @@ Usage: python tools/generate_gold_sleeve.py   -> assets/ and android/web/assets/
 """
 
 from pathlib import Path
+
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,7 +35,7 @@ def colour(t):
 
 def render():
     """The sleeve picture: each pixel coloured by its place along the diagonal."""
-    image = Image.new('RGB', (W, H))
+    image = Image.new("RGB", (W, H))
     pixels = image.load()
     span = W + H
     for y in range(H):
@@ -43,9 +44,9 @@ def render():
     return image
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     im = render()
-    for base in ('assets', 'android/web/assets'):
-        out = ROOT / base / 'sleeves/cards/solid-gold.jpg'
-        im.save(out, 'JPEG', quality=92)
-        print('wrote', out)
+    for base in ("assets", "android/web/public/assets"):
+        out = ROOT / base / "sleeves/cards/solid-gold.jpg"
+        im.save(out, "JPEG", quality=92)
+        print("wrote", out)

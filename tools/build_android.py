@@ -8,42 +8,47 @@ data, pictures, language bundles, patch notes, the Draft and collector catalogs 
 releases/YGO-Rogue-Android.apk (or ANDROID_APK_OUTPUT) and lists the Workers that need a deploy first.
 """
 
+import hashlib
+import json
+import os
+import shutil
+import sqlite3
+import subprocess
+import sys
+import time
+import zipfile
 from pathlib import Path
-import sys, json, shutil, zipfile, subprocess, hashlib, time, os, sqlite3
-from PIL import Image
-from mobile_bundle import web_files
+
 import safe_write
+from mobile_bundle import web_files
+from PIL import Image
 
 safe_write.install()
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-# Temporary files of the build tools stay inside the repository (TMP/TEMP point here).
-BUILD_TEMP = ROOT / 'temp/build'
-BUILD_TEMP.mkdir(parents=True, exist_ok=True)
-os.environ['TMP'] = os.environ['TEMP'] = str(BUILD_TEMP)
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
 
-import campaign as game, content, approved_relics
+game_path.install()
+# Temporary files of the build tools stay inside the repository (TMP/TEMP point here).
+BUILD_TEMP = ROOT / "temp/build"
+BUILD_TEMP.mkdir(parents=True, exist_ok=True)
+os.environ["TMP"] = os.environ["TEMP"] = str(BUILD_TEMP)
+
+import approved_relics
+import campaign as game
+import content
 
 # A = the Android project, WEB = the web client it ships, BUILD = compiler output, DEP = the bundled JDK, SDK and Pyodide.
-A = ROOT / 'android'
-WEB = A / 'web'
-BUILD = A / 'build'
-DEP = ROOT / 'dependencies/android'
+A = ROOT / "android"
+WEB = A / "web"
+# Static and generated files the client fetches by path (Vite's publicDir): they ship at the app's root.
+PUBLIC = WEB / "public"
+BUILD = A / "build"
+DEP = ROOT / "dependencies/android"
 SLEEVE_HEIGHT = 307  # shipped card sleeve height (sync below)
-LEVEL_MASK = 255  # the low byte of the engine's level field is the Level
-TYPE_FIELD = 0x80000  # EDOPro TYPE_FIELD bit: Field Spells get a cropped background picture
-SUMMON_PREFIX_LENGTH = 7  # len('summon-') in assets/sfx/summon-<card id>.mp3
-PRE_ERRATA_HEAD = 200  # characters at the top of a script searched for its "(Pre-Errata)" mark
-# Largest size a shipped picture is drawn at (sync below); bigger sources are scaled down.
-CARD_ART_WIDTH = 288
-CARD_ART_HEIGHT = 420
-ICON_SIZE = 512  # variant relic icons and the meerkat (on an exact canvas of this size)
-PACK_WIDTH = 300
-PACK_HEIGHT = 600
-ART_WIDTH = 1280  # any other picture
-ART_HEIGHT = 900
-PICTURE_QUALITY = 85  # JPEG quality of shipped pictures
-FIELD_QUALITY = 88  # JPEG quality of the Field Spell backgrounds
+
+
 # A zip local file header is 30 bytes before the name; the alignment extra field (id 0xD935) adds 6 bytes of its own.
 ZIP_LOCAL_HEADER = 30
 ALIGNMENT_EXTRA_ID = 0xD935
@@ -68,132 +73,86 @@ def sync():
     from generate_art_crops import generate
 
     generate()
-    WEB.mkdir(exist_ok=True)
-    (WEB / 'replay-version.js').write_text(
-        'export const replayVersion=' + json.dumps((ROOT / 'VERSION').read_text().strip()) + ';\n', encoding='utf8'
+    GENERATED = WEB / "src/generated"
+    GENERATED.mkdir(parents=True, exist_ok=True)
+    (GENERATED / "replay-version.js").write_text(
+        "export const replayVersion="
+        + json.dumps((ROOT / "VERSION").read_text().strip())
+        + ";\n",
+        encoding="utf8",
     )
-    champion_ids = json.loads((ROOT / 'data/champion-ultra.json').read_text(encoding='utf8'))['cards']
-    (WEB / 'champion-cards.js').write_text(
-        'export const championCards=' + json.dumps(champion_ids) + ';\n', encoding='utf8'
+    champion_ids = json.loads(
+        (ROOT / "assets/data/champion-ultra.json").read_text(encoding="utf8")
+    )["cards"]
+    (GENERATED / "champion-cards.js").write_text(
+        "export const championCards=" + json.dumps(champion_ids) + ";\n",
+        encoding="utf8",
+    )
+    # The stylesheets, from android/web/styles (SCSS).
+    node = ROOT / "runtime/ai/node.exe"
+    subprocess.run(
+        [str(node) if node.exists() else "node", str(ROOT / "tools/build_styles.mjs")],
+        check=True,
+        cwd=ROOT,
     )
     system_strings = {}
-    for line in (ROOT / 'runtime/config/strings.conf').read_text(encoding='utf-8-sig').splitlines():
-        if line.startswith('!system '):
+    for line in (
+        (ROOT / "runtime/config/strings.conf")
+        .read_text(encoding="utf-8-sig")
+        .splitlines()
+    ):
+        if line.startswith("!system "):
             parts = line.split(maxsplit=2)
-            system_strings[parts[1]] = parts[2] if len(parts) > 2 else ''
+            system_strings[parts[1]] = parts[2] if len(parts) > 2 else ""
     # Option and question texts of randomized cards (randomizer.lua R.Text), shown and translated like system strings.
     system_strings.update(
         {
-            key: text
-            for key, text in json.loads(
-                (ROOT / 'data/randomizer/prompt-strings.json').read_text(encoding='utf8')
+            k: v
+            for k, v in json.loads(
+                (ROOT / "assets/data/randomizer/prompt-strings.json").read_text(
+                    encoding="utf8"
+                )
             ).items()
-            if not key.startswith('_')
+            if not k.startswith("_")
         }
     )
-    (WEB / 'system-strings.js').write_text(
-        'export const systemStrings=' + json.dumps(system_strings, ensure_ascii=False) + ';\n', encoding='utf8'
+    (GENERATED / "system-strings.js").write_text(
+        "export const systemStrings="
+        + json.dumps(system_strings, ensure_ascii=False)
+        + ";\n",
+        encoding="utf8",
     )
-    shared = [
-        'debug_codes.py',
-        'feedback_update.py',
-        'campaign_catalog.py',
-        'character_variants.py',
-        'variant_relics.py',
-        'archetype_relics.py',
-        'pack_odds.py',
-        'fallen_collectors.py',
-        'collector.py',
-        'approved_relics.py',
-        'relic_fusions.py',
-        'approved_relic_effects.py',
-        'choice_relics.py',
-        'payment.py',
-        'cursed_relics.py',
-        'artifact_effects.py',
-        'artifact_text.py',
-        'artifact_expansion.py',
-        'tag_campaign.py',
-        'draft_relics.py',
-        'secret_challenge.py',
-        'deck_view.py',
-        'character_progression.py',
-        'challenge_levels.py',
-        'loss_reason.py',
-        'campaign.py',
-        'campaign_expansion.py',
-        'content.py',
-        'storage.py',
-        'shop_rewards.py',
-        'unlocks.py',
-        'passives.py',
-        'duel_rewards.py',
-        'achievement_model.py',
-        'encounters.py',
-        'endless.py',
-        'deck_files.py',
-    ]
-    shared.extend(
-        [
-            'randomizer.py',
-            'random_cards.py',
-            'reward_slots.py',
-            'boss_selection.py',
-            'boss_preview.py',
-            'progress_sync.py',
-            'golden_cards.py',
-            'relic_affinity.py',
-            'card_rarity.py',
-            'custom_cards.py',
-            'pack_merges.py',
-            'sleeve_progress.py',
-            'easy_mode.py',
-            'sandbox.py',
-            'deck_slots.py',
-            'mod_hooks.py',
-            'mod_relic_blocks.py',
-            'mod_weights.py',
-        ]
-    )
-    shared.append('mod_randomizer.py')  # randomizer.json mods (randomizer.py and random_cards.py import it), 2026-12-09
-    # Discord Dec 9 review: content.py imports relics_dec9 (bfbfadf9); without it the web build stops at "Could not start".
-    shared.append('relics_dec9.py')
-    shared.append('relics_dec9b.py')  # content.py imports it too: the second batch of the user's Dec 9 relic picks
-    shared.append('relics_dec10.py')  # relic_fusions imports it: the user's Dec 10 fused relic picks
-    shared += [
-        'relics_dec10_a.py',
-        'relics_dec10_b.py',
-        'relics_dec10_c.py',
-    ]  # relics_dec10.PARTS: duel scripts of the Dec 11 picks
-    shared.extend(
-        ['mod_events.py', 'mod_feats.py']
-    )  # mod events, rewards, moments, options, boss curses and duel feats (2026-12-09)
-    shared.extend(
-        ['mod_deck_rules.py', 'mod_unlocks.py', 'mod_shop.py']
-    )  # mod deck rules, unlocks tied to achievements, pack/relic shop fields (2026-12-09)
-    shared.extend(['mod_modes.py'])  # modes.json: Easy / Endless tuning and new modes (2026-12-09)
-    shared.append('mod_shop_items.py')  # shop.json: mods' shop items, price changes and shop hooks (2026-12-10)
-    # campaign-files.json: file path -> text of every Python module and data file the campaign needs, written into
-    # Pyodide's file system at start (a module missing from `shared` breaks the web/APK start with an ImportError).
-    files = {name: (ROOT / name).read_text(encoding='utf8') for name in shared}
-    files['mobile_backend.py'] = (A / 'mobile_backend.py').read_text(encoding='utf8')
+    # Every module in game/ ships, in its folder: the page writes them under /game/game/, and mobile.js puts that folder
+    # on sys.path and runs game_path.install() for the folders in it.
+    files = {
+        "game/" + p.relative_to(ROOT / "game").as_posix(): p.read_text(encoding="utf8")
+        for p in sorted((ROOT / "game").rglob("*.py"))
+        if "__pycache__" not in p.parts
+    }
     # data/cards.json is not read by the game: campaign_expansion loads the pool from data/era-cards.json.
-    for path in (ROOT / 'data').glob('*.json'):
-        if path.name != 'cards.json':
-            files['data/' + path.name] = path.read_text(encoding='utf8')
-    for path in (ROOT / 'data/decks').glob('*'):
-        files['data/decks/' + path.name] = path.read_text(encoding='utf8')
-    (WEB / 'campaign-files.json').write_text(json.dumps(files, ensure_ascii=False), encoding='utf8')
+    for p in (ROOT / "assets/data").glob("*.json"):
+        if p.name != "cards.json":
+            files["data/" + p.name] = p.read_text(encoding="utf8")
+    for p in (ROOT / "assets/data/decks").glob("*"):
+        files["data/decks/" + p.name] = p.read_text(encoding="utf8")
+    (PUBLIC / "campaign-files.json").write_text(
+        json.dumps(files, ensure_ascii=False), encoding="utf8"
+    )
     from cache_tokens import audit
 
     audit(game.CARDS)
-    tokens = json.loads((ROOT / 'data/tokens.json').read_text())
+    tokens = json.loads((ROOT / "assets/data/tokens.json").read_text())
     token_cards = []
-    with sqlite3.connect(ROOT / 'runtime/expansions/cards.cdb') as db:
+    # Card databases (tools/card_databases.py): EDOPro's BabelCDB submodule plus this game's rows make runtime/expansions.
+    import card_databases
+
+    card_databases.write()
+    with sqlite3.connect(ROOT / "runtime/expansions/cards.cdb") as db:
         for token in tokens:
-            cid = token['id']
+            cid = token["id"]
             row = db.execute(
-                'SELECT name,desc,type,level,atk,def,race,attribute FROM texts JOIN datas USING(id) WHERE id=?', (cid,)
+                "SELECT name,desc,type,level,atk,def,race,attribute FROM texts JOIN datas USING(id) WHERE id=?",
+                (cid,),
             ).fetchone()
             if row:
                 token_cards.append(
@@ -201,12 +160,12 @@ def sync():
                         id=cid,
                         name=row[0],
                         desc=row[1],
-                        type='Token',
-                        level=row[3] & LEVEL_MASK,
+                        type="Token",
+                        level=row[3] & 255,
                         atk=row[4],
                         defense=row[5],
-                        race='Token',
-                        attribute='',
+                        race="Token",
+                        attribute="",
                         data=dict(type=row[2]),
                         strings=[],
                     )
@@ -216,26 +175,37 @@ def sync():
     # A custom token with its own Type keeps it in the card window (the relics' Clone Token is a Machine, user Dec 12).
     token_cards += [
         dict(
-            id=t['id'],
-            name=t['name'],
-            desc=t['desc'],
-            type='Token',
-            level=t['level'],
-            atk=t['atk'],
-            defense=t['defense'],
-            race=t.get('race') or 'Token',
-            attribute=t.get('attribute', ''),
-            data=dict(type=t['data']['type']),
+            id=t["id"],
+            name=t["name"],
+            desc=t["desc"],
+            type="Token",
+            level=t["level"],
+            atk=t["atk"],
+            defense=t["defense"],
+            race=t.get("race") or "Token",
+            attribute=t.get("attribute", ""),
+            data=dict(type=t["data"]["type"]),
             strings=[],
         )
         for t in custom_cards.TOKENS
     ]
-    custom_relic_art = json.loads((ROOT / 'data/relic-custom-art.json').read_text(encoding='utf8'))
+    # What each relic does to monster stats, read from its Lua (relic_stats.py, user 2026-12-22): the deck builder counts relics
+    # its own table leaves out. A second or two here, so phones never read 400 relics' Lua.
+    import relic_stats
+
+    relic_stat_effects = relic_stats.builtin()
+    custom_relic_art = json.loads(
+        (ROOT / "assets/data/relic-custom-art.json").read_text(encoding="utf8")
+    )
     meta = dict(
-        tutorial=json.loads((ROOT / 'data/tutorial.json').read_text(encoding='utf8')),
+        tutorial=json.loads(
+            (ROOT / "assets/data/tutorial.json").read_text(encoding="utf8")
+        ),
         preconstructedDecks=[
-            {key: deck[key] for key in ('id', 'name', 'date', 'art', 'cards')}
-            for deck in json.loads((ROOT / 'data/preconstructed.json').read_text(encoding='utf8'))['decks']
+            {key: deck[key] for key in ("id", "name", "date", "art", "cards")}
+            for deck in json.loads(
+                (ROOT / "assets/data/preconstructed.json").read_text(encoding="utf8")
+            )["decks"]
         ],
         characters=content.CHARACTERS,
         playable=content.PLAYABLE_IDS,
@@ -247,10 +217,23 @@ def sync():
                 value,
                 art=custom_relic_art.get(key)
                 or next(
-                    (card['id'] for card in game.CARDS if card['name'].casefold() == str(value['art']).casefold()),
-                    game.BY_NAME['Pot of Greed']['id'],
+                    (
+                        c["id"]
+                        for c in game.CARDS
+                        if c["name"].casefold() == str(value["art"]).casefold()
+                    ),
+                    game.BY_NAME["Pot of Greed"]["id"],
                 ),
-                **({'parts': list(approved_relics.CURSED_PARTS[key])} if key in approved_relics.CURSED_PARTS else {}),
+                **(
+                    {"parts": list(approved_relics.CURSED_PARTS[key])}
+                    if key in approved_relics.CURSED_PARTS
+                    else {}
+                ),
+                **(
+                    {"stats": relic_stat_effects[key]}
+                    if key in relic_stat_effects
+                    else {}
+                ),
             )
             for key, value in content.ART_INFO.items()
         },
@@ -259,355 +242,413 @@ def sync():
         cards=game.CARDS,
         tokenCards=token_cards,
     )
-    from duel_rewards import RULES, VICTORY_ONLY, SECRET, SECRET_HINTS
+    from duel_rewards import RULES, SECRET, SECRET_HINTS, VICTORY_ONLY
 
     # Hidden coin feats (2026-11-20) stay out of every public list; the shop Coin scorecard shows the ones a player found.
-    meta['battleBonusLabels'] = [label for metric, _, label, _ in RULES if metric not in SECRET]
-    meta['secretCoinRules'] = [
+    meta["battleBonusLabels"] = [
+        label for metric, _, label, _ in RULES if metric not in SECRET
+    ]
+    meta["secretCoinRules"] = [
         dict(id=metric, label=label, coins=coins, hint=SECRET_HINTS[metric])
         for metric, _, label, coins in RULES
         if metric in SECRET
     ]
     import relic_fusions
 
-    meta['fusedRelics'] = sorted(relic_fusions.KEYS)
+    meta["fusedRelics"] = sorted(relic_fusions.KEYS)
     # Sandbox relic list (sandbox.py), worked out here: it builds a script per relic, seconds of Pyodide on a phone.
     import sandbox
 
-    meta['sandboxRelics'] = sandbox.relics()
+    meta["sandboxRelics"] = sandbox.relics()
     # Shown only once the player has fused that relic (user, 2026-11-05); undiscovered ones show "???".
-    meta['fusionMaterials'] = {
-        key: {
-            'pieces': list(pieces),
-            'needed': relic_fusions.NEEDED.get(key, len(pieces)),
-            **({'required': list(relic_fusions.REQUIRED[key])} if key in relic_fusions.REQUIRED else {}),
+    meta["fusionMaterials"] = {
+        k: {
+            "pieces": list(p),
+            "needed": relic_fusions.NEEDED.get(k, len(p)),
+            **(
+                {"required": list(relic_fusions.REQUIRED[k])}
+                if k in relic_fusions.REQUIRED
+                else {}
+            ),
         }
-        for key, pieces in sorted(relic_fusions.RECIPES.items())
+        for k, p in sorted(relic_fusions.RECIPES.items())
     }
-    meta['archetypes'] = json.loads((ROOT / 'data/archetypes.json').read_text(encoding='utf8'))['archetypes']
-    meta['battleCoinRules'] = [
-        dict(label=label, coins=coins, victoryOnly=metric in VICTORY_ONLY, metric=metric, threshold=threshold)
+    meta["archetypes"] = json.loads(
+        (ROOT / "assets/data/archetypes.json").read_text(encoding="utf8")
+    )["archetypes"]
+    meta["battleCoinRules"] = [
+        dict(
+            label=label,
+            coins=coins,
+            victoryOnly=metric in VICTORY_ONLY,
+            metric=metric,
+            threshold=threshold,
+        )
         for metric, threshold, label, coins in RULES
         if metric not in SECRET
     ]
-    meta['bossDeckNames'] = json.loads((ROOT / 'data/boss-deck-names.json').read_text(encoding='utf8'))['names']
-    # Card-art sleeves (android/web/sleeves.js); the unlock rules stay in sleeve_progress.py.
-    meta['cardSleeves'] = [
-        {k: s[k] for k in ('id', 'art', 'text', 'tier') if k in s}
-        for s in json.loads((ROOT / 'data/card-sleeves.json').read_text(encoding='utf8'))['sleeves']
+    meta["bossDeckNames"] = json.loads(
+        (ROOT / "assets/data/boss-deck-names.json").read_text(encoding="utf8")
+    )["names"]
+    # Card-art sleeves (android/web/src/cosmetics/sleeves.js); the unlock rules stay in sleeve_progress.py.
+    meta["cardSleeves"] = [
+        {k: s[k] for k in ("id", "art", "text", "tier") if k in s}
+        for s in json.loads(
+            (ROOT / "assets/data/card-sleeves.json").read_text(encoding="utf8")
+        )["sleeves"]
     ]
-    # Sleeve sorts (user, 2026-12-09, android/web/sleeve-sort.js): hue, card, design, unlock group and date per sleeve, worked
+    # Sleeve sorts (user, 2026-12-09, android/web/src/cosmetics/sleeve-sort.js): hue, card, design, unlock group and date per sleeve, worked
     # out here so phones never analyse pictures; only new or changed sleeve pictures are measured (tools/sleeve_sort_table.py).
     import sleeve_sort_table
 
-    meta['sleeveSort'] = sleeve_sort_table.table(content.CHARACTERS, content.PLAYABLE_IDS)
-    voices = ROOT / 'assets/sfx/boss'
-    meta['ultimateCollectors'] = sorted(content.UC_OPPONENTS)
+    meta["sleeveSort"] = sleeve_sort_table.table(
+        content.CHARACTERS, content.PLAYABLE_IDS
+    )
+    voices = ROOT / "assets/audio/sfx/boss"
+    meta["ultimateCollectors"] = sorted(content.UC_OPPONENTS)
     # CPU Stats tabs (user, 2026-12-08): who this game can meet in each tab's tier (campaign_expansion.py cpu_tier: 0 the
     # opening duel, 1-3 the run tiers, 4 any loop), so rows sent under the same numbers by another roster stay hidden.
-    meta['cpuTiers'] = {
-        '0': sorted(content.eligible_opponents(0)),
+    meta["cpuTiers"] = {
+        "0": sorted(content.eligible_opponents(0)),
         **{str(t): sorted(content.eligible_opponents(t * 3 - 2)) for t in (1, 2, 3)},
-        '4': sorted(content.eligible_opponents(3, loop=1)),
+        "4": sorted(content.eligible_opponents(3, loop=1)),
     }
     # boss-19.mp3 is not Duke Devlin (19): Duke joined after the names were recorded and that file says "Noah Kaiba"
     # (dev, Discord 2026-11-27), so Duke plays no name line and the Gallery leaves it out.
-    UNMAPPED_VOICES = {'boss-19.mp3'}
-    meta['bossVoices'] = (
+    UNMAPPED_VOICES = {"boss-19.mp3"}
+    meta["bossVoices"] = (
         sorted(
-            path.name
-            for path in voices.iterdir()
-            if path.suffix in ('.mp3', '.wav') and path.name not in UNMAPPED_VOICES
+            p.name
+            for p in voices.iterdir()
+            if p.suffix in (".mp3", ".wav") and p.name not in UNMAPPED_VOICES
         )
         if voices.exists()
         else []
     )
-    # Duel-loss taunts (android/web/juice.js defeatVoice), one picked at random with the original you-lose.wav.
-    lose = ROOT / 'assets/sfx/lose'
-    meta['loseVoices'] = (
-        sorted(path.name for path in lose.iterdir() if path.suffix in ('.mp3', '.wav')) if lose.exists() else []
+    # Duel-loss taunts (android/web/src/duel/juice.js defeatVoice), one picked at random with the original you-lose.wav.
+    lose = ROOT / "assets/audio/sfx/lose"
+    meta["loseVoices"] = (
+        sorted(p.name for p in lose.iterdir() if p.suffix in (".mp3", ".wav"))
+        if lose.exists()
+        else []
     )
     # Gallery > Audio (user, 2026-11-25) lists the shipped files only: the soundtrack's selected tracks and the
     # Legendary summon lines (renderGallery in android/web/mobile.js).
-    soundtrack = json.loads((ROOT / 'assets/music/soundtrack.json').read_text(encoding='utf8'))['tracks']
-    meta['soundtrack'] = [
-        dict(id=track, title=info.get('title', track), game=info.get('game', ''))
-        for track, info in soundtrack.items()
-        if (ROOT / 'assets/music' / f'{track}.m4a').exists()
+    soundtrack = json.loads(
+        (ROOT / "assets/audio/music/soundtrack.json").read_text(encoding="utf8")
+    )["tracks"]
+    meta["soundtrack"] = [
+        dict(id=k, title=v.get("title", k), game=v.get("game", ""))
+        for k, v in soundtrack.items()
+        if (ROOT / "assets/audio/music" / f"{k}.m4a").exists()
     ]
-    meta['summonVoices'] = sorted(
-        int(path.stem[SUMMON_PREFIX_LENGTH:])
-        for path in (ROOT / 'assets/sfx').glob('summon-*.mp3')
-        if path.stem[SUMMON_PREFIX_LENGTH:].isdigit()
+    meta["summonVoices"] = sorted(
+        int(p.stem[7:])
+        for p in (ROOT / "assets/audio/sfx").glob("summon-*.mp3")
+        if p.stem[7:].isdigit()
     )
-    meta['cpuDecks'] = {
-        str(i): [content.opponent_record(t * 3, i) for t in range(3)] + [content.opponent_record(0, i, loop=1)]
+    meta["cpuDecks"] = {
+        str(i): [content.opponent_record(t * 3, i) for t in range(3)]
+        + [content.opponent_record(0, i, loop=1)]
         for i in content.GAME_DECKS
     }
     from campaign_catalog import watch_catalog
 
     meta.update(watch_catalog())
 
-    (WEB / 'content.json').write_text(json.dumps(meta, ensure_ascii=False), encoding='utf8')
-    # Interface languages: card texts and translations loaded by android/web/i18n.js (tools/i18n/README.md).
-    sys.path.insert(0, str(ROOT / 'tools/i18n'))
+    (PUBLIC / "content.json").write_text(
+        json.dumps(meta, ensure_ascii=False), encoding="utf8"
+    )
+    # Interface languages: card texts and translations loaded by android/web/src/core/i18n.js (tools/i18n/README.md).
+    sys.path.insert(0, str(ROOT / "tools/i18n"))
     from build_bundles import build as build_language_bundles
 
     build_language_bundles()
-    # In-game patch notes (tools/patch_notes.py): data/patch-notes/<version>/<lang>.html into android/web/patch-notes/.
-    sys.path.insert(0, str(ROOT / 'tools'))
+    # In-game patch notes (tools/patch_notes.py): data/patch-notes/<version>/<lang>.html into android/web/public/patch-notes/.
+    sys.path.insert(0, str(ROOT / "tools"))
     from patch_notes import build as build_patch_notes
 
     build_patch_notes()
-    old = ROOT.parent / 'Shadow Run/duel-run/dist'
-    # Vendor the working engine once. Subsequent builds are self-contained.
-    for folder, source in [('vendor', old / 'vendor'), ('pyodide', DEP / 'pyodide/package')]:
+    old = ROOT.parent / "Shadow Run/duel-run/dist"
+    for folder, source in [("pyodide", DEP / "pyodide/package")]:
         if source.exists():
-            for path in source.rglob('*'):
-                if path.is_file() and path.suffix not in ('.map', '.ts'):
-                    copy(path, WEB / folder / path.relative_to(source))
-    vendor = WEB / 'vendor/package/dist/index.js'
-    if vendor.exists():
-        vendor.write_text(
-            vendor.read_text(encoding='utf8').replace('t.counters[a]=c', 't.counters[c]=a'), encoding='utf8'
-        )
-    for name in ['engine-data.json', 'scripts.json']:
-        if not (WEB / name).exists():
-            copy(old / name, WEB / name)
+            for p in source.rglob("*"):
+                if p.is_file() and p.suffix not in (".map", ".ts"):
+                    copy(p, WEB / folder / p.relative_to(source))
+    # The duel engine (tools/ocgcore_package.py): the pinned ocgcore-wasm npm release with this game's fixes.
+    import ocgcore_package
+
+    ocgcore_package.write()
+    # Card scripts (tools/card_scripts.py): EDOPro's CardScripts submodule plus card-scripts/ make runtime/script and
+    # scripts.json, built fresh every time (pre-errata cards, custom cards and the randomizer library included).
+    import card_scripts
+
+    card_scripts.sync_runtime()
+    card_scripts.write_bundle()
+    if not (PUBLIC / "engine-data.json").exists():
+        copy(old / "engine-data.json", PUBLIC / "engine-data.json")
     import custom_cards
 
-    engine_data = json.loads((WEB / 'engine-data.json').read_text(encoding='utf8'))
-    scripts = json.loads((WEB / 'scripts.json').read_text(encoding='utf8'))
-    scripts['rogue-rng.lua'] = (ROOT / 'runtime/script/rogue-rng.lua').read_text(encoding='utf8')
-    # Randomized cards (random_cards.py): every one runs on this shared block library.
-    scripts['randomizer.lua'] = (ROOT / 'data/randomizer/randomizer.lua').read_text(encoding='utf8')
-    scripts['c24096228.lua'] = (ROOT / 'runtime/script/official/c24096228.lua').read_text(encoding='utf8')
-    # 29389368 Nutrient Z: scales its 2000 check by the run's battle damage changes (SR_BATTLE_SCALE, passives.py).
-    # 17078030 Wall of Revealing Light: picks large LP amounts in two steps (the core's number prompt holds 255 choices).
-    # 5703682 Thousand Energy: its +1000 ends with the End Phase even if the destruction fails (Discord 2026-11-28).
-    # 65475294 The Unfriendly Amazon: the Standby Phase Tribute is a choice, as the official ruling says (flag Dec 10).
-    for card in (78637313, 53119267, 93599951, 85562745, 94585852, 49511705, 29389368, 17078030, 5703682, 65475294):
-        scripts[f'c{card}.lua'] = (ROOT / f'runtime/script/official/c{card}.lua').read_text(encoding='utf8')
-    if 'Duel.LoadScript("rogue-rng.lua")' not in scripts['utility.lua']:
-        scripts['utility.lua'] += '\nDuel.LoadScript("rogue-rng.lua")\n'
-    # Negated Equip Spells still equip, as in EDOPro (user, 2026-11-29: a game-wide "never equips" rule was reverted). Local
-    # builds made with it carried rogue-rules.lua and Silent Swordsman LV3's patched script; both are taken back out here.
-    scripts.pop('rogue-rules.lua', None)
-    scripts['utility.lua'] = scripts['utility.lua'].replace('Duel.LoadScript("rogue-rules.lua")\n', '')
-    scripts['c1995985.lua'] = (ROOT / 'runtime/script/official/c1995985.lua').read_text(encoding='utf8')
-    # scripts.json builds on its last version, so a card taken off the pre-errata list gets its official script back.
-    pre_errata = json.loads((ROOT / 'data/pre-errata.json').read_text(encoding='utf8'))['cards']
-    for name, text in list(scripts.items()):
-        official = ROOT / 'runtime/script/official' / name
-        if '(Pre-Errata)' in text[:PRE_ERRATA_HEAD] and name[1:-4] not in pre_errata and official.is_file():
-            scripts[name] = official.read_text(encoding='utf8')
-    # Pre-errata versions run under the original passcode, so they must not name their own EDOPro variant ID.
-    for card, row in pre_errata.items():
-        text = (ROOT / 'runtime/script' / row['script']).read_text(encoding='utf8')
-        assert Path(row['script']).stem[1:] not in text, row['script']
-        scripts[f'c{card}.lua'] = text
+    engine_data = json.loads((PUBLIC / "engine-data.json").read_text(encoding="utf8"))
     for card in custom_cards.CARDS:
-        engine_data[str(card['id'])] = card['data']
-        scripts[f'c{card["id"]}.lua'] = (ROOT / f'runtime/script/custom/c{card["id"]}.lua').read_text(encoding='utf8')
+        engine_data[str(card["id"])] = card["data"]
     # Custom tokens (data/custom-tokens.json, Moth Token 2026-11-23) have engine data but no script and are not pool cards.
     for token in custom_cards.TOKENS:
-        engine_data[str(token['id'])] = token['data']
+        engine_data[str(token["id"])] = token["data"]
     # Cards always treated as an archetype's card (data/card-archetype-rules.json): the engine reads the setcodes that
     # campaign_expansion.install gave the card (Dark Sage is a "Dark Magician" card, 2026-11-19).
-    for cid in json.loads((ROOT / 'data/card-archetype-rules.json').read_text(encoding='utf8'))['cards']:
-        engine_data[cid]['setcodes'] = list(game.BY_ID[int(cid)]['data']['setcodes'])
-    (WEB / 'engine-data.json').write_text(json.dumps(engine_data, ensure_ascii=False), encoding='utf8')
-    (WEB / 'scripts.json').write_text(json.dumps(scripts, ensure_ascii=False), encoding='utf8')
+    for cid in json.loads(
+        (ROOT / "assets/data/card-archetype-rules.json").read_text(encoding="utf8")
+    )["cards"]:
+        engine_data[cid]["setcodes"] = list(game.BY_ID[int(cid)]["data"]["setcodes"])
+    (PUBLIC / "engine-data.json").write_text(
+        json.dumps(engine_data, ensure_ascii=False), encoding="utf8"
+    )
     # Card assets include all pool cards, every token and the menu's decorative cards.
     # Custom tokens a relic summons (Dandelion Token, 2026-11-24) have no summoning card, so data/tokens.json lacks them.
     ids = (
-        {card['id'] for card in game.CARDS}
-        | {card['id'] for card in json.loads((ROOT / 'data/tokens.json').read_text())}
-        | {t['id'] for t in custom_cards.TOKENS}
+        {c["id"] for c in game.CARDS}
+        | {c["id"] for c in json.loads((ROOT / "assets/data/tokens.json").read_text())}
+        | {t["id"] for t in custom_cards.TOKENS}
     )
     excluded_packs = set(
-        json.loads((ROOT / 'data/content-era.json').read_text(encoding='utf8')).get('excluded_pack_ids', [])
+        json.loads(
+            (ROOT / "assets/data/content-era.json").read_text(encoding="utf8")
+        ).get("excluded_pack_ids", [])
     )
-    selected_music = set(json.loads((ROOT / 'assets/music/soundtrack.json').read_text(encoding='utf8'))['tracks'])
-    for source in (ROOT / 'assets').rglob('*'):
-        if not source.is_file():
-            continue
-        relative = source.relative_to(ROOT / 'assets')
-        if relative.parts[0] == 'music' and (
-            len(relative.parts) != 2 or source.suffix.lower() != '.m4a' or source.stem not in selected_music
+    selected_music = set(
+        json.loads(
+            (ROOT / "assets/audio/music/soundtrack.json").read_text(encoding="utf8")
+        )["tracks"]
+    )
+    from asset_paths import sources
+
+    for source, relative in sources():
+        if relative.parts[0] == "music" and (
+            len(relative.parts) != 2
+            or source.suffix.lower() != ".m4a"
+            or source.stem not in selected_music
         ):
             continue
-        if any(part.casefold() == 'potential sound effects' for part in relative.parts):
+        if any(part.casefold() == "potential sound effects" for part in relative.parts):
             continue
-        if source.name.startswith('gx'):
+        if source.name.startswith("gx"):
             continue
-        if relative.parts[0] == 'packs' and source.stem in excluded_packs:
+        if relative.parts[0] == "packs" and source.stem in excluded_packs:
             continue
-        if relative.parts[0] == 'cards' and int(source.stem) not in ids:
+        if relative.parts[0] == "cards" and int(source.stem) not in ids:
             continue
-        dest = WEB / 'assets' / relative
+        dest = PUBLIC / "assets" / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
-        variant_icon = relative.parts[0] == 'relics' and source.name.startswith('variant-')
+        variant_icon = relative.parts[0] == "relics" and source.name.startswith(
+            "variant-"
+        )
         # Card sleeves only cover small face-down cards: shipped at half size, 307 px tall (user, 2026-11-20). The Rainbow
-        # strip keeps its three-sleeve width. Sources in assets/sleeves stay full size for the generators.
-        sleeve = relative.parts[0] == 'sleeves'
+        # strip keeps its three-sleeve width. Sources in assets/img/sleeves stay full size for the generators.
+        sleeve = relative.parts[0] == "sleeves"
         # Booster art is drawn at most 330 px tall, so packs ship at 300x600; the meerkat ships on an exact 512x512 canvas (user, 2026-12-07).
-        pack = relative.parts[0] == 'packs'
-        meerkat = relative.as_posix() == 'Meerkat.png'
+        pack = relative.parts[0] == "packs"
+        meerkat = relative.as_posix() == "Meerkat.png"
         if dest.exists() and dest.stat().st_mtime >= source.stat().st_mtime:
             if not variant_icon and not sleeve and not pack and not meerkat:
                 continue
             with Image.open(dest) as current:
                 if (
                     meerkat
-                    and current.size == (ICON_SIZE, ICON_SIZE)
+                    and current.size == (512, 512)
                     or pack
-                    and current.width <= PACK_WIDTH
-                    and current.height <= PACK_HEIGHT
+                    and current.width <= 300
+                    and current.height <= 600
                 ):
                     continue
                 if (
                     not pack
                     and not meerkat
-                    and (max(current.size) <= ICON_SIZE and not sleeve or sleeve and current.size[1] <= SLEEVE_HEIGHT)
+                    and (
+                        max(current.size) <= 512
+                        and not sleeve
+                        or sleeve
+                        and current.size[1] <= SLEEVE_HEIGHT
+                    )
                 ):
                     continue
-        if source.suffix.lower() in ('.jpg', '.png'):
-            with Image.open(source) as image:
+        if source.suffix.lower() in (".jpg", ".png"):
+            with Image.open(source) as im:
                 if sleeve:
-                    image = (
-                        image.resize(
-                            (round(image.width * SLEEVE_HEIGHT / image.height), SLEEVE_HEIGHT), Image.Resampling.LANCZOS
+                    im = (
+                        im.resize(
+                            (
+                                round(im.width * SLEEVE_HEIGHT / im.height),
+                                SLEEVE_HEIGHT,
+                            ),
+                            Image.Resampling.LANCZOS,
                         )
-                        if image.height > SLEEVE_HEIGHT
-                        else image
+                        if im.height > SLEEVE_HEIGHT
+                        else im
                     )
                 else:
-                    image.thumbnail(
-                        (CARD_ART_WIDTH, CARD_ART_HEIGHT)
-                        if relative.parts[0] == 'cards'
-                        else (ICON_SIZE, ICON_SIZE)
-                        if variant_icon or meerkat
-                        else (PACK_WIDTH, PACK_HEIGHT)
-                        if pack
-                        else (ART_WIDTH, ART_HEIGHT),
+                    im.thumbnail(
+                        (
+                            (288, 420)
+                            if relative.parts[0] == "cards"
+                            else (
+                                (512, 512)
+                                if variant_icon or meerkat
+                                else (300, 600) if pack else (1280, 900)
+                            )
+                        ),
                         Image.Resampling.LANCZOS,
                     )
                 if meerkat:
-                    canvas = Image.new('RGBA', (ICON_SIZE, ICON_SIZE), (0, 0, 0, 0))
-                    canvas.paste(image, ((ICON_SIZE - image.width) // 2, ICON_SIZE - image.height))
-                    image = canvas
-                if source.suffix.lower() == '.jpg':
-                    image = image.convert('RGB')
-                image.save(dest, quality=PICTURE_QUALITY, optimize=True)
+                    canvas = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+                    canvas.paste(im, ((512 - im.width) // 2, 512 - im.height))
+                    im = canvas
+                if source.suffix.lower() == ".jpg":
+                    im = im.convert("RGB")
+                im.save(dest, quality=85, optimize=True)
         else:
             copy(source, dest)
     for card in game.CARDS:
-        if card['data']['type'] & TYPE_FIELD:
-            source = ROOT / 'assets/cards' / f'{card["id"]}.jpg'
-            dest = WEB / 'assets/fields' / source.name
+        if card["data"]["type"] & 0x80000:
+            source = ROOT / "assets/img/cards" / f"{card['id']}.jpg"
+            dest = PUBLIC / "assets/fields" / source.name
             dest.parent.mkdir(exist_ok=True)
             if not dest.exists() or source.stat().st_mtime > dest.stat().st_mtime:
-                with Image.open(source) as image:
-                    width, height = image.size
-                    image.crop((width * 0.12, height * 0.22, width * 0.88, height * 0.62)).convert('RGB').save(
-                        dest, quality=FIELD_QUALITY
-                    )
-    for folder in ['textures', 'sound']:
-        for path in (ROOT / 'runtime' / folder).glob('*'):
-            if path.is_file():
-                copy(path, WEB / folder / path.name)
-    missing = [cid for cid in ids if not (WEB / 'assets/cards' / f'{cid}.jpg').exists()]
+                with Image.open(source) as im:
+                    w, h = im.size
+                    im.crop((w * 0.12, h * 0.22, w * 0.88, h * 0.62)).convert(
+                        "RGB"
+                    ).save(dest, quality=88)
+    for folder in ["textures", "sound"]:
+        for p in (ROOT / "runtime" / folder).glob("*"):
+            if p.is_file():
+                copy(p, PUBLIC / folder / p.name)
+    missing = [
+        cid for cid in ids if not (PUBLIC / "assets/cards" / f"{cid}.jpg").exists()
+    ]
     if missing:
-        raise RuntimeError('Missing offline card images: ' + str(missing))
+        raise RuntimeError("Missing offline card images: " + str(missing))
     # Enumerate only assets shipped by the shared Android/web packaging policy.
     from package_assets import unused_textures
 
     dropped = unused_textures(WEB)
-    packaged = [relative for _, relative in web_files(WEB) if relative.as_posix() not in dropped]
-    audio = [path.as_posix() for path in packaged if path.suffix.lower() in ('.wav', '.mp3', '.ogg', '.m4a')]
-    images = [
-        path.as_posix()
-        for path in packaged
-        if path.suffix.lower() in ('.jpg', '.png', '.webp', '.gif', '.svg') and path.parts[:2] != ('assets', 'cards')
+    packaged = [
+        relative for _, relative in web_files(WEB) if relative.as_posix() not in dropped
     ]
-    (WEB / 'startup-assets.json').write_text(json.dumps(dict(audio=audio, images=images)), encoding='utf8')
+    audio = [
+        p.as_posix()
+        for p in packaged
+        if p.suffix.lower() in (".wav", ".mp3", ".ogg", ".m4a")
+    ]
+    images = [
+        p.as_posix()
+        for p in packaged
+        if p.suffix.lower() in (".jpg", ".png", ".webp", ".gif", ".svg")
+        and p.parts[:2] != ("assets", "cards")
+    ]
+    (PUBLIC / "startup-assets.json").write_text(
+        json.dumps(dict(audio=audio, images=images)), encoding="utf8"
+    )
     digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
-    (WEB / 'build.json').write_text(
+    (PUBLIC / "build.json").write_text(
         json.dumps(
             dict(
-                version=(ROOT / 'VERSION').read_text().strip(),
-                built=time.strftime('%Y-%m-%d %H:%M'),
+                version=(ROOT / "VERSION").read_text().strip(),
+                built=time.strftime("%Y-%m-%d %H:%M"),
                 campaignHash=digest,
-                webEngine='ocgcore-wasm 0.1.2',
-                androidEngine='ocgcore-wasm 0.1.2',
+                webEngine="ocgcore-wasm 0.1.2",
+                androidEngine="ocgcore-wasm 0.1.2",
                 cards=len(game.CARDS),
                 tokens=len(ids) - len(game.CARDS),
             )
         )
     )
     servers_and_signature()
-    print('Synchronized campaign,', len(ids), 'card/token images and desktop UI assets.', flush=True)
+    print(
+        "Synchronized campaign,",
+        len(ids),
+        "card/token images and desktop UI assets.",
+        flush=True,
+    )
 
 
 def servers_and_signature():
-    """The online servers come from one file, android/web/multiplayer-config.json (SELF-HOSTING.md, 2026-11-24): the page's
+    """The online servers come from one file, android/web/public/multiplayer-config.json (SELF-HOSTING.md, 2026-11-24): the page's
     content security policy is written from it, then tools/sign_build.mjs signs this build's ID for the official servers
-    (an empty signature without the maintainer's key, which only the official servers refuse)."""
+    (an empty signature without the maintainer's key, which only the official servers refuse).
+    """
     import re
     from urllib.parse import urlsplit
 
-    config = json.loads((WEB / 'multiplayer-config.json').read_text(encoding='utf8'))
+    config = json.loads((PUBLIC / "multiplayer-config.json").read_text(encoding="utf8"))
     origins = []
-    for key in ('signalingUrl', 'replaysUrl', 'statsUrl'):
-        url = urlsplit(str(config.get(key) or ''))
-        if url.scheme != 'https' or not url.netloc:
-            raise RuntimeError(f'multiplayer-config.json: {key} must be an https:// address')
-        origins.append(f'https://{url.netloc}')
-        if key == 'signalingUrl':
-            origins.append(f'wss://{url.netloc}')
-    index = WEB / 'index.html'
-    html = index.read_text(encoding='utf8')
+    for key in ("signalingUrl", "replaysUrl", "statsUrl"):
+        url = urlsplit(str(config.get(key) or ""))
+        if url.scheme != "https" or not url.netloc:
+            raise RuntimeError(
+                f"multiplayer-config.json: {key} must be an https:// address"
+            )
+        origins.append(f"https://{url.netloc}")
+        if key == "signalingUrl":
+            origins.append(f"wss://{url.netloc}")
+    index = WEB / "index.html"
+    html = index.read_text(encoding="utf8")
     updated, count = re.subn(
         r"(connect-src 'self' blob:)[^;\"]*?( https://api\.github\.com)",
-        lambda m: m.group(1) + ' ' + ' '.join(dict.fromkeys(origins)) + m.group(2),
+        lambda m: m.group(1) + " " + " ".join(dict.fromkeys(origins)) + m.group(2),
         html,
     )
     if count != 1:
-        raise RuntimeError('index.html: connect-src not found')
+        raise RuntimeError("index.html: connect-src not found")
     if updated != html:
-        index.write_text(updated, encoding='utf8')
-    node = ROOT / 'runtime/ai/node.exe'
-    subprocess.run([str(node) if node.exists() else 'node', str(ROOT / 'tools/sign_build.mjs')], check=True, cwd=ROOT)
+        index.write_text(updated, encoding="utf8")
+    node = ROOT / "runtime/ai/node.exe"
+    subprocess.run(
+        [str(node) if node.exists() else "node", str(ROOT / "tools/sign_build.mjs")],
+        check=True,
+        cwd=ROOT,
+    )
 
 
 # Audio is stored uncompressed (as aapt would), so NativeAudio.java plays it straight from the APK through openFd instead
 # of copying it out first (Android audio focus, 2026-11-30). Compression saved only ~6 MB on these already-compressed files.
-AUDIO = ('.wav', '.mp3', '.m4a', '.ogg')
+AUDIO = (".wav", ".mp3", ".m4a", ".ogg")
 
 
 def stored_aligned(archive, name, source):
     """Writes an uncompressed entry whose data starts on a 4-byte boundary, using the alignment extra field apksigner and
-    zipalign write (0xD935), so the archive passes zipalign -c 4 without being rewritten."""
+    zipalign write (0xD935), so the archive passes zipalign -c 4 without being rewritten.
+    """
     import struct
 
     data = source if isinstance(source, bytes) else Path(source).read_bytes()
-    stamp = time.localtime(Path(source).stat().st_mtime if not isinstance(source, bytes) else time.time())[:6]
+    stamp = time.localtime(
+        Path(source).stat().st_mtime if not isinstance(source, bytes) else time.time()
+    )[:6]
     info = zipfile.ZipInfo(name, date_time=max(stamp, (1980, 1, 1, 0, 0, 0)))
     info.compress_type = zipfile.ZIP_STORED
     info.external_attr = 0o644 << 16
-    padding = (-(archive.fp.tell() + ZIP_LOCAL_HEADER + len(name.encode('utf8')) + ALIGNMENT_EXTRA_HEADER)) % 4
-    info.extra = struct.pack('<HHH', ALIGNMENT_EXTRA_ID, 2 + padding, 4) + bytes(padding)
+    padding = (
+        -(
+            archive.fp.tell()
+            + ZIP_LOCAL_HEADER
+            + len(name.encode("utf8"))
+            + ALIGNMENT_EXTRA_HEADER
+        )
+    ) % 4
+    info.extra = struct.pack("<HHH", ALIGNMENT_EXTRA_ID, 2 + padding, 4) + bytes(
+        padding
+    )
     archive.writestr(info, data)
 
 
 def build():
     """Compiles, packs, aligns and signs the APK from android/ (run sync() first)."""
     BUILD.mkdir(exist_ok=True)
-    jdk = next((DEP / 'jdk').glob('jdk-*'))
-    sdk = DEP / 'sdk'
-    build_tools = sdk / 'android-15'
-    platform = sdk / 'android-35/android.jar'
+    jdk = next((DEP / "jdk").glob("jdk-*"))
+    sdk = DEP / "sdk"
+    build_tools = sdk / "android-15"
+    platform = sdk / "android-35/android.jar"
 
     def run(args):
         subprocess.run([str(part) for part in args], check=True, cwd=A)
@@ -617,171 +658,202 @@ def build():
         resolved = path.resolve()
         build_root = BUILD.resolve()
         if resolved == build_root or build_root not in resolved.parents:
-            raise RuntimeError(f'Refusing to reset non-build directory: {resolved}')
+            raise RuntimeError(f"Refusing to reset non-build directory: {resolved}")
         if resolved.exists():
             shutil.rmtree(resolved)
         resolved.mkdir(parents=True)
         return resolved
 
-    classes = BUILD / 'classes'
+    classes = BUILD / "classes"
     classes.mkdir(exist_ok=True)
     run(
         [
-            jdk / 'bin/javac.exe',
-            '-encoding',
-            'UTF-8',
-            '-source',
-            '8',
-            '-target',
-            '8',
-            '-classpath',
+            jdk / "bin/javac.exe",
+            "-encoding",
+            "UTF-8",
+            "-source",
+            "8",
+            "-target",
+            "8",
+            "-classpath",
             platform,
-            '-d',
+            "-d",
             classes,
-            *list((A / 'src').rglob('*.java')),
+            *list((A / "src").rglob("*.java")),
         ]
     )
-    run([jdk / 'bin/jar.exe', 'cf', BUILD / 'classes.jar', '-C', classes, '.'])
+    run([jdk / "bin/jar.exe", "cf", BUILD / "classes.jar", "-C", classes, "."])
     run(
         [
-            jdk / 'bin/java.exe',
-            '-cp',
-            build_tools / 'lib/d8.jar',
-            'com.android.tools.r8.D8',
-            '--min-api',
-            '29',
-            '--lib',
+            jdk / "bin/java.exe",
+            "-cp",
+            build_tools / "lib/d8.jar",
+            "com.android.tools.r8.D8",
+            "--min-api",
+            "29",
+            "--lib",
             platform,
-            '--output',
+            "--output",
             BUILD,
-            BUILD / 'classes.jar',
+            BUILD / "classes.jar",
         ]
     )
     code = int(time.time() // 60)
-    version = (ROOT / 'VERSION').read_text().strip()
+    version = (ROOT / "VERSION").read_text().strip()
     # AAPT2 writes .flat resources into an output directory; passing a .zip file here crashes it.
-    compiled_resources = reset_build_dir(BUILD / 'compiled-resources')
-    run([build_tools / 'aapt2.exe', 'compile', '--dir', A / 'res', '-o', compiled_resources])
-    flat_resources = sorted(compiled_resources.glob('*.flat'))
-    if not flat_resources:
-        raise RuntimeError('AAPT2 did not produce any compiled resources')
-    linked_resources = reset_build_dir(BUILD / 'linked-resources')
-    for folder in (A / 'res').rglob('*'):
-        if folder.is_dir():
-            (linked_resources / 'res' / folder.relative_to(A / 'res')).mkdir(parents=True, exist_ok=True)
+    compiled_resources = reset_build_dir(BUILD / "compiled-resources")
     run(
         [
-            build_tools / 'aapt2.exe',
-            'link',
+            build_tools / "aapt2.exe",
+            "compile",
+            "--dir",
+            A / "res",
+            "-o",
+            compiled_resources,
+        ]
+    )
+    flat_resources = sorted(compiled_resources.glob("*.flat"))
+    if not flat_resources:
+        raise RuntimeError("AAPT2 did not produce any compiled resources")
+    linked_resources = reset_build_dir(BUILD / "linked-resources")
+    for folder in (A / "res").rglob("*"):
+        if folder.is_dir():
+            (linked_resources / "res" / folder.relative_to(A / "res")).mkdir(
+                parents=True, exist_ok=True
+            )
+    run(
+        [
+            build_tools / "aapt2.exe",
+            "link",
             *flat_resources,
-            '-o',
+            "-o",
             linked_resources,
-            '--output-to-dir',
-            '--manifest',
-            A / 'AndroidManifest.xml',
-            '-I',
+            "--output-to-dir",
+            "--manifest",
+            A / "AndroidManifest.xml",
+            "-I",
             platform,
-            '--replace-version',
-            '--version-code',
+            "--replace-version",
+            "--version-code",
             str(code),
-            '--version-name',
+            "--version-name",
             version,
         ]
     )
-    with zipfile.ZipFile(BUILD / 'unsigned.apk', 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
-        for path in sorted(linked_resources.rglob('*')):
+    with zipfile.ZipFile(
+        BUILD / "unsigned.apk", "w", zipfile.ZIP_DEFLATED, compresslevel=6
+    ) as archive:
+        for path in sorted(linked_resources.rglob("*")):
             if path.is_file():
                 name = path.relative_to(linked_resources).as_posix()
                 # Android 11+ rejects APKs whose resource table is compressed or not 4-byte aligned.
-                compression = zipfile.ZIP_STORED if name == 'resources.arsc' else zipfile.ZIP_DEFLATED
+                compression = (
+                    zipfile.ZIP_STORED
+                    if name == "resources.arsc"
+                    else zipfile.ZIP_DEFLATED
+                )
                 archive.write(path, name, compress_type=compression)
-        archive.write(BUILD / 'classes.dex', 'classes.dex')
+        archive.write(BUILD / "classes.dex", "classes.dex")
         # WebP images, only the card scripts/data a duel can reach, no unused textures (tools/package_assets.py).
         from package_assets import packaged_files
 
-        for relative, source in packaged_files(WEB, list(web_files(WEB))):
-            name = 'assets/web/' + relative.as_posix()
+        from client_bundle import bundled_files
+
+        packaged = packaged_files(WEB, list(web_files(WEB)))
+        for relative, source in bundled_files(packaged, BUILD / "client"):
+            name = "assets/web/" + relative.as_posix()
             if relative.suffix.lower() in AUDIO:
                 stored_aligned(archive, name, source)
             elif isinstance(source, bytes):
                 archive.writestr(name, source)
             else:
                 archive.write(source, name)
-    with zipfile.ZipFile(BUILD / 'unsigned.apk') as archive:
-        if archive.getinfo('resources.arsc').compress_type != zipfile.ZIP_STORED:
-            raise RuntimeError('Android resource table must be stored uncompressed in the APK')
-    unsigned = BUILD / 'unsigned.apk'
-    aligned = BUILD / 'aligned.apk'
-    zipalign = build_tools / 'zipalign.exe'
+    with zipfile.ZipFile(BUILD / "unsigned.apk") as archive:
+        if archive.getinfo("resources.arsc").compress_type != zipfile.ZIP_STORED:
+            raise RuntimeError(
+                "Android resource table must be stored uncompressed in the APK"
+            )
+    unsigned = BUILD / "unsigned.apk"
+    aligned = BUILD / "aligned.apk"
+    zipalign = build_tools / "zipalign.exe"
     # Don't rewrite a valid archive: this bundled zipalign can crash after truncating its output.
     checked = subprocess.run(
-        [str(zipalign), '-c', '4', str(unsigned)], cwd=A, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        [str(zipalign), "-c", "4", str(unsigned)],
+        cwd=A,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
     if checked.returncode == 0:
         shutil.copy2(unsigned, aligned)
     else:
-        run([zipalign, '-f', '4', unsigned, aligned])
-        run([zipalign, '-c', '4', aligned])
-    key = A / 'signing/private-experiment.jks'
+        run([zipalign, "-f", "4", unsigned, aligned])
+        run([zipalign, "-c", "4", aligned])
+    key = A / "signing/private-experiment.jks"
     key.parent.mkdir(exist_ok=True)
     if not key.exists():
         run(
             [
-                jdk / 'bin/keytool.exe',
-                '-genkeypair',
-                '-keystore',
+                jdk / "bin/keytool.exe",
+                "-genkeypair",
+                "-keystore",
                 key,
-                '-storepass',
-                'shadowrun-private',
-                '-keypass',
-                'shadowrun-private',
-                '-alias',
-                'shadowrun',
-                '-dname',
-                'CN=Shadow Run Private Experiment',
-                '-keyalg',
-                'RSA',
-                '-keysize',
-                '2048',
-                '-validity',
-                '10000',
+                "-storepass",
+                "shadowrun-private",
+                "-keypass",
+                "shadowrun-private",
+                "-alias",
+                "shadowrun",
+                "-dname",
+                "CN=Shadow Run Private Experiment",
+                "-keyalg",
+                "RSA",
+                "-keysize",
+                "2048",
+                "-validity",
+                "10000",
             ]
         )
-    release = ROOT / 'releases'
+    release = ROOT / "releases"
     release.mkdir(exist_ok=True)
-    apk = Path(os.environ.get('ANDROID_APK_OUTPUT', str(release / 'YGO-Rogue-Android.apk'))).resolve()
+    apk = Path(
+        os.environ.get("ANDROID_APK_OUTPUT", str(release / "YGO-Rogue-Android.apk"))
+    ).resolve()
     apk.parent.mkdir(parents=True, exist_ok=True)
     from android_delta import archive_base
 
     archive_base(apk)
-    sign = [jdk / 'bin/java.exe', '-jar', build_tools / 'lib/apksigner.jar']
+    sign = [jdk / "bin/java.exe", "-jar", build_tools / "lib/apksigner.jar"]
     run(
         sign
         + [
-            'sign',
-            '--ks',
+            "sign",
+            "--ks",
             key,
-            '--ks-key-alias',
-            'shadowrun',
-            '--ks-pass',
-            'pass:shadowrun-private',
-            '--out',
+            "--ks-key-alias",
+            "shadowrun",
+            "--ks-pass",
+            "pass:shadowrun-private",
+            "--out",
             apk,
             aligned,
         ]
     )
-    run(sign + ['verify', '--verbose', apk])
-    run([zipalign, '-c', '4', apk])
+    run(sign + ["verify", "--verbose", apk])
+    run([zipalign, "-c", "4", apk])
     with zipfile.ZipFile(apk) as archive:
-        if archive.getinfo('resources.arsc').compress_type != zipfile.ZIP_STORED:
-            raise RuntimeError('Signed APK resource table is compressed; refusing to publish an un-installable APK')
-    (release / 'build.json').write_text((WEB / 'build.json').read_text())
-    print('APK:', apk, '-', round(apk.stat().st_size / 1024 / 1024, 1), 'MiB', flush=True)
+        if archive.getinfo("resources.arsc").compress_type != zipfile.ZIP_STORED:
+            raise RuntimeError(
+                "Signed APK resource table is compressed; refusing to publish an un-installable APK"
+            )
+    (release / "build.json").write_text((PUBLIC / "build.json").read_text())
+    print(
+        "APK:", apk, "-", round(apk.stat().st_size / 1024 / 1024, 1), "MiB", flush=True
+    )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     sync()
-    if '--sync-only' not in sys.argv:
+    if "--sync-only" not in sys.argv:
         build()
         # Releases deploy changed Workers before the clients; say so while the build output is on screen.
         try:
@@ -789,4 +861,4 @@ if __name__ == '__main__':
 
             check_worker_deploys.main()
         except Exception as error:
-            print('Worker deploy check skipped:', error)
+            print("Worker deploy check skipped:", error)

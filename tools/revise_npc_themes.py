@@ -6,13 +6,21 @@ files in data/decks and data/opponent-tiers.json, after copying the old .ydk fil
 once; reports to temp/deck-theme-report.json and temp/new-npc-cards.json.
 """
 
-from pathlib import Path
-import sys, json, re, shutil
+import json
+import re
+import shutil
+import sys
 from collections import Counter
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import campaign as g, content
+sys.path.insert(0, str(ROOT / "game"))
+import game_path
+
+game_path.install()
+import campaign as g
+import content
 
 # EDOPro TYPE_* bits of a card's type, and the sums used below.
 TYPE_MONSTER = 1
@@ -38,264 +46,264 @@ MAX_DECK = 60
 # lists remain each deck's base. Do not use tournament/player deck lists here.
 THEMES = {
     0: [
-        'Thousand Knives',
-        'Dark Magic Attack',
-        'Diffusion Wave-Motion',
-        'Spellbinding Circle',
-        'Lightforce Sword',
-        'Magical Hats',
-        'Kuriboh',
-        'Big Shield Gardna',
-        'Dark Magician Girl',
+        "Thousand Knives",
+        "Dark Magic Attack",
+        "Diffusion Wave-Motion",
+        "Spellbinding Circle",
+        "Lightforce Sword",
+        "Magical Hats",
+        "Kuriboh",
+        "Big Shield Gardna",
+        "Dark Magician Girl",
     ],
     1: [
-        'Dragon Treasure',
-        'The Flute of Summoning Dragon',
-        'Lord of D.',
-        'Stamping Destruction',
-        'Burst Stream of Destruction',
-        'Enemy Controller',
-        'Interdimensional Matter Transporter',
-        'Different Dimension Dragon',
-        'Spear Dragon',
+        "Dragon Treasure",
+        "The Flute of Summoning Dragon",
+        "Lord of D.",
+        "Stamping Destruction",
+        "Burst Stream of Destruction",
+        "Enemy Controller",
+        "Interdimensional Matter Transporter",
+        "Different Dimension Dragon",
+        "Spear Dragon",
     ],
     2: [
-        'Graceful Dice',
-        'Skull Dice',
-        'Salamandra',
-        'Shield & Sword',
-        'Legendary Sword',
-        'Metalmorph',
-        'Time Wizard',
-        'Little-Winguard',
-        'Rocket Warrior',
-        'Baby Dragon',
+        "Graceful Dice",
+        "Skull Dice",
+        "Salamandra",
+        "Shield & Sword",
+        "Legendary Sword",
+        "Metalmorph",
+        "Time Wizard",
+        "Little-Winguard",
+        "Rocket Warrior",
+        "Baby Dragon",
     ],
     3: [
-        'Cyber Shield',
-        'Follow Wind',
-        'Shadow of Eyes',
-        'Mirror Wall',
-        'Elegant Egotist',
-        'Harpie Lady',
-        'Harpie Lady Sisters',
-        'Birdface',
+        "Cyber Shield",
+        "Follow Wind",
+        "Shadow of Eyes",
+        "Mirror Wall",
+        "Elegant Egotist",
+        "Harpie Lady",
+        "Harpie Lady Sisters",
+        "Birdface",
     ],
     4: [
-        '7 Completed',
-        'Machine Conversion Factory',
-        'Metalmorph',
-        'Limiter Removal',
-        'Gamble',
-        'Time Machine',
-        'Blast Sphere',
-        'Mechanicalchaser',
-        'Barrel Dragon',
+        "7 Completed",
+        "Machine Conversion Factory",
+        "Metalmorph",
+        "Limiter Removal",
+        "Gamble",
+        "Time Machine",
+        "Blast Sphere",
+        "Mechanicalchaser",
+        "Barrel Dragon",
     ],
     5: [
-        'Mask of Weakness',
-        'Mask of the Accursed',
-        'Mask of Dispel',
-        'Mask of Brutality',
-        'The Mask of Remnants',
-        'Curse of the Masked Beast',
-        'The Masked Beast',
-        'Melchid the Four-Face Beast',
-        'Grand Tiki Elder',
+        "Mask of Weakness",
+        "Mask of the Accursed",
+        "Mask of Dispel",
+        "Mask of Brutality",
+        "The Mask of Remnants",
+        "Curse of the Masked Beast",
+        "The Masked Beast",
+        "Melchid the Four-Face Beast",
+        "Grand Tiki Elder",
     ],
     6: [
-        'Dark Spirit of the Silent',
-        'The Dark Door',
+        "Dark Spirit of the Silent",
+        "The Dark Door",
         "Gravekeeper's Servant",
-        'Spiritualism',
-        'Destiny Board',
-        'Dark Necrofear',
-        'Goblin Zombie',
-        'Dark Ruler Ha Des',
+        "Spiritualism",
+        "Destiny Board",
+        "Dark Necrofear",
+        "Goblin Zombie",
+        "Dark Ruler Ha Des",
     ],
     7: [
-        'Toon World',
-        'Toon Table of Contents',
-        'Black Illusion Ritual',
-        'Relinquished',
-        'Mimicat',
-        'Dragon Capture Jar',
-        'Spellbinding Circle',
-        'Ryu-Ran',
-        'Toon Mermaid',
-        'Toon Summoned Skull',
+        "Toon World",
+        "Toon Table of Contents",
+        "Black Illusion Ritual",
+        "Relinquished",
+        "Mimicat",
+        "Dragon Capture Jar",
+        "Spellbinding Circle",
+        "Ryu-Ran",
+        "Toon Mermaid",
+        "Toon Summoned Skull",
     ],
     8: [
-        'Raise Body Heat',
-        'Dragon Treasure',
-        'Wasteland',
+        "Raise Body Heat",
+        "Dragon Treasure",
+        "Wasteland",
         "Sword of Dragon's Soul",
-        'Two-Headed King Rex',
-        'Crawling Dragon #2',
-        'Gilasaurus',
-        'Dark Driceratops',
-        'Hyper Hammerhead',
+        "Two-Headed King Rex",
+        "Crawling Dragon #2",
+        "Gilasaurus",
+        "Dark Driceratops",
+        "Hyper Hammerhead",
     ],
     9: [
-        'Violet Crystal',
-        'Wasteland',
-        'Call of the Haunted',
-        'Stop Defense',
-        'Pumpking the King of Ghosts',
-        'Dragon Zombie',
-        'Armored Zombie',
-        'Castle of Dark Illusions',
-        'Clown Zombie',
+        "Violet Crystal",
+        "Wasteland",
+        "Call of the Haunted",
+        "Stop Defense",
+        "Pumpking the King of Ghosts",
+        "Dragon Zombie",
+        "Armored Zombie",
+        "Castle of Dark Illusions",
+        "Clown Zombie",
     ],
     10: [
-        'Insect Armor with Laser Cannon',
-        'Forest',
-        'Insect Barrier',
-        'DNA Surgery',
-        'Multiplication of Ants',
-        'Eradicating Aerosol',
-        'Parasite Paracide',
-        'Pinch Hopper',
-        'Swarm of Scarabs',
-        'Swarm of Locusts',
+        "Insect Armor with Laser Cannon",
+        "Forest",
+        "Insect Barrier",
+        "DNA Surgery",
+        "Multiplication of Ants",
+        "Eradicating Aerosol",
+        "Parasite Paracide",
+        "Pinch Hopper",
+        "Swarm of Scarabs",
+        "Swarm of Locusts",
     ],
     11: [
-        'Nightmare Wheel',
-        'Metal Reflect Slime',
-        'Jam Breeding Machine',
-        'Card of Safe Return',
-        'Coffin Seller',
+        "Nightmare Wheel",
+        "Metal Reflect Slime",
+        "Jam Breeding Machine",
+        "Card of Safe Return",
+        "Coffin Seller",
         "Nightmare's Steelcage",
-        'Lava Golem',
-        'Revival Jam',
-        'Drillago',
-        'Byser Shock',
+        "Lava Golem",
+        "Revival Jam",
+        "Drillago",
+        "Byser Shock",
     ],
     12: [
-        'Legendary Sword',
-        'Sword of Deep-Seated',
-        'Black Pendant',
-        'Horn of the Unicorn',
-        'Cyber Commander',
-        'The Wicked Worm Beast',
-        'Goblin Attack Force',
+        "Legendary Sword",
+        "Sword of Deep-Seated",
+        "Black Pendant",
+        "Horn of the Unicorn",
+        "Cyber Commander",
+        "The Wicked Worm Beast",
+        "Goblin Attack Force",
     ],
     13: [
-        'Shield & Sword',
-        'Book of Moon',
-        'Spellbinding Circle',
-        'Magical Hats',
-        'Mystical Box',
-        'Penguin Soldier',
-        'Morphing Jar',
-        'Giant Soldier of Stone',
-        'Guardian Sphinx',
+        "Shield & Sword",
+        "Book of Moon",
+        "Spellbinding Circle",
+        "Magical Hats",
+        "Mystical Box",
+        "Penguin Soldier",
+        "Morphing Jar",
+        "Giant Soldier of Stone",
+        "Guardian Sphinx",
     ],
     14: [
-        'Blast Held by a Tribute',
-        'Exchange of the Spirit',
-        'Luminous Spark',
-        'Shine Palace',
-        'Agido',
-        'Keldo',
-        'Kelbek',
-        'Mudora',
-        'Zolga',
+        "Blast Held by a Tribute",
+        "Exchange of the Spirit",
+        "Luminous Spark",
+        "Shine Palace",
+        "Agido",
+        "Keldo",
+        "Kelbek",
+        "Mudora",
+        "Zolga",
     ],
     15: [
-        'Embodiment of Apophis',
-        'Statue of the Wicked',
-        'Judgment of Anubis',
-        'Fake Trap',
-        'Acid Trap Hole',
-        'Temple of the Kings',
-        'Mystical Beast of Serket',
+        "Embodiment of Apophis",
+        "Statue of the Wicked",
+        "Judgment of Anubis",
+        "Fake Trap",
+        "Acid Trap Hole",
+        "Temple of the Kings",
+        "Mystical Beast of Serket",
     ],
     16: [
-        'Amplifier',
-        'Brain Control',
-        'The Fiend Megacyber',
-        'Jinzo',
-        'Cyber Raider',
-        'Reflect Bounder',
-        'Psychic Kappa',
-        'Mind Control',
+        "Amplifier",
+        "Brain Control",
+        "The Fiend Megacyber",
+        "Jinzo",
+        "Cyber Raider",
+        "Reflect Bounder",
+        "Psychic Kappa",
+        "Mind Control",
     ],
     17: [
-        'Dark Magic Curtain',
-        'Thousand Knives',
-        'Dark Magic Attack',
-        'Mystic Plasma Zone',
-        'Mystic Tomato',
-        'Dark Magician',
-        'Mystic Clown',
-        'Rogue Doll',
-        'Legion the Fiend Jester',
+        "Dark Magic Curtain",
+        "Thousand Knives",
+        "Dark Magic Attack",
+        "Mystic Plasma Zone",
+        "Mystic Tomato",
+        "Dark Magician",
+        "Mystic Clown",
+        "Rogue Doll",
+        "Legion the Fiend Jester",
     ],
     18: [
-        'Umi',
-        'A Legendary Ocean',
-        'Tornado Wall',
-        'Torrential Tribute',
-        'The Legendary Fisherman',
-        'Amphibian Beast',
-        'Fortress Whale',
+        "Umi",
+        "A Legendary Ocean",
+        "Tornado Wall",
+        "Torrential Tribute",
+        "The Legendary Fisherman",
+        "Amphibian Beast",
+        "Fortress Whale",
         "Fortress Whale's Oath",
-        'Levia-Dragon - Daedalus',
+        "Levia-Dragon - Daedalus",
     ],
     22: [
-        'Gift of The Mystical Elf',
-        'Numinous Healer',
-        'Solemn Wishes',
-        'Enchanted Javelin',
-        'Silver Bow and Arrow',
-        'Waboku',
-        'Fire Princess',
-        'Nimble Momonga',
-        'Shining Angel',
-        'The Forgiving Maiden',
-        'Darklord Marie',
+        "Gift of The Mystical Elf",
+        "Numinous Healer",
+        "Solemn Wishes",
+        "Enchanted Javelin",
+        "Silver Bow and Arrow",
+        "Waboku",
+        "Fire Princess",
+        "Nimble Momonga",
+        "Shining Angel",
+        "The Forgiving Maiden",
+        "Darklord Marie",
     ],
     27: [
-        'Mask of the Accursed',
+        "Mask of the Accursed",
         "Nightmare's Steelcage",
-        'Coffin Seller',
-        'Jam Breeding Machine',
-        'Card of Safe Return',
-        'Revival Jam',
-        'Newdoria',
-        'Viser Des',
-        'Worm Drake',
+        "Coffin Seller",
+        "Jam Breeding Machine",
+        "Card of Safe Return",
+        "Revival Jam",
+        "Newdoria",
+        "Viser Des",
+        "Worm Drake",
     ],
 }
 # Tiers 1 and 2 take no GENERIC or POWER card from the base deck; a theme Spell/Trap in POWER stays only in Tier 2.
 GENERIC = {
-    'Fissure',
-    'Raigeki Break',
-    'The Shallow Grave',
-    'Monster Recovery',
-    'Block Attack',
-    'Reinforcements',
-    'Red Medicine',
+    "Fissure",
+    "Raigeki Break",
+    "The Shallow Grave",
+    "Monster Recovery",
+    "Block Attack",
+    "Reinforcements",
+    "Red Medicine",
     "Goblin's Secret Remedy",
-    'Mooyan Curry',
-    'Remove Trap',
-    'De-Spell',
-    'Jar of Greed',
-    'Reckless Greed',
+    "Mooyan Curry",
+    "Remove Trap",
+    "De-Spell",
+    "Jar of Greed",
+    "Reckless Greed",
 }
-POWER = set(__import__('encounters').REPLACEMENTS) | {
-    'Ring of Destruction',
-    'Magic Cylinder',
-    'Torrential Tribute',
-    'Mirror Force',
-    'Solemn Judgment',
+POWER = set(__import__("encounters").REPLACEMENTS) | {
+    "Ring of Destruction",
+    "Magic Cylinder",
+    "Torrential Tribute",
+    "Mirror Force",
+    "Solemn Judgment",
 }
-index = json.loads((ROOT / 'data/decks/index.json').read_text(encoding='utf8'))
-meta = json.loads((ROOT / 'data/opponent-tiers.json').read_text(encoding='utf8'))
-backup = ROOT / 'temp/decks-before-theme-revision'
+index = json.loads((ROOT / "assets/data/decks/index.json").read_text(encoding="utf8"))
+meta = json.loads((ROOT / "assets/data/opponent-tiers.json").read_text(encoding="utf8"))
+backup = ROOT / "temp/decks-before-theme-revision"
 backup.mkdir(exist_ok=True)
-for f in (ROOT / 'data/decks').glob('*.ydk'):
+for f in (ROOT / "assets/data/decks").glob("*.ydk"):
     if not (backup / f.name).exists():
         shutil.copy2(f, backup / f.name)
 added = set()
@@ -313,7 +321,7 @@ def card(cid):
 
 def maximum(k, cid):
     """Copies a deck may hold of a card: 2, or 3 Blue-Eyes White Dragon for opponent 1."""
-    return 3 if k == 1 and card(cid)['name'] == 'Blue-Eyes White Dragon' else 2
+    return 3 if k == 1 and card(cid)["name"] == "Blue-Eyes White Dragon" else 2
 
 
 def repair(k, main, extra):
@@ -323,55 +331,72 @@ def repair(k, main, extra):
     # Ritual pairs are one-for-one, including the monster's corresponding spell.
     for cid in list(unique(main)):
         info = card(cid)
-        if info['data']['type'] & TYPE_RITUAL:
-            if info['data']['type'] & TYPE_SPELL:
+        if info["data"]["type"] & TYPE_RITUAL:
+            if info["data"]["type"] & TYPE_SPELL:
                 matches = [
                     candidate
                     for candidate in g.CARDS
-                    if candidate['data']['type'] & TYPE_RITUAL_MONSTER == TYPE_RITUAL_MONSTER
-                    and candidate['name'] in info['desc']
+                    if candidate["data"]["type"] & TYPE_RITUAL_MONSTER
+                    == TYPE_RITUAL_MONSTER
+                    and candidate["name"] in info["desc"]
                 ]
             else:
                 matches = [
                     candidate
                     for candidate in g.CARDS
-                    if candidate['data']['type'] & TYPE_RITUAL_SPELL == TYPE_RITUAL_SPELL
-                    and info['name'] in candidate['desc']
+                    if candidate["data"]["type"] & TYPE_RITUAL_SPELL
+                    == TYPE_RITUAL_SPELL
+                    and info["name"] in candidate["desc"]
                 ]
             if not matches:
                 main = [i for i in main if i != cid]
                 continue
-            other = matches[0]['id']
+            other = matches[0]["id"]
             copies = min(2, max(main.count(cid), main.count(other)))
-            main = [i for i in main if i not in (cid, other)] + [cid] * copies + [other] * copies
-    if any(card(i)['data']['type'] & TYPE_TOON for i in main) and g.BY_NAME['Toon World']['id'] not in main:
-        main.append(g.BY_NAME['Toon World']['id'])
+            main = (
+                [i for i in main if i not in (cid, other)]
+                + [cid] * copies
+                + [other] * copies
+            )
+    if (
+        any(card(i)["data"]["type"] & TYPE_TOON for i in main)
+        and g.BY_NAME["Toon World"]["id"] not in main
+    ):
+        main.append(g.BY_NAME["Toon World"]["id"])
     valid = []
     for cid in unique(extra)[:2]:
         info = card(cid)
-        line = info['desc'].split('\n')[0]
+        line = info["desc"].split("\n")[0]
         names = re.findall(r'"([^"]+)"', line)
         if not names or any(material not in g.BY_NAME for material in names):
             continue
-        if info['name'] == 'Blue-Eyes Ultimate Dragon':
-            names = ['Blue-Eyes White Dragon'] * 3
-        if any(copies > maximum(k, g.BY_NAME[material]['id']) for material, copies in Counter(names).items()):
+        if info["name"] == "Blue-Eyes Ultimate Dragon":
+            names = ["Blue-Eyes White Dragon"] * 3
+        if any(
+            copies > maximum(k, g.BY_NAME[material]["id"])
+            for material, copies in Counter(names).items()
+        ):
             continue
         for name, copies in Counter(names).items():
-            material_id = g.BY_NAME[name]['id']
+            material_id = g.BY_NAME[name]["id"]
             main += [material_id] * max(0, copies - main.count(material_id))
         valid.append(cid)
-    if valid and g.BY_NAME['Polymerization']['id'] not in main:
-        main.append(g.BY_NAME['Polymerization']['id'])
+    if valid and g.BY_NAME["Polymerization"]["id"] not in main:
+        main.append(g.BY_NAME["Polymerization"]["id"])
     if not valid:
-        main = [i for i in main if card(i)['name'] not in ('Polymerization', 'Fusion Sage')]
-    if g.BY_NAME['Destiny Board']['id'] in main:
-        for letter in 'INAL':
-            cid = g.BY_NAME['Spirit Message "' + letter + '"']['id']
+        main = [
+            i for i in main if card(i)["name"] not in ("Polymerization", "Fusion Sage")
+        ]
+    if g.BY_NAME["Destiny Board"]["id"] in main:
+        for letter in "INAL":
+            cid = g.BY_NAME['Spirit Message "' + letter + '"']["id"]
             if cid not in main:
                 main.append(cid)
-    if g.BY_NAME['Mystical Beast of Serket']['id'] in main and g.BY_NAME['Temple of the Kings']['id'] not in main:
-        main.append(g.BY_NAME['Temple of the Kings']['id'])
+    if (
+        g.BY_NAME["Mystical Beast of Serket"]["id"] in main
+        and g.BY_NAME["Temple of the Kings"]["id"] not in main
+    ):
+        main.append(g.BY_NAME["Temple of the Kings"]["id"])
     counts = Counter()
     limited = []
     for cid in main:
@@ -381,49 +406,51 @@ def repair(k, main, extra):
     return limited, valid
 
 
-for key, rows in meta['opponents'].items():
+for key, rows in meta["opponents"].items():
     k = int(key)
     base = content.GAME_DECKS[k]
-    theme = [g.BY_NAME[n]['id'] for n in THEMES[k] if n in g.BY_NAME]
+    theme = [g.BY_NAME[n]["id"] for n in THEMES[k] if n in g.BY_NAME]
     for row in rows:
-        tier = row['tier']
+        tier = row["tier"]
         record = content.opponent_record((tier - 1) * 3 + 1, k)
-        old = record['main']
+        old = record["main"]
         main = []
         if tier < 3:
             spells = unique(
                 theme
                 + [
                     i
-                    for i in base['main']
-                    if card(i)['data']['type'] & TYPE_SPELL_OR_TRAP and card(i)['name'] not in GENERIC | POWER
+                    for i in base["main"]
+                    if card(i)["data"]["type"] & TYPE_SPELL_OR_TRAP
+                    and card(i)["name"] not in GENERIC | POWER
                 ]
             )
             spells = [
                 i
                 for i in spells
-                if card(i)['data']['type'] & TYPE_SPELL_OR_TRAP and (tier == 2 or card(i)['name'] not in POWER)
+                if card(i)["data"]["type"] & TYPE_SPELL_OR_TRAP
+                and (tier == 2 or card(i)["name"] not in POWER)
             ]
             monsters = unique(
-                [i for i in theme if card(i)['data']['type'] & TYPE_MONSTER]
-                + [i for i in old if card(i)['data']['type'] & TYPE_MONSTER]
-                + [i for i in base['main'] if card(i)['data']['type'] & TYPE_MONSTER]
+                [i for i in theme if card(i)["data"]["type"] & TYPE_MONSTER]
+                + [i for i in old if card(i)["data"]["type"] & TYPE_MONSTER]
+                + [i for i in base["main"] if card(i)["data"]["type"] & TYPE_MONSTER]
             )
             if tier == 1:
                 low = [
                     i
                     for i in monsters
-                    if card(i)['level'] <= TIER1_MAX_LEVEL
-                    and card(i)['atk'] <= TIER1_MAX_ATK
-                    and card(i)['defense'] <= TIER1_MAX_DEF
+                    if card(i)["level"] <= TIER1_MAX_LEVEL
+                    and card(i)["atk"] <= TIER1_MAX_ATK
+                    and card(i)["defense"] <= TIER1_MAX_DEF
                 ]
                 high = [i for i in monsters if i not in low]
                 monsters = low + high[:TIER1_STRONG_MONSTERS]
             main = monsters[:TIER12_MONSTERS] + spells[:TIER12_SPELLS]
-            for cid in unique(base['main']):
+            for cid in unique(base["main"]):
                 if len(main) >= FILL_FROM_BASE:
                     break
-                if cid not in main and card(cid)['name'] not in GENERIC | POWER:
+                if cid not in main and card(cid)["name"] not in GENERIC | POWER:
                     main.append(cid)
             for cid in monsters + spells:
                 if len(main) >= FILL_WITH_COPIES:
@@ -433,56 +460,62 @@ for key, rows in meta['opponents'].items():
         else:
             main = unique(old)
             if k == 1:
-                main += [g.BY_NAME['Blue-Eyes White Dragon']['id']] * max(
-                    0, 3 - main.count(g.BY_NAME['Blue-Eyes White Dragon']['id'])
+                main += [g.BY_NAME["Blue-Eyes White Dragon"]["id"]] * max(
+                    0, 3 - main.count(g.BY_NAME["Blue-Eyes White Dragon"]["id"])
                 )
-            for cid in unique(base['main']):
+            for cid in unique(base["main"]):
                 if len(main) >= FILL_FROM_BASE:
                     break
                 if cid not in main:
                     main.append(cid)
-        main, extra = repair(k, main, record['extra'])
+        main, extra = repair(k, main, record["extra"])
         assert MIN_DECK <= len(main) <= MAX_DECK, (k, tier, len(main))
-        assert sum(n == 1 for n in Counter(main).values()) > sum(n > 1 for n in Counter(main).values()), (
+        assert sum(n == 1 for n in Counter(main).values()) > sum(
+            n > 1 for n in Counter(main).values()
+        ), (
             k,
             tier,
             Counter(main),
         )
-        row['main'] = main
-        row['extra'] = extra
-        row['theme_revision'] = 1
-        name = index[f'opponent-{k}-tier-{tier}']
-        p = ROOT / 'data/decks' / f'{name}.ydk'
+        row["main"] = main
+        row["extra"] = extra
+        row["theme_revision"] = 1
+        name = index[f"opponent-{k}-tier-{tier}"]
+        p = ROOT / "assets/data/decks" / f"{name}.ydk"
         p.write_text(
-            '# Shadow Run NPC theme revision; base: '
-            + row['source']
-            + '\n#main\n'
-            + '\n'.join(map(str, main))
-            + '\n#extra\n'
-            + '\n'.join(map(str, extra))
-            + '\n!side\n',
-            encoding='utf8',
+            "# Shadow Run NPC theme revision; base: "
+            + row["source"]
+            + "\n#main\n"
+            + "\n".join(map(str, main))
+            + "\n#extra\n"
+            + "\n".join(map(str, extra))
+            + "\n!side\n",
+            encoding="utf8",
         )
         added.update(set(main) - set(old))
         report.append(
             dict(
-                name=row['name'],
+                name=row["name"],
                 tier=tier,
                 size=len(main),
                 singletons=sum(n == 1 for n in Counter(main).values()),
-                fissure=main.count(g.BY_NAME['Fissure']['id']),
+                fissure=main.count(g.BY_NAME["Fissure"]["id"]),
             )
         )
-(ROOT / 'data/opponent-tiers.json').write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding='utf8')
-(ROOT / 'temp/deck-theme-report.json').write_text(json.dumps(report, indent=2), encoding='utf8')
-(ROOT / 'temp/new-npc-cards.json').write_text(
-    json.dumps([card(i)['name'] for i in sorted(added)], indent=2), encoding='utf8'
+(ROOT / "assets/data/opponent-tiers.json").write_text(
+    json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf8"
+)
+(ROOT / "temp/deck-theme-report.json").write_text(
+    json.dumps(report, indent=2), encoding="utf8"
+)
+(ROOT / "temp/new-npc-cards.json").write_text(
+    json.dumps([card(i)["name"] for i in sorted(added)], indent=2), encoding="utf8"
 )
 print(
-    'Revised',
+    "Revised",
     len(report),
-    'decks; new cards:',
+    "decks; new cards:",
     len(added),
-    'T1/T2 Fissure:',
-    sum(r['fissure'] for r in report if r['tier'] < 3),
+    "T1/T2 Fissure:",
+    sum(r["fissure"] for r in report if r["tier"] < 3),
 )

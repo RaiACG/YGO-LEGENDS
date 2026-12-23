@@ -1,0 +1,721 @@
+/* Explicit areas prevent hidden welcome text from shifting every shop row. */
+.shop-layout > aside {
+  grid-template-rows: minmax(60px, 1fr) 20px minmax(130px, 1fr) 28px 32px;
+  position: relative;
+}
+.shop-layout > aside > .keeper {
+  grid-row: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  align-self: end;
+  object-position: center bottom;
+}
+.shop-layout > aside > h3 {
+  grid-row: 2;
+}
+.shop-layout > aside > .relics {
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: 100%;
+  min-height: 0;
+}
+.shop-layout > aside > .notice {
+  grid-row: 4;
+}
+.shop-layout > aside > .shop-reference-buttons {
+  grid-row: 5;
+}
+.shop .relics .shop-product {
+  height: 100%;
+  min-height: 0;
+}
+.duel-tools {
+  left: 0;
+  right: auto;
+  bottom: 0;
+  max-width: 100%;
+  display: flex;
+  gap: 4px;
+}
+.duel-tools button {
+  padding: 6px 9px;
+  font-size: 12px;
+}
+.duel-tools .ui-icon {
+  width: 20px;
+  height: 20px;
+}
+.hand {
+  padding-bottom: 43px;
+}
+/* Choice art in choice windows, chain-disabled look, and the coin toss animation. */
+.choice-art {
+  height: 100px;
+  display: block;
+  margin: 0 auto 7px;
+}
+.choices button:has(.choice-art) {
+  min-width: 100px;
+}
+.chain-control {
+  position: relative;
+  touch-action: manipulation;
+}
+.chain-control span {
+  position: absolute;
+  bottom: -16px;
+  left: -9px;
+  right: -9px;
+  font-size: 11px;
+  white-space: nowrap;
+  text-shadow: 1px 1px 3px #000;
+}
+.chain-disabled {
+  filter: grayscale(1);
+  border-color: #ff6666;
+}
+.chain-disabled:after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  top: 48%;
+  width: 84%;
+  height: 4px;
+  transform: rotate(-45deg);
+  background: #ff6565;
+} /* Coin tosses sit in the same framed window as dice throws instead of greying the whole field (2026-10-29). */
+.coin-toss {
+  position: absolute;
+  z-index: 260;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 15px;
+  background: #102732f5;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  min-width: 160px;
+  pointer-events: none;
+}
+.toss-result {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  font-size: 22px;
+  color: #ffdf81;
+}
+.toss-result img {
+  height: 90px;
+  animation: coin-spin 0.18s linear infinite;
+}
+.toss-result b {
+  visibility: hidden;
+}
+.settled .toss-result img {
+  animation: none;
+}
+.settled .toss-result b {
+  visibility: visible;
+}
+@keyframes coin-spin {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+/* Collection navigation bar and page footer. */
+.collection-nav,
+footer {
+  padding: 10px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.collection-nav input {
+  min-width: 100px;
+  max-width: 30%;
+}
+.collection-nav {
+  flex-wrap: wrap;
+}
+
+/* Shop keeper image; bottom row of the duel keeps a free middle for full-height hand cards. */
+.shop-layout > aside > .keeper {
+  transform: translateY(23px);
+  z-index: 0;
+}
+.shop-layout > aside > h3,
+.shop-layout > aside > .relics {
+  position: relative;
+  z-index: 1;
+}
+
+/* Reserve the middle of the bottom row for full-height hand cards. */
+.duel-main {
+  grid-template-rows: 34px 1fr 27%;
+}
+.duel-tools.duel-tools-left,
+.duel-tools.duel-tools-right {
+  bottom: 5px;
+  width: 12%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 4;
+}
+.duel-tools.duel-tools-left {
+  left: 3px;
+  right: auto;
+}
+.duel-tools.duel-tools-right {
+  right: 3px;
+  left: auto;
+}
+.duel-tools button {
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 2px;
+  font-size: clamp(10px, 1vw, 14px);
+}
+.duel-tools button .ui-icon {
+  max-width: 22px;
+  max-height: 22px;
+}
+.hand {
+  padding: 4px 13% 0;
+  gap: 2px;
+  overflow-x: auto;
+  justify-content: safe center;
+}
+.hand button {
+  flex: 0 0 auto;
+  height: 100%;
+  max-width: 22%;
+  min-width: 0;
+}
+.hand img {
+  object-fit: contain;
+}
+/* Duel hand sizing on very short screens (440px or less tall). */
+@media (max-height: 440px) {
+  .duel-main {
+    grid-template-rows: 27px 1fr 28%;
+  }
+  .duel-tools button {
+    min-height: 30px;
+  }
+  .duel-tools button .ui-icon {
+    display: none;
+  }
+}
+.hand {
+  overflow-y: hidden;
+  box-sizing: border-box;
+}
+.hand button {
+  height: calc(100% - 6px);
+}
+.hand img {
+  display: block;
+}
+
+/* Opponent panels keep portraits, curse text and their button inside the card. */
+.page.boss > header,
+.boss-banner {
+  flex-shrink: 0;
+}
+.routes {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+  overflow: auto;
+  gap: 12px;
+  padding: 12px;
+}
+.opponent {
+  height: auto;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: auto;
+}
+.opponent > img {
+  height: clamp(45px, 15dvh, 120px);
+  flex-shrink: 0;
+}
+.opponent h2 {
+  font-size: clamp(13px, 1.7vw, 21px);
+  margin: 4px 0;
+}
+.opponent .reward {
+  min-height: 0;
+  margin: 5px 0;
+  gap: 8px;
+  width: 100%;
+  font-size: clamp(10px, 1.2vw, 14px);
+}
+.opponent .reward img {
+  width: 35px;
+  height: 45px;
+}
+.opponent-curses {
+  font-size: clamp(10px, 1.1vw, 14px);
+  line-height: 1.25;
+  width: 100%;
+  margin: 6px 0;
+}
+.opponent-curses > div {
+  margin: 4px 0;
+  padding: 4px;
+  border-top: 1px solid #b8857155;
+}
+.opponent > .primary {
+  margin-top: auto;
+  flex-shrink: 0;
+  width: 100%;
+  position: sticky;
+  bottom: 0;
+  min-height: 35px;
+}
+/* Route screen on short landscape screens. */
+@media (max-height: 500px) {
+  .boss-banner {
+    font-size: 11px;
+    padding: 5px;
+  }
+  .boss-banner small {
+    font-size: 10px;
+  }
+  .boss .opponent > img {
+    height: 40px;
+  }
+  .boss .opponent {
+    padding: 6px;
+  }
+  .boss .reward img {
+    height: 28px;
+    width: 24px;
+  }
+  .boss .reward {
+    margin: 2px 0;
+  }
+  .boss .opponent-curses {
+    margin: 2px 0;
+  }
+  .boss .opponent-curses > div {
+    padding: 2px;
+    margin: 1px 0;
+  }
+  .boss header {
+    min-height: 42px;
+    padding: 4px 10px;
+  }
+  .boss header h2 {
+    font-size: 14px;
+  }
+}
+
+/* Character detail composition: portrait, starting cards, relic, full-width action. */
+.duelist-selection {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.duelist-selection .char-details {
+  border-radius: 7px;
+  background: #152e34f5;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+.duelist-hero {
+  position: relative;
+  flex: 1 1 38%;
+  min-height: 95px;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid #899fa5;
+}
+.duelist-hero > img {
+  display: block;
+  height: 100%;
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.duelist-hero h2 {
+  position: absolute;
+  bottom: -12px;
+  left: 0;
+  width: 100%;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(20px, 2.5vw, 36px);
+  line-height: 1;
+  text-transform: uppercase;
+  color: white;
+  -webkit-text-stroke: 1px #071015;
+  paint-order: stroke fill;
+  text-shadow: 2px 2px #000;
+  margin: 0;
+}
+/* Loadout under the duelist hero: an optional heading, then the duelist's pack art fanned beside the
+   signature cards. */
+.loadout-heading {
+  font-size: 11px;
+  color: var(--ui-accent);
+  margin: 8px 0 0;
+}
+.duelist-loadout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 86px;
+  flex: 0 0 26%;
+}
+.draft-pack-fan {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  min-height: 86px;
+}
+.draft-pack-fan > img {
+  position: absolute;
+  top: 5%;
+  left: calc(4% + var(--n) * 15%);
+  width: 51%;
+  height: 88%;
+  object-fit: contain;
+  transform: rotate(calc(-10deg + var(--n) * 3deg));
+}
+.draft-pack-fan > span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  font-size: 10px;
+  background: #152e34dc;
+}
+/* Signature (starting) cards of the loadout. */
+.signature-cards {
+  display: flex;
+  gap: 6px;
+  flex: 1.1;
+  height: 100%;
+  min-width: 0;
+}
+.signature-cards button {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.signature-cards img {
+  height: 100%;
+  max-height: 156px;
+  width: 100%;
+  object-fit: contain;
+}
+/* Starting relic box: the relic's art (or a random-relic card back), name and text. */
+.starting-relic {
+  display: grid;
+  grid-template-columns: 28% 1fr;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 22%;
+  min-height: 72px;
+  text-align: left;
+}
+.starting-relic h3 {
+  font-size: 14px;
+  color: #b4d2d5;
+  margin: 0 0 10px;
+}
+.starting-relic p {
+  font-size: 11px;
+  line-height: 1.4;
+  color: #ffffff;
+  margin: 0;
+}
+.starting-relic-art {
+  aspect-ratio: 1;
+  position: relative;
+  overflow: hidden;
+}
+.starting-relic-art img {
+  position: absolute;
+  inset: 0;
+  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transform: none;
+}
+.starting-relic-art .random-relic {
+  position: static;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.duelist-unlock {
+  color: #edb8ca;
+  margin: 2px 0 0 !important;
+  font-size: 11px !important;
+}
+.duelist-special {
+  margin: 0 !important;
+  color: #bbd2d1;
+  font-size: 10px !important;
+}
+/* Dec 23b (G, Discord: Copycat at text size 110 / UI 160): the relic box shrank below its text, which then ran over the
+   line under it. It may still grow, but never shrinks below its content; the panel scrolls instead (portrait unchanged). */
+@media (orientation: landscape) {
+  .char-details > .starting-relic {
+    min-height: min-content;
+  }
+}
+/* The big pink Start button at the bottom of the duelist details. */
+.start-run {
+  border-radius: 0;
+  background: #ba3778;
+  border: 1px solid #dd71a4;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 23px;
+  padding: 4px;
+  min-height: 34px;
+  letter-spacing: 1px;
+  color: #fff;
+}
+.start-run:active {
+  background: #de579a;
+}
+/* Duelist selection on short landscape screens. */
+@media (max-height: 550px) {
+  .char-layout {
+    grid-template-columns: 2fr 1fr;
+  }
+  .duelist-selection {
+    gap: 4px;
+  }
+  .duelist-selection .char-details {
+    padding: 7px;
+    gap: 5px;
+  }
+  .duelist-hero {
+    min-height: 65px;
+  }
+  .duelist-hero > img {
+    max-height: 120px;
+  }
+  .duelist-hero h2 {
+    font-size: 20px;
+    bottom: -6px;
+  }
+  .loadout-heading {
+    font-size: 8px;
+    margin: 4px 0 0;
+  }
+  .duelist-loadout {
+    min-height: 62px;
+    gap: 5px;
+  }
+  .draft-pack-fan {
+    min-height: 62px;
+  }
+  .signature-cards {
+    gap: 4px;
+  }
+  .signature-cards img {
+    max-height: 90px;
+  }
+  .starting-relic {
+    min-height: 42px;
+    gap: 9px;
+    grid-template-columns: 23% 1fr;
+  }
+  .starting-relic h3 {
+    font-size: 11px;
+    margin: 0 0 4px;
+  }
+  .starting-relic p {
+    font-size: 9px;
+  }
+  .duelist-unlock {
+    font-size: 9px !important;
+  }
+  .start-run {
+    font-size: 18px;
+    min-height: 28px;
+    padding: 2px;
+  }
+}
+
+/* Encounter hero images on route cards. */
+.encounter-hero {
+  width: 100%;
+  flex: none;
+  height: clamp(100px, 23dvh, 220px);
+  margin-bottom: 14px;
+  min-height: 0;
+}
+.opponent .encounter-hero h2 {
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(17px, 2.2vw, 29px);
+  margin: 0;
+  bottom: -10px;
+}
+.opponent > .primary {
+  background: #ba3778;
+  border-color: #dd71a4;
+}
+/* Roster and page header sizing for the character screens. */
+.roster,
+.char-layout > * {
+  min-width: 0;
+}
+.page > header {
+  flex-shrink: 0;
+}
+@media (max-height: 550px) {
+  .encounter-hero {
+    height: 95px;
+  }
+  .boss .encounter-hero {
+    height: 65px;
+  }
+  .opponent .encounter-hero h2 {
+    font-size: 17px;
+  }
+  .opponent .encounter-hero > img {
+    max-height: 100%;
+  }
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  header {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  header h2 {
+    font-size: 16px;
+  }
+  header .tools {
+    flex-wrap: wrap;
+  }
+  .char-layout {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  .roster {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-height: 29dvh;
+    flex-shrink: 0;
+  }
+  .portrait {
+    min-height: 65px;
+  }
+  .portrait img {
+    height: 52px;
+  }
+  .duelist-selection {
+    min-height: 490px;
+    flex-shrink: 0;
+  }
+  .duelist-hero {
+    flex: none;
+    height: 175px;
+  }
+  .duelist-loadout {
+    height: 125px;
+    flex: none;
+  }
+  .starting-relic {
+    flex: none;
+    min-height: 88px;
+  }
+  .starting-relic-art {
+    max-height: 80px;
+    max-width: 80px;
+  }
+  .routes {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+  .opponent {
+    width: 100%;
+    max-width: none;
+    overflow: visible;
+    min-height: 420px;
+  }
+  .boss .opponent {
+    min-height: 520px;
+  }
+  .encounter-hero {
+    height: 160px;
+  }
+  .opponent > .primary {
+    position: static;
+    margin-top: 12px;
+  }
+}
+/* Character portraits in the roster grid. */
+.portrait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.portrait img {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 88px;
+}
+.portrait span {
+  flex-shrink: 0;
+  min-height: 22px;
+  line-height: 11px;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 550px) {
+  .portrait img {
+    height: 48px;
+    max-height: 48px;
+  }
+  .portrait {
+    min-height: 84px;
+  }
+}
+.opponent > .reward,
+.opponent > small,
+.opponent > .opponent-curses {
+  flex-shrink: 0;
+}
+.opponent > .reward {
+  min-height: 28px;
+}
+.opponent {
+  scroll-padding-bottom: 55px;
+}
+.opponent > .primary {
+  z-index: 2;
+  box-shadow: 0 -5px 8px #18212bcc;
+}

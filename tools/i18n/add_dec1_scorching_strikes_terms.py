@@ -1,14 +1,16 @@
 """Scorching Strikes (shadow relic) gets a third sentence (behaviour flag ad3082d1c7, 2026-12-01; the user's 2026-11-27
 call): the effect damage it converts from battle damage is never turned into LP gain by Reversed Remedy or the Effect
 Reverser curse. The full text and the new sentence in the 8 game languages, worded like the relic's existing
-translations (pt says PV). Existing translations are never overwritten. Run once; running it again changes nothing."""
+translations (pt says PV). Existing translations are never overwritten. Run once; running it again changes nothing.
+"""
 
-import json, runpy
+import json
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-runpy.run_path(str(ROOT / 'tools/safe_write.py'))['install']()
-LANGS = ('de', 'es', 'fr', 'it', 'pt', 'ja', 'ko', 'zh')
+runpy.run_path(str(ROOT / "tools/safe_write.py"))["install"]()
+LANGS = ("de", "es", "fr", "it", "pt", "ja", "ko", "zh")
 OLD = "Battle damage your opponent would take is inflicted as effect damage instead. Halve that damage (rounded down)."
 NEW = "Effects that change damage into LP gain do not apply to that damage."
 NEW_TEXT = (
@@ -24,44 +26,56 @@ NEW_TEXT = (
 
 
 def main():
-    catalog_path = ROOT / 'data/i18n/catalog.json'
-    catalog = json.loads(catalog_path.read_text(encoding='utf8'))
-    rows = catalog if isinstance(catalog, list) else catalog.get('strings', catalog.get('entries'))
-    known = {r['en'] for r in rows}
+    catalog_path = ROOT / "assets/data/i18n/catalog.json"
+    catalog = json.loads(catalog_path.read_text(encoding="utf8"))
+    rows = (
+        catalog
+        if isinstance(catalog, list)
+        else catalog.get("strings", catalog.get("entries"))
+    )
+    known = {r["en"] for r in rows}
     added = {}
     for index, lang in enumerate(LANGS):
-        path = ROOT / f'data/i18n/ui/{lang}.json'
-        table = json.loads(path.read_text(encoding='utf8'))
+        path = ROOT / f"assets/data/i18n/ui/{lang}.json"
+        table = json.loads(path.read_text(encoding="utf8"))
         terms = {NEW: NEW_TEXT[index]}
-        sep = '' if lang in ('ja', 'zh') else ' '
+        sep = "" if lang in ("ja", "zh") else " "
         if OLD in table:
-            terms[OLD + ' ' + NEW] = table[OLD] + sep + NEW_TEXT[index]
+            terms[OLD + " " + NEW] = table[OLD] + sep + NEW_TEXT[index]
         # The shadow relic screen shows the drawback half on its own (cursedParts): "Halve ... Effects that ...".
-        HALF = 'Halve that damage (rounded down).'
+        HALF = "Halve that damage (rounded down)."
         if HALF in table:
-            terms[HALF + ' ' + NEW] = table[HALF] + sep + NEW_TEXT[index]
+            terms[HALF + " " + NEW] = table[HALF] + sep + NEW_TEXT[index]
         count = 0
         for key, value in terms.items():
             if key not in table:
                 table[key] = value
                 count += 1
         if count:
-            path.write_text(json.dumps(table, ensure_ascii=False, indent=1) + '\n', encoding='utf8', newline='\n')
+            path.write_text(
+                json.dumps(table, ensure_ascii=False, indent=1) + "\n",
+                encoding="utf8",
+                newline="\n",
+            )
         added[lang] = count
-    fresh = [key for key in (OLD + ' ' + NEW, NEW) if key not in known]
+    fresh = [key for key in (OLD + " " + NEW, NEW) if key not in known]
     for key in fresh:
         rows.append(
             {
-                'group': 'relic',
-                'en': key,
-                'kind': 'exact',
-                'ctx': 'shadow relic effect (cursed_scorching_strikes), 2026-12-01',
+                "group": "relic",
+                "en": key,
+                "kind": "exact",
+                "ctx": "shadow relic effect (cursed_scorching_strikes), 2026-12-01",
             }
         )
     if fresh:
-        catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + '\n', encoding='utf8', newline='\n')
-    print('added', added, 'catalog rows', len(fresh))
+        catalog_path.write_text(
+            json.dumps(catalog, ensure_ascii=False, indent=1) + "\n",
+            encoding="utf8",
+            newline="\n",
+        )
+    print("added", added, "catalog rows", len(fresh))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
