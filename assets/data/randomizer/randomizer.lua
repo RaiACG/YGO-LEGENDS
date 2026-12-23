@@ -26111,6 +26111,9 @@ R.Act.self_gy_to_hand={cat=CATEGORY_TOHAND,grave=true,
 	op=function(e,tp)
 		local c=e:GetHandler()
 		if not c:IsRelateToEffect(e) then return 0 end
+		-- Dec 23c (Discord Floppy): a resolving Spell/Trap is kept from the GY first, as in self_to_deck_top; without it
+		-- a Normal Spell "destroy it, then return this card to your hand" went to the GY
+		if c:IsOnField() and c:IsSpellTrap() then c:CancelToGrave() end
 		local n=Duel.SendtoHand(c,nil,REASON_EFFECT)
 		if n>0 then Duel.ConfirmCards(1-tp,c) end
 		return n

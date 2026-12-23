@@ -12059,6 +12059,72 @@ def _phase_contradiction(parts, slot):
     return None
 
 
+# Dec 23c (Discord andro, a dealt "Dark Renewal": "When you take Battle Damage: Special Summon 1 monster from your Deck
+# ... You cannot Special Summon the turn you activate this card."): the no_ss oath is registered as the cost, so it also
+# forbids the card's own Special Summon. Actions without the ss flag whose Lua (data/randomizer/randomizer.lua) has
+# CATEGORY_SPECIAL_SUMMON Special Summon for you too; never with no_ss (problem()). Only "opp_may_ss_from_gy" (the
+# opponent Summons) is left out. tests/python/test_flags_dec23c_rulesb.py checks this list against the Lua.
+LUA_SPECIAL_SUMMON = frozenset(
+    {
+        "agido_die_revive",
+        "archfiend_roar_summon",
+        "batteryman_charger_summon",
+        "beast_soul_swap",
+        "big_wave_small_wave",
+        "contract_with_exodia",
+        "creator_revival",
+        "damage_condenser_summon",
+        "dark_renewal",
+        "dramatic_rescue",
+        "enchanting_fitting_room",
+        "equip_revive",
+        "equip_revive_destroy",
+        "familiar_knight_summon",
+        "ghost_knight_jackal",
+        "hero_emerges",
+        "illusionist_fusion",
+        "insect_imitation",
+        "kuriboh_tokens",
+        "lekunga_token",
+        "level_up_lv",
+        "machine_duplication",
+        "manticore_revive",
+        "miracle_restoring",
+        "monster_gate",
+        "ninjitsu_transform_summon",
+        "poisonous_snake_token",
+        "relieve_monster",
+        "rescue_cat",
+        "return_from_different_dimension",
+        "return_self_end_phase",
+        "revival_jam_mark",
+        "revive_battle_destroyed_same_side",
+        "rope_of_life",
+        "shallow_grave",
+        "soul_charge",
+        "spear_cretin_revive_both",
+        "ss_all_banished_both",
+        "ss_any_filtered",
+        "ss_dark_scorpions_unique",
+        "ss_event_monster",
+        "ss_fusion_same_level",
+        "ss_level4_noattack",
+        "ss_mokey_any_gy",
+        "ss_self_banished_dino_boost",
+        "ss_self_gy",
+        "ss_self_gy_swap_base",
+        "ss_self_hand",
+        "ss_skull_knight_copy",
+        "ss_target_unions_attack_again",
+        "ss_up_to_n_filtered",
+        "stray_lambs_tokens",
+        "summon_dark_magician",
+        "summon_wall_shadow",
+        "token_copy_summoned",
+        "wicked_token",
+    }
+)
+
 # Actions that force an attack (Last Turn), and battle timings: never together (problem()).
 FORCES_ATTACK = {"last_turn"}
 BATTLE_EVENT = re.compile(r"attack|battle|damage")
@@ -12282,7 +12348,9 @@ def problem(parts, slot):
         )
     for i, piece in enumerate(limits):
         if piece["k"] == "no_ss" and any(
-            ACTS.get(act["k"], {}).get("ss") for act in acts
+            ACTS.get(act["k"], {}).get("ss")
+            or act["k"] in LUA_SPECIAL_SUMMON  # Dec 23c
+            for act in acts
         ):
             return "limits", i, "it would forbid its own Special Summon"
         if piece["k"] == "self_no_attack" and (
