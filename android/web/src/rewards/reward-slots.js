@@ -313,11 +313,17 @@ export function mountRewardSlots(
       duration,
       fill: "forwards",
     });
+    // The reel always lands: by its own clock when the animation's time stands still, and by a timer when frames stop
+    // coming (OverTurner, Discord Dec 21-22: after spinning several slots the others stayed on "Revealing…" for good, even
+    // after leaving and coming back). A failing tick sound no longer ends the loop either.
+    const started = performance.now();
     await new Promise((resolve) => {
       let finished = false;
+      const safety = setTimeout(() => finish(), duration + 2000);
       const finish = () => {
         if (finished) return;
         finished = true;
+        clearTimeout(safety);
         pendingReveals.delete(finish);
         strip.style.transform = `translateX(${-reelPosition(strip)}px)`;
         strip.classList.add("settled");
@@ -331,11 +337,19 @@ export function mountRewardSlots(
           finish();
           return;
         }
-        const t = Math.min(1, Number(animation.currentTime || 0) / duration),
+        const t = Math.min(
+            1,
+            Math.max(
+              Number(animation.currentTime || 0),
+              performance.now() - started - 250,
+            ) / duration,
+          ),
           index = Math.round(winnerIndex * (1 - (1 - t) ** 3));
         if (index !== last) {
           last = index;
-          tick(t);
+          try {
+            tick(t);
+          } catch {}
         }
         if (t >= 1) {
           finish();
