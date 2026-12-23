@@ -5063,10 +5063,17 @@ export class MobileDuel extends DuelEngine {
             x.score = -Infinity;
             continue;
           }
-          const fAtk = field.attack ?? this.data[field.code]?.attack ?? 0,
-            fDef = field.defense ?? this.data[field.code]?.defense ?? 0,
+          // review Dec 23b (40beb59f): a Set monster it has seen counts by its printed stats, like a face-up one (Susa Soldier
+          // hit Kycoo, 1800, over the known Set Summoned Skull, 2500/1200).
+          const seen = !visible(field) && this.knownFieldCard(p, field),
+            fAtk = seen
+              ? (this.data[seen]?.attack ?? 0)
+              : (field.attack ?? this.data[field.code]?.attack ?? 0),
+            fDef = seen
+              ? (this.data[seen]?.defense ?? 0)
+              : (field.defense ?? this.data[field.code]?.defense ?? 0),
             base =
-              visible(field) &&
+              (visible(field) || seen) &&
               !(field.position & 1) &&
               fAtk > attacker.attack &&
               fDef < attacker.attack

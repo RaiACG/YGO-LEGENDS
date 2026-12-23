@@ -836,7 +836,22 @@ export function smartContext(e, p, L, prompt = null) {
     );
   }
   function handLoss(c) {
-    const v = handLossBase(c) - rejuvenationRefund(c) + costDiscardKeep(c);
+    let v = handLossBase(c) - rejuvenationRefund(c) + costDiscardKeep(c);
+    // review Dec 23b (55ceddf3): one Hand of Nephthys we can still Normal Summon for Sacred Phoenix of Nephthys this turn is
+    // kept (Graceful Charity discarded both copies beside two monsters to Tribute).
+    if (
+      name(c) === "Hand of Nephthys" &&
+      c.location === L.HAND &&
+      e.player === p &&
+      (e.phase === 4 || e.phase === 256) &&
+      e.normalSummoned?.[p]?.turn !== e.turn &&
+      same(
+        hand.find((x) => name(x) === "Hand of Nephthys"),
+        c,
+      ) &&
+      summonScore(c) >= 150
+    )
+      v += 3000;
     return data(c).type & 2 &&
       MONK_KEEP.has(name(c)) &&
       e.name(e.effect?.code) === "Summoner Monk"
@@ -849,6 +864,19 @@ export function smartContext(e, p, L, prompt = null) {
   function costDiscardKeep(c) {
     if (c.location !== L.HAND || (c.controller ?? p) !== p) return 0;
     const fx = e.name(e.effect?.code);
+    // review Dec 23b (7f6c90af): on the Snipe Hunter lethal line its discard keeps the monster we Normal Summon to attack.
+    if (fx === "Snipe Hunter") {
+      const hunter = own.find((x) => name(x) === "Snipe Hunter");
+      const best = summonForSnipe()[0];
+      return hunter &&
+        best !== undefined &&
+        data(c).type & 1 &&
+        effectiveLevel(c, true) <= 4 &&
+        projectedAttack(c) >= best &&
+        snipeLethal(hunter)
+        ? 100000
+        : 0;
+    }
     // A 3-Tribute boss (a Wicked God, Yako Tenma's "priority") is kept over spare Spells too: it discarded Wicked Dreadroot
     // beside two Owner's Seals.
     if (fx === "Cost Down") {
@@ -1815,10 +1843,21 @@ export function smartContext(e, p, L, prompt = null) {
       : targets.length
         ? pierceGain(c, bonus) >= 500
           ? 70
-          : equipHeld()
+          : equipHeld() || equipIdle(bonus)
             ? -1
             : 45
         : -1;
+  }
+  // review Dec 23b (3795e4f7, 312b330a; user: misplays): in our turn, a boost that lets none of our face-up monsters beat a
+  // monster of theirs it couldn't beat before stays in hand (Black Pendant took Hinotama Soul to 1100 into a 1200, Mage
+  // Power took Rescue Cat to 800 and the Cat went to Defense). Not with an empty field of theirs or a hand over 6 cards.
+  function equipIdle(bonus) {
+    if (e.player !== p || hand.length > 6 || !enemy.length) return false;
+    return !own.some(
+      (f) =>
+        face(f) &&
+        enemy.some((t) => atk(f) <= power(t) && atk(f) + bonus > power(t)),
+    );
   }
   // Human-replay rule equipHold (Dec 14): players kept an ATK Equip Spell in hand when it neither gives lethal, nor lets a
   // monster beat their strongest, nor adds piercing damage (Axe of Despair 45 turns, Sword of Deep-Seated 34, Megamorph and
@@ -2541,6 +2580,50 @@ export function smartContext(e, p, L, prompt = null) {
   const umi = activeLocks.some((c) =>
     ["Umi", "A Legendary Ocean"].includes(name(c)),
   );
+  // review Dec 23b (2df923a4, d2dee468): Tornado Wall's controller takes no battle damage while "Umi" (or A Legendary Ocean)
+  // is face-up. The CPU counted 5200 into 4200 LP through it and never used Raigeki Break on the Wall.
+  const walledFromBattle = (side, removed = []) =>
+    !trapNegated &&
+    q(side, L.SZONE).some(
+      (x) =>
+        enabled(x) &&
+        name(x) === "Tornado Wall" &&
+        !removed.some((r) => same(r, x)),
+    ) &&
+    [...back, ...theirBack].some(
+      (x) =>
+        enabled(x) &&
+        ["Umi", "A Legendary Ocean"].includes(name(x)) &&
+        !removed.some((r) => same(r, x)),
+    );
+  // review Dec 23b (506f4812; user: misplay): Spirit Reaper and Reaper on the Nightmare are destroyed by any card effect
+  // that targets them. A Set Shrink stayed Set for turns behind their Reaper on the Nightmare. These cheap targeting
+  // cards (no other job on the field then) kill it: in our Main Phase, or on its attack in their turn.
+  const REAPER_AIMS = new Set([
+    "Shrink",
+    "Rush Recklessly",
+    "Micro Ray",
+    "Reinforcements",
+    "Nightmare Wheel",
+    "Shadow Spell",
+    "Spellbinding Circle",
+    "Metalmorph",
+    "Mind Control",
+  ]);
+  function reaperPrey(c, n = name(c)) {
+    if (!REAPER_AIMS.has(n) || !effectsEnabled(1 - p)) return [];
+    const attacking = e.player !== p && e.attackCard;
+    if (e.player === p ? ![4, 256].includes(e.phase) : !attacking) return [];
+    return enemy.filter(
+      (x) =>
+        face(x) &&
+        !x.is_disabled &&
+        ["Spirit Reaper", "Reaper on the Nightmare"].includes(name(x)) &&
+        (!attacking || same(x, e.attackCard)) &&
+        !reservedForRemoval(x) &&
+        removalAffects(c, x, n, { destroy: false, targeting: true }),
+    );
+  }
   function effectiveLevel(c, future = false) {
     return Math.max(
       1,
@@ -3332,7 +3415,8 @@ export function smartContext(e, p, L, prompt = null) {
       c.location !== L.MZONE ||
       !face(c) ||
       !(c.position & 1) ||
-      attackBlocked(c, 1 - p)
+      attackBlocked(c, 1 - p) ||
+      walledFromBattle(p) /* review Dec 23b: our Tornado Wall */
     )
       return 0;
     // A Legendary Ocean is always treated as "Umi" (Daedalus deck review, 2026-11-30).
@@ -3544,6 +3628,7 @@ export function smartContext(e, p, L, prompt = null) {
         ? prompt?.to_bp !== false
         : (e.phase === 8 || e.phase === 16) && !e.attackCard && !e.inDamageStep;
     if (e.player !== p || !window || battleLocked) return 0;
+    if (walledFromBattle(1 - p, removed)) return 0; // review Dec 23b: Tornado Wall
     const blockers = enemy
       .filter((c) => !removed.some((x) => same(x, c)))
       .sort((a, b) => power(b) - power(a));
@@ -3779,6 +3864,10 @@ export function smartContext(e, p, L, prompt = null) {
     return (["Hayabusa Knight", "Mataza the Zapper"].includes(name(c)) &&
       effectsEnabled(c.controller ?? p) &&
       !c.is_disabled) ||
+      /* review Dec 23b (2df923a4): Mermaid Knight attacks twice while Umi is face-up. */ (name(c) === "Mermaid Knight" &&
+        umi &&
+        effectsEnabled(c.controller ?? p) &&
+        !c.is_disabled) ||
       legacyTwice(c)
       ? 2
       : 1;
@@ -4018,6 +4107,15 @@ export function smartContext(e, p, L, prompt = null) {
   }
   function backValue(c) {
     c = [...back, ...theirBack].find((x) => same(x, c)) || c; // A lock card whose monster has left holds nothing, it only takes up a zone (behaviour flag becd514f, 2026-11-22).
+    // review Dec 23b (2df923a4): their working Tornado Wall that alone stops our lethal is the card to destroy (not their Umi).
+    if (
+      c.controller !== p &&
+      name(c) === "Tornado Wall" &&
+      enabled(c) &&
+      walledFromBattle(1 - p) &&
+      planLethal(freeSummon(), [c])
+    )
+      return 4500;
     // flag Dec 10 (c4ef44d7): only one Field Spell can be face-up (Master Rule 1/2), so the Field Spell in our hand destroys
     // theirs when we activate it this turn. Mystical Space Typhoon went on Jurassic World before The Sanctuary in the Sky.
     if (
@@ -4357,6 +4455,25 @@ export function smartContext(e, p, L, prompt = null) {
         n === "Heavy Storm" ||
         n === "Harpie's Feather Duster" ||
         (n === "Dark Magic Attack" && has(own, "Dark Magician"));
+    // review Dec 23b (2df923a4, d2dee468): their face-up Tornado Wall is all that stops lethal: destroy it, even with Set
+    // cards we can't see behind it (Raigeki Break stayed Set through two turns of 5000+ ATK).
+    const wall = walledFromBattle(1 - p)
+      ? theirBack.find((x) => enabled(x) && name(x) === "Tornado Wall")
+      : null;
+    if (
+      wall &&
+      (all ||
+        ["Mystical Space Typhoon", "Dust Tornado", "Raigeki Break"].includes(
+          n,
+        )) &&
+      e.player === p &&
+      e.phase === 4 &&
+      !(e.activeChain || []).length &&
+      !effectShielded(wall) &&
+      (n !== "Raigeki Break" ||
+        hand.some((x) => !same(x, c) && !/Forbidden One|Exodia/.test(name(x))))
+    )
+      return planLethal(freeSummon(), [wall]);
     if (
       (!all && n !== "Mystical Space Typhoon" && n !== "Dust Tornado") ||
       e.player !== p ||
@@ -5162,7 +5279,11 @@ export function smartContext(e, p, L, prompt = null) {
           declared && e.attackTarget
             ? own.find((x) => same(x, e.attackTarget))
             : null;
-      const defenders = declared ? (target ? [target] : []) : own;
+      // review Dec 23b (2ae0dd6f): a direct attack declared into an empty field is replayed once a monster of ours arrives
+      // (our A Hero Emerges resolved): it then meets our monsters, unless it can attack directly anyway.
+      const replayed =
+        declared && !e.attackTarget && own.length && !directCapable(attacker);
+      const defenders = declared && !replayed ? (target ? [target] : []) : own;
       if (!defenders.length) {
         damage += Math.max(0, atk(attacker));
         continue;
@@ -5198,7 +5319,19 @@ export function smartContext(e, p, L, prompt = null) {
       damage += chip;
     }
     damage = battleDamage(damage, 1 - p);
-    return damage >= 1000 || (damage > 0 && damage >= e.lp[p]);
+    // review Dec 23b (2ae0dd6f; user: misplay): A Hero Emerges and then Waboku were both spent on a 1400 direct attack at
+    // 12000 LP. The chip bar grows with our LP (1/8 of it, 1000 at 8000), and over our own A Hero Emerges already in the
+    // chain it is a quarter of our LP.
+    const heroChained = (e.activeChain || []).some(
+      (link) =>
+        !link.inactive &&
+        link.player === p &&
+        e.name(link.code) === "A Hero Emerges",
+    );
+    const bar = heroChained
+      ? Math.max(1000, e.lp[p] / 4)
+      : Math.max(1000, e.lp[p] / 8);
+    return damage >= bar || (damage > 0 && damage >= e.lp[p]);
   }
   // Revival equips and hostile equips have different target ownership rules.
   // Flint (-300 ATK, cannot attack or change position) goes on their monster: it was scored as a buff and put on our own
@@ -6024,6 +6157,65 @@ export function smartContext(e, p, L, prompt = null) {
       return 20000 + strength;
     return usefulAttack || opensLane ? 10000 + strength : -1;
   }
+  // review Dec 23b (7f6c90af; user: misplay): a Snipe Hunter of ours (or theirs, taken by Snatch Steal in our Main Phase 1)
+  // shoots their monsters with our spare hand cards (2-5 on a die: 2/3 each), then it and our free Normal Summon attack
+  // directly for lethal. Pegasus held Snatch Steal at 1600 LP against Snipe Hunter, Newdoria and a Set Giant Germ with 3
+  // cards to spare. The line is played when lethal is at least an even chance.
+  function summonForSnipe() {
+    if ((prompt?.summons || []).length) return freeSummon();
+    if (e.normalSummoned?.[p]?.turn === e.turn) return [];
+    const best = hand
+      .filter(
+        (x) =>
+          data(x).type & 1 &&
+          effectiveLevel(x, true) <= 4 &&
+          attackAllowed(x, true) &&
+          !attackBlocked(x, p, true),
+      )
+      .map((x) => projectedAttack(x))
+      .sort((a, b) => b - a)[0];
+    return best ? [best] : [];
+  }
+  function snipeLethal(c, steal = false) {
+    c = [...own, ...enemy].find((x) => same(x, c)) || c; // a prompt's card has no position
+    if (
+      name(c) !== "Snipe Hunter" ||
+      !face(c) ||
+      c.is_disabled ||
+      !effectsEnabled(p) ||
+      e.player !== p ||
+      e.phase !== 4 ||
+      prompt?.to_bp === false ||
+      battleLocked ||
+      c.attack_count > 0 ||
+      (steal && own.length >= 5)
+    )
+      return false;
+    const blockers = enemy.filter((x) => !same(x, c)).length,
+      summon = summonForSnipe(),
+      spare =
+        hand.filter(
+          (x) => name(x) !== "Snatch Steal" && !keptPieces.has(x.code),
+        ).length - (summon.length ? 1 : 0);
+    if (!blockers || spare < blockers) return false;
+    const damage =
+      remainingAttackers()
+        .filter((x) => steal || !same(x, c))
+        .reduce((s, x) => s + Math.max(0, atk(x)), 0) +
+      controlledAttack(c) +
+      summon.reduce((s, v) => s + v, 0);
+    if (battleDamage(damage) < e.lp[1 - p]) return false;
+    // Chance of at least `blockers` hits in `spare` rolls.
+    const choose = (n, k) => {
+      let r = 1;
+      for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
+      return r;
+    };
+    let chance = 0;
+    for (let k = blockers; k <= spare; k++)
+      chance += choose(spare, k) * (2 / 3) ** k * (1 / 3) ** (spare - k);
+    return chance >= 0.5;
+  }
   function snatchStealWorthy(c) {
     if (!controlTarget(c) || equipBreaker(c)) return false;
     const stealAttack = controlledAttack(c);
@@ -6044,6 +6236,7 @@ export function smartContext(e, p, L, prompt = null) {
     });
     return (
       immediateLethal ||
+      snipeLethal(c, true) ||
       onlyBlocker ||
       tributeReady ||
       stealAttack >= 1800 ||
@@ -10044,6 +10237,14 @@ export function smartContext(e, p, L, prompt = null) {
     // their zones and burn 300 each beat losing it for nothing (the core only offers it with 3 free zones on their side).
     if (chain && !face(c) && n === "Ojama Trio" && setCardThreatened(c))
       return 95;
+    // review Dec 23b (506f4812): a cheap targeting card destroys their Spirit Reaper / Reaper on the Nightmare (reaperPrey).
+    if (
+      REAPER_AIMS.has(n) &&
+      !spellNegated &&
+      (!chain || !(e.activeChain || []).some((l) => l.player === p)) &&
+      reaperPrey(c, n).length
+    )
+      return 88;
     // User's CPU notes with the Dec 21 deck changes (21 CPU decks). "Strongest" is the face-up monster the policy values
     // most (targetValue; ATK breaks ties) on either side of the field.
     // - Mind Control: always when the strongest monster is theirs, it can be targeted and taken, and a zone is free. The
@@ -10067,6 +10268,9 @@ export function smartContext(e, p, L, prompt = null) {
         n === "Mind Control" &&
         e.player === p &&
         theirs &&
+        /* review Dec 23b (a9ff63af, d374ebb3, user): only in Main Phase 1 when taking it opens an attack (it can't attack or
+           be Tributed itself); a Fusion with it is the older deck rule's call. */ e.phase === 4 &&
+        planDamage(freeSummon(), [strongest]) > planDamage(freeSummon()) &&
         own.length < 5 &&
         controlTarget(strongest, n) &&
         removalAffects(c, strongest, n, { destroy: false, targeting: true })
@@ -10317,6 +10521,7 @@ export function smartContext(e, p, L, prompt = null) {
     }
     if (n === "Snipe Hunter") {
       if (chain || c.location !== L.MZONE || e.player !== p) return -1;
+      if (snipeLethal(c)) return 99; // review Dec 23b (7f6c90af): shoot every blocker for the lethal line
       const net = snipeNet(c);
       return net === null
         ? -1
@@ -13918,7 +14123,10 @@ export function smartContext(e, p, L, prompt = null) {
         ? 82
         : pierceGain(c, bonus) >= 500
           ? 70
-          : own.some(face)
+          : own.some(face) &&
+              !equipIdle(
+                500 * (back.length + (c.location === L.SZONE ? 0 : 1)),
+              ) /* review Dec 23b */
             ? 50
             : -1;
     }
@@ -16754,6 +16962,13 @@ export function smartContext(e, p, L, prompt = null) {
     if (replayRule("efficient_sacrifice") && name(c) === "Dark Dust Spirit")
       return summonScore(c) > 0;
     if (exodiaPieces.has(c.code)) return false;
+    /* review Dec 23b (55ceddf3; user: misplay): Hand of Nephthys beside a monster it can Tribute is summoned for Sacred Phoenix of Nephthys at once (summonScore 150); The Thing in the Crater was Set instead for turns. */ if (
+      name(c) === "Hand of Nephthys" &&
+      c.location === L.HAND &&
+      effectsEnabled(p) &&
+      summonScore(c) >= 150
+    )
+      return true;
     if (
       c.location === L.HAND &&
       own.length < 5 &&
@@ -20070,6 +20285,13 @@ export function smartContext(e, p, L, prompt = null) {
         e.effect ||
         [...hand, ...back, ...own].find((x) => name(x) === fxN) ||
         null;
+    // review Dec 23b (506f4812): a cheap targeting card used against their Reaper goes on the Reaper.
+    if (
+      REAPER_AIMS.has(fxN) &&
+      cand.location === L.MZONE &&
+      reaperPrey(source || { code: 0 }, fxN).some((x) => same(x, cand))
+    )
+      return 50000000 + Math.min(9999, targetValue(cand));
     // User's CPU notes, Dec 21 deck changes (rules in activationValue): Heart of Clear Water goes on our own face-up monster
     // under 1300 ATK, never Exiled Force, Ojamas first; Hammer Shot's tie goes to their monster; Mind Control takes the
     // monster the policy values most.
