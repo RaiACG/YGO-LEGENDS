@@ -31144,29 +31144,6 @@ html.compatibility-mode .shop-product.shop-deck::before {
     line-height: 2;
   }
 }
-/* Pack window (user, Dec 23): description, then one line of archetype counts and one of Type/Attribute counts. */
-.pack-details .pack-description,
-.pack-details .pack-count-line {
-  display: block;
-}
-
-.pack-details .pack-description + .pack-count-line,
-.pack-details .pack-count-line + .pack-count-line {
-  margin-top: 6px;
-}
-
-.pack-details .pack-count {
-  white-space: nowrap;
-}
-
-/* Each count sits right against its icon, with a wider gap to the next pair, so "16 [Warrior]" reads as one item. */
-.pack-details .pack-count-icons .pack-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 1px;
-  margin-right: 10px;
-}
-
 .pack-term-filter {
   display: flex;
   align-items: center;

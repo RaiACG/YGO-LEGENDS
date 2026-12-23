@@ -3,10 +3,10 @@ relic fusion with all their details. It should also allow for searching and sort
 
 Builds exports/relic-site/ (git-ignored) from a game build's content.json, by default the live webapp's, so the site
 shows what players play: every relic, shadow relic and fused relic with its picture, price, kind, effect text and the
-duelists who start with it. Retired relics are left out. Fusion recipes (which relics fuse into which) are found in
-play, so they are left out unless --recipes is given (the user's call). Rebuild and redeploy after each release.
+duelists who start with it, and each fused relic's recipe (the user, Dec 23: "Show the recipes"; --no-recipes leaves
+them out). Retired relics are left out. Rebuild and redeploy after each release.
 
-  python tools/build_relic_site.py [--content <content.json path or URL>] [--recipes]
+  python tools/build_relic_site.py [--content <content.json path or URL>] [--no-recipes]
 Deploy (from multiplayer/cloudflare):
   ../../runtime/ai/node.exe node_modules/wrangler/bin/wrangler.js pages deploy ../../exports/relic-site \
       --project-name ygo-rogue --branch relics --commit-dirty=true
@@ -94,6 +94,10 @@ def main(source: str, recipes: bool) -> None:
         if recipes and key in recipes_of:
             entry["recipe"] = [names[p] for p in recipes_of[key]["pieces"] if p in names]
             entry["needed"] = recipes_of[key].get("needed", len(entry["recipe"]))
+            # Fixed pieces first, then "any N of" the rest, as the game's recipe window shows it (Unstable DNA).
+            req = [names[p] for p in recipes_of[key].get("required", []) if p in names]
+            if req:
+                entry["required"] = req
         src = art_file(info.get("art"))
         if src and src.suffix.lower() == ".svg":
             shutil.copy2(src, OUT / "img" / f"{key}.svg")
@@ -130,4 +134,4 @@ def main(source: str, recipes: bool) -> None:
 if __name__ == "__main__":
     args = sys.argv[1:]
     src = args[args.index("--content") + 1] if "--content" in args else LIVE + "content.json"
-    main(src, "--recipes" in args)
+    main(src, "--no-recipes" not in args)

@@ -87,7 +87,10 @@ function card(r) {
   const extra = [];
   if (r.starts?.length) extra.push("Starting relic of " + r.starts.map(esc).join(", "));
   if (r.parts?.length) extra.push("Made of " + r.parts.map(esc).join(" + "));
-  if (r.recipe?.length) extra.push((r.needed < r.recipe.length ? `Fuse any ${r.needed} of: ` : "Fused from: ") + r.recipe.map(esc).join(" + "));
+  if (r.recipe?.length) {
+    const req = r.required || [], rest = r.recipe.filter((x) => !req.includes(x)), any = r.needed - req.length;
+    extra.push("Fused from: " + [...req.map(esc), ...(any < rest.length ? [`any ${any} of ${rest.map(esc).join(", ")}`] : rest.map(esc))].join(" + "));
+  }
   return `<article class="relic">${r.img ? `<img src="${r.img}" alt="" loading="lazy" width="84" height="84">` : "<span></span>"}<div><h2>${esc(r.name)}</h2><div class="meta"><span class="tag price">${r.price} coins</span><span class="tag">${esc(r.tag)}</span>${r.type !== "relic" ? `<span class="tag ${r.type}">${TYPE[r.type]}</span>` : ""}</div><p class="text">${esc(r.text)}</p>${extra.map((e) => `<p class="extra">${e}</p>`).join("")}</div></article>`;
 }
 function draw() {

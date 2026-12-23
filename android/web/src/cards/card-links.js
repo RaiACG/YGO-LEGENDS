@@ -221,49 +221,6 @@ export function packSummaryHtml(parts, base = "") {
   return out;
 }
 
-// Pack window (user, Dec 23): the pack's description (pack-descriptions.js), then "Archetypes: 12 × Toon, ..." and
-// "Types and attributes: 40 [icon] ...", every name or icon still the filter link it was, each with how many of the
-// pack's cards it shows (pack-summary.js packTermCounts). A pack with no description shows only the two count lines.
-export function packDetailsHtml(counts, description = "") {
-  if (!counts) return "";
-  const label = (en) => {
-    const v = t(en);
-    return esc(v.endsWith("：") ? v : v + " ");
-  };
-  const tip = esc(t("Show only these cards from this pack"));
-  const icon = (kind, value) => {
-    if (kind === "attribute")
-      return `assets/icons/attribute-orbs/${String(value).toLowerCase()}.png`;
-    const file = TYPES[String(value).replace(/[^a-z]/gi, "")];
-    return file ? `assets/icons/yugipedia/${file}` : "";
-  };
-  const link = (kind, value) => {
-    const src = kind === "series" ? "" : icon(kind, value),
-      word = esc(t(value));
-    return src
-      ? `<a href="#" role="button" class="card-link pack-term pack-term-icon" data-pack-term="${kind}" data-value="${esc(value)}" title="${word}" aria-label="${word}" aria-pressed="false"><img src="${src}" alt="" loading="lazy" decoding="async"></a>`
-      : `<a href="#" role="button" class="card-link pack-term" data-pack-term="${kind}" data-value="${esc(value)}" title="${tip}" aria-pressed="false">${word}</a>`;
-  };
-  const cjk = ["ja", "zh", "zh-tw"].includes(currentLanguage()),
-    sep = cjk ? "、" : ", ";
-  let out = description
-    ? `<span class="pack-description">${esc(t(description)).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</span>`
-    : "";
-  if (counts.series.length)
-    out += `<span class="pack-count-line"><b>${label("Archetypes:")}</b>${counts.series
-      .map(([name, n]) => `<span class="pack-count">${n} × ${link("series", name)}</span>`)
-      .join(sep)}</span>`;
-  const terms = [
-    ...counts.races.map(([v, n]) => ["race", v, n]),
-    ...counts.attributes.map(([v, n]) => ["attribute", v, n]),
-  ];
-  if (terms.length)
-    out += `<span class="pack-count-line pack-count-icons"><b>${label("Types and attributes:")}</b>${terms
-      .map(([kind, v, n]) => `<span class="pack-count">${n} ${link(kind, v)}</span>`)
-      .join(" ")}</span>`;
-  return out;
-}
-
 // A "{0}" pattern translated through i18n.js, then filled with HTML (already escaped) or a number.
 // Each slot travels as a word no dictionary holds, so the pattern still matches and the slot comes back unchanged.
 export function translateWith(en, ...values) {
