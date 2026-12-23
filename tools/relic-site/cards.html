@@ -1,263 +1,818 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Card weights · Yu-Gi-Oh! Rogue Duelist</title>
-<meta name="description" content="How Yu-Gi-Oh! Rogue Duelist picks the cards it offers: shop singles, categories, booster packs and rewards, with the game's own numbers.">
-<link rel="icon" href="icon.png">
-<style>
-:root{--bg:#081923;--panel:#0f2633;--panel2:#143243;--line:#24485c;--text:#e8f1f7;--muted:#9fb7c6;--accent:#bcdff6}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Roboto,"Segoe UI",system-ui,sans-serif}
-header{padding:28px 20px 8px;max-width:1240px;margin:0 auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-header img{width:56px;height:56px;border-radius:12px}
-h1{font-size:26px;margin:0;font-weight:600;letter-spacing:.2px}
-header p{margin:2px 0 0;color:var(--muted)}
-header .who{flex:1 1 300px}
-a{color:var(--accent)}
-.pages{display:flex;gap:6px}
-.pages a{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:8px 16px;text-decoration:none;font-weight:600}
-.pages a[aria-current=page]{background:var(--accent);color:#0b2433;border-color:var(--accent)}
-.bar{position:sticky;top:0;z-index:5;background:rgba(8,25,35,.96);border-bottom:1px solid var(--line)}
-.controls{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.tabs{display:flex;gap:6px}
-.tabs button{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--accent);color:#0b2433;border-color:var(--accent)}
-.jump{display:flex;gap:6px;flex-wrap:wrap}
-.jump a{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted);text-decoration:none}
-.jump a:hover{color:var(--text);border-color:#3c6a84}
-button:focus-visible,a:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
-main{max-width:1240px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:12px}
-.src{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;scroll-margin-top:130px}
-.src h2{margin:0 0 2px;font-size:19px;font-weight:600}
-.where{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--panel2);color:var(--accent);border:1px solid #3c6a84;margin-bottom:6px}
-.md{font-size:14px}
-.md p{margin:8px 0}
-.md h4{margin:14px 0 4px;font-size:14px;color:var(--accent)}
-.md ul{margin:6px 0;padding-left:20px}
-.md li{margin:4px 0}
-.md table{border-collapse:collapse;font-size:13px;margin:6px 0;max-width:100%}
-.md td,.md th{border:1px solid var(--line);padding:4px 8px;vertical-align:top;text-align:left}
-.md th{background:var(--panel2)}
-.md details summary{cursor:pointer;color:var(--accent);margin:6px 0}
-.md code{background:var(--panel2);padding:0 4px;border-radius:4px}
-#intro{max-width:1240px;margin:0 auto;padding:4px 20px 0;color:var(--muted)}
-#calc{max-width:1240px;margin:0 auto;padding:16px 20px 40px}
-.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
-.form label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:13px}
-.form .wide{grid-column:1/-1}
-.form input,.form textarea,.form select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}
-.form textarea{min-height:140px;resize:vertical;font-size:14px}
-.owned{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.ri{width:20px;height:20px;object-fit:contain;border-radius:5px;background:var(--bg);margin-right:5px}
-.owned button{display:inline-flex;align-items:center;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}
-.upload{position:relative;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 16px;font:inherit;cursor:pointer;margin-left:8px;display:inline-block}
-.upload input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.form label.upload{display:inline-block;color:var(--text);font-size:15px;vertical-align:middle}
-.upload:hover{border-color:#3c6a84}
-.upload:focus-within{outline:2px solid var(--accent);outline-offset:1px}
-.go{background:var(--accent);color:#0b2433;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
-.go[disabled]{opacity:.6;cursor:wait}
-#status{color:var(--muted);margin-left:10px}
-.note{color:var(--muted);font-size:13px;margin:6px 0}
-.results{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;overflow:auto}
-.results table{width:100%;border-collapse:collapse;font-size:14px}
-.results th,.results td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-.results td.n,.results th.n{text-align:right;white-space:nowrap}
-.results td.why{color:var(--muted);font-size:13px}
-.barc{display:block;height:6px;border-radius:3px;background:var(--accent);margin-top:3px}
-.rowbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
-.rowbar input,.rowbar select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit}
-.rowbar input{flex:1 1 220px}
-footer{max-width:1240px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
-@media (max-width:620px){main,#calc{padding:12px}.src{padding:12px}.results td.why{display:none}}
-</style>
-</head>
-<body>
-<header>
-  <img src="icon.png" alt="">
-  <div class="who">
-    <h1>Card weights</h1>
-    <p>How <a href="https://ygo-rogue.pages.dev">Yu-Gi-Oh! Rogue Duelist</a> v{{VERSION}} picks the cards it offers, read from the game's own code.</p>
-  </div>
-  <nav class="pages" aria-label="Pages"><a href="./">Relics</a><a href="cards.html" aria-current="page">Cards</a></nav>
-</header>
-<div class="bar">
-  <div class="controls">
-    <div class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" data-tab="how">How card weights work</button>
-      <button role="tab" aria-selected="false" data-tab="calc">Card weight calculator</button>
-    </div>
-    <nav class="jump" id="jump" aria-label="Sections"></nav>
-  </div>
-</div>
-<main id="how"></main>
-<section id="calc" hidden>
-  <div class="form">
-    <label>Duelist<select id="c-duelist"></select></label>
-    <label>Loadout<select id="c-loadout"></select></label>
-    <label>Shop category (picked after the Duel)<select id="c-cat"><option value="">None (general stock)</option></select></label>
-    <label>Rerolls in this shop visit<input id="c-rerolls" type="number" min="0" max="50" value="0"></label>
-    <label class="wide">Relics owned (fused stock relics change card weights)
-      <input id="c-add" list="c-relics" placeholder="Type a relic name and press Enter" autocomplete="off">
-      <datalist id="c-relics"></datalist>
-      <span class="owned" id="c-owned"></span>
-    </label>
-    <label class="wide">Decklist: one card per line ("3 Blue-Eyes White Dragon", "Mirror Force x3") or a .ydk's passcodes (or Upload .ydk below). Empty: the duelist's whole starting card pool.
-      <textarea id="c-deck" spellcheck="false" placeholder="3 Blue-Eyes White Dragon&#10;2 Lord of D.&#10;1 The Flute of Summoning Dragon"></textarea>
-    </label>
-    <div class="wide"><button class="go" id="c-go">Calculate</button><label class="upload" title="Fills the Decklist box with the file's Main and Extra Deck">Upload .ydk<input id="c-ydk" type="file" accept=".ydk,.txt"></label><span id="status" aria-live="polite"></span></div>
-  </div>
-  <p class="note">This runs the live game's own card weighting for your Deck. "Chance in a shop" is about how often a card is among one shop's singles (featured, general and removal slots; relic bonus slots left out), worked out from the weights rather than simulated. Solo runs. The first time takes a few seconds while the game's code loads.</p>
-  <div class="results" id="c-out" hidden>
-    <div class="rowbar"><input id="c-filter" type="search" placeholder="Filter cards…"><select id="c-sort"><option value="chance">Sort: chance in a shop</option><option value="deck">Sort: Deck weighting</option><option value="name">Sort: name</option></select><span class="note" id="c-sum"></span></div>
-    <table><thead><tr><th>Card</th><th class="n">Deck weighting</th><th class="n">Shop weight</th><th class="n">Chance in a shop</th><th>Why</th></tr></thead><tbody id="c-rows"></tbody></table>
-  </div>
-</section>
-<footer>
-  Fan-made and free. Numbers come from the live game's code and change with updates.
-  All card artwork is property of Konami or edited versions of Konami property.
-</footer>
-<script src="cards.js"></script>
-<script>
-const C = window.CARDW || { sections: [], categories: {}, characters: [], relics: {} };
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-function mdInline(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>"); }
-// A small Markdown reader for the sections tools/relic-site/cards_data.py writes: headings, lists, tables, paragraphs.
-function markdown(md) {
-  const out = [], lines = md.split("\n");
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i];
-    if (/^#{2,4} /.test(l)) out.push(`<h4>${mdInline(l.replace(/^#+ /, ""))}</h4>`);
-    else if (l.startsWith("|")) {
-      const rows = [];
-      while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
-      i--;
-      const cells = (r) => r.split("|").slice(1, -1).map((c) => c.trim());
-      const body = rows.filter((r) => !/^\|[\s|:-]+\|$/.test(r));
-      const table = "<table>" + body.map((r, n) => "<tr>" + cells(r).map((c) => (n ? `<td>${mdInline(c)}</td>` : `<th>${mdInline(c)}</th>`)).join("") + "</tr>").join("") + "</table>";
-      // Long tables (every category's ceiling) start folded.
-      out.push(body.length > 13 ? `<details><summary>Show the table (${body.length - 1} rows)</summary>${table}</details>` : table);
-    } else if (l.startsWith("- ")) {
-      const items = [];
-      while (i < lines.length && (lines[i].startsWith("- ") || (items.length && /^ {2}\S/.test(lines[i])))) {
-        if (lines[i].startsWith("- ")) items.push(lines[i].slice(2)); else items[items.length - 1] += " " + lines[i].trim();
-        i++;
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Card weights · Yu-Gi-Oh! Rogue Duelist</title>
+    <meta
+      name="description"
+      content="How Yu-Gi-Oh! Rogue Duelist picks the cards it offers: shop singles, categories, booster packs and rewards, with the game's own numbers."
+    />
+    <link rel="icon" href="icon.png" />
+    <style>
+      :root {
+        --bg: #081923;
+        --panel: #0f2633;
+        --panel2: #143243;
+        --line: #24485c;
+        --text: #e8f1f7;
+        --muted: #9fb7c6;
+        --accent: #bcdff6;
       }
-      i--;
-      out.push("<ul>" + items.map((x) => `<li>${mdInline(x)}</li>`).join("") + "</ul>");
-    } else if (l.trim()) {
-      let para = l;
-      while (i + 1 < lines.length && lines[i + 1].trim() && !/^(#|\||- )/.test(lines[i + 1])) para += " " + lines[++i].trim();
-      out.push(`<p>${mdInline(para)}</p>`);
-    }
-  }
-  return out.join("");
-}
-$("how").innerHTML = C.sections.length
-  ? C.sections.map((s) => `<section class="src" id="s-${esc(s.id)}"><h2>${esc(s.title)}</h2>${s.where ? `<span class="where">${esc(s.where)}</span>` : ""}<div class="md">${markdown(s.md)}</div></section>`).join("")
-  : '<p class="note">This build has no card weight data.</p>';
-$("jump").innerHTML = C.sections.map((s) => `<a href="#s-${esc(s.id)}">${esc(s.title)}</a>`).join("");
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          15px/1.5 Roboto,
+          "Segoe UI",
+          system-ui,
+          sans-serif;
+      }
+      header {
+        padding: 28px 20px 8px;
+        max-width: 1240px;
+        margin: 0 auto;
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header img {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 0;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+      }
+      header p {
+        margin: 2px 0 0;
+        color: var(--muted);
+      }
+      header .who {
+        flex: 1 1 300px;
+      }
+      a {
+        color: var(--accent);
+      }
+      .pages {
+        display: flex;
+        gap: 6px;
+      }
+      .pages a {
+        background: var(--panel);
+        color: var(--muted);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px 16px;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .pages a[aria-current="page"] {
+        background: var(--accent);
+        color: #0b2433;
+        border-color: var(--accent);
+      }
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: rgba(8, 25, 35, 0.96);
+        border-bottom: 1px solid var(--line);
+      }
+      .controls {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+      }
+      .tabs button {
+        background: var(--panel);
+        color: var(--muted);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px 14px;
+        font: inherit;
+        cursor: pointer;
+      }
+      .tabs button[aria-selected="true"] {
+        background: var(--accent);
+        color: #0b2433;
+        border-color: var(--accent);
+      }
+      .jump {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .jump a {
+        font-size: 13px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        text-decoration: none;
+      }
+      .jump a:hover {
+        color: var(--text);
+        border-color: #3c6a84;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      main {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 16px 20px 40px;
+        display: grid;
+        gap: 12px;
+      }
+      .src {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 18px;
+        scroll-margin-top: 130px;
+      }
+      .src h2 {
+        margin: 0 0 2px;
+        font-size: 19px;
+        font-weight: 600;
+      }
+      .where {
+        display: inline-block;
+        font-size: 12px;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: var(--panel2);
+        color: var(--accent);
+        border: 1px solid #3c6a84;
+        margin-bottom: 6px;
+      }
+      .md {
+        font-size: 14px;
+      }
+      .md p {
+        margin: 8px 0;
+      }
+      .md h4 {
+        margin: 14px 0 4px;
+        font-size: 14px;
+        color: var(--accent);
+      }
+      .md ul {
+        margin: 6px 0;
+        padding-left: 20px;
+      }
+      .md li {
+        margin: 4px 0;
+      }
+      .md table {
+        border-collapse: collapse;
+        font-size: 13px;
+        margin: 6px 0;
+        max-width: 100%;
+      }
+      .md td,
+      .md th {
+        border: 1px solid var(--line);
+        padding: 4px 8px;
+        vertical-align: top;
+        text-align: left;
+      }
+      .md th {
+        background: var(--panel2);
+      }
+      .md details summary {
+        cursor: pointer;
+        color: var(--accent);
+        margin: 6px 0;
+      }
+      .md code {
+        background: var(--panel2);
+        padding: 0 4px;
+        border-radius: 4px;
+      }
+      #intro {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 4px 20px 0;
+        color: var(--muted);
+      }
+      #calc {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 16px 20px 40px;
+      }
+      .form {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 12px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .form label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .form .wide {
+        grid-column: 1/-1;
+      }
+      .form input,
+      .form textarea,
+      .form select {
+        background: var(--panel2);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px 10px;
+        font: inherit;
+      }
+      .form textarea {
+        min-height: 140px;
+        resize: vertical;
+        font-size: 14px;
+      }
+      .owned {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 4px;
+      }
+      .ri {
+        width: 20px;
+        height: 20px;
+        object-fit: contain;
+        border-radius: 5px;
+        background: var(--bg);
+        margin-right: 5px;
+      }
+      .owned button {
+        display: inline-flex;
+        align-items: center;
+        background: var(--panel2);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 3px 10px;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .upload {
+        position: relative;
+        background: var(--panel2);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        font: inherit;
+        cursor: pointer;
+        margin-left: 8px;
+        display: inline-block;
+      }
+      .upload input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+        pointer-events: none;
+      }
+      .form label.upload {
+        display: inline-block;
+        color: var(--text);
+        font-size: 15px;
+        vertical-align: middle;
+      }
+      .upload:hover {
+        border-color: #3c6a84;
+      }
+      .upload:focus-within {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      .go {
+        background: var(--accent);
+        color: #0b2433;
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 18px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .go[disabled] {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      #status {
+        color: var(--muted);
+        margin-left: 10px;
+      }
+      .note {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 6px 0;
+      }
+      .results {
+        margin-top: 14px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px 14px;
+        overflow: auto;
+      }
+      .results table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      .results th,
+      .results td {
+        text-align: left;
+        padding: 5px 6px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      .results td.n,
+      .results th.n {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .results td.why {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .barc {
+        display: block;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--accent);
+        margin-top: 3px;
+      }
+      .rowbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .rowbar input,
+      .rowbar select {
+        background: var(--panel2);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 7px 10px;
+        font: inherit;
+      }
+      .rowbar input {
+        flex: 1 1 220px;
+      }
+      footer {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 10px 20px 40px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      @media (max-width: 620px) {
+        main,
+        #calc {
+          padding: 12px;
+        }
+        .src {
+          padding: 12px;
+        }
+        .results td.why {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <img src="icon.png" alt="" />
+      <div class="who">
+        <h1>Card weights</h1>
+        <p>
+          How
+          <a href="https://ygo-rogue.pages.dev">Yu-Gi-Oh! Rogue Duelist</a>
+          v{{VERSION}} picks the cards it offers, read from the game's own code.
+        </p>
+      </div>
+      <nav class="pages" aria-label="Pages">
+        <a href="./">Relics</a
+        ><a href="cards.html" aria-current="page">Cards</a>
+      </nav>
+    </header>
+    <div class="bar">
+      <div class="controls">
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="how">
+            How card weights work
+          </button>
+          <button role="tab" aria-selected="false" data-tab="calc">
+            Card weight calculator
+          </button>
+        </div>
+        <nav class="jump" id="jump" aria-label="Sections"></nav>
+      </div>
+    </div>
+    <main id="how"></main>
+    <section id="calc" hidden>
+      <div class="form">
+        <label>Duelist<select id="c-duelist"></select></label>
+        <label>Loadout<select id="c-loadout"></select></label>
+        <label
+          >Shop category (picked after the Duel)<select id="c-cat">
+            <option value="">None (general stock)</option>
+          </select></label
+        >
+        <label
+          >Rerolls in this shop visit<input
+            id="c-rerolls"
+            type="number"
+            min="0"
+            max="50"
+            value="0"
+        /></label>
+        <label class="wide"
+          >Relics owned (fused stock relics change card weights)
+          <input
+            id="c-add"
+            list="c-relics"
+            placeholder="Type a relic name and press Enter"
+            autocomplete="off"
+          />
+          <datalist id="c-relics"></datalist>
+          <span class="owned" id="c-owned"></span>
+        </label>
+        <label class="wide"
+          >Decklist: one card per line ("3 Blue-Eyes White Dragon", "Mirror
+          Force x3") or a .ydk's passcodes (or Upload .ydk below). Empty: the
+          duelist's whole starting card pool.
+          <textarea
+            id="c-deck"
+            spellcheck="false"
+            placeholder="3 Blue-Eyes White Dragon&#10;2 Lord of D.&#10;1 The Flute of Summoning Dragon"
+          ></textarea>
+        </label>
+        <div class="wide">
+          <button class="go" id="c-go">Calculate</button
+          ><label
+            class="upload"
+            title="Fills the Decklist box with the file's Main and Extra Deck"
+            >Upload .ydk<input
+              id="c-ydk"
+              type="file"
+              accept=".ydk,.txt" /></label
+          ><span id="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <p class="note">
+        This runs the live game's own card weighting for your Deck. "Chance in a
+        shop" is about how often a card is among one shop's singles (featured,
+        general and removal slots; relic bonus slots left out), worked out from
+        the weights rather than simulated. Solo runs. The first time takes a few
+        seconds while the game's code loads.
+      </p>
+      <div class="results" id="c-out" hidden>
+        <div class="rowbar">
+          <input
+            id="c-filter"
+            type="search"
+            placeholder="Filter cards…"
+          /><select id="c-sort">
+            <option value="chance">Sort: chance in a shop</option>
+            <option value="deck">Sort: Deck weighting</option>
+            <option value="name">Sort: name</option></select
+          ><span class="note" id="c-sum"></span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Card</th>
+              <th class="n">Deck weighting</th>
+              <th class="n">Shop weight</th>
+              <th class="n">Chance in a shop</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody id="c-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <footer>
+      Fan-made and free. Numbers come from the live game's code and change with
+      updates. All card artwork is property of Konami or edited versions of
+      Konami property.
+    </footer>
+    <script src="cards.js"></script>
+    <script>
+      const C = window.CARDW || {
+        sections: [],
+        categories: {},
+        characters: [],
+        relics: {},
+      };
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      function mdInline(t) {
+        return esc(t)
+          .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+          .replace(/`(.+?)`/g, "<code>$1</code>");
+      }
+      // A small Markdown reader for the sections tools/relic-site/cards_data.py writes: headings, lists, tables, paragraphs.
+      function markdown(md) {
+        const out = [],
+          lines = md.split("\n");
+        for (let i = 0; i < lines.length; i++) {
+          const l = lines[i];
+          if (/^#{2,4} /.test(l))
+            out.push(`<h4>${mdInline(l.replace(/^#+ /, ""))}</h4>`);
+          else if (l.startsWith("|")) {
+            const rows = [];
+            while (i < lines.length && lines[i].startsWith("|"))
+              rows.push(lines[i++]);
+            i--;
+            const cells = (r) =>
+              r
+                .split("|")
+                .slice(1, -1)
+                .map((c) => c.trim());
+            const body = rows.filter((r) => !/^\|[\s|:-]+\|$/.test(r));
+            const table =
+              "<table>" +
+              body
+                .map(
+                  (r, n) =>
+                    "<tr>" +
+                    cells(r)
+                      .map((c) =>
+                        n
+                          ? `<td>${mdInline(c)}</td>`
+                          : `<th>${mdInline(c)}</th>`,
+                      )
+                      .join("") +
+                    "</tr>",
+                )
+                .join("") +
+              "</table>";
+            // Long tables (every category's ceiling) start folded.
+            out.push(
+              body.length > 13
+                ? `<details><summary>Show the table (${body.length - 1} rows)</summary>${table}</details>`
+                : table,
+            );
+          } else if (l.startsWith("- ")) {
+            const items = [];
+            while (
+              i < lines.length &&
+              (lines[i].startsWith("- ") ||
+                (items.length && /^ {2}\S/.test(lines[i])))
+            ) {
+              if (lines[i].startsWith("- ")) items.push(lines[i].slice(2));
+              else items[items.length - 1] += " " + lines[i].trim();
+              i++;
+            }
+            i--;
+            out.push(
+              "<ul>" +
+                items.map((x) => `<li>${mdInline(x)}</li>`).join("") +
+                "</ul>",
+            );
+          } else if (l.trim()) {
+            let para = l;
+            while (
+              i + 1 < lines.length &&
+              lines[i + 1].trim() &&
+              !/^(#|\||- )/.test(lines[i + 1])
+            )
+              para += " " + lines[++i].trim();
+            out.push(`<p>${mdInline(para)}</p>`);
+          }
+        }
+        return out.join("");
+      }
+      $("how").innerHTML = C.sections.length
+        ? C.sections
+            .map(
+              (s) =>
+                `<section class="src" id="s-${esc(s.id)}"><h2>${esc(s.title)}</h2>${s.where ? `<span class="where">${esc(s.where)}</span>` : ""}<div class="md">${markdown(s.md)}</div></section>`,
+            )
+            .join("")
+        : '<p class="note">This build has no card weight data.</p>';
+      $("jump").innerHTML = C.sections
+        .map((s) => `<a href="#s-${esc(s.id)}">${esc(s.title)}</a>`)
+        .join("");
 
-// Tabs.
-for (const b of document.querySelectorAll(".tabs button"))
-  b.onclick = () => {
-    for (const x of document.querySelectorAll(".tabs button")) x.setAttribute("aria-selected", String(x === b));
-    const calc = b.dataset.tab === "calc";
-    $("calc").hidden = !calc;
-    $("how").hidden = calc;
-    $("jump").hidden = calc;
-  };
-if (!C.calculator) document.querySelector('[data-tab="calc"]').hidden = true;
+      // Tabs.
+      for (const b of document.querySelectorAll(".tabs button"))
+        b.onclick = () => {
+          for (const x of document.querySelectorAll(".tabs button"))
+            x.setAttribute("aria-selected", String(x === b));
+          const calc = b.dataset.tab === "calc";
+          $("calc").hidden = !calc;
+          $("how").hidden = calc;
+          $("jump").hidden = calc;
+        };
+      if (!C.calculator)
+        document.querySelector('[data-tab="calc"]').hidden = true;
 
-// The calculator (shop_odds.card_odds in worker.js, the same worker as the relic page's).
-const duelist = $("c-duelist"), loadout = $("c-loadout"), owned = [];
-const RELIC_KEY = Object.fromEntries(Object.entries(C.relics || {}).map(([k, n]) => [n.toLowerCase(), k]));
-for (const [i, name] of C.characters || []) duelist.append(new Option(name, i));
-for (const [key, label] of Object.entries(C.categories).sort((a, b) => a[1].localeCompare(b[1]))) $("c-cat").append(new Option(label, key));
-for (const name of Object.values(C.relics || {}).sort()) $("c-relics").append(new Option(name));
-function drawOwned() {
-  $("c-owned").innerHTML = owned.map((k) => `<button data-drop="${esc(k)}" title="Remove">${C.relic_img?.[k] ? `<img class="ri" src="${C.relic_img[k]}" alt="">` : ""}${esc(C.relics[k] || k)} ✕</button>`).join("") || '<span class="note">None</span>';
-}
-$("c-owned").onclick = (e) => { const b = e.target.closest("[data-drop]"); if (b) { owned.splice(owned.indexOf(b.dataset.drop), 1); drawOwned(); } };
-function addRelic(input) {
-  const key = RELIC_KEY[input.value.trim().toLowerCase()];
-  if (key && !owned.includes(key)) owned.push(key);
-  if (key) input.value = "";
-  drawOwned();
-}
-$("c-add").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); addRelic(e.target); } };
-$("c-add").onchange = (e) => addRelic(e.target);
-function pickDuelist() {
-  const c = (C.characters || []).find((x) => String(x[0]) === duelist.value);
-  if (!c) return;
-  const keep = loadout.value;
-  loadout.innerHTML = "";
-  c[2].forEach((name, v) => loadout.append(new Option(name, v)));
-  if (keep && +keep < c[2].length) loadout.value = keep;
-}
-duelist.onchange = pickDuelist;
-if ((C.characters || []).length) pickDuelist();
-drawOwned();
-let worker = null, hello = null, seq = 0, last = null;
-const waiting = {};
-function getWorker() {
-  if (worker) return hello;
-  worker = new Worker("worker.js", { type: "module" });
-  hello = new Promise((ok) => {
-    worker.onmessage = ({ data }) => {
-      if (data.hello) return ok();
-      if (data.step !== undefined) { $("status").textContent = data.step ? data.step + "…" : "Calculating…"; return; }
-      waiting[data.id]?.(data);
-      delete waiting[data.id];
-    };
-  });
-  worker.onerror = (e) => { $("status").textContent = "The calculator could not start: " + (e.message || "error"); };
-  return hello;
-}
-const pctText = (x) => (x * 100).toFixed(x < 0.001 ? 3 : x < 0.01 ? 2 : 1) + "%";
-function drawResult() {
-  if (!last) return;
-  const words = $("c-filter").value.toLowerCase().split(/\s+/).filter(Boolean);
-  const by = { chance: (a, b) => b[5] - a[5] || a[1].localeCompare(b[1]), deck: (a, b) => b[2] - a[2] || a[1].localeCompare(b[1]), name: (a, b) => a[1].localeCompare(b[1]) }[$("c-sort").value];
-  const rows = last.cards.filter((x) => words.every((w) => x[1].toLowerCase().includes(w))).sort(by);
-  const top = Math.max(...last.cards.map((x) => x[5]), 1e-9);
-  $("c-rows").innerHTML = rows.slice(0, 300).map((x) => `<tr><td>${esc(x[1])}<span class="barc" style="width:${Math.max(1, (x[5] / top) * 100).toFixed(1)}%"></span></td><td class="n">x${x[2]}</td><td class="n">${x[4] != null ? `${x[4]} <span class="note">shelf</span><br>` : ""}${x[3]}${x[4] != null ? ' <span class="note">general</span>' : ""}</td><td class="n">${pctText(x[5])}</td><td class="why">${esc(x[6])}</td></tr>`).join("") || '<tr><td colspan="5" class="note">No card matches.</td></tr>';
-  $("c-sum").textContent = `${rows.length > 300 ? "First 300 of " + rows.length : rows.length} cards. Deck: ${last.deck} cards.` +
-    (last.shelf ? ` Category: ${last.shelf} cards, ${last.deck_slots} of its featured slots follow the Deck.` : " No category: 9 general stock slots.") +
-    (last.rerolls ? ` Spell/Trap removal x${last.rerolls + 1}.` : "") + (last.poly ? " Polymerization x3 (fusion Deck)." : "") +
-    (last.unknown.length ? ` Not found: ${last.unknown.join(", ")}.` : "");
-}
-$("c-filter").oninput = $("c-sort").onchange = drawResult;
-// Upload .ydk (user, Dec 23): fills the Decklist box with the file, as pasting its passcodes would (the Side Deck is skipped).
-$("c-ydk").onchange = async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  $("c-deck").value = (await file.text()).replace(/\r/g, "");
-  $("status").textContent = `Loaded ${file.name}`;
-  e.target.value = "";
-};
-$("c-go").onclick = async () => {
-  const go = $("c-go");
-  go.disabled = true;
-  $("status").textContent = "Starting…";
-  try {
-    await getWorker();
-    const id = ++seq;
-    const spec = { character: +duelist.value, variant: +loadout.value, category: $("c-cat").value, owned: [...owned], deck: $("c-deck").value, rerolls: +$("c-rerolls").value || 0 };
-    const reply = await new Promise((ok) => { waiting[id] = ok; worker.postMessage({ id, spec, fn: "card_odds" }); });
-    if (reply.error) { $("status").textContent = "Error: " + reply.error; return; }
-    last = reply.result;
-    $("c-out").hidden = false;
-    $("status").textContent = "";
-    drawResult();
-  } finally {
-    go.disabled = false;
-  }
-};
-</script>
-</body>
+      // The calculator (shop_odds.card_odds in worker.js, the same worker as the relic page's).
+      const duelist = $("c-duelist"),
+        loadout = $("c-loadout"),
+        owned = [];
+      const RELIC_KEY = Object.fromEntries(
+        Object.entries(C.relics || {}).map(([k, n]) => [n.toLowerCase(), k]),
+      );
+      for (const [i, name] of C.characters || [])
+        duelist.append(new Option(name, i));
+      for (const [key, label] of Object.entries(C.categories).sort((a, b) =>
+        a[1].localeCompare(b[1]),
+      ))
+        $("c-cat").append(new Option(label, key));
+      for (const name of Object.values(C.relics || {}).sort())
+        $("c-relics").append(new Option(name));
+      function drawOwned() {
+        $("c-owned").innerHTML =
+          owned
+            .map(
+              (k) =>
+                `<button data-drop="${esc(k)}" title="Remove">${C.relic_img?.[k] ? `<img class="ri" src="${C.relic_img[k]}" alt="">` : ""}${esc(C.relics[k] || k)} ✕</button>`,
+            )
+            .join("") || '<span class="note">None</span>';
+      }
+      $("c-owned").onclick = (e) => {
+        const b = e.target.closest("[data-drop]");
+        if (b) {
+          owned.splice(owned.indexOf(b.dataset.drop), 1);
+          drawOwned();
+        }
+      };
+      function addRelic(input) {
+        const key = RELIC_KEY[input.value.trim().toLowerCase()];
+        if (key && !owned.includes(key)) owned.push(key);
+        if (key) input.value = "";
+        drawOwned();
+      }
+      $("c-add").onkeydown = (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addRelic(e.target);
+        }
+      };
+      $("c-add").onchange = (e) => addRelic(e.target);
+      function pickDuelist() {
+        const c = (C.characters || []).find(
+          (x) => String(x[0]) === duelist.value,
+        );
+        if (!c) return;
+        const keep = loadout.value;
+        loadout.innerHTML = "";
+        c[2].forEach((name, v) => loadout.append(new Option(name, v)));
+        if (keep && +keep < c[2].length) loadout.value = keep;
+      }
+      duelist.onchange = pickDuelist;
+      if ((C.characters || []).length) pickDuelist();
+      drawOwned();
+      let worker = null,
+        hello = null,
+        seq = 0,
+        last = null;
+      const waiting = {};
+      function getWorker() {
+        if (worker) return hello;
+        worker = new Worker("worker.js", { type: "module" });
+        hello = new Promise((ok) => {
+          worker.onmessage = ({ data }) => {
+            if (data.hello) return ok();
+            if (data.step !== undefined) {
+              $("status").textContent = data.step
+                ? data.step + "…"
+                : "Calculating…";
+              return;
+            }
+            waiting[data.id]?.(data);
+            delete waiting[data.id];
+          };
+        });
+        worker.onerror = (e) => {
+          $("status").textContent =
+            "The calculator could not start: " + (e.message || "error");
+        };
+        return hello;
+      }
+      const pctText = (x) =>
+        (x * 100).toFixed(x < 0.001 ? 3 : x < 0.01 ? 2 : 1) + "%";
+      function drawResult() {
+        if (!last) return;
+        const words = $("c-filter")
+          .value.toLowerCase()
+          .split(/\s+/)
+          .filter(Boolean);
+        const by = {
+          chance: (a, b) => b[5] - a[5] || a[1].localeCompare(b[1]),
+          deck: (a, b) => b[2] - a[2] || a[1].localeCompare(b[1]),
+          name: (a, b) => a[1].localeCompare(b[1]),
+        }[$("c-sort").value];
+        const rows = last.cards
+          .filter((x) => words.every((w) => x[1].toLowerCase().includes(w)))
+          .sort(by);
+        const top = Math.max(...last.cards.map((x) => x[5]), 1e-9);
+        $("c-rows").innerHTML =
+          rows
+            .slice(0, 300)
+            .map(
+              (x) =>
+                `<tr><td>${esc(x[1])}<span class="barc" style="width:${Math.max(1, (x[5] / top) * 100).toFixed(1)}%"></span></td><td class="n">x${x[2]}</td><td class="n">${x[4] != null ? `${x[4]} <span class="note">shelf</span><br>` : ""}${x[3]}${x[4] != null ? ' <span class="note">general</span>' : ""}</td><td class="n">${pctText(x[5])}</td><td class="why">${esc(x[6])}</td></tr>`,
+            )
+            .join("") ||
+          '<tr><td colspan="5" class="note">No card matches.</td></tr>';
+        $("c-sum").textContent =
+          `${rows.length > 300 ? "First 300 of " + rows.length : rows.length} cards. Deck: ${last.deck} cards.` +
+          (last.shelf
+            ? ` Category: ${last.shelf} cards, ${last.deck_slots} of its featured slots follow the Deck.`
+            : " No category: 9 general stock slots.") +
+          (last.rerolls ? ` Spell/Trap removal x${last.rerolls + 1}.` : "") +
+          (last.poly ? " Polymerization x3 (fusion Deck)." : "") +
+          (last.unknown.length
+            ? ` Not found: ${last.unknown.join(", ")}.`
+            : "");
+      }
+      $("c-filter").oninput = $("c-sort").onchange = drawResult;
+      // Upload .ydk (user, Dec 23): fills the Decklist box with the file, as pasting its passcodes would (the Side Deck is skipped).
+      $("c-ydk").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        $("c-deck").value = (await file.text()).replace(/\r/g, "");
+        $("status").textContent = `Loaded ${file.name}`;
+        e.target.value = "";
+      };
+      $("c-go").onclick = async () => {
+        const go = $("c-go");
+        go.disabled = true;
+        $("status").textContent = "Starting…";
+        try {
+          await getWorker();
+          const id = ++seq;
+          const spec = {
+            character: +duelist.value,
+            variant: +loadout.value,
+            category: $("c-cat").value,
+            owned: [...owned],
+            deck: $("c-deck").value,
+            rerolls: +$("c-rerolls").value || 0,
+          };
+          const reply = await new Promise((ok) => {
+            waiting[id] = ok;
+            worker.postMessage({ id, spec, fn: "card_odds" });
+          });
+          if (reply.error) {
+            $("status").textContent = "Error: " + reply.error;
+            return;
+          }
+          last = reply.result;
+          $("c-out").hidden = false;
+          $("status").textContent = "";
+          drawResult();
+        } finally {
+          go.disabled = false;
+        }
+      };
+    </script>
+  </body>
 </html>

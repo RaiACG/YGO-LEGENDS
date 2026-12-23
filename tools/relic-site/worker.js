@@ -10,7 +10,9 @@ postMessage({ hello: true });
 async function start() {
   const say = (step) => postMessage({ step });
   say("Loading Python");
-  const py = await loadPyodide({ indexURL: new URL("./pyodide/", import.meta.url).href });
+  const py = await loadPyodide({
+    indexURL: new URL("./pyodide/", import.meta.url).href,
+  });
   say("Loading the game's files");
   const [files, odds, labels] = await Promise.all([
     fetch("game-files.json").then((r) => r.json()),
@@ -21,7 +23,8 @@ async function start() {
     py.FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
     py.FS.writeFile(path, text);
   };
-  for (const [name, text] of Object.entries(files)) write("/game/" + name, text);
+  for (const [name, text] of Object.entries(files))
+    write("/game/" + name, text);
   write("/site/shop_odds.py", odds);
   // The feature names (Dragon monsters, cards that inflict damage...) the Cards page's calculator explains weights with.
   if (labels) write("/site/relic_weights_doc.py", labels);
@@ -55,7 +58,18 @@ onmessage = async ({ data: { id, spec, fn } }) => {
     postMessage({ id, result: JSON.parse(result) });
   } catch (error) {
     // A failed start is tried again on the next request; a failed calculation keeps the started Python.
-    ready = ready && (await ready.then(() => ready, () => null));
-    postMessage({ id, error: String(error?.message || error).split("\n").slice(-3).join("\n") });
+    ready =
+      ready &&
+      (await ready.then(
+        () => ready,
+        () => null,
+      ));
+    postMessage({
+      id,
+      error: String(error?.message || error)
+        .split("\n")
+        .slice(-3)
+        .join("\n"),
+    });
   }
 };

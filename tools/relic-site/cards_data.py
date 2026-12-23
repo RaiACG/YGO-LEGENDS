@@ -110,7 +110,9 @@ if has(CR, "ULTRA_WEIGHT", "weight"):
         f"| Champion cards and every card the Ultimate Collector banlist limits to 1 ({len(CR.ULTRA)} cards) | {fmt(CR.ULTRA_WEIGHT)} | |",
     ]
     if hasattr(CR, "EXODIA_WEIGHT"):
-        rows.append(f"| The five Exodia pieces | x{fmt(CR.EXODIA_WEIGHT)} on top | {fmt(CR.weight(33396948))} in all |")
+        rows.append(
+            f"| The five Exodia pieces | x{fmt(CR.EXODIA_WEIGHT)} on top | {fmt(CR.weight(33396948))} in all |"
+        )
     if hasattr(CR, "ANCIENT_TREASURE_WEIGHT"):
         rows.append(
             f"| Ancient Treasure (the 50-coin card, only in the All Spells pack) | {fmt(CR.ANCIENT_TREASURE_WEIGHT)} | about 1% per pack |"
@@ -135,9 +137,17 @@ Mods can change these weights.
 # The Deck weighting (relic_affinity.card_multipliers).
 if has(R, "card_multipliers", "DEAD_CARD", "CARD_BOOST_CAP"):
     ceilings = R._card_ceilings or R.compute_card_ceilings()
-    types = sorted(((t, v) for t, v in ceilings.items() if t.startswith(("race:", "attr:"))), key=lambda x: -x[1])
+    types = sorted(
+        ((t, v) for t, v in ceilings.items() if t.startswith(("race:", "attr:"))),
+        key=lambda x: -x[1],
+    )
     effects = sorted(
-        ((t, v) for t, v in ceilings.items() if not t.startswith(("race:", "attr:", "set:"))), key=lambda x: -x[1]
+        (
+            (t, v)
+            for t, v in ceilings.items()
+            if not t.startswith(("race:", "attr:", "set:"))
+        ),
+        key=lambda x: -x[1],
     )
     short = {
         "level:": "Levels",
@@ -150,7 +160,9 @@ if has(R, "card_multipliers", "DEAD_CARD", "CARD_BOOST_CAP"):
         "guardian": "the six Guardians",
         "chaos": "the Chaos cards)",
     }
-    skip = ", ".join(short.get(t, tag_label(t)) for t in R.CARD_TAG_SKIP).replace("pieces, ", "pieces, ")
+    skip = ", ".join(short.get(t, tag_label(t)) for t in R.CARD_TAG_SKIP).replace(
+        "pieces, ", "pieces, "
+    )
     mark = (
         f"A card you own and marked **Yes** that is not in your Deck counts as {R.MARK_YES_COPIES} "
         f"{'copy' if R.MARK_YES_COPIES == 1 else 'copies'} in it for weighting (a Yes card in the Deck keeps its own copies). "
@@ -160,9 +172,13 @@ if has(R, "card_multipliers", "DEAD_CARD", "CARD_BOOST_CAP"):
     )
     extra = ""
     if getattr(R, "CARD_EXTRA_SETS", None):
-        named = sorted(g.BY_ID[cid]["name"] for cid in R.CARD_EXTRA_SETS if cid in g.BY_ID)
+        named = sorted(
+            g.BY_ID[cid]["name"] for cid in R.CARD_EXTRA_SETS if cid in g.BY_ID
+        )
         extra = (
-            "\n\nA few cards also weigh with an archetype they are not printed in: " + ", ".join(named) + "."
+            "\n\nA few cards also weigh with an archetype they are not printed in: "
+            + ", ".join(named)
+            + "."
         )
     section(
         "deck",
@@ -221,7 +237,9 @@ Archetypes (set codes): x{fmt(R.ARCHETYPE_CEILING)} each ({sum(1 for t in ceilin
 # Featured cards of the shop category.
 if has(S, "focus_weight", "deck_weighted_slots"):
     broad = sorted(S.LABELS.get(k, k) for k in S.DECK_WEIGHTED if k in S.LABELS)
-    partly = ", ".join(f"{S.LABELS.get(k, k)} ({n} of 5)" for k, n in S.PARTLY_DECK_WEIGHTED.items())
+    partly = ", ".join(
+        f"{S.LABELS.get(k, k)} ({n} of 5)" for k, n in S.PARTLY_DECK_WEIGHTED.items()
+    )
     focus = ", ".join(
         f"{S.LABELS.get(k, k)} x{S.FOCUS_WEIGHTS.get(k, S.FOCUS_WEIGHT)}"
         for k in sorted(S.CORE_KEYS, key=lambda k: S.LABELS.get(k, k))
@@ -272,7 +290,9 @@ follow your Deck, the rest are random, and the Deck-weighted ones land on random
 """
         + "\n".join(
             f"| {S.LABELS.get(k, k)} | x{fmt(v)} |"
-            for k, v in sorted(cc.items(), key=lambda x: (-x[1], S.LABELS.get(x[0], x[0])))
+            for k, v in sorted(
+                cc.items(), key=lambda x: (-x[1], S.LABELS.get(x[0], x[0]))
+            )
             if k in S.LABELS
         )
         + "\n",
@@ -295,11 +315,15 @@ if has(A, "FUSED_STOCK", "FUSED_STOCK_BOOST", "FUSED_STOCK_CAP"):
     boosts.append(
         f"| Fused stock relics | Fused relics that took in a bonus-stock relic make that relic's cards x{fmt(A.FUSED_STOCK_BOOST)} "
         f"in general stock, on top of the Deck weighting (at most x{fmt(A.FUSED_STOCK_CAP)} together): "
-        + ", ".join(sorted(f"{relic(f)} ({relic(p)} cards)" for f, p in A.FUSED_STOCK.items()))
+        + ", ".join(
+            sorted(f"{relic(f)} ({relic(p)} cards)" for f, p in A.FUSED_STOCK.items())
+        )
         + " | general stock |"
     )
 if "card_factors" in CE_SRC:
-    boosts.append("| Mods | A mod's weights.json can boost cards or categories and change archetypes. | all single slots |")
+    boosts.append(
+        "| Mods | A mod's weights.json can boost cards or categories and change archetypes. | all single slots |"
+    )
 if boosts:
     section(
         "boosts",
@@ -308,9 +332,7 @@ if boosts:
         """
 | Boost | Effect | Where |
 |---|---|---|
-"""
-        + "\n".join(boosts)
-        + "\n",
+""" + "\n".join(boosts) + "\n",
     )
 
 # What is never offered.
@@ -319,14 +341,17 @@ never = [
     "- Cards your card pool already holds at their copy limit (unless Broken Limiter lifts the limit).",
 ]
 if "custom_cards.IDS" in CE_SRC:
-    never.append("- The game's own custom cards never fill a category's featured slots.")
+    never.append(
+        "- The game's own custom cards never fill a category's featured slots."
+    )
 section("never", "Cards that are not offered", "shop singles", "\n".join(never))
 
 # Booster packs.
 pack_md = []
 rest = re.search(r"def restock\(.*?(?=\n    def |\Z)", CE_SRC, re.S)
 w = re.search(
-    r"1\s*\+\s*([\d.]+)\s*\*\s*min\(1\.0,\s*parts\[p\]\[0\]\s*\*\s*(\d+)\)\s*\+\s*([\d.]+)\s*\*\s*parts\[p\]\[1\]", CE_SRC
+    r"1\s*\+\s*([\d.]+)\s*\*\s*min\(1\.0,\s*parts\[p\]\[0\]\s*\*\s*(\d+)\)\s*\+\s*([\d.]+)\s*\*\s*parts\[p\]\[1\]",
+    CE_SRC,
 )
 if w:
     a, k, b = w.groups()
@@ -358,7 +383,8 @@ try:
         pulls.append(
             f"{len(rated)} real sets use their real pull rates for the rare slot: "
             + ", ".join(
-                f"{t} 1 in " + "/".join(str(n) for n, _ in sorted(v.items(), key=lambda x: -x[1]))
+                f"{t} 1 in "
+                + "/".join(str(n) for n, _ in sorted(v.items(), key=lambda x: -x[1]))
                 for t, v in common.items()
             )
             + " packs (a Rare otherwise). The rarity comes first, then a card of that rarity by its rarity weight."
@@ -369,14 +395,12 @@ section(
     "packs",
     "Booster packs",
     "shop packs and pulls",
-    "\n\n".join(pack_md)
-    + """
+    "\n\n".join(pack_md) + """
 
 **What a pack holds never follows your Deck.** A pack has 9 different cards: 8 draws (up to 3 of them playable starter
 monsters) and the rare card last, each by rarity weight.
 
-"""
-    + "\n".join(pulls),
+""" + "\n".join(pulls),
 )
 
 # Rewards and pickers.
@@ -398,7 +422,10 @@ def example():
     import shop_odds
     from content import CHARACTERS, PLAYABLE_IDS
 
-    ci = next((i for i in PLAYABLE_IDS if CHARACTERS[i]["name"] == "Seto Kaiba"), PLAYABLE_IDS[0])
+    ci = next(
+        (i for i in PLAYABLE_IDS if CHARACTERS[i]["name"] == "Seto Kaiba"),
+        PLAYABLE_IDS[0],
+    )
     run, _ = shop_odds._run(dict(character=ci, variant=0))
     run["selected"] = list(range(len(run["pool"])))
     deck = R.deck_cards(run)
@@ -422,15 +449,50 @@ def example():
             picks.append(card)
 
     outside = [c for c in g.CARDS if c["id"] not in in_deck]
-    pick(next((c for c in outside if race in R.card_weight_tags(c) and abs(m[c["id"]] - gain) < 1e-6), None))
+    pick(
+        next(
+            (
+                c
+                for c in outside
+                if race in R.card_weight_tags(c) and abs(m[c["id"]] - gain) < 1e-6
+            ),
+            None,
+        )
+    )
     pick(max(outside, key=lambda c: m[c["id"]]))
-    pick(next((c for c in outside if R.canonical_id(c["id"]) in related and m[c["id"]] < R.CARD_BOOST_CAP), None))
+    pick(
+        next(
+            (
+                c
+                for c in outside
+                if R.canonical_id(c["id"]) in related and m[c["id"]] < R.CARD_BOOST_CAP
+            ),
+            None,
+        )
+    )
     pick(g.BY_NAME.get("Mirror Force"))
-    famous = ("Harpie Lady", "Dark Magician", "Celtic Guardian", "Kuriboh", "Gaia The Fierce Knight", "Elegant Egotist")
+    famous = (
+        "Harpie Lady",
+        "Dark Magician",
+        "Celtic Guardian",
+        "Kuriboh",
+        "Gaia The Fierce Knight",
+        "Elegant Egotist",
+    )
     dead = lambda c: R.card_weight_tags(c) and abs(m[c["id"]] - R.DEAD_CARD) < 1e-9
     pick(
-        next((g.BY_NAME[n] for n in famous if n in g.BY_NAME and dead(g.BY_NAME[n])), None)
-        or next((c for c in outside if dead(c) and c["data"]["type"] & 1 and len(c["name"]) > 5), None)
+        next(
+            (g.BY_NAME[n] for n in famous if n in g.BY_NAME and dead(g.BY_NAME[n])),
+            None,
+        )
+        or next(
+            (
+                c
+                for c in outside
+                if dead(c) and c["data"]["type"] & 1 and len(c["name"]) > 5
+            ),
+            None,
+        )
     )
     rows = "\n".join(
         f"| {c['name']} | {', '.join(tag_label(t) if not t.startswith('set:') else 'archetype' for t in R.card_weight_tags(c)) or '-'}"
@@ -453,12 +515,18 @@ These are the Deck weighting alone; rarity and the boosts above multiply on top.
 
 try:
     section("example", "Worked example", "", example())
-except Exception as error:  # an older build without one of the pieces: no example rather than a wrong one
+except (
+    Exception
+) as error:  # an older build without one of the pieces: no example rather than a wrong one
     print("no example:", error, file=sys.stderr)
 
 out = dict(
     sections=sections,
-    categories={k: S.LABELS[k] for k in S.reward_keys() if k in S.LABELS} if hasattr(S, "reward_keys") else {},
+    categories=(
+        {k: S.LABELS[k] for k in S.reward_keys() if k in S.LABELS}
+        if hasattr(S, "reward_keys")
+        else {}
+    ),
     calculator=has(R, "card_multipliers"),
 )
 sys.stdout.reconfigure(encoding="utf-8")

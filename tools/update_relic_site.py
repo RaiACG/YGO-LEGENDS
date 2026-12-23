@@ -48,7 +48,10 @@ def log(text: str) -> None:
 
 
 def fetch(url: str) -> str | None:
-    req = urllib.request.Request(f"{url}?t={int(time.time())}", headers={"User-Agent": "relic-site-update", "Cache-Control": "no-cache"})
+    req = urllib.request.Request(
+        f"{url}?t={int(time.time())}",
+        headers={"User-Agent": "relic-site-update", "Cache-Control": "no-cache"},
+    )
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.read().decode("utf8")
@@ -111,11 +114,19 @@ def main(args) -> int:
     if live == site and "--force" not in args:
         print(f"relic site already matches the live game ({live})")
         return 0
-    log(f"live game {live}, relic site {site or 'unknown'}: {'would rebuild' if '--dry-run' in args else 'rebuilding'}")
+    log(
+        f"live game {live}, relic site {site or 'unknown'}: {'would rebuild' if '--dry-run' in args else 'rebuilding'}"
+    )
     if "--dry-run" in args:
         return 0
-    subprocess.run([sys.executable, "-B", str(ROOT / "tools/build_relic_site.py")], cwd=ROOT, check=True)
-    built = json.loads((OUT / "site-version.json").read_text(encoding="utf8"))["version"]
+    subprocess.run(
+        [sys.executable, "-B", str(ROOT / "tools/build_relic_site.py")],
+        cwd=ROOT,
+        check=True,
+    )
+    built = json.loads((OUT / "site-version.json").read_text(encoding="utf8"))[
+        "version"
+    ]
     if built != live:
         log(f"built {built} but the live game is {live}; not deployed")
         return 1

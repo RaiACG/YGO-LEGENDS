@@ -93,7 +93,11 @@ def snapshot(c) -> dict:
         e = dict(
             name=row[0],
             price=row[1],
-            type="fused" if key in fused else "shadow" if key.startswith("cursed_") else "relic",
+            type=(
+                "fused"
+                if key in fused
+                else "shadow" if key.startswith("cursed_") else "relic"
+            ),
             text=row[2],
         )
         if key in recipes:
@@ -107,19 +111,26 @@ def write_snapshot(c, version: str) -> dict:
     snap = snapshot(c)
     HISTORY.mkdir(parents=True, exist_ok=True)
     (HISTORY / f"{version}.json").write_text(
-        json.dumps(snap, ensure_ascii=False, indent=0, sort_keys=True) + "\n", encoding="utf8", newline="\n"
+        json.dumps(snap, ensure_ascii=False, indent=0, sort_keys=True) + "\n",
+        encoding="utf8",
+        newline="\n",
     )
     return snap
 
 
 def changes(version: str, new: dict) -> list:
     """What changed for relics since the snapshot before this version: [{key, name, what, old, new}]."""
-    older = sorted((p for p in HISTORY.glob("*.json") if _vkey(p.stem) < _vkey(version)), key=lambda p: _vkey(p.stem))
+    older = sorted(
+        (p for p in HISTORY.glob("*.json") if _vkey(p.stem) < _vkey(version)),
+        key=lambda p: _vkey(p.stem),
+    )
     if not older:
         return []
     old = json.loads(older[-1].read_text(encoding="utf8"))
     out = []
-    for key in sorted(set(old) | set(new), key=lambda k: (new.get(k) or old[k])["name"].casefold()):
+    for key in sorted(
+        set(old) | set(new), key=lambda k: (new.get(k) or old[k])["name"].casefold()
+    ):
         a, b = old.get(key), new.get(key)
         if a is None:
             out.append(dict(key=key, name=b["name"], what="added", new=b["text"]))
@@ -128,7 +139,15 @@ def changes(version: str, new: dict) -> list:
         else:
             for field in ("name", "price", "type", "text", "recipe", "needed"):
                 if a.get(field) != b.get(field):
-                    out.append(dict(key=key, name=b["name"], what=field, old=a.get(field), new=b.get(field)))
+                    out.append(
+                        dict(
+                            key=key,
+                            name=b["name"],
+                            what=field,
+                            old=a.get(field),
+                            new=b.get(field),
+                        )
+                    )
     return out
 
 
@@ -141,6 +160,7 @@ def game_data(version_dir: Path):
         p = version_dir / name
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding="utf8")
+
     def run(script):
         return json.loads(
             subprocess.run(
@@ -175,7 +195,12 @@ def main(source: str, recipes: bool) -> None:
     if (OUT / "pyodide").exists():
         shutil.rmtree(OUT / "pyodide")
     (OUT / "pyodide").mkdir()
-    for name in ("pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"):
+    for name in (
+        "pyodide.asm.js",
+        "pyodide.asm.wasm",
+        "python_stdlib.zip",
+        "pyodide-lock.json",
+    ):
         shutil.copy2(PYODIDE / name, OUT / "pyodide" / name)
     # Served as .js: some servers send .mjs as text/plain, which a module worker refuses to import.
     shutil.copy2(PYODIDE / "pyodide.mjs", OUT / "pyodide" / "pyodide.esm.js")
@@ -196,7 +221,11 @@ def main(source: str, recipes: bool) -> None:
             continue
         name, price, text = row[0], row[1], row[2]
         info = c["artifactInfo"].get(key, {})
-        kind = "fused" if key in fused else "shadow" if key.startswith("cursed_") else "relic"
+        kind = (
+            "fused"
+            if key in fused
+            else "shadow" if key.startswith("cursed_") else "relic"
+        )
         entry = dict(
             key=key,
             name=name,
@@ -209,7 +238,9 @@ def main(source: str, recipes: bool) -> None:
         if info.get("parts"):
             entry["parts"] = [names[p] for p in info["parts"] if p in names]
         if recipes and key in recipes_of:
-            entry["recipe"] = [names[p] for p in recipes_of[key]["pieces"] if p in names]
+            entry["recipe"] = [
+                names[p] for p in recipes_of[key]["pieces"] if p in names
+            ]
             entry["needed"] = recipes_of[key].get("needed", len(entry["recipe"]))
             # Fixed pieces first, then "any N of" the rest, as the game's recipe window shows it (Unstable DNA).
             req = [names[p] for p in recipes_of[key].get("required", []) if p in names]
@@ -238,7 +269,11 @@ def main(source: str, recipes: bool) -> None:
         "window.RELICS="
         + json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
         + ";\nwindow.CHANGES="
-        + json.dumps(dict(version=version, items=changed), ensure_ascii=False, separators=(",", ":"))
+        + json.dumps(
+            dict(version=version, items=changed),
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
         + ";\nwindow.WEIGHTS="
         + json.dumps(weights, ensure_ascii=False, separators=(",", ":"))
         + ";\n",
@@ -247,24 +282,41 @@ def main(source: str, recipes: bool) -> None:
     # The Cards page (user, Dec 23): every card-weight source, from tools/relic-site/cards_data.py on the live build.
     cards["characters"] = weights.get("characters", [])
     cards["relics"] = {r["key"]: r["name"] for r in rows if r["type"] != "fused"}
-    cards["relic_img"] = {r["key"]: r["img"] for r in rows if r["type"] != "fused" and r.get("img")}
+    cards["relic_img"] = {
+        r["key"]: r["img"] for r in rows if r["type"] != "fused" and r.get("img")
+    }
     (OUT / "cards.js").write_text(
-        "window.CARDW=" + json.dumps(cards, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf8"
+        "window.CARDW="
+        + json.dumps(cards, ensure_ascii=False, separators=(",", ":"))
+        + ";\n",
+        encoding="utf8",
     )
     for name in ("index.html", "cards.html"):
         page = (SITE / name).read_text(encoding="utf8")
-        page = page.replace("{{VERSION}}", html.escape(version)).replace("{{COUNT}}", str(len(rows)))
+        page = page.replace("{{VERSION}}", html.escape(version)).replace(
+            "{{COUNT}}", str(len(rows))
+        )
         (OUT / name).write_text(page, encoding="utf8")
     # The game version this build is from: tools/update_relic_site.py compares it with the live game's to know when to rebuild.
     (OUT / "site-version.json").write_text(
-        json.dumps(dict(version=version, built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))) + "\n",
+        json.dumps(
+            dict(
+                version=version,
+                built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
+        )
+        + "\n",
         encoding="utf8",
     )
     shutil.copy2(ROOT / "assets/img/zgo rogue iconArtboard 1.png", OUT / "icon.png")
     with Image.open(OUT / "icon.png") as im:
-        im.convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS).save(OUT / "icon.png")
+        im.convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS).save(
+            OUT / "icon.png"
+        )
     size = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())
-    counts = {t: sum(r["type"] == t for r in rows) for t in ("relic", "shadow", "fused")}
+    counts = {
+        t: sum(r["type"] == t for r in rows) for t in ("relic", "shadow", "fused")
+    }
     print(
         f"{len(rows)} relics {counts}, {len(changed)} changes in {version}, {len(cards['sections'])} card-weight sections, "
         f"{size / 1e6:.1f} MB in {OUT}"
@@ -275,7 +327,13 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     if "--snapshot" in args:
         at = args.index("--snapshot")
-        print(len(write_snapshot(json.loads(fetch(args[at + 1])), args[at + 2])), "relics")
+        print(
+            len(write_snapshot(json.loads(fetch(args[at + 1])), args[at + 2])), "relics"
+        )
         sys.exit(0)
-    src = args[args.index("--content") + 1] if "--content" in args else LIVE + "content.json"
+    src = (
+        args[args.index("--content") + 1]
+        if "--content" in args
+        else LIVE + "content.json"
+    )
     main(src, "--no-recipes" not in args)

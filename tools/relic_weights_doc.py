@@ -16,7 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # The game's modules live in game/<folder>/ since the reorganize (game_path.install puts the folders on sys.path); the
 # relic site's builder puts a live build's game/ first instead (tools/build_relic_site.py).
 # A shipped build from before the reorganize is flat (no game_path): then its folder alone is on sys.path.
-if not any(Path(p, "campaign.py").is_file() or Path(p, "game_path.py").is_file() for p in sys.path):
+if not any(
+    Path(p, "campaign.py").is_file() or Path(p, "game_path.py").is_file()
+    for p in sys.path
+):
     sys.path.insert(0, str(ROOT / "game"))
 try:
     import game_path  # noqa: E402
@@ -269,15 +272,21 @@ def build():
                 themes=relic_themes.get(k, []),
                 categories=[
                     [lab, t, tier_x(t)]
-                    for lab, t in sorted(cats.get(k, ()), key=lambda x: (-tier_x(x[1]), x[0]))
+                    for lab, t in sorted(
+                        cats.get(k, ()), key=lambda x: (-tier_x(x[1]), x[0])
+                    )
                 ],
                 loadouts=loadouts.get(k, []),
             )
             for k in live
         },
-        themes={tid: dict(label=label, members=members) for tid, label, members in theme_rows},
+        themes={
+            tid: dict(label=label, members=members)
+            for tid, label, members in theme_rows
+        },
         theme_keys={
-            tid: sorted(m for m in live if tid in relic_themes.get(m, ())) for tid, _, _ in theme_rows
+            tid: sorted(m for m in live if tid in relic_themes.get(m, ()))
+            for tid, _, _ in theme_rows
         },
         categories={key: S.LABELS.get(key, key) for key in S.CATEGORY_RELICS},
     )
@@ -517,18 +526,39 @@ def engine_copycat_lines(A, fmt):
     ]
 
 
+def formatted(text):
+    """The document as the repository keeps it: Markdown goes through Prettier (docs/STYLE_GUIDE.md), so a generated
+    doc must too, or --check would call the committed one out of date. Unformatted when Prettier is not installed.
+    """
+    import subprocess
+
+    node = ROOT / "runtime/ai/node.exe"
+    prettier = ROOT / "node_modules/prettier/bin/prettier.cjs"
+    if not (node.exists() and prettier.exists()):
+        return text
+    out = subprocess.run(
+        [str(node), str(prettier), "--stdin-filepath", str(OUT)],
+        input=text,
+        capture_output=True,
+        text=True,
+        encoding="utf8",
+        cwd=ROOT,
+    )
+    return out.stdout if out.returncode == 0 and out.stdout else text
+
+
 def main():
-    text = build()
+    text = formatted(build() + "\n")
     if "--check" in sys.argv:
         old = OUT.read_text(encoding="utf8") if OUT.exists() else ""
-        if old != text + "\n":
+        if old.replace("\r\n", "\n") != text:
             print(
                 "docs/RELIC-WEIGHTS.md is out of date: run python -B tools/relic_weights_doc.py"
             )
             sys.exit(1)
         print("docs/RELIC-WEIGHTS.md is current.")
         return
-    OUT.write_text(text + "\n", encoding="utf8", newline="\n")
+    OUT.write_text(text, encoding="utf8", newline="\n")
     print("Wrote", OUT)
 
 

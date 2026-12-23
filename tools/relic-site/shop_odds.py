@@ -40,7 +40,11 @@ def _card_ids(text: str):
             n, name = int(head.lower().rstrip("x")), rest.strip()
         else:
             body, _, tail = line.rpartition(" ")
-            if body and tail.lower().lstrip("x").isdigit() and tail.lower().startswith("x"):
+            if (
+                body
+                and tail.lower().lstrip("x").isdigit()
+                and tail.lower().startswith("x")
+            ):
                 n, name = int(tail.lower().lstrip("x")), body.strip()
         cid = by_name.get(name.casefold())
         if cid is None:
@@ -57,9 +61,15 @@ def _run(spec):
 
     real = storage.profile
     base = real()
-    storage.profile = lambda *a, **k: dict(base, unlocked=list(PLAYABLE_IDS), variants_unlocked=True)
+    storage.profile = lambda *a, **k: dict(
+        base, unlocked=list(PLAYABLE_IDS), variants_unlocked=True
+    )
     try:
-        run = g.new_run(int(spec["character"]), random.Random(0), variant=int(spec.get("variant", 0)))
+        run = g.new_run(
+            int(spec["character"]),
+            random.Random(0),
+            variant=int(spec.get("variant", 0)),
+        )
     finally:
         storage.profile = real
     run["artifacts"] = [k for k in spec.get("owned", []) if k in ARTIFACTS]
@@ -87,8 +97,13 @@ def odds(spec_json: str) -> str:
         len(available),
     )
     modifier = max(0, 1 - g.amount(run, "discount") / 100)
-    prices = {a: ar.price(run, "artifact", max(1, round(ARTIFACTS[a][1] * modifier))) for a in available}
-    weights = A.offer_weights(list(available), run, favored, S.CATEGORY_RELIC_BOOST, prices, shop=True)
+    prices = {
+        a: ar.price(run, "artifact", max(1, round(ARTIFACTS[a][1] * modifier)))
+        for a in available
+    }
+    weights = A.offer_weights(
+        list(available), run, favored, S.CATEGORY_RELIC_BOOST, prices, shop=True
+    )
     themes = A.team_theme_chances(run)
     real_w, real_t = A.offer_weights, A.team_theme_chances
     A.offer_weights = lambda *a, **k: weights
@@ -98,7 +113,15 @@ def odds(spec_json: str) -> str:
     try:
         rng = random.Random(int(spec.get("seed", 1)))
         for _ in range(n):
-            for a in A.shop_sample(list(available), count, run, rng, favored, S.CATEGORY_RELIC_BOOST, prices):
+            for a in A.shop_sample(
+                list(available),
+                count,
+                run,
+                rng,
+                favored,
+                S.CATEGORY_RELIC_BOOST,
+                prices,
+            ):
                 seen[a] += 1
     finally:
         A.offer_weights, A.team_theme_chances = real_w, real_t
@@ -109,7 +132,12 @@ def odds(spec_json: str) -> str:
             unknown=unknown[:20],
             deck=len(run.get("selected") or []),
             relics=[
-                dict(key=k, chance=seen[k] / n, base=round(weights[k][0], 4), boost=round(weights[k][1], 4))
+                dict(
+                    key=k,
+                    chance=seen[k] / n,
+                    base=round(weights[k][0], 4),
+                    boost=round(weights[k][1], 4),
+                )
                 for k in available
             ],
             themes=[
@@ -193,20 +221,42 @@ def card_odds(spec_json: str) -> str:
     maxed = S.maxed_identities(run) if hasattr(S, "maxed_identities") else set()
     cards = [c for c in g.CARDS if not maxed or S.limit_key(c["id"]) not in maxed]
     deck = R.card_multipliers(cards, run, {})
-    general = A.fused_stock_boost(deck, cards, run) if hasattr(A, "fused_stock_boost") else deck
+    general = (
+        A.fused_stock_boost(deck, cards, run)
+        if hasattr(A, "fused_stock_boost")
+        else deck
+    )
     poly = S.polymerization_boost(run) if hasattr(S, "polymerization_boost") else {}
-    removal = {c["id"] for c in cards if S.removes_backrow(c)} if hasattr(S, "removes_backrow") else set()
+    removal = (
+        {c["id"] for c in cards if S.removes_backrow(c)}
+        if hasattr(S, "removes_backrow")
+        else set()
+    )
     step = 1 + rerolls
-    common = lambda c: CR.weight(c["id"]) * poly.get(c["id"], 1.0) * (step if c["id"] in removal and step > 1 else 1)
+    common = (
+        lambda c: CR.weight(c["id"])
+        * poly.get(c["id"], 1.0)
+        * (step if c["id"] in removal and step > 1 else 1)
+    )
     w_general = {c["id"]: common(c) * general.get(c["id"], 1.0) for c in cards}
     shelf = [c for c in cards if category and S.matches(c, category)]
-    k_deck = S.deck_weighted_slots(category, min(5, len(shelf))) if shelf and hasattr(S, "deck_weighted_slots") else 0
+    k_deck = (
+        S.deck_weighted_slots(category, min(5, len(shelf)))
+        if shelf and hasattr(S, "deck_weighted_slots")
+        else 0
+    )
     k_rest = min(5, len(shelf)) - k_deck
-    focus = (lambda c: S.focus_weight(c, category)) if hasattr(S, "focus_weight") else (lambda c: 1.0)
+    focus = (
+        (lambda c: S.focus_weight(c, category))
+        if hasattr(S, "focus_weight")
+        else (lambda c: 1.0)
+    )
     w_shelf_deck = {c["id"]: w_general[c["id"]] * focus(c) for c in shelf}
     w_shelf_rest = {c["id"]: common(c) * focus(c) for c in shelf}
     w_removal = {c["id"]: CR.weight(c["id"]) for c in cards if c["id"] in removal}
-    totals = [sum(x.values()) or 1 for x in (w_general, w_shelf_deck, w_shelf_rest, w_removal)]
+    totals = [
+        sum(x.values()) or 1 for x in (w_general, w_shelf_deck, w_shelf_rest, w_removal)
+    ]
     # Without a category the 5 featured slots are general stock too.
     general_slots = 4 if shelf else 9
     gains, related = deck_gains(run)
