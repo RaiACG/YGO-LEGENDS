@@ -10,6 +10,10 @@ Changes banner (user, Dec 23): every build keeps a snapshot of each relic's name
 game version in tools/relic-site/history/<version>.json (commit it). When the version changed any relic since the
 snapshot before it, the site shows "<version> Changes" with what was added, removed or changed.
 
+Cards page (user, Dec 23): cards.html explains every source of card weights (shop singles, categories, packs, rewards)
+from tools/relic-site/cards_data.py run on the live build's own Python files, and its calculator runs shop_odds.card_odds
+in the same worker. Both pages link to each other.
+
 Relic windows and the weight calculator (user, Dec 23): a click on a relic shows every weight source it is in (Deck
 themes, shop categories, loadout lists, base factors), from tools/relic_weights_doc.py run on the live build's own
 Python files. The calculator runs the live build's shop code (tools/relic-site/shop_odds.py) in the browser under
@@ -126,22 +130,27 @@ def changes(version: str, new: dict) -> list:
     return out
 
 
-def game_data(version_dir: Path) -> dict:
-    """The live build's game files: unpacked for weights_data.py, copied whole for the calculator's worker."""
+def game_data(version_dir: Path):
+    """The live build's game files: unpacked for weights_data.py and cards_data.py (the relic weights and the Cards page),
+    copied whole for the calculators' worker."""
     raw = fetch(LIVE + "campaign-files.json")
     (OUT / "game-files.json").write_bytes(raw)
     for name, text in json.loads(raw).items():
         p = version_dir / name
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding="utf8")
-    out = subprocess.run(
-        [sys.executable, "-I", "-B", str(SITE / "weights_data.py"), str(version_dir)],
-        capture_output=True,
-        text=True,
-        encoding="utf8",
-        check=True,
-    ).stdout
-    return json.loads(out)
+    def run(script):
+        return json.loads(
+            subprocess.run(
+                [sys.executable, "-I", "-B", str(SITE / script), str(version_dir)],
+                capture_output=True,
+                text=True,
+                encoding="utf8",
+                check=True,
+            ).stdout
+        )
+
+    return run("weights_data.py"), run("cards_data.py")
 
 
 def main(source: str, recipes: bool) -> None:
@@ -156,9 +165,11 @@ def main(source: str, recipes: bool) -> None:
     if not recipes:
         changed = [x for x in changed if x["what"] not in ("recipe", "needed")]
     with tempfile.TemporaryDirectory() as tmp:
-        weights = game_data(Path(tmp))
+        weights, cards = game_data(Path(tmp))
     for name in ("shop_odds.py", "worker.js"):
         shutil.copy2(SITE / name, OUT / name)
+    # The feature names the Cards page's calculator explains weights with (tag_label), loaded by worker.js.
+    shutil.copy2(ROOT / "tools/relic_weights_doc.py", OUT / "relic_weights_doc.py")
     if (OUT / "pyodide").exists():
         shutil.rmtree(OUT / "pyodide")
     (OUT / "pyodide").mkdir()
@@ -231,15 +242,26 @@ def main(source: str, recipes: bool) -> None:
         + ";\n",
         encoding="utf8",
     )
-    page = (ROOT / "tools/relic-site/index.html").read_text(encoding="utf8")
-    page = page.replace("{{VERSION}}", html.escape(version)).replace("{{COUNT}}", str(len(rows)))
-    (OUT / "index.html").write_text(page, encoding="utf8")
+    # The Cards page (user, Dec 23): every card-weight source, from tools/relic-site/cards_data.py on the live build.
+    cards["characters"] = weights.get("characters", [])
+    cards["relics"] = {r["key"]: r["name"] for r in rows if r["type"] != "fused"}
+    cards["relic_img"] = {r["key"]: r["img"] for r in rows if r["type"] != "fused" and r.get("img")}
+    (OUT / "cards.js").write_text(
+        "window.CARDW=" + json.dumps(cards, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf8"
+    )
+    for name in ("index.html", "cards.html"):
+        page = (SITE / name).read_text(encoding="utf8")
+        page = page.replace("{{VERSION}}", html.escape(version)).replace("{{COUNT}}", str(len(rows)))
+        (OUT / name).write_text(page, encoding="utf8")
     shutil.copy2(ROOT / "assets/img/zgo rogue iconArtboard 1.png", OUT / "icon.png")
     with Image.open(OUT / "icon.png") as im:
         im.convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS).save(OUT / "icon.png")
     size = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())
     counts = {t: sum(r["type"] == t for r in rows) for t in ("relic", "shadow", "fused")}
-    print(f"{len(rows)} relics {counts}, {len(changed)} changes in {version}, {size / 1e6:.1f} MB in {OUT}")
+    print(
+        f"{len(rows)} relics {counts}, {len(changed)} changes in {version}, {len(cards['sections'])} card-weight sections, "
+        f"{size / 1e6:.1f} MB in {OUT}"
+    )
 
 
 if __name__ == "__main__":

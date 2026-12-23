@@ -25,6 +25,9 @@ def _card_ids(text: str):
     ids, unknown = [], []
     for raw in str(text or "").splitlines():
         line = raw.strip()
+        # A .ydk's Side Deck is not part of the Deck.
+        if line.lower().startswith("!side"):
+            break
         if not line or line.startswith(("#", "!", "//")):
             continue
         if line.isdigit():
@@ -114,5 +117,129 @@ def odds(spec_json: str) -> str:
                 for gid, t in sorted(themes.items(), key=lambda x: -x[1][0])
                 if t[0] > 0
             ],
+        )
+    )
+
+
+# The Cards page's calculator (user, Dec 23): the live build's own single-card weights for a Deck, a shop category and a
+# number of rerolls this visit, the same factors campaign_expansion.restock multiplies (rarity, Deck weighting, fused stock
+# relics, Polymerization, Spell/Trap removal per reroll, the category's focus weights).
+def deck_gains(run):
+    """({feature tag: boost the Deck gives it}, related canonical ids): what relic_affinity.card_multipliers works from,
+    for explaining a card's weight."""
+    import relic_affinity as R
+
+    pool = R.deck_cards(run)
+    total = sum(pool.values())
+    have = Counter()
+    for cid, copies in pool.items():
+        for tag in set(R.card_weight_tags(g.BY_ID[cid])):
+            have[tag] += copies
+    ceilings = R._card_ceilings or R.compute_card_ceilings()
+    gains = {
+        tag: 1
+        + (ceilings.get(tag, R.CEILING_MIN) - 1)
+        * (
+            R.narrow_progress(n, run)
+            if R._tag_threshold(tag) == R.NARROW
+            else min(1, n / total / R._tag_threshold(tag))
+        )
+        for tag, n in have.items()
+        if n and total
+    }
+    return gains, (R.related_ids(pool) if total else set())
+
+
+def card_reason(card, gains, related, weight, label=lambda t: t):
+    """Why a card has its Deck weighting, in a few words."""
+    import relic_affinity as R
+
+    tags = R.card_weight_tags(card)
+    if not gains:
+        return "empty Deck: every card weighs 1"
+    if not tags:
+        why = "no features: the featured cards' average"
+    elif not any(t in gains for t in tags):
+        why = f"none of its features is in the Deck (x{R.DEAD_CARD:g})"
+    else:
+        best = max((t for t in tags if t in gains), key=lambda t: gains[t])
+        why = f"{'its archetype' if best.startswith('set:') else label(best)} x{gains[best]:.2f}"
+    if R.canonical_id(card["id"]) in related:
+        why += f"; x{R.RELATED_BOOST:g} related (its text names a Deck card, or a Deck card names it)"
+    if weight >= R.CARD_BOOST_CAP - 1e-9:
+        why += f"; capped at x{R.CARD_BOOST_CAP:g}"
+    return why
+
+
+def _chance(p, k):
+    return 1 - (1 - min(1.0, p)) ** k if k > 0 else 0.0
+
+
+def card_odds(spec_json: str) -> str:
+    import card_rarity as CR
+    import relic_affinity as R
+
+    try:
+        from relic_weights_doc import tag_label
+    except ImportError:
+        tag_label = lambda t: t  # noqa: E731
+    spec = json.loads(spec_json)
+    run, unknown = _run(spec)
+    # No decklist: the duelist's whole starting card pool is the Deck (a new run's own Deck is only picked in its draft).
+    if not run.get("selected") or not str(spec.get("deck", "")).strip():
+        run["selected"] = list(range(len(run.get("pool") or [])))
+    category = spec.get("category", "") or ""
+    rerolls = max(0, min(int(spec.get("rerolls", 0) or 0), 50))
+    maxed = S.maxed_identities(run) if hasattr(S, "maxed_identities") else set()
+    cards = [c for c in g.CARDS if not maxed or S.limit_key(c["id"]) not in maxed]
+    deck = R.card_multipliers(cards, run, {})
+    general = A.fused_stock_boost(deck, cards, run) if hasattr(A, "fused_stock_boost") else deck
+    poly = S.polymerization_boost(run) if hasattr(S, "polymerization_boost") else {}
+    removal = {c["id"] for c in cards if S.removes_backrow(c)} if hasattr(S, "removes_backrow") else set()
+    step = 1 + rerolls
+    common = lambda c: CR.weight(c["id"]) * poly.get(c["id"], 1.0) * (step if c["id"] in removal and step > 1 else 1)
+    w_general = {c["id"]: common(c) * general.get(c["id"], 1.0) for c in cards}
+    shelf = [c for c in cards if category and S.matches(c, category)]
+    k_deck = S.deck_weighted_slots(category, min(5, len(shelf))) if shelf and hasattr(S, "deck_weighted_slots") else 0
+    k_rest = min(5, len(shelf)) - k_deck
+    focus = (lambda c: S.focus_weight(c, category)) if hasattr(S, "focus_weight") else (lambda c: 1.0)
+    w_shelf_deck = {c["id"]: w_general[c["id"]] * focus(c) for c in shelf}
+    w_shelf_rest = {c["id"]: common(c) * focus(c) for c in shelf}
+    w_removal = {c["id"]: CR.weight(c["id"]) for c in cards if c["id"] in removal}
+    totals = [sum(x.values()) or 1 for x in (w_general, w_shelf_deck, w_shelf_rest, w_removal)]
+    # Without a category the 5 featured slots are general stock too.
+    general_slots = 4 if shelf else 9
+    gains, related = deck_gains(run)
+    rows = []
+    for c in cards:
+        cid = c["id"]
+        miss = (1 - _chance(w_general[cid] / totals[0], general_slots)) * (
+            1 - _chance(w_removal.get(cid, 0) / totals[3], 1)
+        )
+        if cid in w_shelf_deck:
+            miss *= (1 - _chance(w_shelf_deck[cid] / totals[1], k_deck)) * (
+                1 - _chance(w_shelf_rest[cid] / totals[2], k_rest)
+            )
+        rows.append(
+            [
+                cid,
+                c["name"],
+                round(deck.get(cid, 1.0), 3),
+                round(w_general[cid], 3),
+                round(w_shelf_deck[cid], 3) if cid in w_shelf_deck else None,
+                round(1 - miss, 5),
+                card_reason(c, gains, related, deck.get(cid, 1.0), tag_label),
+            ]
+        )
+    return json.dumps(
+        dict(
+            cards=rows,
+            deck=len(run.get("selected") or []),
+            unknown=unknown[:20],
+            shelf=len(shelf),
+            deck_slots=k_deck,
+            general_slots=general_slots,
+            rerolls=rerolls,
+            poly=bool(poly),
         )
     )

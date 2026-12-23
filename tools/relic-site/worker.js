@@ -1,6 +1,6 @@
 // The relic site's weight calculator worker (user, Dec 23): starts Pyodide, writes the live game's Python files
 // (game-files.json, copied from the live webapp's campaign-files.json by tools/build_relic_site.py) and shop_odds.py,
-// then answers each {id, spec} with {id, result} (shop_odds.odds JSON) or {id, error}.
+// then answers each {id, spec, fn} with {id, result} (shop_odds.odds JSON) or {id, error}.
 import { loadPyodide } from "./pyodide/pyodide.esm.js";
 
 let ready = null;
@@ -12,9 +12,10 @@ async function start() {
   say("Loading Python");
   const py = await loadPyodide({ indexURL: new URL("./pyodide/", import.meta.url).href });
   say("Loading the game's files");
-  const [files, odds] = await Promise.all([
+  const [files, odds, labels] = await Promise.all([
     fetch("game-files.json").then((r) => r.json()),
     fetch("shop_odds.py").then((r) => r.text()),
+    fetch("relic_weights_doc.py").then((r) => (r.ok ? r.text() : "")),
   ]);
   const write = (path, text) => {
     py.FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
@@ -22,6 +23,8 @@ async function start() {
   };
   for (const [name, text] of Object.entries(files)) write("/game/" + name, text);
   write("/site/shop_odds.py", odds);
+  // The feature names (Dragon monsters, cards that inflict damage...) the Cards page's calculator explains weights with.
+  if (labels) write("/site/relic_weights_doc.py", labels);
   for (const dir of ["/game/saves", "/game/runtime"]) py.FS.mkdirTree(dir);
   say("Starting the game's code");
   await py.runPythonAsync(`
@@ -40,12 +43,15 @@ import shop_odds
   return py;
 }
 
-onmessage = async ({ data: { id, spec } }) => {
+// fn: "odds" (the relic calculator) or "card_odds" (the Cards page's calculator, user Dec 23).
+const CALLS = new Set(["odds", "card_odds"]);
+onmessage = async ({ data: { id, spec, fn } }) => {
   try {
     ready ||= start();
     const py = await ready;
     py.globals.set("spec_json", JSON.stringify(spec));
-    const result = await py.runPythonAsync("shop_odds.odds(spec_json)");
+    const call = CALLS.has(fn) ? fn : "odds";
+    const result = await py.runPythonAsync(`shop_odds.${call}(spec_json)`);
     postMessage({ id, result: JSON.parse(result) });
   } catch (error) {
     // A failed start is tried again on the next request; a failed calculation keeps the started Python.
