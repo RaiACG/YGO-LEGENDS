@@ -21601,7 +21601,7 @@
  },
  {
   "group": "ui",
-  "en": "Do you know how to play Yu-Gi-Oh?",
+  "en": "Play the tutorial?",
   "kind": "exact",
   "ctx": "tutorial-duel.js"
  },
@@ -21613,13 +21613,13 @@
  },
  {
   "group": "ui",
-  "en": "Yes, start my run",
+  "en": "Skip the tutorial",
   "kind": "exact",
   "ctx": "tutorial-duel.js"
  },
  {
   "group": "ui",
-  "en": "No, teach me",
+  "en": "Play the tutorial",
   "kind": "exact",
   "ctx": "tutorial-duel.js"
  },
