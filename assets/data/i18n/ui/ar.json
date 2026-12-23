@@ -4864,7 +4864,7 @@
  "Yes or no?": "نعم أو لا؟",
  "Yes starts it at once and pauses everything else. No keeps it waiting, and the game goes on.": "نعم يبدأ تشغيله مرة واحدة ويوقف كل شيء آخر مؤقتًا. لا يبقيه في الانتظار، وتستمر اللعبة.",
  "Yes · activate / confirm": "نعم · تفعيل / تأكيد",
- "Skip the tutorial": "تخطَّ البرنامج التعليمي",
+ "Skip tutorial": "تخطَّ البرنامج التعليمي",
  "You": "أنت",
  "You Flip Summon {0}.": "أنت تقوم باستدعاء {0}.",
  "You Have Conquered the Shadow Realm": "لقد غزت عالم الظل",

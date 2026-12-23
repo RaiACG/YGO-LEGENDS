@@ -21613,7 +21613,7 @@
  },
  {
   "group": "ui",
-  "en": "Skip the tutorial",
+  "en": "Skip tutorial",
   "kind": "exact",
   "ctx": "tutorial-duel.js"
  },
