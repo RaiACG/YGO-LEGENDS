@@ -156,6 +156,7 @@ Thank you to everyone who sent a pull request:
 
 - [yahyaayman111](https://github.com/yahyaayman111): the Arabic language (interface, card text drawn on the cards, fonts and patch notes), [#6](https://github.com/Thronior/ygo-rogue-duelist/pull/6). Card names and effect text come from [Arab-Duelists](https://arab-duelists.com/).
 - [gonferzika](https://github.com/gonferzika): fixed the What's new window shaking at some window sizes, [#3](https://github.com/Thronior/ygo-rogue-duelist/pull/3).
+- [NinjaPhase](https://github.com/NinjaPhase): the new project layout, the Vite dev server and the new test suites, [#13](https://github.com/Thronior/ygo-rogue-duelist/pull/13).
 
 ## License
 
