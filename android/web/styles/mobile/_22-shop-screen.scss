@@ -343,6 +343,15 @@
 .active-curse-strip .opponent-curses {
   display: contents;
 }
+/* Discord Dec 22 (电狗: "give opponent relics a red aura"; dev: "I'm planning to do something a bit like that"): the
+   opponent's relics in the duel strip have a red ring and glow, so they never read as your own. Static, no animation. */
+.active-curse-strip [data-enemy-relic] {
+  border-radius: 6px;
+  background: radial-gradient(circle, #ff464659, transparent 70%) !important;
+  box-shadow:
+    inset 0 0 0 2px #e0484a,
+    0 0 5px #ff3c3cb3 !important;
+}
 @media (orientation: landscape) {
   .duel:has(> .portrait-relics) {
     grid-template-columns: 22% 40px minmax(0, 1fr);
