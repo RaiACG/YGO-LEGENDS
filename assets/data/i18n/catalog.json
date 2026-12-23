@@ -37282,5 +37282,17 @@
   "en": "The foil shine on your shiny cards.",
   "kind": "exact",
   "ctx": "Dec 23: Settings > Effects, description of the Shiny Cards switch"
+ },
+ {
+  "group": "ui",
+  "en": "Coin toss: {0}",
+  "kind": "pattern",
+  "ctx": "Dec 23: duel log line for a coin toss; {0} is Heads or Tails (more results follow after ' · ')"
+ },
+ {
+  "group": "ui",
+  "en": "Dice roll: {0}",
+  "kind": "pattern",
+  "ctx": "Dec 23: duel log line for a dice roll; {0} is the number rolled"
  }
 ]

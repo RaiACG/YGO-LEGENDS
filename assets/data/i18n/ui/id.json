@@ -7033,5 +7033,7 @@
  "Away · {0}:{1}": "Pergi · {0}:{1}",
  "{0} did not come back in time, so the room closed.": "{0} tidak kembali tepat waktu, jadi ruang ditutup.",
  "Shiny Cards": "Kartu Berkilau",
- "The foil shine on your shiny cards.": "Kilau foil pada kartu berkilaumu."
+ "The foil shine on your shiny cards.": "Kilau foil pada kartu berkilaumu.",
+ "Coin toss: {0}": "Lempar koin: {0}",
+ "Dice roll: {0}": "Lempar dadu: {0}"
 }

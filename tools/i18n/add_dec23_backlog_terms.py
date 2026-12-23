@@ -54,6 +54,43 @@ TERMS = {
             "Kilau foil pada kartu berkilaumu.",
         ),
     ),
+    # Duel log: coin tosses and dice rolls (duel.js onMessage, Discord Dec 21)
+    "Coin toss: {0}": (
+        "pattern",
+        "Dec 23: duel log line for a coin toss; {0} is Heads or Tails (more results follow after ' · ')",
+        (
+            "Münzwurf: {0}",
+            "Lanzamiento de moneda: {0}",
+            "Lancer de pièce : {0}",
+            "Lancio della moneta: {0}",
+            "Cara ou coroa: {0}",
+            "コイントス：{0}",
+            "동전 던지기: {0}",
+            "掷硬币：{0}",
+            "擲硬幣：{0}",
+            "رمي العملة: {0}",
+            "Yazı tura: {0}",
+            "Lempar koin: {0}",
+        ),
+    ),
+    "Dice roll: {0}": (
+        "pattern",
+        "Dec 23: duel log line for a dice roll; {0} is the number rolled",
+        (
+            "Würfelwurf: {0}",
+            "Tirada de dado: {0}",
+            "Lancer de dé : {0}",
+            "Lancio del dado: {0}",
+            "Rolagem de dado: {0}",
+            "サイコロ：{0}",
+            "주사위 굴리기: {0}",
+            "掷骰子：{0}",
+            "擲骰子：{0}",
+            "رمي النرد: {0}",
+            "Zar atışı: {0}",
+            "Lempar dadu: {0}",
+        ),
+    ),
 }
 
 

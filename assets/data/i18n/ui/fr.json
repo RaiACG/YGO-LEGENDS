@@ -7057,5 +7057,7 @@
  "Away · {0}:{1}": "Absent · {0}:{1}",
  "{0} did not come back in time, so the room closed.": "{0} n'est pas revenu à temps, le salon a donc été fermé.",
  "Shiny Cards": "Cartes brillantes",
- "The foil shine on your shiny cards.": "L'éclat holographique de tes cartes brillantes."
+ "The foil shine on your shiny cards.": "L'éclat holographique de tes cartes brillantes.",
+ "Coin toss: {0}": "Lancer de pièce : {0}",
+ "Dice roll: {0}": "Lancer de dé : {0}"
 }

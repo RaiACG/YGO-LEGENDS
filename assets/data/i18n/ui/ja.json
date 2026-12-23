@@ -7109,5 +7109,7 @@
  "Away · {0}:{1}": "離席中 · {0}:{1}",
  "{0} did not come back in time, so the room closed.": "{0}が時間内に戻らなかったため、ルームは閉じられました。",
  "Shiny Cards": "キラカード",
- "The foil shine on your shiny cards.": "キラカードのホイルの輝き。"
+ "The foil shine on your shiny cards.": "キラカードのホイルの輝き。",
+ "Coin toss: {0}": "コイントス：{0}",
+ "Dice roll: {0}": "サイコロ：{0}"
 }

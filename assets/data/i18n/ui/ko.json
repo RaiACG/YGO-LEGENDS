@@ -7111,5 +7111,7 @@
  "Away · {0}:{1}": "자리 비움 · {0}:{1}",
  "{0} did not come back in time, so the room closed.": "{0}님이 제시간에 돌아오지 않아 방이 닫혔습니다.",
  "Shiny Cards": "반짝이는 카드",
- "The foil shine on your shiny cards.": "반짝이는 카드의 호일 광택."
+ "The foil shine on your shiny cards.": "반짝이는 카드의 호일 광택.",
+ "Coin toss: {0}": "동전 던지기: {0}",
+ "Dice roll: {0}": "주사위 굴리기: {0}"
 }

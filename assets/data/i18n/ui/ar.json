@@ -6540,5 +6540,7 @@
  "Away · {0}:{1}": "غائب · {0}:{1}",
  "{0} did not come back in time, so the room closed.": "لم يعد {0} في الوقت المحدد، لذا أُغلقت الغرفة.",
  "Shiny Cards": "البطاقات اللامعة",
- "The foil shine on your shiny cards.": "اللمعان المعدني على بطاقاتك اللامعة."
+ "The foil shine on your shiny cards.": "اللمعان المعدني على بطاقاتك اللامعة.",
+ "Coin toss: {0}": "رمي العملة: {0}",
+ "Dice roll: {0}": "رمي النرد: {0}"
 }

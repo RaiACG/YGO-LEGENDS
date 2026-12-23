@@ -7226,5 +7226,7 @@
  "Away · {0}:{1}": "離開中 · {0}:{1}",
  "{0} did not come back in time, so the room closed.": "{0} 沒有及時回來，因此房間已關閉。",
  "Shiny Cards": "閃卡",
- "The foil shine on your shiny cards.": "你的閃卡上的閃光效果。"
+ "The foil shine on your shiny cards.": "你的閃卡上的閃光效果。",
+ "Coin toss: {0}": "擲硬幣：{0}",
+ "Dice roll: {0}": "擲骰子：{0}"
 }

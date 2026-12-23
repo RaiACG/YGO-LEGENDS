@@ -1778,6 +1778,24 @@ export class MobileDuel extends DuelEngine {
         code: this.resolvingChain || this.effect?.code || 0,
         turn: this.turn,
       };
+    // Discord Dec 21 (TheLarvi, dev "Will fix"): every coin toss and dice roll goes in the duel log, with the card that
+    // called it. Results are parts joined by " · " so each is translated (i18n.js fallback), and both seats of a PvP or
+    // Tag duel read it from their side (tag-duel.js seatLogs flips "You · ").
+    if (m.type === M.TOSS_COIN || m.type === M.TOSS_DICE) {
+      const by = this.resolvingChain || this.effect?.code,
+        source = by ? this.name(by) : "";
+      const coin = m.type === M.TOSS_COIN;
+      const results = (m.results || []).map((r) =>
+        coin ? (r ? "Heads" : "Tails") : String(r),
+      );
+      if (results.length)
+        this.logs.unshift(
+          (m.player === 1 ? "Opponent · " : "You · ") +
+            (source ? source + " · " : "") +
+            (coin ? "Coin toss: " : "Dice roll: ") +
+            results.join(" · "),
+        );
+    }
     if (m.type === M.TOSS_COIN)
       this.visuals.push({
         kind: "coin",
