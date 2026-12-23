@@ -4392,6 +4392,15 @@ ACTS["opp_draw"] = dict(
 ACTS["skip_next_two_draw_phases"] = dict(
     fits={"t_normal"}, text="skip your next 2 Draw Phases", real_only=True
 )
+# The same with a number box, for mods (Earth Dragon Alaba on Discord, Dec 20: "fixed at 2"). Never dealt (real_only).
+# 2 to 6: one Draw Phase is its own wording, and these are the texts the translation tables already hold.
+ACTS["skip_next_n_draw_phases"] = dict(
+    fits={"t_normal"},
+    label="Skip your next N Draw Phases",
+    text="skip your next {n} Draw Phases",
+    n=R(2, 6),
+    real_only=True,
+)
 ACTS["inspect_opp_hidden_cards"] = dict(
     fits={"t_normal"}, text="look at your opponent's hand and Set cards", real_only=True
 )
@@ -12264,6 +12273,7 @@ SELF_HARM = {
     "discard_hand",
     "skip_draw",
     "skip_next_two_draw_phases",
+    "skip_next_n_draw_phases",
     "destroy_yours_half_atk",
     "recover_opp",
     "skip_phase",

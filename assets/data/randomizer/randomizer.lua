@@ -3256,6 +3256,20 @@ R.Act.skip_next_two_draw_phases={cat=0,player_target=true,
 		e1:SetReset(RESET_PHASE|PHASE_END,5)
 		Duel.RegisterEffect(e1,p)
 	end}
+-- Skip your next N Draw Phases (mods, Dec 23): the official way (Offerings to the Doomed), counted N of your Draw
+-- Phases; in your own Draw Phase that one is already past, so it counts one more.
+R.Act.skip_next_n_draw_phases={cat=0,
+	op=function(e,tp,eg,ep,ev,re,r,rp,p)
+		local n=(p and p.n) or 2
+		local e1=Effect.CreateEffect(e:GetHandler())
+		e1:SetType(EFFECT_TYPE_FIELD)
+		e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+		e1:SetCode(EFFECT_SKIP_DP)
+		e1:SetTargetRange(1,0)
+		if Duel.IsTurnPlayer(tp) and Duel.IsPhase(PHASE_DRAW) then n=n+1 end
+		e1:SetReset(RESET_PHASE|PHASE_DRAW|RESET_SELF_TURN,n)
+		Duel.RegisterEffect(e1,tp)
+	end}
 R.Act.inspect_opp_hidden_cards={cat=0,
 	local_filter=function(c) return (c:IsOnField() and c:IsFacedown()) or (c:IsLocation(LOCATION_HAND) and not c:IsPublic()) end,
 	check=function(e,tp)

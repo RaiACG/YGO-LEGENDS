@@ -931,7 +931,8 @@ Example: `examples/relic-sample`.
     `opponent_defense`, `opponent_attack_position`; `redirect_attack` (`monster`: the player may move the attack to
     another of their monsters; only with `attack_declared` and `"side": "opponent"`).
   - The player chooses (not a target): `destroy_choose`, `destroy_spell_trap_choose`, `bounce_choose`, `banish_choose`
-    (the opponent's cards); `search_choose`, `recover_gy_choose`, `revive_choose` (`monster`); `search_spell_choose`,
+    (the opponent's cards); `search_choose`, `recover_gy_choose`, `revive_choose` (`monster`); `summon_choose`
+    (`monster`, `from`: `hand`, `deck`, `hand_deck`, `gy` or `hand_gy`, Special Summons 1 the player picks); `search_spell_choose`,
     `search_trap_choose`. Also `destroy_highest_atk`, `destroy_all_monsters`, `draw_until` (`n` cards in the hand),
     `gain_lp_per_monster`, `damage_per_monster`, `damage_per_opponent_hand` (`n` each), `token` (see below),
     `boost_atk_turn` (`monster`, `n`), `weaken_atk_turn` (`n`) until the end
@@ -984,7 +985,7 @@ Example: `examples/relic-sample`.
     effects), `direct_attack_all` (`monster`); `extra_draw` (`n` more cards in the Draw Phase);
     `double_battle_damage_taken` (battle damage you take is doubled), `double_effect_damage` (effect damage your
     opponent takes is doubled), `indestructible_spell_trap` (your Spells and Traps cannot be destroyed by your
-    opponent's card effects).
+    opponent's card effects); `extra_attacks_n` (`monster`, `n`: up to 2-5 attacks during each Battle Phase).
   - `whose` is `you`, `opponent` or `each`; `side` is `you` or `opponent`; `monster` is `any`, a Type, an Attribute,
     a kind (`kind:normal`, `kind:effect`, `kind:fusion`, `kind:ritual`, `kind:token`, `kind:low` = Level 4 or lower,
     `kind:high` = Level 5 or higher), or an archetype as `set:<name>`

@@ -1188,6 +1188,18 @@ CATALOGUE["do"].update(
         "double_effect_damage": dict(
             text="effect damage your opponent takes is doubled", params={}
         ),
+        # Earth Dragon Alaba on Discord, Dec 20 ("count of monsters" on the second attack block): how many attacks, as
+        # cards like this read (EFFECT_EXTRA_ATTACK's value is the attacks beyond the first).
+        "extra_attacks_n": dict(
+            text="{monster} monsters you control can make up to {n} attacks during each Battle Phase",
+            params={"monster": "monster", "n": N(2, 5)},
+        ),
+        # Earth Dragon Alaba, Dec 20: the player picks 1 monster from the hand, the Deck and/or the GY (card blocks have
+        # these zones since ee8c25ff; relic blocks had only the GY).
+        "summon_choose": dict(
+            text="Special Summon 1 {monster} monster from {from}",
+            params={"monster": "monster", "from": "from"},
+        ),
         # Lunabell on Discord, Dec 15 ("i'm trying to make it so the protection only works once per monster"; user, Dec 19
         # #52: "yes"): once per turn for each monster, as Traptrix Garden ("Once per turn, each Insect and Plant monster you
         # control cannot be destroyed by battle").
@@ -1208,12 +1220,14 @@ CONTINUOUS_ONLY |= {
     "indestructible_spell_trap",
     "double_effect_damage",
     "indestructible_once",
+    "extra_attacks_n",
 }
 ALWAYS_ACTIONS |= PER_ACTIONS | {
     "double_battle_damage_taken",
     "indestructible_spell_trap",
     "double_effect_damage",
     "indestructible_once",
+    "extra_attacks_n",
 }
 # Always-on blocks that also work after a "when" moment, for the rest of that turn (user, Dec 15: Lunabell's "When your
 # Gadget monster is Normal Summoned: you can Normal Summon 1 Ancient Gear monster in addition", like Double Summon).
@@ -1906,6 +1920,12 @@ def _ask_possible(block, me, op):
             f"Duel.GetLocationCount({me},LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(function(c) return c:IsType(TYPE_MONSTER) "
             f"and {flt} and c:IsCanBeSpecialSummoned(e,0,{me},false,false) and not c:IsHasEffect(EFFECT_NECRO_VALLEY) end,{me},LOCATION_GRAVE,0,1,nil)"
         )
+    if k == "summon_choose":
+        return (
+            f"Duel.GetLocationCount({me},LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(function(c) return c:IsType(TYPE_MONSTER) "
+            f"and {flt} and c:IsCanBeSpecialSummoned(e,0,{me},false,false) and not (c:IsLocation(LOCATION_GRAVE) and c:IsHasEffect(EFFECT_NECRO_VALLEY)) end,"
+            f"{me},{FROM[block.get('from', 'hand')][1]},0,1,nil)"
+        )
     return None
 
 
@@ -2150,6 +2170,20 @@ def _action(block, me, op):
                 "LOCATION_GRAVE",
                 0,
                 f"c:IsType(TYPE_MONSTER) and {flt} and c:IsCanBeSpecialSummoned(e,0,{me},false,false) and not c:IsHasEffect(EFFECT_NECRO_VALLEY)",
+                "HINTMSG_SPSUMMON",
+                f"Duel.SpecialSummon(g,0,{me},{me},false,false,POS_FACEUP)",
+            )
+            + " end"
+        )
+    if k == "summon_choose":
+        where = FROM[block.get("from", "hand")][1]
+        return (
+            f"if Duel.GetLocationCount({me},LOCATION_MZONE)>0 then "
+            + _choose(
+                me,
+                where,
+                0,
+                f"c:IsType(TYPE_MONSTER) and {flt} and c:IsCanBeSpecialSummoned(e,0,{me},false,false) and not (c:IsLocation(LOCATION_GRAVE) and c:IsHasEffect(EFFECT_NECRO_VALLEY))",
                 "HINTMSG_SPSUMMON",
                 f"Duel.SpecialSummon(g,0,{me},{me},false,false,POS_FACEUP)",
             )
@@ -2624,6 +2658,11 @@ def _always(b, conds, me, op) -> str:
         return (
             f"do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_INDESTRUCTABLE_COUNT) e:SetTargetRange(LOCATION_MZONE,0) "
             f"e:SetTarget(function(e,c) return {flt} end) {cond}e:SetValue(function(e,re,r,rp) return r&({reason})~=0 end) Duel.RegisterEffect(e,{me}) end"
+        )
+    if k == "extra_attacks_n":
+        return (
+            f"do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_EXTRA_ATTACK) e:SetTargetRange(LOCATION_MZONE,0) "
+            f"e:SetTarget(function(e,c) return {flt} end) {cond}e:SetValue({b['n'] - 1}) Duel.RegisterEffect(e,{me}) end"
         )
     if k == "extra_draw":
         return (
