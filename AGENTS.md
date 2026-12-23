@@ -10,6 +10,13 @@ Every release must verify the main-menu bottom-left version label against `VERSI
 
 When publishing itch.io updates, hide the previous ZIP and select the new ZIP as playable. Retain old uploads for recovery. The user has authorized this for all future releases.
 
+# Clean code and organization (every session, every commit; user, 2026-12-23)
+Code you write or touch must read like the rest of the repository. Follow `docs/STYLE_GUIDE.md`: clear names, named constants instead of magic numbers, small functions, a short comment at the top of each file and wherever something is not obvious, no copies of existing helpers. Look at the neighbouring code and reuse what is there first.
+
+Put files where they belong (`docs/STYLE_GUIDE.md` section 9; folder map in `README.md`): campaign Python in `game/<area>/`, client modules in `android/web/src/<feature>/`, styles in `android/web/styles/*.scss` (never edit the built `mobile.css` or `vector-backgrounds.css`), tests in `tests/python`, `tests/js` or `tests/e2e`. Nothing new in the project root or `_legacy/`. One-off scripts, notes and captures stay in your scratch folder and are not committed. Delete code your change makes unused.
+
+A pre-commit hook (`tools/style/check_commit.py`) refuses unformatted or misplaced files and prints how to fix each one. Fix the file and commit again. Never skip the hook (`--no-verify`, `git commit-tree`) or loosen it to get a commit through. After renaming or moving anything, also run a real web build: build tools find some source by its exact wording.
+
 # Report review cutoff
 
 Only review Discord, behaviour flags and replays submitted after 2026-10-17T17:59:10Z. See REPORT-REVIEW-CUTOFF.json. Refresh this cutoff after each successfully published release.
