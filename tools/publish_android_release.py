@@ -186,3 +186,6 @@ print("Published", release["html_url"], flush=True)
 import china_mirrors
 
 china_mirrors.check(version)
+# The relic site (Relics and Cards pages, user Dec 23) follows the live game: rebuilt and deployed once the webapp serves
+# this version. It does nothing while Pages still serves the old one; the hourly "YGO Relic Site Update" task catches up.
+subprocess.run([sys.executable, "-B", str(root / "tools/update_relic_site.py")], cwd=root, check=False)

@@ -3112,7 +3112,9 @@ def install(g) -> None:
         ]
         sure = rng.sample(sure, min(len(sure), room))
         rest = [pid for pid in pack_pool if pid not in sure]
-        others = sure + rng.sample(rest, min(len(rest), room - len(sure)))
+        # The random packs lean slightly toward the Deck and the chosen category (weighted_packs, user Dec 19). Since Dec 23 the
+        # restock uses it too (user: it only reached packs added to an open shop, Booster Shelf and Grand Bazaar).
+        others = sure + weighted_packs(run, rest, min(len(rest), room - len(sure)), rng)
         pack_ids = tied_ids + others
         drawn = list(pack_ids)
         personal = CHARACTERS[run.get("shop_pack_character", run["character"])]["pack"]

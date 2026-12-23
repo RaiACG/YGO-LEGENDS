@@ -62,3 +62,26 @@ def test_cards_page_data_from_the_game():
         assert f"x{number:g}" in text or f"{number:g}" in text, number
     assert f"counts as {R.MARK_YES_COPIES} " in text
     assert data["calculator"] and "Dragon" in data["categories"]
+
+
+def test_site_update_only_when_the_live_game_changed():
+    import update_relic_site as U
+
+    pages = {
+        U.LIVE + "live-version.json": '{"version": "0.2.70"}',
+        U.SITE + "site-version.json": "<!doctype html>",  # an older site without the file: read its relics.js
+        U.SITE + "relics.js": 'window.RELICS=[];\nwindow.CHANGES={"version":"0.2.69","items":[]};',
+    }
+    real_fetch, real_log, real_run = U.fetch, U.log, U.subprocess.run
+    calls = []
+    U.fetch = lambda url: pages.get(url)
+    U.log = lambda text: calls.append(text)
+    U.subprocess.run = lambda *a, **k: calls.append(("run", a)) or (_ for _ in ()).throw(AssertionError("no builds in a dry run"))
+    try:
+        assert U.site_version() == "0.2.69"
+        assert U.main(["--dry-run"]) == 0 and "would rebuild" in calls[-1]
+        pages[U.SITE + "site-version.json"] = '{"version": "0.2.70"}'
+        calls.clear()
+        assert U.main([]) == 0 and not calls  # up to date: nothing built, nothing logged
+    finally:
+        U.fetch, U.log, U.subprocess.run = real_fetch, real_log, real_run

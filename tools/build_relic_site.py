@@ -21,7 +21,8 @@ Pyodide, in a worker, with the game's files (game-files.json, copied from the li
 
   python tools/build_relic_site.py [--content <content.json path or URL>] [--no-recipes]
   python tools/build_relic_site.py --snapshot <content.json> <version>   (only write a history snapshot)
-Deploy (from multiplayer/cloudflare):
+Kept in step with the live game by tools/update_relic_site.py (after each release and hourly): it rebuilds and deploys
+when the live version differs from the site's site-version.json. By hand (from multiplayer/cloudflare):
   ../../runtime/ai/node.exe node_modules/wrangler/bin/wrangler.js pages deploy ../../exports/relic-site \
       --project-name ygo-rogue --branch relics --commit-dirty=true
   -> https://relics.ygo-rogue.pages.dev
@@ -36,6 +37,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 from PIL import Image
@@ -253,6 +255,11 @@ def main(source: str, recipes: bool) -> None:
         page = (SITE / name).read_text(encoding="utf8")
         page = page.replace("{{VERSION}}", html.escape(version)).replace("{{COUNT}}", str(len(rows)))
         (OUT / name).write_text(page, encoding="utf8")
+    # The game version this build is from: tools/update_relic_site.py compares it with the live game's to know when to rebuild.
+    (OUT / "site-version.json").write_text(
+        json.dumps(dict(version=version, built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))) + "\n",
+        encoding="utf8",
+    )
     shutil.copy2(ROOT / "assets/img/zgo rogue iconArtboard 1.png", OUT / "icon.png")
     with Image.open(OUT / "icon.png") as im:
         im.convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS).save(OUT / "icon.png")
