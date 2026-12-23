@@ -2350,8 +2350,20 @@ export class TagUI {
       return;
     }
 
+    // Dec 23c (Discord TalDaBoris, dev: "Fair will do"): selling asks first, like solo; Cancel goes back to the relics.
     if (action === "sell-relic") {
       if (this.view.paused || !this.session.connected) return;
+      const relic = el.dataset.relic,
+        coins = Math.floor((this.content.artifacts[relic]?.[1] || 0) / 2);
+      this.dialog(
+        "Sell this relic?",
+        `<p>Sell ${esc(this.content.artifacts[relic]?.[0] || relic)} for ${coins} coins?</p><div class="difficulty-confirm-actions">${button("Cancel", "relics")}${button("Sell", "sell-relic-confirm", `class="primary" data-relic="${esc(relic)}"`)}</div>`,
+      );
+      return;
+    }
+    if (action === "sell-relic-confirm") {
+      if (this.view.paused || !this.session.connected || el.disabled) return;
+      el.disabled = true;
       this.working = true;
       try {
         const result = await this.session.request(
@@ -2365,8 +2377,8 @@ export class TagUI {
         this.working = false;
         this.render();
       }
-      if (document.querySelector("#modal[open] .relic-ledger"))
-        this.relicsDialog();
+      // Dec 23c: back to the relics window the sale started from (the confirm window replaced it).
+      if (document.querySelector("#modal[open]")) this.relicsDialog();
       return;
     }
     if (

@@ -7410,5 +7410,11 @@
  "**Machines** and **Rocks**. Builds **Machine**, **Magnet Warrior** or **Sphinx** decks. Good at **tough defense** and **big attacks**.": "**機械族**和**岩石族**。可組成**機械族**、**磁石戰士**或**斯芬克斯**牌組。擅長**堅固防守**和**強力攻擊**。",
  "**Aqua**, **Fish** and **Thunder**. Builds **Umi** and **Legendary Ocean** decks. Good at **WATER** field power.": "**水族**、**魚族**和**雷族**。可組成**海**和**傳說之都 亞特蘭蒂斯**牌組。擅長**水屬性**場地力量。",
  "**Luck** and **dice** cards. Builds **coin-toss**, **dice** and **Jar** decks. Good at **card draw** and **big swings**.": "**運氣**和**骰子**卡。可組成**擲硬幣**、**骰子**和**壺**牌組。擅長**抽卡**和**大逆轉**。",
- "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.": "沒人用的**弱卡**和**怪卡**。好玩的**挑戰**卡包。"
+ "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.": "沒人用的**弱卡**和**怪卡**。好玩的**挑戰**卡包。",
+ "Reset to default?": "恢復預設設定？",
+ "Put the settings on this tab back to their defaults? Your other settings stay as they are.": "將此分頁的設定恢復為預設值？你的其他設定保持不變。",
+ "Settings reset to default.": "設定已恢復為預設值。",
+ "Sell this relic?": "出售這件遺物？",
+ "Sell {0} for {1} coins?": "以{1}金幣出售{0}？",
+ "Sell": "出售"
 }

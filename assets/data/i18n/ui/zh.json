@@ -7296,5 +7296,11 @@
  "**Machines** and **Rocks**. Builds **Machine**, **Magnet Warrior** or **Sphinx** decks. Good at **tough defense** and **big attacks**.": "**机械族**和**岩石族**。可组**机械族**、**磁石战士**或**斯芬克斯**卡组。擅长**坚固防守**和**大攻击**。",
  "**Aqua**, **Fish** and **Thunder**. Builds **Umi** and **Legendary Ocean** decks. Good at **WATER** field power.": "**水族**、**鱼族**和**雷族**。可组**海**和**传说之都 亚特兰蒂斯**卡组。擅长**水**属性场地力量。",
  "**Luck** and **dice** cards. Builds **coin-toss**, **dice** and **Jar** decks. Good at **card draw** and **big swings**.": "**运气**和**骰子**卡。可组**投币**、**骰子**和**壶**卡组。擅长**抽卡**和**大翻盘**。",
- "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.": "没人用的**弱**卡和**怪**卡。有趣的**挑战**卡包。"
+ "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.": "没人用的**弱**卡和**怪**卡。有趣的**挑战**卡包。",
+ "Reset to default?": "恢复默认设置？",
+ "Put the settings on this tab back to their defaults? Your other settings stay as they are.": "将此标签页的设置恢复为默认值？你的其他设置保持不变。",
+ "Settings reset to default.": "设置已恢复为默认值。",
+ "Sell this relic?": "出售这件遗物？",
+ "Sell {0} for {1} coins?": "以{1}金币出售{0}？",
+ "Sell": "出售"
 }

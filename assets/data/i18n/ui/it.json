@@ -7239,5 +7239,11 @@
  "**Machines** and **Rocks**. Builds **Machine**, **Magnet Warrior** or **Sphinx** decks. Good at **tough defense** and **big attacks**.": "**Macchine** e **Rocce**. Crea Deck **Macchina**, **Guerriero Magnetico** o **Sfinge**. Bravo in **difesa solida** e nei **grandi attacchi**.",
  "**Aqua**, **Fish** and **Thunder**. Builds **Umi** and **Legendary Ocean** decks. Good at **WATER** field power.": "**Aqua**, **Pesci** e **Tuono**. Crea Deck **Umi** e **Oceano Leggendario**. Bravo nella forza del campo **ACQUA**.",
  "**Luck** and **dice** cards. Builds **coin-toss**, **dice** and **Jar** decks. Good at **card draw** and **big swings**.": "Carte di **fortuna** e **dadi**. Crea Deck di **lancio di moneta**, **dadi** e **Giare**. Bravo nel **pescaggio di carte** e nei **grandi ribaltoni**.",
- "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.": "Carte **deboli** e **strane** che nessuno gioca. Un pacchetto **sfida** divertente."
+ "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.": "Carte **deboli** e **strane** che nessuno gioca. Un pacchetto **sfida** divertente.",
+ "Reset to default?": "Ripristinare i valori predefiniti?",
+ "Put the settings on this tab back to their defaults? Your other settings stay as they are.": "Riportare le impostazioni di questa scheda ai valori predefiniti? Le altre impostazioni restano come sono.",
+ "Settings reset to default.": "Impostazioni ripristinate ai valori predefiniti.",
+ "Sell this relic?": "Vendere questa reliquia?",
+ "Sell {0} for {1} coins?": "Vendere {0} per {1} monete?",
+ "Sell": "Vendi"
 }

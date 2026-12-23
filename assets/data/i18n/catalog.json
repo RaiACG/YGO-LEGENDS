@@ -38416,5 +38416,41 @@
   "en": "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.",
   "kind": "exact",
   "ctx": "Dec 23: pack window description of CUSTOM-STINKERS (**word** shows bold; keep the markers)"
+ },
+ {
+  "group": "ui",
+  "en": "Reset to default?",
+  "kind": "exact",
+  "ctx": "Dec 23c: Settings › Reset to default per tab, and the question before selling a relic (mobile.js, tag-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Put the settings on this tab back to their defaults? Your other settings stay as they are.",
+  "kind": "exact",
+  "ctx": "Dec 23c: Settings › Reset to default per tab, and the question before selling a relic (mobile.js, tag-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Settings reset to default.",
+  "kind": "exact",
+  "ctx": "Dec 23c: Settings › Reset to default per tab, and the question before selling a relic (mobile.js, tag-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Sell this relic?",
+  "kind": "exact",
+  "ctx": "Dec 23c: Settings › Reset to default per tab, and the question before selling a relic (mobile.js, tag-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Sell {0} for {1} coins?",
+  "kind": "pattern",
+  "ctx": "Dec 23c: Settings › Reset to default per tab, and the question before selling a relic (mobile.js, tag-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Sell",
+  "kind": "exact",
+  "ctx": "Dec 23c: Settings › Reset to default per tab, and the question before selling a relic (mobile.js, tag-ui.js)"
  }
 ]

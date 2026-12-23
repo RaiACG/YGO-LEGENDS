@@ -7258,5 +7258,11 @@
  "**Machines** and **Rocks**. Builds **Machine**, **Magnet Warrior** or **Sphinx** decks. Good at **tough defense** and **big attacks**.": "**Máquinas** y **Rocas**. Para decks de **Máquinas**, **Guerrero Magnético** o **Esfinge**. Bueno en **defensa dura** y **grandes ataques**.",
  "**Aqua**, **Fish** and **Thunder**. Builds **Umi** and **Legendary Ocean** decks. Good at **WATER** field power.": "**Aqua**, **Peces** y **Trueno**. Para decks de **Umi** y **Un Océano Legendario**. Bueno en poder de Campo de **AGUA**.",
  "**Luck** and **dice** cards. Builds **coin-toss**, **dice** and **Jar** decks. Good at **card draw** and **big swings**.": "Cartas de **suerte** y **dados**. Para decks de **lanzar monedas**, **dados** y **Jarras**. Bueno en **robo de cartas** y **grandes giros**.",
- "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.": "Cartas **débiles** y **raras** que nadie juega. Un pack de **desafío** divertido."
+ "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.": "Cartas **débiles** y **raras** que nadie juega. Un pack de **desafío** divertido.",
+ "Reset to default?": "¿Restablecer valores predeterminados?",
+ "Put the settings on this tab back to their defaults? Your other settings stay as they are.": "¿Devolver los ajustes de esta pestaña a sus valores predeterminados? Tus demás ajustes se quedan como están.",
+ "Settings reset to default.": "Ajustes restablecidos a los valores predeterminados.",
+ "Sell this relic?": "¿Vender esta reliquia?",
+ "Sell {0} for {1} coins?": "¿Vender {0} por {1} monedas?",
+ "Sell": "Vender"
 }

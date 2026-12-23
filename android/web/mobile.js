@@ -233,6 +233,12 @@ import { installEscapeInspection } from "./src/cards/escape-inspection.js";
 import { installDuelKeys, nextPhaseButton } from "./src/duel/duel-keys.js";
 import * as hotkeys from "./src/ui/hotkeys.js";
 import { hotkeysPane, hotkeyAction } from "./src/ui/hotkeys-ui.js";
+// Dec 23c: Reset to Default per Settings tab.
+import {
+  resettableTab,
+  withoutTabSettings,
+  SETTINGS_RESET_STORAGE,
+} from "./src/ui/settings-reset.js";
 import { installGamepad } from "./src/platform/gamepad.js";
 
 import { installHandHover } from "./src/duel/hand-hover.js";
@@ -1673,6 +1679,7 @@ const SLOT_ACTIONS = new Set([
   "confirm-deck-purchase",
   "shop-reroll",
   "sell-relic",
+  "sell-relic-confirm", // Dec 23c
   "relic-lock",
   "relic-banish",
   "reward-accept",
@@ -3254,6 +3261,83 @@ function showRelicChoice(run) {
 // Card button for the "pick a card" relic windows: a normal card button without the inspect hook.
 const pickCardButton = (id, extra, active) =>
   cardButton(id, extra, active).replace(/data-preview="[^"]*"/, "");
+// Dec 23c (Discord Alex S, phone APK: wanted Related cards to see which Fusion Materials they had; dev: "good point will
+// fix"): holding a card in the Card Picker (and the Set It Up / Lucky Loot choices) opens its card window, Related cards
+// tab included, like holding a card in the deck editor; a right-click does it with a mouse. Close goes back to the
+// picker (inspect keeps the window it covers). A tap still only selects. One timer per press, nothing while idle.
+const PICK_HOLD_CARDS =
+    ".card-pick-results [data-code],.relic-card-choices [data-code]",
+  PICK_HOLD_MS = 500;
+let pickHold = null,
+  pickHoldClickUntil = 0;
+const endPickHold = () => {
+  if (pickHold) clearTimeout(pickHold.timer);
+  pickHold = null;
+};
+function openPickHold(el, touch) {
+  endPickHold();
+  if (!el.isConnected || !modal.contains(el) || !card(+el.dataset.code)) return;
+  if (touch) pickHoldClickUntil = performance.now() + 700; // the finger's lift is not a tap in the card window
+  inspect(+el.dataset.code);
+}
+document.addEventListener(
+  "pointerdown",
+  (e) => {
+    endPickHold();
+    const el = e.target.closest?.(PICK_HOLD_CARDS);
+    if (!el || e.button !== 0 || e.pointerType === "mouse") return;
+    pickHold = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      timer: setTimeout(() => openPickHold(el, true), PICK_HOLD_MS),
+    };
+  },
+  { capture: true, passive: true },
+);
+document.addEventListener(
+  "pointermove",
+  (e) => {
+    if (
+      pickHold?.id === e.pointerId &&
+      Math.hypot(e.clientX - pickHold.x, e.clientY - pickHold.y) > 10
+    )
+      endPickHold();
+  },
+  { passive: true },
+);
+for (const name of ["pointerup", "pointercancel"])
+  document.addEventListener(
+    name,
+    (e) => {
+      if (pickHold?.id === e.pointerId) endPickHold();
+    },
+    { passive: true },
+  );
+// Android's own touch-and-hold (or a mouse right-click) sends contextmenu: it opens the card window too.
+document.addEventListener(
+  "contextmenu",
+  (e) => {
+    const el = e.target.closest?.(PICK_HOLD_CARDS);
+    if (!el) return;
+    e.preventDefault();
+    // The right-click-closes-a-card-window listener below must not close the window this opens.
+    e.stopImmediatePropagation();
+    const touch = !!pickHold || performance.now() - lastTouchAt < 2500;
+    if (el.isConnected) openPickHold(el, touch);
+  },
+  true,
+);
+document.addEventListener(
+  "click",
+  (e) => {
+    if (performance.now() >= pickHoldClickUntil) return;
+    pickHoldClickUntil = 0;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  },
+  true,
+);
 // Redraws the result list of the card-picking relic window after the search text changes.
 function refreshCardPick() {
   const box = modal.querySelector(".card-pick-results");
@@ -8659,6 +8743,11 @@ function renderSettings() {
     about: `<h2>About and Tutorial</h2><div class="settings-actions">${btn("Tutorial Duel", "lesson-start")}${btn("How to Play", "tutorial")}${btn("Credits", "credits")}</div><p class="notice settings-about">Yu-Gi-Oh: Rogue Duelist · A private fan experiment.<br>Card and character artwork © Konami. Duel rules: Project Ignis / ocgcore-wasm.</p><details class="set-group settings-advanced"><summary>Advanced</summary><label for="cheat-code">Testing Code</label><div class="settings-code"><input id="cheat-code" placeholder="Enter code">${btn("Apply", "cheat")}</div></details>`,
   };
   panes.devices += panes.saves;
+  // Dec 23c: Reset to Default at the end of the Sound, Gameplay, Display and Effects tabs (asks first).
+  for (const tab of Object.keys(panes))
+    if (resettableTab(tab))
+      panes[tab] +=
+        `<div class="settings-actions settings-reset">${btn("Reset to default", "settings-reset", `data-tab="${tab}"`)}</div>`;
   const keyboard = matchMedia("(any-pointer:fine)").matches;
   if (keyboard) panes.hotkeys = hotkeysPane();
   hotkeys.stopCapture();
@@ -16326,6 +16415,18 @@ async function action(a, el = { dataset: {} }, silent = false) {
     const fromShopRelics =
       screen === "shop" && !!el.closest(".relic-ledger,.relic-card");
     if (!fromShopRelics) return;
+    // Dec 23c (Discord TalDaBoris: a misclick sold a relic and ruined the run; dev: "Fair will do"): ask first.
+    const relic = el.dataset.relic,
+      coins = Math.floor((content.artifacts[relic]?.[1] || 0) / 2);
+    dialog(
+      "Sell this relic?",
+      `<p>Sell ${esc(content.artifacts[relic]?.[0] || relic)} for ${coins} coins?</p><div class="difficulty-confirm-actions">${btn("Cancel", el.closest(".relic-ledger") ? "relic-ledger" : "close")}${btn("Sell", "sell-relic-confirm", `data-relic="${esc(relic)}"`, "primary")}</div>`,
+    );
+    return;
+  }
+  if (a === "sell-relic-confirm") {
+    if (screen !== "shop" || el.disabled) return;
+    el.disabled = true; // a double tap sells once
     const result = await command("sell-relic", el.dataset.relic);
     shopSelection.clear();
     renderShop();
@@ -17399,6 +17500,40 @@ async function action(a, el = { dataset: {} }, silent = false) {
   if (a === "settings-tab") {
     settingsTab = el.dataset.tab;
     renderSettings();
+    return;
+  }
+  // Dec 23c (Discord WhiteTetsu, dev promise): Reset to Default asks first, then puts back only that tab's settings.
+  if (a === "settings-reset" && resettableTab(el.dataset.tab)) {
+    dialog(
+      "Reset to default?",
+      `<p>Put the settings on this tab back to their defaults? Your other settings stay as they are.</p><div class="difficulty-confirm-actions">${btn("Cancel", "close")}${btn("Reset", "settings-reset-confirm", `data-tab="${el.dataset.tab}"`, "primary")}</div>`,
+    );
+    return;
+  }
+  if (a === "settings-reset-confirm" && resettableTab(el.dataset.tab)) {
+    const tab = el.dataset.tab;
+    closeDialog();
+    for (const key of SETTINGS_RESET_STORAGE[tab] || [])
+      try {
+        localStorage.removeItem(key);
+      } catch {}
+    await command("settings", withoutTabSettings(state.settings, tab));
+    // The same follow-ups the single switches run, so the defaults show at once.
+    applyDisplayOptions(state.settings);
+    applyEffectOptions(state.settings.effectsOff || []);
+    applyOrientation();
+    setJapaneseNames(!!state.settings.japaneseNames, japaneseNames);
+    syncInspectionPause();
+    if (tab === "gameplay") {
+      setStacks(true);
+      padControl?.restart?.();
+      if (tagUI) syncOnlineChat(tagUI);
+    }
+    document.dispatchEvent(new Event("duel-background-change"));
+    dispatchEvent(new Event("resize"));
+    track(screenMusic());
+    renderSettings();
+    toast("Settings reset to default.", { replace: true });
     return;
   }
   if (
@@ -18702,9 +18837,15 @@ document.addEventListener("contextmenu", (e) => {
 
   // A right-click on a card you can see opens its window (Tag Duels and watched CPU duels too), busy or not, like holding
   // it on a touch screen; a quick click only, since holding the right button is the "No chain" hold (user, Dec 15).
+  // Dec 23c: a visible "Do not chain" button wins, so the right-click declines without opening the card window.
+  const declining =
+    !busy &&
+    [...app.querySelectorAll("button.reaction-decline")].some(
+      (button) => !button.disabled && button.checkVisibility(),
+    );
   const read =
     performance.now() - lastTouchAt >= 2500 &&
-    rightClickCard(e, modal, performance.now() - rightClickDownAt);
+    rightClickCard(e, modal, performance.now() - rightClickDownAt, declining);
   if (read) {
     removeActions();
     inspectElement(read);

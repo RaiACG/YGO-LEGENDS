@@ -7294,5 +7294,11 @@
  "**Machines** and **Rocks**. Builds **Machine**, **Magnet Warrior** or **Sphinx** decks. Good at **tough defense** and **big attacks**.": "**機械族**と**岩石族**。**機械族**、**マグネット・ウォリアー**、**スフィンクス**のデッキが組める。**堅い守り**と**大きな攻撃**が得意。",
  "**Aqua**, **Fish** and **Thunder**. Builds **Umi** and **Legendary Ocean** decks. Good at **WATER** field power.": "**水族**、**魚族**、**雷族**。**海**と**伝説の都 アトランティス**のデッキが組める。**水**のフィールドパワーが得意。",
  "**Luck** and **dice** cards. Builds **coin-toss**, **dice** and **Jar** decks. Good at **card draw** and **big swings**.": "**運**と**サイコロ**のカード。**コイントス**、**サイコロ**、**ポット**のデッキが組める。**ドロー**と**大逆転**が得意。",
- "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.": "誰も使わない**弱い**カードと**変な**カード。楽しい**チャレンジ**パック。"
+ "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.": "誰も使わない**弱い**カードと**変な**カード。楽しい**チャレンジ**パック。",
+ "Reset to default?": "初期設定に戻しますか？",
+ "Put the settings on this tab back to their defaults? Your other settings stay as they are.": "このタブの設定を初期設定に戻しますか？ ほかの設定はそのままです。",
+ "Settings reset to default.": "設定を初期設定に戻しました。",
+ "Sell this relic?": "このレリックを売りますか？",
+ "Sell {0} for {1} coins?": "{0}を{1}コインで売りますか？",
+ "Sell": "売る"
 }

@@ -7296,5 +7296,11 @@
  "**Machines** and **Rocks**. Builds **Machine**, **Magnet Warrior** or **Sphinx** decks. Good at **tough defense** and **big attacks**.": "**기계족**과 **암석족**. **기계족**, **마그넷 워리어**, **스핑크스** 덱을 만들 수 있다. **단단한 수비**와 **강력한 공격**에 강하다.",
  "**Aqua**, **Fish** and **Thunder**. Builds **Umi** and **Legendary Ocean** decks. Good at **WATER** field power.": "**물족**, **어류족**, **번개족**. **바다**와 **전설의 도시 아틀란티스** 덱을 만들 수 있다. **물** 필드 파워에 강하다.",
  "**Luck** and **dice** cards. Builds **coin-toss**, **dice** and **Jar** decks. Good at **card draw** and **big swings**.": "**운**과 **주사위** 카드. **코인 토스**, **주사위**, **포트** 덱을 만들 수 있다. **드로우**와 **큰 역전**에 강하다.",
- "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.": "아무도 쓰지 않는 **약한** 카드와 **이상한** 카드. 재미있는 **도전** 팩."
+ "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.": "아무도 쓰지 않는 **약한** 카드와 **이상한** 카드. 재미있는 **도전** 팩.",
+ "Reset to default?": "기본값으로 되돌릴까요?",
+ "Put the settings on this tab back to their defaults? Your other settings stay as they are.": "이 탭의 설정을 기본값으로 되돌릴까요? 다른 설정은 그대로 유지됩니다.",
+ "Settings reset to default.": "설정을 기본값으로 되돌렸습니다.",
+ "Sell this relic?": "이 유물을 판매할까요?",
+ "Sell {0} for {1} coins?": "{0}을(를) {1}코인에 판매할까요?",
+ "Sell": "판매"
 }

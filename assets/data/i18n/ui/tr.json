@@ -7216,5 +7216,11 @@
  "**Machines** and **Rocks**. Builds **Machine**, **Magnet Warrior** or **Sphinx** decks. Good at **tough defense** and **big attacks**.": "**Makineler** ve **Kaya** kartları. **Makine**, **Mıknatıs Savaşçı** veya **Sfenks** desteleri kurar. **Sağlam savunmada** ve **büyük saldırılarda** iyidir.",
  "**Aqua**, **Fish** and **Thunder**. Builds **Umi** and **Legendary Ocean** decks. Good at **WATER** field power.": "**Su Aktrisi**, **Balık** ve **Yıldırım**. **Umi** ve **Efsanevi Okyanus** desteleri kurar. **SU** saha gücünde iyidir.",
  "**Luck** and **dice** cards. Builds **coin-toss**, **dice** and **Jar** decks. Good at **card draw** and **big swings**.": "**Şans** ve **zar** kartları. **Yazı tura**, **zar** ve **Kavanoz** desteleri kurar. **Kart çekmede** ve **büyük dönüşlerde** iyidir.",
- "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.": "Kimsenin oynamadığı **zayıf** ve **tuhaf** kartlar. Eğlenceli bir **meydan okuma** paketi."
+ "**Weak** and **odd** cards nobody plays. A fun **challenge** pack.": "Kimsenin oynamadığı **zayıf** ve **tuhaf** kartlar. Eğlenceli bir **meydan okuma** paketi.",
+ "Reset to default?": "Varsayılana sıfırlansın mı?",
+ "Put the settings on this tab back to their defaults? Your other settings stay as they are.": "Bu sekmedeki ayarlar varsayılanlarına döndürülsün mü? Diğer ayarların olduğu gibi kalır.",
+ "Settings reset to default.": "Ayarlar varsayılana sıfırlandı.",
+ "Sell this relic?": "Bu yadigâr satılsın mı?",
+ "Sell {0} for {1} coins?": "{0}, {1} altına satılsın mı?",
+ "Sell": "Sat"
 }

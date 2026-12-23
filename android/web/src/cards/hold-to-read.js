@@ -20,8 +20,11 @@ export function readableCard(target, modal) {
 // already opens that window"). Only a real mouse right-click counts: the controller's B sends a scripted one (isTrusted
 // false) that keeps pressing Cancel, and a right button held for RIGHT_HOLD_MS is the "No chain" hold, not a read.
 export const RIGHT_HOLD_MS = 300;
-export function rightClickCard(e, modal, pressedMs = 0) {
+// Dec 23c (Discord Dejoski, macOS web): while a "Do not chain / Do not activate" button is up, a right-click declines
+// and never also reads the card under the pointer (declining = that button is visible and enabled).
+export function rightClickCard(e, modal, pressedMs = 0, declining = false) {
   if (
+    declining ||
     !e?.isTrusted ||
     e.button !== 2 ||
     (e.pointerType && e.pointerType !== "mouse") ||
