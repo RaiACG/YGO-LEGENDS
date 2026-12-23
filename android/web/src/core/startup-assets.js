@@ -117,7 +117,11 @@ export async function preloadStartupAssets(
       ...options.downloadOptions,
     });
     bytes += blob.size;
-    if (manifest.audio.includes(path) || path.startsWith("assets/relics/")) {
+    // itch.io on a phone (TeakOxls, Dec 22, "Preload game" on): keeping every download as a blob held about 200 MB
+    // (music 77 MB, relic art 100 MB, plus the background videos), and on that phone every download after the first
+    // ~60 MB failed. Only sound effects (16 MB, decoded up front) stay in memory now; music and relic art are only
+    // downloaded so the browser's cache has them, and play or show from their own paths (assetURL falls back to them).
+    if (manifest.audio.includes(path) && !path.startsWith("assets/music/")) {
       const url = makeURL(typedBlob(blob, path));
       assetURLs.set(path, url);
       originalPaths.set(url, path);
