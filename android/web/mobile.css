@@ -41022,6 +41022,12 @@ dialog.card-lookup::backdrop {
     display: none !important;
   }
 }
+/* Dec 23b: the shop header's Edit deck icon is for landscape; portrait keeps the counter's EDIT DECK and a one-line top row. */
+@media (orientation: portrait) {
+  .shop-compact .shop-header-deck {
+    display: none !important;
+  }
+}
 /* The shop counter button: hidden in landscape (the header has one), next to BUY in portrait. */
 .shop-counter .shop-lookup {
   display: none;
