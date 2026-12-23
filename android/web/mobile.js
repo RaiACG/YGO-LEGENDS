@@ -714,6 +714,13 @@ import {
   setSavedDeckScope,
   savedRandomCards,
 } from "./src/deck/cpu-deck-editor.js";
+import {
+  collectionDeckList,
+  collectionDecksMarkup,
+  collectionEditorContent,
+  confirmDeleteCollectionDeck,
+  openCollectionDeckEditor,
+} from "./src/deck/collection-decks.js"; // Dec 23: Collection › My decks
 
 import { relicImage, relicArtwork, activeTagCharacters } from "./src/cosmetics/ui-art.js";
 import {
@@ -3772,6 +3779,7 @@ function render() {
 }
 
 function go(name) {
+  if (collectionDeckEditor) closeCollectionDeckEditor();
   if (name === "title" && SB_MODE) {
     void openDuelBets();
     return;
@@ -6318,6 +6326,7 @@ const COLLECTION_TABS = [
   ["cards", "Cards"],
   ["packs", "Packs"],
   ["relics", "Relics"],
+  ["decks", "My decks"],
   ["history", "Run History"],
   ["collectors", "Ultimate Collectors"],
   ["achievements", "Achievements"],
@@ -6611,7 +6620,35 @@ const fusedTotal = () => liveFused().length,
 function relicTabButtons() {
   return `<span class="relic-tabs" role="tablist">${relicKinds.map((k) => btn(`<span>${k}</span>${collectionQuery ? ` <small>${relicTabCounts[k] || 0}</small>` : ""}`, "relic-tab", `data-tab="${k}" role="tab" aria-selected="${k === relicTab}"`, k === relicTab ? "primary" : "")).join("")}</span>${relicTab === "Fused Relics" ? `<small class="registration-progress">${fusedFound()} / ${fusedTotal()} discovered</small>` : ""}`;
 }
+// Collection › My decks (Discord Dec 23, TricMagic; dev: "also allow players to make new custom decks from there"):
+// the saved decks of Free Duels and Watch CPU duel, opened in the deck editor (collection-decks.js).
+let collectionDeckEditor = null,
+  collectionEditor = null;
+async function savedCollectionDecks() {
+  if (!collectionEditor)
+    collectionEditor = collectionEditorContent(
+      content,
+      Object.keys(content.cpuWatchDecks || {}).length
+        ? content
+        : await command("cpu-catalog"),
+    );
+  useSavedRandomCards();
+  return collectionDeckList(collectionEditor, collectionEditor.cpuDecks);
+}
+async function renderCollectionDecks() {
+  const list = await savedCollectionDecks();
+  if (screen !== "collection" || collectionKind !== "decks") return;
+  shell("Collection", collectionNavigation("decks") + collectionDecksMarkup(content, list));
+}
+function closeCollectionDeckEditor() {
+  collectionDeckEditor?.destroy();
+  collectionDeckEditor = null;
+}
 function renderCollection() {
+  if (collectionKind === "decks") {
+    void renderCollectionDecks();
+    return;
+  }
   if (collectionKind === "achievements") {
     renderAchievements();
     return;
@@ -15795,6 +15832,33 @@ async function action(a, el = { dataset: {} }, silent = false) {
     renderCollection();
     return;
   }
+  if (a === "collection-deck") {
+    await savedCollectionDecks();
+    collectionDeckEditor = openCollectionDeckEditor({
+      root: app,
+      content: collectionEditor,
+      inspect,
+      key: el.dataset.key,
+      onBack: () => {
+        closeCollectionDeckEditor();
+        renderCollection();
+      },
+      onExit: () => {
+        closeCollectionDeckEditor();
+        go("title");
+      },
+    });
+    return;
+  }
+  if (a === "collection-deck-delete") {
+    confirmDeleteCollectionDeck(
+      await savedCollectionDecks(),
+      el.dataset.key,
+      renderCollection,
+      () => dialog("My decks", "<p>Storage is full or unavailable.</p>"),
+    );
+    return;
+  }
   if (a === "collection-kind") {
     collectionKind = el.dataset.kind;
     collectionPage = 0;
@@ -17478,6 +17542,8 @@ window.androidBack = () => {
       .close();
   } else if (cpuViewer) {
     cpuViewer.back();
+  } else if (collectionDeckEditor) {
+    collectionDeckEditor.back();
   } else if (duelBets) {
     duelBets.back();
   } else if (tagUI) tagUI.action("exit", { dataset: {} });
@@ -21498,6 +21564,10 @@ const padControl = installGamepad({
     }
     if (screen === "cpu" && cpuViewer) {
       cpuViewer.back();
+      return true;
+    }
+    if (collectionDeckEditor) {
+      collectionDeckEditor.back();
       return true;
     }
     if (

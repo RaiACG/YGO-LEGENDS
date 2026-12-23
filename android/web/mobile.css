@@ -19060,6 +19060,7 @@ button.navigation-icon-button > .navigation-icon {
   background: radial-gradient(circle, rgba(255, 70, 70, 0.3490196078), transparent 70%) !important;
   box-shadow: inset 0 0 0 2px #e0484a, 0 0 5px rgba(255, 60, 60, 0.7019607843) !important;
 }
+
 @media (orientation: landscape) {
   .duel:has(> .portrait-relics) {
     grid-template-columns: 22% 40px minmax(0, 1fr);
@@ -35517,6 +35518,93 @@ button.fusion-hint:focus-visible b {
 
 .duel .duel-tools.duel-tools-right > .cheat-button {
   font-size: clamp(17px, 3.4vmin, 24px);
+}
+
+/* Collection › My decks (Dec 23, collection-decks.js): saved decks as tiles, "+ New Deck" first, × deletes. */
+.collection-decks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+  align-content: start;
+  padding: 8px;
+}
+
+.collection-deck-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.collection-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(188, 223, 246, 0.5019607843);
+  background: rgba(11, 32, 43, 0.8509803922);
+  color: #ffffff;
+  text-align: center;
+}
+
+.collection-deck:hover,
+.collection-deck:focus-visible {
+  border-color: #bcdff6;
+}
+
+.collection-deck img {
+  width: 72px;
+  aspect-ratio: 59/86;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.collection-deck-character img {
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.collection-deck strong {
+  max-width: calc(100% - 40px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.collection-deck small {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.collection-new-deck {
+  justify-content: center;
+  border-style: dashed;
+}
+
+.collection-new-deck b {
+  font-size: 34px;
+  line-height: 1;
+}
+
+.collection-deck-delete {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 24px;
+  height: 24px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  line-height: 1;
+}
+
+.collection-decks .collection-empty {
+  grid-column: 1/-1;
 }
 
 /* Discord Dec 11 (Prunk44, unfolded phone): on wide screens a full hand reached under these corner buttons, so the last
