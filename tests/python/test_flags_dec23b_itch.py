@@ -30,13 +30,13 @@ def _shares(run):
     return w, {k: w[k][0] * w[k][1] / total for k in ORBS if k in w}
 
 
-def test_owning_one_orb_lifts_the_missing_orbs_like_other_set_pieces():
-    # itch.io, texcrash98 (Dec 23): after one Orb the others seemed rarer. Their Attribute theme rule kept them out of the
-    # fusion piece lift every other set's missing pieces get, so they now get it too.
+def test_owning_one_orb_never_lowers_the_missing_orbs():
+    # itch.io, texcrash98 (Dec 23): after one Orb the others seemed rarer. The user (Dec 23b): no lift for owning one,
+    # only never fewer. Their weight stays the same and their share of the shop does not drop.
     before_w, before = _shares(_four_attribute_run([]))
     after_w, after = _shares(_four_attribute_run(["ember"]))
     for k in ("tide", "gale", "earth"):
-        assert after_w[k][0] == ar.FUSION_PIECE_BOOST * before_w[k][0]
+        assert after_w[k][0] == before_w[k][0]
         assert after[k] >= before[k]
 
 

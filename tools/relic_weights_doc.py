@@ -346,7 +346,7 @@ def build():
         ),
         (
             "Fusion piece",
-            f"x{fmt(A.FUSION_PIECE_BOOST)} for the missing pieces of a fused relic recipe you own a piece of, unless the Deck or the shop category already lifts it (the Attribute Orbs get it despite their Attribute theme; Dec 23b)",
+            f"x{fmt(A.FUSION_PIECE_BOOST)} for the missing pieces of a fused relic recipe you own a piece of, unless the Deck or the shop category already lifts it",
             "every offer",
         ),
         (
