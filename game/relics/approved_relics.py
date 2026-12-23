@@ -1380,7 +1380,9 @@ def duel_run(run: Run):
             duel_modifications=[],
             relics_suppressed=True,
         )
-    if "relic_seal" not in run.get("curses", []):
+    # Already a duel view: sealing it again would negate half of the kept half (flag e6e28a56, Dec 23: passives.script
+    # passed its sealed run to ai_modifiers, so the client's stat forecasts left out relics the core still applied).
+    if "relic_seal" not in run.get("curses", []) or run.get("relics_sealed"):
         return run
     arts = run.get("artifacts", [])
     sealed = set(sealed_relics(run))
@@ -1389,6 +1391,7 @@ def duel_run(run: Run):
         # Copycat Mirror (relics_dec10_b) keeps its copy like Magic Mirror.
         return dict(
             run,
+            relics_sealed=True,
             artifacts=kept,
             mirror_copy=(
                 run.get("mirror_copy")
