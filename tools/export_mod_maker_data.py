@@ -237,9 +237,9 @@ def _outside():
         if not path.exists():
             continue
         text = path.read_text(encoding="utf8")
-        kinds |= set(re.findall(r"amount\(\w+,\s*'([a-z_]+)'", text))
+        kinds |= set(re.findall(r"""amount\(\s*\w+,\s*["']([a-z_]+)["']""", text))
         keys |= set(
-            re.findall(r"ar\.(?:has|copies|free_use)\(\w+,\s*'([a-z_]+)'", text)
+            re.findall(r"""ar\.(?:has|copies|free_use)\(\s*\w+,\s*["']([a-z_]+)["']""", text)
         )
     return kinds, keys
 

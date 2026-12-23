@@ -48,7 +48,9 @@ if 'gy' in __import__('js').location.search:r['artifacts']=r['artifacts']+['corp
             import re
 
             found = re.search(
-                r"screen='title';render\(\);(?:for\(const notice of \[[^\]]*\]\)if\(notice\)toast\(notice\);)?await notices\(\);",
+                r"screen\s*=\s*[\"']title[\"'];\s*render\(\);\s*"
+                r"(?:for\s*\(const notice of \[[^\]]*\]\)\s*if\s*\(notice\)\s*toast\(notice\);\s*)?"
+                r"await notices\(\);",
                 text,
             )
             assert found, "mobile.js startup changed; update the QA fixture"

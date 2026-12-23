@@ -88,11 +88,19 @@ def calibrate(rounds=5):
     R.FAMILY_FACTORS.update(factors)
     s = (ROOT / "game/cards/randomizer.py").read_text(encoding="utf8")
     new = (
-        "FAMILY_FACTORS="
+        "FAMILY_FACTORS = "
         + json.dumps(factors)
         + "   # calibrated by tools/randomizer_families.py --calibrate"
     )
-    s = re.sub(r"^FAMILY_FACTORS=.*$", lambda m: new, s, count=1, flags=re.M)
+    # The formatter spreads the table over several lines: everything up to its closing brace is replaced.
+    s, found = re.subn(
+        r"^FAMILY_FACTORS\s*=\s*\{[^{}]*\}[^\n]*$",
+        lambda m: new,
+        s,
+        count=1,
+        flags=re.M,
+    )
+    assert found, "FAMILY_FACTORS not found in randomizer.py"
     write_bytes(ROOT / "game/cards/randomizer.py", s.encode("utf8"))
     print("wrote", new)
 

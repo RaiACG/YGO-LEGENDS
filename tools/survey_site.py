@@ -15,6 +15,7 @@ The page password is the Pages secret SURVEY_PAGE_PASSWORD (Preview environment)
 
 import hashlib
 import json
+import re
 import runpy
 import shutil
 import subprocess
@@ -79,9 +80,11 @@ def build():
         "reload": reload_script(),
     }
     source = (ROOT / "tools/survey_site_worker.js").read_text(encoding="utf8")
-    assert source.count("/*CONFIG*/null") == 1
+    # The formatter puts a space between the marker and null.
+    marker = re.compile(r"/\*CONFIG\*/\s*null")
+    assert len(marker.findall(source)) == 1
     (OUT / "_worker.js").write_text(
-        source.replace("/*CONFIG*/null", json.dumps(config, ensure_ascii=False)),
+        marker.sub(lambda _: json.dumps(config, ensure_ascii=False), source),
         encoding="utf8",
     )
     (OUT / "_headers").write_text("/*\n  X-Robots-Tag: noindex\n", encoding="utf8")

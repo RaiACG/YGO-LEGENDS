@@ -15,13 +15,16 @@ WEB = ROOT / "android/web"
 
 def look_settings():
     text = (WEB / "src/mods/mod-cosmetics.js").read_text(encoding="utf8")
-    return json.loads(text.split("/*json*/", 1)[1].split("/*end*/", 1)[0])
+    return json.loads(
+        text.split("/*json*/", 1)[1].split("/*end*/", 1)[0].strip().rstrip(";")
+    )
 
 
 def _bases():
     text = (WEB / "src/mods/mod-cosmetics.js").read_text(encoding="utf8")
-    pairs = re.search(r"export const BASE_LOOKS=(\[.*?\]);", text).group(1)
-    return json.loads(pairs.replace("'", '"'))
+    pairs = re.search(r"export const BASE_LOOKS\s*=\s*(\[.*?\]);", text, re.S).group(1)
+    # Prettier leaves a comma after the last pair, which JSON does not allow.
+    return json.loads(re.sub(r",(\s*\])", r"\1", pairs.replace("'", '"')))
 
 
 def look_defaults(settings):
@@ -29,7 +32,7 @@ def look_defaults(settings):
     css = (WEB / "mobile.css").read_text(encoding="utf8")
     wanted = {s["var"]: s["key"] for s in settings if s.get("var")}
     out = {}
-    for m in re.finditer(r':root(?:\[data-duel-theme="([a-z-]+)"\])?\{([^{}]*)\}', css):
+    for m in re.finditer(r':root(?:\[data-duel-theme="?([a-z-]+)"?\])?\s*\{([^{}]*)\}', css):
         base = m.group(1) or ""
         for decl in m.group(2).split(";"):
             name, _, value = decl.partition(":")
@@ -101,8 +104,9 @@ def cosmetics():
     fonts = re.findall(
         r"(\w+):",
         re.search(
-            r"export const LOOK_FONTS=\{(.*?)\};",
+            r"export const LOOK_FONTS\s*=\s*\{(.*?)\};",
             (WEB / "src/mods/mod-cosmetics.js").read_text(encoding="utf8"),
+            re.S,
         ).group(1),
     )
     return dict(
