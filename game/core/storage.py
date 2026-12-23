@@ -370,6 +370,8 @@ def settings():
         fasterAnimations=bool(saved.get("fasterAnimations", False)),
         skipPackAnimations=bool(saved.get("skipPackAnimations", False)),
         autoPickSingle=bool(saved.get("autoPickSingle", True)),
+        # Dec 23c: kept, or the next save of any setting turned Online chat back on.
+        onlineChat=bool(saved.get("onlineChat", True)),
         spinEffects=bool(saved.get("spinEffects", True)),
         orientation=(
             saved.get("orientation")
