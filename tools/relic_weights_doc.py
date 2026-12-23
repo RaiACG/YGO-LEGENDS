@@ -13,7 +13,17 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+# The game's modules live in game/<folder>/ since the reorganize (game_path.install puts the folders on sys.path); the
+# relic site's builder puts a live build's game/ first instead (tools/build_relic_site.py).
+# A shipped build from before the reorganize is flat (no game_path): then its folder alone is on sys.path.
+if not any(Path(p, "campaign.py").is_file() or Path(p, "game_path.py").is_file() for p in sys.path):
+    sys.path.insert(0, str(ROOT / "game"))
+try:
+    import game_path  # noqa: E402
+
+    game_path.install()
+except ImportError:
+    pass
 OUT = ROOT / "docs" / "RELIC-WEIGHTS.md"
 
 
@@ -248,6 +258,29 @@ def build():
             str(lo) if lo else "-",
         ]
         return "| " + " | ".join(x.replace("|", "/") for x in cells) + " |"
+
+    # The same facts as data, for the relic site's relic windows (tools/build_relic_site.py, user Dec 23).
+    global DETAILS
+    DETAILS = dict(
+        relics={
+            k: dict(
+                base=base(k),
+                needs=needs(k),
+                themes=relic_themes.get(k, []),
+                categories=[
+                    [lab, t, tier_x(t)]
+                    for lab, t in sorted(cats.get(k, ()), key=lambda x: (-tier_x(x[1]), x[0]))
+                ],
+                loadouts=loadouts.get(k, []),
+            )
+            for k in live
+        },
+        themes={tid: dict(label=label, members=members) for tid, label, members in theme_rows},
+        theme_keys={
+            tid: sorted(m for m in live if tid in relic_themes.get(m, ())) for tid, _, _ in theme_rows
+        },
+        categories={key: S.LABELS.get(key, key) for key in S.CATEGORY_RELICS},
+    )
 
     L = []
     L.append("# Relic weights")

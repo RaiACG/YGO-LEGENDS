@@ -9,6 +9,7 @@
 <style>
 :root{--bg:#081923;--panel:#0f2633;--panel2:#143243;--line:#24485c;--text:#e8f1f7;--muted:#9fb7c6;--accent:#bcdff6;--shadow:#d38bff;--fused:#8ff0c8}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Roboto,"Segoe UI",system-ui,sans-serif}
 header{padding:28px 20px 8px;max-width:1240px;margin:0 auto;display:flex;gap:16px;align-items:center}
 header img{width:56px;height:56px;border-radius:12px}
@@ -37,7 +38,52 @@ main{max-width:1240px;margin:0 auto;padding:16px 20px 40px;display:grid;grid-tem
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px}
 footer{max-width:1240px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
 footer a,header a{color:var(--accent)}
-@media (max-width:520px){main{grid-template-columns:1fr;padding:12px}.relic{grid-template-columns:64px minmax(0,1fr)}.relic img{width:64px;height:64px}#count{margin-left:0}}
+.relic{cursor:pointer;text-align:left;font:inherit;color:inherit}
+.relic:hover{border-color:#3c6a84}
+#changes{max-width:1240px;margin:8px auto 0;padding:0 20px}
+#changes details{background:var(--panel);border:1px solid #3c6a84;border-radius:14px;padding:10px 14px}
+#changes summary{cursor:pointer;font-weight:600;font-size:17px;color:var(--accent)}
+#changes ul{margin:8px 0 2px;padding-left:20px;max-height:260px;overflow:auto}
+#changes li{margin:4px 0}
+.old{color:var(--muted);text-decoration:line-through}
+.what{font-size:12px;padding:0 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-right:4px}
+.linkish{background:none;border:0;padding:0;color:var(--accent);font:inherit;cursor:pointer;text-decoration:underline}
+.tabs{display:flex;gap:6px}
+.tabs button{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);color:#0b2433;border-color:var(--accent)}
+dialog{background:var(--panel);color:var(--text);border:1px solid #3c6a84;border-radius:16px;padding:0;width:min(760px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlg{padding:18px 20px 20px;overflow:auto;max-height:90vh}
+.dlg-head{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;align-items:start}
+.dlg-head img{width:96px;height:96px;object-fit:contain;border-radius:10px;background:var(--panel2)}
+.dlg h2{margin:0 0 4px;font-size:20px}
+.dlg h3{margin:18px 0 6px;font-size:15px;color:var(--accent)}
+.close{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font:inherit;cursor:pointer}
+.dlg ul{margin:4px 0;padding-left:20px}
+.dlg li{margin:3px 0}
+.note{color:var(--muted);font-size:13px;margin:4px 0}
+.how{font-size:14px}
+.how table{border-collapse:collapse;font-size:13px;margin:6px 0}
+.how td,.how th{border:1px solid var(--line);padding:4px 6px;vertical-align:top;text-align:left}
+#calc{max-width:1240px;margin:0 auto;padding:16px 20px 40px}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.form label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:13px}
+.form .wide{grid-column:1/-1}
+.form input,.form textarea,.form select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}
+.form textarea{min-height:140px;resize:vertical;font-size:14px}
+.owned{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.owned button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}
+.go{background:var(--accent);color:#0b2433;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.go[disabled]{opacity:.6;cursor:wait}
+#status{color:var(--muted);margin-left:10px}
+.results{margin-top:14px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
+.results section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.results table{width:100%;border-collapse:collapse;font-size:14px}
+.results th,.results td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+.results td.n{text-align:right;white-space:nowrap}
+.barc{display:block;height:6px;border-radius:3px;background:var(--accent);margin-top:3px}
+@media (max-width:820px){.results{grid-template-columns:1fr}}
+@media (max-width:520px){.dlg{padding:14px}.dlg-head{grid-template-columns:64px minmax(0,1fr)}.dlg-head img{width:64px;height:64px}.dlg-head>div{grid-column:1/-1;grid-row:2}.dlg-head .close{justify-self:end}main{grid-template-columns:1fr;padding:12px}.relic{grid-template-columns:64px minmax(0,1fr)}.relic img{width:64px;height:64px}#count{margin-left:0}}
 </style>
 </head>
 <body>
@@ -48,8 +94,13 @@ footer a,header a{color:var(--accent)}
     <p>Every relic in <a href="https://ygo-rogue.pages.dev">Yu-Gi-Oh! Rogue Duelist</a> v{{VERSION}}: {{COUNT}} relics, shadow relics and fused relics.</p>
   </div>
 </header>
+<div id="changes"></div>
 <div class="bar">
   <div class="controls">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="list">Relics</button>
+      <button role="tab" aria-selected="false" data-tab="calc">Weight calculator</button>
+    </div>
     <label class="sr" for="q" hidden>Search</label>
     <input id="q" type="search" placeholder="Search names and effects…" autocomplete="off" aria-label="Search names and effects">
     <div class="chips" role="group" aria-label="Relic type">
@@ -70,28 +121,60 @@ footer a,header a{color:var(--accent)}
   </div>
 </div>
 <main id="list"></main>
+<section id="calc" hidden>
+  <div class="form">
+    <label>Duelist<select id="c-duelist"></select></label>
+    <label>Loadout<select id="c-loadout"></select></label>
+    <label>Shop category (picked after the Duel)<select id="c-cat"><option value="">None (a reroll, or no category)</option></select></label>
+    <label>Round<input id="c-round" type="number" min="1" max="60" value="4"></label>
+    <label>Coins<input id="c-coins" type="number" min="0" value="300"></label>
+    <label>Shops to simulate<select id="c-shops"><option>1000</option><option selected>3000</option><option>10000</option></select></label>
+    <label class="wide">Relics owned (the duelist's starting relic is filled in)
+      <input id="c-add" list="c-relics" placeholder="Type a relic name and press Enter" autocomplete="off">
+      <datalist id="c-relics"></datalist>
+      <span class="owned" id="c-owned"></span>
+    </label>
+    <label class="wide">Decklist: one card per line ("3 Mirror Force", "Mirror Force x3") or a .ydk's passcodes. Empty: the duelist's starting Deck.
+      <textarea id="c-deck" spellcheck="false" placeholder="3 Harpie Lady&#10;2 Harpie Lady Sisters&#10;1 Elegant Egotist"></textarea>
+    </label>
+    <div class="wide"><button class="go" id="c-go">Calculate</button><span id="status" aria-live="polite"></span></div>
+  </div>
+  <p class="note">This runs the live game's own shop code: it stocks the shop many times and counts how often each relic is in one of the relic slots. Solo runs only. The beaten opponent's guaranteed relic and locked relics are not counted. The first time takes a few seconds while the game's code loads.</p>
+  <div class="results" id="c-out" hidden>
+    <section><h3 style="margin-top:0">Chance to be in the shop</h3><input id="c-filter" type="search" placeholder="Filter relics…" style="width:100%;margin-bottom:8px"><table><thead><tr><th>Relic</th><th class="n">Chance</th><th class="n">Weight</th></tr></thead><tbody id="c-rows"></tbody></table></section>
+    <section><h3 style="margin-top:0">Deck themes this Deck rolls</h3><div id="c-themes"></div></section>
+  </div>
+</section>
+<dialog id="dlg"><div class="dlg" id="dlg-body"></div></dialog>
 <footer>
   Fan-made and free. Relic texts as in the game; prices are shop prices before relics and curses change them.
   All card artwork is property of Konami or edited versions of Konami property.
 </footer>
 <script src="relics.js"></script>
 <script>
-const R = window.RELICS, list = document.getElementById("list"), q = document.getElementById("q"),
+const R = window.RELICS, W = window.WEIGHTS || { relics: {}, themes: {}, theme_keys: {}, characters: [], pickable: {} }, CH = window.CHANGES || { items: [] };
+const list = document.getElementById("list"), q = document.getElementById("q"),
   kind = document.getElementById("kind"), sort = document.getElementById("sort"), count = document.getElementById("count");
 const TYPE = { relic: "Relic", shadow: "Shadow relic", fused: "Fused relic" };
+const BY_KEY = Object.fromEntries(R.map((r) => [r.key, r])), BY_NAME = Object.fromEntries(R.map((r) => [r.name.toLowerCase(), r]));
 let type = "";
 for (const k of [...new Set(R.map((r) => r.tag))].sort()) kind.append(new Option(k, k));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const relicLink = (name) => (BY_NAME[String(name).toLowerCase()] ? `<button class="linkish" data-open="${esc(BY_NAME[String(name).toLowerCase()].key)}">${esc(name)}</button>` : esc(name));
 const hay = R.map((r) => [r.name, r.text, r.tag, TYPE[r.type], ...(r.starts || []), ...(r.parts || []), ...(r.recipe || [])].join(" ").toLowerCase());
-function card(r) {
+function recipeText(r, link = esc) {
+  const req = r.required || [], rest = r.recipe.filter((x) => !req.includes(x)), any = r.needed - req.length;
+  return [...req.map(link), ...(any < rest.length ? [`any ${any} of ${rest.map(link).join(", ")}`] : rest.map(link))].join(" + ");
+}
+function extras(r, link = esc) {
   const extra = [];
   if (r.starts?.length) extra.push("Starting relic of " + r.starts.map(esc).join(", "));
-  if (r.parts?.length) extra.push("Made of " + r.parts.map(esc).join(" + "));
-  if (r.recipe?.length) {
-    const req = r.required || [], rest = r.recipe.filter((x) => !req.includes(x)), any = r.needed - req.length;
-    extra.push("Fused from: " + [...req.map(esc), ...(any < rest.length ? [`any ${any} of ${rest.map(esc).join(", ")}`] : rest.map(esc))].join(" + "));
-  }
-  return `<article class="relic">${r.img ? `<img src="${r.img}" alt="" loading="lazy" width="84" height="84">` : "<span></span>"}<div><h2>${esc(r.name)}</h2><div class="meta"><span class="tag price">${r.price} coins</span><span class="tag">${esc(r.tag)}</span>${r.type !== "relic" ? `<span class="tag ${r.type}">${TYPE[r.type]}</span>` : ""}</div><p class="text">${esc(r.text)}</p>${extra.map((e) => `<p class="extra">${e}</p>`).join("")}</div></article>`;
+  if (r.parts?.length) extra.push("Made of " + r.parts.map(link).join(" + "));
+  if (r.recipe?.length) extra.push("Fused from: " + recipeText(r, link));
+  return extra;
+}
+function card(r) {
+  return `<article class="relic" tabindex="0" role="button" data-open="${esc(r.key)}" aria-label="${esc(r.name)}: details and weights">${r.img ? `<img src="${r.img}" alt="" loading="lazy" width="84" height="84">` : "<span></span>"}<div><h2>${esc(r.name)}</h2><div class="meta"><span class="tag price">${r.price} coins</span><span class="tag">${esc(r.tag)}</span>${r.type !== "relic" ? `<span class="tag ${r.type}">${TYPE[r.type]}</span>` : ""}</div><p class="text">${esc(r.text)}</p>${extras(r).map((e) => `<p class="extra">${e}</p>`).join("")}</div></article>`;
 }
 function draw() {
   const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -104,6 +187,173 @@ function draw() {
 for (const b of document.querySelectorAll(".chips button"))
   b.onclick = () => { type = b.dataset.type; for (const x of document.querySelectorAll(".chips button")) x.setAttribute("aria-pressed", String(x === b)); draw(); };
 q.oninput = kind.onchange = sort.onchange = draw;
+
+// "<version> Changes": what the live version changed for relics since the snapshot before it (tools/build_relic_site.py).
+const FIELD = { name: "Renamed", price: "Price", type: "Kind", text: "New text", recipe: "Recipe", needed: "Pieces needed" };
+function changeLine(c) {
+  const name = relicLink(c.name);
+  if (c.what === "added") return `<span class="what">New</span>${name}: ${esc(c.new)}`;
+  if (c.what === "removed") return `<span class="what">Removed</span>${esc(c.name)}`;
+  if (c.what === "price") return `<span class="what">Price</span>${name}: <span class="old">${c.old}</span> → ${c.new} coins`;
+  if (c.what === "text") return `<span class="what">New text</span>${name}: ${esc(c.new)}<br><span class="old">${esc(c.old)}</span>`;
+  if (c.what === "type") return `<span class="what">Kind</span>${name}: <span class="old">${TYPE[c.old] || c.old}</span> → ${TYPE[c.new] || c.new}`;
+  if (c.what === "name") return `<span class="what">Renamed</span><span class="old">${esc(c.old)}</span> → ${name}`;
+  const show = (v) => (Array.isArray(v) ? v.map(esc).join(", ") : v == null ? "none" : esc(v));
+  return `<span class="what">${FIELD[c.what] || c.what}</span>${name}: <span class="old">${show(c.old)}</span> → ${show(c.new)}`;
+}
+if (CH.items.length)
+  document.getElementById("changes").innerHTML = `<details open><summary>${esc(CH.version)} Changes</summary><ul>${CH.items.map((c) => `<li>${changeLine(c)}</li>`).join("")}</ul></details>`;
+
+// The relic window: the relic, then every weight source it is in (tools/relic_weights_doc.py on the live build).
+const TIER_WORD = { strong: "strong", medium: "medium", light: "light" };
+function mdInline(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>"); }
+function markdown(md) {
+  const out = [], lines = md.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^#{2,4} /.test(l)) out.push(`<h4>${mdInline(l.replace(/^#+ /, ""))}</h4>`);
+    else if (l.startsWith("|")) {
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
+      i--;
+      const cells = (r) => r.split("|").slice(1, -1).map((c) => c.trim());
+      out.push("<table>" + rows.filter((r) => !/^\|[\s|:-]+\|$/.test(r)).map((r, n) => "<tr>" + cells(r).map((c) => (n ? `<td>${mdInline(c)}</td>` : `<th>${mdInline(c)}</th>`)).join("") + "</tr>").join("") + "</table>");
+    } else if (l.startsWith("- ")) {
+      const items = [];
+      while (i < lines.length && lines[i].startsWith("- ")) items.push(lines[i++].slice(2));
+      i--;
+      out.push("<ul>" + items.map((x) => `<li>${mdInline(x)}</li>`).join("") + "</ul>");
+    } else if (l.trim()) out.push(`<p>${mdInline(l)}</p>`);
+  }
+  return out.join("");
+}
+function weightSections(r) {
+  const w = W.relics[r.key];
+  if (r.type === "fused") return `<h3>Weights</h3><p class="note">Fused relics are never offered: you make them from their pieces. Owning a piece raises the missing pieces (fusion piece x2; a shadow relic that is the last missing piece x10 more).</p>`;
+  if (!w) return "";
+  const parts = [];
+  parts.push(`<h3>Base weight</h3><ul>${w.base.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`);
+  parts.push(`<h3>When it can be offered</h3>${w.needs.length ? `<ul>${w.needs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : '<p class="note">Any time (once you don\'t own it).</p>'}`);
+  if (r.type === "shadow") parts.push('<p class="note">Shadow relics are offered after bosses, with the same weights.</p>');
+  const th = w.themes.map((tid) => {
+    const t = W.themes[tid], mates = (W.theme_keys[tid] || []).filter((k) => k !== r.key);
+    return `<li><b>${esc(tid)}</b>: ${esc(t.label)}${mates.length ? `<br><span class="note">Shares this theme with ${mates.map((k) => relicLink(BY_KEY[k]?.name || k)).join(", ")}</span>` : ""}</li>`;
+  });
+  parts.push(`<h3>Deck themes</h3>${th.length ? `<ul>${th.join("")}</ul><p class="note">Each theme your Deck fits rolls its chance (up to 25% or 48%) on every stock that one of its relics is offered. ${th.length > 1 ? "This relic is in several themes: it rolls only in the one your Deck fits best." : ""}</p>` : '<p class="note">None: a Deck never rolls for it.</p>'}`);
+  const cats = w.categories.map(([label, tier, x]) => `<li>${esc(label)}: ${TIER_WORD[tier] || tier} x${x}</li>`);
+  parts.push(`<h3>Shop categories</h3>${cats.length ? `<ul>${cats.join("")}</ul><p class="note">When you pick one of these after a Duel, its weight is multiplied (shop weighted slots and the encounter-screen relic), and a Deck theme it shares rises to 88% (strong) or 70% (medium).</p>` : '<p class="note">None.</p>'}`);
+  parts.push(`<h3>Loadout lists</h3>${w.loadouts.length ? `<ul>${w.loadouts.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><p class="note">For these loadouts it is x2, times the shop category boost; together they stop at x10.</p>` : '<p class="note">None.</p>'}`);
+  parts.push(`<h3>How they combine</h3><p class="note">weight = base × boost. The base factors above multiply each other; the shop category and loadout boosts multiply on top (capped at x10). Deck themes are a separate roll that comes before the weighted slots. Try it with the Weight calculator.</p>`);
+  return parts.join("");
+}
+const dlg = document.getElementById("dlg"), body = document.getElementById("dlg-body");
+function openRelic(key) {
+  const r = BY_KEY[key];
+  if (!r) return;
+  body.innerHTML = `<div class="dlg-head">${r.img ? `<img src="${r.img}" alt="">` : "<span></span>"}<div><h2>${esc(r.name)}</h2><div class="meta"><span class="tag price">${r.price} coins</span><span class="tag">${esc(r.tag)}</span>${r.type !== "relic" ? `<span class="tag ${r.type}">${TYPE[r.type]}</span>` : ""}</div><p class="text">${esc(r.text)}</p>${extras(r, relicLink).map((e) => `<p class="extra">${e}</p>`).join("")}</div><button class="close" data-close>Close</button></div>${weightSections(r)}${W.how ? `<details><summary class="linkish">How weights work (all rules)</summary><div class="how">${markdown(W.how)}</div></details>` : ""}`;
+  if (!dlg.open) dlg.showModal();
+  body.scrollTop = 0;
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-open],[data-close]");
+  if (!t) { if (e.target === dlg) dlg.close(); return; }
+  if (t.hasAttribute("data-close")) dlg.close();
+  else openRelic(t.dataset.open);
+});
+list.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset.open) { e.preventDefault(); openRelic(e.target.dataset.open); } });
+
+// Tabs.
+for (const b of document.querySelectorAll(".tabs button"))
+  b.onclick = () => {
+    for (const x of document.querySelectorAll(".tabs button")) x.setAttribute("aria-selected", String(x === b));
+    const calc = b.dataset.tab === "calc";
+    document.getElementById("calc").hidden = !calc;
+    list.hidden = calc;
+    for (const el of document.querySelectorAll(".controls > :not(.tabs):not(.sr)")) el.hidden = calc;
+  };
+
+// The weight calculator (tools/relic-site/shop_odds.py in worker.js).
+const $ = (id) => document.getElementById(id);
+const duelist = $("c-duelist"), loadout = $("c-loadout"), owned = [];
+for (const [i, name] of W.characters) duelist.append(new Option(name, i));
+for (const [key, label] of Object.entries(W.pickable).sort((a, b) => a[1].localeCompare(b[1]))) $("c-cat").append(new Option(label, key));
+for (const r of R) $("c-relics").append(new Option(r.name));
+function drawOwned() {
+  $("c-owned").innerHTML = owned.map((k) => `<button data-drop="${esc(k)}" title="Remove">${esc(BY_KEY[k]?.name || k)} ✕</button>`).join("") || '<span class="note">None</span>';
+}
+$("c-owned").onclick = (e) => { const b = e.target.closest("[data-drop]"); if (b) { owned.splice(owned.indexOf(b.dataset.drop), 1); drawOwned(); } };
+function pickDuelist() {
+  const c = W.characters.find((x) => String(x[0]) === duelist.value);
+  const keep = loadout.value;
+  loadout.innerHTML = "";
+  c[2].forEach((name, v) => loadout.append(new Option(name, v)));
+  if (keep && +keep < c[2].length) loadout.value = keep;
+  owned.length = 0;
+  const start = c[3]?.[+loadout.value];
+  if (start && BY_KEY[start]) owned.push(start);
+  drawOwned();
+}
+duelist.onchange = pickDuelist;
+loadout.onchange = () => { const c = W.characters.find((x) => String(x[0]) === duelist.value); owned.length = 0; const s = c[3]?.[+loadout.value]; if (s && BY_KEY[s]) owned.push(s); drawOwned(); };
+$("c-add").onkeydown = (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  const r = BY_NAME[e.target.value.trim().toLowerCase()];
+  if (r && !owned.includes(r.key)) owned.push(r.key);
+  e.target.value = "";
+  drawOwned();
+};
+$("c-add").onchange = (e) => { const r = BY_NAME[e.target.value.trim().toLowerCase()]; if (r) { if (!owned.includes(r.key)) owned.push(r.key); e.target.value = ""; drawOwned(); } };
+if (W.characters.length) pickDuelist();
+let worker = null, hello = null, seq = 0, last = null;
+const waiting = {};
+function getWorker() {
+  if (worker) return hello;
+  worker = new Worker("worker.js", { type: "module" });
+  hello = new Promise((ok) => {
+    worker.onmessage = ({ data }) => {
+      if (data.hello) return ok();
+      if (data.step !== undefined) { $("status").textContent = data.step ? data.step + "…" : "Calculating…"; return; }
+      waiting[data.id]?.(data);
+      delete waiting[data.id];
+    };
+  });
+  worker.onerror = (e) => { $("status").textContent = "The calculator could not start: " + (e.message || "error"); };
+  return hello;
+}
+function drawResult() {
+  if (!last) return;
+  const words = $("c-filter").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const rows = last.relics.filter((x) => x.chance > 0).sort((a, b) => b.chance - a.chance);
+  const top = rows[0]?.chance || 1;
+  $("c-rows").innerHTML = rows
+    .filter((x) => words.every((w) => (BY_KEY[x.key]?.name || x.key).toLowerCase().includes(w)))
+    .map((x) => `<tr><td>${relicLink(BY_KEY[x.key]?.name || x.key)}<span class="barc" style="width:${Math.max(2, (x.chance / top) * 100).toFixed(1)}%"></span></td><td class="n">${(x.chance * 100).toFixed(x.chance < 0.01 ? 2 : 1)}%</td><td class="n">${+(x.base * x.boost).toFixed(3)}</td></tr>`)
+    .join("");
+  const never = last.relics.length - rows.length;
+  $("c-themes").innerHTML =
+    (last.themes.length ? "<ul>" + last.themes.map((t) => `<li>${(t.chance * 100).toFixed(0)}%: ${t.members.map((k) => relicLink(BY_KEY[k]?.name || k)).join(", ")}</li>`).join("") + "</ul>" : '<p class="note">None: this Deck fits no theme.</p>') +
+    `<p class="note">${last.shops} shops with ${last.slots} relic slots each; ${last.relics.length} relics could be offered${never ? `, ${never} of them never came up` : ""}. Deck: ${last.deck} cards.${last.unknown.length ? ` Not found: ${last.unknown.map(esc).join(", ")}.` : ""}</p>`;
+}
+$("c-filter").oninput = drawResult;
+$("c-go").onclick = async () => {
+  const go = $("c-go");
+  go.disabled = true;
+  $("status").textContent = "Starting…";
+  try {
+    await getWorker();
+    const id = ++seq;
+    const spec = { character: +duelist.value, variant: +loadout.value, category: $("c-cat").value, owned: [...owned], deck: $("c-deck").value, round: +$("c-round").value || 1, coins: +$("c-coins").value || 0, shops: +$("c-shops").value };
+    const reply = await new Promise((ok) => { waiting[id] = ok; worker.postMessage({ id, spec }); });
+    if (reply.error) { $("status").textContent = "Error: " + reply.error; return; }
+    last = reply.result;
+    $("c-out").hidden = false;
+    $("status").textContent = "";
+    drawResult();
+  } finally {
+    go.disabled = false;
+  }
+};
 draw();
 </script>
 </body>
