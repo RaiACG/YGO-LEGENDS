@@ -179,7 +179,9 @@ export class RoomBrowser {
           .map((room) => {
             const c = content?.characters?.[room.character],
               watch = room.watch === true;
-            return `<li${watch ? ' class="room-watch"' : ""}><button ${attr}="${watch ? "watch-listed" : "join-listed"}" data-code="${esc(room.code)}">${signalBars(this.pings.get(room.code))}${watch ? '<span class="room-watch-tag">Watch</span>' : ""}${c ? `<img src="assets/${esc(c.sprite)}" alt="">` : ""}<strong>${esc(room.name)}</strong><small>${roomDetails(room, content)}</small></button></li>`;
+            // Spectate an open room (user, 2026-12-23: "so that you don't take up the player spot if you just want to watch"):
+            // a small Spectate chip beside the room button, a sibling so tapping it never joins.
+            return `<li${watch ? ' class="room-watch"' : ""}><button ${attr}="${watch ? "watch-listed" : "join-listed"}" data-code="${esc(room.code)}">${signalBars(this.pings.get(room.code))}${watch ? '<span class="room-watch-tag">Watch</span>' : ""}${c ? `<img src="assets/${esc(c.sprite)}" alt="">` : ""}<strong>${esc(room.name)}</strong><small>${roomDetails(room, content)}</small></button>${watch ? "" : `<button class="room-spectate" ${attr}="watch-listed" data-code="${esc(room.code)}" aria-label="Spectate ${esc(room.name)}">Spectate</button>`}</li>`;
           })
           .join("")}</ul>` +
         (pages > 1

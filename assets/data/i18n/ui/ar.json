@@ -6639,5 +6639,7 @@
  "Close the tour": "إغلاق الجولة التعريفية",
  "When you have chosen, press the sword button of that opponent to start the duel.": "عندما تختار، اضغط زر السيف الخاص بذلك الخصم لبدء المبارزة.",
  "Hidden opponent": "خصم مخفي",
- "Pay the coins shown to see who this opponent is before you choose.": "ادفع العملات المعروضة لترى من هو هذا الخصم قبل أن تختار."
+ "Pay the coins shown to see who this opponent is before you choose.": "ادفع العملات المعروضة لترى من هو هذا الخصم قبل أن تختار.",
+ "Spectate": "مشاهدة",
+ "Spectate {0}": "مشاهدة {0}"
 }

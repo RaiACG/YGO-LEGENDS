@@ -7168,5 +7168,7 @@
  "Close the tour": "Cerrar la guía",
  "When you have chosen, press the sword button of that opponent to start the duel.": "Cuando hayas elegido, pulsa el botón de la espada de ese rival para empezar el Duelo.",
  "Hidden opponent": "Rival oculto",
- "Pay the coins shown to see who this opponent is before you choose.": "Paga las monedas indicadas para ver quién es este rival antes de elegir."
+ "Pay the coins shown to see who this opponent is before you choose.": "Paga las monedas indicadas para ver quién es este rival antes de elegir.",
+ "Spectate": "Espectar",
+ "Spectate {0}": "Espectar {0}"
 }

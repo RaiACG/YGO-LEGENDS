@@ -7206,5 +7206,7 @@
  "Close the tour": "关闭导览",
  "When you have chosen, press the sword button of that opponent to start the duel.": "选好后，按下该对手的剑形按钮开始决斗。",
  "Hidden opponent": "隐藏的对手",
- "Pay the coins shown to see who this opponent is before you choose.": "支付显示的金币，即可在选择前看到这名对手是谁。"
+ "Pay the coins shown to see who this opponent is before you choose.": "支付显示的金币，即可在选择前看到这名对手是谁。",
+ "Spectate": "观战",
+ "Spectate {0}": "观战 {0}"
 }

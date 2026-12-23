@@ -7152,5 +7152,7 @@
  "Close the tour": "Fermer la visite",
  "When you have chosen, press the sword button of that opponent to start the duel.": "Une fois ton choix fait, appuie sur le bouton épée de cet adversaire pour lancer le Duel.",
  "Hidden opponent": "Adversaire caché",
- "Pay the coins shown to see who this opponent is before you choose.": "Paie les pièces indiquées pour voir qui est cet adversaire avant de choisir."
+ "Pay the coins shown to see who this opponent is before you choose.": "Paie les pièces indiquées pour voir qui est cet adversaire avant de choisir.",
+ "Spectate": "Regarder",
+ "Spectate {0}": "Regarder {0}"
 }

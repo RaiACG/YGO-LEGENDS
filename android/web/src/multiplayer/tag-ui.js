@@ -1207,7 +1207,7 @@ export class TagUI {
         : "";
 
       this.root.innerHTML = this.header(
-        `<section class="tag-join-screen ${this.desktop ? "tag-join-desktop" : ""}"><h2>Join a room</h2>${(this.roomBrowser ??= new RoomBrowser()).markup(this.content, "data-tag")}<label for="tag-code">Enter room code</label><input id="tag-code" ${this.desktop ? 'readonly inputmode="none"' : ""} maxlength="5" value="${esc(this.joinCode)}" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="ABCDE" aria-label="Room code">${keyboard}<div>${button("Back", "back")}${button(this.working ? "Joining…" : "Join", "join-room", this.working ? "disabled" : "")}</div></section>`,
+        `<section class="tag-join-screen ${this.desktop ? "tag-join-desktop" : ""}"><h2>Join a room</h2>${(this.roomBrowser ??= new RoomBrowser()).markup(this.content, "data-tag")}<label for="tag-code">Enter room code</label><input id="tag-code" ${this.desktop ? 'readonly inputmode="none"' : ""} maxlength="5" value="${esc(this.joinCode)}" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="ABCDE" aria-label="Room code">${keyboard}<div>${button("Back", "back")}${button(this.working ? "Joining…" : "Join", "join-room", this.working ? "disabled" : "")}${button("Spectate", "watch-room", this.working ? "disabled" : "")}</div></section>`,
       );
       const input = this.root.querySelector("#tag-code");
       input.addEventListener("input", () => {
@@ -2157,10 +2157,18 @@ export class TagUI {
       return;
     }
     // Full and running rooms are listed to watch (spectate-ui.js); a join answered with a watch ticket opens it too.
-    if (action === "watch-listed") {
-      if (this.working || !/^[A-Z2-9]{5}$/.test(el.dataset.code || "")) return;
+    // Spectate (user, 2026-12-23): the room list's Spectate on an open room and the Spectate button for a typed code
+    // watch without taking a seat.
+    if (action === "watch-listed" || action === "watch-room") {
+      const code =
+        action === "watch-room"
+          ? String(document.getElementById("tag-code")?.value || this.joinCode || "")
+              .trim()
+              .toUpperCase()
+          : el.dataset.code || "";
+      if (this.working || !/^[A-Z2-9]{5}$/.test(code)) return;
       const endpoint = await this.endpoint();
-      this.onSpectate({ kind: "tag", code: el.dataset.code, endpoint });
+      this.onSpectate({ kind: "tag", code, endpoint });
       return;
     }
     if (action === "join-listed") {

@@ -587,6 +587,38 @@ button.draft-slot {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+/* Spectate an open room (user, 2026-12-23): a small chip on the room card's top-left, beside (not inside) the join button. */
+.room-list li {
+  position: relative;
+}
+.tag-join-screen .room-list li .room-spectate,
+.room-list li .room-spectate {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 1;
+  min-height: 0;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 2px 7px;
+  border: 1px solid rgba(188, 223, 246, 0.6);
+  border-radius: 8px;
+  background: rgba(16, 32, 44, 0.85);
+  box-shadow: none;
+  color: #bcdff6;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.room-list li .room-spectate:hover,
+.room-list li .room-spectate:focus-visible {
+  background: #bcdff6;
+  color: #10202c;
+}
 /* Spectating (spectate-ui.js, 2026-12-07): the between-duels screen and the duel's Watching tag. White and pastel blue, no box borders. */
 .spectate-screen {
   text-align: center;

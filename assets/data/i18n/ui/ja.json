@@ -7204,5 +7204,7 @@
  "Close the tour": "案内を閉じる",
  "When you have chosen, press the sword button of that opponent to start the duel.": "選んだら、その相手の剣のボタンを押してデュエルを始めます。",
  "Hidden opponent": "隠れた対戦相手",
- "Pay the coins shown to see who this opponent is before you choose.": "表示されたコインを払うと、選ぶ前にこの相手が誰か分かります。"
+ "Pay the coins shown to see who this opponent is before you choose.": "表示されたコインを払うと、選ぶ前にこの相手が誰か分かります。",
+ "Spectate": "観戦",
+ "Spectate {0}": "{0}を観戦"
 }

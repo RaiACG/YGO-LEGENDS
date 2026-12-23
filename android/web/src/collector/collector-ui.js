@@ -1390,6 +1390,7 @@ export class CollectorUI {
         '<label for="collector-code">Enter room code</label><input id="collector-code" maxlength="5" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="ABCDE" aria-label="Room code"><div>' +
         button("Back", "home") +
         button("Join", "join-room") +
+        button("Spectate", "watch-room") +
         "</div></section>";
     } else if (this.mode === "waiting") {
       body = `<section class="tag-room collector-room"><div class="tag-room-heading"><div><small>ROOM CODE</small><div class="room-code-chat-row">${roomCodeControl(r.code)}${chatSlot("portrait")}</div></div><h2>${r.players.length} / 2 players</h2></div><div class="tag-room-players">${[
@@ -1944,6 +1945,16 @@ export class CollectorUI {
     if (action === "room-page") {
       this.roomBrowser?.setPage(x.page);
       this.redrawRooms();
+      return;
+    }
+    // Spectate a typed code (user, 2026-12-23): watch the room without taking a seat, open or full.
+    if (action === "watch-room") {
+      const code = String(
+        document.getElementById("collector-code")?.value || "",
+      )
+        .trim()
+        .toUpperCase();
+      if (/^[A-Z2-9]{5}$/.test(code)) this.spectate({ code }, false);
       return;
     }
     if (action === "watch-listed") {

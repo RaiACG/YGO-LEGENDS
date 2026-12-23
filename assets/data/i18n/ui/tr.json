@@ -7126,5 +7126,7 @@
  "Close the tour": "Turu kapat",
  "When you have chosen, press the sword button of that opponent to start the duel.": "Seçtikten sonra düelloyu başlatmak için o rakibin kılıç düğmesine bas.",
  "Hidden opponent": "Gizli rakip",
- "Pay the coins shown to see who this opponent is before you choose.": "Seçmeden önce bu rakibin kim olduğunu görmek için gösterilen parayı öde."
+ "Pay the coins shown to see who this opponent is before you choose.": "Seçmeden önce bu rakibin kim olduğunu görmek için gösterilen parayı öde.",
+ "Spectate": "İzle",
+ "Spectate {0}": "{0} izle"
 }
