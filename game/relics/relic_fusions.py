@@ -1043,6 +1043,9 @@ if #g>0 then Duel.SpecialSummon(g,0,0,0,true,false,POS_FACEUP) end""",
         # "All LP you gain are halved": one handler for every copy (Copycat Mirror, Magic Mirror), halving once per copy, so 2 copies
         # keep 1/4 like heal_scale between duels. Each copy used to take half of the whole gain, and 2 copies took all of it
         # (real birb, Discord 2026-12-20). passives.script writes the count over UNDYING_LEGION_HALVINGS (0 for later copies).
+        # Gains from Duel.Recover (card and relic effects) are halved before they happen: taking the half back afterwards showed
+        # +1000 then -500 and that LP loss paid No Pain No Gain (WhiteTetsu, Discord 2026-12-22). Other gains (the core's own)
+        # are still taken back by the EVENT_RECOVER handler; `skip` stops it halving a gain twice.
         return (
             stat("EFFECT_UPDATE_ATTACK", 1200, "c:IsRace(RACE_ZOMBIE)")
             + f"""
@@ -1056,8 +1059,10 @@ sb:SetOperation(function(e) local g=Duel.GetMatchingGroup(function(c) return c:I
 local s=Effect.GlobalEffect() s:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) s:SetCode(EVENT_PHASE|PHASE_BATTLE)
 s:SetCondition(function() return fallen~=nil end)
 s:SetOperation(function(e) local c=fallen fallen=nil if c:IsLocation(LOCATION_GRAVE) and Duel.GetLocationCount(0,LOCATION_MZONE)>0 and c:IsCanBeSpecialSummoned(e,0,0,false,false) then Duel.SpecialSummon(c,0,0,0,false,false,POS_FACEUP) end end) Duel.RegisterEffect(s,0)
+local D=(_G and _G.Duel) or Duel local recover,skip=D.Recover,0
+if halvings>0 then D.Recover=function(p,val,...) if p~=0 or not val or val<=1 then return recover(p,val,...) end local v=math.floor(val*0.5^halvings) if v<=0 then return 0 end local before=D.GetLP(0) skip=skip+1 local n=recover(p,v,...) if D.GetLP(0)<=before and skip>0 then skip=skip-1 end return n end end
 local h=Effect.GlobalEffect() h:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) h:SetCode(EVENT_RECOVER)
-h:SetCondition(function(e,tp,eg,ep,ev) return ep==0 and ev>1 and halvings>0 end)
+h:SetCondition(function(e,tp,eg,ep,ev) if ep==0 and skip>0 then skip=skip-1 return false end return ep==0 and ev>1 and halvings>0 end)
 h:SetOperation(function(e,tp,eg,ep,ev) Duel.SetLP(0,Duel.GetLP(0)-math.floor(ev*(1-0.5^halvings))) end) Duel.RegisterEffect(h,0) end"""
         )
     if key == "grand_ritual_altar":
