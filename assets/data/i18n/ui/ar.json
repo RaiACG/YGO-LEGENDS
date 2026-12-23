@@ -6543,5 +6543,10 @@
  "The foil shine on your shiny cards.": "اللمعان المعدني على بطاقاتك اللامعة.",
  "Coin toss: {0}": "رمي العملة: {0}",
  "Dice roll: {0}": "رمي النرد: {0}",
- "Reveal this opponent first.": "اكشف هذا الخصم أولًا."
+ "Reveal this opponent first.": "اكشف هذا الخصم أولًا.",
+ "Choose materials from your GY. Required total: {0}{1}.": "اختر المواد من مقبرتك. الإجمالي المطلوب: {0}{1}.",
+ "Choose materials from your hand or GY. Required total: {0}{1}.": "اختر المواد من يدك أو مقبرتك. الإجمالي المطلوب: {0}{1}.",
+ "Choose materials from your field or GY. Required total: {0}{1}.": "اختر المواد من مجالك أو مقبرتك. الإجمالي المطلوب: {0}{1}.",
+ "Choose materials from your hand, field or GY. Required total: {0}{1}.": "اختر المواد من يدك أو مجالك أو مقبرتك. الإجمالي المطلوب: {0}{1}.",
+ "Choose materials. Required total: {0}{1}.": "اختر المواد. الإجمالي المطلوب: {0}{1}."
 }

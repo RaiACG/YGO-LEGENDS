@@ -146,6 +146,11 @@
 .zone.defense img {
   transform: rotate(90deg) scale(0.85);
 }
+/* Dec 23b: a face-up negated card (mobile.js zone(), is_disabled) is greyed out. Compatibility mode drops filters,
+   so it dims there instead (_21-compatibility-mode.scss). */
+.zone.negated img {
+  filter: drop-shadow(0 1px 2px #000) grayscale(1) brightness(0.72);
+}
 .zone .power {
   position: absolute;
   bottom: -1px;

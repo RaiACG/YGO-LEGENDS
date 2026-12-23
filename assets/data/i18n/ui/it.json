@@ -7057,5 +7057,10 @@
  "The foil shine on your shiny cards.": "La lucentezza olografica delle tue carte brillanti.",
  "Coin toss: {0}": "Lancio della moneta: {0}",
  "Dice roll: {0}": "Lancio del dado: {0}",
- "Reveal this opponent first.": "Rivela prima questo avversario."
+ "Reveal this opponent first.": "Rivela prima questo avversario.",
+ "Choose materials from your GY. Required total: {0}{1}.": "Scegli i materiali dal tuo Cimitero. Totale richiesto: {0}{1}.",
+ "Choose materials from your hand or GY. Required total: {0}{1}.": "Scegli i materiali dalla tua mano o dal Cimitero. Totale richiesto: {0}{1}.",
+ "Choose materials from your field or GY. Required total: {0}{1}.": "Scegli i materiali dal tuo Terreno o dal Cimitero. Totale richiesto: {0}{1}.",
+ "Choose materials from your hand, field or GY. Required total: {0}{1}.": "Scegli i materiali dalla tua mano, dal Terreno o dal Cimitero. Totale richiesto: {0}{1}.",
+ "Choose materials. Required total: {0}{1}.": "Scegli i materiali. Totale richiesto: {0}{1}."
 }

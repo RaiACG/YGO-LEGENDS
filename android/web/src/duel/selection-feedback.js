@@ -62,6 +62,33 @@ const sharedPlace = (c, L) =>
         [L.GRAVE]: "GY",
         [L.REMOVED]: "Banished",
       }[c.location];
+// Dec 23b: the material-sum window names the zones its candidates are in, so Contract with the Abyss with GY materials
+// (Ritual Archive, Corpse Ritual) no longer says "hand or field" (flag ded0a094). Hand/field only keeps the old text.
+const SUM_ZONE_TEXT = {
+  GY: "Choose materials from your GY. Required total: {0}{1}.",
+  "hand GY": "Choose materials from your hand or GY. Required total: {0}{1}.",
+  "field GY": "Choose materials from your field or GY. Required total: {0}{1}.",
+  "hand field GY": "Choose materials from your hand, field or GY. Required total: {0}{1}.",
+};
+export function sumMaterialsText(selects, L, amount, more) {
+  const zones = new Set();
+  for (const c of selects || [])
+    zones.add(
+      c.location === L.HAND
+        ? "hand"
+        : c.location === L.MZONE || c.location === L.SZONE
+          ? "field"
+          : c.location === L.GRAVE
+            ? "GY"
+            : "other",
+    );
+  const key = ["hand", "field", "GY", "other"].filter((z) => zones.has(z)).join(" ");
+  const text = zones.has("other")
+    ? "Choose materials. Required total: {0}{1}."
+    : SUM_ZONE_TEXT[key] ||
+      "Choose materials from your hand or field. Required total: {0}{1}.";
+  return text.replace("{0}", amount).replace("{1}", more ? " or more" : "");
+}
 export function cardPlace(c, L) {
   const own = (c?.controller ?? c?.player) === 0,
     name = c && (privatePlace(c, L) || sharedPlace(c, L));

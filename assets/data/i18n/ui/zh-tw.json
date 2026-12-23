@@ -7229,5 +7229,10 @@
  "The foil shine on your shiny cards.": "你的閃卡上的閃光效果。",
  "Coin toss: {0}": "擲硬幣：{0}",
  "Dice roll: {0}": "擲骰子：{0}",
- "Reveal this opponent first.": "請先揭示這名對手。"
+ "Reveal this opponent first.": "請先揭示這名對手。",
+ "Choose materials from your GY. Required total: {0}{1}.": "從墓地選擇素材。所需合計：{0}{1}。",
+ "Choose materials from your hand or GY. Required total: {0}{1}.": "從手牌或墓地選擇素材。所需合計：{0}{1}。",
+ "Choose materials from your field or GY. Required total: {0}{1}.": "從場上或墓地選擇素材。所需合計：{0}{1}。",
+ "Choose materials from your hand, field or GY. Required total: {0}{1}.": "從手牌、場上或墓地選擇素材。所需合計：{0}{1}。",
+ "Choose materials. Required total: {0}{1}.": "選擇素材。所需合計：{0}{1}。"
 }

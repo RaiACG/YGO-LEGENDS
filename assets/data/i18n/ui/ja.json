@@ -7112,5 +7112,10 @@
  "The foil shine on your shiny cards.": "キラカードのホイルの輝き。",
  "Coin toss: {0}": "コイントス：{0}",
  "Dice roll: {0}": "サイコロ：{0}",
- "Reveal this opponent first.": "先にこの対戦相手を公開してください。"
+ "Reveal this opponent first.": "先にこの対戦相手を公開してください。",
+ "Choose materials from your GY. Required total: {0}{1}.": "墓地から素材を選んでください。必要な合計：{0}{1}。",
+ "Choose materials from your hand or GY. Required total: {0}{1}.": "手札か墓地から素材を選んでください。必要な合計：{0}{1}。",
+ "Choose materials from your field or GY. Required total: {0}{1}.": "フィールドか墓地から素材を選んでください。必要な合計：{0}{1}。",
+ "Choose materials from your hand, field or GY. Required total: {0}{1}.": "手札・フィールド・墓地から素材を選んでください。必要な合計：{0}{1}。",
+ "Choose materials. Required total: {0}{1}.": "素材を選んでください。必要な合計：{0}{1}。"
 }

@@ -19,6 +19,10 @@
 .compatibility-mode .duel .field-character {
   filter: none;
 }
+/* Dec 23b: negated cards dim instead of the grey filter. */
+.compatibility-mode .duel .zone.negated img {
+  opacity: 0.55;
+}
 .compatibility-mode dialog::backdrop,
 .compatibility-mode .reward-overlay {
   backdrop-filter: none !important;

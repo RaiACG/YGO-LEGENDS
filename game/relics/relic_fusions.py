@@ -832,10 +832,20 @@ e:SetTarget(function(e,c) return c:IsFaceup() and c:IsType(TYPE_FIELD) end) e:Se
     if key == "second_coin_toss":
         # Registered before rogue-rng.lua installs its own choose effects, so the core asks this one first.
         # Every toss and roll of yours is chosen (user, 2026-11-05; it was only the first of each per turn).
+        # Dec 23b (user, flag b12ec196): each coin is called on its own only where the number of Heads changes the effect
+        # (Gambler of Legend, Gatling Dragon); one call sets every coin elsewhere ("both Heads", "2 or more Heads"). The tossing
+        # effect is the reason effect, or the chain link's when Second Coin Toss re-tosses. No dice effect needs it (Fire
+        # Darts' best is all 6, Roulette Barrel uses one die).
         return """do
+local each={[2196767]=true,[87751584]=true}
+local function counts(x) local c=x and x:GetHandler() return c and each[c:GetCode()] end
 local coin=Effect.GlobalEffect() coin:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) coin:SetCode(EFFECT_TOSS_COIN_CHOOSE)
 coin:SetCondition(function(e,tp,eg,ep,ev) return ep==0 end)
-coin:SetOperation(function(e,tp,eg,ep,ev) --[[relic-ask]] local face=Duel.AnnounceCoin(0) local r={} for i=1,ev&0xffff do r[i]=face end Duel.SetCoinResult(table.unpack(r)) end)
+coin:SetOperation(function(e,tp,eg,ep,ev,re) --[[relic-ask]] local n,r=ev&0xffff,{}
+ if n>1 and (counts(re) or Duel.GetCurrentChain()>0 and counts(Duel.GetChainInfo(0,CHAININFO_TRIGGERING_EFFECT))) then
+  for i=1,n do local face=Duel.AnnounceCoin(0) r[i]=face end
+ else local face=Duel.AnnounceCoin(0) for i=1,n do r[i]=face end end
+ Duel.SetCoinResult(table.unpack(r)) end)
 Duel.RegisterEffect(coin,0)
 local dice=Effect.GlobalEffect() dice:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) dice:SetCode(EFFECT_TOSS_DICE_CHOOSE)
 dice:SetCondition(function(e,tp,eg,ep,ev) return ep==0 end)

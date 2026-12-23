@@ -7056,5 +7056,10 @@
  "The foil shine on your shiny cards.": "O brilho holográfico das suas cartas brilhantes.",
  "Coin toss: {0}": "Cara ou coroa: {0}",
  "Dice roll: {0}": "Rolagem de dado: {0}",
- "Reveal this opponent first.": "Revele este oponente primeiro."
+ "Reveal this opponent first.": "Revele este oponente primeiro.",
+ "Choose materials from your GY. Required total: {0}{1}.": "Escolha matérias do seu Cemitério. Total necessário: {0}{1}.",
+ "Choose materials from your hand or GY. Required total: {0}{1}.": "Escolha matérias da sua mão ou do Cemitério. Total necessário: {0}{1}.",
+ "Choose materials from your field or GY. Required total: {0}{1}.": "Escolha matérias do seu campo ou do Cemitério. Total necessário: {0}{1}.",
+ "Choose materials from your hand, field or GY. Required total: {0}{1}.": "Escolha matérias da sua mão, do campo ou do Cemitério. Total necessário: {0}{1}.",
+ "Choose materials. Required total: {0}{1}.": "Escolha matérias. Total necessário: {0}{1}."
 }

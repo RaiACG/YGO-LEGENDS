@@ -7036,5 +7036,10 @@
  "The foil shine on your shiny cards.": "Kilau foil pada kartu berkilaumu.",
  "Coin toss: {0}": "Lempar koin: {0}",
  "Dice roll: {0}": "Lempar dadu: {0}",
- "Reveal this opponent first.": "Ungkap lawan ini terlebih dahulu."
+ "Reveal this opponent first.": "Ungkap lawan ini terlebih dahulu.",
+ "Choose materials from your GY. Required total: {0}{1}.": "Pilih bahan dari GY-mu. Total yang diperlukan: {0}{1}.",
+ "Choose materials from your hand or GY. Required total: {0}{1}.": "Pilih bahan dari tangan atau GY-mu. Total yang diperlukan: {0}{1}.",
+ "Choose materials from your field or GY. Required total: {0}{1}.": "Pilih bahan dari lapangan atau GY-mu. Total yang diperlukan: {0}{1}.",
+ "Choose materials from your hand, field or GY. Required total: {0}{1}.": "Pilih bahan dari tangan, lapangan, atau GY-mu. Total yang diperlukan: {0}{1}.",
+ "Choose materials. Required total: {0}{1}.": "Pilih bahan. Total yang diperlukan: {0}{1}."
 }

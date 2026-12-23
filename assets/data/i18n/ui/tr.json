@@ -7034,5 +7034,10 @@
  "The foil shine on your shiny cards.": "Parlak kartlarındaki folyo parıltısı.",
  "Coin toss: {0}": "Yazı tura: {0}",
  "Dice roll: {0}": "Zar atışı: {0}",
- "Reveal this opponent first.": "Önce bu rakibi açığa çıkar."
+ "Reveal this opponent first.": "Önce bu rakibi açığa çıkar.",
+ "Choose materials from your GY. Required total: {0}{1}.": "Mezarlığından malzeme seç. Gerekli toplam: {0}{1}.",
+ "Choose materials from your hand or GY. Required total: {0}{1}.": "Elinden veya Mezarlığından malzeme seç. Gerekli toplam: {0}{1}.",
+ "Choose materials from your field or GY. Required total: {0}{1}.": "Sahandan veya Mezarlığından malzeme seç. Gerekli toplam: {0}{1}.",
+ "Choose materials from your hand, field or GY. Required total: {0}{1}.": "Elinden, sahandan veya Mezarlığından malzeme seç. Gerekli toplam: {0}{1}.",
+ "Choose materials. Required total: {0}{1}.": "Malzeme seç. Gerekli toplam: {0}{1}."
 }

@@ -37300,5 +37300,35 @@
   "en": "Reveal this opponent first.",
   "kind": "exact",
   "ctx": "Dec 23: error when viewing the deck of an opponent who is not revealed yet"
+ },
+ {
+  "group": "ui",
+  "en": "Choose materials from your GY. Required total: {0}{1}.",
+  "kind": "pattern",
+  "ctx": "Dec 23b: Ritual material window, names the zones the materials can come from"
+ },
+ {
+  "group": "ui",
+  "en": "Choose materials from your hand or GY. Required total: {0}{1}.",
+  "kind": "pattern",
+  "ctx": "Dec 23b: Ritual material window, names the zones the materials can come from"
+ },
+ {
+  "group": "ui",
+  "en": "Choose materials from your field or GY. Required total: {0}{1}.",
+  "kind": "pattern",
+  "ctx": "Dec 23b: Ritual material window, names the zones the materials can come from"
+ },
+ {
+  "group": "ui",
+  "en": "Choose materials from your hand, field or GY. Required total: {0}{1}.",
+  "kind": "pattern",
+  "ctx": "Dec 23b: Ritual material window, names the zones the materials can come from"
+ },
+ {
+  "group": "ui",
+  "en": "Choose materials. Required total: {0}{1}.",
+  "kind": "pattern",
+  "ctx": "Dec 23b: Ritual material window, names the zones the materials can come from"
  }
 ]

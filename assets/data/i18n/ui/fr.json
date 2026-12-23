@@ -7060,5 +7060,10 @@
  "The foil shine on your shiny cards.": "L'éclat holographique de tes cartes brillantes.",
  "Coin toss: {0}": "Lancer de pièce : {0}",
  "Dice roll: {0}": "Lancer de dé : {0}",
- "Reveal this opponent first.": "Révèle d'abord cet adversaire."
+ "Reveal this opponent first.": "Révèle d'abord cet adversaire.",
+ "Choose materials from your GY. Required total: {0}{1}.": "Choisissez des Matériels depuis votre Cimetière. Total requis : {0}{1}.",
+ "Choose materials from your hand or GY. Required total: {0}{1}.": "Choisissez des Matériels depuis votre main ou Cimetière. Total requis : {0}{1}.",
+ "Choose materials from your field or GY. Required total: {0}{1}.": "Choisissez des Matériels depuis votre Terrain ou Cimetière. Total requis : {0}{1}.",
+ "Choose materials from your hand, field or GY. Required total: {0}{1}.": "Choisissez des Matériels depuis votre main, Terrain ou Cimetière. Total requis : {0}{1}.",
+ "Choose materials. Required total: {0}{1}.": "Choisissez des Matériels. Total requis : {0}{1}."
 }
