@@ -8,6 +8,7 @@
 import * as M from "./idle-bets-model.js";
 import { DuelSupply } from "./idle-bets-library.js";
 import { assetURL } from "../core/startup-assets.js";
+import { secretCodeMarkup } from "../core/secret-code.js";
 // The phone app (WebView on appassets.androidplatform.net, or any Android WebView) never runs in the background.
 const IS_APP =
   location.hostname === "appassets.androidplatform.net" ||
@@ -3330,7 +3331,7 @@ export class DuelBets {
     const when = st.updatedAt
       ? `Last cloud save: ${new Date(st.updatedAt).toLocaleString()}`
       : "Not saved to the cloud yet";
-    return `<label class="db-set"><input type="checkbox" data-cloud ${st.on ? "checked" : ""}> Save to the cloud every minute</label>${st.on ? `<p class="db-cloud">Your code: <b class="db-cloud-code" data-no-i18n>${esc(st.code)}</b> <button class="db-link" data-cloud-copy>Copy</button><br><small>${esc(st.error || when)}</small><br><small>Keep this code: it restores your progress on any device.</small></p>` : ""}<p class="db-cloud">Restore from a code<br><input class="db-cloud-in" data-cloud-in placeholder="K7QXM-4TB9R" maxlength="11" autocomplete="off" spellcheck="false" data-no-i18n> <button class="db-link" data-cloud-load>Restore</button></p><p class="db-cloud-msg" role="status"></p>`;
+    return `<label class="db-set"><input type="checkbox" data-cloud ${st.on ? "checked" : ""}> Save to the cloud every minute</label>${st.on ? `<p class="db-cloud">Your code: ${secretCodeMarkup(st.code, { tag: "b", cls: "db-cloud-code", buttonClass: "db-link" })} <button class="db-link" data-cloud-copy>Copy</button><br><small>${esc(st.error || when)}</small><br><small>Keep this code: it restores your progress on any device.</small></p>` : ""}<p class="db-cloud">Restore from a code<br><input class="db-cloud-in" data-cloud-in placeholder="K7QXM-4TB9R" maxlength="11" autocomplete="off" spellcheck="false" data-no-i18n> <button class="db-link" data-cloud-load>Restore</button></p><p class="db-cloud-msg" role="status"></p>`;
   }
   cloudClick(e, d) {
     const c = this.cloud,

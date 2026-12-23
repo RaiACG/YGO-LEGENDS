@@ -700,3 +700,36 @@ button.navigation-icon-button > .navigation-icon {
 .performance-mode .pack-open img {
   animation: none !important;
 }
+/* Secret codes (streamers, Discord 2026-12-23): cloud save and room codes show as dots until Show is pressed
+   (src/core/secret-code.js). */
+.secret-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cloud-code.secret-code {
+  display: flex;
+  justify-content: center;
+}
+.secret-code-toggle:not(.secret-code-icon) {
+  min-height: 0;
+  padding: 3px 10px;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.2;
+  letter-spacing: normal;
+}
+.cloud-code .secret-code-toggle {
+  font-family: system-ui, sans-serif;
+}
+.secret-code-icon .secret-eye-off,
+.secret-code-icon.is-shown .secret-eye {
+  display: none;
+}
+.secret-code-icon.is-shown .secret-eye-off {
+  display: block;
+}
+.secret-input {
+  -webkit-text-security: disc;
+}

@@ -1,4 +1,8 @@
 {
+ "Show code": "Kodu göster",
+ "Hide code": "Kodu gizle",
+ "Show room code": "Oda kodunu göster",
+ "Hide room code": "Oda kodunu gizle",
  "Separate marks per loadout": "Her teçhizat için ayrı işaretler",
  "Each loadout keeps its own saved card marks.": "Her teçhizat kendi kayıtlı kart işaretlerini tutar.",
  "Restart the run?": "Koşu yeniden başlatılsın mı?",

@@ -1,4 +1,8 @@
 {
+ "Show code": "显示代码",
+ "Hide code": "隐藏代码",
+ "Show room code": "显示房间代码",
+ "Hide room code": "隐藏房间代码",
  "Separate marks per loadout": "每套配置分开标记",
  "Each loadout keeps its own saved card marks.": "每套配置各自保存自己的卡片标记。",
  "Restart the run?": "重新开始这局？",

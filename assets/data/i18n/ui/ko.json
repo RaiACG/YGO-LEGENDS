@@ -1,4 +1,8 @@
 {
+ "Show code": "코드 보기",
+ "Hide code": "코드 숨기기",
+ "Show room code": "방 코드 보기",
+ "Hide room code": "방 코드 숨기기",
  "Separate marks per loadout": "로드아웃마다 표시 따로",
  "Each loadout keeps its own saved card marks.": "로드아웃마다 저장된 카드 표시를 따로 가집니다.",
  "Restart the run?": "런을 다시 시작할까요?",

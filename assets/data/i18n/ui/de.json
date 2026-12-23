@@ -1,4 +1,8 @@
 {
+ "Show code": "Code zeigen",
+ "Hide code": "Code verbergen",
+ "Show room code": "Raumcode zeigen",
+ "Hide room code": "Raumcode verbergen",
  "Separate marks per loadout": "Markierungen je Ausrüstung",
  "Each loadout keeps its own saved card marks.": "Jede Ausrüstung behält ihre eigenen gespeicherten Kartenmarkierungen.",
  "Restart the run?": "Run neu starten?",

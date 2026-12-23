@@ -1,4 +1,8 @@
 {
+ "Show code": "Mostra codice",
+ "Hide code": "Nascondi codice",
+ "Show room code": "Mostra codice stanza",
+ "Hide room code": "Nascondi codice stanza",
  "Separate marks per loadout": "Segni separati per equipaggiamento",
  "Each loadout keeps its own saved card marks.": "Ogni equipaggiamento conserva i propri segni sulle carte salvati.",
  "Restart the run?": "Ricominciare la partita?",

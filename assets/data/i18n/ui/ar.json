@@ -1,4 +1,8 @@
 {
+ "Show code": "إظهار الرمز",
+ "Hide code": "إخفاء الرمز",
+ "Show room code": "إظهار رمز الغرفة",
+ "Hide room code": "إخفاء رمز الغرفة",
  "Separate marks per loadout": "علامات منفصلة لكل تجهيزة",
  "Each loadout keeps its own saved card marks.": "تحتفظ كل تجهيزة بعلامات البطاقات المحفوظة الخاصة بها.",
  "Restart the run?": "إعادة بدء الجولة؟",

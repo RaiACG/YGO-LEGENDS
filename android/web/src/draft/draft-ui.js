@@ -1339,7 +1339,7 @@ export class DraftUI extends CollectorUI {
       // A 2v2 room shows its four slots instead (teamSlots).
       const seats = this.seat === 1 ? [1, 0] : [0, 1];
       this.page(
-        `<section class="tag-room collector-room${n === 4 ? " draft-team-room" : ""}"><div class="tag-room-heading"><div><small>ROOM CODE</small>${roomCodeControl(r.code)}</div><h2>${r.players.length} / ${n} players</h2></div>${r.loop && r.game > 0 ? this.standing() : ""}${
+        `<section class="tag-room collector-room${n === 4 ? " draft-team-room" : ""}"><div class="tag-room-heading"><div><small>ROOM CODE</small>${roomCodeControl(r.code, !!r.phase && r.phase !== "waiting")}</div><h2>${r.players.length} / ${n} players</h2></div>${r.loop && r.game > 0 ? this.standing() : ""}${
           n === 4
             ? this.teamSlots(r, drafting)
             : `<div class="tag-room-players">${seats

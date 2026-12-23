@@ -1,6 +1,30 @@
 [
  {
   "group": "ui",
+  "en": "Show code",
+  "kind": "exact",
+  "ctx": "Dec 23, secret codes: cloud save and room codes hidden until Show"
+ },
+ {
+  "group": "ui",
+  "en": "Hide code",
+  "kind": "exact",
+  "ctx": "Dec 23, secret codes: cloud save and room codes hidden until Show"
+ },
+ {
+  "group": "ui",
+  "en": "Show room code",
+  "kind": "exact",
+  "ctx": "Dec 23, secret codes: cloud save and room codes hidden until Show"
+ },
+ {
+  "group": "ui",
+  "en": "Hide room code",
+  "kind": "exact",
+  "ctx": "Dec 23, secret codes: cloud save and room codes hidden until Show"
+ },
+ {
+  "group": "ui",
   "en": "Separate marks per loadout",
   "kind": "exact",
   "ctx": "Dec 20, Character settings: separate marks per loadout"

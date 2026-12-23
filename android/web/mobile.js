@@ -16697,8 +16697,11 @@ async function action(a, el = { dataset: {} }, silent = false) {
   }
 
   if (a === "cloud-copy-code" || a === "cloud-save-code-file") {
+    // Settings has its own status line beside its Copy code button (codes hidden on screen, 2026-12-23).
     const code = deviceBackup.status().code,
-      status = modal.querySelector(".cloud-code-status");
+      status =
+        modal.querySelector(".cloud-code-status") ||
+        document.querySelector(".cloud-code-status");
     if (!code) return;
     try {
       const text =
@@ -21292,7 +21295,12 @@ async function saveRescue(stored, unreadable, host = null) {
       if (which === "code" || which === "own-code") {
         await action("cloud-restore-open");
         const input = modal.querySelector("#cloud-restore-code");
-        if (input && which === "own-code") input.value = code;
+        // Filled in for the player, so it starts as dots like every shown code (streamers, 2026-12-23).
+        if (input && which === "own-code") {
+          input.value = code;
+          input.classList.add("secret-input");
+          input.addEventListener("input", () => input.classList.remove("secret-input"), { once: true });
+        }
         return;
       }
       if (which === "take") {

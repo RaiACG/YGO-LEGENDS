@@ -1,4 +1,8 @@
 {
+ "Show code": "コードを表示",
+ "Hide code": "コードを隠す",
+ "Show room code": "ルームコードを表示",
+ "Hide room code": "ルームコードを隠す",
  "Separate marks per loadout": "ロードアウトごとに印を分ける",
  "Each loadout keeps its own saved card marks.": "ロードアウトごとに保存したカードの印を別々に持ちます。",
  "Restart the run?": "ランをやり直しますか？",

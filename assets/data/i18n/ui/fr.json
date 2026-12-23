@@ -1,4 +1,8 @@
 {
+ "Show code": "Afficher le code",
+ "Hide code": "Masquer le code",
+ "Show room code": "Afficher le code du salon",
+ "Hide room code": "Masquer le code du salon",
  "Separate marks per loadout": "Marques séparées par équipement",
  "Each loadout keeps its own saved card marks.": "Chaque équipement garde ses propres marques de cartes enregistrées.",
  "Restart the run?": "Recommencer la partie ?",
