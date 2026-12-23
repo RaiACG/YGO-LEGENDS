@@ -7083,5 +7083,6 @@
  "Cloud save is on. Once the new save makes progress, it replaces your cloud save. To keep your cloud progress, choose Restore my cloud save instead. Start with a new save?": "La sauvegarde cloud est activée. Dès que la nouvelle sauvegarde progresse, elle remplace ta sauvegarde cloud. Pour garder ta progression cloud, choisis plutôt Restaurer ma sauvegarde cloud. Commencer avec une nouvelle sauvegarde ?",
  "You started with a new save. A copy of the damaged save is kept on this device: Settings › Saved Data › Other recovery options.": "Tu as commencé avec une nouvelle sauvegarde. Une copie de la sauvegarde endommagée est conservée sur cet appareil : Paramètres › Données sauvegardées › Autres options de récupération.",
  "A damaged save is kept on this device.": "Une sauvegarde endommagée est conservée sur cet appareil.",
- "No damaged save is kept on this device.": "Aucune sauvegarde endommagée n'est conservée sur cet appareil."
+ "No damaged save is kept on this device.": "Aucune sauvegarde endommagée n'est conservée sur cet appareil.",
+ "Mark {0} cards not in the deck No?": "Marquer Non {0} cartes qui ne sont pas dans le deck ?"
 }

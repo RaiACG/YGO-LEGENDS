@@ -110,6 +110,25 @@ TERMS = {
             "Ungkap lawan ini terlebih dahulu.",
         ),
     ),
+    # Deck editor "★ All" menu › Not in deck (mark-all.js; nclanc on itch.io, Dec 22)
+    "Mark {0} cards not in the deck No?": (
+        "pattern",
+        "Dec 23: confirm in the deck editor's mark-all menu; {0} is how many shown cards the deck has no copy of",
+        (
+            "{0} Karten, die nicht im Deck sind, mit Nein markieren?",
+            "¿Marcar como No {0} cartas que no están en el deck?",
+            "Marquer Non {0} cartes qui ne sont pas dans le deck ?",
+            "Segnare come No {0} carte che non sono nel Deck?",
+            "Marcar como Não {0} cards que estão fora do deck?",
+            "デッキ外の{0}枚を「いいえ」にしますか？",
+            "덱에 없는 {0}장을 \"아니요\"로 표시할까요?",
+            "把不在卡组中的{0}张卡标记为否？",
+            "把不在牌組中的{0}張卡標記為否？",
+            "هل تعلّم {0} بطاقة ليست في المجموعة بلا؟",
+            "Destede olmayan {0} kartı Hayır olarak işaretle?",
+            "Tandai Tidak {0} kartu yang tidak di Deck?",
+        ),
+    ),
 }
 
 

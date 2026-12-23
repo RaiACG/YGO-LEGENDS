@@ -7059,5 +7059,6 @@
  "Cloud save is on. Once the new save makes progress, it replaces your cloud save. To keep your cloud progress, choose Restore my cloud save instead. Start with a new save?": "Simpanan cloud aktif. Begitu simpanan baru punya progres, simpanan cloud kamu akan diganti. Untuk mempertahankan progres cloud, pilih Pulihkan simpanan cloud saya. Mulai dengan simpanan baru?",
  "You started with a new save. A copy of the damaged save is kept on this device: Settings › Saved Data › Other recovery options.": "Kamu mulai dengan simpanan baru. Salinan simpanan yang rusak disimpan di perangkat ini: Pengaturan › Data Tersimpan › Opsi pemulihan lainnya.",
  "A damaged save is kept on this device.": "Ada simpanan rusak yang disimpan di perangkat ini.",
- "No damaged save is kept on this device.": "Tidak ada simpanan rusak yang disimpan di perangkat ini."
+ "No damaged save is kept on this device.": "Tidak ada simpanan rusak yang disimpan di perangkat ini.",
+ "Mark {0} cards not in the deck No?": "Tandai Tidak {0} kartu yang tidak di Deck?"
 }

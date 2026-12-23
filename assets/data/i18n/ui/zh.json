@@ -7137,5 +7137,6 @@
  "Cloud save is on. Once the new save makes progress, it replaces your cloud save. To keep your cloud progress, choose Restore my cloud save instead. Start with a new save?": "云存档已开启。新存档一有进度，就会替换你的云存档。要保留云端进度，请改选恢复我的云存档。使用新存档开始吗？",
  "You started with a new save. A copy of the damaged save is kept on this device: Settings › Saved Data › Other recovery options.": "你已使用新存档开始。损坏存档的副本保留在此设备上：设置 › 存档数据 › 其他恢复选项。",
  "A damaged save is kept on this device.": "此设备上保留了一份损坏的存档。",
- "No damaged save is kept on this device.": "此设备上没有保留损坏的存档。"
+ "No damaged save is kept on this device.": "此设备上没有保留损坏的存档。",
+ "Mark {0} cards not in the deck No?": "把不在卡组中的{0}张卡标记为否？"
 }

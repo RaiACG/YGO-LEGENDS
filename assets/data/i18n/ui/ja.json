@@ -7135,5 +7135,6 @@
  "Cloud save is on. Once the new save makes progress, it replaces your cloud save. To keep your cloud progress, choose Restore my cloud save instead. Start with a new save?": "クラウドセーブがオンです。新しいセーブデータが進むと、クラウドセーブが置き換えられます。クラウドの進行状況を残すには、代わりに「クラウドセーブを復元」を選んでください。新しいセーブデータで始めますか？",
  "You started with a new save. A copy of the damaged save is kept on this device: Settings › Saved Data › Other recovery options.": "新しいセーブデータで始めました。破損したセーブデータのコピーはこの端末に残っています：設定 › セーブデータ › その他の復旧方法。",
  "A damaged save is kept on this device.": "破損したセーブデータがこの端末に残っています。",
- "No damaged save is kept on this device.": "この端末に破損したセーブデータは残っていません。"
+ "No damaged save is kept on this device.": "この端末に破損したセーブデータは残っていません。",
+ "Mark {0} cards not in the deck No?": "デッキ外の{0}枚を「いいえ」にしますか？"
 }

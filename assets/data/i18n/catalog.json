@@ -37438,5 +37438,11 @@
   "en": "No damaged save is kept on this device.",
   "kind": "exact",
   "ctx": "Dec 23b: unreadable save way out (save-rescue.js) and Settings › Replays & Stats › Save Replays on This Device"
+ },
+ {
+  "group": "ui",
+  "en": "Mark {0} cards not in the deck No?",
+  "kind": "pattern",
+  "ctx": "Dec 23: confirm in the deck editor's mark-all menu; {0} is how many shown cards the deck has no copy of"
  }
 ]

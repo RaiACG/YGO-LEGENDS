@@ -5455,9 +5455,16 @@ const shownDraftIds = () => {
     ? [...new Set(draftOrder(r.pool, r.selected).map((i) => r.pool[i]))]
     : [];
 };
-async function markShownDraft(mark) {
+// "★ All › Not in your deck" (nclanc on itch.io, Dec 22): the cards shown that the deck holds no copy of.
+const outsideDraftIds = () => {
+  const r = state.run;
+  if (!r) return [];
+  const inDeck = new Set((r.selected || []).map((i) => r.pool[i]));
+  return shownDraftIds().filter((id) => !inDeck.has(id));
+};
+async function markShownDraft(mark, { outside = false } = {}) {
   const r = state.run,
-    ids = shownDraftIds();
+    ids = outside ? outsideDraftIds() : shownDraftIds();
   if (!ids.length || markBusy) return;
   markBusy = true;
   try {
@@ -5508,6 +5515,7 @@ document.addEventListener("click", (e) => {
   if (screen === "draft" && e.target.closest?.(".mark-all")) {
     handleMarkAllClick(e, {
       count: () => shownDraftIds().length,
+      outside: () => outsideDraftIds().length,
       apply: markShownDraft,
     });
     return;

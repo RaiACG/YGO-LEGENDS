@@ -7057,5 +7057,6 @@
  "Cloud save is on. Once the new save makes progress, it replaces your cloud save. To keep your cloud progress, choose Restore my cloud save instead. Start with a new save?": "Bulut kaydı açık. Yeni kayıt ilerleme kaydettiğinde bulut kaydının yerini alır. Bulut ilerlemeni korumak için bunun yerine Bulut kaydımı geri yükle'yi seç. Yeni bir kayıtla başlansın mı?",
  "You started with a new save. A copy of the damaged save is kept on this device: Settings › Saved Data › Other recovery options.": "Yeni bir kayıtla başladın. Bozuk kaydın bir kopyası bu cihazda duruyor: Ayarlar › Kayıtlı Veriler › Diğer kurtarma seçenekleri.",
  "A damaged save is kept on this device.": "Bu cihazda bozuk bir kayıt saklanıyor.",
- "No damaged save is kept on this device.": "Bu cihazda saklanan bozuk bir kayıt yok."
+ "No damaged save is kept on this device.": "Bu cihazda saklanan bozuk bir kayıt yok.",
+ "Mark {0} cards not in the deck No?": "Destede olmayan {0} kartı Hayır olarak işaretle?"
 }

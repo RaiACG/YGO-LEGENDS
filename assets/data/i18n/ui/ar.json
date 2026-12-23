@@ -6566,5 +6566,6 @@
  "Cloud save is on. Once the new save makes progress, it replaces your cloud save. To keep your cloud progress, choose Restore my cloud save instead. Start with a new save?": "الحفظ السحابي مفعّل. بمجرد أن يحقق الحفظ الجديد تقدمًا، سيحل محل حفظك السحابي. للاحتفاظ بتقدمك السحابي، اختر استعادة حفظي السحابي بدلًا من ذلك. هل تريد البدء بحفظ جديد؟",
  "You started with a new save. A copy of the damaged save is kept on this device: Settings › Saved Data › Other recovery options.": "بدأت بحفظ جديد. نسخة من الحفظ التالف محفوظة على هذا الجهاز: الإعدادات › البيانات المحفوظة › خيارات الاسترداد الأخرى.",
  "A damaged save is kept on this device.": "يوجد حفظ تالف محفوظ على هذا الجهاز.",
- "No damaged save is kept on this device.": "لا يوجد حفظ تالف محفوظ على هذا الجهاز."
+ "No damaged save is kept on this device.": "لا يوجد حفظ تالف محفوظ على هذا الجهاز.",
+ "Mark {0} cards not in the deck No?": "هل تعلّم {0} بطاقة ليست في المجموعة بلا؟"
 }

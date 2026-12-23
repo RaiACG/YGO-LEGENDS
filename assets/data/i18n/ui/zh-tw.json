@@ -7252,5 +7252,6 @@
  "Cloud save is on. Once the new save makes progress, it replaces your cloud save. To keep your cloud progress, choose Restore my cloud save instead. Start with a new save?": "雲端存檔已開啟。新存檔一有進度，就會替換你的雲端存檔。要保留雲端進度，請改選還原我的雲端存檔。使用新存檔開始嗎？",
  "You started with a new save. A copy of the damaged save is kept on this device: Settings › Saved Data › Other recovery options.": "你已使用新存檔開始。損壞存檔的副本保留在此裝置上：設定 › 存檔資料 › 其他還原選項。",
  "A damaged save is kept on this device.": "此裝置上保留了一份損壞的存檔。",
- "No damaged save is kept on this device.": "此裝置上沒有保留損壞的存檔。"
+ "No damaged save is kept on this device.": "此裝置上沒有保留損壞的存檔。",
+ "Mark {0} cards not in the deck No?": "把不在牌組中的{0}張卡標記為否？"
 }

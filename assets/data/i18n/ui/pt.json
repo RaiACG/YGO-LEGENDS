@@ -7079,5 +7079,6 @@
  "Cloud save is on. Once the new save makes progress, it replaces your cloud save. To keep your cloud progress, choose Restore my cloud save instead. Start with a new save?": "O salvamento na nuvem está ligado. Assim que o novo progresso avançar, ele substitui seu salvamento na nuvem. Para manter seu progresso na nuvem, escolha Restaurar meu salvamento na nuvem. Começar com um novo progresso?",
  "You started with a new save. A copy of the damaged save is kept on this device: Settings › Saved Data › Other recovery options.": "Você começou com um novo progresso. Uma cópia do progresso danificado fica neste dispositivo: Configurações › Dados salvos › Outras opções de recuperação.",
  "A damaged save is kept on this device.": "Há um progresso danificado guardado neste dispositivo.",
- "No damaged save is kept on this device.": "Não há progresso danificado guardado neste dispositivo."
+ "No damaged save is kept on this device.": "Não há progresso danificado guardado neste dispositivo.",
+ "Mark {0} cards not in the deck No?": "Marcar como Não {0} cards que estão fora do deck?"
 }

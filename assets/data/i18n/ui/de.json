@@ -7049,5 +7049,6 @@
  "Cloud save is on. Once the new save makes progress, it replaces your cloud save. To keep your cloud progress, choose Restore my cloud save instead. Start with a new save?": "Cloud-Speicherung ist an. Sobald der neue Spielstand Fortschritt hat, ersetzt er deinen Cloud-Spielstand. Um deinen Cloud-Fortschritt zu behalten, wähle stattdessen Meinen Cloud-Spielstand wiederherstellen. Mit einem neuen Spielstand beginnen?",
  "You started with a new save. A copy of the damaged save is kept on this device: Settings › Saved Data › Other recovery options.": "Du hast mit einem neuen Spielstand begonnen. Eine Kopie des beschädigten Spielstands liegt auf diesem Gerät: Einstellungen › Gespeicherte Daten › Weitere Wiederherstellungsoptionen.",
  "A damaged save is kept on this device.": "Ein beschädigter Spielstand liegt auf diesem Gerät.",
- "No damaged save is kept on this device.": "Auf diesem Gerät liegt kein beschädigter Spielstand."
+ "No damaged save is kept on this device.": "Auf diesem Gerät liegt kein beschädigter Spielstand.",
+ "Mark {0} cards not in the deck No?": "{0} Karten, die nicht im Deck sind, mit Nein markieren?"
 }

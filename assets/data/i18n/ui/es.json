@@ -7099,5 +7099,6 @@
  "Cloud save is on. Once the new save makes progress, it replaces your cloud save. To keep your cloud progress, choose Restore my cloud save instead. Start with a new save?": "El guardado en la nube está activado. En cuanto la partida nueva avance, reemplazará tu partida en la nube. Para conservar tu progreso en la nube, elige Restaurar mi partida en la nube. ¿Empezar con una partida nueva?",
  "You started with a new save. A copy of the damaged save is kept on this device: Settings › Saved Data › Other recovery options.": "Empezaste con una partida nueva. Hay una copia de la partida dañada en este dispositivo: Ajustes › Datos guardados › Otras opciones de recuperación.",
  "A damaged save is kept on this device.": "Hay una partida dañada guardada en este dispositivo.",
- "No damaged save is kept on this device.": "No hay ninguna partida dañada guardada en este dispositivo."
+ "No damaged save is kept on this device.": "No hay ninguna partida dañada guardada en este dispositivo.",
+ "Mark {0} cards not in the deck No?": "¿Marcar como No {0} cartas que no están en el deck?"
 }
