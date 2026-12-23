@@ -91,6 +91,25 @@ TERMS = {
             "Lempar dadu: {0}",
         ),
     ),
+    # Route screen View deck without Deck Spyglass (mobile_backend / tag_campaign peek-deck, Discord Dec 22)
+    "Reveal this opponent first.": (
+        "exact",
+        "Dec 23: error when viewing the deck of an opponent who is not revealed yet",
+        (
+            "Decke diesen Gegner zuerst auf.",
+            "Revela primero a este oponente.",
+            "Révèle d'abord cet adversaire.",
+            "Rivela prima questo avversario.",
+            "Revele este oponente primeiro.",
+            "先にこの対戦相手を公開してください。",
+            "먼저 이 상대를 공개하세요.",
+            "请先揭示这名对手。",
+            "請先揭示這名對手。",
+            "اكشف هذا الخصم أولًا.",
+            "Önce bu rakibi açığa çıkar.",
+            "Ungkap lawan ini terlebih dahulu.",
+        ),
+    ),
 }
 
 

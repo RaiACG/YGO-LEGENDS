@@ -714,12 +714,15 @@ def dispatch(raw):
 
         result = challenge_levels.active_modifiers(run or {})
     elif action == "peek-deck":
+        import deck_view
+
+        opponent = int(value)
         if (
             "deck_spyglass" not in run["artifacts"]
             and run.get("mirror_copy") != "deck_spyglass"
+            and not deck_view.revealed(run, opponent)
         ):
-            raise ValueError("Deck Spyglass is required.")
-        opponent = int(value)
+            raise ValueError("Reveal this opponent first.")
         if opponent not in run["routes"]:
             raise ValueError("Unavailable opponent")
         import fallen_collectors

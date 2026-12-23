@@ -1403,8 +1403,12 @@ class TagCampaign:
             return dict(cost=cost, old=old, new=new)
 
         if action == "peek-deck":
-            if not ar.has(run, "deck_spyglass") or int(value) not in run["routes"]:
-                raise ValueError("Deck Spyglass is required.")
+            import deck_view
+
+            if int(value) not in run["routes"] or not (
+                ar.has(run, "deck_spyglass") or deck_view.revealed(run, int(value))
+            ):
+                raise ValueError("Reveal this opponent first.")
 
             i = int(value)
             main = game.opponent_deck(

@@ -37294,5 +37294,11 @@
   "en": "Dice roll: {0}",
   "kind": "pattern",
   "ctx": "Dec 23: duel log line for a dice roll; {0} is the number rolled"
+ },
+ {
+  "group": "ui",
+  "en": "Reveal this opponent first.",
+  "kind": "exact",
+  "ctx": "Dec 23: error when viewing the deck of an opponent who is not revealed yet"
  }
 ]

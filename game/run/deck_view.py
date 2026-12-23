@@ -1,6 +1,8 @@
 """Order of the Deck Spyglass window (Discord, Nori, 2026-11-23): Monsters, then Spells, then Traps, then the Extra Deck,
 copies of a card side by side (by name)."""
 
+from game_types import Run
+
 EXTRA = 0x40 | 0x2000 | 0x800000 | 0x4000000  # Fusion, Synchro, Xyz, Link
 
 
@@ -16,3 +18,13 @@ def ordered(ids, by_id):
         return group, card.get("name", ""), cid
 
     return sorted(ids, key=key)
+
+
+def revealed(run: Run, opponent: int) -> bool:
+    """Discord Dec 22 (Dingosig; dev: "if an opponent is revealed you can check their deck list"): a revealed opponent's
+    deck can be viewed without Deck Spyglass. Bosses are always shown revealed."""
+    import run_timeline
+
+    return opponent in (run.get("revealed_opponents") or []) or bool(
+        run_timeline.is_boss(run)
+    )
