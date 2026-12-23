@@ -52,6 +52,12 @@ export async function hash(bytes) {
     (byte) => byte.toString(16).padStart(2, "0"),
   ).join("");
 }
+// Bytes as base64 (uploads and the Android app's replay files).
+function base64(bytes) {
+  let text = "";
+  for (const byte of new Uint8Array(bytes)) text += String.fromCharCode(byte);
+  return btoa(text);
+}
 // Upload ceiling, kept in step with MAX_REPLAY_BYTES in multiplayer/replays/worker.mjs. It was 20 kB, but a late-loop run's
 // duel script (start[8], one Lua block per relic) alone gzips to ~20 kB at 150+ relics, so those runs could send no
 // behaviour flag at all (Nori, Discord 2026-11-20). Every relic at once is ~38 kB.
@@ -184,10 +190,18 @@ export function setLocalReplays(on, storage = globalThis.localStorage) {
 // The Windows app also keeps each duel as a file in Documents (the launcher's Replays folder). Its launcher used to patch
 // this call into replays.js itself, but releases bundle that file into others now, so the game makes the call.
 // tools/windows_release.py checks that a release still has it.
-function keepReplayFile(id, copy) {
+// Android app (user, Dec 23): MainActivity.java writes the same files into the app's own Replays folder. A duel is saved
+// after nearly every response, so phones get the gzip bytes made for the database and unpack them on another thread.
+function keepReplayFile(id, copy, bytes) {
   globalThis.ShadowDesktop?.storeReplay?.(id, stringify(copy)).catch((e) =>
     console.warn("Replay file:", e.message),
   );
+  try {
+    if (globalThis.ShadowNative?.storeReplay?.(id, base64(bytes)) === false)
+      console.warn("Replay file: refused by the app");
+  } catch (e) {
+    console.warn("Replay file:", e.message);
+  }
 }
 export function storeReplay(record) {
   if (!globalThis.indexedDB || !localReplaysOn()) return Promise.resolve();
@@ -217,7 +231,7 @@ export function storeReplay(record) {
               : false,
           ended: copy.ended,
         });
-        keepReplayFile(id, copy);
+        keepReplayFile(id, copy, bytes);
         let count = 0;
         const all = store.index("at").openKeyCursor(null, "prev");
         all.onsuccess = () => {
@@ -342,17 +356,11 @@ export function saveRecording(engine) {
 // A Worker without the batch route (404/405) is handled by sending the replays one at a time.
 export async function sendReplayBatch(rows, request = fetch) {
   const ids = await Promise.all(rows.map((row) => hash(row.bytes)));
-  // Bytes as base64.
-  const encode = (bytes) => {
-    let text = "";
-    for (const byte of new Uint8Array(bytes)) text += String.fromCharCode(byte);
-    return btoa(text);
-  };
   // text/plain makes uploads simple CORS requests (no OPTIONS preflight); the Worker reads the raw body either way.
   let response = await request(REPLAY_ENDPOINT + "/batch", {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=UTF-8" },
-    body: JSON.stringify({ replays: rows.map((row) => encode(row.bytes)) }),
+    body: JSON.stringify({ replays: rows.map((row) => base64(row.bytes)) }),
     signal: AbortSignal.timeout(BATCH_TIMEOUT_MS),
   });
   let results;

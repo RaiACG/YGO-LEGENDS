@@ -35,6 +35,9 @@ public final class MainActivity extends Activity {
     // tree URI is kept in the "mods-folder" preferences and the game's mod-folder.js lists and reads it through the same
     // bridge calls as the app's own Mods folder. The answer goes to globalThis.__modsFolderPicked.
     private static final int PICK_MODS_FOLDER = 4104;
+    // Replay files are written one after another on this thread (SaveStore.storeReplay); a replay's id is a SHA-256.
+    private static final java.util.regex.Pattern replayName=java.util.regex.Pattern.compile("[a-f0-9]{64}");
+    private static final java.util.concurrent.ExecutorService replayWriter=java.util.concurrent.Executors.newSingleThreadExecutor();
     // Preferences file "mods-folder"; its "tree" key holds the chosen mods folder's URI as text.
     private android.content.SharedPreferences modPrefs() { return getSharedPreferences("mods-folder",MODE_PRIVATE); }
     /** The chosen folder's tree URI while its read permission lasts, else null (the app's own folder is used). */
@@ -472,6 +475,27 @@ public final class MainActivity extends Activity {
                     intent.addCategory(android.content.Intent.CATEGORY_OPENABLE);intent.setType("application/zip");
                     intent.putExtra(android.content.Intent.EXTRA_TITLE,filename);startActivityForResult(intent,SAVE_DECK_IMAGE);
                 }catch(android.content.ActivityNotFoundException | SecurityException e){synchronized(MainActivity.this){pendingDeckImage=null;pendingIsMod=false;}exportNotice("No app is available to save this mod.");}
+            });
+            return true;
+        }
+
+        // Text of the README.txt written into the Replays folder.
+        private static final String REPLAYS_README="Yu-Gi-Oh! Rogue Duelist - replays folder\n\n"
+            +"The game saves each duel here as a .json file and keeps the newest 100. Copy a file somewhere else to keep it\n"
+            +"for longer. To stop saving duels, turn off Settings > Replays & Stats > Save Replays on This Device.\n\n"
+            +"This folder is Android/data/com.shadowrun.game/files/Replays: connect the phone to a PC with USB to copy files\n"
+            +"from it. Uninstalling the game deletes this folder.\n";
+        // Called by replays.js (keepReplayFile) each time a duel is saved: its replay as Base64 gzip JSON, written as
+        // <id>.json into the app's Replays folder like the Windows and Linux apps do. The work runs on replayWriter, in
+        // order, so the game never waits for the disk. Returns false for an invalid name or data.
+        @JavascriptInterface public boolean storeReplay(String id,String base64) {
+            if(id==null || !replayName.matcher(id).matches() || base64==null || base64.length()>4000000)return false;
+            replayWriter.execute(() -> {
+                try{
+                    File root=getExternalFilesDir(null);
+                    if(root==null)root=getFilesDir();
+                    ReplayFiles.store(new File(root,"Replays"),id,android.util.Base64.decode(base64,android.util.Base64.DEFAULT),REPLAYS_README);
+                }catch(IOException | RuntimeException e){android.util.Log.w("Replays","Replay file not written",e);}
             });
             return true;
         }

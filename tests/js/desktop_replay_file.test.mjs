@@ -84,3 +84,34 @@ test("each kept duel goes to the launcher, an older copy and other platforms do 
   await storeReplay(duel([1, 2, 3, 4, 5]));
   expect(rows.get(id).steps).toBe(5);
 });
+
+test("the Android app gets the packed duel, and a refusal does not lose it in the game", async () => {
+  vi.resetModules(); // replays.js keeps the first test's database open
+  const { storeReplay, unpackReplay } =
+    await import("../../android/web/src/replays/replays.js");
+  const rows = new Map(),
+    files = [];
+  vi.stubGlobal("indexedDB", fakeIndexedDB(rows));
+  vi.stubGlobal("ShadowNative", {
+    storeReplay: (id, text) => files.push([id, text]) > 0,
+  });
+  await storeReplay(duel([1, 2]));
+  expect(files.length).toBe(1);
+  const [id, text] = files[0];
+  expect(id).toMatch(/^[a-f0-9]{64}$/);
+  const bytes = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  expect((await unpackReplay(bytes)).responses).toEqual([1, 2]);
+
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.stubGlobal("ShadowNative", { storeReplay: () => false });
+  await storeReplay(duel([1, 2, 3]));
+  expect(rows.get(id).steps).toBe(3);
+  expect(warn).toHaveBeenCalled();
+  vi.stubGlobal("ShadowNative", {
+    storeReplay() {
+      throw Error("bridge gone");
+    },
+  });
+  await storeReplay(duel([1, 2, 3, 4]));
+  expect(rows.get(id).steps).toBe(4);
+});
