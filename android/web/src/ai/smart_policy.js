@@ -1935,6 +1935,15 @@ export function smartContext(e, p, L, prompt = null) {
         return c.controller !== p && c.location === L.MZONE;
       if (n === "Dark Hole" || n === "Torrential Tribute")
         return c.location === L.MZONE;
+      // review Dec 23 (c3090b3a): Order to Charge picks its monster on resolution (no target): their attacker, or their only
+      // monster. Two were chained to one Sky Scout attack (the only monster) and the second Tributed a Normal Monster for nothing.
+      if (n === "Order to Charge")
+        return (
+          c.controller !== p &&
+          c.location === L.MZONE &&
+          (enemy.length === 1 ||
+            (e.player !== p && same(c, e.attackCard)))
+        );
       // flag Dec 9 (4746656673): Crush Card Virus destroys their face-up monsters with 1500 or more ATK (c57728570 tgfilter).
       if (n === "Crush Card Virus")
         return (
@@ -4792,6 +4801,16 @@ export function smartContext(e, p, L, prompt = null) {
         valued.filter((x) => x.value >= 800).length >= 2 &&
         net >=
           (q(1 - p, L.HAND).length <= 2 ? 1800 : 2200) + lastAnswer / 2 + cost;
+      // review Dec 23 (0e976775): a Set wipe their chain destroys anyway (Mobius the Frost Monarch aimed at it) costs no card:
+      // spent when it takes more of theirs than of ours. Torrential Tribute went down unused beside the Tribute Summoned Mobius.
+      if (
+        (e.activeChain || []).length &&
+        c.location === L.SZONE &&
+        !face(c) &&
+        setCardThreatened(c) &&
+        net > 0
+      )
+        return 95;
       if (
         !free2 &&
         ((useful < 2 && !(danger && net >= 2600) && !pressure) ||
@@ -5582,7 +5601,7 @@ export function smartContext(e, p, L, prompt = null) {
       (/unaffected by (?:the effects of )?(?:(?:all|any|other) |your opponent's |your opponent’s )*(?:spell|card)/i.test(
         e.cards.get(c.code)?.desc || "",
       ) ||
-        /control of this card cannot|cannot switch control/i.test(
+        /* review Dec 23 (d3821778): Horus the Black Flame Dragon LV4 reads "Control of this face-up card cannot switch" */ /control of this (?:face-up )?card cannot|cannot switch control/i.test(
           e.cards.get(c.code)?.desc || "",
         ))
     )
@@ -5915,9 +5934,12 @@ export function smartContext(e, p, L, prompt = null) {
       );
     });
   }
-  function temporaryControlValue(c, spellName) {
+  function temporaryControlValue(c, spellName, paid = false) {
     if (!controlTarget(c, spellName)) return -1;
-    if (spellName === "Brain Control" && e.lp[p] <= 1800) return -1;
+    // review Dec 23 (2639f00d): at the target pick the 800 LP are already paid (2600 -> 1800), so every target read -1 and
+    // the core's first one was taken (Luster Dragon, switched to Defense) instead of Dark Magician.
+    if (spellName === "Brain Control" && e.lp[p] <= (paid ? 1000 : 1800))
+      return -1;
     // A Set monster is worth only the lethal it opens (its ATK counts once we know the card). A bigger hit alone
     // lost games in the deck-sim A/B (2026-11-10).
     if (!face(c)) {
@@ -6692,6 +6714,26 @@ export function smartContext(e, p, L, prompt = null) {
   function activation(c, chain = false) {
     if (lethalCost(c)) return -1;
     if (wanghuTokens(c)) return -1;
+    // review Dec 23 (a1245739): their face-up Horus the Black Flame Dragon LV8 negates and destroys every Spell Card activated
+    // (no limit per turn). Toon World, Fissure and Swords of Revealing Light were played into it one after another.
+    if (
+      data(c).type & 2 &&
+      !(c.location === L.SZONE && face(c)) &&
+      enemy.some(
+        (x) => enabled(x) && name(x) === "Horus the Black Flame Dragon LV8",
+      )
+    )
+      return -1;
+    // review Dec 23 (d80c32c5): our own face-up Doomcaliber Knight must Tribute itself to negate and destroy any monster effect
+    // activated (its effect is not optional), so our monster effects wait: Mystic Tomato's trigger cost us the Knight.
+    if (
+      data(c).type & 1 &&
+      name(c) !== "Doomcaliber Knight" &&
+      own.some(
+        (x) => enabled(x) && name(x) === "Doomcaliber Knight" && !same(x, c),
+      )
+    )
+      return -1;
     // At most 3 activations of the same card per turn (user, 2026-11-23).
     // Not for a flip-loop monster turning itself face-down (Pacman deck review, 2026-11-30): its script allows it once per
     // turn per copy, so it cannot loop, but with three copies the Flip Summon triggers and re-Sets passed the cap and the
@@ -8160,6 +8202,9 @@ export function smartContext(e, p, L, prompt = null) {
         (t) =>
           known(t) &&
           !resilient(t) &&
+          !(
+            !face(t) && battleProof(t)
+          ) /* review Dec 23 (86f5a8a0): a known Set Moth LV6 "cannot be destroyed by battle" either (resilient reads face-up effects only); Limiter Removal was cast for it and cost XY-Dragon Cannon */ &&
           targetValue(t) > lost &&
           machines.some((a) => atk(a) <= power(t) && atk(a) * 2 > power(t)),
       );
@@ -9088,13 +9133,38 @@ export function smartContext(e, p, L, prompt = null) {
       return chain && wabokuWorthUsing() ? 90 : -1;
     // Draining Shield also gains LP equal to the attacker's ATK, so it is the better stop.
     // Under Reversed Remedy its LP gain hurts for the attacker's full ATK, more than the hit it stops (Discord, Twist, 2026-11-21).
-    if (n === "Draining Shield")
-      return chain &&
-        e.attackCard?.controller === 1 - p &&
-        healingAllowed(p) &&
-        wabokuWorthUsing()
-        ? 92
-        : -1;
+    if (n === "Draining Shield") {
+      if (
+        !(
+          chain &&
+          e.attackCard?.controller === 1 - p &&
+          healingAllowed(p) &&
+          wabokuWorthUsing()
+        )
+      )
+        return -1;
+      // review Dec 23 (48f5b3c3): with no monster of ours, every attacker of theirs comes in directly: the Shield waits for a
+      // much stronger one still to attack, while stopping that one keeps us alive. It stopped Koumori Dragon (1500) and the
+      // 3700 Twin-Headed Thunder Dragon hit next (13600 LP, 10400 incoming).
+      const now = enemy.find((x) => same(x, e.attackCard));
+      if (
+        now &&
+        !e.attackTarget &&
+        !own.length &&
+        !e.inDamageStep &&
+        activeAttackers(1 - p).some(
+          (x) =>
+            !same(x, now) &&
+            face(x) &&
+            !x.attack_disabled &&
+            !(x.attack_count > 0) &&
+            atk(x) >= atk(now) + 1000 &&
+            damageAfterAttack(x) < e.lp[p],
+        )
+      )
+        return -1;
+      return 92;
+    }
     if (isRemoval(n) && enemy.length) {
       const legal = candidates(n, c);
       if (
@@ -11016,7 +11086,16 @@ export function smartContext(e, p, L, prompt = null) {
     if (n === "DNA Surgery") return has(back, "Insect Barrier") ? 85 : -1;
     if (n === "Multiplication of Ants")
       return own.length <= 2 &&
-        own.some((x) => race(x) === "Insect" && atk(x) < 1000)
+        own.some(
+          (x) =>
+            race(x) === "Insect" &&
+            atk(x) < 1000 &&
+            !(
+              !face(x) &&
+              data(x).type & 0x200000 &&
+              enemy.length
+            ) /* review Dec 23 (7ab42e47): not a Set Flip monster (Man-Eater Bug) that destroys one of theirs when flipped */,
+        )
         ? 65
         : -1;
     if (n === "Jam Breeding Machine")
@@ -11146,6 +11225,7 @@ export function smartContext(e, p, L, prompt = null) {
           face(x) &&
           atk(x) > 0 &&
           !flinted(x) &&
+          !equipBreaker(x) /* review Dec 23 (fd7299f4) */ &&
           !attackBlocked(x, 1 - p) &&
           !e.spiritReturns?.(x) /* flag Dec 20b (13f6e103) */ &&
           removalAffects(c, x, n, { destroy: false, targeting: true }) &&
@@ -11571,6 +11651,9 @@ export function smartContext(e, p, L, prompt = null) {
     // monster destroyed), or a direct attack that hurts (1500+ or a third of our LP). They choose: half ATK or no Battle Phase.
     if (n === "Half or Nothing") {
       if (!chain || e.player === p || e.phase !== 8) return -1;
+      // review Dec 23 (744c9bfe, 8b739951): one per turn. After the first ended their Battle Phase, the second copy was
+      // chained to the same attack and they simply chose "end the Battle Phase" again.
+      if (e.halfOrNothingTurn?.[p] === e.turn) return -1;
       const a = e.attackCard && enemy.find((x) => same(x, e.attackCard));
       if (!a) return -1;
       const t = e.attackTarget && own.find((x) => same(x, e.attackTarget));
@@ -17917,6 +18000,23 @@ export function smartContext(e, p, L, prompt = null) {
   // D.D. Warrior Lady deck review, 2026-12-08: 26 switches in 90 duels). A lethal attack is still found before this (duel.js).
   function flipUseful(n, field) {
     if (flipWeakened(field)) return false;
+    // review Dec 23 (19404d00): Armed Ninja's FLIP must destroy a Spell on the field (Trap Master: a Trap). With no card of theirs
+    // it can hit (a Set card of theirs may be one), it takes ours: Armed Ninja was Flip Summoned for 300 damage onto our own Toon
+    // World. A Set card of ours of the other kind is a harmless target (it is only revealed), so that still allows the flip.
+    if (
+      (n === "Armed Ninja" || n === "Trap Master") &&
+      field &&
+      !face(field) &&
+      effectsEnabled(p)
+    ) {
+      const kind = n === "Armed Ninja" ? 2 : 4;
+      if (
+        !theirBack.some((x) => !face(x) || data(x).type & kind) &&
+        back.some((x) => data(x).type & kind) &&
+        !back.some((x) => !face(x) && !(data(x).type & kind))
+      )
+        return false;
+    }
     // flag Dec 20b (0f244220, 4c64f462): a Set monster whose effect works only face-up is flipped when nothing of theirs can attack it.
     if (
       field &&
@@ -19375,6 +19475,23 @@ export function smartContext(e, p, L, prompt = null) {
       if (!(t.position & 1) && !pierce(a) && reduced < targetDef)
         return -100000;
     }
+    // review Dec 23 (23a7829d): a Set Mask of Weakness we have seen (A Man with Wdjat) takes 700 ATK from the attacker. A Man with
+    // Wdjat (1900) attacked their 1600 one and lost; their two 1000 ATK monsters were still beaten after the cut.
+    if (
+      t &&
+      face(t) &&
+      e.player === p &&
+      !trapNegated &&
+      !(dmg > 0 && dmg >= e.lp[1 - p]) &&
+      theirBack.some(
+        (x) =>
+          !face(x) &&
+          e.name(e.knownFieldCard?.(p, x) || 0) === "Mask of Weakness",
+      ) &&
+      combatPower(a, t) - 700 <= (t.position & 1 ? atk(t) : def(t)) &&
+      combatPower(a, t) > (t.position & 1 ? atk(t) : def(t))
+    )
+      return -100000;
     // Attacking a visible Defense Position monster without piercing cannot deal
     // damage. With higher DEF the attack costs LP; with equal DEF nothing happens
     // except handing the defender any battle trigger.
@@ -20576,6 +20693,8 @@ export function smartContext(e, p, L, prompt = null) {
         return -20000 - atk(mine) + (mine.position & 1 ? 0 : 2000);
       } // Ours only when forced: one that is not attacking anyway.
       const live = enemy.find((x) => same(x, cand)) || cand;
+      // review Dec 23 (fd7299f4): Gearfried the Iron Knight destroys an Equip Card put on it; Guardian of the Labyrinth was there.
+      if (equipBreaker(live)) return -1000000000;
       return (
         20000 +
         atk(live) +
@@ -20952,7 +21071,11 @@ export function smartContext(e, p, L, prompt = null) {
     }
     if (["Change of Heart", "Brain Control"].includes(fxN))
       return cand.controller !== p
-        ? temporaryControlValue(enemy.find((x) => same(x, cand)) || cand, fxN)
+        ? temporaryControlValue(
+            enemy.find((x) => same(x, cand)) || cand,
+            fxN,
+            fxN === "Brain Control" /* review Dec 23 (2639f00d): cost paid */,
+          )
         : -1000000000;
     if (fxN === "Snatch Steal") {
       if (cand.controller === p || !snatchStealWorthy(cand)) return -1000000000;

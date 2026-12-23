@@ -309,6 +309,7 @@ export class MobileDuel extends DuelEngine {
     this.solvingMoves = null;
     this.ritualScarSummons = 0;
     this.finalCountdowns = [];
+    this.halfOrNothingTurn = null; // review Dec 23 (744c9bfe)
     this.normalSummonTurn = null;
     this.ordealKnown = [[], []];
     this.handSeen = null;
@@ -1495,6 +1496,10 @@ export class MobileDuel extends DuelEngine {
         )
       )
         (this.battleProtected ??= [false, false])[x.player] = true;
+      // review Dec 23 (744c9bfe, 8b739951): a resolved Half or Nothing already ended their Battle Phase or halved their ATK;
+      // smart_policy reads the turn so a second copy is not chained after it.
+      if (x && !x.inactive && this.name(x.code) === "Half or Nothing")
+        (this.halfOrNothingTurn ??= [0, 0])[x.player] = this.turn;
     }
     // flag Dec 12 (6ae9e3e3): Aegis of the Ocean Dragon Lord leaves its activator's face-up Level 3 or lower WATER monsters
     // indestructible until the End Phase. Stamped with the turn and duel, so smart_policy's removalAffects and battleProof see it.
@@ -3630,6 +3635,7 @@ export class MobileDuel extends DuelEngine {
       );
       if (
         m.to_bp &&
+        !smart.openingTurn /* review Dec 23 (8b739951): the core offers the Battle Phase on the first turn, then skips to the End Phase: the CPU went there at 900 LP and never Set its 4 Spells/Traps */ &&
         !enemy.length &&
         own
           .filter(
