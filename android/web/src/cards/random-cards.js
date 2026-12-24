@@ -7,6 +7,7 @@ import {
   donorsFor,
   cardFacesReady,
 } from "./randomized-card-art.js";
+import { isPoolCard } from "./all-cards.js";
 import {
   keepEnglish,
   onRandomText,
@@ -37,6 +38,8 @@ const RANDOM_ID_END = 201000000;
 const DRAFT_RANDOM_ID_FIRST = 199000000;
 // Ids below this are real cards (art donors); above are made-up ones.
 const REAL_CARD_ID_END = 100000000;
+// A card whose picture ships with the game, so randomized cards can take their frame and art from it.
+const isRealCard = (card) => card.id < REAL_CARD_ID_END && isPoolCard(card);
 // Background drawing: cards per batch, the wait (ms) between batches and before the first.
 const BACKGROUND_BATCH = 3;
 const BACKGROUND_STEP_MS = 120;
@@ -116,7 +119,7 @@ function clearRandomCards() {
 // Swaps the run's randomized cards into content.cards, cardsById and cardImages (donor art until drawn).
 function installRandomCards(list) {
   const { content, cardsById, cardImages } = cardTables;
-  realCards ??= content.cards.filter((card) => card.id < REAL_CARD_ID_END);
+  realCards ??= content.cards.filter(isRealCard);
   const fresh = new Set(list.map((entry) => entry.card.id));
   // A different run's cards go; cards already drawn for this run keep their picture.
   for (const id of [...entries.keys()])
@@ -149,7 +152,7 @@ function installRandomCards(list) {
 export function addDraftRandomCards(list) {
   if (!cardTables) return;
   const { content, cardsById, cardImages } = cardTables;
-  realCards ??= content.cards.filter((card) => card.id < REAL_CARD_ID_END);
+  realCards ??= content.cards.filter(isRealCard);
   content.cards = [...content.cards];
   const known = new Map(content.cards.map((card, i) => [card.id, i]));
   for (const entry of list) {
@@ -233,7 +236,7 @@ const replayPictures = new Map(); // card id, name, text and language -> promise
 export async function drawReplayPictures(cards) {
   const out = new Map();
   if (!cardTables) return out;
-  realCards ??= cardTables.content.cards.filter((c) => c.id < 100000000);
+  realCards ??= cardTables.content.cards.filter(isRealCard);
   const lang = currentLanguage();
   await Promise.all(
     (cards || [])

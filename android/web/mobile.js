@@ -885,7 +885,11 @@ import {
 import { yataSurrender } from "./src/ai/yata-lock.js";
 
 import { cardImages, preloadCards } from "./src/core/card-assets.js";
-import { addAllCards, addedCardsIn } from "./src/cards/all-cards.js";
+import {
+  addAllCards,
+  addedCardsIn,
+  isPoolCard,
+} from "./src/cards/all-cards.js";
 import {
   setupLocalizedCards,
   resetLocalizedCards,
@@ -2500,7 +2504,7 @@ function openCheatPanel() {
     modal,
     () =>
       (cheatCardNames ??= [
-        ...new Set(content.cards.map((cardInfo) => cardInfo.name)),
+        ...new Set(collectionCards().map((cardInfo) => cardInfo.name)),
       ]),
   );
 }
@@ -2514,8 +2518,9 @@ const cheatCardId = (name) => {
     .trim()
     .toLowerCase();
   return (
-    content.cards.find((cardInfo) => cardInfo.name.toLowerCase() === wanted) ||
-    {}
+    collectionCards().find(
+      (cardInfo) => cardInfo.name.toLowerCase() === wanted,
+    ) || {}
   ).id;
 };
 // Runs one cheat-panel action: solo runs go through the backend, Tag rooms through the room admin messages.
@@ -3410,7 +3415,7 @@ async function offerGoldenCards() {
     if (modal.open) return;
     dialog(
       "DNA Rewrite",
-      `<p>Choose a monster Type for this run.</p>${iconChoiceGrid(iconChoices("race", content.cards), "race", (x) => `data-do="choose-monster-type" data-type="${x.name}" aria-label="${x.name}"`)}`,
+      `<p>Choose a monster Type for this run.</p>${iconChoiceGrid(iconChoices("race", collectionCards()), "race", (x) => `data-do="choose-monster-type" data-type="${x.name}" aria-label="${x.name}"`)}`,
       false,
     );
     await new Promise((resolve) =>
@@ -7184,17 +7189,20 @@ const collectionDecks = () =>
       a.name.includes("Structure") - b.name.includes("Structure") ||
       a.date.localeCompare(b.date),
   );
-// Collection › Cards lists real cards only: a run's randomized cards are not part of the game's collection (Discord, 2026-11-17).
+// Collection › Cards lists the campaign's own cards: neither a run's randomized cards (Discord, 2026-11-17) nor the cards
+// only the Deck editor and Free Duels offer (all-cards.js).
 // Cached per content.cards array and length, so Related Cards keeps its index (related-cards.js caches by list).
 let collectionCache = null;
-// The cards the Collection shows: every card except randomized ones (cached per content array).
+// The cards the Collection shows (cached per content array).
 const collectionCards = () => {
   const all = content.cards;
   if (collectionCache?.all !== all || collectionCache.n !== all.length)
     collectionCache = {
       all,
       n: all.length,
-      list: all.filter((cardInfo) => !isRandomId(cardInfo.id)),
+      list: all.filter(
+        (cardInfo) => !isRandomId(cardInfo.id) && isPoolCard(cardInfo),
+      ),
     };
   return collectionCache.list;
 };
@@ -21013,12 +21021,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   const b = e.target.closest('[data-effect-search="card-pick"]');
-  if (b)
-    openSearch(
-      "card-pick",
-      content.cards.filter((c) => !isRandomId(c.id)),
-      refreshCardPick,
-    );
+  if (b) openSearch("card-pick", collectionCards(), refreshCardPick);
 });
 // Clear (x) button of an effect search box.
 document.addEventListener("click", (e) => {
@@ -21036,7 +21039,7 @@ document.addEventListener("click", (e) => {
     b.dataset.effectSearch,
     b.dataset.effectSearch === "draft"
       ? state.run.pool.map(card)
-      : content.cards,
+      : collectionCards(),
     () => {
       collectionPage = 0;
       screen === "draft" ? renderDraft() : renderCollection();

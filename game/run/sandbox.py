@@ -92,8 +92,8 @@ def _register(rows):
 
 def duel_setup(value):
     """value: relics (two lists of keys, [player, CPU]), characters, decks ({main, extra}), seed, extraCards (rows of
-    deck cards outside the pool) and first (0: the
-    player starts, 1: the CPU starts). Returns the passives script and both opening-hand sizes.
+    deck cards outside the pool) and first (0: the player starts, 1: the CPU starts). Returns the passives script and
+    both opening-hand sizes.
     """
     # `allowed` lets the caller narrow the offer; by default every relic from relics() is allowed.
     allowed = set(value.get("allowed") or relics())

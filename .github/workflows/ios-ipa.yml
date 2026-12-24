@@ -33,113 +33,38 @@ jobs:
         with: { name: web, path: releases/web-ios }
   ipa:
     needs: web
-    runs-on: macos-26-intel
+    runs-on: xcode-27
     steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "tools/ios\nandroid/res/drawable" }
       - uses: actions/download-artifact@v4
         with: { name: web, path: web }
-      - name: Write the app wrapper
-        run: |
-          cat > App.swift <<'SWIFT'
-          import SwiftUI
-          import WebKit
-          import UniformTypeIdentifiers
-
-          // Serves the bundled web build as app://game/...; card pictures it lacks are downloaded once and kept.
-          final class Files: NSObject, WKURLSchemeHandler {
-              let root = Bundle.main.bundleURL.appendingPathComponent("web")
-              let saved = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-              var waiting = Set<ObjectIdentifier>()
-
-              func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
-                  let url = task.request.url!
-                  let path = url.path.isEmpty || url.path == "/" ? "index.html" : String(url.path.dropFirst())
-                  let file = root.appendingPathComponent(path)
-                  if let data = try? Data(contentsOf: file, options: .mappedIfSafe) {
-                      reply(task, file, data)
-                  } else if path.hasPrefix("assets/cards/") {
-                      download(task, file)
-                  } else {
-                      reply(task, file, nil)
-                  }
-              }
-              func download(_ task: WKURLSchemeTask, _ file: URL) {
-                  let copy = saved.appendingPathComponent("card-" + file.lastPathComponent)
-                  if let data = try? Data(contentsOf: copy) { return reply(task, file, data) }
-                  let id = ObjectIdentifier(task)
-                  waiting.insert(id)
-                  let source = URL(string: "https://images.ygoprodeck.com/images/cards/" + file.lastPathComponent)!
-                  URLSession.shared.dataTask(with: source) { data, response, _ in
-                      let image = (response as? HTTPURLResponse)?.statusCode == 200 ? data : nil
-                      try? image?.write(to: copy, options: .atomic)
-                      DispatchQueue.main.async {
-                          if self.waiting.remove(id) != nil { self.reply(task, file, image) }
-                      }
-                  }.resume()
-              }
-              func reply(_ task: WKURLSchemeTask, _ file: URL, _ data: Data?) {
-                  var type = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
-                  if ["js", "mjs"].contains(file.pathExtension) { type = "text/javascript" }
-                  if file.pathExtension == "wasm" { type = "application/wasm" }
-                  let response = HTTPURLResponse(url: task.request.url!, statusCode: data == nil ? 404 : 200, httpVersion: "HTTP/1.1",
-                      headerFields: ["Content-Type": type, "Content-Length": "\(data?.count ?? 0)", "Access-Control-Allow-Origin": "*"])!
-                  task.didReceive(response)
-                  task.didReceive(data ?? Data())
-                  task.didFinish()
-              }
-              func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) { waiting.remove(ObjectIdentifier(task)) }
-          }
-
-          struct Game: UIViewRepresentable {
-              func makeUIView(context: Context) -> WKWebView {
-                  let config = WKWebViewConfiguration()
-                  config.setURLSchemeHandler(Files(), forURLScheme: "app")
-                  config.allowsInlineMediaPlayback = true
-                  config.mediaTypesRequiringUserActionForPlayback = []
-                  let view = WKWebView(frame: .zero, configuration: config)
-                  if #available(iOS 16.4, *) { view.isInspectable = true }
-                  view.load(URLRequest(url: URL(string: "app://game/index.html")!))
-                  return view
-              }
-              func updateUIView(_ view: WKWebView, context: Context) {}
-          }
-
-          @main struct LegendsApp: App {
-              var body: some Scene {
-                  WindowGroup { Game().ignoresSafeArea().background(Color.black).statusBarHidden() }
-              }
-          }
-          SWIFT
-          cat > Info.plist <<'PLIST'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict>
-            <key>CFBundleIdentifier</key><string>com.raiacg.ygolegends</string>
-            <key>CFBundleName</key><string>YGO Legends</string>
-            <key>CFBundleExecutable</key><string>Legends</string>
-            <key>CFBundlePackageType</key><string>APPL</string>
-            <key>CFBundleShortVersionString</key><string>0.1</string>
-            <key>CFBundleVersion</key><string>1</string>
-            <key>MinimumOSVersion</key><string>16.0</string>
-            <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
-            <key>UILaunchScreen</key><dict/>
-            <key>UISupportedInterfaceOrientations</key><array>
-              <string>UIInterfaceOrientationPortrait</string>
-              <string>UIInterfaceOrientationLandscapeLeft</string>
-              <string>UIInterfaceOrientationLandscapeRight</string>
-            </array>
-          </dict></plist>
-          PLIST
       - name: Compile and package (unsigned)
         run: |
-          APP=Payload/Legends.app
-          mkdir -p $APP
-          xcrun -sdk iphoneos swiftc -parse-as-library -target arm64-apple-ios16.0 App.swift -o $APP/Legends
-          cp Info.plist $APP/
-          cp -R web $APP/web
+          tools/ios/build_app.sh iphoneos web Payload/Legends.app
           zip -qr YGO-Legends.ipa Payload
       - uses: actions/upload-artifact@v4
         with: { name: YGO-Legends-ipa, path: YGO-Legends.ipa }
+  simulator:
+    needs: web
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "tools/ios\nandroid/res/drawable" }
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: web }
+      - run: tools/ios/build_app.sh iphonesimulator web Legends.app -D PROBE
+      - run: tools/ios/run_simulator.sh Legends.app screens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: simulator-screens, path: screens }
+  publish:
+    needs: [ipa, simulator]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: YGO-Legends-ipa }
       - name: Publish for download
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "ios-${{ github.run_number }}" YGO-Legends.ipa --repo "$GITHUB_REPOSITORY" --title "iOS test build ${{ github.run_number }}" --prerelease
+        run: gh release create "ios-${{ github.run_number }}" YGO-Legends.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "iOS test build ${{ github.run_number }}" --prerelease

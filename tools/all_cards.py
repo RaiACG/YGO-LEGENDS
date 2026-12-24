@@ -90,6 +90,7 @@ def _card(row):
     """One content card from a datas+texts row."""
     (
         code,
+        alias,
         setcode,
         card_type,
         atk,
@@ -105,7 +106,7 @@ def _card(row):
     setcodes = [setcode >> shift & 0xFFFF for shift in (0, 16, 32, 48)]
     data = dict(
         code=code,
-        alias=0,
+        alias=alias,
         setcodes=[s for s in setcodes if s],
         type=card_type,
         level=level & 0xFF,
@@ -139,12 +140,15 @@ def write(pool, known_tokens):
     """Writes the cards that are neither in `pool` (content cards) nor in `known_tokens`; returns how many."""
     ids = {c["id"] for c in pool} | {c["id"] for c in known_tokens}
     names = {c["name"] for c in pool}
-    strings = ",".join(f"str{i}" for i in range(1, 17))
+    strings = ",".join(f"t.str{i}" for i in range(1, 17))
     cards, tokens = [], []
     with sqlite3.connect(DATABASE) as db:
         rows = db.execute(
-            f"SELECT id,setcode,type,atk,def,level,race,attribute,name,desc,{strings} FROM datas JOIN texts USING(id) "
-            "WHERE ot & ? AND alias = 0 AND type & ? = 0 ORDER BY name",
+            "SELECT d.id,d.alias,setcode,type,atk,def,level,race,attribute,t.name,t.desc,"
+            f"{strings} FROM datas d JOIN texts t USING(id) LEFT JOIN texts base ON base.id = d.alias "
+            # An alias with the same name is an alternate artwork; another name is a card of its own (Magellanica
+            # is treated as Umi).
+            "WHERE ot & ? AND type & ? = 0 AND (d.alias = 0 OR t.name <> base.name) ORDER BY t.name",
             (OCG_AND_TCG, UNSUPPORTED),
         )
         for row in rows:

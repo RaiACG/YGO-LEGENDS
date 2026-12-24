@@ -7,6 +7,7 @@ import { fusionHint, pureChaosMarkup } from "./relic-inspect.js";
 import { cardMatchesQuery, localCardText, foldSearch } from "../core/i18n.js";
 // Randomized cards (Random Pack) are not real cards: the Card Picker never offers them (Discord, 2026-11-17).
 import { isRandomId } from "../collector/collector-rules.js";
+import { isPoolCard } from "../cards/all-cards.js";
 // 50K survey, Dec 10: the deck editor's filters, and the chosen card's text under the list.
 import { searches, searchButton, matchesSearch } from "../cards/card-search.js";
 
@@ -125,6 +126,7 @@ export function cardPickResults(content, { cardButton }) {
     (card) =>
       card.id !== ANCIENT_TREASURE &&
       !isRandomId(card.id) &&
+      isPoolCard(card) &&
       (cardPick.type === "all" || typeOf(card) === cardPick.type) &&
       (!words.length || cardMatchesQuery(card, cardPick.q)) &&
       (!searches["card-pick"] || matchesSearch(card, "card-pick")),
