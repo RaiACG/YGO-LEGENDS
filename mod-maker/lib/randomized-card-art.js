@@ -4,83 +4,78 @@
 // and icon come with it), the name card's name is written over the donor's, the art card's illustration goes in
 // the art box, another card of the rolled Attribute lends its orb, and the donor's star is repeated for the Level.
 // Positions are fractions of the card, so 288x420 game scans and 610x889 full scans both work.
+// Used by random-cards.js, localized-cards.js and the Mod Maker (mod-maker/card-art.js, which also keeps a copy in
+// mod-maker/lib/).
+// Layout boxes as fractions of the card: [x0, y0, x1, y1] unless noted.
 const ART = [0.1148, 0.1822, 0.8803, 0.707]; // reaches the bottom border on every scan (some art boxes sit lower)
-const NAME = [0.062, 0.043, 0.828, 0.1068]; // printed name
+const NAME = [0.062, 0.043, 0.828, 0.1068];
 const ORB = [0.8915, 0.0745, 0.0445]; // centre x, centre y, radius (fraction of width)
 const STAR = [0.8715, 0.142, 0.0285]; // rightmost star: centre x, centre y, radius (fraction of width)
-// Distance between two stars (fraction of the card width); stars run right to left from STAR.
 const STAR_STEP = 0.0656;
-const STAR_ROW = [0.07, 0.118, 0.93, 0.168]; // the row of Level stars, cleared before the stars are redrawn
+const STAR_ROW = [0.07, 0.118, 0.93, 0.168];
 const TEXT = [0.072, 0.752, 0.928, 0.905]; // monster text area, above the ATK/DEF line
-const TEXT_ST = [0.072, 0.752, 0.928, 0.94]; // Spell/Trap text area: no ATK/DEF line, so it reaches lower
-const STATS = [0.42, 0.911, 0.924, 0.942]; // the ATK/DEF line
+const TEXT_ST = [0.072, 0.752, 0.928, 0.94];
+const STATS = [0.42, 0.911, 0.924, 0.942];
 
 // Which real card lends each part. Stable choices (first match in the pool) so a card always looks the same.
-// Picks the donor cards. card.data.type is EDOPro's type bit field: 0x1 monster, 0x2 spell, 0x20 effect, 0x40 Fusion, 0x80 Ritual. Returns ids {frame, art, orb, keepStars}; keepStars is true when the frame card's Level already matches.
-// EDOPro type bits (card.data.type) used to pick donor cards.
-const TYPE_MONSTER = 0x1;
-const TYPE_SPELL = 0x2;
-const TYPE_EFFECT = 0x20;
-const TYPE_FUSION = 0x40;
-const TYPE_RITUAL = 0x80;
-const TYPE_SPIRIT = 0x200;
-const TYPE_TOKEN = 0x4000;
-const TYPE_TOON = 0x400000;
-// Ids from here up are not original cards (the game's own randomizer also treats only ids below this as real cards).
-const FIRST_NON_ORIGINAL_ID = 100000000;
+// Returns {frame, art, orb, keepStars}: the donor card ids for the frame and the Attribute orb, the art card id, and
+// whether the donor's stars already show the right Level. `pool` = the real cards (ids below 100,000,000).
+// Ids from here up are made-up cards (randomized, mod or token ids), never a real scan.
+const FIRST_MADE_UP_ID = 100000000;
+// The effect text shrinks by this factor per try until it fits its box.
+const TEXT_SHRINK = 0.94;
 export function donorsFor(card, pool) {
-  const randomized = card.randomized,
+  const rolled = card.randomized,
     cardType = card.data.type;
-  // isMonster: a monster card; frameOf: the frame a monster is printed with.
-  const isMonster = (candidate) =>
-    candidate.data && candidate.data.type & TYPE_MONSTER;
+  const isMonster = (candidate) => candidate.data && candidate.data.type & 1;
   const frameOf = (candidate) =>
-    candidate.data.type & TYPE_FUSION
+    candidate.data.type & 0x40
       ? "fusion"
-      : candidate.data.type & TYPE_RITUAL
+      : candidate.data.type & 0x80
         ? "ritual"
-        : candidate.data.type & TYPE_EFFECT
+        : candidate.data.type & 0x20
           ? "effect"
           : "normal";
   let frame;
-  if (cardType & TYPE_MONSTER) {
-    const wantedFrame =
-      randomized.frame === "normal"
+  if (cardType & 1) {
+    const want =
+      rolled.frame === "normal"
         ? "normal"
-        : randomized.frame === "fusion"
+        : rolled.frame === "fusion"
           ? "fusion"
-          : randomized.frame === "ritual"
+          : rolled.frame === "ritual"
             ? "ritual"
             : "effect";
     // Best: a card of the same frame, Level and Attribute, so its stars and orb are already right.
-    // Skip frames that look different (Spirit, Token and Toon types) and cards that are not original cards.
-    const fits = (candidate) =>
+    // Donor frames skip Token, Spirit and Toon monsters so the frame is a plain one.
+    const isFrameDonor = (candidate) =>
       isMonster(candidate) &&
-      frameOf(candidate) === wantedFrame &&
-      !(candidate.data.type & (TYPE_TOKEN | TYPE_SPIRIT | TYPE_TOON)) &&
-      candidate.id < FIRST_NON_ORIGINAL_ID;
+      frameOf(candidate) === want &&
+      !(candidate.data.type & (0x4000 | 0x200 | 0x400000)) &&
+      candidate.id < FIRST_MADE_UP_ID;
     frame =
       pool.find(
         (candidate) =>
-          fits(candidate) &&
+          isFrameDonor(candidate) &&
           candidate.level === card.level &&
           candidate.attribute === card.attribute,
       ) ||
       pool.find(
-        (candidate) => fits(candidate) && candidate.level === card.level,
+        (candidate) =>
+          isFrameDonor(candidate) && candidate.level === card.level,
       ) ||
-      pool.find((candidate) => fits(candidate) && candidate.level >= 1);
+      pool.find((candidate) => isFrameDonor(candidate) && candidate.level >= 1);
   } else {
-    const kind = cardType & TYPE_SPELL ? "Spell Card" : "Trap Card";
+    const kind = cardType & 2 ? "Spell Card" : "Trap Card";
     frame = pool.find(
       (candidate) =>
         candidate.type === kind &&
-        candidate.race === randomized.sub &&
-        candidate.id < FIRST_NON_ORIGINAL_ID,
+        candidate.race === rolled.sub &&
+        candidate.id < FIRST_MADE_UP_ID,
     );
   }
   const orb =
-    cardType & TYPE_MONSTER && frame.attribute !== card.attribute
+    cardType & 1 && frame.attribute !== card.attribute
       ? pool.find(
           (candidate) =>
             isMonster(candidate) && candidate.attribute === card.attribute,
@@ -88,17 +83,17 @@ export function donorsFor(card, pool) {
       : null;
   return {
     frame: frame.id,
-    art: randomized.art_from,
+    art: rolled.art_from,
     orb: orb?.id,
-    keepStars: cardType & TYPE_MONSTER && frame.level === card.level,
+    keepStars: cardType & 1 && frame.level === card.level,
   };
 }
 
-// Median colour of a rectangle (every 4th pixel sampled), used to paint over printed text with the box's own colour.
+// Median colour of a region (sampled every 4th pixel), used to paint over printed text with the box colour.
 function median(ctx, x, y, w, h) {
   const pixels = ctx.getImageData(x, y, w, h).data,
     channels = [[], [], []];
-  // 16 bytes = 4 RGBA pixels: every 4th pixel's red, green and blue.
+  // 16 bytes = 4 RGBA pixels, so every 4th pixel is sampled.
   for (let i = 0; i < pixels.length; i += 16)
     for (let channel = 0; channel < 3; channel++)
       channels[channel].push(pixels[i + channel]);
@@ -106,13 +101,19 @@ function median(ctx, x, y, w, h) {
     (values) => values.sort((a, b) => a - b)[values.length >> 1],
   );
 }
-// Wipes a box (printed name, text, stats or star row) with its median colour so new text can be drawn on it.
+// Paints a region with its own median colour, erasing what is printed there.
 function fill(ctx, W, H, [x0, y0, x1, y1]) {
-  const [r, g, b] = median(ctx, x0 * W, y0 * H, (x1 - x0) * W, (y1 - y0) * H);
-  ctx.fillStyle = `rgb(${r},${g},${b})`;
+  const [red, green, blue] = median(
+    ctx,
+    x0 * W,
+    y0 * H,
+    (x1 - x0) * W,
+    (y1 - y0) * H,
+  );
+  ctx.fillStyle = `rgb(${red},${green},${blue})`;
   ctx.fillRect(x0 * W, y0 * H, (x1 - x0) * W, (y1 - y0) * H);
 }
-// Draws text at (x, y), squeezed horizontally if wider than maxWidth.
+// Draws one line, squeezed horizontally when wider than maxWidth.
 function fitText(ctx, text, x, y, maxWidth) {
   const textWidth = ctx.measureText(text).width;
   ctx.save();
@@ -124,7 +125,7 @@ function fitText(ctx, text, x, y, maxWidth) {
 // Japanese and Chinese wrap between any two characters, except before closing marks (as localized-card-art.js does).
 const NO_START =
   "、。，．・：；？！ー）」』】〕〉》”’ぁぃぅぇぉっゃゅょァィゥェォッャュョ";
-// Splits text into lines that fit `width` on the canvas: between words, or between any characters when charWrap.
+// Splits text into lines no wider than `width`; charWrap breaks between any two characters (Japanese, Chinese).
 function wrap(ctx, text, width, charWrap = false) {
   const lines = [];
   for (const paragraph of text.split("\n")) {
@@ -145,6 +146,7 @@ function wrap(ctx, text, width, charWrap = false) {
   return lines;
 }
 // The card fonts have Latin glyphs only (2026-11-29: randomized cards in the player's language).
+// Language -> system font stack for languages whose card fonts have no glyphs.
 const CJK_FONT = {
   ja: '"Noto Sans CJK JP","Noto Sans JP","Hiragino Sans","Yu Gothic","Meiryo",sans-serif',
   zh: '"Noto Sans CJK SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif',
@@ -177,7 +179,7 @@ const CARD_FACES = {
     nameScale: 1.2,
   },
 };
-// A CSS font list with the card face first, when there is one.
+// A font stack with the card face first and the caller's fonts as fallback.
 const stack = (face, base) => (face ? `${face},${base}` : base);
 // True once a face of that family has loaded (document.fonts.check() also says true for an unknown family).
 export const faceLoaded = (family) =>
@@ -203,9 +205,8 @@ const FACE_SPECS = {
     '600 20px "YGO KO Type"',
   ],
 };
-// Language group -> promise of its font loading, so each group is loaded once.
 const facesLoaded = new Map();
-// Resolves when the card fonts for `lang` are loaded; await before drawRandomizedCard.
+// Promise that the fonts for `lang` are loaded (once per language; Arabic and CJK need none of the card faces).
 export function cardFacesReady(lang = "en") {
   const key = FACE_SPECS[lang]
     ? lang
@@ -257,8 +258,8 @@ export function drawRandomizedCard(
   const flavorFont = stack(faces.flavor, baseText);
   const nameScale =
     faces.nameScale && faceLoaded(faces.name) ? faces.nameScale : 1;
-  const randomized = card.randomized,
-    isMonster = card.data.type & TYPE_MONSTER;
+  const rolled = card.randomized,
+    isMonster = card.data.type & 1;
   ctx.drawImage(frame, 0, 0, W, H);
 
   // Name: paint over the donor's name with the box colour, then write the new one (squeezed if long).
@@ -415,10 +416,8 @@ export function drawRandomizedCard(
     ctx.font = `600 ${Math.round(H * 0.0215)}px ${typeFont}`;
     ctx.fillText(
       cjk
-        ? randomized.type_line
-            .replace(/^\[(.*)\]$/, "【$1】")
-            .replace(/\//g, "／")
-        : randomized.type_line,
+        ? rolled.type_line.replace(/^\[(.*)\]$/, "【$1】").replace(/\//g, "／")
+        : rolled.type_line,
       box[0] * W + W * 0.006,
       top + H * 0.019,
     );
@@ -426,9 +425,9 @@ export function drawRandomizedCard(
   }
   const width = (box[2] - box[0]) * W - W * 0.014,
     room = box[3] * H - top - H * 0.004;
-  for (let size = H * 0.0215; size > H * 0.008; size *= 0.94) {
+  for (let size = H * 0.0215; size > H * 0.008; size *= TEXT_SHRINK) {
     ctx.font =
-      randomized.flavor && !cjk
+      rolled.flavor && !cjk
         ? `italic 500 ${size}px ${flavorFont}`
         : `500 ${size}px ${textFont}`;
     const lines = wrap(ctx, card.desc, width, charWrap),
@@ -457,16 +456,16 @@ export function drawRandomizedCard(
   }
   // A small marker so nobody mistakes a randomized "Dark Magician" for the real card.
   if (!plain) {
-    const markX = ART[2] * W - W * 0.05,
-      markY = ART[1] * H + W * 0.05,
-      markRadius = W * 0.032;
+    const markerX = ART[2] * W - W * 0.05,
+      markerY = ART[1] * H + W * 0.05,
+      markerRadius = W * 0.032;
     ctx.beginPath();
-    ctx.arc(markX, markY, markRadius, 0, Math.PI * 2);
+    ctx.arc(markerX, markerY, markerRadius, 0, Math.PI * 2);
     const gradient = ctx.createLinearGradient(
-      markX - markRadius,
-      markY - markRadius,
-      markX + markRadius,
-      markY + markRadius,
+      markerX - markerRadius,
+      markerY - markerRadius,
+      markerX + markerRadius,
+      markerY + markerRadius,
     );
     ["#ff5a7a", "#ffd25a", "#5affb4", "#5ab4ff", "#c45aff"].forEach((c, i) =>
       gradient.addColorStop(i / 4, c),
@@ -477,16 +476,17 @@ export function drawRandomizedCard(
     ctx.strokeStyle = "#1b1020";
     ctx.stroke();
     ctx.fillStyle = "#1b1020";
-    ctx.font = `700 ${Math.round(markRadius * 1.35)}px "${fonts.name}"`;
+    ctx.font = `700 ${Math.round(markerRadius * 1.35)}px "${fonts.name}"`;
     ctx.textAlign = "center";
-    ctx.fillText("?", markX, markY + markRadius * 0.48);
+    ctx.fillText("?", markerX, markerY + markerRadius * 0.48);
     ctx.textAlign = "left";
     rainbowFrame(ctx, W, H);
   }
   return canvas;
 }
 
-// Colours of the thin frame round the whole card (first and last equal so the conic gradient closes).
+// One thin rainbow frame round the whole card (user, 2026-11-15), so a randomized card is recognisable at a glance in
+// the hand, on the field and in every list. It runs once round the edge, over the scan's own outer border.
 const RAINBOW = [
   "#ff4d6d",
   "#ff9f43",
@@ -497,9 +497,7 @@ const RAINBOW = [
   "#e04dff",
   "#ff4d6d",
 ];
-// One thin rainbow frame round the whole card (user, 2026-11-15), so a randomized card is recognisable at a glance in
-// the hand, on the field and in every list. It runs once round the edge, over the scan's own outer border.
-// Strokes the rainbow border on a canvas context of size W x H.
+// Draws the outer rainbow border on a canvas context (called at the end of drawRandomizedCard).
 export function rainbowFrame(ctx, W, H) {
   // About 3% of the card's width: still a narrow frame, but it reads at shop and hand sizes (1.8% was too faint).
   const width = Math.max(3, Math.round(W * 0.03));

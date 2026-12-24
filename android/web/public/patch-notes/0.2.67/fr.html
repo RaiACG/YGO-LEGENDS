@@ -1,0 +1,333 @@
+<style>@font-face{font-family:Bebas;src:url('assets/fonts/BebasNeue-Regular.ttf')}
+.patch-notes-sheet.pn0_2_67,.patch-notes-sheet.pn0_2_67 *{box-sizing:border-box}
+.patch-notes-sheet.pn0_2_67{width:1400px;margin-bottom:40px;color:#eef3f0;font-family:Arial,sans-serif;background:linear-gradient(#061419d9,#061419f2 300px,#061419),url('assets/character-select-background.png') top/cover;padding:44px 48px 48px}
+.patch-notes-sheet.pn0_2_67 h1{font:400 104px/0.95 Bebas;margin:0;letter-spacing:2px;color:#f3d78e}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-kick{font:400 34px Bebas;letter-spacing:5px;color:#8fd8d2}
+.patch-notes-sheet.pn0_2_67 h2{font:400 38px Bebas;letter-spacing:3px;color:#f3d78e;margin:0 0 14px;border-bottom:2px solid #b5824a;padding-bottom:4px}
+.patch-notes-sheet.pn0_2_67 section{margin-top:30px}
+.patch-notes-sheet.pn0_2_67 b{color:#ffe7a8;font-weight:700}
+.patch-notes-sheet.pn0_2_67 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.patch-notes-sheet.pn0_2_67 li{display:flex;align-items:flex-start;gap:12px;font-size:18px;line-height:1.3}
+.patch-notes-sheet.pn0_2_67 li>span:first-child{font-size:22px;width:30px;text-align:center;flex:none}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-big{position:relative;background:#10232d;border:1px solid #b5824a;border-radius:12px;padding:20px 22px;overflow:hidden}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-big .pn0_2_67-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.14}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-big>*{position:relative}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-big h3{font:400 50px Bebas;letter-spacing:2px;margin:0;color:#fff}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-big em{font:400 22px Bebas;letter-spacing:2px;color:#8fd8d2;font-style:normal}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-big p.pn0_2_67-lead{font-size:20px;margin:4px 0 0;line-height:1.3}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-small li{font-size:17px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-ways{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-way{display:flex;gap:14px;align-items:flex-start;background:#0b1a22cc;border:1px solid #b5824a77;border-radius:10px;padding:12px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-way img,.patch-notes-sheet.pn0_2_67 .pn0_2_67-way .pn0_2_67-art{width:110px;height:110px;object-fit:cover;border-radius:8px;border:2px solid #b5824a;flex:none}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-way .pn0_2_67-art{background-size:136% auto;background-position:50% 27%;background-repeat:no-repeat;background-color:#0b1a22}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-way .pn0_2_67-sprite{object-fit:contain;background:radial-gradient(#2a3f4c,#0b1a22)}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-way p{margin:0;font-size:16px;line-height:1.32}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-way p b:first-child{font-size:21px;display:block;margin-bottom:4px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-way p i{color:#8fd8d2;font-style:normal}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-relics .pn0_2_67-way p{font-size:15px;line-height:1.3}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-packs .pn0_2_67-way p{font-size:16.5px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-marks{display:inline-flex;gap:8px;vertical-align:middle;margin:0 4px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 Arial,sans-serif;background:#07171acc;border:2px solid #9fb4ba;color:#9fb4ba}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-mark.pn0_2_67-yes{background:#3a2a07ee;border-color:#ffd76a;color:#ffd76a;box-shadow:0 0 12px #ffd76a88}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-mark.pn0_2_67-no{background:#3a0b0bee;border-color:#ff6b6b;color:#ff8a8a}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-gear{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#0d2028;border:2px solid #ffe3af;vertical-align:middle;margin:0 4px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-chip{display:inline-block;font:700 15px/1 Arial,sans-serif;padding:4px 8px;border-radius:12px;background:#2a1406;border:1px solid #ffb24a;color:#ffd38a;vertical-align:middle}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-fixhi{background:#2a1416;border-color:#d0675e}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-bal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:12px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-bal h4{font:400 26px Bebas;letter-spacing:2px;margin:0 0 8px;color:#8fd8d2}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-bal ul{gap:6px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-bal li{font-size:17px;gap:8px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-bal li>span:first-child{font-size:16px;width:auto;color:#8fd8d2}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-trade{display:inline-block;font:700 16px/1 Arial,sans-serif;padding:7px 12px;border-radius:6px;background:linear-gradient(#ffd86e,#f0a23a);border:1px solid #fff0b8;color:#2a1600;box-shadow:0 0 10px #ffb84a66;vertical-align:middle}
+.patch-notes-sheet.pn0_2_67 h1,.patch-notes-sheet.pn0_2_67 h2{color:#bcdff6}
+.patch-notes-sheet.pn0_2_67 h2{border-bottom-color:#bcdff633}
+.patch-notes-sheet.pn0_2_67 b{color:#fff}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-gold{color:#efca79}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-big,.patch-notes-sheet.pn0_2_67 .pn0_2_67-way,.patch-notes-sheet.pn0_2_67 .pn0_2_67-way img,.patch-notes-sheet.pn0_2_67 .pn0_2_67-way .pn0_2_67-art{border-color:transparent}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-big{background:#0a1e27b3}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-bul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-bul li{display:block;background:#ffffff0d;border-radius:10px;padding:9px 13px;font-size:16.5px;line-height:1.35}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-two{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:10px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-two .pn0_2_67-bul{margin:0}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-url{font:400 30px Bebas;letter-spacing:1.5px;color:#bcdff6;margin-top:14px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-lead{font-size:17px;color:#dfe9ec;margin:8px 0 0;line-height:1.35}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-tiles div{background:#ffffff0d;border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.35;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-tiles div b:first-child{display:block;font:400 26px/1.05 Bebas;letter-spacing:1.3px;color:#bcdff6;margin-bottom:5px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-duel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-duel div{display:flex;gap:12px;align-items:flex-start;background:#ffffff0d;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.33;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-duel img{width:78px;height:78px;object-fit:cover;object-position:50% 15%;border-radius:10px;flex:none;background:#0b1a22}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-duel b.pn0_2_67-n{display:block;font:400 24px/1.05 Bebas;letter-spacing:1.2px;color:#bcdff6;margin-bottom:3px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-rel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-rel div{display:flex;gap:12px;align-items:center;background:#ffffff0d;border-radius:12px;padding:10px 13px;font-size:15.5px;line-height:1.35;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-rel img{width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 4px 8px #000c);flex:none}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-rel b.pn0_2_67-n{display:block;font:400 25px/1.05 Bebas;letter-spacing:1.2px;color:#bcdff6;margin-bottom:3px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-rel .pn0_2_67-wide{grid-column:1/-1}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-art{display:grid;grid-template-columns:repeat(11,1fr);gap:8px;margin-top:12px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-art img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 6px 10px #000c)}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-mm{background:#0b2419c7!important;box-shadow:inset 0 0 0 1px #6fe3a033}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-mm em{color:#7ee8a8}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-mm h3{color:#c9f7dc}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-mm b{color:#a8f0c6}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-mm .pn0_2_67-bul li{background:#6fe3a014;color:#e4f7ec}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-mm .pn0_2_67-url{color:#7ee8a8}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-opp{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin-top:12px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-opp div{position:relative;padding:0!important;overflow:hidden;aspect-ratio:1}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-opp div img{width:100%;height:100%;margin:0!important;border-radius:10px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-opp div span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;background:linear-gradient(#0000,#000d 55%);border-radius:0 0 10px 10px;line-height:1}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-opp div span b{display:block;font:400 15px/1.05 Bebas;letter-spacing:.8px;color:#fff}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-opp div span i{font:400 12.5px Bebas;letter-spacing:.8px;color:#bcdff6;font-style:normal}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-opp div{background:#ffffff0d;border-radius:12px;padding:9px 11px;font-size:14px;line-height:1.3;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-opp i.pn0_2_67-ph{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:10px;background:#0b1a22;margin-bottom:8px;font:400 72px Bebas;color:#bcdff644;font-style:normal}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-opp img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:10px;background:#0b1a22;margin-bottom:8px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-opp b.pn0_2_67-n{display:block;font:400 22px/1.05 Bebas;letter-spacing:1.2px;color:#bcdff6}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-opp .pn0_2_67-t{display:inline-block;font:400 17px Bebas;letter-spacing:1.2px;color:#06121a;background:#bcdff6;border-radius:6px;padding:1px 7px;margin:3px 0 6px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-art{grid-template-columns:repeat(12,1fr)}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-ex{margin-top:8px;font-size:14.5px;color:#cfdde3;background:#00000033;border-radius:8px;padding:8px 11px;line-height:1.45}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-look{margin-top:10px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-side{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:center;margin:0}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-side .pn0_2_67-bul{margin:0}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-look img{width:100%;border-radius:10px;border:2px solid #bcdff6;box-shadow:0 10px 28px #000a}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-look p{font-size:16px;line-height:1.55;margin:0;color:#e6eff3}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-opph{margin-top:16px}
+.patch-notes-sheet.pn0_2_67 section{margin-top:18px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-big{padding:14px 20px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-big h3{font-size:42px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-tiles{margin-top:8px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-bul{gap:6px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-bul li{padding:7px 12px;font-size:16px}
+.patch-notes-sheet.pn0_2_67 h1{font-size:88px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-strip img{width:100%;display:block;margin-top:10px;border:0;box-shadow:none}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-ex{margin:8px 0 0}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-hero{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:center;margin-top:10px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-hero .pn0_2_67-shot{width:100%;border-radius:10px;border:2px solid #bcdff6;box-shadow:0 10px 28px #000a}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-hero .pn0_2_67-tiles{margin-top:0}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-three-t{grid-template-columns:repeat(3,1fr)}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-withimg{display:grid;gap:16px;align-items:center;margin-top:10px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-withimg .pn0_2_67-tiles{margin-top:0}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-wi-tall{grid-template-columns:minmax(0,1fr) 230px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-wi-wide{grid-template-columns:minmax(0,1fr) 440px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-withimg .pn0_2_67-shot{width:100%;border-radius:10px;border:2px solid #bcdff6;box-shadow:0 10px 28px #000a}
+.patch-notes-sheet.pn0_2_67 section.pn0_2_67-big.pn0_2_67-sb{background:linear-gradient(100deg,#1c0507f5 0%,#2a080ce6 45%,#4a0d14b8 100%),url('assets/menu/83241722.jpg') center 40%/cover!important;border-color:transparent;box-shadow:inset 0 0 0 1px #ff3b4f40}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-sb em{color:#ff9d9d}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-sb h3{color:#ffe6e6!important;text-shadow:0 0 18px #ff3b4f}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-sb b{color:#ffe6e6}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-sb .pn0_2_67-tiles div{background:#14050799}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-sb .pn0_2_67-tiles div b:first-child{color:#ffe6e6}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-mm .pn0_2_67-tiles div{background:#6fe3a014}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-mm .pn0_2_67-tiles div b:first-child{color:#a8f0c6}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-cols3{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-cols3 .pn0_2_67-small li{font-size:16px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-two-t{grid-template-columns:1fr 1fr}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-ways.pn0_2_67-three{grid-template-columns:repeat(3,1fr)}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-way .pn0_2_67-cut{object-fit:contain;background:radial-gradient(#24414f,#0b1a22)}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-shadow b:first-child{color:#e9b3ff}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-green b{color:#a8f0c6}
+.patch-notes-sheet.pn0_2_67 li.pn0_2_67-green{background:#6fe3a014;border-radius:8px;padding:4px 6px;color:#e4f7ec}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-namelist{margin-top:14px;font-size:16.5px;line-height:1.45;background:#ffffff0d;border-radius:10px;padding:10px 14px}
+@font-face{font-family:BebasX;src:url('assets/fonts/BebasNeue-Regular.ttf')}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r{margin-top:44px;padding-top:30px;border-top:2px solid #bcdff633}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r h1{font:400 104px/0.95 Bebas;margin:0;letter-spacing:2px;color:#f3d78e}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-kick{font:400 34px Bebas;letter-spacing:5px;color:#8fd8d2}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r h2{font:400 38px Bebas;letter-spacing:3px;color:#f3d78e;margin:0 0 14px;border-bottom:2px solid #b5824a;padding-bottom:4px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r section{margin-top:30px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r b{color:#ffe7a8;font-weight:700}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r li{display:flex;align-items:flex-start;gap:12px;font-size:18px;line-height:1.3}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r li>span:first-child{font-size:22px;width:30px;text-align:center;flex:none}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-big{position:relative;background:#10232d;border:1px solid #b5824a;border-radius:12px;padding:20px 22px;overflow:hidden}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-big .pn0_2_67-pn0_2_67r-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.14}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-big>*{position:relative}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-big h3{font:400 50px Bebas;letter-spacing:2px;margin:0;color:#fff}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-big em{font:400 22px Bebas;letter-spacing:2px;color:#8fd8d2;font-style:normal}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-big p.pn0_2_67-pn0_2_67r-lead{font-size:20px;margin:4px 0 0;line-height:1.3}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-small li{font-size:17px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-ways{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-way{display:flex;gap:14px;align-items:flex-start;background:#0b1a22cc;border:1px solid #b5824a77;border-radius:10px;padding:12px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-way img,.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-way .pn0_2_67-pn0_2_67r-art{width:110px;height:110px;object-fit:cover;border-radius:8px;border:2px solid #b5824a;flex:none}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-way .pn0_2_67-pn0_2_67r-art{background-size:136% auto;background-position:50% 27%;background-repeat:no-repeat;background-color:#0b1a22}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-way .pn0_2_67-pn0_2_67r-sprite{object-fit:contain;background:radial-gradient(#2a3f4c,#0b1a22)}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-way p{margin:0;font-size:16px;line-height:1.32}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-way p b:first-child{font-size:21px;display:block;margin-bottom:4px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-way p i{color:#8fd8d2;font-style:normal}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-relics .pn0_2_67-pn0_2_67r-way p{font-size:15px;line-height:1.3}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-packs .pn0_2_67-pn0_2_67r-way p{font-size:16.5px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-marks{display:inline-flex;gap:8px;vertical-align:middle;margin:0 4px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 Arial,sans-serif;background:#07171acc;border:2px solid #9fb4ba;color:#9fb4ba}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-mark.pn0_2_67-pn0_2_67r-yes{background:#3a2a07ee;border-color:#ffd76a;color:#ffd76a;box-shadow:0 0 12px #ffd76a88}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-mark.pn0_2_67-pn0_2_67r-no{background:#3a0b0bee;border-color:#ff6b6b;color:#ff8a8a}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-gear{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#0d2028;border:2px solid #ffe3af;vertical-align:middle;margin:0 4px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-chip{display:inline-block;font:700 15px/1 Arial,sans-serif;padding:4px 8px;border-radius:12px;background:#2a1406;border:1px solid #ffb24a;color:#ffd38a;vertical-align:middle}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-fixhi{background:#2a1416;border-color:#d0675e}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-bal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:12px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-bal h4{font:400 26px Bebas;letter-spacing:2px;margin:0 0 8px;color:#8fd8d2}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-bal ul{gap:6px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-bal li{font-size:17px;gap:8px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-bal li>span:first-child{font-size:16px;width:auto;color:#8fd8d2}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-trade{display:inline-block;font:700 16px/1 Arial,sans-serif;padding:7px 12px;border-radius:6px;background:linear-gradient(#ffd86e,#f0a23a);border:1px solid #fff0b8;color:#2a1600;box-shadow:0 0 10px #ffb84a66;vertical-align:middle}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r h1,.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r h2{color:#bcdff6}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r h2{border-bottom-color:#bcdff633}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r b{color:#fff}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-gold{color:#efca79}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-big,.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-way,.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-way img,.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-way .pn0_2_67-pn0_2_67r-art{border-color:transparent}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-big{background:#0a1e27b3}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-bul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-bul li{display:block;background:#ffffff0d;border-radius:10px;padding:9px 13px;font-size:16.5px;line-height:1.35}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-two{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:10px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-two .pn0_2_67-pn0_2_67r-bul{margin:0}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-url{font:400 30px Bebas;letter-spacing:1.5px;color:#bcdff6;margin-top:14px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-lead{font-size:17px;color:#dfe9ec;margin:8px 0 0;line-height:1.35}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-tiles div{background:#ffffff0d;border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.35;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-tiles div b:first-child{display:block;font:400 26px/1.05 Bebas;letter-spacing:1.3px;color:#bcdff6;margin-bottom:5px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-duel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-duel div{display:flex;gap:12px;align-items:flex-start;background:#ffffff0d;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.33;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-duel img{width:78px;height:78px;object-fit:cover;object-position:50% 15%;border-radius:10px;flex:none;background:#0b1a22}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-duel b.pn0_2_67-pn0_2_67r-n{display:block;font:400 24px/1.05 Bebas;letter-spacing:1.2px;color:#bcdff6;margin-bottom:3px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-rel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-rel div{display:flex;gap:12px;align-items:center;background:#ffffff0d;border-radius:12px;padding:10px 13px;font-size:15.5px;line-height:1.35;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-rel img{width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 4px 8px #000c);flex:none}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-rel b.pn0_2_67-pn0_2_67r-n{display:block;font:400 25px/1.05 Bebas;letter-spacing:1.2px;color:#bcdff6;margin-bottom:3px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-rel .pn0_2_67-pn0_2_67r-wide{grid-column:1/-1}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-art{display:grid;grid-template-columns:repeat(11,1fr);gap:8px;margin-top:12px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-art img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 6px 10px #000c)}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-mm{background:#0b2419c7!important;box-shadow:inset 0 0 0 1px #6fe3a033}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-mm em{color:#7ee8a8}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-mm h3{color:#c9f7dc}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-mm b{color:#a8f0c6}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-mm .pn0_2_67-pn0_2_67r-bul li{background:#6fe3a014;color:#e4f7ec}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-mm .pn0_2_67-pn0_2_67r-url{color:#7ee8a8}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-opp{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin-top:12px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-opp div{position:relative;padding:0!important;overflow:hidden;aspect-ratio:1}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-opp div img{width:100%;height:100%;margin:0!important;border-radius:10px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-opp div span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;background:linear-gradient(#0000,#000d 55%);border-radius:0 0 10px 10px;line-height:1}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-opp div span b{display:block;font:400 15px/1.05 Bebas;letter-spacing:.8px;color:#fff}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-opp div span i{font:400 12.5px Bebas;letter-spacing:.8px;color:#bcdff6;font-style:normal}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-opp div{background:#ffffff0d;border-radius:12px;padding:9px 11px;font-size:14px;line-height:1.3;color:#dfe9ec}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-opp i.pn0_2_67-pn0_2_67r-ph{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:10px;background:#0b1a22;margin-bottom:8px;font:400 72px Bebas;color:#bcdff644;font-style:normal}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-opp img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:10px;background:#0b1a22;margin-bottom:8px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-opp b.pn0_2_67-pn0_2_67r-n{display:block;font:400 22px/1.05 Bebas;letter-spacing:1.2px;color:#bcdff6}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-opp .pn0_2_67-pn0_2_67r-t{display:inline-block;font:400 17px Bebas;letter-spacing:1.2px;color:#06121a;background:#bcdff6;border-radius:6px;padding:1px 7px;margin:3px 0 6px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-art{grid-template-columns:repeat(12,1fr)}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-ex{margin-top:8px;font-size:14.5px;color:#cfdde3;background:#00000033;border-radius:8px;padding:8px 11px;line-height:1.45}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-look{margin-top:10px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-side{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:center;margin:0}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-side .pn0_2_67-pn0_2_67r-bul{margin:0}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-look img{width:100%;border-radius:10px;border:2px solid #bcdff6;box-shadow:0 10px 28px #000a}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-look p{font-size:16px;line-height:1.55;margin:0;color:#e6eff3}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-opph{margin-top:16px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r section{margin-top:18px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-big{padding:14px 20px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-big h3{font-size:42px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-tiles{margin-top:8px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-bul{gap:6px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-bul li{padding:7px 12px;font-size:16px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r h1{font-size:88px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-strip img{width:100%;display:block;margin-top:10px;border:0;box-shadow:none}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-ex{margin:8px 0 0}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-hero{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:center;margin-top:10px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-hero .pn0_2_67-pn0_2_67r-shot{width:100%;border-radius:10px;border:2px solid #bcdff6;box-shadow:0 10px 28px #000a}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-hero .pn0_2_67-pn0_2_67r-tiles{margin-top:0}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-three-t{grid-template-columns:repeat(3,1fr)}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-withimg{display:grid;gap:16px;align-items:center;margin-top:10px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-withimg .pn0_2_67-pn0_2_67r-tiles{margin-top:0}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-wi-tall{grid-template-columns:minmax(0,1fr) 230px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-wi-wide{grid-template-columns:minmax(0,1fr) 440px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-withimg .pn0_2_67-pn0_2_67r-shot{width:100%;border-radius:10px;border:2px solid #bcdff6;box-shadow:0 10px 28px #000a}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r section.pn0_2_67-pn0_2_67r-big.pn0_2_67-pn0_2_67r-sb{background:linear-gradient(100deg,#1c0507f5 0%,#2a080ce6 45%,#4a0d14b8 100%),url('assets/menu/83241722.jpg') center 40%/cover!important;border-color:transparent;box-shadow:inset 0 0 0 1px #ff3b4f40}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-sb em{color:#ff9d9d}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-sb h3{color:#ffe6e6!important;text-shadow:0 0 18px #ff3b4f}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-sb b{color:#ffe6e6}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-sb .pn0_2_67-pn0_2_67r-tiles div{background:#14050799}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-sb .pn0_2_67-pn0_2_67r-tiles div b:first-child{color:#ffe6e6}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-mm .pn0_2_67-pn0_2_67r-tiles div{background:#6fe3a014}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-mm .pn0_2_67-pn0_2_67r-tiles div b:first-child{color:#a8f0c6}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-cols3{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-cols3 .pn0_2_67-pn0_2_67r-small li{font-size:16px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-two-t{grid-template-columns:1fr 1fr}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-kick{font-size:30px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-intro{font-size:21px;margin:10px 0 0}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r section{margin-top:24px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-ways.pn0_2_67-pn0_2_67r-three{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-way{background:#0a1e27b3}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-way p{font-size:14.5px;line-height:1.33}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-way .pn0_2_67-pn0_2_67r-cut{object-fit:contain;background:radial-gradient(#24414f,#0b1a22)}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-tag{display:inline-block;font:700 12.5px/1 Arial,sans-serif;padding:3px 7px;border-radius:9px;background:#bcdff61f;color:#bcdff6;margin:0 0 6px;display:table}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-shadow{background:#1c0f26c7}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-shadow b:first-child,.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-sh{color:#e9b3ff}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-shadow .pn0_2_67-pn0_2_67r-tag{background:#e9b3ff24;color:#e9b3ff}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-fusedt{background:#0f2a2ec7;box-shadow:inset 0 0 0 1px #8fd8d244}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-rec{display:block;margin-top:6px;color:#8fd8d2;font-size:13.5px}
+.patch-notes-sheet.pn0_2_67 .pn0_2_67-pn0_2_67r .pn0_2_67-pn0_2_67r-fused{font-size:19px;background:#ffffff0d;border-radius:10px;padding:14px 18px;text-align:center}</style><div class="patch-notes-sheet pn0_2_67"><div class="pn0_2_67-kick">YGO Rogue Duelist</div><h1>Mise à jour 0.2.67</h1>
+
+<section class="pn0_2_67-big"><em>En coulisses</em><h3>Code propre et organisé</h3>
+<p class="pn0_2_67-lead">J'ai nettoyé tout le code du jeu : plus facile à lire, corriger et enrichir, pour moi, les moddeurs et tous ceux qui veulent aider sur GitHub.</p>
+<div class="pn0_2_67-tiles pn0_2_67-two-t">
+<div><b>Nouvelle arborescence</b>Code du jeu, client, images, sons et données ont chacun leur <b>propre dossier</b>. Merci à <b>NinjaPhase</b> pour l'arborescence (PR #13).</div>
+<div><b>Code lisible</b>Chaque fichier a des <b>noms clairs</b>, des nombres nommés au lieu de valeurs magiques et des commentaires qui expliquent ce qu'il fait.</div>
+<div><b>Un seul style</b>Tout le code est formaté de la même façon et suit un <b>guide de style</b> écrit.</div>
+<div><b>Vérifié à chaque fois</b>Chaque changement est vérifié (<b>formatage et emplacement des fichiers</b>) avant d'entrer, pour rester bien rangé.</div>
+</div></section>
+
+<section class="pn0_2_67-big"><em>Reliques</em><h3>Des reliques plus claires</h3>
+<p class="pn0_2_67-lead"><b>17 nouvelles reliques</b> issues de vos idées Discord ont leur propre fiche.</p>
+<div class="pn0_2_67-tiles pn0_2_67-two-t">
+<div><b>Texte officiel</b>Chaque texte de relique suit désormais la <b>formulation des vraies cartes</b>, en anglais et dans les 12 langues.</div>
+<div><b>Les vôtres vs les siennes</b>Un <b>séparateur VS</b> sépare vos reliques de celles de l'adversaire, et les siennes ont un <b>anneau rouge</b>.</div>
+</div>
+<ul class="pn0_2_67-bul">
+<li>Pointez une relique sur l'<b>écran de l'adversaire</b> pour la lire.</li>
+<li>Chaque relique normale figure sur au moins une <b>liste d'équipement</b>, et une carte marquée Oui compte comme <b>1 exemplaire</b>, comme si elle était dans votre Deck.</li>
+</ul>
+<div class="pn0_2_67-ways pn0_2_67-three" style="margin-top:14px"><div class="pn0_2_67-way"><img class="pn0_2_67-cut" src="assets/relics/Normal%20Barrier.png" alt=""><p><b>Barrière Normale</b>Nouvelle image par <b>Deds</b>.</p></div><div class="pn0_2_67-way"><img class="pn0_2_67-cut" src="assets/relics/Disturbed%20Sleep.png" alt=""><p><b>Sommeil Troublé</b>Nouvelle image par <b>Deds</b>.</p></div><div class="pn0_2_67-way"><img class="pn0_2_67-cut" src="assets/relics/Seal%20of%20the%20Sun.png" alt=""><p><b>Sceau du Soleil</b>Nouvelle image par <b>Deds</b>, plus 3 autres reliques.</p></div></div>
+</section>
+
+<section class="pn0_2_67-big"><em>Boutique &amp; collection</em><h3>Des boosters qui montrent leur contenu</h3>
+<div class="pn0_2_67-withimg" style="grid-template-columns:minmax(0,1fr) 700px"><div class="pn0_2_67-tiles" style="grid-template-columns:1fr">
+<div><b>Descriptions des boosters</b>Chaque booster a une courte description, puis le nombre de cartes par <b>archétype</b> et par <b>Type/Attribut</b>.</div>
+<div><b>Prix de la boutique</b>Les cartes à l'unité coûtent un prix dans leur <b>palier</b>, de 8 pièces jusqu'à 30 pour les plus fortes.</div>
+<div><b>Vos decks</b><b>Collection › Mes Decks</b> liste vos decks enregistrés, et <b>Voir le deck</b> marche sur chaque adversaire révélé.</div>
+</div><img class="pn0_2_67-shot" src="assets/patch-notes/0.2.67/pack-description.webp" alt=""></div></section>
+
+<section class="pn0_2_67-big"><em>En ligne</em><h3>Duels Draft &amp; streaming</h3>
+<div class="pn0_2_67-tiles pn0_2_67-two-t">
+<div><b>Regarder</b>Regardez une salle <b>sans prendre de place</b> et voyez chaque écran de draft et les choix de chaque joueur en direct.</div>
+<div><b>Paramètres avancés</b>L'hôte peut changer les victoires requises, reliques et boosters par écran, un <b>minuteur de choix</b>, les LP de départ, etc.</div>
+<div><b>Drafts équitables</b><b>Aucune relique de l'ombre</b> en Duels Draft.</div>
+<div><b>Stream sûr</b>Votre <b>code de sauvegarde cloud</b> et les codes de salle s'affichent en points jusqu'à Afficher. OBS peut capturer l'<b>appli Windows</b>, image et son.</div>
+</div></section>
+<div style="height:18px"></div>
+
+<section class="pn0_2_67-cols pn0_2_67-cols3">
+<div><h2>Débutants &amp; réglages</h2><ul class="pn0_2_67-small">
+<li><span>🎓</span><span>La première question propose <b>Jouer le tutoriel</b> ou <b>Passer le tutoriel</b>.</span></li>
+<li><span>👆</span><span>Le duel du tutoriel permet de <b>glisser</b> pour Invoquer, Poser, activer et attaquer.</span></li>
+<li><span>🗺️</span><span>L'écran de l'adversaire propose une courte <b>visite</b> la première fois.</span></li>
+<li><span>↩️</span><span>Chaque onglet des Paramètres a <b>Rétablir par défaut</b>.</span></li>
+<li><span>✨</span><span>Un interrupteur pour le reflet et la fenêtre <b>brillants</b>.</span></li>
+<li><span>💰</span><span>Vendre une relique demande confirmation.</span></li>
+<li><span>🎲</span><span>Le journal du duel montre chaque <b>pile ou face</b> et <b>lancer de dé</b>.</span></li>
+<li><span>📼</span><span>La sauvegarde des replays peut être <b>désactivée</b> ; l'appli Android les range dans un dossier <b>Replays</b>.</span></li>
+</ul></div>
+<div><h2>Règles des cartes</h2><ul class="pn0_2_67-small">
+<li><span>💀</span><span>Un duel <b>se termine à 0 LP</b> immédiatement, même en plein effet.</span></li>
+<li><span>🪞</span><span>Les reliques du côté du CPU, comme <b>Miroir Imitateur</b>, suivent les propres Invocations du CPU.</span></li>
+<li><span>⚱️</span><span>Les cartes <b>Sarcophage</b> de l'adversaire n'emportent plus les vôtres.</span></li>
+<li><span>🦅</span><span><b>Nid des Sœurs de Harpie</b> protège les Harpies <b>au combat uniquement</b>.</span></li>
+<li><span>🥋</span><span><b>Maître Légendaire du Jiu-Jitsu</b> fonctionne quand il attaque en Position de Défense.</span></li>
+<li><span>🎲</span><span>Les équipements aléatoires restent équipés, et les cartes « renvoyer en main » reviennent dans votre main.</span></li>
+<li><span>🤖</span><span>Environ <b>30 correctifs du CPU</b> grâce à vos signalements de comportement.</span></li>
+</ul></div>
+<div><h2 class="pn0_2_67-mmh">Mods &amp; correctifs</h2><ul class="pn0_2_67-small">
+<li class="pn0_2_67-green"><span>🐉</span><span>Les mods peuvent donner à tout monstre l'<b>invocation légendaire</b> et sa propre <b>musique</b>.</span></li>
+<li class="pn0_2_67-green"><span>🧠</span><span>Les mods peuvent apprendre au CPU <b>quand jouer leurs cartes</b>.</span></li>
+<li class="pn0_2_67-green"><span>🧩</span><span>Nouveaux blocs Mod Maker, <b>animations de victoire</b> de mod et protège-cartes de duellistes de mod.</span></li>
+<li><span>🃏</span><span><b>Sélecteur de Carte</b> coûte 120 et montre d'abord votre deck et votre collection.</span></li>
+<li><span>📱</span><span>Les téléphones chargent la version web avec <b>moins de mémoire</b>, et les sons manquants ne bloquent plus le jeu.</span></li>
+<li><span>💾</span><span>Une sauvegarde endommagée ne bloque plus le jeu.</span></li>
+</ul></div>
+</section><div class="pn0_2_67-pn0_2_67r"><div class="pn0_2_67-pn0_2_67r-kick">YGO Rogue Duelist · Mise à jour 0.2.67</div><h1>Nouvelles reliques</h1><p class="pn0_2_67-pn0_2_67r-intro">Merci pour toutes vos idées sur Discord ! J'ai ajouté <b>17 reliques</b> et <b>3 reliques fusionnées</b> issues de vos suggestions.</p><section><h2>Clowns</h2><div class="pn0_2_67-pn0_2_67r-ways pn0_2_67-pn0_2_67r-three"><div class="pn0_2_67-pn0_2_67r-way"><img src="assets/relics/66602787.jpg" alt=""><p><b>Faites entrer les clowns</b><span class="pn0_2_67-pn0_2_67r-tag">80 pièces</span>Les monstres que vous contrôlez avec &quot;Clown&quot; dans leur nom d&#x27;origine gagnent 500 ATK/DEF.</p></div><div class="pn0_2_67-pn0_2_67r-way"><img src="assets/relics/52624755.jpg" alt=""><p><b>Filet de sécurité</b><span class="pn0_2_67-pn0_2_67r-tag">80 pièces</span>Une fois par tour, si un monstre que vous contrôlez avec &quot;Clown&quot; dans son nom d&#x27;origine devait être détruit au combat, il n&#x27;est pas détruit.</p></div><div class="pn0_2_67-pn0_2_67r-way pn0_2_67-pn0_2_67r-fusedt"><img src="assets/relics/93889755.jpg" alt=""><p><b>Fête des clowns</b><span class="pn0_2_67-pn0_2_67r-tag">Relique fusionnée · 160 pièces</span>???<span class="pn0_2_67-pn0_2_67r-rec">Fusion de Faites entrer les clowns + Filet de sécurité</span></p></div></div></section><section><h2>Monstres faibles</h2><div class="pn0_2_67-pn0_2_67r-ways pn0_2_67-pn0_2_67r-three"><div class="pn0_2_67-pn0_2_67r-way"><img class="pn0_2_67-pn0_2_67r-cut" src="assets/relics/Revenge%20of%20the%20Mokey%20Mokey.png" alt=""><p><b>La Revanche de Mokey Mokey</b><span class="pn0_2_67-pn0_2_67r-tag">100 pièces</span>Une fois par Duel, si un monstre que vous contrôlez avec 1 à 500 ATK d&#x27;origine est détruit: Invoquez Spécialement ce monstre en Position d&#x27;Attaque. Son ATK d&#x27;origine devient 3000, et ses effets sont annulés.</p></div><div class="pn0_2_67-pn0_2_67r-way"><img class="pn0_2_67-pn0_2_67r-cut" src="assets/relics/Hearts%20and%20Wings.png" alt=""><p><b>Cœurs et Ailes</b><span class="pn0_2_67-pn0_2_67r-tag">90 pièces</span>Une fois par tour, si un monstre que vous contrôlez avec 1 à 500 ATK d&#x27;origine est détruit: vous pouvez Invoquer Spécialement 1 monstre avec 1 à 500 ATK d&#x27;origine depuis votre Deck.</p></div><div class="pn0_2_67-pn0_2_67r-way"><img class="pn0_2_67-pn0_2_67r-cut" src="assets/relics/Blissfully%20Unaware.png" alt=""><p><b>Béatement Inconscient</b><span class="pn0_2_67-pn0_2_67r-tag">80 pièces</span>Vous ne subissez aucun dommage de combat des combats impliquant des monstres que vous contrôlez avec 1 à 500 ATK d&#x27;origine.</p></div><div class="pn0_2_67-pn0_2_67r-way pn0_2_67-pn0_2_67r-fusedt"><img class="pn0_2_67-pn0_2_67r-cut" src="assets/relics/The%20Weak%20United.png" alt=""><p><b>Les Faibles Unis</b><span class="pn0_2_67-pn0_2_67r-tag">Relique fusionnée · 270 pièces</span>???<span class="pn0_2_67-pn0_2_67r-rec">Fusion de La Revanche de Mokey Mokey + Cœurs et Ailes + Béatement Inconscient</span></p></div></div></section><section><h2>Fusion</h2><div class="pn0_2_67-pn0_2_67r-ways pn0_2_67-pn0_2_67r-three"><div class="pn0_2_67-pn0_2_67r-way"><img src="assets/relics/1641882.jpg" alt=""><p><b>Métamorphose Rapide</b><span class="pn0_2_67-pn0_2_67r-tag">90 pièces</span>Vous pouvez Invoquer par Fusion 1 Monstre Fusion de Niveau 6 ou moins depuis votre Extra Deck en Sacrifiant 1 monstre que vous contrôlez qui est l&#x27;un de ses Matériels Fusion, sans &quot;Polymérisation&quot; ni ses autres Matériels Fusion.</p></div><div class="pn0_2_67-pn0_2_67r-way"><img src="assets/relics/32485271.jpg" alt=""><p><b>Métamorphose Instantanée</b><span class="pn0_2_67-pn0_2_67r-tag">120 pièces</span>Lorsque vous Invoquez par Fusion un Monstre Fusion de Niveau 6 ou moins: équipez-lui 1 monstre utilisé comme son Matériel Fusion depuis votre Cimetière. Il gagne l&#x27;ATK égale à la moitié de l&#x27;ATK d&#x27;origine du monstre équipé, et s&#x27;il devait être détruit, détruisez ce monstre équipé à la place.</p></div><div class="pn0_2_67-pn0_2_67r-way pn0_2_67-pn0_2_67r-fusedt"><img src="assets/relics/46411259.jpg" alt=""><p><b>Super Métamorphose</b><span class="pn0_2_67-pn0_2_67r-tag">Relique fusionnée · 210 pièces</span>???<span class="pn0_2_67-pn0_2_67r-rec">Fusion de Métamorphose Rapide + Métamorphose Instantanée</span></p></div></div></section><section><h2>Deck &amp; Exodia</h2><div class="pn0_2_67-pn0_2_67r-ways pn0_2_67-pn0_2_67r-three"><div class="pn0_2_67-pn0_2_67r-way"><img src="assets/relics/12183332.jpg" alt=""><p><b>Mélange Impossible</b><span class="pn0_2_67-pn0_2_67r-tag">60 pièces</span>Votre Main Deck peut contenir jusqu&#x27;à 500 cartes.</p></div><div class="pn0_2_67-pn0_2_67r-way"><img src="assets/relics/7902349.jpg" alt=""><p><b>Membres Régénérants</b><span class="pn0_2_67-pn0_2_67r-tag">80 pièces</span>Chaque fois qu&#x27;un monstre &quot;Interdit&quot; est envoyé de votre main au Cimetière: ajoutez 1 carte avec le même nom depuis votre Deck à votre main.</p></div><div class="pn0_2_67-pn0_2_67r-way"><img src="assets/relics/26376390.jpg" alt=""><p><b>Sosie</b><span class="pn0_2_67-pn0_2_67r-tag">90 pièces</span>Lorsque vous obtenez cette relique: ajoutez 1 exemplaire supplémentaire de 5 cartes aléatoires de votre Deck à votre réserve de cartes.</p></div></div></section><section><h2>Boutique &amp; partie</h2><div class="pn0_2_67-pn0_2_67r-ways pn0_2_67-pn0_2_67r-three"><div class="pn0_2_67-pn0_2_67r-way"><img class="pn0_2_67-pn0_2_67r-cut" src="assets/relics/X-Ray%20Glasses.png" alt=""><p><b>Lunettes à rayons X</b><span class="pn0_2_67-pn0_2_67r-tag">300 pièces</span>Vous pouvez voir les cartes exactes contenues dans les boosters en vente avant de les acheter.</p></div><div class="pn0_2_67-pn0_2_67r-way"><img src="assets/relics/96420087.jpg" alt=""><p><b>Pacte avec le Diable</b><span class="pn0_2_67-pn0_2_67r-tag">200 pièces</span>Chaque emplacement de relique de votre boutique a 1 chance sur 5 de proposer une relique de l&#x27;ombre à la place. La première relique de l&#x27;ombre que vous achetez ainsi coûte 10 pièces, et chacune des suivantes coûte deux fois plus que la précédente.</p></div><div class="pn0_2_67-pn0_2_67r-way"><img class="pn0_2_67-pn0_2_67r-cut" src="assets/relics/Take%20it%20Steady.png" alt=""><p><b>Doucement mais Sûrement</b><span class="pn0_2_67-pn0_2_67r-tag">150 pièces</span>La pénalité de Duel lent ne s&#x27;applique plus à vos récompenses d&#x27;après-Duel.</p></div></div></section><section><h2>Très rare</h2><div class="pn0_2_67-pn0_2_67r-ways pn0_2_67-pn0_2_67r-three"><div class="pn0_2_67-pn0_2_67r-way"><img src="assets/relics/81480460.jpg" alt=""><p><b>Flingue</b><span class="pn0_2_67-pn0_2_67r-tag">200 pièces</span>Durant votre première Standby Phase du Duel: vous avez 1 chance sur 10 de gagner le Duel.</p></div></div></section><section><h2 class="pn0_2_67-pn0_2_67r-sh">Reliques de l'ombre</h2><div class="pn0_2_67-pn0_2_67r-ways pn0_2_67-pn0_2_67r-three"><div class="pn0_2_67-pn0_2_67r-way pn0_2_67-pn0_2_67r-shadow"><img src="assets/relics/19230407.jpg" alt=""><p><b>Saignée</b><span class="pn0_2_67-pn0_2_67r-tag">Relique de l'ombre</span>Vous pouvez Invoquer Normalement ou Poser un nombre illimité de fois par tour. Vous devez payer 600 LP pour Invoquer Normalement ou Poser un monstre.</p></div><div class="pn0_2_67-pn0_2_67r-way pn0_2_67-pn0_2_67r-shadow"><img class="pn0_2_67-pn0_2_67r-cut" src="assets/relics/Mystery%20Party.png" alt=""><p><b>Fête mystère</b><span class="pn0_2_67-pn0_2_67r-tag">Relique de l'ombre</span>Chaque booster proposé par votre boutique est un Booster aléatoire. Votre boutique ne propose aucun autre booster.</p></div><div class="pn0_2_67-pn0_2_67r-way pn0_2_67-pn0_2_67r-shadow"><img src="assets/relics/55144522.jpg" alt=""><p><b>Pot de Cupidité Biblique</b><span class="pn0_2_67-pn0_2_67r-tag">Relique de l'ombre</span>Chaque fois que vous piochez une ou plusieurs cartes: piochez 1 carte supplémentaire, puis perdez des LP égaux au nombre total de cartes piochées x 200.</p></div></div></section><section><h2>Reliques modifiées</h2><div class="pn0_2_67-pn0_2_67r-ways pn0_2_67-pn0_2_67r-three"><div class="pn0_2_67-pn0_2_67r-way"><img class="pn0_2_67-pn0_2_67r-cut" src="assets/relics/Harpie%20Lady%20Sisters%27%20Nest.png" alt=""><p><b>Nid des Sœurs de Harpie</b><span class="pn0_2_67-pn0_2_67r-tag">Nerf</span>Vos monstres Harpie sont protégés de la destruction au combat uniquement, et plus par les effets de carte. Le reste est identique.</p></div><div class="pn0_2_67-pn0_2_67r-way"><img class="pn0_2_67-pn0_2_67r-cut" src="assets/relics/Card%20Picker.png" alt=""><p><b>Sélecteur de Carte</b><span class="pn0_2_67-pn0_2_67r-tag">120 pièces (avant 200)</span>Coûte 120 pièces, et sa fenêtre montre désormais votre deck et votre collection avant votre choix.</p></div><div class="pn0_2_67-pn0_2_67r-way"><img class="pn0_2_67-pn0_2_67r-cut" src="assets/relics/Toon%20Premiere.png" alt=""><p><b>Reliques à carte unique</b><span class="pn0_2_67-pn0_2_67r-tag">Donne sa carte</span>8 reliques qui ne marchent qu'avec une carte ajoutent maintenant cette carte à votre réserve quand vous les obtenez : Tous pour un Roi de la Terreur (Roi de la Terreur - Archdémon), Première Toon (Monde des Toons), Pyramide de la Foudre (Pyramide de Lumière), Appel des Harpies (Dame Harpie), Héraut du Ciel, Hymne du Sanctuaire, Bénédiction de Mars (Le Sanctuaire Céleste) et Destin scellé (Tableau de la Destinée).</p></div></div><div class="pn0_2_67-pn0_2_67r-fused" style="margin-top:12px">Chaque texte de relique utilise désormais la <b>formulation officielle des cartes</b> dans les 12 langues. À part les changements ci-dessus, les reliques reformulées gardent les <b>mêmes effets</b>.</div></section></div></div>

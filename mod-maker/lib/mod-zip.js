@@ -1,8 +1,9 @@
-// Lookup table for the CRC-32 every ZIP entry carries.
+// Lookup table for the CRC-32 that every ZIP entry stores
 // ZIP files for mods (docs/modding/DESIGN.md, 2026-12-01). Read and written with the browser's own
 // (De)CompressionStream, so the game ships no archive library. Only what mods need: stored and deflated entries, no
-// ZIP64, no encryption. This is the Mod Maker's copy (used by store.js and edopro.js); the game has its own
-// android/web/mod-zip.js (mod-manager.js, mod-folder.js, mod-test.js, mod-updates.js).
+// encryption; ZIP64 is read (big ZIPs, readZipBlob) but never written.
+// Imported by mod-manager.js, mod-test.js, mod-updates.js, mod-folder.js and the Mod Maker (mod-maker/store.js,
+// mod-maker/edopro.js).
 //
 // The ZIP layout used below (all numbers little-endian):
 // - end record (22 bytes + comment, signature 0x06054b50 "PK\5\6"): +8 and +10 entry count, +12 size and +16 offset
@@ -12,16 +13,27 @@
 //   +14 date, +16 CRC-32, +20 packed size, +24 unpacked size, +28 name length, +30 extra length, +32 comment length,
 //   +42 offset of the local header;
 // - local header (30 bytes + name + extra, signature 0x04034b50 "PK\3\4"): +4 version, +6 flags, +8 method, +10 time,
-//   +12 date, +14 CRC-32, +18 packed size, +22 unpacked size, +26 name length, +28 extra length; the data follows.
+//   +12 date, +14 CRC-32, +18 packed size, +22 unpacked size, +26 name length, +28 extra length; the data follows;
+// - ZIP64: a 20-byte locator (signature 0x07064b50) just before the end record holds at +8 the offset of the ZIP64 end
+//   record (signature 0x06064b50: +32 entry count, +40 directory size, +48 directory offset, 8 bytes each).
 // ZIP record signatures ("PK" and two bytes, read as little-endian numbers) and fixed record sizes in bytes.
 const LOCAL_HEADER_SIGNATURE = 0x04034b50; // "PK\3\4"
 const DIRECTORY_ENTRY_SIGNATURE = 0x02014b50; // "PK\1\2"
 const END_RECORD_SIGNATURE = 0x06054b50; // "PK\5\6"
+const ZIP64_LOCATOR_SIGNATURE = 0x07064b50; // "PK\6\7"
+const ZIP64_END_SIGNATURE = 0x06064b50; // "PK\6\6"
 const LOCAL_HEADER_SIZE = 30;
 const DIRECTORY_ENTRY_SIZE = 46;
 const END_RECORD_SIZE = 22;
+const ZIP64_LOCATOR_SIZE = 20;
+const ZIP64_END_SIZE = 56;
 // The end record is in the last 22 + 65535 bytes: its comment can be up to 64 KB.
 const END_RECORD_SEARCH_BYTES = 65557;
+// A size or offset too big for the classic record; the real value is in the ZIP64 record or extra field.
+const ZIP64_MARKER = 0xffffffff;
+const ZIP64_COUNT_MARKER = 0xffff;
+// Id of the extra field that holds an entry's ZIP64 sizes and offset
+const ZIP64_EXTRA_FIELD_ID = 1;
 // Compression methods: stored as it is, or Deflate
 const METHOD_STORED = 0;
 const METHOD_DEFLATE = 8;
@@ -32,6 +44,8 @@ const FLAG_UTF8_NAME = 0x800;
 const ZIP_VERSION = 20;
 // Files up to this many bytes are stored without trying Deflate
 const STORE_UP_TO_BYTES = 64;
+// Blobs are read 4 MB (4194304 bytes) at a time
+const READ_CHUNK_BYTES = 4194304;
 // The CRC-32 polynomial (reversed form) that every ZIP entry's CRC uses
 const CRC32_POLYNOMIAL = 0xedb88320;
 const CRC_TABLE = (() => {
@@ -66,22 +80,22 @@ function zipName(bytes, flags, utf8) {
   const score = (t) => (t.match(LETTERS) || []).length;
   return ansi && score(ansi) > score(cp437) ? ansi : cp437;
 }
-// CRC-32 of the bytes, as an unsigned number.
+// CRC-32 of the bytes, as an unsigned number; `previous` continues the CRC of earlier bytes.
 export function crc32(bytes, previous = 0) {
   let crc = (previous ^ 0xffffffff) >>> 0;
   for (let i = 0; i < bytes.length; i++)
     crc = CRC_TABLE[(crc ^ bytes[i]) & 255] ^ (crc >>> 8);
   return (crc ^ 0xffffffff) >>> 0;
 }
-// A Blob's CRC, read 4 MB at a time.
+// A Blob's CRC, read 4 MB (4194304 bytes) at a time.
 export async function crc32Blob(blob) {
-  let c = 0;
-  for (let at = 0; at < blob.size; at += 4194304)
-    c = crc32(
-      new Uint8Array(await blob.slice(at, at + 4194304).arrayBuffer()),
-      c,
+  let crc = 0;
+  for (let at = 0; at < blob.size; at += READ_CHUNK_BYTES)
+    crc = crc32(
+      new Uint8Array(await blob.slice(at, at + READ_CHUNK_BYTES).arrayBuffer()),
+      crc,
     );
-  return c;
+  return crc;
 }
 // Bytes written straight into the (De)CompressionStream (Dec 13): before, each file went through a new Blob and its
 // stream, a round trip to the browser per file that made mods with thousands of files slow to install on Android.
@@ -163,11 +177,12 @@ export const slicesCopyWholeFile = (ua) =>
 const SLICES_COPY_WHOLE_FILE = slicesCopyWholeFile(
   String(globalThis.navigator?.userAgent || ""),
 );
-const SIZE_TEXT = (n) =>
-  n >= 1073741824
-    ? `${(n / 1073741824).toFixed(1)} GB`
-    : `${Math.round(n / 1048576)} MB`;
-const MIME = {
+// Bytes as "x MB" or "x.x GB" for error messages (1073741824 bytes = 1 GB, 1048576 = 1 MB).
+const sizeText = (bytes) =>
+  bytes >= 1073741824
+    ? `${(bytes / 1073741824).toFixed(1)} GB`
+    : `${Math.round(bytes / 1048576)} MB`;
+const MIME_TYPES = {
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
   png: "image/png",
@@ -185,18 +200,20 @@ const MIME = {
   woff: "font/woff",
   woff2: "font/woff2",
 };
+// A file's MIME type from its extension.
 export const mimeOf = (path) =>
-  MIME[String(path).split(".").pop().toLowerCase()] ||
+  MIME_TYPES[String(path).split(".").pop().toLowerCase()] ||
   "application/octet-stream";
 // A mod file's size, whether bytes or a Blob.
-export const fileSize = (v) =>
-  v == null
+export const fileSize = (value) =>
+  value == null
     ? 0
-    : typeof v.size === "number" && !(v instanceof Uint8Array)
-      ? v.size
-      : v.length;
+    : typeof value.size === "number" && !(value instanceof Uint8Array)
+      ? value.size
+      : value.length;
 
-// A path inside a mod: forward slashes, no leading slash, no "." or ".." parts, no drive letters.
+// Normalises a ZIP entry name to a path inside a mod: forward slashes, no leading slash, no "." parts. Returns null for
+// a path that tries to leave the mod folder ("..") or has characters Windows forbids (drive letters included).
 export function cleanPath(name) {
   const parts = String(name)
     .replace(/\\/g, "/")
@@ -215,18 +232,16 @@ export function cleanPath(name) {
 // - what macOS, Windows and Linux add on their own (__MACOSX/, .DS_Store, ._ files, Thumbs.db, desktop.ini) is left out;
 // - Mod.json, MOD.JSON and mod.json.txt (Windows hides the .txt Notepad adds) count as mod.json;
 // - text files saved as UTF-16 ("Unicode" in Notepad) or with a UTF-8 BOM are turned into plain UTF-8.
-// JUNK_FILE: file names that operating systems add to ZIPs by themselves; they are dropped on reading. TEXT_FILE:
-// files whose encoding is repaired (see tidy).
 const JUNK_FILE =
     /(^|\/)(__MACOSX\/|\.DS_Store$|\._[^/]*$|Thumbs\.db$|desktop\.ini$|\.git\/)/i,
   TEXT_FILE = /\.(json|ydk|lua|js|mjs|py|css|md|txt)$/i;
-// First bytes of other archive formats (RAR, 7z, gzip) so the error can say what the file really is.
+// Starting bytes of archives players mistake for a ZIP, to give a clear error
 const NOT_ZIP = [
   [[0x52, 0x61, 0x72, 0x21], "a RAR archive"],
   [[0x37, 0x7a, 0xbc, 0xaf], "a 7z archive"],
   [[0x1f, 0x8b], "a .gz/.tar.gz archive"],
 ];
-// Turns UTF-8 with a BOM (EF BB BF), or UTF-16 text (BOM FF FE or FE FF), into plain UTF-8 bytes.
+// Turns UTF-8 with a BOM (EF BB BF), or UTF-16 text (BOM FF FE or FE FF), into plain UTF-8 bytes
 function plainText(data) {
   if (data[0] === 0xef && data[1] === 0xbb && data[2] === 0xbf)
     return data.slice(3);
@@ -239,7 +254,7 @@ function plainText(data) {
     ),
   );
 }
-// Normalizes a freshly read ZIP: drops junk, finds the folder that holds mod.json (an archive made by zipping the mod's folder), and repairs text encodings.
+// Cleans a hand-made ZIP as described above and returns the file map: removes junk files, finds mod.json inside a folder, fixes text encodings.
 function tidy(files) {
   for (const path of [...files.keys()])
     if (JUNK_FILE.test(path)) files.delete(path);
@@ -301,14 +316,14 @@ export async function readZip(
           input instanceof Blob ? await input.arrayBuffer() : input,
         );
   if (bytes.length > MAX_MOD_BYTES)
-    throw Error(`This mod is larger than ${SIZE_TEXT(MAX_MOD_BYTES)}.`);
+    throw Error(`This mod is larger than ${sizeText(MAX_MOD_BYTES)}.`);
   for (const [magic, what] of NOT_ZIP)
     if (magic.every((byte, i) => bytes[i] === byte))
       throw Error(
         `This file is ${what}, not a ZIP. Unpack it and zip the mod's files again as a .zip (Deflate compression).`,
       );
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  // Find the end record by scanning back from the end; the comment after it can be up to 65535 bytes.
+  // The end record is in the last 22 + 65535 bytes (its comment can be up to 64 KB).
   let endRecord = -1;
   for (
     let i = bytes.length - END_RECORD_SIZE;
@@ -320,7 +335,6 @@ export async function readZip(
       break;
     }
   if (endRecord < 0) throw Error("This file is not a ZIP archive.");
-  // Entry count and where the central directory (the file list) starts, read from that record.
   const entryCount = view.getUint16(endRecord + 10, true),
     directoryOffset = view.getUint32(endRecord + 16, true);
   const utf8 = new TextDecoder(),
@@ -424,7 +438,7 @@ export async function readZip(
       packed = bytes.subarray(dataStart, dataStart + packedSize);
     unpackedTotal += unpackedSize;
     if (unpackedTotal > MAX_MOD_BYTES)
-      throw Error(`This mod unpacks to more than ${SIZE_TEXT(MAX_MOD_BYTES)}.`);
+      throw Error(`This mod unpacks to more than ${sizeText(MAX_MOD_BYTES)}.`);
     let data;
     if (method === METHOD_STORED) data = packed.slice();
     else if (method === METHOD_DEFLATE)
@@ -460,106 +474,143 @@ async function readZipBlob(
   { maxFiles, keep, onProgress, copySlices = SLICES_COPY_WHOLE_FILE },
 ) {
   if (blob.size > MAX_MOD_BYTES)
-    throw Error(`This mod is larger than ${SIZE_TEXT(MAX_MOD_BYTES)}.`);
-  const at = async (a, b) =>
-    new Uint8Array(await blob.slice(a, b).arrayBuffer());
-  const head = await at(0, 4);
+    throw Error(`This mod is larger than ${sizeText(MAX_MOD_BYTES)}.`);
+  // Bytes from..to of the ZIP Blob, read without loading the whole file.
+  const readBytes = async (from, to) =>
+    new Uint8Array(await blob.slice(from, to).arrayBuffer());
+  const head = await readBytes(0, 4);
   for (const [magic, what] of NOT_ZIP)
-    if (magic.every((b, i) => head[i] === b))
+    if (magic.every((byte, i) => head[i] === byte))
       throw Error(
         `This file is ${what}, not a ZIP. Unpack it and zip the mod's files again as a .zip (Deflate compression).`,
       );
-  const tailStart = Math.max(0, blob.size - 65557),
-    tail = await at(tailStart, blob.size),
-    tv = new DataView(tail.buffer);
-  let end = -1;
-  for (let i = tail.length - 22; i >= 0; i--)
-    if (tv.getUint32(i, true) === 0x06054b50) {
-      end = i;
+  // The end-of-central-directory record is in the last 22 + 65535 bytes (its comment can be up to 64 KB).
+  const tailStart = Math.max(0, blob.size - END_RECORD_SEARCH_BYTES),
+    tail = await readBytes(tailStart, blob.size),
+    tailView = new DataView(tail.buffer);
+  let endRecord = -1;
+  for (let i = tail.length - END_RECORD_SIZE; i >= 0; i--)
+    if (tailView.getUint32(i, true) === END_RECORD_SIGNATURE) {
+      endRecord = i;
       break;
     }
-  if (end < 0) throw Error("This file is not a ZIP archive.");
-  let count = tv.getUint16(end + 10, true),
-    dirSize = tv.getUint32(end + 12, true),
-    dirOffset = tv.getUint32(end + 16, true);
+  if (endRecord < 0) throw Error("This file is not a ZIP archive.");
+  let entryCount = tailView.getUint16(endRecord + 10, true),
+    directorySize = tailView.getUint32(endRecord + 12, true),
+    directoryOffset = tailView.getUint32(endRecord + 16, true);
   // ZIP64: a locator just before the end record points to the ZIP64 end record with the real counts.
-  if (end >= 20 && tv.getUint32(end - 20, true) === 0x07064b50) {
-    const off = Number(tv.getBigUint64(end - 12, true)),
-      z = await at(off, off + 56),
-      zv = new DataView(z.buffer);
-    if (z.length < 56 || zv.getUint32(0, true) !== 0x06064b50)
+  if (
+    endRecord >= ZIP64_LOCATOR_SIZE &&
+    tailView.getUint32(endRecord - ZIP64_LOCATOR_SIZE, true) ===
+      ZIP64_LOCATOR_SIGNATURE
+  ) {
+    const zip64EndOffset = Number(tailView.getBigUint64(endRecord - 12, true)),
+      zip64End = await readBytes(zip64EndOffset, zip64EndOffset + 56),
+      zip64View = new DataView(zip64End.buffer);
+    if (
+      zip64End.length < ZIP64_END_SIZE ||
+      zip64View.getUint32(0, true) !== ZIP64_END_SIGNATURE
+    )
       throw Error("The ZIP archive is damaged.");
-    count = Number(zv.getBigUint64(32, true));
-    dirSize = Number(zv.getBigUint64(40, true));
-    dirOffset = Number(zv.getBigUint64(48, true));
-  } else if (count === 0xffff || dirOffset === 0xffffffff)
+    entryCount = Number(zip64View.getBigUint64(32, true));
+    directorySize = Number(zip64View.getBigUint64(40, true));
+    directoryOffset = Number(zip64View.getBigUint64(48, true));
+  } else if (
+    entryCount === ZIP64_COUNT_MARKER ||
+    directoryOffset === ZIP64_MARKER
+  )
     throw Error("The ZIP archive is damaged.");
-  if (count > maxFiles)
+  if (entryCount > maxFiles)
     throw Error(
-      `This ZIP has ${count.toLocaleString("en")} files; a mod can have at most ${maxFiles.toLocaleString("en")}.`,
+      `This ZIP has ${entryCount.toLocaleString("en")} files; a mod can have at most ${maxFiles.toLocaleString("en")}.`,
     );
-  const dir = await at(dirOffset, dirOffset + dirSize),
-    view = new DataView(dir.buffer),
+  const directory = await readBytes(
+      directoryOffset,
+      directoryOffset + directorySize,
+    ),
+    view = new DataView(directory.buffer),
     utf8 = new TextDecoder(),
     entries = [];
-  let p = 0,
-    total = 0;
-  for (let n = 0; n < count; n++) {
-    if (p + 46 > dir.length || view.getUint32(p, true) !== 0x02014b50)
+  let entryOffset = 0,
+    unpackedTotal = 0;
+  for (let n = 0; n < entryCount; n++) {
+    if (
+      entryOffset + DIRECTORY_ENTRY_SIZE > directory.length ||
+      view.getUint32(entryOffset, true) !== DIRECTORY_ENTRY_SIGNATURE
+    )
       throw Error("The ZIP archive is damaged.");
-    const flags = view.getUint16(p + 8, true),
-      method = view.getUint16(p + 10, true),
-      crc = view.getUint32(p + 16, true),
-      nameLength = view.getUint16(p + 28, true),
-      extraLength = view.getUint16(p + 30, true),
-      commentLength = view.getUint16(p + 32, true);
-    let size = view.getUint32(p + 20, true),
-      plain = view.getUint32(p + 24, true),
-      local = view.getUint32(p + 42, true);
+    const flags = view.getUint16(entryOffset + 8, true),
+      method = view.getUint16(entryOffset + 10, true),
+      crc = view.getUint32(entryOffset + 16, true),
+      nameLength = view.getUint16(entryOffset + 28, true),
+      extraLength = view.getUint16(entryOffset + 30, true),
+      commentLength = view.getUint16(entryOffset + 32, true);
+    let packedSize = view.getUint32(entryOffset + 20, true),
+      unpackedSize = view.getUint32(entryOffset + 24, true),
+      localHeader = view.getUint32(entryOffset + 42, true);
     const rawName = zipName(
-      dir.subarray(p + 46, p + 46 + nameLength),
+      directory.subarray(
+        entryOffset + DIRECTORY_ENTRY_SIZE,
+        entryOffset + DIRECTORY_ENTRY_SIZE + nameLength,
+      ),
       flags,
       utf8,
     );
     // ZIP64 sizes and offsets: 0xFFFFFFFF in the entry, the real value in its extra field 0x0001, in this order.
-    if (size === 0xffffffff || plain === 0xffffffff || local === 0xffffffff)
+    if (
+      packedSize === ZIP64_MARKER ||
+      unpackedSize === ZIP64_MARKER ||
+      localHeader === ZIP64_MARKER
+    )
       for (
-        let x = p + 46 + nameLength, stop = x + extraLength;
-        x + 4 <= stop;
+        let fieldOffset = entryOffset + DIRECTORY_ENTRY_SIZE + nameLength,
+          fieldsEnd = fieldOffset + extraLength;
+        fieldOffset + 4 <= fieldsEnd;
       ) {
-        const id = view.getUint16(x, true),
-          len = view.getUint16(x + 2, true);
-        if (id === 1) {
-          let y = x + 4;
-          const next = () => {
-            const v = Number(view.getBigUint64(y, true));
-            y += 8;
-            return v;
+        const fieldId = view.getUint16(fieldOffset, true),
+          fieldLength = view.getUint16(fieldOffset + 2, true);
+        if (fieldId === ZIP64_EXTRA_FIELD_ID) {
+          let valueOffset = fieldOffset + 4;
+          // Reads the next 8-byte value of the ZIP64 extra field.
+          const nextValue = () => {
+            const value = Number(view.getBigUint64(valueOffset, true));
+            valueOffset += 8;
+            return value;
           };
-          if (plain === 0xffffffff) plain = next();
-          if (size === 0xffffffff) size = next();
-          if (local === 0xffffffff) local = next();
+          if (unpackedSize === ZIP64_MARKER) unpackedSize = nextValue();
+          if (packedSize === ZIP64_MARKER) packedSize = nextValue();
+          if (localHeader === ZIP64_MARKER) localHeader = nextValue();
           break;
         }
-        x += 4 + len;
+        fieldOffset += 4 + fieldLength;
       }
-    p += 46 + nameLength + extraLength + commentLength;
+    entryOffset +=
+      DIRECTORY_ENTRY_SIZE + nameLength + extraLength + commentLength;
     if (/[\/\\]$/.test(rawName)) continue;
-    if (flags & 1) throw Error("Encrypted ZIP archives are not supported.");
+    if (flags & FLAG_ENCRYPTED)
+      throw Error("Encrypted ZIP archives are not supported.");
     const name = cleanPath(rawName);
     if (!name) throw Error("The mod contains an unsafe file path: " + rawName);
     if (keep && !keep(name)) continue;
     if (JUNK_FILE.test(name)) continue;
-    if (method !== 0 && method !== 8)
+    if (method !== METHOD_STORED && method !== METHOD_DEFLATE)
       throw Error(
         "Unsupported compression in " +
           name +
           '. Save the ZIP with normal (Deflate) compression (in 7-Zip: Archive format "zip", Compression method "Deflate").',
       );
-    total += plain;
-    if (total > MAX_MOD_BYTES)
-      throw Error(`This mod unpacks to more than ${SIZE_TEXT(MAX_MOD_BYTES)}.`);
-    entries.push({ n: entries.length, name, method, crc, size, plain, local });
+    unpackedTotal += unpackedSize;
+    if (unpackedTotal > MAX_MOD_BYTES)
+      throw Error(`This mod unpacks to more than ${sizeText(MAX_MOD_BYTES)}.`);
+    entries.push({
+      n: entries.length,
+      name,
+      method,
+      crc,
+      size: packedSize,
+      plain: unpackedSize,
+      local: localHeader,
+    });
   }
   // In the ZIP's own order; the file list's order decides which of two files with the same name is kept, as before.
   const order = [...entries].sort((a, b) => a.local - b.local),
@@ -568,9 +619,9 @@ async function readZipBlob(
   const damaged = (name) => Error("The ZIP archive is damaged: " + name);
   // One file the single pass has gone past (two list entries pointing at the same data): read on its own.
   const readAlone = async (e) => {
-    const lh = await at(e.local, e.local + 30),
-      lv = new DataView(lh.buffer);
-    if (lh.length < 30 || lv.getUint32(0, true) !== 0x04034b50)
+    const localHeaderBytes = await readBytes(e.local, e.local + 30),
+      lv = new DataView(localHeaderBytes.buffer);
+    if (localHeaderBytes.length < 30 || lv.getUint32(0, true) !== 0x04034b50)
       throw Error("The ZIP archive is damaged.");
     const start =
         e.local + 30 + lv.getUint16(26, true) + lv.getUint16(28, true),
@@ -596,11 +647,13 @@ async function readZipBlob(
         data = text ? raw : new Blob([raw], { type });
       } else {
         await reader.skip(e.local - reader.pos);
-        const lh = await reader.read(30),
-          lv = new DataView(lh.buffer);
-        if (lv.getUint32(0, true) !== 0x04034b50)
+        const localHeaderBytes = await reader.read(30),
+          localView = new DataView(localHeaderBytes.buffer);
+        if (localView.getUint32(0, true) !== LOCAL_HEADER_SIGNATURE)
           throw Error("The ZIP archive is damaged.");
-        await reader.skip(lv.getUint16(26, true) + lv.getUint16(28, true));
+        await reader.skip(
+          localView.getUint16(26, true) + localView.getUint16(28, true),
+        );
         if (text || Math.max(e.size, e.plain) <= SMALL_FILE) {
           const packed = await reader.read(e.size),
             raw =
@@ -670,7 +723,9 @@ async function readZipBlob(
 }
 
 const STORED_FILE = /\.(jpe?g|png|webp|gif|m4a|mp3|ogg|mp4|webm|zip|gz)$/i;
-// entries: Map or object of path -> Uint8Array | string | Blob (stored as it is). Returns a Blob (application/zip).
+// Builds a ZIP Blob (application/zip) from entries: a Map or object of path -> Uint8Array | string | Blob (a Blob is
+// stored as it is). Names are written as UTF-8 (flag 0x800); files of 64 bytes or less, already-compressed files and
+// files that deflate no smaller are stored.
 export async function writeZip(entries) {
   const entryList =
       entries instanceof Map ? [...entries] : Object.entries(entries),
@@ -691,13 +746,13 @@ export async function writeZip(entries) {
   for (const [rawName, value] of entryList) {
     const name = cleanPath(rawName);
     if (!name) throw Error("Unsafe file path: " + rawName);
-    const blob = value instanceof Blob,
+    const isBlob = value instanceof Blob,
       data = typeof value === "string" ? encoder.encode(value) : value,
-      crc = blob ? await crc32Blob(data) : crc32(data),
-      plain = fileSize(data);
+      crc = isBlob ? await crc32Blob(data) : crc32(data),
+      unpackedSize = fileSize(data);
     let method = METHOD_STORED,
       packed = data;
-    if (!blob && !STORED_FILE.test(name) && data.length > STORE_UP_TO_BYTES) {
+    if (!isBlob && !STORED_FILE.test(name) && data.length > STORE_UP_TO_BYTES) {
       const deflated = await runThroughStream(
         data,
         new CompressionStream("deflate-raw"),
@@ -707,7 +762,7 @@ export async function writeZip(entries) {
         packed = deflated;
       }
     }
-    // The local header, then the central directory entry (layout at the top of the file).
+    // The local header, then the central directory entry (layout at the top of the file); version 2.0 = 20.
     const nameBytes = encoder.encode(name),
       header = new Uint8Array(LOCAL_HEADER_SIZE + nameBytes.length),
       headerView = new DataView(header.buffer);
@@ -719,7 +774,7 @@ export async function writeZip(entries) {
     headerView.setUint16(12, date, true);
     headerView.setUint32(14, crc, true);
     headerView.setUint32(18, fileSize(packed), true);
-    headerView.setUint32(22, plain, true);
+    headerView.setUint32(22, unpackedSize, true);
     headerView.setUint16(26, nameBytes.length, true);
     header.set(nameBytes, LOCAL_HEADER_SIZE);
     const entry = new Uint8Array(DIRECTORY_ENTRY_SIZE + nameBytes.length),
@@ -733,7 +788,7 @@ export async function writeZip(entries) {
     entryView.setUint16(14, date, true);
     entryView.setUint32(16, crc, true);
     entryView.setUint32(20, fileSize(packed), true);
-    entryView.setUint32(24, plain, true);
+    entryView.setUint32(24, unpackedSize, true);
     entryView.setUint16(28, nameBytes.length, true);
     entryView.setUint32(42, offset, true);
     entry.set(nameBytes, DIRECTORY_ENTRY_SIZE);

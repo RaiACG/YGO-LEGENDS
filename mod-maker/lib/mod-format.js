@@ -1,20 +1,25 @@
 // Mod format (docs/modding/DESIGN.md, 2026-12-01): the manifest, code detection and the one merge rule every mod JSON
 // file uses. Pure functions: the loader, the Mod Manager and tests share them.
-// This is the Mod Maker's copy of the game's android/web/mod-format.js: keep the two in step (the Maker's copy has no
-// starter-decks.json line in describeMod). Used by the Maker's store.js and lib/mod-cosmetics.js.
+// Imported by mod-loader.js, mod-manager.js, mod-merge.js and the other mod-*.js modules, the Mod Maker
+// (mod-maker/store.js) and its tests.
 import { cleanOptions, cleanVariables } from "./mod-options.js";
 import { knownHash } from "./mod-zip.js";
-// Mod format version this Maker writes; the game refuses a mod.json with a higher "format".
+// Mod format version this game reads; a mod.json with a higher "format" is refused.
+// A Blob up to 16 MB (16777216 bytes) is hashed in one piece; a bigger one is read 4 MB (4194304 bytes) at a time.
+const WHOLE_HASH_MAX_BYTES = 16777216;
+const HASH_CHUNK_BYTES = 4194304;
 export const FORMAT = 1;
 const MOD_ID = /^[a-z0-9][a-z0-9_-]{1,39}$/;
 // Any of these is code that runs with the game's own rights, so the player is asked to trust the mod first.
 export const CODE_FILE = /\.(js|mjs|py|lua)$/i;
-// UTF-8 bytes to text.
+// Bytes as UTF-8 text.
 const utf8Text = (bytes) => new TextDecoder().decode(bytes);
 // A mod file is bytes (Uint8Array) or, in a large mod, a Blob kept on disk (mod-zip.js readZipBlob).
-const isBlob = (v) => typeof Blob !== "undefined" && v instanceof Blob;
-export const fileSize = (v) => (v == null ? 0 : isBlob(v) ? v.size : v.length);
-// Parses a JSON file from a Map(path -> bytes). Undefined when missing; throws a readable error when invalid.
+const isBlob = (value) => typeof Blob !== "undefined" && value instanceof Blob;
+// A mod file's size in bytes, whether bytes or a Blob.
+export const fileSize = (value) =>
+  value == null ? 0 : isBlob(value) ? value.size : value.length;
+// Parses a JSON file from the mod's file map (Map path -> bytes). Undefined when missing; throws a readable error when invalid.
 // A leading BOM is removed.
 export const readJSON = (files, path) => {
   const bytes = files.get(path);
@@ -26,8 +31,8 @@ export const readJSON = (files, path) => {
   }
 };
 
-// Validates mod.json and returns a cleaned copy (only known fields, text cut to sane lengths); throws a message when
-// unusable. requires: mods that must be on; loadAfter: mods that must load before this one (see loadOrder).
+// Validates mod.json and returns a cleaned copy (text cut to sane lengths, only known fields); throws a message for the player when it is unusable.
+// requires: mods that must be on; loadAfter: mods that must load before this one (see loadOrder).
 export function checkManifest(manifest) {
   if (!manifest || typeof manifest !== "object" || Array.isArray(manifest))
     throw Error("mod.json is missing or not a JSON object.");
@@ -91,7 +96,7 @@ export function checkManifest(manifest) {
   return clean;
 }
 
-// Picture types accepted for a mod icon, at most ICON_MAX_BYTES (1 MB).
+// Picture types the Mod Manager accepts for a mod icon, at most ICON_MAX_BYTES (1 MB).
 const ICON_TYPES = {
   png: "image/png",
   jpg: "image/jpeg",
@@ -101,7 +106,7 @@ const ICON_TYPES = {
 };
 export const ICON_MAX_BYTES = 1048576;
 // The mod's icon (mod.json "icon": a picture in the mod, e.g. "icon.png"), shown on the left of the mod in the Mod
-// Manager. Returns a Blob, or null when there is none.
+// Manager. Returns a Blob, or null when there is none or it is too large.
 export function modIcon(files, manifest) {
   const path = String(manifest?.icon || "").replace(/^\.?\//, ""),
     type = ICON_TYPES[path.split(".").pop().toLowerCase()],
@@ -111,8 +116,7 @@ export function modIcon(files, manifest) {
     : null;
 }
 
-// files: Map(path -> Uint8Array). Returns {manifest, code:[paths], hash, size}; throws when mod.json or any .json file
-// is broken.
+// Reads a mod's files and returns {manifest, code: [code file paths], hash, size}; throws when mod.json or any .json file is broken.
 export async function inspectMod(files) {
   if (!files.has("mod.json"))
     throw Error(
@@ -128,12 +132,12 @@ export async function inspectMod(files) {
   return { manifest, code, hash: await modHash(files), size };
 }
 
-// Bytes as lowercase hex
+// The bytes of an ArrayBuffer as lowercase hex
 const hex = (buffer) =>
   Array.from(new Uint8Array(buffer), (byte) =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
-// SHA-256 over every file path and its SHA-256, sorted by path: changes whenever any file changes.
+// SHA-256 over every file path and its SHA-256, sorted by path: changes whenever any file changes. Used to recognise a changed mod.
 export async function modHash(files) {
   const rows = [];
   for (const path of [...files.keys()].sort())
@@ -153,17 +157,21 @@ export async function sha256Hex(value) {
   const known = knownHash(value);
   if (known) return known;
   if (!isBlob(value)) return hex(await crypto.subtle.digest("SHA-256", value));
-  if (value.size <= 16777216)
+  if (value.size <= WHOLE_HASH_MAX_BYTES)
     return hex(
       await crypto.subtle.digest("SHA-256", await value.arrayBuffer()),
     );
-  const h = sha256Stream();
-  for (let at = 0; at < value.size; at += 4194304)
-    h.update(new Uint8Array(await value.slice(at, at + 4194304).arrayBuffer()));
-  return h.hex();
+  const hasher = sha256Stream();
+  for (let at = 0; at < value.size; at += HASH_CHUNK_BYTES)
+    hasher.update(
+      new Uint8Array(
+        await value.slice(at, at + HASH_CHUNK_BYTES).arrayBuffer(),
+      ),
+    );
+  return hasher.hex();
 }
 // SHA-256 fed piece by piece (crypto.subtle has no streaming form). FIPS 180-4.
-const K = new Uint32Array([
+const SHA256_K = new Uint32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1,
   0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
   0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786,
@@ -176,39 +184,47 @@ const K = new Uint32Array([
   0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
   0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
 ]);
+// Plain SHA-256 fed in pieces: update(bytes) any number of times, then hex(). For Blobs too large to hash at once.
 export function sha256Stream() {
-  const H = new Uint32Array([
+  // The hash state H (its 8 starting words), the message schedule W, and the bytes of a block not yet full.
+  const state = new Uint32Array([
       0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c,
       0x1f83d9ab, 0x5be0cd19,
     ]),
-    W = new Uint32Array(64),
-    buf = new Uint8Array(64);
-  let fill = 0,
-    total = 0;
-  const block = (b, o) => {
+    schedule = new Uint32Array(64),
+    pending = new Uint8Array(64);
+  let pendingLength = 0,
+    totalBytes = 0;
+  // Compresses one 64-byte block at `offset` into the state (the standard SHA-256 round; a..h and t1, t2 are the
+  // standard's names).
+  const compressBlock = (data, offset) => {
     for (let i = 0; i < 16; i++)
-      W[i] =
-        (b[o + i * 4] << 24) |
-        (b[o + i * 4 + 1] << 16) |
-        (b[o + i * 4 + 2] << 8) |
-        b[o + i * 4 + 3];
+      schedule[i] =
+        (data[offset + i * 4] << 24) |
+        (data[offset + i * 4 + 1] << 16) |
+        (data[offset + i * 4 + 2] << 8) |
+        data[offset + i * 4 + 3];
     for (let i = 16; i < 64; i++) {
-      const x = W[i - 15],
-        y = W[i - 2];
-      W[i] =
-        (((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3)) +
-        W[i - 7] +
-        (((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10)) +
-        W[i - 16];
+      const w15 = schedule[i - 15],
+        w2 = schedule[i - 2];
+      schedule[i] =
+        (((w15 >>> 7) | (w15 << 25)) ^
+          ((w15 >>> 18) | (w15 << 14)) ^
+          (w15 >>> 3)) +
+        schedule[i - 7] +
+        (((w2 >>> 17) | (w2 << 15)) ^
+          ((w2 >>> 19) | (w2 << 13)) ^
+          (w2 >>> 10)) +
+        schedule[i - 16];
     }
-    let a = H[0],
-      b2 = H[1],
-      c = H[2],
-      d = H[3],
-      e = H[4],
-      f = H[5],
-      g = H[6],
-      h = H[7];
+    let a = state[0],
+      b = state[1],
+      c = state[2],
+      d = state[3],
+      e = state[4],
+      f = state[5],
+      g = state[6],
+      h = state[7];
     for (let i = 0; i < 64; i++) {
       const t1 =
         (h +
@@ -216,54 +232,62 @@ export function sha256Stream() {
             ((e >>> 11) | (e << 21)) ^
             ((e >>> 25) | (e << 7))) +
           ((e & f) ^ (~e & g)) +
-          K[i] +
-          W[i]) |
+          SHA256_K[i] +
+          schedule[i]) |
         0;
       const t2 =
         ((((a >>> 2) | (a << 30)) ^
           ((a >>> 13) | (a << 19)) ^
           ((a >>> 22) | (a << 10))) +
-          ((a & b2) ^ (a & c) ^ (b2 & c))) |
+          ((a & b) ^ (a & c) ^ (b & c))) |
         0;
       h = g;
       g = f;
       f = e;
       e = (d + t1) | 0;
       d = c;
-      c = b2;
-      b2 = a;
+      c = b;
+      b = a;
       a = (t1 + t2) | 0;
     }
-    H[0] += a;
-    H[1] += b2;
-    H[2] += c;
-    H[3] += d;
-    H[4] += e;
-    H[5] += f;
-    H[6] += g;
-    H[7] += h;
+    state[0] += a;
+    state[1] += b;
+    state[2] += c;
+    state[3] += d;
+    state[4] += e;
+    state[5] += f;
+    state[6] += g;
+    state[7] += h;
   };
+  // Buffers partial blocks between calls; hashes every full 64-byte block.
   const update = (bytes) => {
     let i = 0;
-    total += bytes.length;
-    if (fill) {
-      while (fill < 64 && i < bytes.length) buf[fill++] = bytes[i++];
-      if (fill < 64) return;
-      block(buf, 0);
-      fill = 0;
+    totalBytes += bytes.length;
+    if (pendingLength) {
+      while (pendingLength < 64 && i < bytes.length)
+        pending[pendingLength++] = bytes[i++];
+      if (pendingLength < 64) return;
+      compressBlock(pending, 0);
+      pendingLength = 0;
     }
-    for (; i + 64 <= bytes.length; i += 64) block(bytes, i);
-    while (i < bytes.length) buf[fill++] = bytes[i++];
+    for (; i + 64 <= bytes.length; i += 64) compressBlock(bytes, i);
+    while (i < bytes.length) pending[pendingLength++] = bytes[i++];
   };
+  // Appends the standard padding (0x80, zeros, the length in bits as 8 bytes) and returns the digest as hex.
   const hexOut = () => {
-    const bits = total * 8,
-      pad = new Uint8Array((fill < 56 ? 56 : 120) - fill + 8);
-    pad[0] = 0x80;
-    const v = new DataView(pad.buffer);
-    v.setUint32(pad.length - 8, Math.floor(bits / 4294967296));
-    v.setUint32(pad.length - 4, bits >>> 0);
-    update(pad);
-    return Array.from(H, (n) => n.toString(16).padStart(8, "0")).join("");
+    const bits = totalBytes * 8,
+      padding = new Uint8Array(
+        (pendingLength < 56 ? 56 : 120) - pendingLength + 8,
+      );
+    padding[0] = 0x80;
+    const paddingView = new DataView(padding.buffer);
+    // The bit length's high and low 32 bits (4294967296 = 2^32).
+    paddingView.setUint32(padding.length - 8, Math.floor(bits / 4294967296));
+    paddingView.setUint32(padding.length - 4, bits >>> 0);
+    update(padding);
+    return Array.from(state, (word) => word.toString(16).padStart(8, "0")).join(
+      "",
+    );
   };
   return { update, hex: hexOut };
 }
@@ -275,8 +299,9 @@ export function sha256Stream() {
 export function loadOrder(mods, installed = []) {
   const byId = new Map(mods.map((mod) => [mod.manifest.id, mod])),
     done = new Set(),
-    out = [],
+    order = [],
     problems = [];
+  // Adds a mod after the mods it loads after (depth first); `stack` holds the mods being visited, to catch loops.
   const visit = (mod, stack = new Set()) => {
     const id = mod.manifest.id;
     if (done.has(id)) return;
@@ -285,36 +310,35 @@ export function loadOrder(mods, installed = []) {
       return;
     }
     stack.add(id);
-    for (const dep of [...mod.manifest.requires, ...mod.manifest.loadAfter])
-      if (byId.has(dep)) visit(byId.get(dep), stack);
+    for (const afterId of [...mod.manifest.requires, ...mod.manifest.loadAfter])
+      if (byId.has(afterId)) visit(byId.get(afterId), stack);
     stack.delete(id);
     done.add(id);
-    out.push(mod);
+    order.push(mod);
   };
   for (const mod of mods) visit(mod);
   const all = new Map(installed.map((m) => [m.manifest?.id ?? m.id, m]));
-  for (const mod of out)
-    for (const dep of mod.manifest.requires) {
-      if (byId.has(dep)) continue;
-      const there = all.get(dep);
+  for (const mod of order)
+    for (const requiredId of mod.manifest.requires) {
+      if (byId.has(requiredId)) continue;
+      const there = all.get(requiredId);
       problems.push(
         there
-          ? `${mod.manifest.name} needs the mod ${there.manifest?.name || dep}, which is off: turn it on in Mods.`
-          : `${mod.manifest.name} needs the mod "${dep}", which is not installed: get it where you got ${mod.manifest.name}.`,
+          ? `${mod.manifest.name} needs the mod ${there.manifest?.name || requiredId}, which is off: turn it on in Mods.`
+          : `${mod.manifest.name} needs the mod "${requiredId}", which is not installed: get it where you got ${mod.manifest.name}.`,
       );
     }
-  return { order: out, problems };
+  return { order: order, problems };
 }
 
 // ---- The merge rule ----------------------------------------------------------------------------------------------
 // A patch is {add, change, remove} (or {replace} for a whole value). Lists of objects are matched on "id" (or the
 // key given). Inside "change", an object merges into the old value, a {"+":[...],"-":[...]} edits a list item by
 // item, and anything else replaces the old value.
-// A plain object (not null, not an array)
+// True for a plain object (not null, not an array)
 const isPlainObject = (value) =>
   value && typeof value === "object" && !Array.isArray(value);
-// A value is a patch only if it has one of add/change/remove/replace and no other keys than those, key and the
-// _comment/_guide notes.
+// A value is a patch only if it has one of add/change/remove/replace and no other keys than those, key and the _comment/_guide notes.
 const isPatch = (value) =>
   isPlainObject(value) &&
   ["add", "change", "remove", "replace"].some((key) => key in value) &&
@@ -329,10 +353,9 @@ const isPatch = (value) =>
       "_guide",
     ].includes(key),
   );
-// ids compare as text, so 5 and "5" are the same card.
+// Ids match as text, so 123 and "123" are the same id
 const sameId = (a, b) => String(a) === String(b);
-// Applies one "change" to an old value: {"+":[],"-":[]} edits a list, an object merges key by key (null deletes a
-// key), anything else replaces.
+// Applies one "change" to an old value: {"+":[],"-":[]} edits a list, an object merges key by key (null deletes a key), anything else replaces.
 export function mergeValue(old, change) {
   if (
     isPlainObject(change) &&
@@ -349,27 +372,27 @@ export function mergeValue(old, change) {
     return [...list, ...(change["+"] || [])];
   }
   if (isPlainObject(change) && isPlainObject(old)) {
-    const out = { ...old };
+    const merged = { ...old };
     for (const [key, value] of Object.entries(change))
-      out[key] = value === null ? undefined : mergeValue(old[key], value);
-    for (const key of Object.keys(out))
-      if (out[key] === undefined) delete out[key];
-    return out;
+      merged[key] = value === null ? undefined : mergeValue(old[key], value);
+    for (const key of Object.keys(merged))
+      if (merged[key] === undefined) delete merged[key];
+    return merged;
   }
   return change;
 }
-// Applies a patch ({add, change, remove} or {replace}) to a list (items matched on `key`, default "id") or to an object
-// keyed by id. A non-patch value replaces the target; undefined leaves it alone.
+// Applies a mod patch ({add, change, remove} or {replace}) to a list (items matched on `key`, default "id") or to an object keyed by id.
+// A non-patch value replaces the target; undefined leaves it alone.
 export function applyPatch(target, patch, key = "id") {
   if (!isPatch(patch)) return patch === undefined ? target : patch;
   if ("replace" in patch) return patch.replace;
   key = patch.key || key;
   if (Array.isArray(target)) {
     let list = [...target];
-    // Position of the item whose `key` field (or, for a plain value, the value itself) equals id; -1 if none.
+    // Where a list item with this id sits: objects match on their `key` field, plain values on themselves.
     const index = (id) =>
-      list.findIndex((entry) =>
-        isPlainObject(entry) ? sameId(entry[key], id) : sameId(entry, id),
+      list.findIndex((item) =>
+        isPlainObject(item) ? sameId(item[key], id) : sameId(item, id),
       );
     for (const id of patch.remove || []) {
       const i = index(isPlainObject(id) ? id[key] : id);
@@ -386,16 +409,17 @@ export function applyPatch(target, patch, key = "id") {
     }
     return list;
   }
-  const out = isPlainObject(target) ? { ...target } : {};
-  for (const id of patch.remove || []) delete out[id];
+  const patched = isPlainObject(target) ? { ...target } : {};
+  for (const id of patch.remove || []) delete patched[id];
   for (const [id, change] of Object.entries(patch.change || {}))
-    if (id in out) out[id] = mergeValue(out[id], change);
+    if (id in patched) patched[id] = mergeValue(patched[id], change);
   const added = patch.add;
-  if (isPlainObject(added)) Object.assign(out, added);
+  if (isPlainObject(added)) Object.assign(patched, added);
   else if (Array.isArray(added))
     for (const item of added)
-      if (isPlainObject(item) && item[key] !== undefined) out[item[key]] = item;
-  return out;
+      if (isPlainObject(item) && item[key] !== undefined)
+        patched[item[key]] = item;
+  return patched;
 }
 
 // What the Mod Manager lists for a mod, from its files alone.
@@ -405,8 +429,8 @@ export function applyPatch(target, patch, key = "id") {
 // Sleeves, music, summon animations, opponent lines and Duel Looks (mod-cosmetics.js) change looks and sound only.
 const LOOKS_ONLY =
     /^(cards\/art\/|(cards\/)?pics\/|assets\/|sound\/|textures\/|ui\/|i18n\/|(sleeves|music|summons|lines|looks)\.json$)/,
-  NOTES_FILE = /\.(md|txt)$/i;
-// True when every file of the mod only changes looks or text (see LOOKS_ONLY).
+  NOTES = /\.(md|txt)$/i;
+// True when every file of the mod only changes looks or text (see LOOKS_ONLY), so its results may still count in the normal stats.
 export function looksOnly(files, manifest) {
   const icon = String(manifest?.icon || "").replace(/^\.?\//, "");
   return [...files.keys()].every(
@@ -415,17 +439,17 @@ export function looksOnly(files, manifest) {
       (path === "mod.json" ||
         path === "changes.json" ||
         path === icon ||
-        (NOTES_FILE.test(path) && !path.includes("/")) ||
+        (NOTES.test(path) && !path.includes("/")) ||
         LOOKS_ONLY.test(path)),
   );
 }
-// The short phrases ("3 new cards", "1 code file") listing what the mod's files change.
+// Returns the Mod Manager's list of short phrases ("3 new cards", "1 code file") describing what the mod's files change.
 export function describeMod(files) {
-  // The mod's file paths under a folder prefix.
+  // The mod's file paths under a folder
   const pathsIn = (prefix) =>
     [...files.keys()].filter((path) => path.startsWith(prefix));
-  // count: "1 new card" / "3 new cards"; join drops the parts whose count is 0.
-  const count = (n, one, many) => `${n} ${n === 1 ? one : many}`,
+  // "1 new card" / "3 new cards"; join leaves out the "0 ..." phrases (and the '0 ' placeholders below).
+  const count = (amount, one, many) => `${amount} ${amount === 1 ? one : many}`,
     join = (...parts) =>
       parts.filter((part) => !part.startsWith("0 ")).join(", ");
   const out = [];
@@ -544,11 +568,11 @@ export function describeMod(files) {
         "boss rules",
       ),
     );
-  const levels = readJSON(files, "challenges.json");
-  if (levels)
+  const challenges = readJSON(files, "challenges.json");
+  if (challenges)
     out.push(
       count(
-        Object.keys(levels.levels || {}).length,
+        Object.keys(challenges.levels || {}).length,
         "Challenge Level change",
         "Challenge Level changes",
       ),
@@ -743,9 +767,9 @@ export function describeMod(files) {
     out.push(count(assets.length, "picture or sound", "pictures and sounds"));
   const ui = pathsIn("ui/");
   if (ui.length) out.push("screen style changes");
-  const lang = pathsIn("i18n/");
-  if (lang.length)
-    out.push(`texts in ${count(lang.length, "language", "languages")}`);
+  const languages = pathsIn("i18n/");
+  if (languages.length)
+    out.push(`texts in ${count(languages.length, "language", "languages")}`);
   const code = [...files.keys()].filter((path) => CODE_FILE.test(path));
   if (code.length) out.push(count(code.length, "code file", "code files"));
   return out.filter(Boolean);

@@ -2806,7 +2806,8 @@ R.Act.kunai_with_chain={cat=CATEGORY_POSITION+CATEGORY_EQUIP,damage_step=true,
 		Duel.SetTargetParam(op)
 		if op==1 or op==3 then Duel.SetTargetCard(ac) end
 		if op==2 or op==3 then
-			if op==1 then aux.RemainFieldCost(e,tp,eg,ep,ev,re,r,rp,1) end
+			--Dec 23b: real Kunai with Chain asks e:GetLabel()==1 (the card's own activation); "op==1" never held here
+			aux.RemainFieldCost(e,tp,eg,ep,ev,re,r,rp,1)
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_EQUIP)
 			local g=Duel.SelectTarget(tp,Card.IsFaceup,tp,LOCATION_MZONE,0,1,1,nil)
 			e:SetLabelObject(g:GetFirst())
@@ -3129,8 +3130,9 @@ R.Act.destroy_any_mon=targeted({cat=CATEGORY_DESTROY,target=true,loc1=LOCATION_M
 R.Act.destroy_target_opp=targeted({cat=CATEGORY_DESTROY,target=true,loc1=0,loc2=LOCATION_MZONE,hint=HINTMSG_DESTROY,
 	filter=function(c,e,tp) return c:IsControler(1-tp) end,
 	op=function(e) local tc=Duel.GetFirstTarget() if relate(e,tc) then Duel.Destroy(tc,REASON_EFFECT) end end})
+--Dec 23c (flag 5cd8d82c): a swap trades zones, so a full field does not stop it (Creature Swap: IsAbleToChangeControler).
 R.Act.swap_control_with_opp_mon=targeted({cat=CATEGORY_CONTROL,target=true,loc1=0,loc2=LOCATION_MZONE,hint=HINTMSG_CONTROL,
-	filter=function(c) return c:IsControlerCanBeChanged() end,
+	filter=function(c,e) return c:IsAbleToChangeControler() and e:GetHandler():IsAbleToChangeControler() end,
 	op=function(e)
 		local c=e:GetHandler()
 		local tc=Duel.GetFirstTarget()
@@ -3469,6 +3471,20 @@ R.Act.skip_next_two_draw_phases={cat=0,player_target=true,
 		e1:SetTargetRange(1,0)
 		e1:SetReset(RESET_PHASE|PHASE_END,5)
 		Duel.RegisterEffect(e1,p)
+	end}
+-- Skip your next N Draw Phases (mods, Dec 23): the official way (Offerings to the Doomed), counted N of your Draw
+-- Phases; in your own Draw Phase that one is already past, so it counts one more.
+R.Act.skip_next_n_draw_phases={cat=0,
+	op=function(e,tp,eg,ep,ev,re,r,rp,p)
+		local n=(p and p.n) or 2
+		local e1=Effect.CreateEffect(e:GetHandler())
+		e1:SetType(EFFECT_TYPE_FIELD)
+		e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+		e1:SetCode(EFFECT_SKIP_DP)
+		e1:SetTargetRange(1,0)
+		if Duel.IsTurnPlayer(tp) and Duel.IsPhase(PHASE_DRAW) then n=n+1 end
+		e1:SetReset(RESET_PHASE|PHASE_DRAW|RESET_SELF_TURN,n)
+		Duel.RegisterEffect(e1,tp)
 	end}
 R.Act.inspect_opp_hidden_cards={cat=0,
 	local_filter=function(c) return (c:IsOnField() and c:IsFacedown()) or (c:IsLocation(LOCATION_HAND) and not c:IsPublic()) end,
@@ -6983,6 +6999,9 @@ R.Act.metalmorph_equip={cat=CATEGORY_EQUIP+CATEGORY_ATKCHANGE,target=true,loc1=L
 		end
 		Duel.Equip(tp,c,tc)
 		if c:GetEquipTarget()~=tc then c:CancelToGrave(false) return end
+		--Dec 23b (TricMagic, Discord): a Normal Trap left for the GY as it resolved; real Metalmorph and Blast with Chain
+		--pay aux.RemainFieldCost, so the equipped card stays
+		c:CancelToGrave()
 		local function equip_stat(code,value)
 			local eff=Effect.CreateEffect(c)
 			eff:SetType(EFFECT_TYPE_EQUIP)
@@ -7027,6 +7046,9 @@ R.Act.blast_with_chain_equip={cat=CATEGORY_EQUIP+CATEGORY_ATKCHANGE,target=true,
 		end
 		Duel.Equip(tp,c,tc)
 		if c:GetEquipTarget()~=tc then c:CancelToGrave(false) return end
+		--Dec 23b (TricMagic, Discord): a Normal Trap left for the GY as it resolved; real Metalmorph and Blast with Chain
+		--pay aux.RemainFieldCost, so the equipped card stays
+		c:CancelToGrave()
 		local atk=Effect.CreateEffect(c)
 		atk:SetType(EFFECT_TYPE_EQUIP)
 		atk:SetCode(EFFECT_UPDATE_ATTACK)
@@ -14217,6 +14239,37 @@ local function cost(rand)
 	end
 end
 
+--Each action reads its own targets (flags 888b2b63, 63f8fbce, Dec 23): "Target 1 monster your opponent controls; destroy
+--it, then swap the original ATK and DEF of all face-up monsters" destroyed the player's own monster, because the second
+--action also sets all face-up monsters as the chain's targets and Duel.GetFirstTarget returns the lowest card id among
+--them. target() records which cards each action's prep added; while an action resolves, GetFirstTarget/GetTargetCards
+--return those (an action without its own targets reads the targeting action's), but only when another action added
+--targets too: a card with one targeting action is unchanged.
+local act_targets={}
+local act_now=nil
+local base_first,base_tcards=Duel.GetFirstTarget,Duel.GetTargetCards
+function Duel.GetFirstTarget(...)
+	if act_now then return table.unpack(act_now) end
+	return base_first(...)
+end
+function Duel.GetTargetCards(te,...)
+	if act_now then
+		local g=Group.CreateGroup()
+		for _,tc in ipairs(act_now) do if not te or tc:IsRelateToEffect(te) then g:AddCard(tc) end end
+		return g
+	end
+	return base_tcards(te,...)
+end
+local function act_own_targets(p)
+	local cid=Duel.GetChainInfo(0,CHAININFO_CHAIN_ID)
+	local rec=cid and act_targets[cid]
+	if not rec then return nil end
+	local all=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
+	local n=all and #all or 0
+	local mine=rec.own[p] or (rec.tact and rec.own[rec.tact])
+	if mine and #mine<n then return mine end
+	return nil
+end
 --Target function of the effect. Its second return value tells whether some act targets. chkc: re-check a chosen
 --target; chk==0: every act that must be possible is (the first one and the targeting ones); otherwise each act
 --announces itself with prep.
@@ -14245,10 +14298,21 @@ local function target(rand)
 			cost_room=false
 			return ok
 		end
+		local own,cid={},Duel.GetChainInfo(0,CHAININFO_CHAIN_ID)
 		for _,p in ipairs(rand.acts) do
 			local a=R.Act[p.k]
-			if a.prep then a.prep(e,tp,eg,ep,ev,re,r,rp,p) end
+			if a.prep then
+				local seen={}
+				local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
+				if g then for tc in aux.Next(g) do seen[tc]=true end end
+				a.prep(e,tp,eg,ep,ev,re,r,rp,p)
+				g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
+				local mine={}
+				if g then for tc in aux.Next(g) do if not seen[tc] then mine[#mine+1]=tc end end end
+				if #mine>0 then own[p]=mine end
+			end
 		end
+		if cid then act_targets[cid]={own=own,tact=tact} end
 	end,tact~=nil
 end
 
@@ -14334,7 +14398,10 @@ local function operation(rand)
 				--"and if you do" (link if_done): only if the step before did something (Nov 19 bundles)
 				if p.link=='if_done' and (last==0 or last==false) then return end
 				if i>1 then Duel.BreakEffect() end
+				local prev=act_now
+				act_now=act_own_targets(p)
 				last=R.Act[p.k].op(e,tp,eg,ep,ev,re,r,rp,p,m or 1,rand)
+				act_now=prev
 			end
 		end
 		if not w then run(rand.acts)
@@ -14355,6 +14422,8 @@ local function operation(rand)
 		elseif w.k=='dice_branch' then
 			if Duel.TossDice(tp,1)<=3 then run({rand.acts[1]}) else run({rand.acts[2]}) end
 		end
+		local cid=Duel.GetChainInfo(0,CHAININFO_CHAIN_ID)
+		if cid then act_targets[cid]=nil end
 	end
 end
 
@@ -18299,9 +18368,10 @@ R.Act.big_wave_small_wave={cat=CATEGORY_DESTROY+CATEGORY_SPECIAL_SUMMON,
 		local sg=Duel.SelectMatchingCard(tp,filter,tp,LOCATION_HAND,0,0,count,nil)
 		if #sg>0 then Duel.SpecialSummon(sg,0,tp,tp,false,false,POS_FACEUP) end
 	end}
+--Dec 23c: the swap trades zones, so full fields do not stop it (Creature Swap: IsAbleToChangeControler).
 R.Act.creature_swap={cat=CATEGORY_CONTROL,
 	check=function()
-		local filter=function(c) return c:IsControlerCanBeChanged() end
+		local filter=function(c) return c:IsAbleToChangeControler() end
 		return Duel.GetMatchingGroupCount(filter,0,LOCATION_MZONE,0,nil)>0
 			and Duel.GetMatchingGroupCount(filter,0,0,LOCATION_MZONE,nil)>0
 	end,
@@ -18309,7 +18379,7 @@ R.Act.creature_swap={cat=CATEGORY_CONTROL,
 		Duel.SetOperationInfo(0,CATEGORY_CONTROL,nil,2,0,0)
 	end,
 	op=function(e,tp)
-		local filter=function(c) return c:IsControlerCanBeChanged() end
+		local filter=function(c) return c:IsAbleToChangeControler() end
 		if Duel.GetMatchingGroupCount(filter,tp,LOCATION_MZONE,0,nil)==0
 			or Duel.GetMatchingGroupCount(filter,1-tp,LOCATION_MZONE,0,nil)==0 then return end
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_CONTROL)
@@ -18781,22 +18851,25 @@ R.Rule.sword_hunter={reg=function(c)
 		local ft=Duel.GetLocationCount(tp,LOCATION_SZONE)
 		if #g==0 or #g>ft then return end
 		for ec in g:Iter() do
-			Duel.Equip(tp,ec,c,false)
-			local limit=Effect.CreateEffect(ec)
-			limit:SetType(EFFECT_TYPE_SINGLE)
-			limit:SetProperty(EFFECT_FLAG_OWNER_RELATE)
-			limit:SetCode(EFFECT_EQUIP_LIMIT)
-			limit:SetReset(RESET_EVENT|RESETS_STANDARD)
-			limit:SetValue(Card.EquipByEffectLimit)
-			limit:SetLabelObject(se)
-			ec:RegisterEffect(limit)
-			local atk=Effect.CreateEffect(ec)
-			atk:SetType(EFFECT_TYPE_EQUIP)
-			atk:SetProperty(EFFECT_FLAG_OWNER_RELATE|EFFECT_FLAG_IGNORE_IMMUNE)
-			atk:SetCode(EFFECT_UPDATE_ATTACK)
-			atk:SetReset(RESET_EVENT|RESETS_STANDARD)
-			atk:SetValue(200)
-			c:RegisterEffect(atk)
+			--Dec 23b (TricMagic, Discord: Exarion Universe equipped nothing): Card.EquipByEffectLimit needs a limit owned by
+			--this card and aux.AddEREquipLimit on it, so each monster fell off at once; the 200 ATK was an equip effect on
+			--this monster, which applies to nothing. As Sword Hunter: the limit and the ATK are this card's, on the equip.
+			if Duel.Equip(tp,ec,c,false,true) then
+				local limit=Effect.CreateEffect(c)
+				limit:SetType(EFFECT_TYPE_SINGLE)
+				limit:SetProperty(EFFECT_FLAG_OWNER_RELATE)
+				limit:SetCode(EFFECT_EQUIP_LIMIT)
+				limit:SetReset(RESET_EVENT|RESETS_STANDARD)
+				limit:SetValue(function(le,mc) return mc==le:GetOwner() end)
+				ec:RegisterEffect(limit)
+				local atk=Effect.CreateEffect(c)
+				atk:SetType(EFFECT_TYPE_EQUIP)
+				atk:SetProperty(EFFECT_FLAG_OWNER_RELATE|EFFECT_FLAG_IGNORE_IMMUNE)
+				atk:SetCode(EFFECT_UPDATE_ATTACK)
+				atk:SetReset(RESET_EVENT|RESETS_STANDARD)
+				atk:SetValue(200)
+				ec:RegisterEffect(atk)
+			end
 		end
 		Duel.EquipComplete()
 	end)
@@ -26040,6 +26113,9 @@ R.Act.self_gy_to_hand={cat=CATEGORY_TOHAND,grave=true,
 	op=function(e,tp)
 		local c=e:GetHandler()
 		if not c:IsRelateToEffect(e) then return 0 end
+		-- Dec 23c (Discord Floppy): a resolving Spell/Trap is kept from the GY first, as in self_to_deck_top; without it
+		-- a Normal Spell "destroy it, then return this card to your hand" went to the GY
+		if c:IsOnField() and c:IsSpellTrap() then c:CancelToGrave() end
 		local n=Duel.SendtoHand(c,nil,REASON_EFFECT)
 		if n>0 then Duel.ConfirmCards(1-tp,c) end
 		return n

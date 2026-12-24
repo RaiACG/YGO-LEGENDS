@@ -2,77 +2,85 @@
 // Manager. mod.json "options": [{"id", "label", "type": "bool" | "choice" | "number", "default", "choices", "min", "max"}].
 // The player's values are stored on the installed mod's record (mod-store.js, record.options); rules and events read
 // them with the condition {"option": {"id": "hard", "is": true}} (mod-conditions.js, mod_events.py). No imports: the
-// manifest check, the loader, the merge and the Mod Manager all use it. This file is the Mod Maker's own copy
-// (lib/mod-format.js imports it); the game uses android/web/mod-options.js (mod-loader.js, mod-format.js,
-// mod-events-merge.js, mod-manager.js), so a change to the rules must be made in both.
-// An option id: 1-30 lowercase letters, digits or "_".
+// manifest check, the loader, the merge and the Mod Manager all use it.
+// Imported by mod-format.js, mod-loader.js, mod-manager.js, mod-events.js, mod-events-merge.js, mod-conditions.js
+// and the Mod Maker.
 const OPTION_ID = /^[a-z0-9_]{1,30}$/;
-// At most this many options per mod, and this many choices per "choice" option; the rest are left out.
-const MAX_OPTIONS = 20;
-const MAX_CHOICES = 20;
 export const OPTION_TYPES = ["bool", "choice", "number"];
+const MAX_OPTIONS = 20; // options kept from one mod.json
+const MAX_CHOICES = 20; // choices kept for one choice option
+const LABEL_LIMIT = 80; // characters of an option's or variable's label
+const HINT_LIMIT = 200; // characters of an option's hint
+const CHOICE_LABEL_LIMIT = 60; // characters of a choice's label
+const MAX_VARIABLES = 50; // variables kept from one mod.json
 
 // The options as the game keeps them, from whatever mod.json says (bad entries are left out).
 export function cleanOptions(list) {
   if (!Array.isArray(list)) return [];
   const out = [],
     seen = new Set();
-  for (const raw of list.slice(0, MAX_OPTIONS)) {
+  for (const entry of list.slice(0, MAX_OPTIONS)) {
     if (
-      !raw ||
-      typeof raw !== "object" ||
-      !OPTION_ID.test(String(raw.id || "")) ||
-      seen.has(raw.id) ||
-      !OPTION_TYPES.includes(raw.type)
+      !entry ||
+      typeof entry !== "object" ||
+      !OPTION_ID.test(String(entry.id || "")) ||
+      seen.has(entry.id) ||
+      !OPTION_TYPES.includes(entry.type)
     )
       continue;
     const option = {
-      id: raw.id,
-      label: String(raw.label || raw.id).slice(0, 80),
-      type: raw.type,
+      id: entry.id,
+      label: String(entry.label || entry.id).slice(0, LABEL_LIMIT),
+      type: entry.type,
     };
-    if (raw.hint) option.hint = String(raw.hint).slice(0, 200);
-    if (raw.type === "bool") option.default = raw.default === true;
-    if (raw.type === "choice") {
-      option.choices = (Array.isArray(raw.choices) ? raw.choices : [])
+    if (entry.hint) option.hint = String(entry.hint).slice(0, HINT_LIMIT);
+    if (entry.type === "bool") option.default = entry.default === true;
+    if (entry.type === "choice") {
+      option.choices = (Array.isArray(entry.choices) ? entry.choices : [])
         .slice(0, MAX_CHOICES)
         .map((choice) =>
           choice && typeof choice === "object"
             ? {
                 value: String(choice.value ?? ""),
-                label: String(choice.label ?? choice.value ?? "").slice(0, 60),
+                label: String(choice.label ?? choice.value ?? "").slice(
+                  0,
+                  CHOICE_LABEL_LIMIT,
+                ),
               }
-            : { value: String(choice), label: String(choice).slice(0, 60) },
+            : {
+                value: String(choice),
+                label: String(choice).slice(0, CHOICE_LABEL_LIMIT),
+              },
         )
         .filter((choice) => choice.value);
       if (!option.choices.length) continue;
       option.default = option.choices.some(
-        (choice) => choice.value === String(raw.default),
+        (choice) => choice.value === String(entry.default),
       )
-        ? String(raw.default)
+        ? String(entry.default)
         : option.choices[0].value;
     }
-    if (raw.type === "number") {
-      for (const key of ["min", "max", "step"])
+    if (entry.type === "number") {
+      for (const bound of ["min", "max", "step"])
         if (
-          Number.isFinite(Number(raw[key])) &&
-          raw[key] !== "" &&
-          raw[key] != null
+          Number.isFinite(Number(entry[bound])) &&
+          entry[bound] !== "" &&
+          entry[bound] != null
         )
-          option[key] = Number(raw[key]);
+          option[bound] = Number(entry[bound]);
       option.default = fitNumber(
         option,
-        Number.isFinite(Number(raw.default))
-          ? Number(raw.default)
+        Number.isFinite(Number(entry.default))
+          ? Number(entry.default)
           : (option.min ?? 0),
       );
     }
-    seen.add(raw.id);
+    seen.add(entry.id);
     out.push(option);
   }
   return out;
 }
-// Clamps value into the option's min..max (either may be missing).
+// Clamps value to the option's min/max (missing bounds do not limit).
 const fitNumber = (option, value) =>
   Math.min(option.max ?? Infinity, Math.max(option.min ?? -Infinity, value));
 
@@ -107,16 +115,16 @@ export function optionValues(mod) {
 export function optionsMarkup(mod, esc) {
   const spec = cleanOptions(mod?.manifest?.options),
     values = optionValues(mod);
-  // One label per option; the input's data-mod-option="<id>" is how readOptionInputs finds it again.
+  // One option's input: checkbox, select or number field, marked data-mod-option="<id>".
   const field = (option) => {
     const value = values[option.id],
-      attribute = `data-mod-option="${esc(option.id)}"`;
+      name = `data-mod-option="${esc(option.id)}"`;
     const input =
       option.type === "bool"
-        ? `<input type="checkbox" ${attribute}${value ? " checked" : ""}>`
+        ? `<input type="checkbox" ${name}${value ? " checked" : ""}>`
         : option.type === "choice"
-          ? `<select ${attribute}>${option.choices.map((choice) => `<option value="${esc(choice.value)}"${choice.value === value ? " selected" : ""}>${esc(choice.label)}</option>`).join("")}</select>`
-          : `<input type="number" ${attribute} value="${esc(value)}"${option.min !== undefined ? ` min="${option.min}"` : ""}${option.max !== undefined ? ` max="${option.max}"` : ""}${option.step !== undefined ? ` step="${option.step}"` : ""}>`;
+          ? `<select ${name}>${option.choices.map((choice) => `<option value="${esc(choice.value)}"${choice.value === value ? " selected" : ""}>${esc(choice.label)}</option>`).join("")}</select>`
+          : `<input type="number" ${name} value="${esc(value)}"${option.min !== undefined ? ` min="${option.min}"` : ""}${option.max !== undefined ? ` max="${option.max}"` : ""}${option.step !== undefined ? ` step="${option.step}"` : ""}>`;
     return `<label class="mod-option"><span>${esc(option.label)}</span>${input}${option.hint ? `<small class="muted">${esc(option.hint)}</small>` : ""}</label>`;
   };
   return `<div class="mod-options">${spec.map(field).join("")}</div><p class="muted">Changes apply after the game restarts. Online rooms pair only players with the same mod options.</p>`;
@@ -150,35 +158,42 @@ export function readOptionInputs(root, mod) {
 // "start", "min", "max"}]. Actions change them ({"var": {"name": "stars", "add": 1}}), conditions read them
 // ({"var": {"name": "stars", "min": 3}}) and texts show them ("{var:stars}"); mod_events.py keeps the values.
 export const VAR_ID = /^[a-z][a-z0-9_]{0,39}$/;
+// The mod.json "variables" list, checked: at most 50, valid unique ids, label, keep, start and optional min/max.
 export function cleanVariables(list) {
   if (!Array.isArray(list)) return [];
   const out = [],
     seen = new Set();
-  for (const v of list.slice(0, 50)) {
+  for (const variable of list.slice(0, MAX_VARIABLES)) {
     if (
-      !v ||
-      typeof v !== "object" ||
-      !VAR_ID.test(String(v.id || "")) ||
-      seen.has(v.id)
+      !variable ||
+      typeof variable !== "object" ||
+      !VAR_ID.test(String(variable.id || "")) ||
+      seen.has(variable.id)
     )
       continue;
     const clean = {
-      id: v.id,
-      label: String(v.label || v.id).slice(0, 80),
-      keep: v.keep === true,
-      start: Number.isFinite(Number(v.start)) ? Number(v.start) : 0,
+      id: variable.id,
+      label: String(variable.label || variable.id).slice(0, LABEL_LIMIT),
+      keep: variable.keep === true,
+      start: Number.isFinite(Number(variable.start))
+        ? Number(variable.start)
+        : 0,
     };
-    for (const k of ["min", "max"])
-      if (v[k] !== "" && v[k] != null && Number.isFinite(Number(v[k])))
-        clean[k] = Number(v[k]);
-    seen.add(v.id);
+    for (const bound of ["min", "max"])
+      if (
+        variable[bound] !== "" &&
+        variable[bound] != null &&
+        Number.isFinite(Number(variable[bound]))
+      )
+        clean[bound] = Number(variable[bound]);
+    seen.add(variable.id);
     out.push(clean);
   }
   return out;
 }
 // A variable's value: the run's or the device's (profile) value, else its start. vars: the mod's cleaned list.
 export function variableValue(vars, run, profile, mod, name) {
-  const spec = (vars || []).find((v) => v.id === name),
+  const spec = (vars || []).find((variable) => variable.id === name),
     key = `${mod}:${name}`,
     store = spec?.keep ? profile?.mod_vars : run?.mod_vars;
   const value = Number(store?.[key]);

@@ -41809,3 +41809,43 @@ small) {
 .draft-pool-view .cardbtn[hidden] {
   display: none;
 }
+
+/* X-Ray Glasses (relics_dec24, user 2026-12-24): an X-RAY button on each shop pack opens its exact cards
+   (src/shop/xray-glasses.js). Pastel blue like the shop's other small controls, never yellow. */
+.xray-pack {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  min-height: 0;
+  margin: 0;
+  padding: 3px 8px;
+  border: 1px solid #bcdff6;
+  border-radius: 6px;
+  background: rgba(6, 20, 24, 0.8509803922);
+  color: #bcdff6;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+}
+
+.xray-pack:hover,
+.xray-pack:focus-visible {
+  background: #bcdff6;
+  color: #061418;
+}
+
+/* Gun's win (relics_dec24b, user 2026-12-24): the keyed green screen clip over the whole field (src/duel/gun-win.js).
+   It never takes clicks, and it covers the screen like the duel backgrounds do. */
+.gun-win {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  pointer-events: none;
+}

@@ -931,7 +931,8 @@ Example: `examples/relic-sample`.
     `opponent_defense`, `opponent_attack_position`; `redirect_attack` (`monster`: the player may move the attack to
     another of their monsters; only with `attack_declared` and `"side": "opponent"`).
   - The player chooses (not a target): `destroy_choose`, `destroy_spell_trap_choose`, `bounce_choose`, `banish_choose`
-    (the opponent's cards); `search_choose`, `recover_gy_choose`, `revive_choose` (`monster`); `search_spell_choose`,
+    (the opponent's cards); `search_choose`, `recover_gy_choose`, `revive_choose` (`monster`); `summon_choose`
+    (`monster`, `from`: `hand`, `deck`, `hand_deck`, `gy` or `hand_gy`, Special Summons 1 the player picks); `search_spell_choose`,
     `search_trap_choose`. Also `destroy_highest_atk`, `destroy_all_monsters`, `draw_until` (`n` cards in the hand),
     `gain_lp_per_monster`, `damage_per_monster`, `damage_per_opponent_hand` (`n` each), `token` (see below),
     `boost_atk_turn` (`monster`, `n`), `weaken_atk_turn` (`n`) until the end
@@ -984,7 +985,7 @@ Example: `examples/relic-sample`.
     effects), `direct_attack_all` (`monster`); `extra_draw` (`n` more cards in the Draw Phase);
     `double_battle_damage_taken` (battle damage you take is doubled), `double_effect_damage` (effect damage your
     opponent takes is doubled), `indestructible_spell_trap` (your Spells and Traps cannot be destroyed by your
-    opponent's card effects).
+    opponent's card effects); `extra_attacks_n` (`monster`, `n`: up to 2-5 attacks during each Battle Phase).
   - `whose` is `you`, `opponent` or `each`; `side` is `you` or `opponent`; `monster` is `any`, a Type, an Attribute,
     a kind (`kind:normal`, `kind:effect`, `kind:fusion`, `kind:ritual`, `kind:token`, `kind:low` = Level 4 or lower,
     `kind:high` = Level 5 or higher), or an archetype as `set:<name>`
@@ -2085,7 +2086,8 @@ Maker's "Looks & sound" group has a page for each.
   },
   "opponents": { "5": "storm-theme", "aria": "storm-theme" },
   "bosses": { "1": "storm-boss" },
-  "characters": { "0": "storm-theme" }
+  "characters": { "0": "storm-theme" },
+  "monsters": { "89631139": "storm-boss", "Dark Magician": "storm-theme" }
 }
 ```
 
@@ -2102,9 +2104,33 @@ Maker's "Looks & sound" group has a page for each.
 - Order in a duel: the player's own picks (Settings) first in normal duels, then the boss's track (boss duels), the
   opponent's, the duelist's, the mod's `duel` screen music, then the game's choice. With "Boss music" turned off in
   Settings › Effects, boss duels keep the game's duel music.
+- **monsters**: a track that takes over the duel music while that monster is face-up on the field, on either side, like
+  a legendary monster's theme. Keys are a passcode or a card name. While several are on the field, the one playing
+  keeps playing; when none is left, the duel's own track comes back. Players who turn off "Legendary Monster Music"
+  (Settings › Effects) keep the duel music.
 - A track with the id of a game track and `assets/music/<id>.m4a` in the mod replaces that track everywhere.
-- Mod Maker: Music (tracks with their sound, music per screen, per opponent, per boss and per duelist, picked from the
-  mod's and the game's tracks).
+- Mod Maker: Music (tracks with their sound, music per screen, per opponent, per boss, per duelist and per monster,
+  picked from the mod's and the game's tracks).
+
+## Summon animations: summons.json
+
+Any monster can get the full-screen summon the game's legendary monsters have (Blue-Eyes White Dragon, Dark Magician
+and the others): its picture and name light up the field, the field shakes and the summon music plays. Name the
+monster by passcode or card name; `color` is the colour of the light (pastel blue `#bcdff6` when left out) and
+`hearts: true` adds the hearts of Dark Magician Girl's summon (and the cute summon music).
+
+```json
+{
+  "monsters": {
+    "Summoned Skull": { "color": "#c35cff" },
+    "70781052": { "color": "#ff5252" },
+    "Dark Magician Girl the Dragon Knight": { "hearts": true }
+  }
+}
+```
+
+The game's own legendary monsters keep their own look. Players who turn off Summon Cut-ins (Settings › Effects)
+see the normal summon. In the Mod Maker: Looks & sound › Summon animations.
 
 ## Opponent lines: lines.json
 
@@ -2667,7 +2693,7 @@ screen shows them, so a large mod starts as fast as a small one and does not fil
   finds it only while the same mods are on. A Mod Maker test uploads nothing.
   Results that name a duelist, an opponent or a relic (Character, CPU and relic stats) are uploaded only while every
   mod on is "looks only": made of `mod.json`, its icon, `changes.json`, notes (`.md`, `.txt`), `cards/art/`,
-  `assets/`, `sound/`, `textures/`, `ui/`, `i18n/`, `sleeves.json`, `music.json`, `lines.json` and `looks.json`, with
+  `assets/`, `sound/`, `textures/`, `ui/`, `i18n/`, `sleeves.json`, `music.json`, `summons.json`, `lines.json` and `looks.json`, with
   no code.
 - If the game does not finish starting with mods on, the next start skips them once.
 - **Tag:** the shared starting coins follow the host's mod rules and mode. Hosts can pick a mod's modes and its
