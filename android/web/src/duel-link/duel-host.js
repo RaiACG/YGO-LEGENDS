@@ -249,6 +249,7 @@ export class DuelHost {
       def: card.defense,
       level: card.link?.rating || card.rank || card.level,
       type: card.type,
+      attribute: card.attribute,
       materials: card.overlayCards?.map((c) => c.code ?? c) || [],
       counters: sum(Object.values(card.counters || {})),
     };

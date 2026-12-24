@@ -27,7 +27,9 @@ const SHARD_LIGHT := Color(0.7, 0.85, 1.0)
 const SPIRIT_HEIGHT := 4.6
 const HIT_STOP := 0.07
 const HIT_STOP_SPEED := 0.05
-const SLASH_TURN := 0.55
+## How long an attack gathers, and that of a strong monster.
+const CHARGE := 0.24
+const STRONG_CHARGE := 0.45
 ## Life Points lost at once that crack the display.
 const HEAVY_DAMAGE := 2000
 const BATTLE_PHASE := 8
@@ -43,6 +45,7 @@ const ATTRIBUTE_COLORS := {
 var art: CardArt
 var effects: Effects
 var bursts := Bursts.new()
+var strikes := Strikes.new()
 var arena: Arena
 var sounds: Sounds
 var hud: Hud
@@ -59,6 +62,8 @@ var _materials := {}
 func _ready() -> void:
 	bursts.effects = effects
 	add_child(bursts)
+	strikes.effects = effects
+	add_child(strikes)
 	for player in 2:
 		for sequence in 5:
 			_add_zone(player, Places.MONSTERS, sequence)
@@ -449,44 +454,44 @@ func _on_attack(event: Dictionary) -> void:
 	await _pause(0.28)
 
 
-# The attacker rises, strikes its target (or the duelist) and returns. A strong one sends its phantom ahead.
+# The attacker rises, its attribute's power gathers and strikes the target (or the duelist), and it returns.
 func _on_battle(event: Dictionary) -> void:
 	var card := _card_from(event.from)
 	if not card:
 		return
 	var player := int(event.from.p)
+	var attribute := Strikes.attribute_of(int(_fighter(event.from).get("attribute", 0)))
 	var home := card.transform
 	var goal := Vector3(0, 0.6, -6.2 if player == 0 else 6.2)
 	var target: Card3D = null
 	if event.to:
 		target = _card_from(event.to)
 		goal = Places.spot(int(event.to.p), int(event.to.l), int(event.to.s)) + Vector3.UP * 0.35
-	var color := NEAR_RIM if player == 0 else FAR_RIM
+	var color: Color = Strikes.COLORS[attribute]
 	var strong := _attack_of(event.from) >= ACE_ATTACK
 	var away := (goal - home.origin).normalized()
 	var windup := Transform3D(home.basis, home.origin - away * 0.7 + Vector3.UP * 0.9)
+	var charge := STRONG_CHARGE if strong else CHARGE
 	card.travel(windup, 0.2)
+	strikes.charge(windup.origin, attribute, strong, charge)
 	if strong:
 		sounds.play("summon", 1.3, -6)
 		effects.circle(home.origin, 3.4, color, PLAIN_SEAL, 0.9)
 		if not card.is_standing():
 			effects.spirit(home.origin, card, SPIRIT_HEIGHT * 0.8, color, 0.9)
-		await _pause(0.45)
-	else:
-		await _pause(0.2)
+	await _pause(charge)
 	sounds.play("attack")
-	effects.trail(card, color, 0.2, 0.24)
-	card.travel(Transform3D(home.basis, goal - away * 0.5), 0.13)
-	await _pause(0.12)
+	if Strikes.is_ranged(attribute):
+		strikes.launch(windup.origin + away * 0.6, goal, attribute, strong)
+		# The shot throws the attacker back a little.
+		card.travel(windup.translated(-away * 0.35), 0.08)
+		await _pause(Strikes.FLIGHT)
+	else:
+		effects.trail(card, color, 0.2, 0.24)
+		card.travel(Transform3D(home.basis, goal - away * 0.5), 0.13)
+		await _pause(0.12)
 	sounds.play("hit")
-	effects.slash(goal + Vector3.UP * 0.4, 7.0 if strong else 5.0, color, SLASH_TURN)
-	if strong:
-		effects.slash(goal + Vector3.UP * 0.4, 7.0, Color(1.0, 0.85, 0.6), -SLASH_TURN)
-	effects.ring(goal, 6.0 if strong else 4.5, Color(1.0, 0.85, 0.6), 0.45)
-	effects.flash(goal + Vector3.UP * 0.4, "scorch_01", 5.0 if strong else 3.8, Color(1.0, 0.6, 0.25, 0.8), 0.3)
-	effects.flash(goal + Vector3.UP * 0.1, "smoke_09", 6.0, Color(color, 0.5), 0.7, true)
-	effects.lightning(goal, 4.0 if strong else 2.8, color, 6 if strong else 3)
-	effects.sparks(goal, color.lightened(0.3), 130 if strong else 70, 9.0, 0.14)
+	strikes.land(goal, attribute, strong)
 	camera.shake(0.2 if strong else 0.12)
 	arena.flare(0.4)
 	if target:
@@ -495,17 +500,21 @@ func _on_battle(event: Dictionary) -> void:
 	else:
 		fx.crack(camera.unproject_position(goal))
 	await _hit_stop()
-	await _pause(0.1)
+	await _pause(0.18)
 	card.travel(home, 0.3, 0.5)
 	await _pause(0.25)
 
 
 func _attack_of(at: Dictionary) -> int:
+	return int(_fighter(at).get("atk", 0))
+
+
+# What the engine last said of a monster; empty when it is not known.
+func _fighter(at: Dictionary) -> Dictionary:
 	if state.is_empty():
-		return 0
-	var row: Array = state.sides[int(at.p)].monsters
-	var info: Variant = row[int(at.s)]
-	return int(info.atk) if info else 0
+		return {}
+	var info: Variant = state.sides[int(at.p)].monsters[int(at.s)]
+	return info if info else {}
 
 
 # --- the engine's board ---

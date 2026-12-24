@@ -8,6 +8,9 @@ const CIRCLE := preload("res://shaders/circle.gdshader")
 const SLASH := preload("res://shaders/slash.gdshader")
 const SPIRIT := preload("res://shaders/spirit.gdshader")
 const SHATTER := preload("res://shaders/shatter.gdshader")
+const VORTEX := preload("res://shaders/vortex.gdshader")
+const STREAK := preload("res://shaders/streak.gdshader")
+const STREAM := preload("res://shaders/stream.gdshader")
 const SPRITES := "res://art/particles/%s.png"
 ## How much larger a monster itself appears than a phantom.
 const HERO_SCALE := 1.5
@@ -223,6 +226,53 @@ func wisp(from: Vector3, to: Vector3, color: Color, time := 0.45) -> void:
 			func(t: float) -> void: node.position = from.lerp(to, t) + Vector3.UP * sin(t * PI) * 1.4, 0.0, 1.0, time)
 	tween.tween_interval(TRAIL_LIFE + 0.1)
 	tween.tween_callback(node.queue_free)
+
+
+## Lights that fly in from a circle around `at` and meet there.
+func gather(at: Vector3, color: Color, count: int, distance: float, time: float) -> void:
+	for i in count:
+		var turn := TAU * i / count
+		wisp(at + Vector3(cos(turn), 0.15, sin(turn)) * distance, at, color, time)
+
+
+## A line of light over the table from `from` towards the angle `turn`.
+func streak(from: Vector3, turn: float, length: float, width: float, color: Color, time: float, bend := 0.0) -> void:
+	var node := shader_quad(STREAK, Vector2(length, width), color, time)
+	node.material_override.set_shader_parameter("bend", bend)
+	var way := Vector3(cos(turn), 0, sin(turn))
+	node.basis = Basis(way, way.cross(Vector3.UP), Vector3.UP)
+	node.position = from + way * length / 2 + Vector3.UP * 0.09
+
+
+## Two currents on the table that wind into each other and burst.
+func vortex(at: Vector3, size: float, color: Color, other: Color, time := 1.0) -> void:
+	var node := shader_quad(VORTEX, Vector2.ONE * size, color, time)
+	node.material_override.set_shader_parameter("other", other)
+	node.position = at + Vector3.UP * 0.12
+	node.rotation.x = -PI / 2
+
+
+## A current that shoots through the air from one place to another; `look` holds its shader's settings.
+func stream(from: Vector3, to: Vector3, width: float, color: Color, time: float, look: Dictionary) -> void:
+	var way := to - from
+	var node := shader_quad(STREAM, Vector2(way.length(), width), color, time)
+	for setting: String in look:
+		node.material_override.set_shader_parameter(setting, look[setting])
+	# Its broad side faces the camera.
+	var along := way.normalized()
+	var toward_camera := get_viewport().get_camera_3d().global_position - (from + to) / 2
+	var up := toward_camera.cross(along).normalized()
+	node.basis = Basis(along, up, along.cross(up))
+	node.position = (from + to) / 2
+
+
+func after(time: float, what: Callable) -> void:
+	if time <= 0.0:
+		what.call()
+		return
+	var tween := create_tween()
+	tween.tween_interval(time)
+	tween.tween_callback(what)
 
 
 ## A burst that behaves like the monster's attribute.
