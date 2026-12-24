@@ -524,7 +524,7 @@ export class DuelHost {
       message: {
         kind: "cards",
         title: tribute
-          ? "Choose Tributes"
+          ? `Choose Tributes (${prompt.min} needed)`
           : summing
             ? "Choose materials"
             : this.hint || "Choose a card",
