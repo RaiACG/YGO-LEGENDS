@@ -15,9 +15,9 @@ final class Probe: NSObject, WKScriptMessageHandler {
           box.remove();
           send("size", { page: [innerWidth, innerHeight], screen: [screen.width, screen.height], dpr: devicePixelRatio, safe,
             overflow: [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight],
-            secure: isSecureContext, title: !!document.querySelector(".menu-card"),
+            secure: isSecureContext, title: !!document.querySelector(".menu-row, .menu-card"),
             loading: document.querySelector("#loading-status")?.textContent });
-          if (!drawnToken && document.querySelector(".menu-card")) checkTokenPicture();
+          if (!drawnToken && document.querySelector(".menu-row, .menu-card")) checkTokenPicture();
         };
         // Lamp Token has no scan anywhere: the game must draw it (all-cards.js drawMissingPictures).
         let drawnToken = null;

@@ -192,6 +192,7 @@ import {
   levelName,
   linkStats,
   modernMarks,
+  turnDial,
 } from "./src/duel/modern-field.js";
 import {
   iconChoices,
@@ -674,6 +675,7 @@ import {
 
 import { shopRerollPrice } from "./src/packs/experience-ui.js";
 
+import { menuListMarkup, usesMenuList } from "./src/ui/menu-list.js";
 import { mountMenuMotion } from "./src/ui/menu-motion.js?v=online-wrap-duplicate-2";
 import { mountMenuFeel } from "./src/ui/menu-feel.js";
 
@@ -4334,6 +4336,29 @@ function closeGame() {
       toast("Your progress is saved. Close this tab or window to quit.");
   }, 300);
 }
+// The picture of a main menu entry.
+const menuPicture = (item) =>
+  item[4] === "gallery"
+    ? "assets/Meerkat.png"
+    : "assets/menu/" +
+      item[1] +
+      ".jpg" +
+      (item[4] === "online" ? "?v=unity-610" : "");
+// The main menu's entries: the Omega look's list, or the card carousel.
+function menuMarkup() {
+  if (usesMenuList())
+    return menuListMarkup(menu, {
+      picture: menuPicture,
+      text: (label) => esc(tr(label)),
+    });
+  return `<div class="carousel">${menu
+    .map((item, i) => {
+      let offset = (i - menuIndex + menu.length) % menu.length;
+      if (offset > 3) offset -= menu.length;
+      return `<button class="menu-card menu-frame ${esc(item[2])}" data-menu="${i}" data-distance="${Math.abs(offset)}" style="--menu-offset:${offset};left:${50 + offset * 23}%;scale:${offset ? ".72" : "1"};z-index:${10 - Math.abs(offset)};filter:${offset ? "brightness(.58)" : "none"};animation-delay:-${i * 0.8}s" ${Math.abs(offset) > 2 ? "hidden" : ""}><span class="menu-frame-skin" aria-hidden="true"></span><div class="art"><img src="${menuPicture(item)}" alt=""></div><h3>${esc(tr(item[0]))}</h3></button>`;
+    })
+    .join("")}</div>`;
+}
 // Draws the main menu carousel (menu cards, footer, version label, notices).
 function renderTitle() {
   void remindReplayUpload(() => screen === "title");
@@ -4360,23 +4385,13 @@ function renderTitle() {
       0,
       menu.findIndex((item) => item[4] === "characters"),
     );
-  app.innerHTML = `<div class="title">${modsReleased() ? `<button class="mods-button" data-do="mods" aria-label="Mods" title="Mods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/></svg>${modsActive() ? `<b class="mods-count">${modsInfo().mods.length}</b>` : ""}</button>` : ""}${Array.from({ length: 24 }, (_, i) => `<i class="particle" style="left:${i * 4.2}%;animation-delay:-${i * 0.47}s;animation-duration:${6 + (i % 5)}s"></i>`).join("")}<button class="patch-notes-button" data-do="patch-notes" aria-label="Patch notes" title="Patch notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><button class="language-button" data-do="language" aria-label="Language" title="Language">${flagSvg(currentLanguage())}</button><button class="close-game-button" data-do="close-game" aria-label="Close the game" title="Close the game">×</button><img class="game-logo" src="assets/rogue-duelist-logo.png" alt="Yu-Gi-Oh: Rogue Duelist"><div class="carousel">${menu
-    .map((item, i) => {
-      let offset = (i - menuIndex + menu.length) % menu.length;
-      if (offset > 3) offset -= menu.length;
-      return `<button class="menu-card menu-frame ${esc(item[2])}" data-menu="${i}" data-distance="${Math.abs(offset)}" style="--menu-offset:${offset};left:${50 + offset * 23}%;scale:${offset ? ".72" : "1"};z-index:${10 - Math.abs(offset)};filter:${offset ? "brightness(.58)" : "none"};animation-delay:-${i * 0.8}s" ${Math.abs(offset) > 2 ? "hidden" : ""}><span class="menu-frame-skin" aria-hidden="true"></span><div class="art"><img src="${item[4] === "gallery" ? "assets/Meerkat.png" : "assets/menu/" + item[1] + ".jpg" + (item[4] === "online" ? "?v=unity-610" : "")}" alt=""></div><h3>${esc(tr(item[0]))}</h3></button>`;
-    })
-    .join(
-      "",
-    )}</div><div class="title-meta"><small class="title-version">v${esc(replayVersion)}</small>${titleCompletion()}</div>${cloudSaveNotice()}${launcherNotice()}<small style="padding-bottom:8px">Fan Experiment · EDOPro core · Progress saved on this device</small></div>`;
-  titleMotion = mountMenuMotion(
-    app.querySelector(".carousel"),
-    menu.length,
-    menuIndex,
-    (index) => {
+  app.innerHTML = `<div class="title">${modsReleased() ? `<button class="mods-button" data-do="mods" aria-label="Mods" title="Mods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/></svg>${modsActive() ? `<b class="mods-count">${modsInfo().mods.length}</b>` : ""}</button>` : ""}${Array.from({ length: 24 }, (_, i) => `<i class="particle" style="left:${i * 4.2}%;animation-delay:-${i * 0.47}s;animation-duration:${6 + (i % 5)}s"></i>`).join("")}<button class="patch-notes-button" data-do="patch-notes" aria-label="Patch notes" title="Patch notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><button class="language-button" data-do="language" aria-label="Language" title="Language">${flagSvg(currentLanguage())}</button><button class="close-game-button" data-do="close-game" aria-label="Close the game" title="Close the game">×</button><img class="game-logo" src="assets/rogue-duelist-logo.png" alt="Yu-Gi-Oh: Rogue Duelist">${menuMarkup()}<div class="title-meta"><small class="title-version">v${esc(replayVersion)}</small>${titleCompletion()}</div>${cloudSaveNotice()}${launcherNotice()}<small style="padding-bottom:8px">Fan Experiment · EDOPro core · Progress saved on this device</small></div>`;
+  const carousel = app.querySelector(".carousel");
+  titleMotion =
+    carousel &&
+    mountMenuMotion(carousel, menu.length, menuIndex, (index) => {
       menuIndex = index;
-    },
-  );
+    });
   fitMenuTitles();
   initSurvey50k(dialog, content, {
     unmodded: resultsAllowed,
@@ -11448,7 +11463,8 @@ function renderDuel() {
       zone(board.players[0].spells[i], 0, L.SZONE, i, i + 3, spellRow),
     );
   }
-  if (modern)
+  if (modern) {
+    rows.push(turnDial(displayTurn));
     for (const extra of extraZones(board.players))
       rows.push(
         zone(
@@ -11462,6 +11478,7 @@ function renderDuel() {
           extra.spare ? "extra-zone spare" : "extra-zone",
         ),
       );
+  }
 
   rows.push(
     zone(board.players[0].spells[5], 0, L.SZONE, 5, 2, monsterRow, "Field"),
@@ -15327,7 +15344,11 @@ document.addEventListener("click", async (e) => {
   try {
     if (el.dataset.menu !== undefined) {
       const index = +el.dataset.menu;
-      if (index !== menuIndex) {
+      if (!titleMotion) {
+        menuIndex = index;
+        menuSelectionSound();
+        await action(menu[index][4], el, true);
+      } else if (index !== menuIndex) {
         titleMotion.select(index);
       } else {
         if (menu[index][4] === "settings") playUISound("inspect-open");

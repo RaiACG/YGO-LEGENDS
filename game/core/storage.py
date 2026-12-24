@@ -439,6 +439,7 @@ def settings():
             saved.get("duelTheme")
             if saved.get("duelTheme")
             in (
+                "classic",
                 "duel-disk",
                 "shadow-realm",
                 "clean-tournament",

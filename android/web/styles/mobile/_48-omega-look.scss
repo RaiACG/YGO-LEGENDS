@@ -1,0 +1,452 @@
+/* The Omega look, the game's default (display-options.js): modelled on the YGO Omega simulator. Near-black panels with
+   cut corners and cyan light; a steel-blue duel board with a pale frame, glass zones outlined in white, a round turn
+   dial and slanted life bars. Oxanium is SIL OFL 1.1 (assets/fonts/Oxanium-OFL.txt). */
+// Zones in a state that has its own rim (pick, attack, reaction, drag): the look leaves that rim alone.
+$marked-zones: ".selectable, .target-picked, .selected, .reaction-available, .reaction-picked, .attack-source, .attack-target, .can-attack, .can-attack-next, .hand-drag-dest, .hand-drag-legal, .hand-drag-over, .summon-ready, .locked-zone";
+
+@font-face {
+  font-family: Oxanium;
+  src: url(assets/fonts/Oxanium.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root[data-duel-theme="omega"] {
+  --ui-accent: #5bbfcd;
+  --ui-accent-rgb: 91, 191, 205;
+  --ui-active: #1e3f62;
+  --border: #40475e;
+  --panel: #10131df2;
+  --omega-space: #090b12;
+  --omega-surface: #181c28;
+  --omega-line: #40475e;
+  --omega-glow: #00fdff;
+  --omega-gold: #efd17e;
+  --omega-ink: #f1f3f9;
+  --btn-bg: #1e3f62;
+  --btn-line: #3d6894;
+  --btn-text: var(--omega-ink);
+  --btn-radius: 0;
+  --btn-clip: polygon(
+    8px 0,
+    100% 0,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0 100%,
+    0 8px
+  );
+  --btn-active-bg: #5bbfcd;
+  --btn-active-line: #88d2de;
+  --btn-active-text: #05121c;
+  --btn-primary-bg: linear-gradient(100deg, #5bbfcd, #3d5fc9);
+  --btn-primary-text: #ffffff;
+  --btn-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235bbfcd' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background: var(--omega-space);
+}
+:root[data-duel-theme="omega"]
+  :is(h1, h2, h3, button, select, .lpbar, .title-meta, .turn-dial, .zone) {
+  font-family: Oxanium, "Chakra Petch", system-ui, sans-serif;
+}
+:root[data-duel-theme="omega"] dialog {
+  background: var(--panel);
+  border: 1px solid var(--omega-line);
+  border-top: 2px solid var(--ui-accent);
+  border-radius: 0;
+}
+:root[data-duel-theme="omega"] dialog .modal-head {
+  background: var(--omega-surface);
+}
+
+/* Main menu list (src/ui/menu-list.js). */
+:root[data-duel-theme="omega"] .title {
+  background:
+    radial-gradient(90% 60% at 50% 0, #1e3f6299, transparent),
+    linear-gradient(
+      115deg,
+      transparent 62%,
+      #5bbfcd12 62% 74%,
+      transparent 74%
+    ),
+    var(--omega-space);
+}
+.menu-list {
+  flex: 1;
+  width: min(100%, 860px);
+  min-height: 0;
+  padding: 4px 14px 30px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-content: safe center;
+  gap: 8px;
+}
+.menu-list .menu-row {
+  position: relative;
+  min-height: 54px;
+  padding: 0 14px 0 0;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  color: var(--omega-ink);
+  text-align: left;
+  background: var(--omega-surface);
+  border: 0;
+  border-left: 3px solid var(--ui-accent);
+  border-radius: 0;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% 100%,
+    12px 100%,
+    0 calc(100% - 12px)
+  );
+}
+.menu-list .menu-row:is(:hover, :focus-visible, :active) {
+  background: #28507a;
+  border-left-color: var(--omega-glow);
+}
+.menu-list img {
+  width: 92px;
+  object-fit: cover;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+}
+.menu-list span {
+  min-width: 0;
+  padding: 8px 0;
+  align-self: center;
+}
+.menu-list b {
+  display: block;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.menu-list small {
+  display: block;
+  color: #afb6c7;
+  font:
+    400 12px/1.25 system-ui,
+    sans-serif;
+}
+
+/* The duel screen. */
+:root[data-duel-theme="omega"] .duel .inspection {
+  background: var(--panel);
+  border-color: var(--omega-line);
+}
+:root[data-duel-theme="omega"] .duel .inspection h3 {
+  color: var(--omega-ink);
+}
+:root[data-duel-theme="omega"] .duel .lpbar {
+  gap: 6px;
+  background: var(--omega-space);
+}
+:root[data-duel-theme="omega"] .duel :is(.life, .life.enemy) {
+  background: var(--omega-surface);
+  border: 0;
+  border-bottom: 4px solid var(--omega-gold);
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+:root[data-duel-theme="omega"] .duel .life.enemy {
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
+}
+:root[data-duel-theme="omega"] .duel .life .life-meter {
+  background: linear-gradient(#0b4d68, #1fb4d2 55%, #0b6f8f);
+}
+:root[data-duel-theme="omega"] .duel .life.enemy .life-meter {
+  background: linear-gradient(#5a1424, #d02940 55%, #7d1a2c);
+}
+:root[data-duel-theme="omega"] .duel .life strong {
+  color: #ffffff;
+  text-shadow: 0 1px 3px #000;
+}
+:root[data-duel-theme="omega"] .duel .turn {
+  background: var(--omega-surface);
+  border: 1px solid var(--omega-line);
+  border-radius: 0;
+}
+:root[data-duel-theme="omega"] .duel .mat {
+  padding: 6px;
+  background: linear-gradient(#26365a99, #3c507c99);
+  border: 5px solid #7485b0;
+  border-bottom-width: 9px;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px #17203a,
+    0 8px 20px #000a;
+}
+:root[data-duel-theme="omega"] .duel .zone {
+  background: linear-gradient(150deg, #c5d3f238, #c5d3f214);
+  border-radius: 2px;
+}
+:root[data-duel-theme="omega"] .duel .zone:not(#{$marked-zones}) {
+  border: 1.5px solid #e8eefcb3;
+  box-shadow: none;
+}
+/* A zone to pick glows in Omega's cyan. */
+:root[data-duel-theme="omega"] .duel .zone.selectable {
+  border-color: var(--omega-glow);
+  box-shadow:
+    0 0 16px var(--omega-glow),
+    inset 0 0 14px #00fdff66;
+}
+:root[data-duel-theme="omega"] .duel .zone.pile:not(#{$marked-zones}) {
+  border-color: #e8eefc66;
+}
+/* An empty Monster Zone points at the opponent, as the triangle on Omega's board does. */
+:root[data-duel-theme="omega"]
+  .duel
+  .zone.empty[data-zone*=",4,"]:not(.extra-zone)::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 5px);
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 11px;
+  background: #d8434f;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  opacity: 0.85;
+}
+:root[data-duel-theme="omega"]
+  .duel
+  .zone.enemy.empty[data-zone*=",4,"]:not(.extra-zone)::before {
+  rotate: 180deg;
+}
+/* Under the newer rules the outer Spell & Trap Zones are Pendulum Zones: blue on the left, red on the right. */
+:root[data-duel-theme="omega"]
+  .extra-zones
+  .zone.empty:is([data-zone$=",8,0"], [data-zone$=",8,4"])::before {
+  content: "";
+  position: absolute;
+  inset: 28%;
+  border: 1.5px solid #41b9ff;
+  rotate: 45deg;
+  aspect-ratio: 1;
+  margin: auto;
+}
+:root[data-duel-theme="omega"]
+  .extra-zones
+  .zone.empty:is([data-zone="0,8,4"], [data-zone="1,8,0"])::before {
+  border-color: #ff5563;
+}
+:root[data-duel-theme="omega"] .duel .zone.extra-zone {
+  border-style: solid;
+}
+:root[data-duel-theme="omega"] .duel .zone.extra-zone.empty::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 52%;
+  aspect-ratio: 1;
+  margin: auto;
+  border: 2px dotted #e8eefcb3;
+  border-radius: 50%;
+}
+:root[data-duel-theme="omega"] .duel .zone .power {
+  background: #090b12e0;
+}
+:root[data-duel-theme="omega"] .duel .phases {
+  background: none;
+}
+:root[data-duel-theme="omega"] .duel .phases button:not([data-do]) {
+  background: var(--omega-space);
+  color: #cad0de;
+  border: 1px solid var(--omega-line);
+  border-radius: 0;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+:root[data-duel-theme="omega"] .duel .phases button:not([data-do]).active {
+  background: var(--ui-accent);
+  color: #05121c;
+  box-shadow: none;
+}
+/* The turn dial stands between the Extra Monster Zones; the life bars then need no turn box. */
+.turn-dial {
+  display: none;
+}
+:root[data-duel-theme="omega"] .extra-zones .turn-dial {
+  grid-area: 3/5;
+  place-self: center;
+  height: 88%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  place-content: center;
+  color: #ffffff;
+  font-size: clamp(8px, 1.3vmin, 13px);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  background: #10131dcc;
+  border: 3px solid #a9f3f0;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #00fdff99;
+}
+.turn-dial b {
+  font-size: 1.9em;
+}
+:root[data-duel-theme="omega"] .extra-zones .lpbar {
+  grid-template-columns: 1fr 1fr;
+}
+:root[data-duel-theme="omega"] .extra-zones .lpbar .turn {
+  display: none;
+}
+
+/* Depth and light. The board leans away over a neon city floor; only transforms and opacity move, so it stays smooth
+   on a phone. Compatibility mode and reduced motion hold everything still. */
+:root[data-duel-theme="omega"] .duel .field-wrap {
+  --board-tilt: 20deg;
+  --board-scale: 0.95;
+  perspective: 1000px;
+}
+:root[data-duel-theme="omega"] .duel .field-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0 -60% -30%;
+  pointer-events: none;
+  background:
+    linear-gradient(#090b12, transparent 45%),
+    repeating-linear-gradient(90deg, #00fdff40 0 2px, transparent 2px 64px),
+    repeating-linear-gradient(#3d5fc966 0 2px, transparent 2px 64px);
+  transform: rotateX(62deg) scale(1.5);
+  mask: radial-gradient(closest-side, #000, transparent);
+  opacity: 0.7;
+}
+:root[data-duel-theme="omega"] .duel .mat {
+  transform: rotateX(var(--board-tilt)) scale(var(--board-scale));
+  transform-origin: 50% 60%;
+  border-color: #8fa2d0 #7485b0 #55648c;
+  box-shadow:
+    inset 0 0 0 1px #17203a,
+    inset 0 0 40px #5bbfcd2e,
+    0 10px 0 #2b3659,
+    0 26px 40px #000c,
+    0 0 34px #00fdff33;
+}
+:root[data-duel-theme="omega"] .duel .zone:not(.empty, .pile) img {
+  filter: drop-shadow(0 3px 3px #000a);
+}
+:root[data-duel-theme="omega"]
+  .duel
+  .zone.extra-zone:not(.empty):not(#{$marked-zones}) {
+  border-color: var(--omega-glow);
+  box-shadow:
+    inset 0 0 14px #00fdff66,
+    0 0 14px #00fdff66;
+}
+.turn-dial {
+  position: relative;
+}
+.turn-dial::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 2px solid transparent;
+  border-top-color: var(--omega-glow, transparent);
+  border-bottom-color: var(--omega-gold, transparent);
+  border-radius: 50%;
+  animation: omega-dial 9s linear infinite;
+}
+@keyframes omega-dial {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (orientation: portrait) {
+  :root[data-duel-theme="omega"] .duel .field-wrap {
+    --board-tilt: 14deg;
+    --board-scale: 0.93;
+  }
+}
+
+/* Main menu: the featured entry large on top, each picture fading into its row, rows sliding in one after another. */
+.menu-list .menu-row {
+  background: linear-gradient(100deg, #1e3f62, #181c28 55%);
+  box-shadow: inset 0 1px 0 #ffffff1f;
+  animation: omega-row 0.35s calc(var(--row) * 35ms) backwards ease-out;
+  transition: transform 0.12s;
+}
+.menu-list .menu-row:active {
+  transform: scale(0.98);
+}
+.menu-list .menu-row.featured {
+  grid-column: 1/-1;
+  order: -1;
+  min-height: clamp(84px, 19dvh, 170px);
+  border-left-width: 5px;
+  border-left-color: var(--omega-glow);
+  background: linear-gradient(100deg, #1e3f62, #3d5fc9 55%, #281f3d);
+}
+.menu-list .featured img {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 62%;
+  height: 100%;
+  object-position: 50% 28%;
+  clip-path: none;
+  mask: linear-gradient(90deg, transparent, #000 45%);
+}
+.menu-list .featured span {
+  position: relative;
+  padding-left: 18px;
+  text-shadow: 0 2px 6px #000;
+}
+.menu-list .featured b {
+  font-size: clamp(24px, 6vmin, 38px);
+}
+.menu-list .featured small {
+  color: var(--omega-ink);
+  font-size: 14px;
+}
+@keyframes omega-row {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+/* Small screens show names only, so every entry fits without scrolling. */
+@media (max-width: 560px), (max-height: 480px) {
+  .menu-list {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  }
+  .menu-list .menu-row:not(.featured) {
+    gap: 8px;
+    padding-right: 8px;
+  }
+  .menu-list .menu-row:not(.featured) small {
+    display: none;
+  }
+  .menu-list .menu-row:not(.featured) img {
+    width: 74px;
+  }
+  .menu-list .menu-row:not(.featured) b {
+    font-size: 15px;
+  }
+}
+@media (max-height: 480px) {
+  /* Clear of the corner buttons; the small dial has room for the number only. */
+  .menu-list {
+    padding-inline: 64px;
+  }
+  :root[data-duel-theme="omega"] .extra-zones .turn-dial {
+    font-size: 0;
+  }
+  .turn-dial b {
+    font-size: 15px;
+  }
+  .menu-list .menu-row.featured {
+    min-height: 72px;
+  }
+}
+.compatibility-mode .turn-dial::after,
+.compatibility-mode .menu-list .menu-row {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .turn-dial::after,
+  .menu-list .menu-row {
+    animation: none;
+  }
+}

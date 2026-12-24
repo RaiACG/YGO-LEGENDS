@@ -54,6 +54,10 @@ export function levelName(card) {
   return type & TYPE_LINK ? "Link" : type & TYPE_XYZ ? "Rank" : "Level";
 }
 
+// The turn count between the Extra Monster Zones; only looks that style it show it.
+export const turnDial = (turn) =>
+  `<div class="turn-dial" aria-hidden="true">TURN<b>${turn}</b></div>`;
+
 // The Level, Rank or Link Rating a card on the field has now. live: the engine's card; base: its content row.
 export function liveLevel(live, base) {
   const type = base.data?.type;

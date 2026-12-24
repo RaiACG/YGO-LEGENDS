@@ -500,7 +500,7 @@ export function linesFor(lines, refs) {
 // The game's Looks a mod Look starts from (display-options.js DUEL_THEMES).
 // [id, name] pairs; "" is the Default look
 export const BASE_LOOKS = [
-  ["", "Default"],
+  ["", "Classic"],
   ["duel-disk", "Duel Disk"],
   ["shadow-realm", "Shadow Realm"],
   ["clean-tournament", "Clean Tournament"],

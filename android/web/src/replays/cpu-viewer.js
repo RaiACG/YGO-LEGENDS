@@ -49,6 +49,7 @@ import {
   levelName,
   linkStats,
   modernMarks,
+  turnDial,
 } from "../duel/modern-field.js";
 import { TagDuel } from "../engine/tag-duel.js";
 import { freeTagTeams } from "../modes/free-tag-duel.js";
@@ -735,7 +736,8 @@ export class CPUViewer {
         this.zone(state.players[0].spells[i], 0, L.SZONE, i, i + 3, spellRow),
       );
     }
-    if (modern)
+    if (modern) {
+      rows.push(turnDial(state.turn));
       for (const extra of extraZones(state.players))
         rows.push(
           this.zone(
@@ -749,6 +751,7 @@ export class CPUViewer {
             extra.spare ? "extra-zone spare" : "extra-zone",
           ),
         );
+    }
     rows.push(
       this.zone(
         state.players[0].spells[5],

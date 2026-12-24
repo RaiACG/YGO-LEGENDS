@@ -2205,12 +2205,12 @@ see the normal summon. In the Mod Maker: Looks & sound › Summon animations.
   `mod:<mod id>:<look id>`; when the mod is off, the Default look is used.
 - **id**: 2-40 lowercase letters, digits and `-`. **name**: up to 30 characters. **preview**: the picture in the Look
   picker (the game's are 320 × 200; without one, the base Look's picture shows).
-- **base**: the game's Look it starts from: `""` (Default), `duel-disk`, `shadow-realm`, `clean-tournament`,
+- **base**: the game's Look it starts from: `""` (Classic), `duel-disk`, `shadow-realm`, `clean-tournament`,
   `millennium-stone`, `kaiba-hologram` or `pixel-art`. Every setting left out keeps the base Look's.
 - **settings** (the Mod Maker shows each base Look's own values):
   - Colours: `accent` (highlights, selected cards, titles), `active` (chosen tab), `phaseReady`, `completionStart`,
     `completionEnd`, `completionText`.
-  - Buttons (on a base other than Default): `buttonBackground`, `buttonBorder`, `buttonText`, `buttonRadius`,
+  - Buttons (on a base other than Classic): `buttonBackground`, `buttonBorder`, `buttonText`, `buttonRadius`,
     `buttonActiveBackground`, `buttonActiveBorder`, `buttonActiveText`, `primaryButtonBackground`, `primaryButtonText`.
   - Duel field: `duelBackground` (a colour or gradient; with `duelPicture`, the tint over the picture), `duelPicture`,
     `textColour`, `font`, `zoneBackground`, `zoneBorder`, `zoneRadius`, `statBackground`, `statText` (ATK/DEF strip),
@@ -2219,7 +2219,7 @@ see the normal summon. In the Mod Maker: Looks & sound › Summon animations.
   - Life Points: `lpBarBackground`, `lifeBackground`, `lifeMeter`, `enemyLifeMeter`, `lifeText`, `turnBackground`,
     `turnText`.
   - Card panel: `panelBackground`, `panelBorder`, `panelTitle`, `panelText`.
-  - Duelist select (on a base other than Default): `selectTint`, `selectPanel`, `selectPanelBorder`,
+  - Duelist select (on a base other than Classic): `selectTint`, `selectPanel`, `selectPanelBorder`,
     `selectTileBorder`, `selectChosenBorder`, `selectName`, `selectTitle`, `selectAccent`, `selectText`.
 - Values: colours (`#bcdff6`, `#06121acc`, `rgba(0, 0, 0, .5)`, `hsl(...)`, colour names), gradients
   (`linear-gradient(...)`, `radial-gradient(...)`, a few layers separated by commas) where the setting takes a

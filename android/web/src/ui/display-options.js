@@ -254,9 +254,13 @@ addEventListener("resize", () => {
 // Deck grid column range; below the minimum the automatic grid is used.
 export const DECK_COLUMNS_MIN = 3,
   DECK_COLUMNS_MAX = 20;
-// '' is the default look; storage.py keeps the same list.
+// '' is the default look, Omega, so every save that never chose one gets it; storage.py keeps the same list.
+const DEFAULT_LOOK = "omega";
+// The original look, which has no data-duel-theme of its own.
+const CLASSIC_LOOK = "classic";
 export const DUEL_THEMES = [
-  ["", "Default"],
+  ["", "Omega"],
+  [CLASSIC_LOOK, "Classic"],
   ["duel-disk", "Duel Disk"],
   ["shadow-realm", "Shadow Realm"],
   ["clean-tournament", "Clean Tournament"],
@@ -275,12 +279,18 @@ export function registerDuelLook(id, name, look) {
   MOD_LOOKS.set(id, look);
   DUEL_THEMES.push([id, name]);
 }
+// The html[data-duel-theme] of a chosen look; "" is the original look. A mod Look has its base's, and one that is not
+// installed any more the default's.
+function lookOf(id) {
+  if (MOD_LOOKS.has(id)) return MOD_LOOKS.get(id).base;
+  if (id === CLASSIC_LOOK) return "";
+  return !id || id.startsWith("mod:") ? DEFAULT_LOOK : id;
+}
 // A mod Look without a picture of its own shows its base Look's.
 export const duelLookPreview = (id) => {
   const look = MOD_LOOKS.get(id);
   return (
-    look?.preview ||
-    `assets/ui/duel-looks/${(look ? look.base : id) || "default"}.webp`
+    look?.preview || `assets/ui/duel-looks/${lookOf(id) || "default"}.webp`
   );
 };
 // Applies the display settings from state.settings. Safe to call repeatedly: only changes are rewritten. `fpsCap` goes
@@ -314,12 +324,7 @@ export function applyDisplayOptions({
     modLook?.apply();
     modLookOn = modLook;
   }
-  // A mod Look that is not installed any more is the default look.
-  const theme = modLook
-    ? modLook.base
-    : /^mod:/.test(duelTheme)
-      ? ""
-      : duelTheme;
+  const theme = lookOf(duelTheme);
   if (theme) html.dataset.duelTheme = theme;
   else delete html.dataset.duelTheme;
   setPixelArt(theme === "pixel-art");
