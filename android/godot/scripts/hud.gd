@@ -26,6 +26,9 @@ const ACTION_COLORS := {"attack": RED, "activate": GOLD, "special": GREEN}
 const ART_WINDOW := Rect2(0.115, 0.185, 0.77, 0.525)
 const PLATE := Vector2(196, 62)
 const MARGIN := 10.0
+## How far from the card panel a tapped card's buttons still fit.
+const DETAIL_ROOM := 60.0
+const ABOVE_PANELS := 2
 
 var art: CardArt
 var safe := Rect2()
@@ -37,6 +40,7 @@ var _tools: Array[Control] = []
 var _question: Control
 var _detail: Control
 var _detail_code := 0
+var _detail_tap := Vector2.INF
 var _texts := {}
 var _activation: Control
 var _phase_options: Array = []
@@ -335,12 +339,13 @@ func end_activation() -> void:
 func learn(message: Dictionary) -> void:
 	_texts[int(message.code)] = message
 	if int(message.code) == _detail_code:
-		show_card(_detail_code)
+		show_card(_detail_code, _detail_tap)
 
 
-## A card's picture, kind and text at the side of the display.
-func show_card(code: int) -> void:
+## A card's picture, kind and text at the side of the display, away from the finger at `tapped`.
+func show_card(code: int, tapped := Vector2.INF) -> void:
 	hide_card()
+	_detail_tap = tapped
 	if code == 0:
 		return
 	_detail_code = code
@@ -351,7 +356,13 @@ func show_card(code: int) -> void:
 	var tall := safe.size.y > safe.size.x
 	var panel := CutPanel.new(Color(BLUE, 0.8), 14.0)
 	panel.size = Vector2(minf(safe.size.x - 90, 480), 168) if tall else Vector2(236, safe.size.y - PLATE.y - MARGIN * 3)
-	panel.position = safe.position + Vector2(0, 66.0 if tall else 0.0)
+	panel.position = safe.position + Vector2(0, PLATE.y + 4 if tall else 0.0)
+	var room := panel.get_rect().grow_individual(0, 0, DETAIL_ROOM, DETAIL_ROOM)
+	if room.has_point(tapped) and tall:
+		panel.position.y = _plates[0].position.y - panel.size.y - MARGIN
+	elif room.has_point(tapped):
+		panel.position = Vector2(safe.end.x - panel.size.x, safe.position.y + PLATE.y + MARGIN)
+		panel.size.y = _turn_label.position.y - MARGIN - panel.position.y
 	var picture := _picture(code)
 	var width := 104.0 if tall else 150.0
 	picture.size = Vector2(width, width * Places.CARD.y)
@@ -412,6 +423,7 @@ func show_actions(options: Array, at: Vector2) -> void:
 		button.pivot_offset = size / 2
 		button.scale = Vector2.ONE * 0.7
 		button.create_tween().tween_property(button, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		button.z_index = ABOVE_PANELS
 		_root.add_child(button)
 		_tools.append(button)
 
@@ -432,6 +444,7 @@ func _open_phases() -> void:
 		button.size = size
 		button.position = Vector2(safe.end.x - size.x, _phase.position.y - 26 - (size.y + 6) * (_phase_options.size() - i))
 		button.pressed.connect(func() -> void: command.emit(option[0]))
+		button.z_index = ABOVE_PANELS
 		_root.add_child(button)
 		_tools.append(button)
 
@@ -651,8 +664,10 @@ func choose_deck(title: String, color: Color, decks: Array) -> void:
 		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel.add_child(picture)
 		var label := _label(decks[i].title, 16)
-		label.size = Vector2(size.x, 44)
-		label.position.y = size.y - 48
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_constant_override("line_spacing", -4)
+		label.size = Vector2(size.x - 16, 44)
+		label.position = Vector2(8, size.y - 48)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		panel.add_child(label)

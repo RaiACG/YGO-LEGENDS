@@ -10,6 +10,7 @@ const GRAVE := 16
 const BANISHED := 32
 const EXTRA := 64
 const OVERLAY := 128
+const PILES := DECK | GRAVE | BANISHED | EXTRA
 
 const FACE_UP := 5
 const DEFENSE := 12

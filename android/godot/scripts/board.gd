@@ -74,7 +74,7 @@ func _add_zone(player: int, location: int, sequence: int, color := Color.TRANSPA
 
 func place_of(player: int, location: int, sequence: int, pos: int) -> Transform3D:
 	var spot := Places.spot(player, location, sequence)
-	if location & (Places.GRAVE | Places.BANISHED | Places.DECK | Places.EXTRA):
+	if location & Places.PILES:
 		spot.y += _pile_height(player, location)
 	return Transform3D(Places.lie(player, location, pos), spot)
 
@@ -481,8 +481,8 @@ func _sync_pile(player: int, location: int, top: int) -> void:
 func clear_marks() -> void:
 	for card: Card3D in _cards.values():
 		card.glow(Color.TRANSPARENT)
-	for hand in _hands:
-		for card: Card3D in hand:
+	for cards: Array in _hands + _piles.values():
+		for card: Card3D in cards:
 			card.glow(Color.TRANSPARENT)
 	for zone: ShaderMaterial in _zones.values():
 		zone.set_shader_parameter("lit", 0.0)
@@ -490,6 +490,10 @@ func clear_marks() -> void:
 
 func mark(at: Dictionary, color: Color) -> void:
 	var card := _card_from(at)
+	if int(at.l) & Places.PILES:
+		# The top card stands for its pile.
+		var pile: Array = _piles.get(Places.key(int(at.p), int(at.l), 0), [])
+		card = pile.back() if pile else null
 	if card:
 		card.glow(color)
 

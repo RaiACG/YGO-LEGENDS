@@ -11,6 +11,10 @@ Try it on a computer: open this folder in Godot 4.7, press Play, and start the r
 
 `--safe=left,top,right,bottom` after `--` on Godot's command line tries out a display's margins.
 
+The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `tools/godot/ios/fetch_godot.sh`,
+`tools/godot/pack_app.sh` and, on a Mac, `tools/godot/ios/build_app.sh`; there a hidden web view
+(`tools/godot/ios/DuelEngine.mm`) runs the rules engine. `--autoplay` after `--` makes the app play by itself, for tests.
+
 | Script                      | What it does                                                             |
 | --------------------------- | ------------------------------------------------------------------------ |
 | `main.gd`                   | Connects everything; turns taps into answers                             |
@@ -21,3 +25,4 @@ Try it on a computer: open this folder in Godot 4.7, press Play, and start the r
 | `arena.gd`, `effects.gd`    | The hall and the mat; rings, beams and sparks                            |
 | `card_3d.gd`, `card_art.gd` | A card; its high-definition picture, downloaded once                     |
 | `places.gd`                 | Zones, positions and the engine's location codes                         |
+| `sounds.gd`, `autoplay.gd`  | Sound effects; plays by itself                                           |

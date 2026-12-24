@@ -16,6 +16,7 @@ var blank: Texture2D
 var _textures := {}
 var _queue: Array[int] = []
 var _busy := 0
+var _tasks: Array[int] = []
 
 
 func _ready() -> void:
@@ -67,7 +68,7 @@ func _load(code: int) -> void:
 				file.close()
 		request.queue_free()
 	if FileAccess.file_exists(path):
-		WorkerThreadPool.add_task(_decode.bind(code, path))
+		_tasks.append(WorkerThreadPool.add_task(_decode.bind(code, path)))
 	else:
 		# Asked for again the next time the card appears.
 		_textures.erase(code)
@@ -81,6 +82,11 @@ func _decode(code: int, path: String) -> void:
 		image.resize(BOARD_WIDTH, BOARD_HEIGHT, Image.INTERPOLATE_LANCZOS)
 		image.generate_mipmaps()
 	_show.call_deferred(code, image)
+
+
+func _exit_tree() -> void:
+	for task in _tasks:
+		WorkerThreadPool.wait_for_task_completion(task)
 
 
 func _show(code: int, image: Image) -> void:

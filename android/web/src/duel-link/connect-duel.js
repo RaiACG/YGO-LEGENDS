@@ -54,6 +54,7 @@ export async function connectDuel(readJson, send) {
   // Card text for the screen's card panel, asked for by id.
   const describe = (code) => {
     const card = engine.cards.get(code);
+    const monster = card?.type.includes("Monster");
     send({
       t: "card",
       code,
@@ -62,8 +63,8 @@ export async function connectDuel(readJson, send) {
       kind: [card?.race, card?.type].filter(Boolean).join(" · "),
       attribute: card?.attribute || "",
       level: card?.level || 0,
-      atk: card?.atk ?? null,
-      def: card?.defense ?? null,
+      atk: monster ? card.atk : null,
+      def: monster ? card.defense : null,
     });
   };
   const start = ({ player, cpu, seed }) => {

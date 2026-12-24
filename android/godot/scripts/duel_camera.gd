@@ -4,7 +4,7 @@ extends Camera3D
 
 const FIELD_OF_VIEW := 38.0
 const PITCH_WIDE := 50.0
-const PITCH_TALL := 60.0
+const PITCH_TALL := 76.0
 const FIT_STEPS := 24
 const HAND_DEPTH := 6.0
 const HAND_LEAN := 0.05

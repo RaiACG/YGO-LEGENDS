@@ -7,6 +7,9 @@ const CHOOSABLE := Color(1.0, 0.78, 0.3, 1.0)
 const PICKED := Color(0.35, 1.0, 0.6, 1.0)
 const ACES := {"blue-eyes": 89631139, "dark-magician": 46986414}
 const TAP_SLOP := 14.0
+const PILE_NAMES := {
+	Places.GRAVE: "Graveyard", Places.BANISHED: "Banished", Places.EXTRA: "Extra Deck", Places.DECK: "Deck",
+}
 const PHASE_ACTIONS := ["battle-phase", "main-2", "end-turn"]
 const AUTOPLAY := "--autoplay"
 
@@ -25,6 +28,8 @@ var _picks: Array[int] = []
 var _decks: Array = []
 var _last := ["", ""]
 var _press := Vector2.INF
+# While the screen asks something of its own (which card of a pile).
+var _choosing := false
 
 
 func _ready() -> void:
@@ -85,7 +90,10 @@ func _on_message(message: Dictionary) -> void:
 			_decks = message.decks
 			for deck: Dictionary in _decks:
 				deck.ace = ACES[deck.id]
-			if not message.playing:
+			_clear_question()
+			if message.playing:
+				_hud.start_duel()
+			else:
 				_hud.choose_deck("CHOOSE YOUR DECK", Hud.BLUE, _decks)
 				if AUTOPLAY in OS.get_cmdline_user_args():
 					add_child(Autoplay.new(self))
@@ -193,6 +201,11 @@ func answer(picks: Variant) -> void:
 		return
 	_sounds.play("tap")
 	var id: float = _ask.id
+	_clear_question()
+	_link.send({"t": "answer", "id": id, "picks": picks})
+
+
+func _clear_question() -> void:
 	_ask = {}
 	_board.clear_marks()
 	_hud.clear_tools()
@@ -200,7 +213,6 @@ func answer(picks: Variant) -> void:
 	_hud.hide_card()
 	_hud.offer_phases([])
 	_lift(-1)
-	_link.send({"t": "answer", "id": id, "picks": picks})
 
 
 # --- taps ---
@@ -241,13 +253,20 @@ func _options_at(place: Dictionary) -> Array:
 		return found
 	for i in _ask.options.size():
 		var option: Dictionary = _ask.options[i]
-		if option.has("at") and Places.key_of(option.at) == Places.key_of(place):
+		if option.has("at") and _same_place(option.at, place):
 			found.append(i)
 	return found
 
 
+## A pile counts as one place, whichever of its cards is meant.
+func _same_place(one: Dictionary, other: Dictionary) -> bool:
+	if int(one.l) & Places.PILES:
+		return one.p == other.p and one.l == other.l
+	return Places.key_of(one) == Places.key_of(other)
+
+
 func _tap(point: Vector2) -> void:
-	if _hud.covers(point):
+	if _choosing or _hud.covers(point):
 		return
 	_hud.clear_tools()
 	var place := _place_at(point)
@@ -266,14 +285,18 @@ func _tap(point: Vector2) -> void:
 			if options:
 				_pick(options, place)
 		"command":
+			if options.size() > 1 and int(place.l) & Places.PILES:
+				_choose_from_pile(options, place)
+				return
 			if options:
 				_sounds.play("tap")
+				_hud.show_card(int(_ask.options[options[0]].code), point)
 				var actions := options.map(func(i: int) -> Array: return [i, _ask.options[i].action])
 				_hud.show_actions(actions, _top_of(place))
 	var card := _board.card_at(int(place.p), int(place.l), int(place.s))
-	if card and not _ask.is_empty() or card and card.code:
-		_hud.show_card(card.code)
-	elif int(place.l) & (Places.GRAVE | Places.BANISHED):
+	if card and card.code:
+		_hud.show_card(card.code, point)
+	elif options.is_empty() and int(place.l) & (Places.GRAVE | Places.BANISHED):
 		_browse(place)
 
 
@@ -283,13 +306,10 @@ func _pick(options: Array, place: Dictionary) -> void:
 		if options.size() == 1:
 			answer([options[0]])
 		else:
-			var first := options
-			var labels := first.map(func(i: int) -> Dictionary: return {"label": _ask.options[i].label})
+			var labels := options.map(func(i: int) -> Dictionary: return {"label": _ask.options[i].label})
 			_hud.ask_buttons({"title": "Which effect?", "options": labels})
-			_hud.answered.disconnect(answer)
-			var chosen: Variant = await _hud.answered
-			_hud.answered.connect(answer)
-			answer([first[chosen[0]]])
+			var chosen: Variant = await _own_answer()
+			answer([options[chosen[0]]])
 		return
 	var option: int = options[0]
 	if option in _picks:
@@ -300,11 +320,38 @@ func _pick(options: Array, place: Dictionary) -> void:
 	_ask_on_table()
 
 
+## The answer to a question the screen asks for itself, which the engine must not see.
+func _own_answer() -> Variant:
+	_choosing = true
+	_hud.answered.disconnect(answer)
+	var chosen: Variant = await _hud.answered
+	_hud.answered.connect(answer)
+	_hud.close_question()
+	_hud.hide_card()
+	_choosing = false
+	return chosen
+
+
+func _show_pile(place: Dictionary, cards: Array) -> Variant:
+	_hud.ask_cards({"title": PILE_NAMES[int(place.l)], "options": cards, "min": 1, "max": 1, "cancel": true})
+	return await _own_answer()
+
+
+func _choose_from_pile(options: Array, place: Dictionary) -> void:
+	var asked: float = _ask.id
+	var chosen: Variant = await _show_pile(place, options.map(func(i: int) -> Dictionary: return _ask.options[i]))
+	if chosen != null and _ask.get("id") == asked:
+		answer([options[chosen[0]]])
+
+
+## Looks through a Graveyard or the banished cards.
 func _browse(place: Dictionary) -> void:
+	if _board.state.is_empty() or not _ask.get("kind", "") in ["", "command"]:
+		return
 	var side: Dictionary = _board.state.sides[int(place.p)]
 	var codes: Array = side.grave if int(place.l) == Places.GRAVE else side.banished
-	if codes and _ask.get("kind", "") in ["", "command"]:
-		_hud.show_card(int(codes.back()))
+	if codes:
+		_show_pile(place, codes.map(func(code: float) -> Dictionary: return {"code": code}))
 
 
 func _top_of(place: Dictionary) -> Vector2:
