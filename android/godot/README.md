@@ -1,7 +1,7 @@
 # The Godot duel screen
 
 A test app: the duel table drawn by Godot 4.7, while the game's own rules engine and CPU
-(`android/web/src/duel-link/duel-host.js`) run behind it. Both talk JSON over a WebSocket on the same device; the messages
+(`android/web/src/duel-link/duel-host.js`) run behind it. Both talk JSON over a local connection on the same device; the messages
 are listed at the top of `duel-host.js`. The look is inspired by Master Duel and YGO Omega, with original artwork, shaders
 and sounds. Its size and controls are made for iPhone Duo, inside and outside.
 
@@ -14,7 +14,7 @@ Try it on a computer: open this folder in Godot 4.7, press Play, and start the r
 | Script                      | What it does                                                             |
 | --------------------------- | ------------------------------------------------------------------------ |
 | `main.gd`                   | Connects everything; turns taps into answers                             |
-| `link.gd`                   | The WebSocket                                                            |
+| `link.gd`                   | The connection to the rules engine                                       |
 | `board.gd`                  | Cards on the table; plays what happened, then matches the engine's board |
 | `hud.gd`                    | Life Points, phases, card panel, questions, summon cut-ins, deck choice  |
 | `duel_camera.gd`            | Frames the field on any display; hand cards; shake                       |

@@ -1,17 +1,29 @@
-// The rules engine and CPU for the Godot duel screen when it runs on a computer: node tools/godot/duel_host.mjs [port]
+// The rules engine and CPU for the Godot duel screen when it runs on a computer: node tools/godot/duel_host.mjs
 // (in the iOS app a web view does this). Start it before or after the screen; it waits until the screen listens.
 import { readFile } from "node:fs/promises";
-import {
-  connectDuel,
-  DEFAULT_PORT,
-} from "../../android/web/src/duel-link/socket-link.js";
+import { connect } from "node:net";
+import { createInterface } from "node:readline";
+import { connectDuel } from "../../android/web/src/duel-link/connect-duel.js";
 
+// Where scripts/link.gd listens: JSON messages, one per line.
+const PORT = 47811;
+const RETRY_MS = 300;
 const PUBLIC = new URL("../../android/web/public/", import.meta.url);
 const readJson = async (name) =>
   JSON.parse(await readFile(new URL(name, PUBLIC), "utf8"));
 
-const socket = await connectDuel(
-  readJson,
-  Number(process.argv[2]) || DEFAULT_PORT,
+let socket = null;
+const receive = await connectDuel(readJson, (message) =>
+  socket.write(`${JSON.stringify(message)}\n`),
 );
-socket.onclose = () => process.exit(0);
+
+function open() {
+  socket = connect(PORT, "127.0.0.1");
+  // An error (the screen is not there yet) also closes the socket, which tries again.
+  createInterface({ input: socket })
+    .on("line", (line) => receive(JSON.parse(line)))
+    .on("error", () => {});
+  socket.on("error", () => {});
+  socket.on("close", () => setTimeout(open, RETRY_MS));
+}
+open();

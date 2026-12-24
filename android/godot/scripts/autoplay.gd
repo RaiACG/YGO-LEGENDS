@@ -1,0 +1,38 @@
+class_name Autoplay
+extends Node
+## Plays by itself for tests (--autoplay after -- on the command line), as the iOS simulator has no fingers.
+
+const PACE := 0.5
+const ACTIONS := ["special", "summon", "activate", "attack", "set", "battle-phase", "end-turn"]
+const PASS_CHANCE := 0.3
+
+var _main: Node
+var _wait := PACE
+
+
+func _init(main: Node) -> void:
+	_main = main
+
+
+func _ready() -> void:
+	_main.start("blue-eyes", "dark-magician")
+
+
+func _process(delta: float) -> void:
+	_wait -= delta
+	var ask: Dictionary = _main.question()
+	if _wait > 0 or ask.is_empty():
+		return
+	_wait = PACE
+	print("DUEL plays ", ask.kind)
+	_main.answer(_choose(ask))
+
+
+func _choose(ask: Dictionary) -> Variant:
+	if ask.kind != "command":
+		return null if ask.cancel and randf() < PASS_CHANCE else range(int(ask.min))
+	for action: String in ACTIONS:
+		for i in ask.options.size():
+			if ask.options[i].action == action:
+				return [i]
+	return [0]

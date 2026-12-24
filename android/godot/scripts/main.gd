@@ -8,7 +8,7 @@ const PICKED := Color(0.35, 1.0, 0.6, 1.0)
 const ACES := {"blue-eyes": 89631139, "dark-magician": 46986414}
 const TAP_SLOP := 14.0
 const PHASE_ACTIONS := ["battle-phase", "main-2", "end-turn"]
-const PHONE_POINTS := 3.0
+const AUTOPLAY := "--autoplay"
 
 var _link := DuelLink.new()
 var _art := CardArt.new()
@@ -41,10 +41,10 @@ func _ready() -> void:
 		add_child(node)
 	_camera.make_current()
 	_link.received.connect(_on_message)
-	_hud.answered.connect(_answer)
-	_hud.command.connect(func(option: int) -> void: _answer([option]))
+	_hud.answered.connect(answer)
+	_hud.command.connect(func(option: int) -> void: answer([option]))
 	_hud.wants_card.connect(func(code: int) -> void: _link.send({"t": "card", "code": code}))
-	_hud.started.connect(_start)
+	_hud.started.connect(start)
 	get_window().size_changed.connect(_layout)
 	_layout()
 	_hud.waiting("LOADING")
@@ -85,7 +85,10 @@ func _on_message(message: Dictionary) -> void:
 			_decks = message.decks
 			for deck: Dictionary in _decks:
 				deck.ace = ACES[deck.id]
-			_hud.choose_deck("CHOOSE YOUR DECK", Hud.BLUE, _decks)
+			if not message.playing:
+				_hud.choose_deck("CHOOSE YOUR DECK", Hud.BLUE, _decks)
+				if AUTOPLAY in OS.get_cmdline_user_args():
+					add_child(Autoplay.new(self))
 		"error":
 			push_error(message.text)
 		_:
@@ -112,7 +115,7 @@ func _play_queue() -> void:
 	_playing = false
 
 
-func _start(player: String, cpu: String) -> void:
+func start(player: String, cpu: String) -> void:
 	_last = [player, cpu]
 	_sounds.play("turn")
 	_hud.start_duel()
@@ -170,17 +173,22 @@ func _ask_on_table() -> void:
 	if _ask.max > 1:
 		buttons.append(["OK %d" % _picks.size(), _confirm, Hud.GOLD])
 	if _ask.cancel:
-		buttons.append(["Pass" if _ask.kind == "chain" else "Cancel", _answer.bind(null), Hud.BLUE])
+		buttons.append(["Pass" if _ask.kind == "chain" else "Cancel", answer.bind(null), Hud.BLUE])
 	var in_hand := func(option: Dictionary) -> bool: return int(option.at.l) == Places.HAND
 	_hud.ask_on_table(_ask.title, buttons, not _ask.options.any(in_hand))
 
 
 func _confirm() -> void:
 	if _picks.size() >= _ask.min:
-		_answer(_picks.duplicate())
+		answer(_picks.duplicate())
 
 
-func _answer(picks: Variant) -> void:
+## The question on screen, empty when there is none.
+func question() -> Dictionary:
+	return _ask
+
+
+func answer(picks: Variant) -> void:
 	if _ask.is_empty():
 		return
 	_sounds.play("tap")
@@ -252,7 +260,7 @@ func _tap(point: Vector2) -> void:
 	match _ask.get("kind", ""):
 		"zone":
 			if options:
-				_answer([options[0]])
+				answer([options[0]])
 				return
 		"cards", "chain":
 			if options:
@@ -273,15 +281,15 @@ func _pick(options: Array, place: Dictionary) -> void:
 	if _ask.max == 1:
 		# A card with several usable effects needs a second question.
 		if options.size() == 1:
-			_answer([options[0]])
+			answer([options[0]])
 		else:
 			var first := options
 			var labels := first.map(func(i: int) -> Dictionary: return {"label": _ask.options[i].label})
 			_hud.ask_buttons({"title": "Which effect?", "options": labels})
-			_hud.answered.disconnect(_answer)
+			_hud.answered.disconnect(answer)
 			var chosen: Variant = await _hud.answered
-			_hud.answered.connect(_answer)
-			_answer([first[chosen[0]]])
+			_hud.answered.connect(answer)
+			answer([first[chosen[0]]])
 		return
 	var option: int = options[0]
 	if option in _picks:
