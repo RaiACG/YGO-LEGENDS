@@ -21,6 +21,8 @@ func _init(name_text: String, color: Color, right: bool) -> void:
 	title = name_text
 	mirrored = right
 	mouse_filter = MOUSE_FILTER_IGNORE
+	# The plate changes its size when the phone is unfolded or turned.
+	resized.connect(_place_portrait)
 
 
 ## The main card of the duelist's deck, at the plate's outer end.
@@ -36,9 +38,14 @@ func show_portrait(hud: Hud, code: int) -> void:
 	var look := ShaderMaterial.new()
 	look.shader = PORTRAIT
 	_portrait.material = look
-	_portrait.size = Vector2(PORTRAIT_WIDTH, size.y - 4)
-	_portrait.position = Vector2(size.x - PORTRAIT_WIDTH - 2 if mirrored else 2.0, 2)
 	add_child(_portrait)
+	_place_portrait()
+
+
+func _place_portrait() -> void:
+	if _portrait:
+		_portrait.size = Vector2(PORTRAIT_WIDTH, size.y - 4)
+		_portrait.position = Vector2(size.x - PORTRAIT_WIDTH - 2 if mirrored else 2.0, 2)
 	queue_redraw()
 
 

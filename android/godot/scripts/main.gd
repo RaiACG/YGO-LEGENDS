@@ -263,6 +263,7 @@ func start(player: String, cpu: String) -> void:
 	_in_duel = false
 	_sounds.play("ace")
 	_screens.versus(player, cpu)
+	_art.preload_cards(_screens.deck(player).all + _screens.deck(cpu).all)
 	await get_tree().create_timer(VERSUS_TIME).timeout
 	_board.reset()
 	_screens.close()

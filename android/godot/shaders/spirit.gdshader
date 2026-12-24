@@ -1,7 +1,7 @@
 // A monster that rises over its card (age 0 to 1): a phantom of its artwork or, when the picture holds its outline, the
 // monster itself.
 shader_type spatial;
-render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled;
 
 uniform sampler2D picture : source_color, filter_linear_mipmap;
 uniform vec4 window = vec4(0.0, 0.0, 1.0, 1.0);

@@ -14,8 +14,8 @@ const OVERFRAME := OVERFRAME_FOLDER + "/%d.jpg"
 const HERO := "res://art/heroes/%d.webp"
 ## Monsters cut out of their artwork, as they stand on the field.
 const FIGURE := "res://art/figures/%d.webp"
-const BOARD_WIDTH := 512
-const BOARD_HEIGHT := 746
+## The size of the scans: every card is kept as sharp as it comes.
+const CARD_SIZE := Vector2i(813, 1185)
 const DOWNLOADS := 6
 
 var back: Texture2D = preload("res://art/card-back.jpg")
@@ -82,9 +82,14 @@ func overframe_codes() -> Array[int]:
 	return codes
 
 
-## Downloads a duel's cards ahead of their first appearance.
+## Downloads a duel's cards ahead of their first appearance and lets go of the pictures of the duel before.
 func preload_cards(codes: Array) -> void:
-	for code: int in codes:
+	# Numbers in the host's messages arrive as floats.
+	var wanted := codes.map(func(code: float) -> int: return int(code))
+	for code: int in _textures.keys():
+		if is_ready(code) and code not in wanted:
+			_textures.erase(code)
+	for code: int in wanted:
 		texture(code)
 
 
@@ -123,7 +128,8 @@ func _decode(code: int, path: String) -> void:
 	var bundled := path.begins_with("res://")
 	var image: Image = load(path).get_image() if bundled else Image.load_from_file(path)
 	if image:
-		image.resize(BOARD_WIDTH, BOARD_HEIGHT, Image.INTERPOLATE_LANCZOS)
+		if image.get_size() != CARD_SIZE:
+			image.resize(CARD_SIZE.x, CARD_SIZE.y, Image.INTERPOLATE_LANCZOS)
 		image.generate_mipmaps()
 	_show.call_deferred(code, image)
 

@@ -95,7 +95,8 @@ jobs:
   # Apart from the IPA, on a Mac with a graphics chip: the Intel ones draw too slowly to play.
   duel-simulator:
     needs: duel-pack
-    runs-on: macos-26
+    # Godot's simulator library is for Intel Macs only.
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "tools/godot\nandroid/res/drawable" }

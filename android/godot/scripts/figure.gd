@@ -3,9 +3,9 @@ extends MeshInstance3D
 ## A monster that stands over its card on the field (figure.gdshader) and always faces the player.
 
 const LOOK := preload("res://shaders/figure.gdshader")
-const HEIGHT := 2.2
+const HEIGHT := 2.05
 ## The share of its height by which its middle stands above the card's.
-const STAND := 0.3
+const STAND := 0.4
 const RISE_TIME := 0.35
 const GUARD_SCALE := 0.86
 

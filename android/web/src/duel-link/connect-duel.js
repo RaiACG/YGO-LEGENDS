@@ -50,18 +50,23 @@ export async function connectDuel(readJson, send) {
     send(message);
   };
   const host = new DuelHost(engine, remember);
-  // The decks as the screen shows them, each with its strongest monsters.
+  // The decks as the screen shows them, each with its strongest monsters (`cards`) and every picture a duel
+  // with it needs (`all`).
   const attack = (id) => Number(engine.cards.get(id)?.atk) || 0;
-  const shown = decks.map(({ id, title, subtitle, ace, main, extra }) => ({
-    id,
-    title,
-    subtitle,
-    ace,
-    size: main.length + extra.length,
-    cards: [...new Set([...extra, ...main])]
-      .sort((a, b) => attack(b) - attack(a))
-      .slice(0, HIGHLIGHTS),
-  }));
+  const shown = decks.map(({ id, title, subtitle, ace, main, extra }) => {
+    const all = [...new Set([...extra, ...main])].sort(
+      (a, b) => attack(b) - attack(a),
+    );
+    return {
+      id,
+      title,
+      subtitle,
+      ace,
+      size: main.length + extra.length,
+      cards: all.slice(0, HIGHLIGHTS),
+      all,
+    };
+  });
   const greet = () => {
     send({
       t: "ready",

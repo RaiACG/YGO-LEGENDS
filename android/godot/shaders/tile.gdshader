@@ -35,11 +35,13 @@ void fragment() {
 	on.y += 0.006 * sin(TIME * 1.1 + phase);
 	vec4 art = texture(picture, clamp(on, 0.004, 0.996));
 	float whole = step(0.0, on.x) * step(on.x, 1.0) * step(on.y, 1.0) * smoothstep(0.0, 0.02, on.y);
-	float open = smoothstep(0.0, 1.0, p.y < 0.0 ? right + 30.0 : min(right, pane.y - p.y) - 1.0);
+	// Above the pane it fades where the control ends, so that no corner looks cut off.
+	float above = smoothstep(0.0, 34.0, size.x - p.x) * smoothstep(0.0, 9.0, UV.y * size.y);
+	float open = p.y < 0.0 ? above : smoothstep(0.0, 1.0, min(right, pane.y - p.y) - 1.0);
 	float shape = art.a * whole * open * smoothstep(0.24, 0.46, along);
 	vec3 body = mix(art.rgb * 1.08, vec3(dot(art.rgb, vec3(0.3, 0.6, 0.1))) * tint.rgb * 1.3, locked * 0.55);
 	float inside = smoothstep(-0.5, 0.6, edge);
-	float shade = textureLod(picture, clamp(on + vec2(0.05, -0.02), 0.004, 0.996), 4.0).a * whole;
+	float shade = textureLod(picture, clamp(on + vec2(0.05, -0.02), 0.004, 0.996), 4.0).a * whole * smoothstep(0.0, 0.15, on.x);
 	color *= 1.0 - 0.5 * shade * smoothstep(0.24, 0.46, along);
 	float sweep = fract(TIME * 0.11 + phase * 0.17) * 3.4 - 0.6;
 	color += vec3(0.35) * smoothstep(0.06, 0.0, abs(along - sweep));

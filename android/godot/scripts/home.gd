@@ -91,6 +91,10 @@ func _put(parent: Control, text: String, size_of: int, color: Color, place: Rect
 	return label
 
 
+static func _count(number: int, one: String, many: String) -> String:
+	return "%d %s" % [number, one if number == 1 else many]
+
+
 func _add_bar(deck: Dictionary) -> void:
 	var plate := CutPanel.new(Color(GOLD, 0.9), 14.0)
 	plate.position = _safe.position
@@ -102,7 +106,7 @@ func _add_bar(deck: Dictionary) -> void:
 	var left := BAR_HEIGHT + 6
 	var room := plate.size.x - left - 14
 	_put(plate, "DUELIST", 19, Color.WHITE, Rect2(left, 6, room, 26), true)
-	var record := _put(plate, "%d wins  ·  %d losses" % [Profile.wins, Profile.losses], 12,
+	var record := _put(plate, "%s  ·  %s" % [_count(Profile.wins, "win", "wins"), _count(Profile.losses, "loss", "losses")], 12,
 			Color(1, 1, 1, 0.7), Rect2(left, 32, room, 18))
 	record.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var level := _put(plate, "LV %d" % Profile.level(), 15, GOLD, Rect2(left, 8, room, 22))
