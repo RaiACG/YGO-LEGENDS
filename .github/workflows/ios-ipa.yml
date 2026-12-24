@@ -1,0 +1,120 @@
+name: Build iOS IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/ios-ipa.yml]
+permissions:
+  contents: write
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Enable Pendulum Zones
+        run: |
+          python - <<'PY'
+          p = 'android/web/src/engine/engine.js'
+          s = open(p, encoding='utf-8').read()
+          old = 'flags: rules === 2 ? D.MODE_MR2 : (D.MODE_MR1 ?? D.MODE_GOAT),'
+          if 'D.PZONE' not in s:
+              assert s.count(old) == 1, 'engine.js changed, patch needs updating'
+              s = s.replace(old, 'flags: (rules === 2 ? D.MODE_MR2 : (D.MODE_MR1 ?? D.MODE_GOAT)) | D.PZONE,')
+              open(p, 'w', encoding='utf-8').write(s)
+          PY
+      - run: pip install pillow && npm ci
+      - run: python tools/build_android.py --sync-only
+      - run: python tools/build_pwa.py --output releases/web-ios
+      - uses: actions/upload-artifact@v4
+        with: { name: web, path: releases/web-ios }
+  ipa:
+    needs: web
+    runs-on: macos-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: web }
+      - name: Write the app wrapper
+        run: |
+          cat > App.swift <<'SWIFT'
+          import SwiftUI
+          import WebKit
+          import UniformTypeIdentifiers
+
+          // Serves the bundled web build as app://game/...
+          final class Files: NSObject, WKURLSchemeHandler {
+              let root = Bundle.main.bundleURL.appendingPathComponent("web")
+              func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
+                  let url = task.request.url!
+                  let path = url.path.isEmpty || url.path == "/" ? "index.html" : String(url.path.dropFirst())
+                  let file = root.appendingPathComponent(path)
+                  let data = try? Data(contentsOf: file, options: .mappedIfSafe)
+                  var type = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
+                  if ["js", "mjs"].contains(file.pathExtension) { type = "text/javascript" }
+                  if file.pathExtension == "wasm" { type = "application/wasm" }
+                  let response = HTTPURLResponse(url: url, statusCode: data == nil ? 404 : 200, httpVersion: "HTTP/1.1",
+                      headerFields: ["Content-Type": type, "Content-Length": "\(data?.count ?? 0)", "Access-Control-Allow-Origin": "*"])!
+                  task.didReceive(response)
+                  task.didReceive(data ?? Data())
+                  task.didFinish()
+              }
+              func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+          }
+
+          struct Game: UIViewRepresentable {
+              func makeUIView(context: Context) -> WKWebView {
+                  let config = WKWebViewConfiguration()
+                  config.setURLSchemeHandler(Files(), forURLScheme: "app")
+                  config.allowsInlineMediaPlayback = true
+                  config.mediaTypesRequiringUserActionForPlayback = []
+                  let view = WKWebView(frame: .zero, configuration: config)
+                  if #available(iOS 16.4, *) { view.isInspectable = true }
+                  view.load(URLRequest(url: URL(string: "app://game/index.html")!))
+                  return view
+              }
+              func updateUIView(_ view: WKWebView, context: Context) {}
+          }
+
+          @main struct LegendsApp: App {
+              var body: some Scene {
+                  WindowGroup { Game().ignoresSafeArea().background(Color.black).statusBarHidden() }
+              }
+          }
+          SWIFT
+          cat > Info.plist <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleIdentifier</key><string>com.raiacg.ygolegends</string>
+            <key>CFBundleName</key><string>YGO Legends</string>
+            <key>CFBundleExecutable</key><string>Legends</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>0.1</string>
+            <key>CFBundleVersion</key><string>1</string>
+            <key>MinimumOSVersion</key><string>16.0</string>
+            <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
+            <key>UILaunchScreen</key><dict/>
+            <key>UISupportedInterfaceOrientations</key><array>
+              <string>UIInterfaceOrientationPortrait</string>
+              <string>UIInterfaceOrientationLandscapeLeft</string>
+              <string>UIInterfaceOrientationLandscapeRight</string>
+            </array>
+          </dict></plist>
+          PLIST
+      - name: Compile and package (unsigned)
+        run: |
+          APP=Payload/Legends.app
+          mkdir -p $APP
+          xcrun -sdk iphoneos swiftc -parse-as-library -target arm64-apple-ios16.0 App.swift -o $APP/Legends
+          cp Info.plist $APP/
+          cp -R web $APP/web
+          zip -qr YGO-Legends.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: YGO-Legends-ipa, path: YGO-Legends.ipa }
+      - name: Publish for download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "ios-${{ github.run_number }}" YGO-Legends.ipa --repo "$GITHUB_REPOSITORY" --title "iOS test build ${{ github.run_number }}" --prerelease
