@@ -186,6 +186,14 @@ import {
   deckStatsKey,
 } from "./src/relics/feedback-ui.js";
 import {
+  EXTRA_ZONE_ROW,
+  extraZones,
+  hasExtraZones,
+  levelName,
+  linkStats,
+  modernMarks,
+} from "./src/duel/modern-field.js";
+import {
   iconChoices,
   iconChoiceGrid,
 } from "./src/duel/type-attribute-icons.js";
@@ -3979,7 +3987,7 @@ function previewMarkup() {
 
   if (!cardInfo)
     return "<p>Tap a card to inspect it. Tap it again or choose an action to play.</p>";
-  return `<img src="${image(cardInfo.id)}">${shinyFoil(cardInfo.id, inspectOwner())}<h3>${esc(cardInfo.name)}</h3><div class="badges">${cardBadges(cardInfo)}</div>${cardInfo.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${cardInfo.level}<br>ATK ${cardInfo.atk < 0 ? "?" : statText(cardInfo.atk)} / DEF ${cardInfo.defense < 0 ? "?" : statText(cardInfo.defense)}${cardInfo.summoned && (cardInfo.summoned.atk !== cardInfo.atk || cardInfo.summoned.defense !== cardInfo.defense) ? `<br><span class="summoned-stats">${cardInfo.summoned.faceUp ? `Face-up: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}` : `On the field: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}`}</span>` : ""}${cardInfo.activeEffects || ""}</div>` : ""}${genreIcons(cardInfo)}<div class="card-text">${esc(displayCardText(cardInfo.desc))}</div>`;
+  return `<img src="${image(cardInfo.id)}">${shinyFoil(cardInfo.id, inspectOwner())}<h3>${esc(cardInfo.name)}</h3><div class="badges">${cardBadges(cardInfo)}</div>${cardInfo.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="${levelName(cardInfo)}"> ${levelName(cardInfo) === "Level" ? "" : levelName(cardInfo) + " "}${cardInfo.level}<br>ATK ${linkStats(cardInfo, cardInfo.atk) ?? `${cardInfo.atk < 0 ? "?" : statText(cardInfo.atk)} / DEF ${cardInfo.defense < 0 ? "?" : statText(cardInfo.defense)}`}${cardInfo.summoned && (cardInfo.summoned.atk !== cardInfo.atk || cardInfo.summoned.defense !== cardInfo.defense) ? `<br><span class="summoned-stats">${cardInfo.summoned.faceUp ? `Face-up: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}` : `On the field: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}`}</span>` : ""}${cardInfo.activeEffects || ""}</div>` : ""}${genreIcons(cardInfo)}<div class="card-text">${esc(displayCardText(cardInfo.desc))}</div>`;
 }
 
 // Relic and Field Spell bonuses apply only on the field, so a monster in hand also shows the stats it would be summoned with.
@@ -4342,7 +4350,6 @@ function renderTitle() {
             !["tutorial", "achievements"].includes(item[4]) &&
             (item[4] !== "duel-bets" ||
               state.profile.shadow_betting_unlocked) &&
-            (item[4] !== "sandbox" || sandboxUnlocked()) &&
             (item[4] !== "continue" || hasSave),
         );
   if (menuPage === "main" && state.profile.gallery_unlocked)
@@ -4353,7 +4360,7 @@ function renderTitle() {
       0,
       menu.findIndex((item) => item[4] === "characters"),
     );
-  app.innerHTML = `<div class="title"><a class="discord-link" href="https://discord.gg/QD36Q3VG7F" target="_blank" rel="noopener noreferrer" aria-label="Join YGO Rogue Duelist on Discord" title="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4a19.8 19.8 0 0 0-4.9-1.5l-.6 1.2a18.3 18.3 0 0 0-5.6 0l-.6-1.2a20 20 0 0 0-4.9 1.5C.6 9 .1 13.5.4 18a20 20 0 0 0 6 3l1.2-2a12 12 0 0 1-1.9-.9l.5-.4c3.8 1.8 7.9 1.8 11.6 0l.5.4-1.9.9 1.2 2a20 20 0 0 0 6-3c.4-5.2-.7-9.6-3.3-13.6ZM8.3 15.4c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3 2 1 2 2.3-.9 2.3-2 2.3Zm7.4 0c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3 2 1 2 2.3-.9 2.3-2 2.3Z"/></svg></a>${modsReleased() ? `<button class="mods-button" data-do="mods" aria-label="Mods" title="Mods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/></svg>${modsActive() ? `<b class="mods-count">${modsInfo().mods.length}</b>` : ""}</button>` : ""}${Array.from({ length: 24 }, (_, i) => `<i class="particle" style="left:${i * 4.2}%;animation-delay:-${i * 0.47}s;animation-duration:${6 + (i % 5)}s"></i>`).join("")}<button class="patch-notes-button" data-do="patch-notes" aria-label="Patch notes" title="Patch notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><button class="language-button" data-do="language" aria-label="Language" title="Language">${flagSvg(currentLanguage())}</button><button class="close-game-button" data-do="close-game" aria-label="Close the game" title="Close the game">×</button><img class="game-logo" src="assets/rogue-duelist-logo.png" alt="Yu-Gi-Oh: Rogue Duelist"><div class="carousel">${menu
+  app.innerHTML = `<div class="title">${modsReleased() ? `<button class="mods-button" data-do="mods" aria-label="Mods" title="Mods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/></svg>${modsActive() ? `<b class="mods-count">${modsInfo().mods.length}</b>` : ""}</button>` : ""}${Array.from({ length: 24 }, (_, i) => `<i class="particle" style="left:${i * 4.2}%;animation-delay:-${i * 0.47}s;animation-duration:${6 + (i % 5)}s"></i>`).join("")}<button class="patch-notes-button" data-do="patch-notes" aria-label="Patch notes" title="Patch notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><button class="language-button" data-do="language" aria-label="Language" title="Language">${flagSvg(currentLanguage())}</button><button class="close-game-button" data-do="close-game" aria-label="Close the game" title="Close the game">×</button><img class="game-logo" src="assets/rogue-duelist-logo.png" alt="Yu-Gi-Oh: Rogue Duelist"><div class="carousel">${menu
     .map((item, i) => {
       let offset = (i - menuIndex + menu.length) % menu.length;
       if (offset > 3) offset -= menu.length;
@@ -8752,7 +8759,7 @@ function renderSettings() {
     saves: `<h3 class="saved-data-head">Saved Data</h3><p class="muted">Your progress is always saved on this device, and updating the app keeps it.</p><div class="set-group">${cloudSettingsMarkup({ enabled: deviceBackup.isEnabled(), ...deviceBackup.status() }, btn, esc)}</div><details class="set-group"><summary>Other recovery options</summary><label class="set-file">Import a save file <input id="device-recovery-file" type="file" accept=".json,application/json"></label><p class="muted">A save backup exported from the browser version, or a recovery file from the admin.</p>${damagedCopyKept() ? `<p class="muted">A damaged save is kept on this device.</p><div class="settings-actions"><button type="button" data-damaged-save>${window.ShadowNative ? "Copy the damaged save" : "Download the damaged save"}</button></div>` : ""}</details><details class="set-group settings-danger"><summary>Reset Progress</summary><p>Remove all saved progress on this device.</p>${btn("Delete All Progress", "reset-progress", "", "danger")}${deviceBackup.status().code ? `<p>Remove your cloud save from the server. Progress on this device stays.</p>${btn("Delete My Cloud Save", "cloud-delete", "", "danger")}` : ""}</details>`,
     devices: `<h2>Devices &amp; App</h2><p class="muted">Link Devices shares unlocks, achievements, card sleeves and challenge levels between your devices.</p><div class="settings-actions">${window.ShadowNative?.openUpdate ? btn("Check for Updates", "android-update") : window.ShadowDesktop?.checkForUpdates ? btn("Check for Updates", "desktop-update") : ""}${btn("Link Devices", "device-sync-open")}</div>${dataFolderSection()}`,
     replays: `<h2>Replays &amp; Stats</h2><div class="set-row"><span class="set-text"><b>Duel Replays</b><small>Your last 100 duels. Uploading them helps improve the CPU; no account details are sent.</small></span>${btn("Upload Replays", "upload-replays")}</div><p id="replay-status" role="status" aria-live="polite"></p>${settingToggle("Save Replays on This Device", "Keeps your last 100 duels for Run History and uploading. Off, new duels are not saved; the ones already saved stay.", "data-local-replays", localReplaysOn())}<p class="muted">${esc("Replays are kept in the game's own storage on this device. The Windows, Linux and Android apps also save each duel as a file in their Replays folder. Clearing the game's data deletes the replays kept in the game. They are only uploaded when you press Upload Replays or send a flag.")}</p>${settingToggle("Share Global Statistics", "Anonymous totals only.", "data-usage-stats", statsEnabled())}`,
-    about: `<h2>About and Tutorial</h2><div class="settings-actions">${btn("Tutorial Duel", "lesson-start")}${btn("How to Play", "tutorial")}${btn("Credits", "credits")}</div><p class="notice settings-about">Yu-Gi-Oh: Rogue Duelist · A private fan experiment.<br>Card and character artwork © Konami. Duel rules: Project Ignis / ocgcore-wasm.</p><details class="set-group settings-advanced"><summary>Advanced</summary><label for="cheat-code">Testing Code</label><div class="settings-code"><input id="cheat-code" placeholder="Enter code">${btn("Apply", "cheat")}</div></details>`,
+    about: `<h2>About and Tutorial</h2><div class="settings-actions">${btn("Tutorial Duel", "lesson-start")}${btn("How to Play", "tutorial")}${btn("Credits", "credits")}</div><p class="notice settings-about">Yu-Gi-Oh: Rogue Duelist · A private fan experiment.<br>Card and character artwork © Konami. Duel rules: Project Ignis / ocgcore-wasm.</p><details class="set-group settings-advanced"><summary>Advanced</summary><label for="cheat-code">Testing Code</label><div class="settings-code"><input id="cheat-code" placeholder="Enter code" autocapitalize="none" autocorrect="off" spellcheck="false">${btn("Apply", "cheat")}</div></details>`,
   };
   panes.devices += panes.saves;
   // Dec 23c: Reset to Default at the end of the Sound, Gameplay, Display and Effects tabs (asks first).
@@ -9238,23 +9245,6 @@ async function finishLesson(winner) {
 // Like the tutorial: while one runs, `sandbox` holds the real saved state and state.run is a stand-in that never reaches
 // the backend. No response, result, stat, play time, replay, coin, achievement or cloud save is written.
 let sandbox = null;
-// Unlocked by the first completed (won) run (user, 2026-11-25).
-// The unlock-everything test codes (heartofthecards, touchgrass) open Free Duels too (user testing, 2026-11-25).
-// Any run already won counts, nothing to win again (user, 2026-11-25): the profile's run wins (kept from before Run History
-// existed) or a completed row in Run History, solo or Tag. Easy runs don't unlock anything. `victories` counts duels won,
-// so it is not used.
-function sandboxUnlocked() {
-  const profile = state.profile || {};
-  return (
-    Number(profile.wins) > 0 ||
-    (profile.won_as || []).length > 0 ||
-    (state.history || profile.run_history || []).some(
-      (entry) => entry?.result === "complete" && !entry.easy,
-    ) ||
-    !!profile.unlock_all ||
-    !!profile.testing_all_clears
-  );
-}
 // bracket: back from a Free Duels tournament duel, straight to the bracket (sandbox-setup.js openBracket).
 async function openSandbox({ bracket = false } = {}) {
   if (sandbox || lesson || tagUI) return;
@@ -10865,7 +10855,7 @@ function canDragIntoBattle(m = engine?.pending) {
   return battleNextOk;
 }
 // One field zone cell of the duel board at (col,row): its card, place-selection highlight and drop target.
-function zone(live, player, loc, seq, col, row, label = "") {
+function zone(live, player, loc, seq, col, row, label = "", look = "") {
   const pending = engine.pending,
     isPlace =
       pending?.player === 0 &&
@@ -10920,7 +10910,7 @@ function zone(live, player, loc, seq, col, row, label = "") {
       1;
   // Dec 23b: a face-up negated card (is_disabled, the core's STATUS_DISABLED, as the dual screen reads it) gets "negated":
   // greyed out by CSS only (_02-duel-field.scss), no per-frame work.
-  return `<button class="zone ${player ? "enemy" : ""} ${!live ? "empty" : ""}${locked ? " locked-zone" : ""}${known && !hidden && live.is_disabled ? " negated" : ""} ${loc === L.SZONE && seq === 5 ? "field-spell-zone" : ""} ${mon && live && live.position & 12 ? "defense" : ""} ${option || target ? "selectable" : ""}${attack ? " can-attack" : ""}${!attack && mon && player === 0 && live && live.position & 1 && canDragIntoBattle(pending) ? " can-attack-next" : ""} ${target && targetPicked(pending, target.i) ? "target-picked" : ""}" style="grid-column:${col};grid-row:${row}" data-zone="${player},${loc},${seq}"${locked ? ' title="Locked zone"' : ""} ${target ? `data-field-target="${target.i}"` : ""} ${known ? `data-code="${live.code}" data-preview="${live.code}"` : ""}${known && !hidden ? ` data-frame="${cardFrame(live.code)}"` : ""}>${live ? `<img src="${hidden && !live.watchRevealed ? fieldBack(live, player, loc, seq) : image(live.code)}" alt="${known ? esc(card(live.code)?.name) : "Face-down card"}">${known && !hidden ? shinyFoil(live.code, shinySide(live, player, loc, seq)) : ""}${hidden && live.watchRevealed ? '<span class="cpu-set-badge">SET</span>' : ""}${masked ? '<span class="masked-badge" title="Blindfold" aria-hidden="true">?</span>' : ""}` : loc === L.SZONE && seq === 5 ? '<span class="field-spell-icon" aria-hidden="true"></span>' : esc(label || "")}${known && mon && !hidden ? `<span class="power"><b data-stat="attack" data-value="${live.attack}" class="${live.attack > (card(live.code)?.atk ?? live.attack) ? "stat-up" : live.attack < (card(live.code)?.atk ?? live.attack) ? "stat-down" : ""}">${statText(live.attack)}</b> / <b data-stat="defense" data-value="${live.defense}">${statText(live.defense)}</b></span>` : ""}${known && !hidden ? cardCountersMarkup(live) : ""}${known && mon ? levelChangeMarkup(live) : ""}${attack ? '<span class="sword" role="img" aria-label="Can attack" title="Can attack"></span>' : ""}</button>`;
+  return `<button class="zone ${look} ${player ? "enemy" : ""} ${!live ? "empty" : ""}${locked ? " locked-zone" : ""}${known && !hidden && live.is_disabled ? " negated" : ""} ${loc === L.SZONE && seq === 5 ? "field-spell-zone" : ""} ${mon && live && live.position & 12 ? "defense" : ""} ${option || target ? "selectable" : ""}${attack ? " can-attack" : ""}${!attack && mon && player === 0 && live && live.position & 1 && canDragIntoBattle(pending) ? " can-attack-next" : ""} ${target && targetPicked(pending, target.i) ? "target-picked" : ""}" style="grid-column:${col};grid-row:${row}" data-zone="${player},${loc},${seq}"${locked ? ' title="Locked zone"' : ""} ${target ? `data-field-target="${target.i}"` : ""} ${known ? `data-code="${live.code}" data-preview="${live.code}"` : ""}${known && !hidden ? ` data-frame="${cardFrame(live.code)}"` : ""}>${live ? `<img src="${hidden && !live.watchRevealed ? fieldBack(live, player, loc, seq) : image(live.code)}" alt="${known ? esc(card(live.code)?.name) : "Face-down card"}">${known && !hidden ? shinyFoil(live.code, shinySide(live, player, loc, seq)) : ""}${hidden && live.watchRevealed ? '<span class="cpu-set-badge">SET</span>' : ""}${masked ? '<span class="masked-badge" title="Blindfold" aria-hidden="true">?</span>' : ""}` : loc === L.SZONE && seq === 5 ? '<span class="field-spell-icon" aria-hidden="true"></span>' : esc(label || "")}${known && mon && !hidden && linkStats(card(live.code), live.attack) ? `<span class="power">${linkStats(card(live.code), live.attack)}</span>` : known && mon && !hidden ? `<span class="power"><b data-stat="attack" data-value="${live.attack}" class="${live.attack > (card(live.code)?.atk ?? live.attack) ? "stat-up" : live.attack < (card(live.code)?.atk ?? live.attack) ? "stat-down" : ""}">${statText(live.attack)}</b> / <b data-stat="defense" data-value="${live.defense}">${statText(live.defense)}</b></span>` : ""}${known && !hidden ? modernMarks(live, card(live.code), mon) : ""}${known && !hidden ? cardCountersMarkup(live) : ""}${known && mon ? levelChangeMarkup(live) : ""}${attack ? '<span class="sword" role="img" aria-label="Can attack" title="Can attack"></span>' : ""}</button>`;
 }
 
 // Contact Fusions such as XY-Dragon Cannon are Special Summoned straight from the Extra Deck, with no Spell to prompt them.
@@ -11418,6 +11408,10 @@ function renderDuel() {
     ? activeTagCharacters(content, tagUI.view, board.tag)
     : [character(), angryGrandpa(run) || content.characters[run.opponent]];
   const rows = [];
+  // Extra Monster Zones take a row of their own, which moves your side of the board down.
+  const modern = hasExtraZones(board.players),
+    monsterRow = modern ? 5 : 4,
+    spellRow = monsterRow + 1;
   // The backdrop belongs to the first opponent shown, and stays for the whole duel even as Tag seats alternate.
   if (
     duelSceneOwner !== engine ||
@@ -11450,21 +11444,35 @@ function renderDuel() {
       zone(board.players[1].monsters[i], 1, L.MZONE, i, 7 - i, 2),
     );
     rows.push(
-      zone(board.players[0].monsters[i], 0, L.MZONE, i, i + 3, 4),
-      zone(board.players[0].spells[i], 0, L.SZONE, i, i + 3, 5),
+      zone(board.players[0].monsters[i], 0, L.MZONE, i, i + 3, monsterRow),
+      zone(board.players[0].spells[i], 0, L.SZONE, i, i + 3, spellRow),
     );
   }
+  if (modern)
+    for (const extra of extraZones(board.players))
+      rows.push(
+        zone(
+          extra.card,
+          extra.player,
+          L.MZONE,
+          extra.sequence,
+          extra.column,
+          EXTRA_ZONE_ROW,
+          "",
+          extra.spare ? "extra-zone spare" : "extra-zone",
+        ),
+      );
 
   rows.push(
-    zone(board.players[0].spells[5], 0, L.SZONE, 5, 2, 4, "Field"),
-    pile(0, "extra", 2, 5),
-    pile(0, "grave", 8, 4),
-    pile(0, "banished", 9, 4),
-    pile(0, "deck", 8, 5),
+    zone(board.players[0].spells[5], 0, L.SZONE, 5, 2, monsterRow, "Field"),
+    pile(0, "extra", 2, spellRow),
+    pile(0, "grave", 8, monsterRow),
+    pile(0, "banished", 9, monsterRow),
+    pile(0, "deck", 8, spellRow),
   );
 
   rows.push(
-    `<button id="chain-toggle" data-do="toggle-chain" class="chain-control ${!heldAlwaysChain && (rightClickNoChain || chainMode === "never") ? "chain-disabled" : !heldAlwaysChain && !rightClickNoChain && chainMode === "sometimes" ? "chain-sometimes" : ""}" aria-label="Chain prompts" aria-pressed="${heldAlwaysChain ? "true" : rightClickNoChain ? "false" : chainMode === "sometimes" ? "mixed" : chainMode === "always"}" title="${chainLabel()}" style="grid-column:9;grid-row:5"><img src="textures/chain.png" alt=""><span>${chainLabel()}</span></button>`,
+    `<button id="chain-toggle" data-do="toggle-chain" class="chain-control ${!heldAlwaysChain && (rightClickNoChain || chainMode === "never") ? "chain-disabled" : !heldAlwaysChain && !rightClickNoChain && chainMode === "sometimes" ? "chain-sometimes" : ""}" aria-label="Chain prompts" aria-pressed="${heldAlwaysChain ? "true" : rightClickNoChain ? "false" : chainMode === "sometimes" ? "mixed" : chainMode === "always"}" title="${chainLabel()}" style="grid-column:9;grid-row:${spellRow}"><img src="textures/chain.png" alt=""><span>${chainLabel()}</span></button>`,
   );
 
   rows.push(
@@ -11475,7 +11483,7 @@ function renderDuel() {
   app.querySelectorAll(".hand-temp").forEach((node) => node.remove());
   renderDuelDOM(
     app,
-    `<div class="duel"><aside class="inspection">${/* Bounty List: the current Bounty above the card details (real birb on Discord, Dec 16; user, Dec 19) */ bountyBanner(run).replace('class="bounty-banner"', 'class="bounty-banner duel-bounty"')}${previewMarkup()}</aside><div class="portrait-relics">${duelRelicRail()}</div><section class="duel-main"><div class="duel-particles" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="--x:${(i * 37 + 7) % 100}%;--y:${(i * 19 + 3) % 100}%;--delay:-${(i * 1.7).toFixed(2)}s;--duration:${10 + (i % 6)}s;--mote-steps:${2 * (10 + (i % 6))}"></i>`).join("")}</div><div class="lpbar"><div class="life"><strong>${lpText(board.lp[0])}</strong><span>${esc(own.name)}</span></div><div class="turn">TURN<b>${displayTurn}</b>${tagUI?.room?.turnLimit ? `<small class="turn-limit" title="Turn limit">/${tagUI.room.turnLimit}</small>` : ""}</div>${finalCountdownChips()}<div class="life enemy"><span>${run.encore_active && !angryGrandpa(run) ? "World Champion" : esc(opponent.name)}</span><strong>${lpText(board.lp[1])}</strong></div></div><div class="field-wrap"><div class="enemy-hand">${board.players[1].hand.map((entry) => (engine.handRevealed?.(0, entry) ? `<button data-inspect="${entry.code}" aria-label="Inspect revealed card"><img src="${image(entry.code)}" alt="${esc(engine.name(entry.code))}"></button>` : `<img src="${enemyBack}" alt="Hidden card">`)).join("")}</div><img class="field-character" src="assets/${opponent.sprite}">${run.fallen_routes?.[run.opponent] ? '<span class="uc-opponent-tag uc-field-tag" title="Ultimate Collector opponent">UC</span>' : ""}<img class="field-character own" data-do="duel-emotes" role="button" tabindex="0" aria-label="Send an emote" src="assets/${own.sprite}"><div class="mat">${rows.join("")}</div></div>${promptMarkup(pending)}<div class="hand"${handStyle}>${board.players[0].hand
+    `<div class="duel${modern ? " extra-zones" : ""}"><aside class="inspection">${/* Bounty List: the current Bounty above the card details (real birb on Discord, Dec 16; user, Dec 19) */ bountyBanner(run).replace('class="bounty-banner"', 'class="bounty-banner duel-bounty"')}${previewMarkup()}</aside><div class="portrait-relics">${duelRelicRail()}</div><section class="duel-main"><div class="duel-particles" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="--x:${(i * 37 + 7) % 100}%;--y:${(i * 19 + 3) % 100}%;--delay:-${(i * 1.7).toFixed(2)}s;--duration:${10 + (i % 6)}s;--mote-steps:${2 * (10 + (i % 6))}"></i>`).join("")}</div><div class="lpbar"><div class="life"><strong>${lpText(board.lp[0])}</strong><span>${esc(own.name)}</span></div><div class="turn">TURN<b>${displayTurn}</b>${tagUI?.room?.turnLimit ? `<small class="turn-limit" title="Turn limit">/${tagUI.room.turnLimit}</small>` : ""}</div>${finalCountdownChips()}<div class="life enemy"><span>${run.encore_active && !angryGrandpa(run) ? "World Champion" : esc(opponent.name)}</span><strong>${lpText(board.lp[1])}</strong></div></div><div class="field-wrap"><div class="enemy-hand">${board.players[1].hand.map((entry) => (engine.handRevealed?.(0, entry) ? `<button data-inspect="${entry.code}" aria-label="Inspect revealed card"><img src="${image(entry.code)}" alt="${esc(engine.name(entry.code))}"></button>` : `<img src="${enemyBack}" alt="Hidden card">`)).join("")}</div><img class="field-character" src="assets/${opponent.sprite}">${run.fallen_routes?.[run.opponent] ? '<span class="uc-opponent-tag uc-field-tag" title="Ultimate Collector opponent">UC</span>' : ""}<img class="field-character own" data-do="duel-emotes" role="button" tabindex="0" aria-label="Send an emote" src="assets/${own.sprite}"><div class="mat">${rows.join("")}</div></div>${promptMarkup(pending)}<div class="hand"${handStyle}>${board.players[0].hand
       .map((entry, i) => {
         if (!entry) return "";
         if (!entry.code)
@@ -16328,9 +16336,9 @@ async function action(a, el = { dataset: {} }, silent = false) {
     if (state.profile.shadow_betting_unlocked) await openDuelBets();
     return;
   }
-  // Opens Free Duels once unlocked.
+  // Opens Free Duels.
   if (a === "sandbox") {
-    if (sandboxUnlocked()) await openSandbox();
+    await openSandbox();
     return;
   }
   // Opens the Tag Duel lobby.
@@ -18076,7 +18084,11 @@ async function action(a, el = { dataset: {} }, silent = false) {
 
   // The code box in Settings (#cheat-code): the backend's 'cheat' action checks the code; a toast says what changed.
   if (a === "cheat") {
-    const code = document.querySelector("#cheat-code").value;
+    // Phone keyboards start with a capital letter and may add a space.
+    const code = document
+      .querySelector("#cheat-code")
+      .value.trim()
+      .toLowerCase();
     const result = await command("cheat", code);
     toast(
       result?.relic

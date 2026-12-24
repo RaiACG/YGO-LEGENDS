@@ -20,17 +20,6 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
-      - name: Enable Pendulum Zones
-        run: |
-          python - <<'PY'
-          p = 'android/web/src/engine/engine.js'
-          s = open(p, encoding='utf-8').read()
-          old = 'flags: rules === 2 ? D.MODE_MR2 : (D.MODE_MR1 ?? D.MODE_GOAT),'
-          if 'D.PZONE' not in s:
-              assert s.count(old) == 1, 'engine.js changed, patch needs updating'
-              s = s.replace(old, 'flags: (rules === 2 ? D.MODE_MR2 : (D.MODE_MR1 ?? D.MODE_GOAT)) | D.PZONE,')
-              open(p, 'w', encoding='utf-8').write(s)
-          PY
       - run: pip install pillow && npm ci
       - run: python tools/build_android.py --sync-only
       - run: python tools/build_pwa.py --output releases/web-ios

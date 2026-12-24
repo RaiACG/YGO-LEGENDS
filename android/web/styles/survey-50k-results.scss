@@ -1164,26 +1164,6 @@
   line-height: 1.5;
   color: var(--svr-text);
 }
-.svr-discord {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 16px;
-  border-radius: 999px;
-  background: #5865f2;
-  color: #fff;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.svr-discord:hover,
-.svr-discord:focus-visible {
-  background: #6d78f5;
-}
-.svr-discord svg {
-  width: 20px;
-  height: 20px;
-}
 .svr-reply {
   margin-left: 38px;
   padding: 8px 12px;

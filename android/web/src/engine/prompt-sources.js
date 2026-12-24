@@ -64,7 +64,8 @@ do
     if types~=nil and (chk==0 or chkc~=nil) then return fn(e,tp,eg,ep,ev,re,r,rp,chk,chkc,...) end
     local was,wastold=source,told
     -- flag Dec 9 (6ec9fe4d4c): the core can call an operation without its effect (e=nil); nothing to name then.
-    local h=e~=nil and e:GetType()&(types or FORCED)~=0 and e:GetHandler() or nil
+    -- Link Summons call a material rule's target with the material card in e's place.
+    local h=e~=nil and type(e.GetHandler)=='function' and e:GetType()&(types or FORCED)~=0 and e:GetHandler() or nil
     if h and type(h.GetCode)~='function' then h=nil end
     source,told=h,false
     return done(was,wastold,fn(e,tp,eg,ep,ev,re,r,rp,chk,chkc,...))

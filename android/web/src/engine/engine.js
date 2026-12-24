@@ -3,6 +3,7 @@
 // mod-deck-test.js, idle-bets-*.js, sleeve-metrics.js and mobile.js. Constants come from the core: L = locations (DECK, HAND,
 // MZONE, SZONE, GRAVE, REMOVED, EXTRA), P = positions, M = message types, R = response types, I/B = idle/battle command actions.
 // Player 0 is the human (or the first CPU), player 1 the opponent.
+import { MASTER_RULE_5, TYPE_LINK, rulesFor } from "./modern-rules.js";
 import { trapReturnCompatibility } from "./trap-return-compat.js";
 import { lpCapRules } from "./lp-cap.js";
 import { winSourceRules, parseWinSource } from "./win-source.js"; // Dec 23b
@@ -37,6 +38,7 @@ export { M, R, I, B, L, P };
 // say "Activate" (flag def16c3d, 2026-11-28: Second Goblin's position change beside its Union unequip). Keyed code:string.
 // The 5 Main Monster Zones (the core's MZONE list continues with the Extra Monster Zones).
 const MAIN_MONSTER_ZONES = 5;
+const ALL_MONSTER_ZONES = 7;
 // Opening hand size for both duelists unless start() is told otherwise.
 const OPENING_HAND = 5;
 // sumSelection's search stops after this many nodes.
@@ -225,24 +227,24 @@ export class DuelEngine {
     const [data, scripts] = resources || (await loadDuelResources());
     this.data = data;
     this.scripts = { ...scripts };
-    // The bundled core predates the Link (31) and Pendulum-scale (32) chain queries. Vintage cards
-    // have no Pendulum scale, but newer utility scripts query it on registration.
-    if (
-      this.scripts["chain.lua"] &&
-      ![...this.cards.values()].some((card) => card.data?.type & 0x1000000)
-    )
+    // The bundled core predates the Link (31) and Pendulum-scale (32) chain queries. No card script asks for them, but
+    // newer utility scripts query them on registration.
+    if (this.scripts["chain.lua"])
       this.scripts["chain.lua"] = this.scripts["chain.lua"].replace(
         "Chain.GetTriggeringScale            = chaininfo_fn(CHAININFO_TRIGGERING_LSCALE)",
         "Chain.GetTriggeringScale            = function() return 0 end",
       );
-    if (
-      this.scripts["chain.lua"] &&
-      ![...this.cards.values()].some((card) => card.data?.type & 0x4000000)
-    )
+    if (this.scripts["chain.lua"])
       this.scripts["chain.lua"] = this.scripts["chain.lua"].replace(
         "Chain.GetTriggeringLink             = chaininfo_fn(CHAININFO_TRIGGERING_LINK)",
         "Chain.GetTriggeringLink             = function() return 0 end",
       );
+    // engine-data.json keeps a Link Monster's arrows where its DEF would be.
+    for (const card of Object.values(data))
+      if (card.type & TYPE_LINK && !card.link_marker) {
+        card.link_marker = card.defense;
+        card.defense = 0;
+      }
     for (const card of Object.values(data))
       if (typeof card.race !== "bigint") card.race = BigInt(card.race);
     this.core = await sharedCore();
@@ -251,7 +253,8 @@ export class DuelEngine {
   // Creates the duel: deck/enemy = Main Deck card codes, extra/enemyExtra = Extra Deck codes, lp/enemyLP = starting LP,
   // draw/enemyDraw = opening hand sizes, seed = shuffle seed, passives = Lua text for relics and curses (loaded after the
   // base scripts), tagTeams = [[{main, extra}...], [...]] for 2v2 (else one duelist per side), rules = 2 for Master Rule 2
-  // (else the MR1/Goat flags). All arguments are recorded for replays (startRecording). Returns the first snapshot.
+  // and 5 for Master Rule 5, which decks with added Synchro, Xyz, Pendulum or Link cards get by themselves (modern-rules.js);
+  // else the MR1/Goat flags. All arguments are recorded for replays (startRecording). Returns the first snapshot.
   start(
     deck,
     enemy,
@@ -266,6 +269,13 @@ export class DuelEngine {
     tagTeams = null,
     rules = null,
   ) {
+    const teams = tagTeams || [
+      [{ main: deck, extra }],
+      [{ main: enemy, extra: enemyExtra }],
+    ];
+    rules = rulesFor(rules, teams.flat(), this.cards);
+    this.monsterZones =
+      rules === MASTER_RULE_5 ? ALL_MONSTER_ZONES : MAIN_MONSTER_ZONES;
     this.riteVault = null;
     this.presentationDuel = (this.presentationDuel || 0) + 1;
     startRecording(this, [
@@ -295,7 +305,8 @@ export class DuelEngine {
     this.pending = null;
     this.coreStep = "creating the duel";
     this.h = this.core.createDuel({
-      flags: rules === 2 ? D.MODE_MR2 : (D.MODE_MR1 ?? D.MODE_GOAT),
+      flags:
+        { 2: D.MODE_MR2, [MASTER_RULE_5]: D.MODE_MR5 }[rules] ?? D.MODE_MR1,
       seed: passives.includes("-- SHADOW_RUN_RNG 2")
         ? expandedSeed(seed)
         : [BigInt(seed), 17n, 71n, 31n],
@@ -328,10 +339,6 @@ export class DuelEngine {
     for (const name of ["constant.lua", "utility.lua"])
       this.core.loadScript(this.h, name, this.scripts[name]);
     this.core.loadScript(this.h, "shadow-forced-source.lua", forcedSourceRules);
-    const teams = tagTeams || [
-      [{ main: deck, extra }],
-      [{ main: enemy, extra: enemyExtra }],
-    ];
     for (const [team, duelists] of teams.entries())
       for (const [duelist, cards] of duelists.entries())
         for (const [location, codes] of [
@@ -578,6 +585,11 @@ export class DuelEngine {
             Q.ATTACK |
             Q.DEFENSE |
             Q.LEVEL |
+            Q.RANK |
+            Q.LINK |
+            Q.LSCALE |
+            Q.RSCALE |
+            Q.OVERLAY_CARD |
             Q.IS_PUBLIC |
             Q.COUNTERS |
             Q.STATUS |
@@ -599,7 +611,7 @@ export class DuelEngine {
         ) || []
     );
   }
-  // The state the UI draws: LP, turn, phase, pending prompt, and per player the zones (monsters = the 5 Main Monster Zones)
+  // The state the UI draws: LP, turn, phase, pending prompt, and per player the zones (monsters = the 5 Main Monster Zones, then the 2 Extra Monster Zones under Master Rule 5)
   // and deck/extra counts. deckTop is the revealed top card when the deck is face-up.
   snapshot() {
     return {
@@ -610,7 +622,7 @@ export class DuelEngine {
       pending: this.pending,
       finished: this.finished,
       players: [0, 1].map((player) => ({
-        monsters: this.query(player, L.MZONE).slice(0, MAIN_MONSTER_ZONES),
+        monsters: this.query(player, L.MZONE).slice(0, this.monsterZones),
         spells: this.query(player, L.SZONE),
         hand: this.query(player, L.HAND),
         grave: this.query(player, L.GRAVE),
@@ -773,7 +785,7 @@ export class DuelEngine {
         let places = [];
         for (let side = 0; side < 2; side++)
           for (const [location, offset, count] of [
-            [L.MZONE, 0, 5],
+            [L.MZONE, 0, this.monsterZones],
             [L.SZONE, 8, 8],
           ])
             for (let zone = 0; zone < count; zone++)

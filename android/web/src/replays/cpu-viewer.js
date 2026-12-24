@@ -42,6 +42,14 @@ import {
   entryName,
   cleanSettings,
 } from "./cpu-tournament.js";
+import {
+  EXTRA_ZONE_ROW,
+  extraZones,
+  hasExtraZones,
+  levelName,
+  linkStats,
+  modernMarks,
+} from "../duel/modern-field.js";
 import { TagDuel } from "../engine/tag-duel.js";
 import { freeTagTeams } from "../modes/free-tag-duel.js";
 export { shuffleCPUDeck } from "../ai/cpu-deck-model.js";
@@ -664,14 +672,15 @@ export class CPUViewer {
       this.randomCard?.(this.preview) ||
       this.content.cards.find((c) => c.id === this.preview);
     return card
-      ? `<img src="${this.pic(card.id)}" alt="${esc(card.name)}"><h3>${esc(card.name)}</h3><div class="badges">${typeIcon(card)}${esc(card.type || "")} · ${esc(card.race || "")}${card.attribute ? " · " + esc(card.attribute) : ""}</div>${card.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${card.level}<br>ATK ${card.atk < 0 ? "?" : statText(card.atk)} / DEF ${card.defense < 0 ? "?" : statText(card.defense)}</div>` : ""}${genreIcons(card)}<div class="card-text">${esc(displayCardText(card.desc))}</div>`
+      ? `<img src="${this.pic(card.id)}" alt="${esc(card.name)}"><h3>${esc(card.name)}</h3><div class="badges">${typeIcon(card)}${esc(card.type || "")} · ${esc(card.race || "")}${card.attribute ? " · " + esc(card.attribute) : ""}</div>${card.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="${levelName(card)}"> ${levelName(card) === "Level" ? "" : levelName(card) + " "}${card.level}<br>ATK ${linkStats(card, card.atk) ?? `${card.atk < 0 ? "?" : statText(card.atk)} / DEF ${card.defense < 0 ? "?" : statText(card.defense)}`}</div>` : ""}${genreIcons(card)}<div class="card-text">${esc(displayCardText(card.desc))}</div>`
       : "<p>Tap any card to inspect it. Both hands and set cards are revealed to you.</p>";
   }
   // One card slot of the board grid; face-down cards stay hidden unless `reveal` is on.
-  zone(card, p, loc, seq, col, row, label = "") {
+  zone(card, p, loc, seq, col, row, label = "", look = "") {
     const visible = card && (this.reveal || !!(card.position & POS_FACEUP)),
-      monster = loc === L.MZONE;
-    return `<button class="zone ${p ? "enemy" : ""} ${!card ? "empty" : ""} ${monster && card && card.position & POS_DEFENSE ? "defense" : ""}" style="grid-column:${col};grid-row:${row}" ${card && visible ? `data-cpu="inspect" data-code="${card.code}" aria-label="Inspect ${esc(this.engine.name(card.code))}"` : "disabled"}>${card ? `<img src="${visible ? this.pic(card.code) : "assets/card-back.jpg"}" alt="${visible ? esc(this.engine.name(card.code)) : "Set card"}">` : label}${card && visible && !(card.position & POS_FACEUP) ? '<span class="cpu-set-badge">SET</span>' : ""}${visible && monster ? `<span class="power">${statText(card.attack)} / ${statText(card.defense)}</span>` : ""}</button>`;
+      monster = loc === L.MZONE,
+      facts = card && this.engine.cards.get(card.code);
+    return `<button class="zone ${look} ${p ? "enemy" : ""} ${!card ? "empty" : ""} ${monster && card && card.position & POS_DEFENSE ? "defense" : ""}" style="grid-column:${col};grid-row:${row}" ${card && visible ? `data-cpu="inspect" data-code="${card.code}" aria-label="Inspect ${esc(this.engine.name(card.code))}"` : "disabled"}>${card ? `<img src="${visible ? this.pic(card.code) : "assets/card-back.jpg"}" alt="${visible ? esc(this.engine.name(card.code)) : "Set card"}">` : label}${card && visible && !(card.position & POS_FACEUP) ? '<span class="cpu-set-badge">SET</span>' : ""}${visible && monster ? `<span class="power">${linkStats(facts, card.attack) ?? `${statText(card.attack)} / ${statText(card.defense)}`}</span>` : ""}${visible ? modernMarks(card, facts, monster) : ""}</button>`;
   }
   // A Deck/Extra/Graveyard/Banished pile button (shows the top card or a count).
   pile(p, kind, col, row) {
@@ -699,7 +708,10 @@ export class CPUViewer {
     }
     const state = this.state,
       duelists = this.characters.map((id) => this.content.characters[id]),
-      rows = [];
+      rows = [],
+      modern = hasExtraZones(state.players),
+      monsterRow = modern ? 5 : 4,
+      spellRow = monsterRow + 1;
     this.preview ??= state.players[0].hand.find(Boolean)?.code;
     rows.push(
       this.pile(1, "deck", 2, 1),
@@ -712,16 +724,45 @@ export class CPUViewer {
       rows.push(
         this.zone(state.players[1].spells[i], 1, L.SZONE, i, 7 - i, 1),
         this.zone(state.players[1].monsters[i], 1, L.MZONE, i, 7 - i, 2),
-        this.zone(state.players[0].monsters[i], 0, L.MZONE, i, i + 3, 4),
-        this.zone(state.players[0].spells[i], 0, L.SZONE, i, i + 3, 5),
+        this.zone(
+          state.players[0].monsters[i],
+          0,
+          L.MZONE,
+          i,
+          i + 3,
+          monsterRow,
+        ),
+        this.zone(state.players[0].spells[i], 0, L.SZONE, i, i + 3, spellRow),
       );
     }
+    if (modern)
+      for (const extra of extraZones(state.players))
+        rows.push(
+          this.zone(
+            extra.card,
+            extra.player,
+            L.MZONE,
+            extra.sequence,
+            extra.column,
+            EXTRA_ZONE_ROW,
+            "",
+            extra.spare ? "extra-zone spare" : "extra-zone",
+          ),
+        );
     rows.push(
-      this.zone(state.players[0].spells[5], 0, L.SZONE, 5, 2, 4, "Field"),
-      this.pile(0, "extra", 2, 5),
-      this.pile(0, "grave", 8, 4),
-      this.pile(0, "banished", 9, 4),
-      this.pile(0, "deck", 8, 5),
+      this.zone(
+        state.players[0].spells[5],
+        0,
+        L.SZONE,
+        5,
+        2,
+        monsterRow,
+        "Field",
+      ),
+      this.pile(0, "extra", 2, spellRow),
+      this.pile(0, "grave", 8, monsterRow),
+      this.pile(0, "banished", 9, monsterRow),
+      this.pile(0, "deck", 8, spellRow),
     );
     // EDOPro phase values; the Battle Phase's steps (0x8 .. 0x80) all light BP.
     rows.push(
@@ -751,7 +792,7 @@ export class CPUViewer {
     const status = state.finished
       ? `${state.finished.player < 2 ? duelists[state.finished.player].name + " wins" : "Tie"}`
       : `${duelists[state.player].name}'s turn${this.paused ? " · Paused" : ""}`;
-    this.root.innerHTML = `<div class="duel cpu-watch"><aside class="inspection"><div class="cpu-inspect-card">${this.previewMarkup()}</div><div class="cpu-playback"><div><button data-cpu="pause" ${state.finished ? "disabled" : ""}>${this.paused ? "Play" : "Pause"}</button><select id="cpu-speed" aria-label="Playback speed">${[
+    this.root.innerHTML = `<div class="duel cpu-watch${modern ? " extra-zones" : ""}"><aside class="inspection"><div class="cpu-inspect-card">${this.previewMarkup()}</div><div class="cpu-playback"><div><button data-cpu="pause" ${state.finished ? "disabled" : ""}>${this.paused ? "Play" : "Pause"}</button><select id="cpu-speed" aria-label="Playback speed">${[
       [1400, "0.5×"],
       [700, "1×"],
       [400, "2×"],

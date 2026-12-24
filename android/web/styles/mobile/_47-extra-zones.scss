@@ -1,0 +1,62 @@
+/* Duels with Synchro, Xyz, Pendulum or Link cards (src/duel/modern-field.js): a middle row for the two Extra Monster
+   Zones, the phase strip under it, and the Link Arrows, Xyz Materials and Pendulum Scales on the cards. */
+.duel.extra-zones .mat {
+  grid-template-rows: repeat(3, minmax(0, 1fr)) 22px repeat(2, minmax(0, 1fr));
+}
+.duel.extra-zones .phases {
+  grid-row: 4;
+}
+.duel .zone.extra-zone {
+  border-color: var(--ui-accent);
+  border-style: dashed;
+}
+/* The other player's view of a shared zone: out of sight, but moving cards still find its place. */
+.duel .zone.extra-zone.spare {
+  visibility: hidden;
+}
+/* Around the picture's edge; an opponent's card faces them, so its arrows are turned around. */
+.link-arrows {
+  position: absolute;
+  inset: 3px 0;
+  z-index: 1;
+  aspect-ratio: 0.686;
+  margin: 0 auto;
+  pointer-events: none;
+}
+.zone.enemy .link-arrows {
+  rotate: 180deg;
+}
+.link-arrows i {
+  position: absolute;
+  top: calc(50% + 50% * var(--y));
+  left: calc(50% + 50% * var(--x));
+  width: 14px;
+  height: 10px;
+  translate: -50% -50%;
+  rotate: var(--arrow);
+  background: #ff4a26;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.xyz-materials,
+.pendulum-scale {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  min-width: 18px;
+  padding: 1px 4px;
+  border-radius: 9px;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
+}
+.xyz-materials {
+  background: #11131ae6;
+  box-shadow: 0 0 0 1px #ffd75e;
+}
+.pendulum-scale {
+  background: #0f6b8fe6;
+  box-shadow: 0 0 0 1px #8fe6ff;
+}

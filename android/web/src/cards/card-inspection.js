@@ -1,6 +1,13 @@
 // The card inspect window's facts: card type, Attribute, Type, Level and ATK/DEF rows, the full type label
 // ("Quick-Play Spell", "Fusion Monster") and the card text without database footnotes.
 // Imported by mobile.js and cpu-viewer.js.
+import { levelName } from "../duel/modern-field.js";
+import {
+  TYPE_LINK,
+  TYPE_PENDULUM,
+  TYPE_SYNCHRO,
+  TYPE_XYZ,
+} from "../engine/modern-rules.js";
 import { typeIcon, genreIcons } from "./card-search.js";
 import { statText } from "../engine/stat-cap.js";
 // EDOPro card type bits.
@@ -81,7 +88,7 @@ export function cardFacts(card) {
   if (monster) {
     rows +=
       row("Attribute", card.attribute, "attribute-" + attributeIcon) +
-      row("Level", card.level).replace(
+      row(levelName(card), card.level).replace(
         "<div>",
         '<div><img class="genre-icon" src="assets/icons/level-star.png" alt="">',
       ) +
@@ -90,7 +97,10 @@ export function cardFacts(card) {
         "<div>" + typeIcon(card),
       ) +
       row("ATK", card.atk < 0 ? "?" : statText(card.atk)) +
-      row("DEF", card.defense < 0 ? "?" : statText(card.defense));
+      (cardType & TYPE_LINK
+        ? ""
+        : row("DEF", card.defense < 0 ? "?" : statText(card.defense))) +
+      (cardType & TYPE_PENDULUM ? row("Pendulum Scale", card.data.lscale) : "");
   }
   // Randomized cards (CrimsonLance, Discord 2026-11-21: read as plain rares) get a big rainbow title in the inspect window
   // and the desktop hover (user, 2026-11-22). A static gradient, no animation.
@@ -108,6 +118,7 @@ const SUBTYPES = [
   [0x400000, "Toon"],
   [0x1000, "Tuner"],
   [0x200000, "Flip"],
+  [TYPE_PENDULUM, "Pendulum"],
 ];
 export const monsterSubtypes = (cardType) =>
   SUBTYPES.filter(([bit]) => cardType & bit).map(([, name]) => name);
@@ -129,13 +140,19 @@ export function cardTypeLabel(card) {
     return "Normal Trap";
   }
   if (cardType & TYPE_MONSTER)
-    return cardType & TYPE_FUSION
-      ? "Fusion Monster"
-      : cardType & TYPE_RITUAL
-        ? "Ritual Monster"
-        : cardType & TYPE_NORMAL
-          ? "Normal Monster"
-          : "Effect Monster";
+    return cardType & TYPE_LINK
+      ? "Link Monster"
+      : cardType & TYPE_XYZ
+        ? "Xyz Monster"
+        : cardType & TYPE_SYNCHRO
+          ? "Synchro Monster"
+          : cardType & TYPE_FUSION
+            ? "Fusion Monster"
+            : cardType & TYPE_RITUAL
+              ? "Ritual Monster"
+              : cardType & TYPE_NORMAL
+                ? "Normal Monster"
+                : "Effect Monster";
   return card.type || "Card";
 }
 

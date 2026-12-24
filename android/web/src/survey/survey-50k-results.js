@@ -90,7 +90,6 @@ export const REPLIES = {
 // The first thing on the results page (user, 2026-12-12: "start the results page with a message thanking all the feedback
 // support from the community and shaped this game into what it is today").
 // The game's Discord invite, as on the main menu (user, 2026-12-12: "add a join the discord button to the top of the survey answers").
-const DISCORD = "https://discord.gg/QD36Q3VG7F";
 export const THANKS =
   "Thank you to the whole community for all the feedback and support. You shaped this game into what it is today.";
 
@@ -908,7 +907,7 @@ function results() {
     mine = ctx.gameResult();
   show(
     `<div class="svr"><header class="svr-head"><div><h2>50K player survey results</h2><p class="svr-sub">${esc(t(`${num(data.players)} players answered. Thank you!`))}</p></div>${mine ? `<p class="svr-mine"><span>Your Higher or Lower score</span> <b>${mine.right}</b></p>` : ""}</header>
-<section class="svr-thanks"><p>${esc(THANKS)}</p><a class="svr-discord" href="${DISCORD}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4a19.8 19.8 0 0 0-4.9-1.5l-.6 1.2a18.3 18.3 0 0 0-5.6 0l-.6-1.2a20 20 0 0 0-4.9 1.5C.6 9 .1 13.5.4 18a20 20 0 0 0 6 3l1.2-2a12 12 0 0 1-1.9-.9l.5-.4c3.8 1.8 7.9 1.8 11.6 0l.5.4-1.9.9 1.2 2a20 20 0 0 0 6-3c.4-5.2-.7-9.6-3.3-13.6ZM8.3 15.4c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3 2 1 2 2.3-.9 2.3-2 2.3Zm7.4 0c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3 2 1 2 2.3-.9 2.3-2 2.3Z"/></svg><span>Join the Discord</span></a></section>
+<section class="svr-thanks"><p>${esc(THANKS)}</p></section>
 ${suggestions()}
 <section class="svr-tiles"><div class="svr-tile"><b>${num(data.players)}</b><span>players answered</span></div><div class="svr-tile"><b>${num(places.count)}</b><span>places represented</span></div><div class="svr-tile"><b class="word">${esc(q.fav_character.counts[0]?.[0] || "—")}</b><span>most loved character</span></div><div class="svr-tile"><b class="word">${esc(modes.counts[0]?.[0] || "—")}</b><span>favourite online mode</span></div></section>
 <section class="svr-card"><h3>Characters: loved vs. disliked</h3><p class="svr-sub">Favourite picks grow right, least favourite picks grow left.</p><div data-pair-box="fav_character">${diverging("fav_character", "least_character")}</div></section>

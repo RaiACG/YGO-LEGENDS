@@ -26,6 +26,7 @@ const MON = 1,
   FLIP = 0x200000,
   TOON = 0x400000,
   XYZ = 0x800000,
+  PENDULUM = 0x1000000,
   LINK = 0x4000000,
   EXTRA = FUSION | SYNCHRO | XYZ | LINK;
 const has = (t, whole, none = 0) => (t & whole) === whole && !(t & none);
@@ -57,6 +58,7 @@ export const CARD_SUBTYPES = [
   ["spirit", "Spirit", (t) => has(t, MON | SPIRIT), "monster"],
   ["union", "Union", (t) => has(t, MON | UNION), "monster"],
   ["gemini", "Gemini Monster", (t) => has(t, MON | GEMINI), "monster", true],
+  ["pendulum", "Pendulum", (t) => has(t, MON | PENDULUM), "monster", true],
   ["tuner", "Tuner", (t) => has(t, MON | TUNER), "monster", true],
   [
     "normal-spell",

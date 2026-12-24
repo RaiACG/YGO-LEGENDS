@@ -1,6 +1,7 @@
 // Duel-screen decisions that do not draw anything themselves: whether a chain window should ask the player (the
 // "Chain" setting), which chain answers are automatic, the live card stats shown for a card, the coin/dice start
 // button and the "waiting for partner" overlay. Used by mobile.js and idle-bets-play.js; several tests import it.
+import { liveLevel } from "./modern-field.js";
 import {
   OcgHintTiming as Timing,
   OcgMessageType as Message,
@@ -685,7 +686,7 @@ export function liveCardFacts(base, live, cards) {
     race,
     atk: live.attack ?? base.atk,
     defense: live.defense ?? base.defense,
-    level: live.level ?? base.level,
+    level: liveLevel(live, base),
     data: {
       ...base.data,
       race: live.race ?? base.data.race,

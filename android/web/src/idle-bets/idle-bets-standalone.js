@@ -12,7 +12,6 @@ export const isStandalone = () =>
   new URLSearchParams(globalThis.location?.search || "").has("shadow-betting");
 
 // Public invites and release locations; the main game's Discord and the GitHub 'shadow-betting' release holding the APK.
-const DISCORD = "https://discord.gg/QD36Q3VG7F"; // the main game's invite
 const RELEASE =
   "https://github.com/Thronior/ygo-rogue-duelist/releases/download/shadow-betting/";
 // Update numbers 3000.<major>.<minor> are shown as v<major>.<minor> (tools/shadow_betting_version.py).
@@ -106,7 +105,6 @@ export function standaloneOptions({ LANGUAGES, setLanguage, currentLanguage }) {
     void checkAppUpdate();
   } // the phone app looks for a new version at start, as the game's app does
   const links = [
-    { label: "Join the Discord", href: DISCORD },
     app()
       ? { label: "Check for updates", action: () => checkAppUpdate(true) }
       : {

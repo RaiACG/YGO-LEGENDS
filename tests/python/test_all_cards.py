@@ -10,8 +10,12 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import all_cards  # noqa: E402
 
-EFFECT, SPELL, FIELD, TOKEN, XYZ = 0x21, 0x2, 0x80002, 0x4011, 0x800021
+EFFECT, SPELL, FIELD, TOKEN = 0x21, 0x2, 0x80002, 0x4011
+XYZ, LINK, PENDULUM = 0x800021, 0x4000021, 0x1000021
 OCG_TCG, ANIME = 3, 4
+# Left scale 8, right scale 5, Level 4, as the database packs them.
+LEVEL_AND_SCALES = 0x08050004
+DEFENSE = 1000
 POOL_CARD = 1
 KNOWN_TOKEN = 2
 # id, ot, alias, type, name
@@ -24,6 +28,8 @@ ROWS = [
     (103, OCG_TCG, 0, XYZ, "Overlay Monster"),
     (104, ANIME, 0, SPELL, "Anime Spell"),
     (105, OCG_TCG, 0, TOKEN, "New Token"),
+    (106, OCG_TCG, 0, LINK, "Arrow Monster"),
+    (107, OCG_TCG, 0, PENDULUM, "Swinging Monster"),
 ]
 
 
@@ -39,8 +45,8 @@ def written(tmp_path, monkeypatch):
     db.execute(f"CREATE TABLE texts (id INTEGER PRIMARY KEY,name,desc,{strings})")
     for code, ot, alias, card_type, name in ROWS:
         db.execute(
-            "INSERT INTO datas VALUES (?,?,?,0,?,1000,1000,4,1,1,0)",
-            (code, ot, alias, card_type),
+            "INSERT INTO datas VALUES (?,?,?,0,?,1000,?,?,1,1,0)",
+            (code, ot, alias, card_type, DEFENSE, LEVEL_AND_SCALES),
         )
         db.execute("INSERT INTO texts (id,name,desc) VALUES (?,?,'')", (code, name))
     db.commit()
@@ -55,7 +61,13 @@ def written(tmp_path, monkeypatch):
 
 
 def test_keeps_new_official_cards_only(written):
-    assert {card["name"] for card in written["cards"]} == {"Sea", "Deep Sea City"}
+    assert {card["name"] for card in written["cards"]} == {
+        "Sea",
+        "Deep Sea City",
+        "Overlay Monster",
+        "Arrow Monster",
+        "Swinging Monster",
+    }
     assert [token["name"] for token in written["tokens"]] == ["New Token"]
 
 
@@ -71,3 +83,15 @@ def test_card_treated_as_another_keeps_its_alias(written):
         "Field",
         True,
     )
+
+
+def test_reads_link_arrows_and_pendulum_scales(written):
+    link, pendulum = (
+        next(card for card in written["cards"] if card["name"] == name)
+        for name in ("Arrow Monster", "Swinging Monster")
+    )
+    assert (link["type"], link["defense"]) == ("Link Monster", 0)
+    assert link["data"]["link_marker"] == DEFENSE
+    assert pendulum["type"] == "Pendulum Effect Monster"
+    assert (pendulum["level"], pendulum["defense"]) == (4, DEFENSE)
+    assert (pendulum["data"]["lscale"], pendulum["data"]["rscale"]) == (8, 5)

@@ -1,8 +1,8 @@
 """Every other official card for the Deck editor and Free Duels: android/web/public/all-cards.json.
 
 The campaign's pool stays data/era-cards.json. This adds the rest of BabelCDB's official OCG/TCG cards that the duel
-rules can play, so they can be built into decks and tested without appearing in packs. Synchro, Xyz, Pendulum and
-Link cards are left out: they need newer duel rules and zones. Their pictures are not shipped (the iOS app downloads
+rules can play, so they can be built into decks and tested without appearing in packs. A duel with Synchro, Xyz,
+Pendulum or Link cards uses newer rules (android/web/src/engine/modern-rules.js). Their pictures are not shipped (the iOS app downloads
 them when first shown).
 
 Used by tools/build_android.py after tools/card_databases.py.
@@ -17,8 +17,8 @@ DATABASE = ROOT / "runtime/expansions/cards.cdb"
 TARGET = ROOT / "android/web/public/all-cards.json"
 OCG_AND_TCG = 3
 TOKEN = 0x4000
-# Synchro, Xyz, Pendulum, Link.
-UNSUPPORTED = 0x2000 | 0x800000 | 0x1000000 | 0x4000000
+PENDULUM = 0x1000000
+LINK = 0x4000000
 ATTRIBUTES = {
     1: "EARTH",
     2: "WATER",
@@ -67,6 +67,9 @@ BACKROW_KINDS = (
     (0x100000, "Counter"),
 )
 MONSTER_KINDS = (
+    (LINK, "Link Monster"),
+    (0x800000, "Xyz Monster"),
+    (0x2000, "Synchro Monster"),
     (0x40, "Fusion Monster"),
     (0x80, "Ritual Monster"),
     (0x20, "Effect Monster"),
@@ -83,6 +86,8 @@ def _labels(card_type, race):
     kind = next(
         (name for bit, name in MONSTER_KINDS if card_type & bit), "Normal Monster"
     )
+    if card_type & PENDULUM:
+        kind = f"Pendulum {kind}"
     return kind, next((name for i, name in enumerate(RACES) if race >> i & 1), "")
 
 
@@ -103,6 +108,11 @@ def _card(row):
         *strings,
     ) = row
     kind, race_name = _labels(card_type, race)
+    # The database packs a Pendulum Monster's scales above its Level, and keeps Link Arrows where DEF would be.
+    left_scale, right_scale = level >> 24 & 0xFF, level >> 16 & 0xFF
+    link_arrows = 0
+    if card_type & LINK:
+        link_arrows, defense = defense, 0
     setcodes = [setcode >> shift & 0xFFFF for shift in (0, 16, 32, 48)]
     data = dict(
         code=code,
@@ -114,9 +124,9 @@ def _card(row):
         race=str(race),
         attack=atk,
         defense=defense,
-        lscale=0,
-        rscale=0,
-        link_marker=0,
+        lscale=left_scale,
+        rscale=right_scale,
+        link_marker=link_arrows,
     )
     return dict(
         id=code,
@@ -148,8 +158,8 @@ def write(pool, known_tokens):
             f"{strings} FROM datas d JOIN texts t USING(id) LEFT JOIN texts base ON base.id = d.alias "
             # An alias with the same name is an alternate artwork; another name is a card of its own (Magellanica
             # is treated as Umi).
-            "WHERE ot & ? AND type & ? = 0 AND (d.alias = 0 OR t.name <> base.name) ORDER BY t.name",
-            (OCG_AND_TCG, UNSUPPORTED),
+            "WHERE ot & ? AND (d.alias = 0 OR t.name <> base.name) ORDER BY t.name",
+            (OCG_AND_TCG,),
         )
         for row in rows:
             card = _card(row)
