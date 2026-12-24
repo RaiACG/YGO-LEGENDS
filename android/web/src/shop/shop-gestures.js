@@ -13,11 +13,11 @@ export function installShopGestures(root, { tap, hold, delay = 500 }) {
   // Taps and holds are handled on pointerup, so the click the browser sends right after must not run the item's
   // handler a second time; these tokens (item index + position, valid 1.5 s) mark such clicks to swallow.
   const suppressedClicks = [];
-  // The relic lock (top left of a relic's art) and banish cross and confirm (top right, centre) are their own controls,
-  // never a tap on the item.
+  // The relic lock (top left of a relic's art), banish cross and confirm (top right, centre) and X-Ray Glasses' pack
+  // button (src/shop/xray-glasses.js) are their own controls, never a tap on the item.
   const itemFor = (target) =>
     target?.closest?.(
-      ".relic-lock,.relic-banish,.relic-banish-confirm,.relic-banish-request",
+      ".relic-lock,.relic-banish,.relic-banish-confirm,.relic-banish-request,.xray-pack",
     )
       ? null
       : target?.closest?.("[data-shop-item]") || null;

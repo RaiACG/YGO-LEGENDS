@@ -485,6 +485,9 @@ SHOP_RELICS = frozenset(
         "prospector_lens",
         "relic_picker",
         "card_picker",
+        # The Dec 24 picks (relics_dec24): they change the shop's packs.
+        "x_ray_glasses",
+        "cursed_mystery_party",
     }
 )
 SHOP_RELIC_WEIGHT = 2.0
@@ -1107,6 +1110,10 @@ CARD_THEMES["harpies_call"] = lambda c: (
 from relics_dec9b import THEMES as _DEC9B_THEMES
 
 CARD_THEMES.update(_DEC9B_THEMES)
+# Clown relics of the Dec 24 picks (relics_dec24.THEMES).
+from relics_dec24 import THEMES as _DEC24_THEMES
+
+CARD_THEMES.update(_DEC24_THEMES)
 # Name Changer (Voidmaster94 on itch, user 2026-12-07): relics whose text asks for an archetype ('"Sphinx" monster',
 # "LV monster") and whose duel script checks that set code take every monster once Name Changer adds it, so they are offered
 # and weighted as if the Deck were all members. Relics that need one specific card (Blue-Eyes Radiance's "Blue-Eyes White

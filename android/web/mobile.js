@@ -364,6 +364,7 @@ import {
   duelBackgroundOf,
 } from "./src/cosmetics/opponent-backgrounds.js";
 import { ownedBadge } from "./src/shop/shop-badges.js";
+import { xrayButton, xrayContents } from "./src/shop/xray-glasses.js";
 
 import {
   showShadowVictory,
@@ -6786,7 +6787,7 @@ function renderShop() {
       description = a[2];
       img = relicImage(content.artifactInfo[x.id].art);
     }
-    return `<div class="shop-product ${x.sold || restockLocked(run, x) ? "sold" : ""} ${!x.sold && !restockLocked(run, x) && !canPay(run, x.price) ? "fx-cant-afford" : ""} ${shopSelection.has(i) ? "chosen" : ""} ${isShopUltra(x, content.cards) ? "shop-ultra" : ""}${x.kind === "pack" && isFavouritePack(x.id) ? " favourite-pack" : ""}${x.kind === "deck" ? " shop-deck" : ""}${relicLockClass(run, x)}${banishArmed === i && x.kind === "artifact" && !x.sold ? " banish-armed" : ""}">${x.kind === "pack" ? packStar(x.id, name, "shop-pack-fav") + packStarBadge(x.id) : ""}<div class="product-art" data-shop-item="${i}">${relicLockButton(run, x, i)}${relicBanishButton(x, i, banishArmed === i, priceMarkup(run, relicBanishPrice(run)), canPay(run, relicBanishPrice(run)))}${x.kind === "artifact" ? relicArtwork(img, `data-do="item-info" data-index="${i}"`) : `<img ${x.kind === "single" ? `data-inspect="${x.id}"` : x.kind === "artifact" || x.kind === "deck" || x.kind === "pack" || x.kind === "mod" ? `data-do="item-info" data-index="${i}"` : ""} src="${img}">`}<span class="price-badge">${x.sold ? "SOLD" : restockLocked(run, x) ? "LOCKED" : priceMarkup(run, x.price)}</span>${x.kind === "single" && owned.get(x.id) ? ownedBadge(owned.get(x.id), copyLimit) : ""}<button class="purchase-check" role="checkbox" aria-checked="${shopSelection.has(i)}" aria-label="Select ${esc(name)}" data-do="select-purchase" data-index="${i}" ${x.sold || restockLocked(run, x) || ((character().copycat || character().engine_deck) && x.kind !== "artifact") ? "disabled" : ""}><span class="purchase-tick" aria-hidden="true"></span></button></div>${x.kind === "artifact" || x.kind === "mod" ? `<small>${esc(name)}</small>` : ""}</div>`;
+    return `<div class="shop-product ${x.sold || restockLocked(run, x) ? "sold" : ""} ${!x.sold && !restockLocked(run, x) && !canPay(run, x.price) ? "fx-cant-afford" : ""} ${shopSelection.has(i) ? "chosen" : ""} ${isShopUltra(x, content.cards) ? "shop-ultra" : ""}${x.kind === "pack" && isFavouritePack(x.id) ? " favourite-pack" : ""}${x.kind === "deck" ? " shop-deck" : ""}${relicLockClass(run, x)}${banishArmed === i && x.kind === "artifact" && !x.sold ? " banish-armed" : ""}">${x.kind === "pack" ? packStar(x.id, name, "shop-pack-fav") + packStarBadge(x.id) : ""}<div class="product-art" data-shop-item="${i}">${relicLockButton(run, x, i)}${relicBanishButton(x, i, banishArmed === i, priceMarkup(run, relicBanishPrice(run)), canPay(run, relicBanishPrice(run)))}${x.kind === "artifact" ? relicArtwork(img, `data-do="item-info" data-index="${i}"`) : `<img ${x.kind === "single" ? `data-inspect="${x.id}"` : x.kind === "artifact" || x.kind === "deck" || x.kind === "pack" || x.kind === "mod" ? `data-do="item-info" data-index="${i}"` : ""} src="${img}">`}<span class="price-badge">${x.sold ? "SOLD" : restockLocked(run, x) ? "LOCKED" : priceMarkup(run, x.price)}</span>${xrayButton(run, x, i)}${x.kind === "single" && owned.get(x.id) ? ownedBadge(owned.get(x.id), copyLimit) : ""}<button class="purchase-check" role="checkbox" aria-checked="${shopSelection.has(i)}" aria-label="Select ${esc(name)}" data-do="select-purchase" data-index="${i}" ${x.sold || restockLocked(run, x) || ((character().copycat || character().engine_deck) && x.kind !== "artifact") ? "disabled" : ""}><span class="purchase-tick" aria-hidden="true"></span></button></div>${x.kind === "artifact" || x.kind === "mod" ? `<small>${esc(name)}</small>` : ""}</div>`;
   };
 
   shell(
@@ -17299,6 +17300,17 @@ async function action(a, el = { dataset: {} }, silent = false) {
       relicCard(content, x.id, {
         price: x.sold ? "" : priceMarkup(state.run, x.price),
       }),
+    );
+    return;
+  }
+
+  // X-Ray Glasses: shows the exact cards of a shop pack before it is bought (src/shop/xray-glasses.js).
+  if (a === "xray-pack") {
+    const index = +el.dataset.index,
+      ids = await command("xray-pack", index);
+    dialog(
+      `X-Ray · ${packInfo(state.run.shop[index].id)?.name || "Pack"}`,
+      xrayContents(ids, cardButton),
     );
     return;
   }

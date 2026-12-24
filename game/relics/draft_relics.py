@@ -59,6 +59,8 @@ NOT_IN_DUEL = frozenset(
         "protection_charm",  # disables run curses; Draft has none
         "cursed_set_it_up",  # a card chosen in the campaign (relics_dec9b)
         "cursed_speed_duelist",  # victory coins
+        "x_ray_glasses",  # shop packs (relics_dec24)
+        "cursed_mystery_party",  # shop packs (relics_dec24)
     }
 )
 

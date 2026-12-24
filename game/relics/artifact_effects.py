@@ -34,6 +34,12 @@ def effect(kind: str, amount, attribute=""):
     result = dec9b_effect(kind)
     if result is not None:
         return result
+    # The Dec 24 picks (relics_dec24): their shadow relics are approved_* kinds too.
+    from relics_dec24 import effect as dec24_effect
+
+    result = dec24_effect(kind)
+    if result is not None:
+        return result
     from approved_relic_effects import effect as approved_effect
 
     result = approved_effect(kind)

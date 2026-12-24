@@ -49,6 +49,7 @@ import endless
 import passives
 import random_cards
 import relic_fusions
+import relics_dec24
 import storage
 import unlocks
 from content import *
@@ -234,6 +235,11 @@ def shop_relic_eligible(run: Run, key: str):
     if mod_unlocks.LOCKS and not mod_unlocks.available("relic", key):
         return False
     if key in ar.CHOICE_RELICS and run.get("history_mode") == "tag":
+        return False
+    # X-Ray Glasses works on the solo shop's packs only (relics_dec24), and not for decks that buy no packs.
+    if key == "x_ray_glasses" and (
+        run.get("history_mode") == "tag" or not buys_cards(run)
+    ):
         return False
     # Singleton Pact fixes the deck rules these relics would change.
     if key in ("deck_thinning", "broken_limiter") and ar.has(
@@ -733,6 +739,20 @@ def install(g) -> None:
             storage.clear_run(run["_save_slot"])
         else:
             storage.write(storage.run_path(run["_save_slot"]), run)
+
+    def open_shop_pack(run: Run, item, rng: Rng = random):
+        """The cards a shop pack gives when it is bought (X-Ray Glasses rolls them before)."""
+        if item["id"] == random_cards.RANDOM_PACK:
+            return random_cards.open_pack(run, rng)
+        return open_pack(item["id"], rng)
+
+    def xray_pack(run: Run, index: int, rng: Rng = random):
+        """X-Ray Glasses: the cards shop pack `index` holds (relics_dec24.xray_pack); saved with the run."""
+        cards = relics_dec24.xray_pack(
+            run, int(index), lambda item, r: open_shop_pack(run, item, r), rng
+        )
+        save(run)
+        return cards
 
     def open_pack(name: str, rng: Rng = random):
         """Open a booster and return its 9 card ids: 8 draws (up to 3 of them playable starter monsters) and the premium
@@ -1412,6 +1432,12 @@ def install(g) -> None:
             (("level_up_relic", "level_up_chain"), g.BY_NAME["Level Up!"]["id"]),
             (("necrovalley_throne",), relic_fusions.NECROVALLEY),
             (("grandmasters_scroll",), relics_dec13.TRANSFORMATION),
+            # Relics that need one card and do nothing without it give that card too (user, 2026-12-24, Discord #28 Bytezor).
+            *(
+                (keys, g.BY_NAME[name]["id"])
+                for keys, name in relics_dec24.CARD_GIFTS
+                if name in g.BY_NAME
+            ),
         ):
             if (
                 cid not in given
@@ -2656,12 +2682,13 @@ def install(g) -> None:
             and unlocks.available("pack", p["id"], profile)
             and mod_shop.pack_for(relic_affinity.team(run), p)
         ]
-        # Copycat's Randomizer sells Random Packs only.
-        if random_cards.has_pool(run):
+        # Copycat's Randomizer and Mystery Party (relics_dec24) sell Random Packs only.
+        random_only = random_cards.has_pool(run) or relics_dec24.random_packs_only(run)
+        if random_only:
             options = [random_cards.RANDOM_PACK] * count
         for pid in (
             options
-            if random_cards.has_pool(run)
+            if random_only
             else weighted_packs(run, options, min(count, len(options)), rng)
         ):
             run["shop"].append(
@@ -3188,7 +3215,8 @@ def install(g) -> None:
                 boosters = [p for p in boosters if p not in pack_ids] or boosters
                 if boosters:
                     pack_ids[n] = rng.choice(boosters)
-        if randomized_shop:
+        # Mystery Party (relics_dec24): every booster slot stocks a Random Pack too.
+        if randomized_shop or relics_dec24.random_packs_only(run):
             pack_ids = [random_cards.RANDOM_PACK] * len(pack_ids)
         # Elsewhere a Random Pack sometimes takes one of the random pack slots. Tag too since 2026-11-16: its cards come from
         # seeds both devices share (random_cards.tag_pack).
@@ -3629,7 +3657,8 @@ def install(g) -> None:
         if any(f["relic"] == "grand_bazaar" for f in _fused):
             ensure_shop_packs(run, rng)
         obtained += fusion_cards(run, _fused, obtained)
-        # Metal Coating, LEVEL UP, Gadget Stronghold, Necrovalley Throne, Grandmaster's Scroll: 1 copy of their card (user, 2026-12-21).
+        # Metal Coating, LEVEL UP, Gadget Stronghold, Necrovalley Throne, Grandmaster's Scroll (user, 2026-12-21) and the
+        # relics of relics_dec24.CARD_GIFTS (user, 2026-12-24): 1 copy of their card.
         obtained += relic_pool_cards(run)
         # A new discount relic, or a fusion that changes the total discount, reprices the unsold stock.
         if _price_mod() != _pre_mod:
@@ -3800,11 +3829,8 @@ def install(g) -> None:
                         ]
                     )
         elif item["kind"] == "pack":
-            obtained = (
-                random_cards.open_pack(run, rng)
-                if item["id"] == random_cards.RANDOM_PACK
-                else open_pack(item["id"], rng)
-            )
+            # X-Ray Glasses (relics_dec24): a pack looked inside holds exactly the cards shown.
+            obtained = list(item.get("xray") or open_shop_pack(run, item, rng))
         elif item["kind"] == "deck":
             obtained = item["cards"][:]
             if not obtained or any(cid not in g.BY_ID for cid in obtained):
@@ -3950,6 +3976,7 @@ def install(g) -> None:
         "sell_relic",
         "buy",
         "buy_many",
+        "xray_pack",
         "roll_misprints",
         "unlock_text",
         "unlock_rule",

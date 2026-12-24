@@ -38428,5 +38428,179 @@
   "en": "Sell",
   "kind": "exact",
   "ctx": "Dec 23c: Settings › Reset to default per tab, and the question before selling a relic (mobile.js, tag-ui.js)"
+ },
+ {
+  "group": "relic",
+  "en": "X-Ray Glasses",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "You can see the exact cards inside the booster packs on sale before you purchase them.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Send in the Clowns",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Monsters you control with \"Clown\" in their original names gain 500 ATK/DEF.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Safety Net",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, if a monster you control with \"Clown\" in its original name would be destroyed by battle, it is not destroyed.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Bloodletting",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "You can Normal Summon/Set any number of times per turn. You must pay 600 LP to Normal Summon or Set a monster.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Mystery Party",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Every booster pack your shop stocks is a Random Pack.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Pot of Biblical Greed",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time you draw a card(s): Draw 1 additional card, then lose LP equal to the total number of cards you drew x 200.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Clown Party",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Monsters you control with \"Clown\" in their original names gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a monster with \"Clown\" in its original name in your Deck: Add up to 3 of them to your hand at random.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Your shop stocks no other booster packs.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time you draw a card(s): Draw 1 additional card.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Then lose LP equal to the total number of cards you drew x 200.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "When you acquire this relic: Add 1 \"Terrorking Archfiend\" to your card pool. \"Terrorking Archfiend\" gains 500 ATK for each other \"Archfiend\" monster on the field.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "When you acquire this relic: Add 1 \"Toon World\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Toon World\" in your Deck: Place it face-up in your Spell & Trap Zone.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "When you acquire this relic: Add 1 \"Pyramid of Light\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Pyramid of Light\" in your Deck: Place it face-up in your Spell & Trap Zone.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "When you acquire this relic: Add 1 \"Harpie Lady\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Harpie Lady\" in your Deck: Add up to 3 of them to your hand at random.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "When you acquire this relic: Add 1 \"The Sanctuary in the Sky\" to your card pool. Once per Duel, while \"The Sanctuary in the Sky\" is face-up on the field: You can Tribute 1 Fairy monster; Special Summon 1 Level 7 or higher Fairy monster from your hand or Deck, ignoring its Summoning conditions.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "When you acquire this relic: Add 1 \"The Sanctuary in the Sky\" to your card pool. While \"The Sanctuary in the Sky\" is face-up on the field, each time you gain LP by the effect of a Fairy monster, inflict damage to your opponent equal to the LP you gained.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "When you acquire this relic: Add 1 \"The Sanctuary in the Sky\" to your card pool. While \"The Sanctuary in the Sky\" is face-up on the field, \"The Agent\" monsters you control are unaffected by Spell and Trap Cards other than \"The Sanctuary in the Sky\".",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "When you acquire this relic: Add 1 \"Destiny Board\" to your card pool. \"Destiny Board\" and \"Spirit Message\" cards you control cannot be targeted by card effects.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "ui",
+  "en": "X-RAY",
+  "kind": "exact",
+  "ctx": "X-Ray Glasses window"
+ },
+ {
+  "group": "ui",
+  "en": "See the cards inside this pack",
+  "kind": "exact",
+  "ctx": "X-Ray Glasses window"
+ },
+ {
+  "group": "ui",
+  "en": "X-Ray · {0}",
+  "kind": "pattern",
+  "ctx": "X-Ray Glasses window"
+ },
+ {
+  "group": "ui",
+  "en": "This pack holds exactly these cards. Buying it gives you these {0} cards.",
+  "kind": "pattern",
+  "ctx": "X-Ray Glasses window"
  }
 ]

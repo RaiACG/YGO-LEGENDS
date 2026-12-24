@@ -797,6 +797,9 @@ def dispatch(raw):
         result = g.buy_many(run, value)
     elif action == "buy":
         result = g.buy(run, int(value))
+    elif action == "xray-pack":
+        # X-Ray Glasses (relics_dec24, 2026-12-24): the exact cards of shop pack `value`.
+        result = g.xray_pack(run, int(value))
     elif action == "timeline-stop":
         # A run timeline stop between duels reached on screen (run_timeline.reach, 2026-12-13): its Python runs once.
         import run_timeline

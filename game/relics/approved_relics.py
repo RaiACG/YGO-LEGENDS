@@ -454,7 +454,7 @@ REGULAR = [
         "harpies_call",
         "Harpie's Call",
         90,
-        'Once per Duel, during either player\'s Standby Phase, if you have "Harpie Lady" in your Deck: Add up to 3 of them to your hand at random.',
+        'When you acquire this relic: Add 1 "Harpie Lady" to your card pool. Once per Duel, during either player\'s Standby Phase, if you have "Harpie Lady" in your Deck: Add up to 3 of them to your hand at random.',
         "Harpie Lady",
     ),
 ]
@@ -830,6 +830,11 @@ from relics_dec9b import CURSED as _DEC9B_CURSED
 from relics_dec9b import CURSED_PARTS as _DEC9B_PARTS
 
 CURSED += _DEC9B_CURSED
+# The user's picks of 2026-12-24: Bloodletting, Mystery Party, Pot of Biblical Greed.
+from relics_dec24 import CURSED as _DEC24_CURSED
+from relics_dec24 import CURSED_PARTS as _DEC24_PARTS
+
+CURSED += _DEC24_CURSED
 # Keys of all shadow relics.
 CURSED_IDS = tuple("cursed_" + r[1] for r in CURSED)
 # How the shadow relic screen splits a relic into its upside and drawback, where the rules text alone does not
@@ -895,6 +900,7 @@ CURSED_PARTS = {
     ),
     # "One item per reroll" read as "only after you reroll" (crimsonvarkid on itch, 2026-12-07): the first stock counts too.
     **_DEC9B_PARTS,
+    **_DEC24_PARTS,
     "cursed_cursed_restock": (
         "You get 2 free rerolls per shop.",
         "You can only buy 1 item from each shop stock: the first stock, and each new stock after a reroll.",
@@ -1231,6 +1237,15 @@ def eligible(run: Run, key: str) -> bool:
         "cursed_cursed_refund",
         "cursed_black_market_seal",
     }:
+        return False
+    # Mystery Party (relics_dec24) changes the shop's packs: not for decks that never buy packs or already buy only Random
+    # Packs (Copycat's Randomizer).
+    if key == "cursed_mystery_party" and (
+        copies_deck(run)
+        or character.get("engine_deck")
+        or fixed_deck(run)
+        or __import__("random_cards").has_pool(run)
+    ):
         return False
     # Shadow relics the Dueling Engine's first loadout cannot use (user, 2026-12-19; archetype_relics.ENGINE_UNUSABLE).
     if __import__("archetype_relics").engine_unusable(run, key):

@@ -127,7 +127,7 @@ ROWS = [
         "blessing_of_mars",
         "Blessing of Mars",
         100,
-        'While "The Sanctuary in the Sky" is face-up on the field, "The Agent" monsters you control are unaffected by Spell and Trap Cards other than "The Sanctuary in the Sky".',
+        'When you acquire this relic: Add 1 "The Sanctuary in the Sky" to your card pool. While "The Sanctuary in the Sky" is face-up on the field, "The Agent" monsters you control are unaffected by Spell and Trap Cards other than "The Sanctuary in the Sky".',
         "The Agent of Force - Mars",
         "",
         "defense",
