@@ -16,6 +16,10 @@ import card_databases
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "android/web/public/all-cards.json"
+# Official names and texts of cards the databases still translate their own way, by code (tools/english_cards.py).
+ENGLISH = ROOT / "assets/data/english-cards.json"
+# English pictures of cards that only have a Japanese scan online; the build ships them as they are.
+ENGLISH_PICTURES = ROOT / "assets/img/cards-english"
 OCG_AND_TCG = 3
 TOKEN = 0x4000
 PENDULUM = 0x1000000
@@ -161,6 +165,25 @@ def _rows(database):
         ).fetchall()
 
 
+def translate(cards, texts):
+    """Gives cards their official English names and texts (english_cards.py), also where other cards name them."""
+    renamed = {}
+    for card in cards:
+        change = texts["cards"].get(str(card["id"]), {})
+        if "name" in change:
+            renamed[f'"{card["name"]}"'] = f'"{change["name"]}"'
+        card.update(change)
+    renamed |= texts["words"]
+    for card in cards:
+        for old, new in texts["words"].items():
+            card["name"] = card["name"].replace(old, new)
+        for old, new in renamed.items():
+            card["desc"] = card["desc"] and card["desc"].replace(old, new)
+            card["strings"] = [
+                text and text.replace(old, new) for text in card["strings"]
+            ]
+
+
 def write(pool, known_tokens):
     """Writes the cards that are neither in `pool` (content cards) nor in `known_tokens`; returns how many."""
     ids = {c["id"] for c in pool} | {c["id"] for c in known_tokens}
@@ -178,6 +201,7 @@ def write(pool, known_tokens):
             elif card["name"] not in names:
                 names.add(card["name"])
                 cards.append(card)
+    translate(cards + tokens, json.loads(ENGLISH.read_text(encoding="utf8")))
     cards.sort(key=lambda card: card["name"])
     TARGET.write_text(
         json.dumps(dict(cards=cards, tokens=tokens), ensure_ascii=False),

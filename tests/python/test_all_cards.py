@@ -9,6 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import all_cards  # noqa: E402
+from asset_paths import served  # noqa: E402
 
 EFFECT, SPELL, FIELD, TOKEN = 0x21, 0x2, 0x80002, 0x4011
 XYZ, LINK, PENDULUM = 0x800021, 0x4000021, 0x1000021
@@ -109,3 +110,33 @@ def test_reads_link_arrows_and_pendulum_scales(written):
     assert pendulum["type"] == "Pendulum Effect Monster"
     assert (pendulum["level"], pendulum["defense"]) == (4, DEFENSE)
     assert (pendulum["data"]["lscale"], pendulum["data"]["rscale"]) == (8, 5)
+
+
+def test_translate_renames_a_card_wherever_it_is_named():
+    cards = [
+        dict(id=1, name="Bingo Card", desc="Draw 1 card.", strings=["", ""]),
+        dict(
+            id=2,
+            name="Piña Dive",
+            desc='Add 1 "Bingo Card" or "Piña" card.',
+            strings=['Use "Bingo Card"', ""],
+        ),
+    ]
+    texts = dict(
+        cards={"1": dict(name="Bingo!", desc="Draw 2 cards.")}, words={"Piña": "Pinya"}
+    )
+    all_cards.translate(cards, texts)
+    assert [card["name"] for card in cards] == ["Bingo!", "Pinya Dive"]
+    assert cards[0]["desc"] == "Draw 2 cards."
+    assert cards[1]["desc"] == 'Add 1 "Bingo!" or "Pinya" card.'
+    assert cards[1]["strings"][0] == 'Use "Bingo!"'
+
+
+def test_every_english_picture_is_served_as_its_card_and_kept_by_the_ios_app():
+    root = all_cards.ROOT
+    kept = json.loads((root / "tools/ios/keep-pictures.json").read_text("utf8"))
+    pictures = list(all_cards.ENGLISH_PICTURES.glob("*.jpg"))
+    assert pictures
+    for picture in pictures:
+        assert served(picture).as_posix() == f"cards/{picture.name}"
+        assert int(picture.stem) in kept

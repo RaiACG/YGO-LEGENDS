@@ -440,6 +440,10 @@ def sync():
             continue
         if relative.parts[0] == "packs" and source.stem in excluded_packs:
             continue
+        if source.parent == all_cards.ENGLISH_PICTURES:
+            # Kept in high definition: they stand in for the scans the app downloads.
+            copy(source, PUBLIC / "assets" / relative)
+            continue
         if relative.parts[0] == "cards" and int(source.stem) not in ids:
             continue
         dest = PUBLIC / "assets" / relative

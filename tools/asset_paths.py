@@ -17,13 +17,15 @@ ASSETS = ROOT / "assets"
 DATA = ASSETS / "data"
 # Folders that only sort the sources: their name is not part of the served path.
 SORTED = ("img", "audio")
+# Folders served under another name: English pictures of Japanese cards (english_cards.py) are card pictures.
+SERVED_AS = {"cards-english": "cards"}
 
 
 def served(source: Path) -> PurePosixPath:
     """The path under assets/ a source file is served at."""
     relative = source.relative_to(ASSETS)
     parts = relative.parts[1:] if relative.parts[0] in SORTED else relative.parts
-    return PurePosixPath(*parts)
+    return PurePosixPath(SERVED_AS.get(parts[0], parts[0]), *parts[1:])
 
 
 def sources() -> Iterator[tuple[Path, PurePosixPath]]:
