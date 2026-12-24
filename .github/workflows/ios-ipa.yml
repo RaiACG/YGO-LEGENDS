@@ -1,39 +1,57 @@
-# Temporary: measures iPhone Duo's camera area with an existing web build. The real workflow returns in the next commit.
 name: Build iOS IPA
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/ios-ipa.yml]
 permissions:
-  contents: read
-  actions: read
+  contents: write
 jobs:
-  measure:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Enable Pendulum Zones
+        run: |
+          python - <<'PY'
+          p = 'android/web/src/engine/engine.js'
+          s = open(p, encoding='utf-8').read()
+          old = 'flags: rules === 2 ? D.MODE_MR2 : (D.MODE_MR1 ?? D.MODE_GOAT),'
+          if 'D.PZONE' not in s:
+              assert s.count(old) == 1, 'engine.js changed, patch needs updating'
+              s = s.replace(old, 'flags: (rules === 2 ? D.MODE_MR2 : (D.MODE_MR1 ?? D.MODE_GOAT)) | D.PZONE,')
+              open(p, 'w', encoding='utf-8').write(s)
+          PY
+      - run: pip install pillow && npm ci
+      - run: python tools/build_android.py --sync-only
+      - run: python tools/build_pwa.py --output releases/web-ios
+      - uses: actions/upload-artifact@v4
+        with: { name: web, path: releases/web-ios }
+  # One job for both: Macs with this Xcode are scarce, and GitHub drops a job that finds none within 15 minutes.
+  ipa:
+    needs: web
     runs-on: xcode-27
-    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "tools/ios\nandroid/res/drawable" }
       - uses: actions/download-artifact@v4
-        with: { name: web, path: web, run-id: 51609477048, github-token: "${{ github.token }}" }
-      - run: tools/ios/build_app.sh iphoneos web Payload/Legends.app && zip -qr YGO-Legends.ipa Payload && ls -la YGO-Legends.ipa
+        with: { name: web, path: web }
+      - name: Compile and package (unsigned)
+        run: |
+          tools/ios/build_app.sh iphoneos web Payload/Legends.app
+          zip -qr YGO-Legends.ipa Payload
       - uses: actions/upload-artifact@v4
         with: { name: YGO-Legends-ipa, path: YGO-Legends.ipa }
-      - run: |
-          set +e
-          sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
-          echo "## headers"; grep -rhiE -B6 -A14 "ReservedRegion" "$sdk/System/Library/Frameworks/UIKit.framework/Headers" | head -230
-          echo "## swift"; find "$sdk/System/Library/Frameworks" -name "arm64-apple-ios-simulator.swiftinterface" | xargs grep -hE "ReservedRegion|reservedRegion" | sort -u | head -50
-      - run: |
-          set +e
-          tools/ios/build_app.sh iphonesimulator web Legends.app -D PROBE
-          udid=$(xcrun simctl create Duo com.apple.CoreSimulator.SimDeviceType.iPhone-Duo)
-          xcrun simctl bootstatus "$udid" -b > /dev/null
-          xcrun simctl install "$udid" Legends.app
-          (xcrun simctl launch --console-pty "$udid" com.raiacg.ygolegends > log.txt 2>&1 &)
-          for i in $(seq 50); do grep -q '"title":true' log.txt && break; sleep 4; done; sleep 4
-          xcrun simctl help io 2>&1 | grep -iA6 mask
-          for d in 1 3; do for m in ignored black; do
-            xcrun simctl io "$udid" screenshot --display=$d --mask=$m s$d$m.png
-            sips -Z 951 -s format jpeg -s formatOptions 60 s$d$m.png --out s$d$m.jpg > /dev/null
-            echo "IMG s$d$m $(base64 -i s$d$m.jpg | tr -d '\n')"
-          done; done
-          xcrun simctl help 2>&1 | grep -iE "fold|hinge|posture|orient|device"
-          grep PROBE log.txt | tail -3
+      - run: tools/ios/build_app.sh iphonesimulator web Legends.app -D PROBE
+      - run: tools/ios/run_simulator.sh Legends.app screens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: simulator-screens, path: screens }
+      - name: Publish for download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "ios-${{ github.run_number }}" YGO-Legends.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "iOS test build ${{ github.run_number }}" --prerelease

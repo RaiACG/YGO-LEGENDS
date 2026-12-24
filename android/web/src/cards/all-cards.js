@@ -23,7 +23,7 @@ export async function addAllCards(content) {
 
 const CARD_PICTURE = /assets\/cards\/(\d+)\.jpg$/;
 
-// An added card whose picture cannot be downloaded (offline, or one of the tokens nobody has a scan of) shows a drawn
+// An added card whose picture cannot be downloaded (offline, or one of the few tokens nobody has a scan of) shows a drawn
 // card with its name and text instead, for the rest of the session. cardsById and cardImages are mobile.js's tables.
 export function drawMissingPictures(cardsById, cardImages) {
   document.addEventListener(

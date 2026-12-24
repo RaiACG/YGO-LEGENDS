@@ -19,14 +19,14 @@ final class Probe: NSObject, WKScriptMessageHandler {
             loading: document.querySelector("#loading-status")?.textContent });
           if (!drawnToken && document.querySelector(".menu-card")) checkTokenPicture();
         };
-        // @Ignister Token has no scan anywhere: the game must draw it (all-cards.js drawMissingPictures).
+        // Lamp Token has no scan anywhere: the game must draw it (all-cards.js drawMissingPictures).
         let drawnToken = null;
         const checkTokenPicture = () => {
           drawnToken = new Image();
           drawnToken.onload = () => send("token picture", drawnToken.src.slice(0, 20));
           drawnToken.hidden = true;
           document.body.append(drawnToken);
-          drawnToken.src = "assets/cards/11738490.jpg";
+          drawnToken.src = "assets/cards/35834120.jpg";
         };
         setInterval(measure, 10000);
         addEventListener("resize", () => setTimeout(measure, 500));

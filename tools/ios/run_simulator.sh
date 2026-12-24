@@ -6,10 +6,11 @@ set -euo pipefail
 app=$1 out=$2
 start_limit=240 # seconds to reach the main menu; CI simulators are slow
 mkdir -p "$out"
-xcrun simctl list devicetypes | grep iPhone | tail -12
+xcrun simctl list devicetypes | grep iPhone | head -12
 xcrun simctl help > "$out/simctl-help.txt" 2>&1 || true
 
-newest_type() { xcrun simctl list devicetypes | grep -E "$1" | tail -1 | sed -E 's/.*\((com\.apple[^)]*)\).*/\1/'; }
+# simctl lists the newest devices first.
+newest_type() { xcrun simctl list devicetypes | grep -E "$1" | head -1 | sed -E 's/.*\((com\.apple[^)]*)\).*/\1/'; }
 
 check() { # name, device type pattern
   local name=$1 type udid log=$out/$1.log waited=0
@@ -22,7 +23,8 @@ check() { # name, device type pattern
   xcrun simctl launch --console-pty "$udid" com.raiacg.ygolegends > "$log" 2>&1 &
   until grep -q '"title":true' "$log" || [ $waited -ge $start_limit ]; do sleep 5; waited=$((waited + 5)); done
   sleep 12 # the probe's next measurement also checks a token's picture
-  xcrun simctl io "$udid" screenshot "$out/$name.png" || true
+  # Display 1 is the only one, or the outer one of an iPhone Duo.
+  xcrun simctl io "$udid" screenshot --display=1 "$out/$name.png" || true
   echo "== $name ($type), ${waited}s"
   grep PROBE "$log" | sort -u | tail -20 || true
   xcrun simctl shutdown "$udid"
