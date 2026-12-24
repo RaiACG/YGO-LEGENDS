@@ -162,6 +162,7 @@ def deck_cards(run: Run):
 # Share of the card pool that earns the full multiplier. Narrow themes need fewer cards to count as a plan.
 # Lowered 30% on 2026-11-13 so each matching card adds more (an all-X deck reaches the full boost sooner).
 BROAD, COMMON, NARROW = 0.245, 0.175, 0.07
+WEAK_ATK_GROUP = 1000  # the 'weak_atk' tag: monsters with 1 to this much ATK
 
 
 def _races(*names):
@@ -343,6 +344,11 @@ RULES = {
     "herald_of_heaven": (_races("Fairy"), COMMON),
     "patient_guardian": (("wall",), COMMON),
     "anime_rule": (("wall",), COMMON),
+    # The weak-monster relics of relics_dec24b (user, 2026-12-24: "a new weight category for the materials for this that is
+    # all monsters with 1000 or less ATK but more than 0").
+    "revenge_of_the_mokey_mokey": (("weak_atk",), COMMON),
+    "hearts_and_wings": (("weak_atk",), COMMON),
+    "blissfully_unaware": (("weak_atk",), COMMON),
 }
 # Further weight groups for relics that suit more than one kind of deck (user, 2026-11-14). Each group is weighed on its own
 # and the relic takes the strongest one: a relic in two groups is never boosted by both at once (theme rolls: since
@@ -368,6 +374,9 @@ EXTRA_RULES = {
     "eclipse": [(("attr:LIGHT", "attr:DARK"), BROAD)],
     "dark_lotus": [(("fusion",), NARROW)],
     "guardians_call": [(("equip",), NARROW)],
+    # The small Fusion relics of relics_dec24b follow Fusion Decks.
+    "rapid_morph": [(("fusion",), NARROW)],
+    "instant_morph": [(("fusion",), NARROW)],
 }
 
 # Guardian's Call: the six Guardians with a dedicated Equip Spell.
@@ -456,6 +465,9 @@ def card_tags(c):
             monster_level >= 5 and defense >= 2500
         ):
             tags.add("high_def")
+        # Weak monsters (relics_dec24b's weight group): 1 to WEAK_ATK_GROUP ATK.
+        if 0 < int(c.get("atk") or 0) <= WEAK_ATK_GROUP:
+            tags.add("weak_atk")
     if not card_type & TYPE_NORMAL and re.search(r"\bGraveyard\b|\bGY\b", desc):
         tags.add("graveyard")
     if card_type & TYPE_EQUIP:

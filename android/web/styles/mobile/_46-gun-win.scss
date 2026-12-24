@@ -1,0 +1,11 @@
+/* Gun's win (relics_dec24b, user 2026-12-24): the keyed green screen clip over the whole field (src/duel/gun-win.js).
+   It never takes clicks, and it covers the screen like the duel backgrounds do. */
+.gun-win {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  pointer-events: none;
+}

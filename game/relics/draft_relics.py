@@ -61,6 +61,11 @@ NOT_IN_DUEL = frozenset(
         "cursed_speed_duelist",  # victory coins
         "x_ray_glasses",  # shop packs (relics_dec24)
         "cursed_mystery_party",  # shop packs (relics_dec24)
+        "impossible_shuffle",  # deck-building rules (relics_dec24b)
+        "doppelganger",  # card pool (relics_dec24b)
+        "deal_with_the_devil",  # shop relics (relics_dec24b)
+        "take_it_steady",  # victory coins (relics_dec24b)
+        "gun",  # an instant win has no place in a PvP Draft (relics_dec24b)
     }
 )
 

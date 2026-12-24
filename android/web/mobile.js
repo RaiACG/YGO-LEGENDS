@@ -799,6 +799,7 @@ import {
 import { openPacks } from "./src/packs/pack-opening.js";
 
 import { isCardWin, playCardWin } from "./src/duel/exodia-finale.js";
+import { isGunWin, playGunWin } from "./src/duel/gun-win.js"; // Gun's keyed clip (relics_dec24b)
 import { registerWinAnimation } from "./src/duel/win-animations.js"; // Dec 23b: mods' win animations
 import "./src/mods/mod-win-animations.js";
 
@@ -14661,6 +14662,16 @@ async function completeDuel(winner) {
   clearTimeout(aiTimer);
   if (winner === 0) await endStep(() => updateCoinMilestones());
   await endStep(() => finishDuelAnimations(engine));
+  // Gun (relics_dec24b): its green screen clip plays over the field before the victory.
+  if (isGunWin(snapshot.finished)) {
+    removeActions();
+    if (modal.open) modal.close();
+    await endStep(() =>
+      playGunWin(() =>
+        audioSuspended ? 0 : (state?.settings?.sound || 0) / 100,
+      ),
+    );
+  }
   if (isCardWin(snapshot.finished)) {
     removeActions();
     if (modal.open) modal.close();

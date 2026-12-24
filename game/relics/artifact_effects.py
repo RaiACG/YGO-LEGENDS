@@ -40,6 +40,11 @@ def effect(kind: str, amount, attribute=""):
     result = dec24_effect(kind)
     if result is not None:
         return result
+    from relics_dec24b import effect as dec24b_effect
+
+    result = dec24b_effect(kind)
+    if result is not None:
+        return result
     from approved_relic_effects import effect as approved_effect
 
     result = approved_effect(kind)

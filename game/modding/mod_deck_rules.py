@@ -311,8 +311,13 @@ def attach(run: Run | None):
 def main_max(run: Run):
     """Largest Main Deck allowed: the mods' maximum, or more if relics raise the minimum above it (capped at 60)."""
     from approved_relics import minimum
+    from relics_dec24b import deck_limit
 
-    return max(int(current(run).get("max", MAIN_MAX)), min(MAIN_MAX, minimum(run)))
+    # Impossible Shuffle (relics_dec24b) raises it to 500.
+    return deck_limit(
+        run,
+        max(int(current(run).get("max", MAIN_MAX)), min(MAIN_MAX, minimum(run))),
+    )
 
 
 def extra_max(run: Run):

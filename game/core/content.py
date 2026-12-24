@@ -1280,6 +1280,10 @@ install_dec9b_relics(artifact)
 from relics_dec24 import install as install_dec24_relics
 
 install_dec24_relics(artifact)
+# The user's second set of Dec 24 picks (relics_dec24b.py).
+from relics_dec24b import install as install_dec24b_relics
+
+install_dec24b_relics(artifact)
 # Pure Chaos (user, 2026-12-14): a new effect for the run's Deck after every duel, made of relic blocks (pure_chaos.py).
 import pure_chaos as _pure_chaos
 

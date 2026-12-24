@@ -288,6 +288,7 @@ RARITY = {
     "the_creator": 0.1,
     "dimensional_rift": 0.1,
     "dark_lotus": 0.1,
+    "gun": 0.5,  # relics_dec24b (user, 2026-12-24: "make the relic rare but only 0.5x")
 }
 BOOST_CAP = 10.0
 # The last missing piece of a recipe that needs it (user, 2026-12-10: "make sure that barbarian's rage gains a lot of weight
@@ -488,6 +489,7 @@ SHOP_RELICS = frozenset(
         # The Dec 24 picks (relics_dec24): they change the shop's packs.
         "x_ray_glasses",
         "cursed_mystery_party",
+        "deal_with_the_devil",  # relics_dec24b: shadow relics in the shop
     }
 )
 SHOP_RELIC_WEIGHT = 2.0
@@ -740,6 +742,9 @@ def _offer_weights_one(
         )
         base *= pool_factor(key, run)
         base *= low_lp_factor(key, run)
+        base *= dec24b_weight(
+            key, run
+        )  # Take it Steady: by the coins the Slow Duel penalty took
         if skips.get(key, 0) > 0:
             base *= SKIPPED
         if early and prices.get(key, 0) > gold + EARLY_SLACK:
@@ -1114,6 +1119,11 @@ CARD_THEMES.update(_DEC9B_THEMES)
 from relics_dec24 import THEMES as _DEC24_THEMES
 
 CARD_THEMES.update(_DEC24_THEMES)
+# Exodia and small Fusion relics of the second set of Dec 24 picks (relics_dec24b.THEMES).
+from relics_dec24b import THEMES as _DEC24B_THEMES
+from relics_dec24b import weight as dec24b_weight
+
+CARD_THEMES.update(_DEC24B_THEMES)
 # Name Changer (Voidmaster94 on itch, user 2026-12-07): relics whose text asks for an archetype ('"Sphinx" monster',
 # "LV monster") and whose duel script checks that set code take every monster once Name Changer adds it, so they are offered
 # and weighted as if the Deck were all members. Relics that need one specific card (Blue-Eyes Radiance's "Blue-Eyes White

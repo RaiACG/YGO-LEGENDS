@@ -50,6 +50,7 @@ import passives
 import random_cards
 import relic_fusions
 import relics_dec24
+import relics_dec24b
 import storage
 import unlocks
 from content import *
@@ -240,6 +241,9 @@ def shop_relic_eligible(run: Run, key: str):
     if key == "x_ray_glasses" and (
         run.get("history_mode") == "tag" or not buys_cards(run)
     ):
+        return False
+    # The second set of Dec 24 picks decide some of their own offers (relics_dec24b.eligible).
+    if relics_dec24b.eligible(run, key) is False:
         return False
     # Singleton Pact fixes the deck rules these relics would change.
     if key in ("deck_thinning", "broken_limiter") and ar.has(
@@ -2003,6 +2007,8 @@ def install(g) -> None:
             if pups:
                 tally["Underdog's Clause"] = pups * amount(run, "underdog_gold")
         tally.update(ar.rewards(run, events, run_timeline.is_boss(run)))
+        # Take it Steady (relics_dec24b) drops the Slow Duel line; without it the coins it took count towards its offer.
+        relics_dec24b.slow_penalty(run, tally)
         # Deck-out wins (user, 2026-11-13): stall decks keep a third of the duel's coins whatever the slow duel penalty says.
         # The penalty line stays as it was; 'Deck-out win' gives back what it took beyond two thirds of the earnings.
         if reason is None:
@@ -3358,6 +3364,8 @@ def install(g) -> None:
             item["price"] = max(1, round(item["price"] * modifier))
         for item in items:
             item["price"] = ar.price(run, item["kind"], item["price"])
+        # Deal with the Devil (relics_dec24b): rolled relic slots may hold a shadow relic at its own doubling price.
+        relics_dec24b.devil_stock(run, items, kept, rng)
         # Mods' shop items, price changes and on_shop_stocked (mod_shop_items.py, user 2026-12-10).
         import mod_shop_items
 
@@ -3660,6 +3668,8 @@ def install(g) -> None:
         # Metal Coating, LEVEL UP, Gadget Stronghold, Necrovalley Throne, Grandmaster's Scroll (user, 2026-12-21) and the
         # relics of relics_dec24.CARD_GIFTS (user, 2026-12-24): 1 copy of their card.
         obtained += relic_pool_cards(run)
+        # Doppelganger (relics_dec24b): 1 more copy of 5 random Deck cards.
+        obtained += relics_dec24b.acquired(run, key, rng)
         # A new discount relic, or a fusion that changes the total discount, reprices the unsold stock.
         if _price_mod() != _pre_mod:
             _new_mod = _price_mod()
@@ -3671,6 +3681,7 @@ def install(g) -> None:
                         and _it.get("kind") != "pack"
                         and not _it.get("sold")
                         and not _it.get("greed")
+                        and not _it.get("devil")  # Deal with the Devil's own prices
                     ):
                         _it["price"] = max(
                             1,
@@ -3841,6 +3852,7 @@ def install(g) -> None:
             storage.write(storage.ROOT / "profile.json", _prof)
         elif item["kind"] == "artifact":
             obtained += acquire_relic(run, item["id"], rng)
+            relics_dec24b.devil_bought(run, item)
         elif item["kind"] == "mod":
             import mod_shop_items
 
@@ -3933,6 +3945,9 @@ def install(g) -> None:
             )
         if copies_deck(run) and any(x["kind"] != "artifact" for x in items):
             raise ValueError("Copycat can only buy relics.")
+        # Deal with the Devil: each shadow relic bought doubles the next one's price, so they are bought one at a time.
+        if sum(bool(x.get("devil")) for x in items) > 1:
+            raise ValueError("Buy shadow relics one at a time.")
         if CHARACTERS[run["character"]].get("engine_deck") and any(
             x["kind"] != "artifact" for x in items
         ):

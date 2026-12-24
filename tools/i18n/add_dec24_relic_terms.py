@@ -1,7 +1,8 @@
 """The Dec 24 relic picks (game/relics/relics_dec24.py; user, 2026-12-24) in the 12 game languages: X-Ray Glasses, Send in
 the Clowns, Safety Net, Clown Party, Bloodletting, Mystery Party and Pot of Biblical Greed (names, texts, shadow relic
-halves), the 8 relic texts that now give their card (relics_dec24.CARD_GIFTS) and the X-Ray shop strings. Translations in
-dec24_relic_terms.json ({lang: {English: text}}). Never overwrites an existing translation. Pass a folder to write into
+halves), the 8 relic texts that now give their card (relics_dec24.CARD_GIFTS) and the X-Ray shop strings; and the second set
+(relics_dec24b.py): the weak-monster, Fusion and other relics and the Deal with the Devil shop message. Translations in
+dec24_relic_terms.json and dec24b_relic_terms.json ({lang: {English: text}}). Never overwrites an existing translation. Pass a folder to write into
 another copy of data/i18n."""
 
 import json
@@ -13,15 +14,25 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 runpy.run_path(str(ROOT / "tools/safe_write.py"))["install"]()
 LANGS = ["ar", "de", "es", "fr", "id", "it", "ja", "ko", "pt", "tr", "zh", "zh-tw"]
-TERMS = json.loads(
-    (Path(__file__).with_name("dec24_relic_terms.json")).read_text(encoding="utf-8")
-)
+# Each terms file and the catalog context of its relic strings.
+SETS = {
+    "dec24_relic_terms.json": "relic (relics_dec24)",
+    "dec24b_relic_terms.json": "relic (relics_dec24b)",
+}
+TERMS = {lang: {} for lang in LANGS}
+CONTEXT = {}
+for name, context in SETS.items():
+    part = json.loads(Path(__file__).with_name(name).read_text(encoding="utf-8"))
+    for lang in LANGS:
+        TERMS[lang].update(part[lang])
+    CONTEXT.update(dict.fromkeys(part["de"], context))
 # The strings the X-Ray Glasses window shows; every other one is relic text.
 UI = {
     "X-RAY",
     "See the cards inside this pack",
     "X-Ray · {0}",
     "This pack holds exactly these cards. Buying it gives you these {0} cards.",
+    "Buy shadow relics one at a time.",  # Deal with the Devil (campaign_expansion.buy_many)
 }
 
 
@@ -48,7 +59,7 @@ def main(base=ROOT / "assets/data/i18n"):
             "group": "ui" if en in UI else "relic",
             "en": en,
             "kind": "pattern" if "{0}" in en else "exact",
-            "ctx": "X-Ray Glasses window" if en in UI else "relic (relics_dec24)",
+            "ctx": "shop" if en in UI else CONTEXT[en],
         }
         for en in keys
         if ("ui" if en in UI else "relic", en) not in have
