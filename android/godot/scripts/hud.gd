@@ -29,6 +29,8 @@ const MARGIN := 10.0
 ## How far from the card panel a tapped card's buttons still fit.
 const DETAIL_ROOM := 60.0
 const ABOVE_PANELS := 2
+## Darkens the table behind the deck choice and the result.
+const SCREEN_SHADE := Color(0.01, 0.02, 0.06, 0.62)
 
 var art: CardArt
 var safe := Rect2()
@@ -635,6 +637,11 @@ func _screen(title: String, color: Color) -> Control:
 	_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_over.size = _root.size
 	_root.add_child(_over)
+	var shade := ColorRect.new()
+	shade.color = SCREEN_SHADE
+	shade.size = _root.size
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_over.add_child(shade)
 	var label := _label(title, int(clampf(_root.size.x / 11.0, 34, 72)), color.lightened(0.6))
 	label.add_theme_constant_override("outline_size", 14)
 	label.add_theme_color_override("font_outline_color", Color(color.darkened(0.7), 0.9))

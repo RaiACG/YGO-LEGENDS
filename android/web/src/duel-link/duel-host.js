@@ -119,8 +119,12 @@ export class DuelHost {
       // The engine refused it and still waits on the same prompt.
       return this.send(this.ask.message);
     }
+    // The engine gives no hint for the choice of an attack's target.
+    const attacking =
+      response.type === R.SELECT_BATTLECMD &&
+      response.action === B.SELECT_BATTLE;
+    this.hint = attacking ? "Choose what to attack" : "";
     this.ask = null;
-    this.hint = "";
     this.advance();
   }
 
