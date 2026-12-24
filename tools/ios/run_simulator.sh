@@ -26,7 +26,7 @@ check() { # name, device type pattern
   echo "== $name ($type), ${waited}s"
   grep PROBE "$log" | sort -u | tail -20 || true
   xcrun simctl shutdown "$udid"
-  grep -q '"title":true' "$log" && grep -q 'PROBE card picture' "$log" && grep -q 'PROBE token picture "data:' "$log" && ! grep -qE 'PROBE (error|rejection)' "$log"
+  grep -q '"title":true' "$log" && grep -q 'PROBE card picture' "$log" && grep -q 'PROBE scan of a pool card 813' "$log" && grep -q 'PROBE token picture "data:' "$log" && ! grep -qE 'PROBE (error|rejection)' "$log"
 }
 
 failed=0

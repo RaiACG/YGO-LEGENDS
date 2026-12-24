@@ -7,28 +7,40 @@ import WebKit
 private let gameScheme = "app"
 private let gameURL = URL(string: "\(gameScheme)://game/index.html")!
 
-// Serves the bundled web build as app://game/...; card pictures it lacks are downloaded once and kept.
+// Serves the bundled web build as app://game/... Card pictures shown on screen are the high-definition scans, downloaded
+// once and kept; without internet a card shows the small picture in the app, if it has one.
 final class GameFiles: NSObject, WKURLSchemeHandler {
     private static let cardFolder = "assets/cards/"
     private static let cardPictures = URL(string: "https://images.ygoprodeck.com/images/cards/")!
     private static let okStatus = 200
     private static let partialStatus = 206
     private static let missingStatus = 404
+    // How long a card shown on screen may wait for its scan before the small picture is used.
+    private static let downloadLimit: TimeInterval = 5
+    // After a failed download, how long cards with a small picture use it without trying again.
+    private static let retryPause: TimeInterval = 30
 
     private let root = Bundle.main.bundleURL.appendingPathComponent("web")
     private let saved = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
     // Tasks still waiting for a download: the web view forbids answering one it has stopped.
     private var waiting = Set<ObjectIdentifier>()
+    // Cards whose own picture is right and the official scan is not (keep-pictures.json: changed text or art).
+    private let keepOwn: Set<Int>
+    private var retryAfter = Date.distantPast
+
+    override init() {
+        let list = Bundle.main.url(forResource: "keep-pictures", withExtension: "json")!
+        keepOwn = Set(try! JSONDecoder().decode([Int].self, from: Data(contentsOf: list)))
+    }
 
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         let path = String(task.request.url!.path.dropFirst())
         let file = root.appendingPathComponent(path.isEmpty ? "index.html" : path)
-        if let data = try? Data(contentsOf: file, options: .mappedIfSafe) {
-            reply(task, file, data)
-        } else if path.hasPrefix(Self.cardFolder) {
-            download(task, file)
+        let own = try? Data(contentsOf: file, options: .mappedIfSafe)
+        if path.hasPrefix(Self.cardFolder), own == nil || wantsScan(task.request, file) {
+            download(task, file, own: own)
         } else {
-            reply(task, file, nil)
+            reply(task, file, own)
         }
     }
 
@@ -36,22 +48,34 @@ final class GameFiles: NSObject, WKURLSchemeHandler {
         waiting.remove(ObjectIdentifier(task))
     }
 
-    private func download(_ task: WKURLSchemeTask, _ file: URL) {
+    // Only pictures being drawn: at startup the game reads every card's file with fetch(), which must stay local.
+    private func wantsScan(_ request: URLRequest, _ file: URL) -> Bool {
+        guard let card = Int(file.deletingPathExtension().lastPathComponent), !keepOwn.contains(card) else {
+            return false
+        }
+        return request.value(forHTTPHeaderField: "Accept")?.contains("image/") == true
+    }
+
+    private func download(_ task: WKURLSchemeTask, _ file: URL, own: Data?) {
         let copy = saved.appendingPathComponent("card-" + file.lastPathComponent)
         if let data = try? Data(contentsOf: copy) { return reply(task, file, data) }
+        if own != nil, retryAfter > Date() { return reply(task, file, own, standIn: true) }
         let id = ObjectIdentifier(task)
         waiting.insert(id)
         let source = Self.cardPictures.appendingPathComponent(file.lastPathComponent)
-        URLSession.shared.dataTask(with: source) { data, response, _ in
+        let request = URLRequest(url: source, timeoutInterval: Self.downloadLimit)
+        URLSession.shared.dataTask(with: request) { data, response, _ in
             let picture = (response as? HTTPURLResponse)?.statusCode == Self.okStatus ? data : nil
             try? picture?.write(to: copy, options: .atomic)
             DispatchQueue.main.async {
-                if self.waiting.remove(id) != nil { self.reply(task, file, picture) }
+                if response == nil { self.retryAfter = Date().addingTimeInterval(Self.retryPause) }
+                if self.waiting.remove(id) != nil { self.reply(task, file, picture ?? own, standIn: picture == nil) }
             }
         }.resume()
     }
 
-    private func reply(_ task: WKURLSchemeTask, _ file: URL, _ data: Data?) {
+    // standIn: a small picture used for now, which the page should ask for again.
+    private func reply(_ task: WKURLSchemeTask, _ file: URL, _ data: Data?, standIn: Bool = false) {
         var status = data == nil ? Self.missingStatus : Self.okStatus
         var body = data ?? Data()
         var headers = [
@@ -59,6 +83,7 @@ final class GameFiles: NSObject, WKURLSchemeHandler {
             "Access-Control-Allow-Origin": "*",
             "Accept-Ranges": "bytes",
         ]
+        if standIn { headers["Cache-Control"] = "no-store" }
         // Music and video players ask for parts of a file.
         if let data, let range = Self.range(task.request, size: data.count) {
             status = Self.partialStatus

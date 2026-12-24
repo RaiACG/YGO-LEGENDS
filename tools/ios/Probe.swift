@@ -34,6 +34,10 @@ final class Probe: NSObject, WKScriptMessageHandler {
           const picture = new Image();
           picture.onload = () => send("card picture", [picture.naturalWidth, picture.naturalHeight]);
           picture.src = "assets/cards/26534688.jpg";
+          // One of the game's own cards (Dark Magician): on screen it must be the high-definition scan.
+          const scan = new Image();
+          scan.onload = () => send("scan of a pool card", scan.naturalWidth);
+          scan.src = "assets/cards/46986414.jpg";
           const music = new Audio();
           music.oncanplay = () => send("audio", music.duration);
           music.src = "sound/draw.wav";

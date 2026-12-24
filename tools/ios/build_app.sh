@@ -22,6 +22,7 @@ sources=("$here/App.swift")
 [ "$sdk" = iphonesimulator ] && sources+=("$here/Probe.swift")
 xcrun --sdk "$sdk" swiftc -O -parse-as-library -swift-version 5 -target "$target" "$@" "${sources[@]}" -o "$app/Legends"
 cp -R "$web" "$app/web"
+cp "$here/keep-pictures.json" "$app/"
 
 plist=$app/Info.plist
 cp "$here/Info.plist" "$plist"
