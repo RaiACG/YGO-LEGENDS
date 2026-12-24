@@ -48,6 +48,10 @@ const ABOVE_PANELS := 2
 const TAP_SLOP := 12.0
 ## The height of an Over-Frame card or a monster itself in the summoning band, as a share of the band.
 const OVERFRAME_BURST := 1.4
+## How long a card in the summoning band rests before its monster bursts out.
+const BURST_DELAY := 0.34
+## The height of that card, as a share of the display, that leaves room for the monster above it.
+const BURST_ROOM := 0.76
 
 var art: CardArt
 var look: Theme
@@ -129,6 +133,17 @@ func card_picture(code: int) -> TextureRect:
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	follow(picture, code, false)
+	return picture
+
+
+## A card shown large: its monster steps out of the frame when there is a clean cut-out of it.
+func large_card(code: int, width: float) -> Control:
+	if CardArt.can_break_out(code):
+		var living := LivingCard.new(self, code, width)
+		living.step_out(LivingCard.GROWN)
+		return living
+	var picture := card_picture(code)
+	picture.size = Vector2(width, width * Places.CARD.y)
 	return picture
 
 
@@ -334,7 +349,8 @@ func cut_in(code: int, title: String, color: Color, time: float, from_right: boo
 	band.material = material
 	_root.add_child(band)
 	var picture := _entering(code, band.size.y)
-	picture.position.y = (band.size.y - picture.size.y) / 2
+	var overhang := picture.size.x * (LivingCard.OVERHANG if picture is LivingCard else 0.0)
+	picture.position.y = (band.size.y - picture.size.y) / 2 + overhang / 2
 	band.add_child(picture)
 	var label := text_label(title.to_upper(), int(clampf(view.x / 24.0, 20, 40)))
 	label.add_theme_font_override("font", headline)
@@ -344,12 +360,12 @@ func cut_in(code: int, title: String, color: Color, time: float, from_right: boo
 	label.size = Vector2(view.x * 0.5, band.size.y)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	band.add_child(label)
-	var rest := view.x * 0.06
-	var text_rest := rest + picture.size.x * 0.92
+	var rest := view.x * 0.06 + overhang
+	var text_rest := rest + picture.size.x * 0.92 + overhang * 2
 	label.size.x = minf(label.size.x, view.x - text_rest - 2 * MARGIN)
 	if from_right:
-		rest = view.x * 0.94 - picture.size.x
-		text_rest = rest - label.size.x + picture.size.x * 0.08
+		rest = view.x * 0.94 - picture.size.x - overhang
+		text_rest = rest - label.size.x + picture.size.x * 0.08 - overhang * 2
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if view.y > view.x:
 		# Upright there is no room beside the picture: the name goes below it.
@@ -373,9 +389,11 @@ func cut_in(code: int, title: String, color: Color, time: float, from_right: boo
 
 
 # What sweeps across the band: a card that breaks its frame, the monster itself, or else its artwork.
-func _entering(code: int, band_height: float) -> TextureRect:
+func _entering(code: int, band_height: float) -> Control:
 	if CardArt.is_overframe(code):
 		return _overframe_card(code, band_height)
+	if CardArt.can_break_out(code):
+		return _breaking_out(code, band_height)
 	if not CardArt.has_hero(code):
 		return _slanted_artwork(code, band_height)
 	var picture := TextureRect.new()
@@ -383,6 +401,14 @@ func _entering(code: int, band_height: float) -> TextureRect:
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.size = Vector2.ONE * minf(band_height * OVERFRAME_BURST, safe.size.y)
 	return picture
+
+
+# The card slides in whole, then the monster bursts out of it.
+func _breaking_out(code: int, band_height: float) -> LivingCard:
+	var height := minf(band_height * OVERFRAME_BURST, safe.size.y * BURST_ROOM)
+	var card := LivingCard.new(self, code, height * Places.CARD.x / Places.CARD.y)
+	card.step_out(LivingCard.BURST, BURST_DELAY)
+	return card
 
 
 func _slanted_artwork(code: int, band_height: float) -> TextureRect:
@@ -413,8 +439,7 @@ func activation(code: int, title: String, size: int, foe: bool, color: Color) ->
 	_activation = Control.new()
 	_activation.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var height := minf(safe.size.y * 0.42, 280.0)
-	var picture := card_picture(code)
-	picture.size = Vector2(height / Places.CARD.y, height)
+	var picture := large_card(code, height / Places.CARD.y)
 	picture.pivot_offset = picture.size / 2
 	picture.scale.x = 0.0
 	_activation.add_child(seal(picture.size / 2, height * ACTIVATION_SEAL, color, 6.0))
@@ -507,9 +532,8 @@ func show_card(code: int, tapped := Vector2.INF) -> void:
 	elif room.has_point(tapped):
 		panel.position = Vector2(safe.end.x - panel.size.x, safe.position.y + PLATE.y + MARGIN)
 		panel.size.y = _turn_label.position.y - MARGIN - panel.position.y
-	var picture := card_picture(code)
 	var width := 104.0 if tall else 150.0
-	picture.size = Vector2(width, width * Places.CARD.y)
+	var picture := large_card(code, width)
 	picture.position = Vector2(8, 8) if tall else Vector2((panel.size.x - width) / 2, 10)
 	panel.add_child(picture)
 	var text := RichTextLabel.new()

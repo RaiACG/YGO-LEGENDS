@@ -346,6 +346,7 @@ export class DuelHost {
           k: "chain",
           code: message.code,
           type: this.engine.data[message.code]?.type || 0,
+          attribute: this.engine.data[message.code]?.attribute || 0,
           name: this.engine.name(message.code),
           at: cardPlace(message),
           size: message.chain_size,

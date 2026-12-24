@@ -33,6 +33,8 @@ const HEAVY_DAMAGE := 2000
 const BATTLE_PHASE := 8
 const ACE_ATTACK := 2500
 const ACE_TIME := 1.25
+## How much longer the scene is when the monster bursts out of its card.
+const BURST_TIME := 0.5
 const ATTRIBUTE_COLORS := {
 	1: Color(0.8, 0.55, 0.25), 2: Color(0.25, 0.6, 1.0), 4: Color(1.0, 0.35, 0.15),
 	8: Color(0.3, 0.95, 0.5), 16: Color(1.0, 0.92, 0.6), 32: Color(0.66, 0.35, 1.0), 64: Color(1.0, 0.8, 0.3),
@@ -40,6 +42,7 @@ const ATTRIBUTE_COLORS := {
 
 var art: CardArt
 var effects: Effects
+var bursts := Bursts.new()
 var arena: Arena
 var sounds: Sounds
 var hud: Hud
@@ -54,6 +57,8 @@ var _materials := {}
 
 
 func _ready() -> void:
+	bursts.effects = effects
+	add_child(bursts)
 	for player in 2:
 		for sequence in 5:
 			_add_zone(player, Places.MONSTERS, sequence)
@@ -290,10 +295,13 @@ func _on_summon(event: Dictionary) -> void:
 	effects.flash(at + Vector3.UP * 0.06, "smoke_09", 7.0 if ace else 4.2, Color(color, 0.6), 0.8, true)
 	effects.flash(at + Vector3.UP * 0.3, "star_09", 3.6 if ace else 2.2, Color(color, 0.55), 0.3)
 	camera.shake(0.2 if ace else 0.04)
+	bursts.summon(type, int(event.level), at, seal[1] if seal[1] else color)
 	if ace:
 		fx.wave(camera.unproject_position(at))
 		effects.sparks(at, color, 90, 8.0)
-		effects.spirit(at, card, SPIRIT_HEIGHT, color)
+		# After its own scene a phantom would only hide the summon's light.
+		if not _breaks_out(int(event.code)):
+			effects.spirit(at, card, SPIRIT_HEIGHT, color)
 		await _hit_stop()
 	await _pause(0.75 if ace else 0.25)
 
@@ -306,6 +314,11 @@ func _seal_of(type: int) -> Array:
 	return [PLAIN_SEAL, null]
 
 
+# Whether an ace's scene shows it bursting out of its card.
+func _breaks_out(code: int) -> bool:
+	return Settings.value("cut_ins") and CardArt.can_break_out(code)
+
+
 # A column of light swallows the zone while the artwork sweeps over the display.
 func _enter_ace(event: Dictionary, card: Card3D, at: Vector3, color: Color) -> void:
 	sounds.play("ace")
@@ -314,8 +327,9 @@ func _enter_ace(event: Dictionary, card: Card3D, at: Vector3, color: Color) -> v
 	arena.flare(1.0)
 	effects.lightning(at, 5.0, color, 7)
 	if Settings.value("cut_ins"):
-		hud.cut_in(int(event.code), event.name, color, ACE_TIME, int(event.at.p) == 1)
-		await _pause(ACE_TIME)
+		var time := ACE_TIME + (BURST_TIME if _breaks_out(int(event.code)) else 0.0)
+		hud.cut_in(int(event.code), event.name, color, time, int(event.at.p) == 1)
+		await _pause(time)
 	else:
 		await _pause(0.4)
 
@@ -350,8 +364,12 @@ func _on_chain(event: Dictionary) -> void:
 	if card and int(event.at.l) != Places.HAND:
 		card.flash(0.5)
 		effects.circle(at, 3.6, color, PLAIN_SEAL * 2, 1.2)
-		effects.ring(at, 3.4, color, 0.6)
-		effects.beam(at, 1.2, 4.0, color, 0.7)
+		if int(event.type) & SPELL:
+			bursts.spell(at, color)
+		elif int(event.type) & TRAP:
+			bursts.trap(at, color)
+		else:
+			bursts.monster(at, int(event.attribute), ATTRIBUTE_COLORS.get(int(event.attribute), GOLD))
 	sounds.play("chain", 1.0 + 0.12 * (event.size - 1))
 	hud.activation(int(event.code), event.name, int(event.size), int(event.at.p) == 1, color)
 	await _pause(0.75)

@@ -59,7 +59,8 @@ static func _soft_dot() -> GradientTexture2D:
 	return _dot
 
 
-func _shader_quad(shader: Shader, size: Vector2, color: Color, time: float) -> MeshInstance3D:
+## An upright pane drawn by `shader`, whose `age` runs from 0 to 1 in `time` seconds.
+func shader_quad(shader: Shader, size: Vector2, color: Color, time: float) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	var mesh := QuadMesh.new()
 	mesh.size = size
@@ -76,7 +77,7 @@ func _shader_quad(shader: Shader, size: Vector2, color: Color, time: float) -> M
 
 
 func ring(at: Vector3, size: float, color: Color, time := 0.6) -> void:
-	var node := _shader_quad(RING, Vector2.ONE * size, color, time)
+	var node := shader_quad(RING, Vector2.ONE * size, color, time)
 	node.position = at + Vector3.UP * 0.05
 	node.rotation.x = -PI / 2
 
@@ -84,14 +85,14 @@ func ring(at: Vector3, size: float, color: Color, time := 0.6) -> void:
 ## Two crossed columns, so the beam has body from any side.
 func beam(at: Vector3, width: float, height: float, color: Color, time := 0.8) -> void:
 	for turn: float in [0.0, PI / 2]:
-		var node := _shader_quad(BEAM, Vector2(width, height), color, time)
+		var node := shader_quad(BEAM, Vector2(width, height), color, time)
 		node.position = at + Vector3.UP * height / 2
 		node.rotation.y = turn
 
 
 ## The turning seal under a summoned monster; `points` is the number of its star's corners.
 func circle(at: Vector3, size: float, color: Color, points: float, time := 1.4) -> void:
-	var node := _shader_quad(CIRCLE, Vector2.ONE * size, color, time)
+	var node := shader_quad(CIRCLE, Vector2.ONE * size, color, time)
 	node.material_override.set_shader_parameter("points", points)
 	node.position = at + Vector3.UP * 0.07
 	node.rotation.x = -PI / 2
@@ -127,7 +128,7 @@ func lightning(at: Vector3, size: float, color: Color, strikes := 4) -> void:
 
 ## A blade of light over `at`, facing the camera.
 func slash(at: Vector3, size: float, color: Color, turn: float, time := 0.34) -> void:
-	var node := _shader_quad(SLASH, Vector2.ONE * size, color, time)
+	var node := shader_quad(SLASH, Vector2.ONE * size, color, time)
 	node.global_basis = get_viewport().get_camera_3d().global_basis * Basis(Vector3.BACK, turn)
 	node.position = at
 
@@ -138,7 +139,7 @@ func spirit(at: Vector3, card: Card3D, height: float, color: Color, time := 1.5)
 	var whole_card := not cut_out and CardArt.is_overframe(card.code)
 	var tall := height * (HERO_SCALE if cut_out else 1.0)
 	var width := tall / Places.CARD.y if whole_card else tall
-	var node := _shader_quad(SPIRIT, Vector2(width, tall), color, time)
+	var node := shader_quad(SPIRIT, Vector2(width, tall), color, time)
 	var look: ShaderMaterial = node.material_override
 	var picture := card.picture()
 	if cut_out:
@@ -153,7 +154,7 @@ func spirit(at: Vector3, card: Card3D, height: float, color: Color, time := 1.5)
 
 ## Bursts a card lying at `place` into shards of its own picture.
 func shatter(place: Transform3D, picture: Texture2D, color: Color, time := 0.95) -> void:
-	var node := _shader_quad(SHATTER, Vector2.ONE, color, time)
+	var node := shader_quad(SHATTER, Vector2.ONE, color, time)
 	node.mesh = _shard_mesh()
 	node.material_override.set_shader_parameter("picture", picture)
 	node.transform = place

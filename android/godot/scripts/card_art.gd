@@ -17,6 +17,13 @@ const FIGURE := "res://art/figures/%d.webp"
 ## The size of the scans: every card is kept as sharp as it comes.
 const CARD_SIZE := Vector2i(813, 1185)
 const DOWNLOADS := 6
+## Cut-outs that still hold parts of their background: good enough on the field, not as a large picture.
+const ROUGH_FIGURES: Array[int] = [
+	756652, 2311603, 3573512, 7902349, 10315429, 10476868, 12953226, 15383415, 17444133, 22587018, 22609617, 23289281,
+	31122090, 38035986, 38982356, 39175982, 40695128, 41396436, 43530283, 43716289, 43793530, 45141844, 47606319,
+	49127943, 49218300, 52040216, 52571838, 53839837, 55291359, 59546797, 64342551, 66836598, 69992868, 70903634,
+	75559356, 75923050, 80600490, 86445415, 87621407, 87796900, 89494469, 92667214, 93346024, 99426834,
+]
 
 var back: Texture2D = preload("res://art/card-back.jpg")
 var blank: Texture2D
@@ -66,6 +73,11 @@ static func hero(code: int) -> Texture2D:
 
 static func has_figure(code: int) -> bool:
 	return ResourceLoader.exists(FIGURE % code)
+
+
+## Whether the monster can step out of a large picture of its card.
+static func can_break_out(code: int) -> bool:
+	return has_figure(code) and not is_overframe(code) and code not in ROUGH_FIGURES
 
 
 static func figure(code: int) -> Texture2D:
