@@ -888,6 +888,7 @@ import { cardImages, preloadCards } from "./src/core/card-assets.js";
 import {
   addAllCards,
   addedCardsIn,
+  drawMissingPictures,
   isPoolCard,
 } from "./src/cards/all-cards.js";
 import {
@@ -19009,6 +19010,7 @@ async function boot() {
     for (const cardInfo of [...content.cards, ...(content.tokenCards || [])])
       if (!cardsById.has(cardInfo.id)) cardsById.set(cardInfo.id, cardInfo);
     setupRandomCards({ content, cardsById, cardImages });
+    drawMissingPictures(cardsById, cardImages);
 
     await Promise.all([
       preloadCards(

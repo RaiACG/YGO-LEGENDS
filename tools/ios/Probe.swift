@@ -5,7 +5,7 @@ final class Probe: NSObject, WKScriptMessageHandler {
     // A card outside the pool: its picture must arrive through GameFiles' download.
     private static let script = """
         const send = (kind, value) => webkit.messageHandlers.probe.postMessage(kind + " " + JSON.stringify(value));
-        addEventListener("error", (e) => send("error", e.message || String(e.target?.src || e.target?.href)), true);
+        addEventListener("error", (e) => send(e.message ? "error" : "missing file", e.message || String(e.target?.src || e.target?.href)), true);
         addEventListener("unhandledrejection", (e) => send("rejection", String(e.reason?.stack || e.reason)));
         const measure = () => {
           const box = document.createElement("div");
@@ -17,6 +17,16 @@ final class Probe: NSObject, WKScriptMessageHandler {
             overflow: [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight],
             secure: isSecureContext, title: !!document.querySelector(".menu-card"),
             loading: document.querySelector("#loading-status")?.textContent });
+          if (!drawnToken && document.querySelector(".menu-card")) checkTokenPicture();
+        };
+        // @Ignister Token has no scan anywhere: the game must draw it (all-cards.js drawMissingPictures).
+        let drawnToken = null;
+        const checkTokenPicture = () => {
+          drawnToken = new Image();
+          drawnToken.onload = () => send("token picture", drawnToken.src.slice(0, 20));
+          drawnToken.hidden = true;
+          document.body.append(drawnToken);
+          drawnToken.src = "assets/cards/11738490.jpg";
         };
         setInterval(measure, 10000);
         addEventListener("resize", () => setTimeout(measure, 500));

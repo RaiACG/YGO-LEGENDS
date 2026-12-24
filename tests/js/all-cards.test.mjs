@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   addAllCards,
   addedCardsIn,
+  drawMissingPictures,
   isPoolCard,
 } from "../../android/web/src/cards/all-cards.js";
 
@@ -61,6 +62,29 @@ describe("cards outside the campaign pool", () => {
       { main: [1], extra: [] },
     ];
     expect(addedCardsIn({ cards }, decks).map((card) => card.id)).toEqual([2]);
+  });
+
+  it("show a drawn card when their picture cannot be loaded", () => {
+    let onError;
+    vi.stubGlobal("document", {
+      addEventListener: (_, listener) => (onError = listener),
+    });
+    const cards = [
+        makeCard(1),
+        makeCard(2, { onDemand: true, name: "Lamp Token" }),
+      ],
+      cardImages = new Map();
+    drawMissingPictures(
+      new Map(cards.map((card) => [card.id, card])),
+      cardImages,
+    );
+    const pictures = [1, 2].map((id) => ({
+      src: `app://game/assets/cards/${id}.jpg`,
+    }));
+    pictures.forEach((target) => onError({ target }));
+    expect(pictures[0].src).toBe("app://game/assets/cards/1.jpg");
+    expect(decodeURIComponent(pictures[1].src)).toContain("Lamp Token");
+    expect(cardImages.get(2)).toBe(pictures[1].src);
   });
 
   it("are not offered by the Card Picker relic", () => {

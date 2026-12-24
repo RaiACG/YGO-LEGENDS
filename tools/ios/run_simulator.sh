@@ -1,7 +1,7 @@
 #!/bin/bash
 # Starts the simulator app on an iPhone Duo and an ordinary iPhone, prints its PROBE lines and saves screenshots.
 #   tools/ios/run_simulator.sh Legends.app OUTPUT_FOLDER
-# Fails when a device never reaches the main menu or a script error shows up.
+# Fails when a device never reaches the main menu, a script error shows up or an added card has no picture.
 set -euo pipefail
 app=$1 out=$2
 start_limit=240 # seconds to reach the main menu; CI simulators are slow
@@ -21,12 +21,12 @@ check() { # name, device type pattern
   xcrun simctl install "$udid" "$app"
   xcrun simctl launch --console-pty "$udid" com.raiacg.ygolegends > "$log" 2>&1 &
   until grep -q '"title":true' "$log" || [ $waited -ge $start_limit ]; do sleep 5; waited=$((waited + 5)); done
-  sleep 5
+  sleep 12 # the probe's next measurement also checks a token's picture
   xcrun simctl io "$udid" screenshot "$out/$name.png" || true
   echo "== $name ($type), ${waited}s"
   grep PROBE "$log" | sort -u | tail -20 || true
   xcrun simctl shutdown "$udid"
-  grep -q '"title":true' "$log" && ! grep -qE 'PROBE (error|rejection)' "$log"
+  grep -q '"title":true' "$log" && grep -q 'PROBE card picture' "$log" && grep -q 'PROBE token picture "data:' "$log" && ! grep -qE 'PROBE (error|rejection)' "$log"
 }
 
 failed=0
