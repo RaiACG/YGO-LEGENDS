@@ -88,12 +88,21 @@ jobs:
           zip -qr Legends-Duel.ipa Payload
       - uses: actions/upload-artifact@v4
         with: { name: Legends-Duel-ipa, path: Legends-Duel.ipa }
+      - name: Publish for download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "ios-${{ github.run_number }}" Legends-Duel.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_REF_NAME" --notes "Built from $GITHUB_SHA" --title "Godot duel screen test ${{ github.run_number }}${{ inputs.older_mac && ' (no iPhone Duo full screen)' || '' }}" --prerelease
+  # Apart from the IPA, on a Mac with a graphics chip: the Intel ones draw too slowly to play.
+  duel-simulator:
+    needs: duel-pack
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "tools/godot\nandroid/res/drawable" }
+      - uses: actions/download-artifact@v4
+        with: { name: duel }
       - run: tools/godot/ios/build_app.sh iphonesimulator godot/lib packed LegendsDuel.app
       - run: tools/godot/ios/run_simulator.sh LegendsDuel.app screens
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: duel-simulator, path: screens }
-      - name: Publish for download
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "ios-${{ github.run_number }}" Legends-Duel.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_REF_NAME" --notes "Built from $GITHUB_SHA" --title "Godot duel screen test ${{ github.run_number }}${{ inputs.older_mac && ' (no iPhone Duo full screen)' || '' }}" --prerelease

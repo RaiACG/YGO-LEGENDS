@@ -83,7 +83,7 @@ static const CGFloat kHiddenSize = 16;
     NSURL *file = [[NSBundle.mainBundle.bundleURL URLByAppendingPathComponent:@"web"]
         URLByAppendingPathComponent:task.request.URL.path];
     NSData *data = [NSData dataWithContentsOfURL:file options:NSDataReadingMappedIfSafe error:nil];
-    if (!data) NSLog(@"DUEL missing %@", task.request.URL.path);
+    NSLog(@"DUEL %@ %@", data ? @"serves" : @"misses", task.request.URL.path);
     NSDictionary *types = @{
         @"html" : @"text/html",
         @"js" : @"text/javascript",

@@ -11,6 +11,8 @@ const PILE_NAMES := {
 }
 const PHASE_ACTIONS := ["battle-phase", "main-2", "end-turn"]
 const AUTOPLAY := "--autoplay"
+# The rules engine needs the processor more than the table does while it loads.
+const LOADING_FPS := 10
 
 var _link := DuelLink.new()
 var _art := CardArt.new()
@@ -34,6 +36,7 @@ var _choosing := false
 func _ready() -> void:
 	if AUTOPLAY in OS.get_cmdline_user_args():
 		get_viewport().scaling_3d_scale = Autoplay.DETAIL
+		add_child(Autoplay.Report.new())
 	if OS.has_feature("mobile"):
 		get_window().content_scale_factor = maxf(DisplayServer.screen_get_scale(), 1.0)
 	_hud.art = _art
@@ -54,6 +57,7 @@ func _ready() -> void:
 	get_window().size_changed.connect(_layout)
 	_layout()
 	_hud.waiting("LOADING")
+	Engine.max_fps = LOADING_FPS
 
 
 func _layout() -> void:
@@ -86,6 +90,7 @@ func _on_message(message: Dictionary) -> void:
 		"card":
 			_hud.learn(message)
 		"ready":
+			Engine.max_fps = 0
 			_decks = message.decks
 			_clear_question()
 			if message.playing:

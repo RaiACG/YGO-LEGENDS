@@ -39,3 +39,12 @@ func _choose(ask: Dictionary) -> Variant:
 			if ask.options[i].action == action:
 				return [i]
 	return [0]
+
+
+## Says every few seconds how many frames were drawn, to tell a slow test computer from an app that hangs.
+class Report extends Timer:
+	const EVERY := 5.0
+
+	func _ready() -> void:
+		timeout.connect(func() -> void: print("DUEL drew %d frames" % Engine.get_frames_drawn()))
+		start(EVERY)
