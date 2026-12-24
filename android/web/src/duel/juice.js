@@ -13,6 +13,7 @@ import {
   rewardTier,
 } from "../rewards/reward-text-layout.js";
 import { pageRect, pageWidth, pageHeight } from "../ui/ui-zoom.js";
+import { arenaTurn, arenaWave } from "../cosmetics/arena-scene.js";
 // ATK and damage numbers show ∞ at the 1,000,000 cap (stat-cap.js, 2026-12-01).
 import { statText } from "../engine/stat-cap.js";
 
@@ -422,6 +423,7 @@ export function syncDuel(
     warnings ? deck : Infinity,
   );
   portraitTurn(turnPlayer);
+  arenaTurn(turnPlayer);
 }
 
 // Damage. The number grows with the amount; 1000+ adds a flash, 2000+ a shockwave; the portrait flinches.
@@ -462,6 +464,7 @@ export function hit(player, amount, before, survived = false) {
       player ? ".lpbar .life.enemy" : ".lpbar .life:not(.enemy)",
     );
   // Your own LP loss always buzzes, harder for bigger hits; the opponent's only on big ones (2026-11-03 trial).
+  arenaWave(player, 0.5 + tier * 0.35, player === 0);
   if (player === 0) buzz(tier >= 4 ? 70 : tier >= 3 ? 45 : 20);
   else if (tier >= 3) buzz(30);
   if (!compat && effectOn("portrait")) portraitHit(player, tier);
@@ -924,6 +927,7 @@ export function summonWeight(zone, level) {
   later(wall(heavy ? 360 : 260)).then(() => {
     if (!zone.isConnected) return;
     const { x, y, r: rect } = center(zone);
+    arenaWave(zone.classList.contains("enemy") ? 1 : 0, huge ? 1.8 : 1.1);
     if (!lite && !reduced)
       for (let i = 0; i < (huge ? 3 : heavy ? 2 : 1); i++) {
         const dust = temp("div", "fx-dust");

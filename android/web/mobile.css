@@ -42203,23 +42203,12 @@ small) {
   display: none;
 }
 
-/* Depth and light. The board leans away over a neon city floor; only transforms and opacity move, so it stays smooth
+/* Depth and light. The board leans away over the live arena (cosmetics/arena-scene.js); only transforms and opacity move, so it stays smooth
    on a phone. Compatibility mode and reduced motion hold everything still. */
 :root[data-duel-theme=omega] .duel .field-wrap {
-  --board-tilt: 20deg;
-  --board-scale: 0.95;
+  --board-tilt: 27deg;
+  --board-scale: 0.98, 1.1;
   perspective: 1000px;
-}
-
-:root[data-duel-theme=omega] .duel .field-wrap::before {
-  content: "";
-  position: absolute;
-  inset: 0 -60% -30%;
-  pointer-events: none;
-  background: linear-gradient(#090b12, transparent 45%), repeating-linear-gradient(90deg, rgba(0, 253, 255, 0.2509803922) 0 2px, transparent 2px 64px), repeating-linear-gradient(rgba(61, 95, 201, 0.4) 0 2px, transparent 2px 64px);
-  transform: rotateX(62deg) scale(1.5);
-  mask: radial-gradient(closest-side, #000, transparent);
-  opacity: 0.7;
 }
 
 :root[data-duel-theme=omega] .duel .mat {
@@ -42260,8 +42249,8 @@ small) {
 }
 @media (orientation: portrait) {
   :root[data-duel-theme=omega] .duel .field-wrap {
-    --board-tilt: 14deg;
-    --board-scale: 0.93;
+    --board-tilt: 20deg;
+    --board-scale: 0.96, 1.14;
   }
 }
 /* Main menu: the featured entry large on top, each picture fading into its row, rows sliding in one after another. */
@@ -42319,7 +42308,7 @@ small) {
 /* Small screens show names only, so every entry fits without scrolling. */
 @media (max-width: 560px), (max-height: 480px) {
   .menu-list {
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   }
   .menu-list .menu-row:not(.featured) {
     gap: 8px;
@@ -42332,7 +42321,8 @@ small) {
     width: 74px;
   }
   .menu-list .menu-row:not(.featured) b {
-    font-size: 15px;
+    font-size: clamp(12px, 3vw, 15px);
+    letter-spacing: 0;
   }
 }
 @media (max-height: 480px) {
@@ -42359,5 +42349,79 @@ small) {
   .turn-dial::after,
   .menu-list .menu-row {
     animation: none;
+  }
+}
+/* The open board: no slab, the zones lie straight on the arena's floor (cosmetics/arena-scene.js) as dark glass with
+   thin bright outlines. */
+:root[data-duel-theme=omega] .duel .mat {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-duel-theme=omega] .duel .zone {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1215686275), transparent 34%), rgba(6, 10, 20, 0.7019607843);
+}
+
+:root[data-duel-theme=omega] .duel .zone:not(.selectable, .target-picked, .selected, .reaction-available, .reaction-picked, .attack-source, .attack-target, .can-attack, .can-attack-next, .hand-drag-dest, .hand-drag-legal, .hand-drag-over, .summon-ready, .locked-zone) {
+  border: 1.5px solid rgba(230, 238, 250, 0.8509803922);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+
+/* A monster stands on light in its player's colour. */
+:root[data-duel-theme=omega] .duel .zone[data-zone*=",4,"]:not(.empty):not(.selectable, .target-picked, .selected, .reaction-available, .reaction-picked, .attack-source, .attack-target, .can-attack, .can-attack-next, .hand-drag-dest, .hand-drag-legal, .hand-drag-over, .summon-ready, .locked-zone) {
+  border-color: rgba(0, 253, 255, 0.7019607843);
+  background: radial-gradient(rgba(0, 213, 255, 0.4509803922), rgba(0, 213, 255, 0.0784313725) 75%);
+  box-shadow: inset 0 0 14px rgba(0, 253, 255, 0.3490196078), 0 0 16px rgba(0, 253, 255, 0.3490196078);
+}
+
+:root[data-duel-theme=omega] .duel .zone.enemy[data-zone*=",4,"]:not(.empty):not(.selectable, .target-picked, .selected, .reaction-available, .reaction-picked, .attack-source, .attack-target, .can-attack, .can-attack-next, .hand-drag-dest, .hand-drag-legal, .hand-drag-over, .summon-ready, .locked-zone) {
+  border-color: rgba(255, 85, 99, 0.7019607843);
+  background: radial-gradient(rgba(255, 64, 88, 0.4509803922), rgba(255, 64, 88, 0.0784313725) 75%);
+  box-shadow: inset 0 0 14px rgba(255, 85, 99, 0.3490196078), 0 0 16px rgba(255, 85, 99, 0.3490196078);
+}
+
+:root[data-duel-theme=omega] .duel .life {
+  background: rgba(10, 15, 28, 0.8784313725);
+}
+
+:root[data-duel-theme=omega] .duel .life-meter {
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3490196078);
+}
+
+:root[data-duel-theme=omega] .duel :is(.inspection, .lpbar) {
+  background: rgba(8, 12, 22, 0.9294117647);
+}
+
+:root[data-duel-theme=omega] .duel .field-character {
+  border: 2px solid #ff5563;
+  border-radius: 0;
+  background: linear-gradient(rgba(13, 23, 48, 0.9019607843), rgba(90, 20, 36, 0.6));
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+
+:root[data-duel-theme=omega] .duel .field-character.own {
+  border-color: var(--omega-glow);
+  background: linear-gradient(rgba(13, 23, 48, 0.9019607843), rgba(11, 111, 143, 0.6));
+}
+
+/* The backdrop fills the whole display, also beside a camera; buttons and cards stay inside the safe area. */
+:root[data-duel-theme=omega] #app > .game-vector-host > .game-vector-background {
+  position: fixed;
+  border-radius: 0;
+}
+
+/* The page around the menu already keeps clear of a camera at the side: its corner buttons must not do so twice. */
+:root[data-duel-theme=omega] #app > .title {
+  --safe-left: 0px;
+  --safe-right: 0px;
+}
+
+/* The logo stays between the corner buttons on a small display. */
+@media (max-width: 560px) {
+  :root[data-duel-theme=omega] .title > .game-logo {
+    max-width: calc(100% - 216px);
+    height: auto;
   }
 }

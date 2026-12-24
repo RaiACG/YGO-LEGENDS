@@ -10,6 +10,12 @@ import {
   setActiveBackground,
 } from "../core/background-assets.js";
 import { pageRect } from "../ui/ui-zoom.js";
+import {
+  ARENAS,
+  arenaReady,
+  setArenaRunning,
+  showArena,
+} from "./arena-scene.js";
 // root: the background layer; stage: its inner box; host: the element it sits in; scene: the scene name; video: the one
 // <video>; spec: the clip loaded now; loadGeneration: bumped on every change, so a late download knows it is stale.
 let root = null,
@@ -77,6 +83,7 @@ function paused() {
 }
 // Pauses or resumes the video to match paused().
 function syncPause() {
+  setArenaRunning(ARENAS.includes(scene) && !simpleMode && !paused());
   if (!video) return;
   if (paused()) video.pause();
   else if (video.hasAttribute("src") && video.paused)
@@ -85,6 +92,7 @@ function syncPause() {
 // Stops and removes the video and the layer; bumping loadGeneration cancels a download still in flight.
 function clearBackground() {
   loadGeneration++;
+  setArenaRunning(false);
   observer?.disconnect();
   observer = null;
   if (video) {
@@ -221,7 +229,8 @@ export function setVectorBackground(target, kind, simple = false) {
     stage.style.background = `#05080c url(${JSON.stringify(kind.slice(8))}) center/cover no-repeat`;
     return;
   }
-  if (!simple) {
+  if (!simple && ARENAS.includes(kind)) showArena(stage, kind);
+  else if (!simple) {
     resizeVideo();
     placeDuelVideo();
     observer = new ResizeObserver(() => {
@@ -241,7 +250,9 @@ export function installVectorBackgrounds(app, modal, settings = () => ({})) {
     link.dataset.vectorBackgrounds = "";
     document.head.append(link);
   }
-  let frame = 0;
+  let frame = 0,
+    wasInDuel = false,
+    duelArena = -1; // index in ARENAS; each new duel takes the next one
   // Picks the scene for what is on screen now: a reward window's gold, a run's end vortex, then by page.
   function refresh() {
     frame = 0;
@@ -313,6 +324,19 @@ export function installVectorBackgrounds(app, modal, settings = () => ({})) {
       else if (page.matches(".collector-page")) kind = "rings";
       else if (simple) kind = page.matches(".shop") ? "shop" : "plain";
     }
+    const inDuel = !!page?.matches(".duel");
+    if (inDuel && !wasInDuel) duelArena = (duelArena + 1) % ARENAS.length;
+    wasInDuel = inDuel;
+    // The Omega look duels in its live arenas, one after the other; a mod's own duel picture stays.
+    if (
+      !simple &&
+      document.documentElement.dataset.duelTheme === "omega" &&
+      !kind?.startsWith("picture:") &&
+      inDuel &&
+      target === page &&
+      arenaReady()
+    )
+      kind = ARENAS[duelArena];
     // The duel Looks tint the backdrop while a duel is on screen (was :root:has(.duel), perf Dec 19).
     document.documentElement.classList.toggle(
       "duel-on-screen",
