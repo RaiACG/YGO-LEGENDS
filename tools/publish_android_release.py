@@ -77,12 +77,21 @@ subprocess.run(
     cwd=root,
     check=True,
 )
-shipped_build = root / "releases" / ("web-" + version) / "official-build.js"
-assert (
-    shipped_build.exists()
-    and shipped_build.read_bytes()
-    == (root / "android/web/src/generated/official-build.js").read_bytes()
-), f"{shipped_build} is missing or differs from the signed build: rebuild the release"
+# The client bundle inlines src/generated/official-build.js, so the web release must contain its build ID and signature.
+import re
+
+signed = (root / "android/web/src/generated/official-build.js").read_text(
+    encoding="utf8"
+)
+build_id, signature = re.search(r'id:"([^"]+)",sig:"([^"]*)"', signed).groups()
+web_build = root / "releases" / ("web-" + version)
+assert signature and any(
+    build_id in script and signature in script
+    for script in (
+        path.read_text(encoding="utf8", errors="ignore")
+        for path in web_build.glob("*.js")
+    )
+), f"{web_build} does not carry the signed build {build_id}: rebuild the release"
 # finalize() reads the built APK, writes its SHA-256 file and release-manifest.json (APK plus delta files).
 from finalize_releases import finalize
 
