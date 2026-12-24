@@ -29,6 +29,8 @@ const MARGIN := 10.0
 ## How far from the card panel a tapped card's buttons still fit.
 const DETAIL_ROOM := 60.0
 const ABOVE_PANELS := 2
+## The height of an Over-Frame card in the summoning band, as a share of the band.
+const OVERFRAME_BURST := 1.4
 ## Darkens the table behind the deck choice and the result.
 const SCREEN_SHADE := Color(0.01, 0.02, 0.06, 0.62)
 
@@ -262,17 +264,8 @@ func cut_in(code: int, title: String, color: Color, time: float, from_right: boo
 	material.set_shader_parameter("tint", color)
 	band.material = material
 	_root.add_child(band)
-	var picture := TextureRect.new()
-	picture.texture = _artwork(code)
-	_follow(picture, code, true)
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	var slant := ShaderMaterial.new()
-	slant.shader = SLANT
-	picture.material = slant
-	var height := band.size.y * 0.94
-	picture.size = Vector2(height * 1.05, height)
-	picture.position.y = (band.size.y - height) / 2
+	var picture := _overframe_card(code, band.size.y) if art.is_overframe(code) else _slanted_artwork(code, band.size.y)
+	picture.position.y = (band.size.y - picture.size.y) / 2
 	band.add_child(picture)
 	var label := _label(title.to_upper(), int(clampf(view.x / 24.0, 20, 40)))
 	label.add_theme_constant_override("outline_size", 10)
@@ -287,6 +280,13 @@ func cut_in(code: int, title: String, color: Color, time: float, from_right: boo
 		rest = view.x * 0.94 - picture.size.x
 		text_rest = rest - label.size.x + picture.size.x * 0.08
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	if view.y > view.x:
+		# Upright there is no room beside the picture: the name goes below it.
+		rest = (view.x - picture.size.x) / 2
+		text_rest = MARGIN
+		label.size = Vector2(view.x - 2 * MARGIN, 0)
+		label.position.y = maxf(band.size.y, picture.position.y + picture.size.y) + MARGIN
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var off := view.x * (1.0 if from_right else -1.0)
 	picture.position.x = rest + off
 	label.position.x = text_rest - off
@@ -299,6 +299,28 @@ func cut_in(code: int, title: String, color: Color, time: float, from_right: boo
 	tween.parallel().tween_property(picture, "modulate:a", 0.0, 0.14)
 	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.14)
 	tween.tween_callback(band.queue_free)
+
+
+func _slanted_artwork(code: int, band_height: float) -> TextureRect:
+	var picture := TextureRect.new()
+	picture.texture = _artwork(code)
+	_follow(picture, code, true)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var slant := ShaderMaterial.new()
+	slant.shader = SLANT
+	picture.material = slant
+	var height := band_height * 0.94
+	picture.size = Vector2(height * 1.05, height)
+	return picture
+
+
+# A card whose artwork breaks its frame is shown whole and bursts out of the band as well.
+func _overframe_card(code: int, band_height: float) -> TextureRect:
+	var picture := _picture(code)
+	var height := minf(band_height * OVERFRAME_BURST, safe.size.y)
+	picture.size = Vector2(height * Places.CARD.x / Places.CARD.y, height)
+	return picture
 
 
 ## The card being activated, large at its owner's side with its chain number.

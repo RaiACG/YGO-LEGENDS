@@ -5,6 +5,8 @@ extends Node
 const PACE := 0.5
 const ACTIONS := ["special", "summon", "activate", "attack", "set", "battle-phase", "end-turn"]
 const PASS_CHANCE := 0.3
+## The simulator draws without a graphics chip: less detail leaves time for the rules engine.
+const DETAIL := 0.3
 
 var _main: Node
 var _wait := PACE
@@ -15,6 +17,7 @@ func _init(main: Node) -> void:
 
 
 func _ready() -> void:
+	print("DUEL starts at %d frames a second" % Engine.get_frames_per_second())
 	_main.start("blue-eyes", "dark-magician")
 
 

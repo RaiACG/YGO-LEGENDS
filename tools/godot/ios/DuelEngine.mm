@@ -7,6 +7,7 @@
 #import <WebKit/WebKit.h>
 
 #include <arpa/inet.h>
+#include <signal.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -58,6 +59,7 @@ static const CGFloat kHiddenSize = 16;
 }
 
 - (void)load {
+    NSLog(@"DUEL page starts");
     [_page loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:kPage]]];
 }
 
@@ -65,6 +67,14 @@ static const CGFloat kHiddenSize = 16;
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)webView {
     NSLog(@"DUEL page ended");
     [self load];
+}
+
+- (void)webView:(WKWebView *)webView didFailProvisionalNavigation:(WKNavigation *)navigation withError:(NSError *)error {
+    NSLog(@"DUEL page failed: %@", error);
+}
+
+- (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation {
+    NSLog(@"DUEL page opened");
 }
 
 // --- the page's files ---

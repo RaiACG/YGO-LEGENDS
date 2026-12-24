@@ -1,12 +1,13 @@
 class_name CardArt
 extends Node
 ## Card pictures: the high-definition scans, downloaded once and kept in user://cards. Until one arrives a card shows
-## the placeholder. `changed` tells the cards on screen that a picture is ready.
+## the placeholder. Over-Frame cards (artwork that breaks out of its frame) come with the app. `changed` tells the cards on screen that a picture is ready.
 
 signal changed(code: int)
 
 const SOURCE := "https://images.ygoprodeck.com/images/cards/%d.jpg"
 const FOLDER := "user://cards"
+const OVERFRAME := "res://art/overframe/%d.jpg"
 const BOARD_WIDTH := 512
 const BOARD_HEIGHT := 746
 const DOWNLOADS := 6
@@ -41,6 +42,11 @@ func is_ready(code: int) -> bool:
 	return code == 0 or (_textures.has(code) and _textures[code] != blank)
 
 
+## Whether the card's artwork breaks out of its frame.
+func is_overframe(code: int) -> bool:
+	return ResourceLoader.exists(OVERFRAME % code)
+
+
 ## Downloads a duel's cards ahead of their first appearance.
 func preload_cards(codes: Array) -> void:
 	for code: int in codes:
@@ -55,7 +61,9 @@ func _next() -> void:
 
 func _load(code: int) -> void:
 	var path := "%s/%d.jpg" % [FOLDER, code]
-	if not FileAccess.file_exists(path):
+	if is_overframe(code):
+		path = OVERFRAME % code
+	elif not FileAccess.file_exists(path):
 		var request := HTTPRequest.new()
 		request.use_threads = true
 		add_child(request)
@@ -67,7 +75,7 @@ func _load(code: int) -> void:
 				file.store_buffer(answer[3])
 				file.close()
 		request.queue_free()
-	if FileAccess.file_exists(path):
+	if is_overframe(code) or FileAccess.file_exists(path):
 		_tasks.append(WorkerThreadPool.add_task(_decode.bind(code, path)))
 	else:
 		# Asked for again the next time the card appears.
@@ -77,7 +85,8 @@ func _load(code: int) -> void:
 
 # On a worker thread: decoding a scan would drop frames.
 func _decode(code: int, path: String) -> void:
-	var image := Image.load_from_file(path)
+	var bundled := path.begins_with("res://")
+	var image: Image = load(path).get_image() if bundled else Image.load_from_file(path)
 	if image:
 		image.resize(BOARD_WIDTH, BOARD_HEIGHT, Image.INTERPOLATE_LANCZOS)
 		image.generate_mipmaps()

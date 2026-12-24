@@ -33,6 +33,8 @@ var _choosing := false
 
 
 func _ready() -> void:
+	if AUTOPLAY in OS.get_cmdline_user_args():
+		get_viewport().scaling_3d_scale = Autoplay.DETAIL
 	if OS.has_feature("mobile"):
 		get_window().content_scale_factor = maxf(DisplayServer.screen_get_scale(), 1.0)
 	_hud.art = _art
