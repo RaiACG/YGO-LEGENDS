@@ -1,6 +1,11 @@
 name: Build iOS IPA
 on:
   workflow_dispatch:
+    inputs:
+      older_mac:
+        description: Use an Intel Mac when no newer one is free (no iPhone Duo full screen, no simulator check)
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: [.github/workflows/ios-ipa.yml]
@@ -34,7 +39,9 @@ jobs:
   # One job for both: Macs with this Xcode are scarce, and GitHub drops a job that finds none within 15 minutes.
   ipa:
     needs: web
-    runs-on: xcode-27
+    runs-on: ${{ inputs.older_mac && 'macos-26-intel' || 'xcode-27' }}
+    env:
+      ALLOW_OLDER_SDK: ${{ inputs.older_mac && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "tools/ios\nandroid/res/drawable" }
@@ -46,12 +53,14 @@ jobs:
           zip -qr YGO-Legends.ipa Payload
       - uses: actions/upload-artifact@v4
         with: { name: YGO-Legends-ipa, path: YGO-Legends.ipa }
-      - run: tools/ios/build_app.sh iphonesimulator web Legends.app -D PROBE
-      - run: tools/ios/run_simulator.sh Legends.app screens
+      - if: ${{ !inputs.older_mac }}
+        run: tools/ios/build_app.sh iphonesimulator web Legends.app -D PROBE
+      - if: ${{ !inputs.older_mac }}
+        run: tools/ios/run_simulator.sh Legends.app screens
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && !inputs.older_mac }}
         with: { name: simulator-screens, path: screens }
       - name: Publish for download
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "ios-${{ github.run_number }}" YGO-Legends.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "iOS test build ${{ github.run_number }}" --prerelease
+        run: gh release create "ios-${{ github.run_number }}" YGO-Legends.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "iOS test build ${{ github.run_number }}${{ inputs.older_mac && ' (no iPhone Duo full screen)' || '' }}" --prerelease

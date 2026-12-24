@@ -1,7 +1,8 @@
 #!/bin/bash
 # Builds the iOS app (unsigned) around a finished web build. macOS with Xcode only.
 #   tools/ios/build_app.sh iphoneos|iphonesimulator WEB_BUILD OUTPUT.app [swiftc flags]
-# iPhone Duo gives an app its whole inner display only when it was built with the iOS 27.1 SDK or later.
+# iPhone Duo gives an app its whole inner display only when it was built with the iOS 27.1 SDK or later;
+# ALLOW_OLDER_SDK=1 builds without that.
 set -euo pipefail
 sdk=$1 web=$2 app=$3
 shift 3
@@ -10,7 +11,7 @@ root=$here/../..
 minimum_sdk=27.1
 
 sdk_version=$(xcrun --sdk "$sdk" --show-sdk-version)
-if [ "$(printf '%s\n' "$minimum_sdk" "$sdk_version" | sort -V | head -1)" != "$minimum_sdk" ]; then
+if [ -z "${ALLOW_OLDER_SDK:-}" ] && [ "$(printf '%s\n' "$minimum_sdk" "$sdk_version" | sort -V | head -1)" != "$minimum_sdk" ]; then
   echo "This Xcode has the iOS $sdk_version SDK; iPhone Duo's full screen needs $minimum_sdk or later." >&2
   exit 1
 fi
