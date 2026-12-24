@@ -92,6 +92,15 @@
   contain: strict;
   border-radius: inherit;
 }
+/* The Omega look's pages: one layer over the whole display, behind #app (mountLayer in vector-backgrounds.js). */
+body > .game-vector-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
 /* The exported background video covers the stage like a cover image (object-fit: cover); max-width and max-height are reset so
    no inherited size limit shrinks it. */
 .game-vector-background .background-video {
@@ -123,14 +132,16 @@
 }
 /* An active field spell's art fills the backdrop in every background mode. The clip keeps running over it, blended
    so its bright parts glow on the art and its dark parts leave the art untouched. */
-.duel.has-field > .game-vector-background:before {
+.duel.has-field > .game-vector-background:before,
+.game-vector-background.has-field:before {
   content: "";
   position: absolute;
   inset: 0;
   background: var(--active-field-art) center/cover no-repeat;
 }
 /* With a field spell active the stage becomes transparent and the video is blended (screen) over the field art. */
-.duel.has-field > .game-vector-background > .bg-stage {
+.duel.has-field > .game-vector-background > .bg-stage,
+.game-vector-background.has-field > .bg-stage {
   background: none;
   mix-blend-mode: screen;
 }

@@ -118,10 +118,12 @@ def bundle():
 
     combined = sources()
     scripts = {}
-    # Upstream's root scripts (constant.lua, utility.lua, proc_*.lua ...) and every official card, by path order.
+    # Upstream's root scripts (constant.lua, utility.lua, proc_*.lua ...) and every official card, with those of sets
+    # not released yet, by path order.
     for relative, source in combined.items():
         if relative.endswith(".lua") and (
-            relative.count("/") == 0 or relative.startswith("official/")
+            relative.count("/") == 0
+            or relative.startswith(("official/", "pre-release/"))
         ):
             scripts[relative.rsplit("/", 1)[-1]] = _text(source)
     # Randomized cards (random_cards.py): every one runs on this shared block library.

@@ -395,9 +395,10 @@ def sync():
     engine_data = json.loads((PUBLIC / "engine-data.json").read_text(encoding="utf8"))
     for card in custom_cards.CARDS:
         engine_data[str(card["id"])] = card["data"]
-    # Custom tokens (data/custom-tokens.json, Moth Token 2026-11-23) have engine data but no script and are not pool cards.
-    for token in custom_cards.TOKENS:
-        engine_data[str(token["id"])] = token["data"]
+    # The official cards outside the pool, as all_cards.write listed them.
+    added = json.loads((PUBLIC / "all-cards.json").read_text(encoding="utf8"))
+    for card in added["cards"] + added["tokens"]:
+        engine_data[str(card["id"])] = card["data"]
     # Cards always treated as an archetype's card (data/card-archetype-rules.json): the engine reads the setcodes that
     # campaign_expansion.install gave the card (Dark Sage is a "Dark Magician" card, 2026-11-19).
     for cid in json.loads(

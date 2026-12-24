@@ -11582,6 +11582,7 @@ function renderDuel() {
     if (duel.dataset.fieldArt !== String(field.code)) {
       duel.style.setProperty("--active-field-art", art);
       duel.dataset.fieldArt = String(field.code);
+      document.dispatchEvent(new Event("duel-background-change"));
     }
   } else {
     const duel = document.querySelector(".duel");
@@ -11589,7 +11590,10 @@ function renderDuel() {
       duel.classList.remove("has-field");
     if (duel.style.getPropertyValue("--active-field-art"))
       duel.style.removeProperty("--active-field-art");
-    if (duel.dataset.fieldArt) delete duel.dataset.fieldArt;
+    if (duel.dataset.fieldArt) {
+      delete duel.dataset.fieldArt;
+      document.dispatchEvent(new Event("duel-background-change"));
+    }
   }
 
   lesson?.coach.sync();

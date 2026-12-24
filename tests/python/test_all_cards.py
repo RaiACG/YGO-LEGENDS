@@ -31,19 +31,23 @@ ROWS = [
     (106, OCG_TCG, 0, LINK, "Arrow Monster"),
     (107, OCG_TCG, 0, PENDULUM, "Swinging Monster"),
 ]
+NEW_SET = "prerelease-test.cdb"
+NEW_SET_ROWS = [
+    (103, OCG_TCG, 0, XYZ, "Overlay Monster"),
+    (201, OCG_TCG, 0, FIELD, "Sea"),
+    (202, OCG_TCG, 0, EFFECT, "Announced Monster"),
+]
 
 
-@pytest.fixture
-def written(tmp_path, monkeypatch):
-    """all-cards.json made from ROWS, read back."""
-    database, target = tmp_path / "cards.cdb", tmp_path / "all-cards.json"
+def _database(path, rows):
+    """A card database holding `rows`."""
     strings = ",".join(f"str{i}" for i in range(1, 17))
-    db = sqlite3.connect(database)
+    db = sqlite3.connect(path)
     db.execute(
         "CREATE TABLE datas (id,ot,alias,setcode,type,atk,def,level,race,attribute,category)"
     )
     db.execute(f"CREATE TABLE texts (id INTEGER PRIMARY KEY,name,desc,{strings})")
-    for code, ot, alias, card_type, name in ROWS:
+    for code, ot, alias, card_type, name in rows:
         db.execute(
             "INSERT INTO datas VALUES (?,?,?,0,?,1000,?,?,1,1,0)",
             (code, ot, alias, card_type, DEFENSE, LEVEL_AND_SCALES),
@@ -51,7 +55,16 @@ def written(tmp_path, monkeypatch):
         db.execute("INSERT INTO texts (id,name,desc) VALUES (?,?,'')", (code, name))
     db.commit()
     db.close()
-    monkeypatch.setattr(all_cards, "DATABASE", database)
+
+
+@pytest.fixture
+def written(tmp_path, monkeypatch):
+    """all-cards.json made from ROWS, read back."""
+    target = tmp_path / "all-cards.json"
+    _database(tmp_path / "cards.cdb", ROWS)
+    _database(tmp_path / NEW_SET, NEW_SET_ROWS)
+    monkeypatch.setattr(all_cards.card_databases, "TARGET", tmp_path)
+    monkeypatch.setattr(all_cards.card_databases, "new_sets", lambda: [NEW_SET])
     monkeypatch.setattr(all_cards, "TARGET", target)
     all_cards.write(
         [dict(id=POOL_CARD, name="Pool Card")],
@@ -67,6 +80,7 @@ def test_keeps_new_official_cards_only(written):
         "Overlay Monster",
         "Arrow Monster",
         "Swinging Monster",
+        "Announced Monster",
     }
     assert [token["name"] for token in written["tokens"]] == ["New Token"]
 

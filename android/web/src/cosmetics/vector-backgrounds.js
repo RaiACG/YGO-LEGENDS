@@ -198,6 +198,26 @@ const placeDuelVideo = () => {
   if (video?.classList.contains("duel-video"))
     centreOnBoard(video, stage, host?.querySelector(".mat"));
 };
+// Puts the layer behind its host. In the Omega look a page's layer sits beside #app instead, over the whole display:
+// inside the page it would end at the safe area, and a hit's shake would move and resize it.
+function mountLayer() {
+  const wholeDisplay =
+    document.documentElement.dataset.duelTheme === "omega" &&
+    host.parentElement?.id === "app";
+  // An active field spell's art (.duel.has-field) shows in this layer.
+  root.classList.toggle(
+    "has-field",
+    wholeDisplay && host.classList.contains("has-field"),
+  );
+  root.style.setProperty(
+    "--active-field-art",
+    wholeDisplay
+      ? getComputedStyle(host).getPropertyValue("--active-field-art")
+      : null,
+  );
+  const parent = wholeDisplay ? document.body : host;
+  if (root.parentElement !== parent) parent.prepend(root);
+}
 // Shows scene `kind` behind `target`. The same scene only moves the layer when the host changed; a null kind clears it.
 export function setVectorBackground(target, kind, simple = false) {
   if (kind === scene && simple === simpleMode && root && target) {
@@ -205,8 +225,8 @@ export function setVectorBackground(target, kind, simple = false) {
       host?.classList.remove("game-vector-host");
       host = target;
       host.classList.add("game-vector-host");
-      host.prepend(root);
     }
+    mountLayer();
     return;
   }
   clearBackground();
@@ -222,7 +242,7 @@ export function setVectorBackground(target, kind, simple = false) {
   stage.className = "bg-stage ready";
   stage.dataset.scene = kind;
   root.append(stage);
-  host.prepend(root);
+  mountLayer();
   // A mod's own duel picture ("picture:<url>", opponent-backgrounds.js duelBackgroundOf): a still picture, no video.
   if (kind.startsWith("picture:")) {
     stage.dataset.scene = "picture";

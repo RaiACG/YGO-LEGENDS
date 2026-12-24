@@ -43,6 +43,9 @@ const ALL_MONSTER_ZONES = 7;
 const OPENING_HAND = 5;
 // sumSelection's search stops after this many nodes.
 const MAX_SUM_NODES = 200000;
+// TYPE_NORMAL in constant.lua: a monster without an effect.
+const TYPE_NORMAL = 0x10;
+const EMPTY_SCRIPT = "local s=GetID() function s.initial_effect() end";
 const EFFECT_TEXT = {
   "19086954:2": "Change the equipped monster's battle position",
   "84814897:2":
@@ -222,6 +225,12 @@ export class DuelEngine {
     this.finished = null;
     this.last = null;
   }
+  // The core wants a script from every card of a set not released yet (a code of nine digits), also from a monster
+  // without an effect, which has none.
+  emptyScript(name) {
+    const code = name.match(/c(\d+)\.lua$/)?.[1];
+    return this.data[code]?.type & TYPE_NORMAL ? EMPTY_SCRIPT : null;
+  }
   // Fetches the data, patches chain.lua for the bundled core (see below) and joins the shared core.
   async init(resources) {
     const [data, scripts] = resources || (await loadDuelResources());
@@ -317,7 +326,8 @@ export class DuelEngine {
         drawCountPerTurn: 1,
       },
       cardReader: (code) => this.data[code] || null,
-      scriptReader: (name) => this.scripts[name.split("/").pop()] || null,
+      scriptReader: (name) =>
+        this.scripts[name.split("/").pop()] || this.emptyScript(name),
       errorHandler: (type, text) => {
         // Dec 23b: the cards that won (win-source.js), read when MSG_WIN comes; not a script error.
         const won = parseWinSource(text);

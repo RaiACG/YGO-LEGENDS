@@ -42406,12 +42406,6 @@ small) {
   background: linear-gradient(rgba(13, 23, 48, 0.9019607843), rgba(11, 111, 143, 0.6));
 }
 
-/* The backdrop fills the whole display, also beside a camera; buttons and cards stay inside the safe area. */
-:root[data-duel-theme=omega] #app > .game-vector-host > .game-vector-background {
-  position: fixed;
-  border-radius: 0;
-}
-
 /* The page around the menu already keeps clear of a camera at the side: its corner buttons must not do so twice. */
 :root[data-duel-theme=omega] #app > .title {
   --safe-left: 0px;
@@ -42423,5 +42417,48 @@ small) {
   :root[data-duel-theme=omega] .title > .game-logo {
     max-width: calc(100% - 216px);
     height: auto;
+  }
+}
+/* A duel uses the whole display: the panels' colour runs on to its edges, their text and buttons stay inside the safe
+   area (body's padding), clear of the home bar and a camera. */
+:root.duel-on-screen[data-duel-theme=omega] :is(#app, #app > .duel) {
+  overflow: visible;
+}
+
+@media (orientation: landscape) {
+  /* The relic column takes its room only with something in it. */
+  :root[data-duel-theme=omega] .duel:not(:has(> .portrait-relics :is(button, img, .tag-duel-banner))) {
+    grid-template-columns: 22% minmax(0, 1fr);
+  }
+  :root[data-duel-theme=omega] .duel:not(:has(> .portrait-relics :is(button, img, .tag-duel-banner))) > .portrait-relics {
+    display: none;
+  }
+  :root[data-duel-theme=omega] #app > .duel > .inspection {
+    margin: calc(-1 * var(--screen-top)) 0 calc(-1 * var(--screen-bottom)) calc(-1 * var(--screen-left));
+    padding: calc(8px + var(--screen-top)) 8px calc(8px + var(--screen-bottom)) calc(8px + var(--screen-left));
+  }
+  :root[data-duel-theme=omega] #app > .duel .lpbar {
+    margin: calc(-1 * var(--screen-top)) calc(-1 * var(--screen-right)) 0 0;
+  }
+  :root[data-duel-theme=omega] #app > .duel .lpbar .life {
+    padding-top: calc(4px + var(--screen-top));
+  }
+  :root[data-duel-theme=omega] #app > .duel .lpbar .life.enemy {
+    padding-right: calc(10px + var(--screen-right));
+  }
+}
+@media (orientation: portrait) {
+  :root[data-duel-theme=omega] #app > .duel > .inspection {
+    margin: calc(-1 * var(--screen-top)) calc(-1 * var(--screen-right)) -18px calc(-1 * var(--screen-left));
+    padding: calc(8px + var(--screen-top)) calc(8px + var(--screen-right)) 8px calc(8px + var(--screen-left));
+  }
+  :root[data-duel-theme=omega] #app > .duel .lpbar {
+    margin-inline: calc(-1 * var(--screen-left)) calc(-1 * var(--screen-right));
+  }
+  :root[data-duel-theme=omega] #app > .duel .lpbar .life {
+    padding-left: calc(10px + var(--screen-left));
+  }
+  :root[data-duel-theme=omega] #app > .duel .lpbar .life.enemy {
+    padding: 4px calc(10px + var(--screen-right)) 4px 10px;
   }
 }

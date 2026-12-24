@@ -1,9 +1,9 @@
 """Every other official card for the Deck editor and Free Duels: android/web/public/all-cards.json.
 
-The campaign's pool stays data/era-cards.json. This adds the rest of BabelCDB's official OCG/TCG cards that the duel
-rules can play, so they can be built into decks and tested without appearing in packs. A duel with Synchro, Xyz,
-Pendulum or Link cards uses newer rules (android/web/src/engine/modern-rules.js). Their pictures are not shipped (the iOS app downloads
-them when first shown).
+The campaign's pool stays data/era-cards.json. This adds the rest of BabelCDB's official OCG and TCG cards, with the
+sets announced so far, so they can be built into decks and tested without appearing in packs. A duel with Synchro, Xyz,
+Pendulum or Link cards uses newer rules (android/web/src/engine/modern-rules.js). Their pictures are not shipped (the
+iOS app downloads them when first shown).
 
 Used by tools/build_android.py after tools/card_databases.py.
 """
@@ -12,8 +12,9 @@ import json
 import sqlite3
 from pathlib import Path
 
+import card_databases
+
 ROOT = Path(__file__).resolve().parents[1]
-DATABASE = ROOT / "runtime/expansions/cards.cdb"
 TARGET = ROOT / "android/web/public/all-cards.json"
 OCG_AND_TCG = 3
 TOKEN = 0x4000
@@ -146,29 +147,38 @@ def _card(row):
     )
 
 
-def write(pool, known_tokens):
-    """Writes the cards that are neither in `pool` (content cards) nor in `known_tokens`; returns how many."""
-    ids = {c["id"] for c in pool} | {c["id"] for c in known_tokens}
-    names = {c["name"] for c in pool}
+def _rows(database):
+    """The OCG and TCG cards of one database, by name."""
     strings = ",".join(f"t.str{i}" for i in range(1, 17))
-    cards, tokens = [], []
-    with sqlite3.connect(DATABASE) as db:
-        rows = db.execute(
+    with sqlite3.connect(database) as db:
+        return db.execute(
             "SELECT d.id,d.alias,setcode,type,atk,def,level,race,attribute,t.name,t.desc,"
             f"{strings} FROM datas d JOIN texts t USING(id) LEFT JOIN texts base ON base.id = d.alias "
             # An alias with the same name is an alternate artwork; another name is a card of its own (Magellanica
             # is treated as Umi).
             "WHERE ot & ? AND (d.alias = 0 OR t.name <> base.name) ORDER BY t.name",
             (OCG_AND_TCG,),
-        )
-        for row in rows:
+        ).fetchall()
+
+
+def write(pool, known_tokens):
+    """Writes the cards that are neither in `pool` (content cards) nor in `known_tokens`; returns how many."""
+    ids = {c["id"] for c in pool} | {c["id"] for c in known_tokens}
+    names = {c["name"] for c in pool}
+    cards, tokens = [], []
+    # cards.cdb first: a new set can repeat a card that has its final passcode there.
+    for name in ("cards.cdb", *card_databases.new_sets()):
+        for row in _rows(card_databases.TARGET / name):
             card = _card(row)
             if card["id"] in ids:
                 continue
+            ids.add(card["id"])
             if card["data"]["type"] & TOKEN:
                 tokens.append(card)
             elif card["name"] not in names:
+                names.add(card["name"])
                 cards.append(card)
+    cards.sort(key=lambda card: card["name"])
     TARGET.write_text(
         json.dumps(dict(cards=cards, tokens=tokens), ensure_ascii=False),
         encoding="utf8",

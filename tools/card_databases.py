@@ -2,17 +2,17 @@
 
 Where the databases come from:
 - third_party/BabelCDB: ProjectIgnis/BabelCDB, untouched, pinned to one upstream commit (a git submodule;
-  `git submodule status` shows which). It is the April 2025 EDOPro release the CardScripts submodule's first copy
-  came from. After cloning the game, run `git submodule update --init --depth 1` once (this tool does it when the
+  `git submodule status` shows which). It should be as new as the CardScripts submodule, so that every card
+  has its script. After cloning the game, run `git submodule update --init --depth 1` once (this tool does it when the
   databases are missing): only the pinned commit, about 6 MB, where the full history is about 180 MB.
 - data/custom-cards.json: this game's own cards. The ones in CUSTOM_ROWS also get a row in cards.cdb, so the tools
   that read cards.cdb know them.
 
 What is generated (never edit it by hand; it is not in git):
-- runtime/expansions/*.cdb: the upstream databases listed in DATABASES, with the custom rows added to cards.cdb.
+- runtime/expansions/*.cdb: the upstream databases listed in DATABASES and the new sets (new_sets()), with the custom rows added to cards.cdb.
   The game's tools read runtime/expansions/cards.cdb (tools/build_android.py, build_content.py, cache_tokens.py,
-  archetype_names.py, export_mod_maker_data.py, sleeve_sort_table.py). Nothing reads the other databases at the
-  moment; they are written so the folder stays the EDOPro release it always was.
+  archetype_names.py, export_mod_maker_data.py, sleeve_sort_table.py). tools/all_cards.py also reads the new sets. Nothing reads the
+  other databases at the moment; they are written so the folder stays the EDOPro release it always was.
 
 To move to a newer EDOPro version: `git -C third_party/BabelCDB fetch --depth 1 origin <commit>`, check it out, run
 this tool and the tools above, and look at what changed in the generated data (data/archetypes.json and the rest).
@@ -36,7 +36,6 @@ DATABASES = (
     "cards-skills.cdb",
     "cards-skills-unofficial.cdb",
     "cards-unofficial.cdb",
-    "cards-unofficial-new.cdb",
     "goat-entries.cdb",
 )
 # Custom cards that get a row in cards.cdb: Gate Guardian-F (v0.1.91), whose card picture and archetype the tools
@@ -62,6 +61,17 @@ def ensure_upstream():
             cwd=ROOT,
             check=True,
         )
+
+
+def new_sets():
+    """Names of the databases of sets too new for cards.cdb: just released, or announced (Rush Duel ones left out)."""
+    ensure_upstream()
+    return sorted(
+        path.name
+        for pattern in ("release-*.cdb", "prerelease-*.cdb")
+        for path in UPSTREAM.glob(pattern)
+        if "rush" not in path.name
+    )
 
 
 def custom_rows():
@@ -124,10 +134,10 @@ def _database(name):
 
 def write():
     """Writes runtime/expansions, leaving unchanged files alone. Returns how many files were written."""
-    ensure_upstream()
+    names = (*DATABASES, *new_sets())
     TARGET.mkdir(parents=True, exist_ok=True)
     written = 0
-    for name in DATABASES:
+    for name in names:
         content = _database(name)
         path = TARGET / name
         if not path.is_file() or path.read_bytes() != content:
@@ -137,4 +147,6 @@ def write():
 
 
 if __name__ == "__main__":
-    print(f"runtime/expansions: {write()} of {len(DATABASES)} databases written")
+    print(
+        f"runtime/expansions: {write()} of {len(DATABASES) + len(new_sets())} databases written"
+    )
