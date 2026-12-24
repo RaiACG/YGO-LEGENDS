@@ -170,7 +170,10 @@ def sync():
                         strings=[],
                     )
                 )
+    import all_cards
     import custom_cards
+
+    all_cards.write(game.CARDS, token_cards)
 
     # A custom token with its own Type keeps it in the card window (the relics' Clone Token is a Machine, user Dec 12).
     token_cards += [

@@ -63,6 +63,7 @@ __pycache__/
 /android/web/public/textures/
 /android/web/public/campaign-files.json
 /android/web/public/content.json
+/android/web/public/all-cards.json
 /android/web/public/build.json
 /android/web/src/generated/system-strings.js
 # Compiled from android/web/styles (tools/build_styles.mjs)

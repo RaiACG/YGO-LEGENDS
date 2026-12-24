@@ -71,6 +71,8 @@ export async function preloadCards(
       ? await caches.open("ygo-card-art-v1").catch(() => null)
       : null;
   if (cache) navigator.storage?.persist?.().catch(() => {});
+  // Cards added outside the pool (all-cards.js) load their pictures when first shown.
+  cards = cards.filter((c) => !c.onDemand);
   const ids = [...new Set(cards.map((c) => Number(c.id)))];
   let loaded = ids.filter((id) => cardImages.has(id)).length,
     processed = loaded,

@@ -1,0 +1,162 @@
+"""Every other official card for the Deck editor and Free Duels: android/web/public/all-cards.json.
+
+The campaign's pool stays data/era-cards.json. This adds the rest of BabelCDB's official OCG/TCG cards that the duel
+rules can play, so they can be built into decks and tested without appearing in packs. Synchro, Xyz, Pendulum and
+Link cards are left out: they need newer duel rules and zones. Their pictures are not shipped (the iOS app downloads
+them when first shown).
+
+Used by tools/build_android.py after tools/card_databases.py.
+"""
+
+import json
+import sqlite3
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATABASE = ROOT / "runtime/expansions/cards.cdb"
+TARGET = ROOT / "android/web/public/all-cards.json"
+OCG_AND_TCG = 3
+TOKEN = 0x4000
+# Synchro, Xyz, Pendulum, Link.
+UNSUPPORTED = 0x2000 | 0x800000 | 0x1000000 | 0x4000000
+ATTRIBUTES = {
+    1: "EARTH",
+    2: "WATER",
+    4: "FIRE",
+    8: "WIND",
+    16: "LIGHT",
+    32: "DARK",
+    64: "DIVINE",
+}
+# In bit order, from 0x1.
+RACES = (
+    "Warrior",
+    "Spellcaster",
+    "Fairy",
+    "Fiend",
+    "Zombie",
+    "Machine",
+    "Aqua",
+    "Pyro",
+    "Rock",
+    "Winged Beast",
+    "Plant",
+    "Insect",
+    "Thunder",
+    "Dragon",
+    "Beast",
+    "Beast-Warrior",
+    "Dinosaur",
+    "Fish",
+    "Sea Serpent",
+    "Reptile",
+    "Psychic",
+    "Divine-Beast",
+    "Creator God",
+    "Wyrm",
+    "Cyberse",
+    "Illusion",
+)
+# Spell and Trap "race" shown by the card window, first match wins.
+BACKROW_KINDS = (
+    (0x10000, "Quick-Play"),
+    (0x20000, "Continuous"),
+    (0x40000, "Equip"),
+    (0x80000, "Field"),
+    (0x80, "Ritual"),
+    (0x100000, "Counter"),
+)
+MONSTER_KINDS = (
+    (0x40, "Fusion Monster"),
+    (0x80, "Ritual Monster"),
+    (0x20, "Effect Monster"),
+)
+
+
+def _labels(card_type, race):
+    """(type, race) texts in the form era-cards.json uses."""
+    if card_type & 0x6:
+        kind = "Spell Card" if card_type & 0x2 else "Trap Card"
+        return kind, next(
+            (name for bit, name in BACKROW_KINDS if card_type & bit), "Normal"
+        )
+    kind = next(
+        (name for bit, name in MONSTER_KINDS if card_type & bit), "Normal Monster"
+    )
+    return kind, next((name for i, name in enumerate(RACES) if race >> i & 1), "")
+
+
+def _card(row):
+    """One content card from a datas+texts row."""
+    (
+        code,
+        setcode,
+        card_type,
+        atk,
+        defense,
+        level,
+        race,
+        attribute,
+        name,
+        desc,
+        *strings,
+    ) = row
+    kind, race_name = _labels(card_type, race)
+    setcodes = [setcode >> shift & 0xFFFF for shift in (0, 16, 32, 48)]
+    data = dict(
+        code=code,
+        alias=0,
+        setcodes=[s for s in setcodes if s],
+        type=card_type,
+        level=level & 0xFF,
+        attribute=attribute,
+        race=str(race),
+        attack=atk,
+        defense=defense,
+        lscale=0,
+        rscale=0,
+        link_marker=0,
+    )
+    return dict(
+        id=code,
+        name=name,
+        desc=desc,
+        type="Token" if card_type & TOKEN else kind,
+        race=race_name,
+        attribute=ATTRIBUTES.get(attribute, ""),
+        level=level & 0xFF,
+        atk=atk,
+        defense=defense,
+        date="",
+        sets=[],
+        data=data,
+        strings=strings,
+        onDemand=True,
+    )
+
+
+def write(pool, known_tokens):
+    """Writes the cards that are neither in `pool` (content cards) nor in `known_tokens`; returns how many."""
+    ids = {c["id"] for c in pool} | {c["id"] for c in known_tokens}
+    names = {c["name"] for c in pool}
+    strings = ",".join(f"str{i}" for i in range(1, 17))
+    cards, tokens = [], []
+    with sqlite3.connect(DATABASE) as db:
+        rows = db.execute(
+            f"SELECT id,setcode,type,atk,def,level,race,attribute,name,desc,{strings} FROM datas JOIN texts USING(id) "
+            "WHERE ot & ? AND alias = 0 AND type & ? = 0 ORDER BY name",
+            (OCG_AND_TCG, UNSUPPORTED),
+        )
+        for row in rows:
+            card = _card(row)
+            if card["id"] in ids:
+                continue
+            if card["data"]["type"] & TOKEN:
+                tokens.append(card)
+            elif card["name"] not in names:
+                cards.append(card)
+    TARGET.write_text(
+        json.dumps(dict(cards=cards, tokens=tokens), ensure_ascii=False),
+        encoding="utf8",
+    )
+    return len(cards)

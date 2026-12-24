@@ -82,13 +82,23 @@ def _deck(value):
     }
 
 
+def _register(rows):
+    """Makes cards outside the campaign pool (all-cards.js) known by id, without adding them to any pool."""
+    import campaign as g
+
+    for row in rows or []:
+        g.BY_ID.setdefault(int(row["id"]), row)
+
+
 def duel_setup(value):
-    """value: relics (two lists of keys, [player, CPU]), characters, decks ({main, extra}), seed and first (0: the
+    """value: relics (two lists of keys, [player, CPU]), characters, decks ({main, extra}), seed, extraCards (rows of
+    deck cards outside the pool) and first (0: the
     player starts, 1: the CPU starts). Returns the passives script and both opening-hand sizes.
     """
     # `allowed` lets the caller narrow the offer; by default every relic from relics() is allowed.
     allowed = set(value.get("allowed") or relics())
     picked = [_relics(value["relics"][side], allowed) for side in (0, 1)]
+    _register(value.get("extraCards"))
     decks = [_deck(value["decks"][side]) for side in (0, 1)]
     seed = int(value["seed"])
     first = 1 if value.get("first") == 1 else 0

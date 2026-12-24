@@ -207,6 +207,7 @@ def duel_card_ids(web, engine_data, scripts):
     seeds = set()
     for path in [
         web / "public" / "content.json",
+        web / "public" / "all-cards.json",
         web / "public" / "campaign-files.json",
         *client_code(web),
         *(ROOT / "assets/data/decks").glob("*.ydk"),

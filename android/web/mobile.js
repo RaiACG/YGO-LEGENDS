@@ -885,6 +885,7 @@ import {
 import { yataSurrender } from "./src/ai/yata-lock.js";
 
 import { cardImages, preloadCards } from "./src/core/card-assets.js";
+import { addAllCards, addedCardsIn } from "./src/cards/all-cards.js";
 import {
   setupLocalizedCards,
   resetLocalizedCards,
@@ -9373,6 +9374,7 @@ async function startSandbox(setup) {
       relics: setup.relics,
       characters: [seat(player), seat(opponent)],
       decks: setup.decks,
+      extraCards: addedCardsIn(content, setup.decks),
       seed,
       first,
       allowed: setup.allowed || content.sandboxRelics || null,
@@ -18993,6 +18995,7 @@ async function boot() {
       ),
     ]);
     content = meta;
+    await addAllCards(content);
     attachContent(content, displayCardText);
     juice.setDefeatVoices(content.loseVoices);
     for (const cardInfo of [...content.cards, ...(content.tokenCards || [])])

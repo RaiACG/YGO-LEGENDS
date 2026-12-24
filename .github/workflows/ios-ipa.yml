@@ -44,24 +44,49 @@ jobs:
           import WebKit
           import UniformTypeIdentifiers
 
-          // Serves the bundled web build as app://game/...
+          // Serves the bundled web build as app://game/...; card pictures it lacks are downloaded once and kept.
           final class Files: NSObject, WKURLSchemeHandler {
               let root = Bundle.main.bundleURL.appendingPathComponent("web")
+              let saved = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+              var waiting = Set<ObjectIdentifier>()
+
               func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
                   let url = task.request.url!
                   let path = url.path.isEmpty || url.path == "/" ? "index.html" : String(url.path.dropFirst())
                   let file = root.appendingPathComponent(path)
-                  let data = try? Data(contentsOf: file, options: .mappedIfSafe)
+                  if let data = try? Data(contentsOf: file, options: .mappedIfSafe) {
+                      reply(task, file, data)
+                  } else if path.hasPrefix("assets/cards/") {
+                      download(task, file)
+                  } else {
+                      reply(task, file, nil)
+                  }
+              }
+              func download(_ task: WKURLSchemeTask, _ file: URL) {
+                  let copy = saved.appendingPathComponent("card-" + file.lastPathComponent)
+                  if let data = try? Data(contentsOf: copy) { return reply(task, file, data) }
+                  let id = ObjectIdentifier(task)
+                  waiting.insert(id)
+                  let source = URL(string: "https://images.ygoprodeck.com/images/cards/" + file.lastPathComponent)!
+                  URLSession.shared.dataTask(with: source) { data, response, _ in
+                      let image = (response as? HTTPURLResponse)?.statusCode == 200 ? data : nil
+                      try? image?.write(to: copy, options: .atomic)
+                      DispatchQueue.main.async {
+                          if self.waiting.remove(id) != nil { self.reply(task, file, image) }
+                      }
+                  }.resume()
+              }
+              func reply(_ task: WKURLSchemeTask, _ file: URL, _ data: Data?) {
                   var type = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
                   if ["js", "mjs"].contains(file.pathExtension) { type = "text/javascript" }
                   if file.pathExtension == "wasm" { type = "application/wasm" }
-                  let response = HTTPURLResponse(url: url, statusCode: data == nil ? 404 : 200, httpVersion: "HTTP/1.1",
+                  let response = HTTPURLResponse(url: task.request.url!, statusCode: data == nil ? 404 : 200, httpVersion: "HTTP/1.1",
                       headerFields: ["Content-Type": type, "Content-Length": "\(data?.count ?? 0)", "Access-Control-Allow-Origin": "*"])!
                   task.didReceive(response)
                   task.didReceive(data ?? Data())
                   task.didFinish()
               }
-              func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+              func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) { waiting.remove(ObjectIdentifier(task)) }
           }
 
           struct Game: UIViewRepresentable {
