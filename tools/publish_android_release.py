@@ -49,7 +49,10 @@ subprocess.run(
 # The web release folder must hold byte-identical copies of the checked patch note sheets.
 for sheet in (root / "android/web/public/patch-notes").rglob("*.html"):
     shipped = (
-        root / "releases" / ("web-" + version) / sheet.relative_to(root / "android/web")
+        root
+        / "releases"
+        / ("web-" + version)
+        / sheet.relative_to(root / "android/web/public")
     )
     assert (
         shipped.exists() and shipped.read_bytes() == sheet.read_bytes()
@@ -188,4 +191,8 @@ import china_mirrors
 china_mirrors.check(version)
 # The relic site (Relics and Cards pages, user Dec 23) follows the live game: rebuilt and deployed once the webapp serves
 # this version. It does nothing while Pages still serves the old one; the hourly "YGO Relic Site Update" task catches up.
-subprocess.run([sys.executable, "-B", str(root / "tools/update_relic_site.py")], cwd=root, check=False)
+subprocess.run(
+    [sys.executable, "-B", str(root / "tools/update_relic_site.py")],
+    cwd=root,
+    check=False,
+)
