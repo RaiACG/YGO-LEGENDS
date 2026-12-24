@@ -1,0 +1,22 @@
+// A card's front or back: the picture with rounded corners, a moving sheen and the glow of a card that can be used.
+shader_type spatial;
+render_mode unshaded, cull_back;
+
+uniform sampler2D picture : source_color, filter_linear_mipmap_anisotropic;
+uniform float corner = 0.035;
+uniform float aspect = 1.46;
+uniform float sheen = 0.0;
+uniform float dim = 0.0;
+uniform float flash = 0.0;
+
+void fragment() {
+	vec2 p = UV * vec2(1.0, aspect);
+	vec2 edge = max(vec2(corner) - min(p, vec2(1.0, aspect) - p), vec2(0.0));
+	if (length(edge) > corner) discard;
+	vec3 color = texture(picture, UV).rgb;
+	float band = smoothstep(0.16, 0.0, abs(fract((UV.x + UV.y * 0.6) * 0.5 - TIME * 0.16) - 0.5));
+	color += sheen * band * vec3(0.35, 0.45, 0.6);
+	color = mix(color, vec3(1.0), flash);
+	// Unshaded: a scan must stay readable, whatever light the arena throws on it.
+	ALBEDO = color * mix(0.96, 2.0, flash) * (1.0 - dim);
+}

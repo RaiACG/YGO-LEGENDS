@@ -1,0 +1,95 @@
+class_name CardArt
+extends Node
+## Card pictures: the high-definition scans, downloaded once and kept in user://cards. Until one arrives a card shows
+## the placeholder. `changed` tells the cards on screen that a picture is ready.
+
+signal changed(code: int)
+
+const SOURCE := "https://images.ygoprodeck.com/images/cards/%d.jpg"
+const FOLDER := "user://cards"
+const BOARD_WIDTH := 512
+const BOARD_HEIGHT := 746
+const DOWNLOADS := 6
+
+var back: Texture2D = preload("res://art/card-back.jpg")
+var blank: Texture2D
+var _textures := {}
+var _queue: Array[int] = []
+var _busy := 0
+
+
+func _ready() -> void:
+	DirAccess.make_dir_recursive_absolute(FOLDER)
+	var image := Image.create(8, 8, false, Image.FORMAT_RGB8)
+	image.fill(Color(0.16, 0.18, 0.24))
+	blank = ImageTexture.create_from_image(image)
+
+
+## The picture for a card code, 0 for a card the player cannot see.
+func texture(code: int) -> Texture2D:
+	if code == 0:
+		return back
+	if not _textures.has(code):
+		_textures[code] = blank
+		_queue.append(code)
+		_next()
+	return _textures[code]
+
+
+func is_ready(code: int) -> bool:
+	return code == 0 or (_textures.has(code) and _textures[code] != blank)
+
+
+## Downloads a duel's cards ahead of their first appearance.
+func preload_cards(codes: Array) -> void:
+	for code: int in codes:
+		texture(code)
+
+
+func _next() -> void:
+	while _busy < DOWNLOADS and not _queue.is_empty():
+		_busy += 1
+		_load(_queue.pop_front())
+
+
+func _load(code: int) -> void:
+	var path := "%s/%d.jpg" % [FOLDER, code]
+	if not FileAccess.file_exists(path):
+		var request := HTTPRequest.new()
+		request.use_threads = true
+		add_child(request)
+		var started := request.request(SOURCE % code) == OK
+		if started:
+			var answer: Array = await request.request_completed
+			if answer[1] == 200:
+				var file := FileAccess.open(path, FileAccess.WRITE)
+				file.store_buffer(answer[3])
+				file.close()
+		request.queue_free()
+	if FileAccess.file_exists(path):
+		WorkerThreadPool.add_task(_decode.bind(code, path))
+	else:
+		# Asked for again the next time the card appears.
+		_textures.erase(code)
+		_done()
+
+
+# On a worker thread: decoding a scan would drop frames.
+func _decode(code: int, path: String) -> void:
+	var image := Image.load_from_file(path)
+	if image:
+		image.resize(BOARD_WIDTH, BOARD_HEIGHT, Image.INTERPOLATE_LANCZOS)
+		image.generate_mipmaps()
+	_show.call_deferred(code, image)
+
+
+func _show(code: int, image: Image) -> void:
+	if image:
+		_textures[code] = ImageTexture.create_from_image(image)
+		changed.emit(code)
+	_done()
+
+
+func _done() -> void:
+	_busy -= 1
+	_next()

@@ -1,0 +1,341 @@
+extends Node3D
+## The duel screen: connects the rules engine (link.gd) to the table (board.gd) and the panels (hud.gd), and turns taps
+## into answers. Messages are listed in android/web/src/duel-link/duel-host.js.
+
+const USABLE := Color(0.25, 0.75, 1.0, 1.0)
+const CHOOSABLE := Color(1.0, 0.78, 0.3, 1.0)
+const PICKED := Color(0.35, 1.0, 0.6, 1.0)
+const ACES := {"blue-eyes": 89631139, "dark-magician": 46986414}
+const TAP_SLOP := 14.0
+const PHASE_ACTIONS := ["battle-phase", "main-2", "end-turn"]
+const PHONE_POINTS := 3.0
+
+var _link := DuelLink.new()
+var _art := CardArt.new()
+var _arena := Arena.new()
+var _effects := Effects.new()
+var _sounds := Sounds.new()
+var _camera := DuelCamera.new()
+var _board := Board.new()
+var _hud := Hud.new()
+var _queue: Array[Dictionary] = []
+var _playing := false
+var _ask := {}
+var _picks: Array[int] = []
+var _decks: Array = []
+var _last := ["", ""]
+var _press := Vector2.INF
+
+
+func _ready() -> void:
+	if OS.has_feature("mobile"):
+		get_window().content_scale_factor = maxf(DisplayServer.screen_get_scale(), 1.0)
+	_hud.art = _art
+	_board.art = _art
+	_board.effects = _effects
+	_board.arena = _arena
+	_board.sounds = _sounds
+	_board.hud = _hud
+	_board.camera = _camera
+	for node: Node in [_link, _art, _arena, _effects, _sounds, _camera, _hud, _board]:
+		add_child(node)
+	_camera.make_current()
+	_link.received.connect(_on_message)
+	_hud.answered.connect(_answer)
+	_hud.command.connect(func(option: int) -> void: _answer([option]))
+	_hud.wants_card.connect(func(code: int) -> void: _link.send({"t": "card", "code": code}))
+	_hud.started.connect(_start)
+	get_window().size_changed.connect(_layout)
+	_layout()
+	_hud.waiting("LOADING")
+	for ace: int in ACES.values():
+		_art.texture(ace)
+
+
+func _layout() -> void:
+	var view := get_viewport().get_visible_rect().size
+	var safe := Rect2(Vector2.ZERO, view)
+	if OS.has_feature("mobile"):
+		var scale_factor := get_window().content_scale_factor
+		var free := DisplayServer.get_display_safe_area()
+		safe = safe.intersection(Rect2(Vector2(free.position) / scale_factor, Vector2(free.size) / scale_factor))
+	for argument in OS.get_cmdline_user_args():
+		# --safe=left,top,right,bottom: tries out a display's margins on a computer.
+		if argument.begins_with("--safe="):
+			var margins := argument.trim_prefix("--safe=").split_floats(",")
+			safe = Rect2(margins[0], margins[1], view.x - margins[0] - margins[2], view.y - margins[1] - margins[3])
+	safe = safe.grow(-8)
+	_hud.layout(safe)
+	_camera.safe = safe
+	_camera.hand_height = _hud.hand_room()
+	_camera.far_hand_height = _hud.hand_room() * 0.52
+	_camera.fit(_hud.field_area(), view)
+	for player in 2:
+		_board.layout_hand(player, 0.1)
+
+
+# --- messages ---
+
+
+func _on_message(message: Dictionary) -> void:
+	match message.t:
+		"card":
+			_hud.learn(message)
+		"ready":
+			_decks = message.decks
+			for deck: Dictionary in _decks:
+				deck.ace = ACES[deck.id]
+			_hud.choose_deck("CHOOSE YOUR DECK", Hud.BLUE, _decks)
+		"error":
+			push_error(message.text)
+		_:
+			_queue.append(message)
+			_play_queue()
+
+
+func _play_queue() -> void:
+	if _playing:
+		return
+	_playing = true
+	while not _queue.is_empty():
+		var message: Dictionary = _queue.pop_front()
+		match message.t:
+			"step":
+				await _board.play(message)
+			"ask":
+				_hud.end_activation()
+				_show_ask(message)
+			"over":
+				_hud.end_activation()
+				await get_tree().create_timer(0.6).timeout
+				_show_result(int(message.winner))
+	_playing = false
+
+
+func _start(player: String, cpu: String) -> void:
+	_last = [player, cpu]
+	_sounds.play("turn")
+	_hud.start_duel()
+	_board.state = {}
+	_link.send({"t": "start", "player": player, "cpu": cpu, "seed": randi()})
+
+
+func _show_result(winner: int) -> void:
+	var title: String = {0: "VICTORY", 1: "DEFEAT"}.get(winner, "DRAW")
+	_sounds.play("ace" if winner == 0 else "life")
+	_hud.choose_deck(title, Hud.GOLD if winner == 0 else Hud.RED, _decks)
+
+
+# --- questions ---
+
+
+func _show_ask(ask: Dictionary) -> void:
+	_ask = ask
+	_picks.clear()
+	_board.clear_marks()
+	_hud.offer_phases([])
+	var options: Array = ask.options
+	match ask.kind:
+		"command":
+			var phases := []
+			for i in options.size():
+				if options[i].action in PHASE_ACTIONS:
+					phases.append([i, options[i].action])
+				else:
+					_board.mark(options[i].at, USABLE)
+			_hud.offer_phases(phases)
+		"zone":
+			for option: Dictionary in options:
+				_board.light_zone(option.at)
+			_hud.ask_on_table(ask.title, [], true)
+		"position":
+			_hud.ask_position(ask)
+		"cards", "chain":
+			if options.all(func(option: Dictionary) -> bool: return _on_table(option.at)):
+				for option: Dictionary in options:
+					_board.mark(option.at, CHOOSABLE)
+				_ask_on_table()
+			else:
+				_hud.ask_cards(ask)
+		_:
+			_hud.ask_buttons(ask)
+
+
+func _on_table(at: Dictionary) -> bool:
+	return Places.on_field(int(at.l)) or (int(at.l) == Places.HAND and int(at.p) == 0)
+
+
+func _ask_on_table() -> void:
+	var buttons := []
+	if _ask.max > 1:
+		buttons.append(["OK %d" % _picks.size(), _confirm, Hud.GOLD])
+	if _ask.cancel:
+		buttons.append(["Pass" if _ask.kind == "chain" else "Cancel", _answer.bind(null), Hud.BLUE])
+	var in_hand := func(option: Dictionary) -> bool: return int(option.at.l) == Places.HAND
+	_hud.ask_on_table(_ask.title, buttons, not _ask.options.any(in_hand))
+
+
+func _confirm() -> void:
+	if _picks.size() >= _ask.min:
+		_answer(_picks.duplicate())
+
+
+func _answer(picks: Variant) -> void:
+	if _ask.is_empty():
+		return
+	_sounds.play("tap")
+	var id: float = _ask.id
+	_ask = {}
+	_board.clear_marks()
+	_hud.clear_tools()
+	_hud.close_question()
+	_hud.hide_card()
+	_hud.offer_phases([])
+	_lift(-1)
+	_link.send({"t": "answer", "id": id, "picks": picks})
+
+
+# --- taps ---
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if event.pressed:
+		_press = event.position
+	elif _press.distance_to(event.position) < TAP_SLOP:
+		_tap(event.position)
+
+
+## The place under a point: a hand card first, then the field.
+func _place_at(point: Vector2) -> Dictionary:
+	var hand := _board.hands()[0]
+	for i in range(hand.size() - 1, -1, -1):
+		if Geometry2D.is_point_in_polygon(point, _camera.outline(hand[i].global_transform, Places.CARD)):
+			return {"p": 0, "l": Places.HAND, "s": i}
+	for player in 2:
+		for location: int in [Places.MONSTERS, Places.SPELLS, Places.GRAVE, Places.BANISHED, Places.EXTRA, Places.DECK]:
+			var count := {Places.MONSTERS: 7, Places.SPELLS: 8}.get(location, 1) as int
+			for sequence in count:
+				var place := Transform3D(Basis(Vector3.RIGHT, -PI / 2), Places.spot(player, location, sequence))
+				if Geometry2D.is_point_in_polygon(point, _camera.outline(place, Board.ZONE_SIZE)):
+					# A shared Extra Monster Zone belongs to whoever has a card there.
+					if location == Places.MONSTERS and sequence > 4 and player == 0 and not _board.card_at(0, location, sequence):
+						if _board.card_at(1, location, 11 - sequence):
+							return {"p": 1, "l": location, "s": 11 - sequence}
+					return {"p": player, "l": location, "s": sequence}
+	return {}
+
+
+func _options_at(place: Dictionary) -> Array:
+	var found := []
+	if _ask.is_empty() or place.is_empty():
+		return found
+	for i in _ask.options.size():
+		var option: Dictionary = _ask.options[i]
+		if option.has("at") and Places.key_of(option.at) == Places.key_of(place):
+			found.append(i)
+	return found
+
+
+func _tap(point: Vector2) -> void:
+	if _hud.covers(point):
+		return
+	_hud.clear_tools()
+	var place := _place_at(point)
+	if place.is_empty():
+		_lift(-1)
+		_hud.hide_card()
+		return
+	_lift(int(place.s) if int(place.l) == Places.HAND else -1)
+	var options := _options_at(place)
+	match _ask.get("kind", ""):
+		"zone":
+			if options:
+				_answer([options[0]])
+				return
+		"cards", "chain":
+			if options:
+				_pick(options, place)
+		"command":
+			if options:
+				_sounds.play("tap")
+				var actions := options.map(func(i: int) -> Array: return [i, _ask.options[i].action])
+				_hud.show_actions(actions, _top_of(place))
+	var card := _board.card_at(int(place.p), int(place.l), int(place.s))
+	if card and not _ask.is_empty() or card and card.code:
+		_hud.show_card(card.code)
+	elif int(place.l) & (Places.GRAVE | Places.BANISHED):
+		_browse(place)
+
+
+func _pick(options: Array, place: Dictionary) -> void:
+	if _ask.max == 1:
+		# A card with several usable effects needs a second question.
+		if options.size() == 1:
+			_answer([options[0]])
+		else:
+			var first := options
+			var labels := first.map(func(i: int) -> Dictionary: return {"label": _ask.options[i].label})
+			_hud.ask_buttons({"title": "Which effect?", "options": labels})
+			_hud.answered.disconnect(_answer)
+			var chosen: Variant = await _hud.answered
+			_hud.answered.connect(_answer)
+			_answer([first[chosen[0]]])
+		return
+	var option: int = options[0]
+	if option in _picks:
+		_picks.erase(option)
+	elif _picks.size() < _ask.max:
+		_picks.append(option)
+	_board.mark(place, PICKED if option in _picks else CHOOSABLE)
+	_ask_on_table()
+
+
+func _browse(place: Dictionary) -> void:
+	var side: Dictionary = _board.state.sides[int(place.p)]
+	var codes: Array = side.grave if int(place.l) == Places.GRAVE else side.banished
+	if codes and _ask.get("kind", "") in ["", "command"]:
+		_hud.show_card(int(codes.back()))
+
+
+func _top_of(place: Dictionary) -> Vector2:
+	var card := _board.card_at(int(place.p), int(place.l), int(place.s))
+	if not card:
+		return _camera.unproject_position(Places.spot(int(place.p), int(place.l), int(place.s)))
+	var top := Vector2(card_center(card).x, INF)
+	for corner in _camera.outline(card.global_transform, Places.CARD):
+		top.y = minf(top.y, corner.y)
+	if int(place.l) == Places.HAND:
+		top.y -= _camera.hand_height * 0.22
+	return top
+
+
+func card_center(card: Card3D) -> Vector2:
+	return _camera.unproject_position(card.global_position)
+
+
+func _lift(index: int) -> void:
+	if _camera.lifted != index:
+		_camera.lifted = index
+		_board.layout_hand(0, 0.12)
+
+
+# --- numbers under the monsters ---
+
+
+func _process(_delta: float) -> void:
+	var stats := {}
+	if not _board.state.is_empty():
+		for player in 2:
+			var row: Array = _board.state.sides[player].monsters
+			for sequence in row.size():
+				var card := _board.card_at(player, Places.MONSTERS, sequence)
+				if card and row[sequence] and row[sequence].code:
+					stats[Places.key(player, Places.MONSTERS, sequence)] = _stat_line(row[sequence], card)
+	_hud.show_stats(stats)
+
+
+func _stat_line(info: Dictionary, card: Card3D) -> Dictionary:
+	var text := "%d / %d" % [info.atk, info.def]
+	return {"text": text, "at": _camera.unproject_position(card.global_position + Vector3(0, 0, 0.92))}
