@@ -26,6 +26,11 @@ const BIG_WIDTHS := {"card": 150.0, "relic": 150.0, "pack": 130.0, "person": 168
 const WIDE_SCALE := 1.35
 ## A search shows this many items; typing narrows it down.
 const SEARCH_LIMIT := 60
+const MORE_BUTTON := Vector2(190, 32)
+## A section counts as in sight once this much of it shows.
+const SECTION_PEEK := 70.0
+const SHARED_GAP := 28.0 # between two sections in one row
+const SCROLL_TIME := 0.35
 const POP_CELLS := 20
 const POP_STEP := 0.022
 
@@ -35,6 +40,9 @@ var _area: Rect2
 var _color: Color
 var _scroll: ScrollContainer
 var _content: Control
+var _more: CutButton
+# Where each titled section starts in the list: [title, top].
+var _marks: Array = []
 var _search := ""
 var _animated := true
 
@@ -175,7 +183,7 @@ func _press(what: Dictionary) -> void:
 func _build_hero(body: Rect2) -> Rect2:
 	var tall := _area.size.y > _area.size.x
 	var place := Rect2(body.position, body.size * (Vector2(1, HERO_SHARE) if tall else Vector2(HERO_SHARE, 1)))
-	var picture := RunCell.make_picture(_screen.hero, _color)
+	var picture := RunCell.make_picture(_screen.hero, _color, _hud)
 	picture.position = place.position
 	picture.size = place.size
 	# A wide band would cut the head off.
@@ -211,6 +219,35 @@ func _build_scroll(place: Rect2) -> void:
 	_scroll.position = place.position
 	_scroll.size = place.size
 	add_child(_scroll)
+	_more = CutButton.new("", Hud.GOLD)
+	_more.size = MORE_BUTTON
+	_more.position = Vector2(place.get_center().x - MORE_BUTTON.x / 2, place.end.y - MORE_BUTTON.y)
+	_more.font_size = 15
+	_more.pressed.connect(_show_more)
+	add_child(_more)
+	_scroll.get_v_scroll_bar().value_changed.connect(func(_value: float) -> void: _point_below())
+
+
+# The next section out of sight, or null.
+func _next_mark() -> Variant:
+	var end := _scroll.scroll_vertical + _scroll.size.y - SECTION_PEEK
+	var hidden := _marks.filter(func(mark: Array) -> bool: return mark[1] > end)
+	return hidden[0] if hidden else null
+
+
+# Names what waits below the end of the screen, so that nobody misses it.
+func _point_below() -> void:
+	var next: Variant = _next_mark()
+	_more.visible = _content.custom_minimum_size.y > _scroll.scroll_vertical + _scroll.size.y + SECTION_PEEK
+	_more.text = "▼  " + (str(next[0]).get_slice("  ·  ", 0).to_upper() if next else "MORE")
+	_more.queue_redraw()
+
+
+func _show_more() -> void:
+	var next: Variant = _next_mark()
+	var target: float = next[1] if next else _scroll.scroll_vertical + _scroll.size.y * 0.8
+	create_tween().tween_property(_scroll, "scroll_vertical", int(target), SCROLL_TIME) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 # --- the list ---
@@ -224,24 +261,50 @@ func _fill() -> void:
 	_scroll.add_child(_content)
 	var sections: Array = _deck_sections() if _screen.page == "deck" else _screen.sections
 	var top := 0.0
+	var row_top := 0.0
 	var shown := 0
-	for section: Dictionary in sections:
-		if section.get("title"):
-			var heading := _line(_content, section.title, 17, Rect2(2, top, _scroll.size.x - 4, HEADING_HEIGHT), _color.lightened(0.6))
-			heading.add_theme_font_override("font", _hud.headline)
-			top += HEADING_HEIGHT + 4
-		for line: Array in section.get("lines", []):
-			_line(_content, line[0], 15, Rect2(4, top, _scroll.size.x * 0.75, LINE_HEIGHT), Color(1, 1, 1, 0.8))
-			var value := _line(_content, line[1], 15, Rect2(4, top, minf(_scroll.size.x, 420.0) - 8, LINE_HEIGHT), Hud.GOLD)
-			value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			top += LINE_HEIGHT
-		top = _add_cells(section, top, shown) + GAP
+	_marks.clear()
+	for i in sections.size():
+		var section: Dictionary = sections[i]
+		var place := Rect2(0, top, _scroll.size.x, 0)
+		var second: bool = _shares_row(sections, i)
+		if second or _shares_row(sections, i + 1):
+			place.size.x = (_scroll.size.x - SHARED_GAP) / 2
+		if second:
+			place.position = Vector2(place.size.x + SHARED_GAP, row_top)
+		row_top = place.position.y
+		top = maxf(top, _add_section(section, place, shown))
 		shown += section.get("items", []).size()
 	_content.custom_minimum_size = Vector2(_scroll.size.x, top)
+	_point_below()
+
+
+# On a wide display a section marked `beside` stands next to the one before it.
+func _shares_row(sections: Array, index: int) -> bool:
+	return index > 0 and index < sections.size() and not _is_narrow() and sections[index].get("beside", false)
+
+
+# Lists a section in `place`, whose height is open; returns where the next section starts.
+func _add_section(section: Dictionary, place: Rect2, before: int) -> float:
+	var left := place.position.x
+	var top := place.position.y
+	if section.get("title"):
+		_marks.append([section.title, top])
+		var heading := _line(_content, section.title, 17, Rect2(left + 2, top, place.size.x - 4, HEADING_HEIGHT), _color.lightened(0.6))
+		heading.add_theme_font_override("font", _hud.headline)
+		top += HEADING_HEIGHT + 4
+	for line: Array in section.get("lines", []):
+		_line(_content, line[0], 15, Rect2(left + 4, top, place.size.x * 0.75, LINE_HEIGHT), Color(1, 1, 1, 0.8))
+		var value := _line(_content, line[1], 15, Rect2(left + 4, top, minf(place.size.x, 420.0) - 8, LINE_HEIGHT), Hud.GOLD)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		top += LINE_HEIGHT
+	return _add_cells(section, Rect2(left, top, place.size.x, 0), before) + GAP
 
 
 # Puts the section's items in rows, in the middle when they do not fill one; returns where the next section starts.
-func _add_cells(section: Dictionary, top: float, before: int) -> float:
+func _add_cells(section: Dictionary, place: Rect2, before: int) -> float:
+	var top := place.position.y
+	var wide := place.size.x
 	var items: Array = section.get("items", [])
 	if _search:
 		items = items.filter(func(item: Dictionary) -> bool: return _search in str(item.get("name", "")).to_lower())
@@ -250,12 +313,12 @@ func _add_cells(section: Dictionary, top: float, before: int) -> float:
 	if items.is_empty():
 		return top
 	var wish: float = (BIG_WIDTHS if section.get("big") else WIDTHS)[items[0].kind] * (1.0 if _is_narrow() else WIDE_SCALE)
-	var columns := maxi(int((_scroll.size.x + GAP) / (wish + GAP)), 2)
-	var fitting := (_scroll.size.x + GAP) / columns - GAP
+	var columns := maxi(int((wide + GAP) / (wish + GAP)), 2)
+	var fitting := (wide + GAP) / columns - GAP
 	# A few large cells grow into the free width, but never taller than the list.
 	if section.get("big") and items.size() < columns:
 		columns = items.size()
-		fitting = minf((_scroll.size.x + GAP) / columns - GAP, wish * 1.5)
+		fitting = minf((wide + GAP) / columns - GAP, wish * 1.5)
 	var tallest := func(width: float) -> float:
 		return items.map(func(item: Dictionary) -> float: return RunCell.height_of(item, width)).max()
 	while section.get("big") and items.size() <= columns and tallest.call(fitting) > _scroll.size.y and fitting > wish * 0.7:
@@ -264,9 +327,9 @@ func _add_cells(section: Dictionary, top: float, before: int) -> float:
 	for i in items.size():
 		var row := floori(i / float(columns))
 		var in_row := mini(columns, items.size() - row * columns) if section.get("big") else columns
-		var left := (_scroll.size.x - in_row * (fitting + GAP) + GAP) / 2
+		var left := (wide - in_row * (fitting + GAP) + GAP) / 2
 		var cell := RunCell.new(_hud, items[i], fitting, _color)
-		cell.position = Vector2(left + (i % columns) * (fitting + GAP), top + row * row_height)
+		cell.position = Vector2(place.position.x + left + (i % columns) * (fitting + GAP), top + row * row_height)
 		cell.tapped.connect(_on_cell.bind(items[i]))
 		cell.held.connect(_open_sheet.bind(items[i]))
 		_content.add_child(cell)

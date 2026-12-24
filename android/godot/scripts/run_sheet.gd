@@ -80,7 +80,7 @@ func _panel_size(area: Rect2, tall: bool, picture: Vector2, buttons: int) -> Vec
 
 
 func _add_picture(picture_size: Vector2, tall: bool, color: Color) -> void:
-	var picture := _hud.card_picture(int(_item.id)) if _item.kind == "card" else RunCell.make_picture(_item, color)
+	var picture := _hud.card_picture(int(_item.id)) if _item.kind == "card" else RunCell.make_picture(_item, color, _hud)
 	picture.size = picture_size
 	picture.position = Vector2((_panel.size.x - picture_size.x) / 2 if tall else GAP * 1.5, GAP * 1.5)
 	_panel.add_child(picture)

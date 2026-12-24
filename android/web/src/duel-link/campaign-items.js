@@ -1,19 +1,18 @@
 // What the roguelike's screens (campaign-screens.js) are made of: cards, relics, packs, people and buttons as plain JSON
 // for Godot. `send` on an item or button is [action, value], which Godot sends back when it is tapped.
 
-const PICTURE_FILE = /\.(png|svg|jpe?g|webp|gif)$/i;
+import { RELIC_CARDS } from "./relic-cards.js";
 
 export const cardItem = (id, more = {}) => ({ kind: "card", id, ...more });
 
 export function relicItem(content, key, more = {}) {
   const [name, , text] = content.artifacts[key] || [key, 0, ""];
-  const art = String(content.artifactInfo[key]?.art ?? "");
   return {
     kind: "relic",
     id: key,
     name,
     text,
-    picture: `relics/${PICTURE_FILE.test(art) ? art : `${art}.jpg`}`,
+    art: RELIC_CARDS[key],
     ...more,
   };
 }

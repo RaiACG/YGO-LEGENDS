@@ -1131,14 +1131,15 @@ def reward_pack(index: int):
     packs, they get any non-shop booster, fixed per opponent so it never changes between loads.
     """
     pack = CHARACTERS[index]["pack"]
-    if pack in PACK_BY_ID:
-        return pack
+    booster = PACK_BY_ID.get(pack, {})
+    if booster and (is_real(booster) or booster.get("reward_pack")):
+        return real_pack(pack)
     from content import PACKS
 
     pool = sorted(
         booster["id"]
         for booster in PACKS
-        if not booster.get("shop_chance") and not booster.get("draft_only")
+        if not booster.get("shop_chance") and is_real(booster)
     )
     return random.Random(f"reward-pack-{index}").choice(pool)
 
@@ -1150,10 +1151,9 @@ def reward_for(index: int, rng: Rng | None = None):
     rng = rng or random.Random(index)
     keys = reward_keys()
     key = rng.choices(keys, weights=reward_weights(keys), k=1)[0]
-    pack = reward_pack(index)
-    if PACK_BY_ID[pack].get("draft_only"):
-        pack = PACK_BY_ID[pack].get("reward_pack", "EN-MFC")
-    return dict(key=key, label=LABELS.get(key, key + " monsters"), pack=pack)
+    return dict(
+        key=key, label=LABELS.get(key, key + " monsters"), pack=reward_pack(index)
+    )
 
 
 # Effect pools are curated from card text, not printed rarity or loose keywords.
@@ -2634,11 +2634,7 @@ def _tied_pack(deck, rng: Rng | None = None):
 
     frequency = Counter(deck)
     total = max(1, sum(frequency.values()))
-    eligible = [
-        pack
-        for pack in PACKS
-        if not pack.get("draft_only") and not pack.get("shop_chance")
-    ]
+    eligible = [pack for pack in PACKS if is_real(pack) and not pack.get("shop_chance")]
     # Reward both deck coverage and concentration. Broad all-card packs remain
     # possible without always winning merely because they contain more cards.
     weights = []
@@ -2711,9 +2707,25 @@ EXODIA_PIECES = frozenset(
 )
 
 
+# Packs made up for this game or taken from a video game. Duelists still open theirs (DRAFT-) for a starting deck, but shops
+# and routes offer real boosters only (user, 2026-12-24).
+CUSTOM_PACKS = ("DRAFT-", "CUSTOM-", "WC4-")
+
+
+def is_real(pack):
+    return not pack["id"].startswith(CUSTOM_PACKS)
+
+
 def pack_offered(pack, rng: Rng):
-    """Packs with a shop_chance, such as Stinkers, only join some shops' pools."""
-    return rng.random() < pack.get("shop_chance", 1)
+    """Real boosters and a mod's packs; those with a shop_chance only join some shops' pools."""
+    return is_real(pack) and rng.random() < pack.get("shop_chance", 1)
+
+
+def real_pack(pack_id: str):
+    """The booster offered in place of `pack_id`: itself, or the one tied to the duelist whose own pack it is."""
+    if not pack_id.startswith(CUSTOM_PACKS):
+        return pack_id
+    return PACK_BY_ID.get(pack_id, {}).get("reward_pack", "EN-LOB")
 
 
 def random_reward(rng: Rng, profile: Profile | None = None):

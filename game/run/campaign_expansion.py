@@ -237,6 +237,9 @@ def shop_relic_eligible(run: Run, key: str):
         return False
     if key in ar.CHOICE_RELICS and run.get("history_mode") == "tag":
         return False
+    # Its character packs are no longer sold (shop_rewards.CUSTOM_PACKS).
+    if key == "duelist_catalogue":
+        return False
     # X-Ray Glasses works on the solo shop's packs only (relics_dec24), and not for decks that buy no packs.
     if key == "x_ray_glasses" and (
         run.get("history_mode") == "tag" or not buys_cards(run)
@@ -2682,8 +2685,7 @@ def install(g) -> None:
         options = [
             p["id"]
             for p in PACKS
-            if (not p.get("draft_only") or ar.has(run, "duelist_catalogue"))
-            and p["id"] not in current
+            if p["id"] not in current
             and shop_rewards.pack_offered(p, rng)
             and unlocks.available("pack", p["id"], profile)
             and mod_shop.pack_for(relic_affinity.team(run), p)
@@ -3101,12 +3103,8 @@ def install(g) -> None:
 
         def usable(pid):
             # Old shops/routes can predate progression; an unlocked early pack is the fallback.
-            return (
-                "EN-LOB"
-                if PACK_BY_ID.get(pid, {}).get("draft_only")
-                or not unlocks.available("pack", pid, profile)
-                else pid
-            )
+            pid = shop_rewards.real_pack(pid)
+            return pid if unlocks.available("pack", pid, profile) else "EN-LOB"
 
         # Discord Dec 11 (MasterC0re): a Tag loop's first shop has no current opponent (TagCampaign.routes clears it), and the
         # old .get default ran reward_for(None) even with a saved shop_reward, so the second Reroll lock crashed.
@@ -3130,8 +3128,7 @@ def install(g) -> None:
         pack_pool = [
             p["id"]
             for p in PACKS
-            if (not p.get("draft_only") or ar.has(run, "duelist_catalogue"))
-            and p["id"] not in tied_ids
+            if p["id"] not in tied_ids
             and shop_rewards.pack_offered(p, rng)
             and unlocks.available("pack", p["id"], profile)
             and mod_shop.pack_for(relic_affinity.team(run), p)
@@ -3150,12 +3147,15 @@ def install(g) -> None:
         others = sure + weighted_packs(run, rest, min(len(rest), room - len(sure)), rng)
         pack_ids = tied_ids + others
         drawn = list(pack_ids)
-        personal = CHARACTERS[run.get("shop_pack_character", run["character"])]["pack"]
+        personal = shop_rewards.real_pack(
+            CHARACTERS[run.get("shop_pack_character", run["character"])]["pack"]
+        )
         # A Tag personal pack that is already a guaranteed pack keeps its random slot.
         if (
             (not general_stock or ar.has(run, "morphing_jar_2"))
             and len(pack_ids) > 2
             and personal in PACK_BY_ID
+            and personal not in pack_ids[:2]
             and not (len(tied_ids) > 1 and personal in tied_ids)
             and buys_cards(run)
         ):
@@ -3183,13 +3183,13 @@ def install(g) -> None:
             and not (general_stock and not ar.has(run, "morphing_jar_2"))
         ):
             other = (
-                CHARACTERS[team[1]].get("pack")
+                shop_rewards.real_pack(CHARACTERS[team[1]].get("pack", ""))
                 if 0 <= team[1] < len(CHARACTERS)
                 else None
             )
             same = (
                 0 <= team[0] < len(CHARACTERS)
-                and CHARACTERS[team[0]].get("pack") == other
+                and shop_rewards.real_pack(CHARACTERS[team[0]].get("pack", "")) == other
                 and pack_ids[2] == other
             )
             if other in PACK_BY_ID and (same or other not in pack_ids[:3]):

@@ -7,6 +7,8 @@ const PORTRAIT := preload("res://shaders/slant.gdshader")
 const NUMBERS := preload("res://art/SairaSemiCondensed-ExtraBold.woff2")
 const PORTRAIT_WIDTH := 74.0
 const INSET := 12.0
+const CORNER := 14.0
+const TITLE_SIZE := 12 # smaller for a name that would not fit
 
 var title := ""
 var mirrored := false
@@ -18,7 +20,7 @@ var _portrait: TextureRect
 
 
 func _init(name_text: String, color: Color, right: bool) -> void:
-	super(Color(color, 0.95), 14.0)
+	super(Color(color, 0.95), CORNER)
 	title = name_text
 	mirrored = right
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -51,6 +53,7 @@ func _place_portrait() -> void:
 	if _portrait:
 		_portrait.size = Vector2(PORTRAIT_WIDTH, size.y - 4)
 		_portrait.position = Vector2(size.x - PORTRAIT_WIDTH - 2 if mirrored else 2.0, 2)
+		frame(_portrait.material, _portrait.position, size, CORNER)
 	queue_redraw()
 
 
@@ -100,7 +103,8 @@ func _draw() -> void:
 	var align := HORIZONTAL_ALIGNMENT_RIGHT if mirrored else HORIZONTAL_ALIGNMENT_LEFT
 	var room := _text_room()
 	var left := room.position.x
-	draw_string(font, Vector2(left, 17), title, align, room.size.x, 12, Color(rim.lightened(0.5), 0.95))
+	var shrink := minf(1.0, room.size.x / font.get_string_size(title, align, -1, TITLE_SIZE).x) if title else 1.0
+	draw_string(font, Vector2(left, 17), title, align, room.size.x + 1, floori(TITLE_SIZE * shrink), Color(rim.lightened(0.5), 0.95))
 	draw_string(NUMBERS, Vector2(left, size.y - 16), str(roundi(_shown)), align, room.size.x, 29, Color.WHITE)
 	_bar(1.0, Color(1, 1, 1, 0.1))
 	_bar(_trail / _full, Color(1.0, 0.85, 0.4, 0.9))

@@ -136,7 +136,7 @@ func _layout() -> void:
 	_stand_key_art()
 	_camera.safe = safe
 	_camera.hand_height = _hud.hand_room()
-	_camera.far_hand_height = _hud.hand_room() * 0.52
+	_camera.far_hand_area = _hud.far_hand_area()
 	_camera.fit(_hud.field_area(), view)
 	for player in 2:
 		_board.layout_hand(player, 0.1)

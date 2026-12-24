@@ -47,6 +47,10 @@ PUBLIC = WEB / "public"
 BUILD = A / "build"
 DEP = ROOT / "dependencies/android"
 SLEEVE_HEIGHT = 307  # shipped card sleeve height (sync below)
+PACK_SIZE = (
+    600,
+    1200,
+)  # booster art at most: sharp on a phone with three pixels to the point (user, 2026-12-24)
 
 
 # A zip local file header is 30 bytes before the name; the alignment extra field (id 0xD935) adds 6 bytes of its own.
@@ -454,7 +458,7 @@ def sync():
         # Card sleeves only cover small face-down cards: shipped at half size, 307 px tall (user, 2026-11-20). The Rainbow
         # strip keeps its three-sleeve width. Sources in assets/img/sleeves stay full size for the generators.
         sleeve = relative.parts[0] == "sleeves"
-        # Booster art is drawn at most 330 px tall, so packs ship at 300x600; the meerkat ships on an exact 512x512 canvas (user, 2026-12-07).
+        # The meerkat ships on an exact 512x512 canvas (user, 2026-12-07).
         pack = relative.parts[0] == "packs"
         meerkat = relative.as_posix() == "Meerkat.png"
         if dest.exists() and dest.stat().st_mtime >= source.stat().st_mtime:
@@ -465,8 +469,8 @@ def sync():
                     meerkat
                     and current.size == (512, 512)
                     or pack
-                    and current.width <= 300
-                    and current.height <= 600
+                    and current.width <= PACK_SIZE[0]
+                    and current.height <= PACK_SIZE[1]
                 ):
                     continue
                 if (
@@ -502,7 +506,7 @@ def sync():
                             else (
                                 (512, 512)
                                 if variant_icon or meerkat
-                                else (300, 600) if pack else (1280, 900)
+                                else PACK_SIZE if pack else (1280, 900)
                             )
                         ),
                         Image.Resampling.LANCZOS,

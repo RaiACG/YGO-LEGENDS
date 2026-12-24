@@ -1,5 +1,7 @@
-// The decks the Godot duel screen offers: two of its own, by card name ([name, copies]), and the campaign duelists'
-// decks from content.json.
+// The decks the Godot duel screen offers: two of its own, by card name ([name, copies]), those with a plan of their own
+// (ai/pilots/) and the campaign duelists' decks from content.json.
+import { PLANNED_DECKS } from "../ai/pilots/planned-decks.js";
+
 const OWN_DECKS = {
   "blue-eyes": {
     title: "Blue-Eyes White Dragon",
@@ -120,5 +122,5 @@ export function listDecks(content, byName) {
       };
     });
   const own = Object.entries(OWN_DECKS).map((entry) => ownDeck(entry, byName));
-  return [...own, ...duelists];
+  return [...own, ...PLANNED_DECKS, ...duelists];
 }

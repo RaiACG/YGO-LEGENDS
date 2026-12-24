@@ -169,7 +169,7 @@ func _add_underglow() -> void:
 
 
 func _add_mat(player: int) -> void:
-	var size := Vector2(Places.HALF_WIDTH * 2 + 0.8, Places.HALF_DEPTH + 0.12)
+	var size := Vector2(Places.MAT.x * 2, Places.MAT.y)
 	var slab := _add_mesh(_table, _quad(size), MAT, Vector3(0, 0.003, size.y / 2 * (1 if player == 0 else -1)))
 	slab.rotation = Vector3(-PI / 2, 0 if player == 0 else PI, 0)
 	var look: ShaderMaterial = slab.material_override

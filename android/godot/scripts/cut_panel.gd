@@ -37,6 +37,14 @@ func _init(rim_color := Color(0.35, 0.75, 1.0, 0.75), corner := 10.0) -> void:
 	fill_end = fill_end
 
 
+## Cuts a picture that begins at `place` on a panel to the panel's shape. look: a material that includes
+## framed.gdshaderinc.
+static func frame(look: ShaderMaterial, place: Vector2, panel: Vector2, corner := 10.0) -> void:
+	look.set_shader_parameter("frame", panel)
+	look.set_shader_parameter("frame_place", place)
+	look.set_shader_parameter("frame_cut", corner)
+
+
 func _paint(part: String, color: Color) -> void:
 	_look.set_shader_parameter(part, color)
 

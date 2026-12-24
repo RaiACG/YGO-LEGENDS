@@ -3,11 +3,10 @@ import fs from "node:fs";
 import { beforeAll, describe, expect, test } from "vitest";
 import { DuelHost, PLAYER } from "../../android/web/src/duel-link/duel-host.js";
 import { MobileDuel } from "../../android/web/src/engine/duel.js";
+import { answerAll, random } from "./random-player.js";
 
 const HAND = 2;
 const FACE_UP = 5;
-const MAX_ANSWERS = 1500;
-const PATIENCE = 20; // refused answers in a row before the test always declines
 const LOAD_TIMEOUT = 60000;
 
 const json = (name) =>
@@ -20,12 +19,6 @@ const deck = (name) => {
   return { main: ids(main), extra: ids(rest.split("!side")[0]) };
 };
 const DECKS = [deck("amazoness-paladin-tier2"), deck("animal-march-tier-1")];
-// A small repeatable random number generator.
-const random = (seed) => () => {
-  seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
-  return seed / 2 ** 32;
-};
-
 let engine;
 beforeAll(async () => {
   const { cards, tokenCards } = json("content.json");
@@ -41,22 +34,7 @@ function play(seed) {
     next = random(seed);
   const host = new DuelHost(engine, (message) => sent.push(message));
   host.start(...DECKS, seed);
-  let refused = 0;
-  for (let i = 0; i < MAX_ANSWERS && sent.at(-1).t === "ask"; i++) {
-    const ask = sent.at(-1),
-      order = ask.options
-        .map((_, at) => ({ at, key: next() }))
-        .sort((a, b) => a.key - b.key)
-        .map(({ at }) => at);
-    const count = ask.min + Math.floor(next() * (ask.max - ask.min + 1));
-    const decline = ask.cancel && (next() < 0.5 || refused > PATIENCE);
-    host.receive({
-      t: "answer",
-      id: ask.id,
-      picks: decline ? null : order.slice(0, count),
-    });
-    refused = sent.at(-1) === ask ? refused + 1 : 0;
-  }
+  answerAll(host, sent, next);
   engine.destroy();
   return sent;
 }

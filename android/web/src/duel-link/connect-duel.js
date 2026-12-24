@@ -8,6 +8,7 @@
 //   {t:"card", code}               a card's text
 //   {t:"run", action, ...}         the roguelike (campaign-host.js)
 //   {t:"surrender"}                gives up the run's duel
+import { loadPlan } from "../ai/pilots/plans.js";
 import { MobileDuel } from "../engine/duel.js";
 import { pythonCore } from "../python/python-core.js";
 import { CampaignHost } from "./campaign-host.js";
@@ -117,21 +118,28 @@ export async function connectDuel(readJson, send, pyodide) {
       def: monster ? card.defense : null,
     });
   };
+  let departures = 0;
   const leave = () => {
+    departures++;
     if (campaign.dueling) campaign.pause();
     if (engine.h) engine.destroy();
     state = last = null;
     host.ask = null;
   };
-  const start = ({ player, cpu, seed }) => {
+  const report = (error) =>
+    send({ t: "error", text: String(error?.message || error) });
+  const start = async ({ player, cpu, seed }) => {
     leave();
-    const find = (id) => decks.find((deck) => deck.id === id);
-    host.start(find(player), find(cpu), seed);
+    const find = (id) => decks.find((deck) => deck.id === id),
+      starting = departures,
+      plan = await loadPlan(find(cpu).plan);
+    if (starting === departures)
+      host.start(find(player), find(cpu), seed, plan);
   };
   return (message) => {
     try {
       if (message.t === "hello") greet();
-      else if (message.t === "start") start(message);
+      else if (message.t === "start") start(message).catch(report);
       else if (message.t === "leave") leave();
       else if (message.t === "run") campaign.receive(message);
       else if (message.t === "surrender") campaign.surrender();
@@ -141,7 +149,7 @@ export async function connectDuel(readJson, send, pyodide) {
         host.receive(message);
       }
     } catch (error) {
-      send({ t: "error", text: String(error?.message || error) });
+      report(error);
     }
   };
 }

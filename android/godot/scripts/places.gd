@@ -25,6 +25,7 @@ const PILE_COLUMN := 3.05
 const BANISHED_ROW := 0.36
 const HALF_WIDTH := 6.05 # the field with its outer zones
 const HALF_DEPTH := 4.6
+const MAT := Vector2(HALF_WIDTH + 0.4, HALF_DEPTH + 0.12) # half the table, with its golden edge
 const LIFT := 0.02
 
 

@@ -480,21 +480,26 @@ function shopScreen({ content, run }) {
   return {
     title: "SHOP",
     stats: stats(run),
+    // Relics first: the cards alone fill the screen.
     sections: [
+      ...(run.challenge_level === -1
+        ? []
+        : [{ title: "Relics", items: of("artifact") }]),
       ...(fixed
         ? []
         : [
+            {
+              title: "Booster packs",
+              items: of("pack", "deck"),
+              beside: true,
+            },
             {
               title: run.shop_rerolls
                 ? "Cards"
                 : run.shop_reward?.label || "Cards",
               items: of("single"),
             },
-            { title: "Booster packs", items: of("pack", "deck") },
           ]),
-      ...(run.challenge_level === -1
-        ? []
-        : [{ title: "Relics", items: of("artifact") }]),
     ].filter((section) => section.items.length),
     buttons: [
       paid(run, "REROLL", shopRerollPrice(run), ["shop-reroll"]),

@@ -6,16 +6,21 @@ extends Control
 signal tapped
 signal held
 
+const FRAMED := preload("res://shaders/framed.gdshader")
 const STAGE := preload("res://shaders/stage.gdshader")
 const HOLD_TIME := 0.4
 const FOOT := 40.0
+const CORNER := 10.0
+const PACK_MARGIN := 9
+const RIM := 1.5
+const PICTURE_INSET := Vector2(3, RIM) # inside the frame, whose left side is a bar
 const TALL_FOOT := 56.0
 const PRICE_HEIGHT := 24.0
 const RELIC := Color(0.72, 0.5, 1.0)
 const DARK := Color(0.02, 0.03, 0.06, 0.82)
 const FADED := Color(0.42, 0.45, 0.55)
 ## Height for a width, by kind.
-const SHAPES := {"card": 1185.0 / 813.0, "pack": 2.0, "relic": 0.97, "person": 1.12}
+const SHAPES := {"card": 1185.0 / 813.0, "pack": 1.68, "relic": 0.97, "person": 1.12}
 const WORD_HEIGHT := 54.0
 const ROOM_FOR_TWO_LINES := 30.0
 
@@ -87,7 +92,7 @@ func _build_word() -> void:
 
 
 func _pane(color: Color, room: Vector2) -> CutPanel:
-	var pane := CutPanel.new(Color(color, 0.85), 10.0)
+	var pane := CutPanel.new(Color(color, 0.85), CORNER)
 	pane.size = room
 	pane.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(pane)
@@ -100,9 +105,11 @@ func _build_pane() -> void:
 	var foot := _foot_of(item)
 	var room := Vector2(size.x, picture_height + foot)
 	_pane(_color, room)
-	var stage := make_picture(item, _color)
-	stage.position = Vector2(2, 2)
-	stage.size = Vector2(size.x - 4, picture_height)
+	var stage := make_picture(item, _color, _hud)
+	stage.position = PICTURE_INSET
+	stage.size = Vector2(size.x - PICTURE_INSET.x - RIM, picture_height)
+	for look: ShaderMaterial in [stage.material, stage.get_child(0).material]:
+		CutPanel.frame(look, stage.position, room, CORNER)
 	add_child(stage)
 	var tags: Array = item.get("tags", [])
 	var line: String = " · ".join(tags) if tags else str(item.get("text", "")) if item.kind != "relic" else ""
@@ -122,14 +129,17 @@ func _build_pane() -> void:
 				Rect2(warn.position + Vector2(4, 0), warn.size - Vector2(8, 0)), Color(1, 0.8, 0.8))
 
 
-## The item's picture on a lit stage; a duelist or relic without a background of its own stands in the light.
-static func make_picture(what: Dictionary, color: Color) -> TextureRect:
+## The item's picture on a lit stage, where a duelist without a background stands in the light. A relic shows a card's
+## artwork (`art`).
+static func make_picture(what: Dictionary, color: Color, hud: Hud) -> TextureRect:
 	var picture := TextureRect.new()
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	picture.mouse_filter = MOUSE_FILTER_IGNORE
 	picture.clip_contents = true
+	picture.material = ShaderMaterial.new()
+	picture.material.shader = FRAMED
 	var backdrop := ColorRect.new()
 	backdrop.show_behind_parent = true
 	backdrop.mouse_filter = MOUSE_FILTER_IGNORE
@@ -139,7 +149,21 @@ static func make_picture(what: Dictionary, color: Color) -> TextureRect:
 	look.set_shader_parameter("tint", color)
 	backdrop.material = look
 	picture.add_child(backdrop)
-	PictureBook.fetch(what.get("picture", ""), func(texture: Texture2D) -> void: picture.texture = texture)
+	if what.kind == "pack":
+		# A booster stands on the stage; every one takes the same room, whatever its scan's shape.
+		var pack := TextureRect.new()
+		pack.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pack.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pack.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		pack.mouse_filter = MOUSE_FILTER_IGNORE
+		pack.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, PACK_MARGIN)
+		picture.add_child(pack)
+		PictureBook.fetch(what.picture, func(texture: Texture2D) -> void: pack.texture = texture)
+	elif what.has("art"):
+		picture.texture = hud.artwork(int(what.art))
+		hud.follow(picture, int(what.art), true)
+	else:
+		PictureBook.fetch(what.get("picture", ""), func(texture: Texture2D) -> void: picture.texture = texture)
 	return picture
 
 

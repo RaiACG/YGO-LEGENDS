@@ -1,6 +1,6 @@
 class_name PictureBook
 extends Node
-## The roguelike's pictures: duelists, relics, packs and decks. They are the web client's own files, which come with the
+## The roguelike's pictures: duelists, packs and decks. They are the web client's own files, which come with the
 ## app outside its Godot package (tools/godot/pack_app.sh). Read on a worker thread and kept while any screen shows them.
 
 const IN_APP := "web/assets"
@@ -42,9 +42,7 @@ static func fetch(file: String, take: Callable) -> void:
 # On a worker thread.
 func _read(path: String, file: String, take: Callable) -> void:
 	var image := Image.new()
-	var error := image.load_svg_from_string(FileAccess.get_file_as_string(path), 4.0) if path.ends_with(".svg") \
-			else image.load(path)
-	if error == OK:
+	if image.load(path) == OK:
 		image.generate_mipmaps()
 		_give.call_deferred(image, file, take)
 

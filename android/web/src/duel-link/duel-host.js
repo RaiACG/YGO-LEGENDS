@@ -9,9 +9,11 @@
 //           {t:"chains", mode}          "auto", "on" or "off": when to offer cards that could be activated
 import { M, R, I, B, L } from "../engine/duel.js";
 import { shuffleCPUDeck } from "../ai/cpu-deck-model.js";
+import { Pilot } from "../ai/pilots/pilot.js";
 import { OcgAttribute, OcgRace } from "../../vendor/package/dist/index.js";
 
 export const PLAYER = 0;
+const CPU = 1;
 const START_LP = 8000;
 const HAND_SIZE = 5;
 const SELECTION_HINT = 3; // HINT_SELECTMSG in constant.lua
@@ -83,16 +85,21 @@ export class DuelHost {
     this.events = [];
     this.askId = 0;
     this.chains = "auto";
+    this.pilot = null;
     const read = engine.onMessage.bind(engine);
     engine.onMessage = (message) => {
       const event = this.event(message);
       if (event) this.events.push(event);
-      return read(message);
+      const result = read(message);
+      this.consult((pilot) => pilot.watch(message));
+      return result;
     };
   }
 
-  start(player, cpu, seed = Date.now() >>> 0) {
+  // Plan: the CPU deck's own plan (ai/pilots/plans.js), or null to leave its duel to the general CPU.
+  start(player, cpu, seed = Date.now() >>> 0, Plan = null) {
     this.events = [];
+    this.pilot = Plan && new Pilot(Plan, this.engine, CPU, cpu);
     this.engine.humanSeats = [];
     this.engine.start(
       shuffleCPUDeck(player.main, seed, 0),
@@ -111,6 +118,7 @@ export class DuelHost {
   // given before the app was closed. record(answer) is called with every new one, the CPU's too.
   startRun(duel, answers, record) {
     this.events = [];
+    this.pilot = null;
     this.engine.humanSeats = [PLAYER];
     this.engine.start(
       duel.deck,
@@ -163,13 +171,35 @@ export class DuelHost {
     this.advance();
   }
 
+  // Asks the CPU deck's plan. A plan that fails sits out that one question.
+  consult(ask) {
+    try {
+      return (this.pilot && ask(this.pilot)) ?? null;
+    } catch (error) {
+      console.warn("Deck plan:", error);
+      return null;
+    }
+  }
+
+  respondForCpu(prompt) {
+    const planned = this.consult((pilot) => pilot.answer(prompt));
+    if (planned) {
+      try {
+        return this.respond(planned);
+      } catch {
+        // The engine refused it and still waits on the same prompt.
+      }
+    }
+    this.respond(this.engine.auto());
+  }
+
   // Lets the CPU play until the player has something to decide or the duel ends.
   advance() {
     for (;;) {
       this.step();
       const { finished, pending } = this.engine;
       if (finished) return this.send({ t: "over", winner: finished.player });
-      if (pending.player !== PLAYER) this.respond(this.engine.auto());
+      if (pending.player !== PLAYER) this.respondForCpu(pending);
       else if (this.declines(pending))
         this.respond({ type: R.SELECT_CHAIN, index: null });
       else return this.sendAsk(pending);

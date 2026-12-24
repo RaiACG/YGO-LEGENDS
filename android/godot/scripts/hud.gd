@@ -38,8 +38,11 @@ const ACTIVATION_SEAL := 1.35
 const NARROW := 560.0
 const MENU_BUTTON := Vector2(46, 42)
 const MARGIN := 10.0
+const FAR_HAND := 56.0 # height of the CPU's hand cards
 ## How far from the card panel a tapped card's buttons still fit.
 const DETAIL_ROOM := 60.0
+## How far above a tapped card its buttons reach.
+const ACTIONS_ROOM := 78.0
 const ABOVE_PANELS := 2
 ## How far a finger may move and still tap instead of scroll.
 const TAP_SLOP := 12.0
@@ -179,10 +182,18 @@ func hand_room() -> float:
 	return clampf(safe.size.y * 0.2, 92.0, 150.0)
 
 
+## Where the CPU's hand goes: between the menu button and its plate.
+func far_hand_area() -> Rect2:
+	var gap := _plates[1].position.x - _menu_button.get_rect().end.x - 2 * MARGIN
+	var width := minf(gap, safe.size.x * 0.4)
+	var middle := safe.get_center().x if safe.size.x > NARROW else _menu_button.get_rect().end.x + MARGIN + gap / 2
+	return Rect2(middle - width / 2, safe.position.y, width, FAR_HAND)
+
+
 ## Where the camera may put the field.
 func field_area() -> Rect2:
 	var tall := safe.size.y > safe.size.x
-	var top := safe.position.y + (72.0 if tall else 46.0)
+	var top := safe.position.y + (72.0 if tall else FAR_HAND + MARGIN)
 	var bottom := safe.end.y - hand_room() * (1.0 if tall else 0.92) - (PLATE.y + MARGIN if tall else 0.0)
 	return Rect2(safe.position.x, top, safe.size.x, bottom - top)
 
@@ -488,8 +499,11 @@ func show_card(code: int, tapped := Vector2.INF) -> void:
 	panel.size = Vector2(minf(safe.size.x - 90, 480), 168) if tall else Vector2(236, safe.size.y - PLATE.y - MARGIN * 3)
 	panel.position = safe.position + Vector2(0, PLATE.y + 4 if tall else 0.0)
 	var room := panel.get_rect().grow_individual(0, 0, DETAIL_ROOM, DETAIL_ROOM)
-	if room.has_point(tapped) and tall:
-		panel.position.y = _plates[0].position.y - panel.size.y - MARGIN
+	var below := _plates[0].position.y - panel.size.y - MARGIN
+	if tall and tapped.y < below - ACTIONS_ROOM / 2:
+		panel.position.y = below
+	elif tall:
+		panel.position.y = clampf(tapped.y - ACTIONS_ROOM - panel.size.y, safe.position.y, panel.position.y)
 	elif room.has_point(tapped):
 		panel.position = Vector2(safe.end.x - panel.size.x, safe.position.y + PLATE.y + MARGIN)
 		panel.size.y = _turn_label.position.y - MARGIN - panel.position.y
@@ -510,6 +524,9 @@ func show_card(code: int, tapped := Vector2.INF) -> void:
 	panel.add_child(text)
 	_detail = panel
 	_root.add_child(panel)
+	# Taps go to the last child: the panel must not take those meant for a button drawn over it.
+	for tool in _tools:
+		tool.move_to_front()
 
 
 func hide_card() -> void:

@@ -972,11 +972,16 @@ def starting_packs(index: int, rng: Rng | None = None):
         import random
 
         rng = rng or random
-        # Bakura can draw any pack, including character and shop boosters.
+        # Bakura can draw any pack, including character boosters.
         return [
             pack["id"]
             for pack in rng.sample(
-                [pack for pack in PACKS if not pack.get("shop_chance")], 4
+                [
+                    pack
+                    for pack in PACKS
+                    if not pack["id"].startswith(("CUSTOM-", "WC4-"))
+                ],
+                4,
             )
         ]
     return CHARACTERS[index].get(

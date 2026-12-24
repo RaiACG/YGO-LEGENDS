@@ -16,7 +16,8 @@ const SWOOP_TIME := 1.5
 
 var safe := Rect2()
 var hand_height := 120.0
-var far_hand_height := 60.0
+## Where the CPU's hand is shown, whole.
+var far_hand_area := Rect2()
 var lifted := -1
 var _home := Transform3D()
 var _shake := 0.0
@@ -51,8 +52,8 @@ func fit(area: Rect2, size: Vector2) -> void:
 func _field_bounds() -> Rect2:
 	var first := true
 	var bounds := Rect2()
-	for x: float in [-Places.HALF_WIDTH, Places.HALF_WIDTH]:
-		for z: float in [-Places.HALF_DEPTH, Places.HALF_DEPTH]:
+	for x: float in [-Places.MAT.x, Places.MAT.x]:
+		for z: float in [-Places.MAT.y, Places.MAT.y]:
 			var point := unproject_position(Vector3(x, 0, z))
 			if first:
 				bounds = Rect2(point, Vector2.ZERO)
@@ -64,14 +65,14 @@ func _field_bounds() -> Rect2:
 ## Where a hand card floats: in front of the camera, fanned along the bottom (the CPU's along the top).
 func hand_place(player: int, index: int, count: int, face_up: bool) -> Transform3D:
 	var near_side := player == 0
-	var height := hand_height if near_side else far_hand_height
+	var height := hand_height if near_side else far_hand_area.size.y
 	var width := height / Places.CARD.y
-	var room := safe.size.x * (0.62 if near_side else 0.4)
+	var room := safe.size.x * 0.62 if near_side else far_hand_area.size.x
 	var step := minf(width * 1.06, (room - width) / maxf(count - 1, 1))
 	var offset := index - (count - 1) / 2.0
 	var middle := Vector2(safe.get_center().x + offset * step, safe.end.y - height * 0.5)
 	if not near_side:
-		middle.y = safe.position.y + height * 0.2
+		middle = far_hand_area.get_center() + Vector2(offset * step, 0)
 	else:
 		middle.y += absf(offset) * height * 0.012
 		if index == lifted:
