@@ -1,7 +1,9 @@
-// The decks the Godot duel screen offers, by card name: [name, copies].
-export const DECKS = {
+// The decks the Godot duel screen offers: two of its own, by card name ([name, copies]), and the campaign duelists'
+// decks from content.json.
+const OWN_DECKS = {
   "blue-eyes": {
     title: "Blue-Eyes White Dragon",
+    ace: "Blue-Eyes White Dragon, the White Phantom Beast",
     main: [
       ["Blue-Eyes White Dragon", 3],
       ["Blue-Eyes White Dragon, the White Phantom Beast", 2],
@@ -41,6 +43,7 @@ export const DECKS = {
   },
   "dark-magician": {
     title: "Dark Magician",
+    ace: "Dark Magician, the Pharaoh's Servant",
     main: [
       ["Dark Magician", 3],
       ["Dark Magician, the Pharaoh's Servant", 2],
@@ -79,13 +82,43 @@ export const DECKS = {
   },
 };
 
-// {main, extra} as card ids. byName: Map of card name to id.
-export function deckCards(name, byName) {
+function ownDeck([id, { title, ace, main, extra }], byName) {
+  const card = (name) => {
+    if (!byName.has(name)) throw Error(`No card named ${name}.`);
+    return byName.get(name);
+  };
   const ids = (rows) =>
-    rows.flatMap(([card, copies]) => {
-      if (!byName.has(card)) throw Error(`No card named ${card}.`);
-      return Array(copies).fill(byName.get(card));
+    rows.flatMap(([name, copies]) => Array(copies).fill(card(name)));
+  return {
+    id,
+    title,
+    subtitle: "Master Rule deck",
+    ace: card(ace),
+    main: ids(main),
+    extra: ids(extra),
+  };
+}
+
+// Every deck as {id, title, subtitle, ace, main, extra}: cards are ids, ace is the card on the deck's picture.
+// byName: Map of card name to id.
+export function listDecks(content, byName) {
+  const duelists = Object.values(content.cpuDecks)
+    .flat()
+    .map((deck) => {
+      const { name, cards } = content.characters[deck.character];
+      const named = deck.name && deck.name !== name ? deck.name : "";
+      return {
+        id: deck.deck,
+        title: name,
+        subtitle:
+          content.bossDeckNames[deck.character]?.[deck.tier] ||
+          named ||
+          `Deck ${deck.tier}`,
+        ace: cards.map((card) => byName.get(card)).find(Boolean),
+        main: deck.main,
+        extra: deck.extra,
+      };
     });
-  const { main, extra } = DECKS[name];
-  return { main: ids(main), extra: ids(extra) };
+  const own = Object.entries(OWN_DECKS).map((entry) => ownDeck(entry, byName));
+  return [...own, ...duelists];
 }

@@ -29,6 +29,18 @@ const MARGIN := 10.0
 ## How far from the card panel a tapped card's buttons still fit.
 const DETAIL_ROOM := 60.0
 const ABOVE_PANELS := 2
+## How far a finger may move and still tap instead of scroll.
+const TAP_SLOP := 12.0
+## Where the title of a full screen stands (share of the height) and its height.
+const SCREEN_TITLE := 0.03
+const SCREEN_TITLE_HEIGHT := 90.0
+## Largest letters of a title, and how wide a letter is for its size.
+const MAX_TITLE := 64.0
+const TITLE_LETTER := 0.72
+## A deck in the choice: its smallest width, the picture's height by width, and the room for its names.
+const DECK_WIDTH := 170.0
+const DECK_SHAPE := 0.72
+const DECK_LABEL := 48.0
 ## The height of an Over-Frame card in the summoning band, as a share of the band.
 const OVERFRAME_BURST := 1.4
 ## Darkens the table behind the deck choice and the result.
@@ -589,7 +601,11 @@ func ask_position(ask: Dictionary) -> void:
 
 func _on_tap(control: Control, action: Callable) -> void:
 	control.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if event.pressed:
+			control.set_meta("pressed", event.global_position)
+		elif control.get_meta("pressed", Vector2.INF).distance_to(event.global_position) < TAP_SLOP:
 			action.call())
 
 
@@ -664,45 +680,69 @@ func _screen(title: String, color: Color) -> Control:
 	shade.size = _root.size
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_over.add_child(shade)
-	var label := _label(title, int(clampf(_root.size.x / 11.0, 34, 72)), color.lightened(0.6))
+	var letters := minf(safe.size.x / (title.length() * TITLE_LETTER), MAX_TITLE)
+	var label := _label(title, int(letters), color.lightened(0.6))
 	label.add_theme_constant_override("outline_size", 14)
 	label.add_theme_color_override("font_outline_color", Color(color.darkened(0.7), 0.9))
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.size = Vector2(_root.size.x, 90)
-	label.position.y = safe.position.y + safe.size.y * 0.12
+	label.size = Vector2(safe.size.x, SCREEN_TITLE_HEIGHT)
+	label.position.x = safe.position.x
+	label.position.y = safe.position.y + safe.size.y * SCREEN_TITLE
 	_over.add_child(label)
 	return _over
 
 
-## Choose a deck: each is a panel with its ace's artwork. `decks` are {id, title, ace}.
+## Choose your deck, then your opponent's. `decks` are {id, title, subtitle, ace}.
 func choose_deck(title: String, color: Color, decks: Array) -> void:
+	_deck_grid(title, color, decks, func(own: String) -> void:
+		_deck_grid("CHOOSE YOUR OPPONENT", RED, decks, func(foe: String) -> void: started.emit(own, foe)))
+
+
+func _deck_grid(title: String, color: Color, decks: Array, chosen: Callable) -> void:
 	var screen := _screen(title, color)
-	var size := Vector2(minf((safe.size.x - 36) / 2, 330), safe.size.y * 0.5)
-	for i in decks.size():
-		var panel := CutPanel.new(Color(GOLD, 0.9), 22.0)
-		panel.size = size
-		panel.position = Vector2(safe.get_center().x + (i - 1) * (size.x + 12) + 6, safe.position.y + safe.size.y * 0.32)
-		panel.clip_contents = true
-		var picture := TextureRect.new()
-		picture.texture = _artwork(int(decks[i].ace))
-		_follow(picture, int(decks[i].ace), true)
-		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		picture.position = Vector2(4, 4)
-		picture.size = size - Vector2(8, 56)
-		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		panel.add_child(picture)
-		var label := _label(decks[i].title, 16)
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.add_theme_constant_override("line_spacing", -4)
-		label.size = Vector2(size.x - 16, 44)
-		label.position = Vector2(8, size.y - 48)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var scroll := ScrollContainer.new()
+	scroll.scroll_deadzone = int(TAP_SLOP)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var top := safe.size.y * SCREEN_TITLE + SCREEN_TITLE_HEIGHT
+	scroll.position = safe.position + Vector2(0, top)
+	scroll.size = safe.size - Vector2(0, top)
+	var columns := maxi(int(safe.size.x / DECK_WIDTH), 2)
+	var width := (safe.size.x - MARGIN * (columns + 1)) / columns
+	var grid := GridContainer.new()
+	grid.columns = columns
+	grid.add_theme_constant_override("h_separation", int(MARGIN))
+	grid.add_theme_constant_override("v_separation", int(MARGIN))
+	for deck: Dictionary in decks:
+		var panel := _deck_panel(deck, Vector2(width, width * DECK_SHAPE + DECK_LABEL))
+		_on_tap(panel, func() -> void: chosen.call(deck.id))
+		grid.add_child(panel)
+	scroll.add_child(grid)
+	screen.add_child(scroll)
+
+
+func _deck_panel(deck: Dictionary, size: Vector2) -> CutPanel:
+	var panel := CutPanel.new(Color(GOLD, 0.8), 14.0)
+	panel.custom_minimum_size = size
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	var picture := TextureRect.new()
+	picture.texture = _artwork(int(deck.ace))
+	_follow(picture, int(deck.ace), true)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.position = Vector2(3, 3)
+	picture.size = Vector2(size.x - 6, size.y - DECK_LABEL)
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(picture)
+	var title := _label(deck.title, 14)
+	title.position = Vector2(8, size.y - DECK_LABEL + 5)
+	var subtitle := _label(deck.subtitle, 11, GOLD)
+	subtitle.position = Vector2(8, size.y - DECK_LABEL + 24)
+	for label: Label in [title, subtitle]:
+		label.size = Vector2(size.x - 16, 20)
+		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		panel.add_child(label)
-		var other: String = decks[1 - i].id
-		_on_tap(panel, func() -> void: started.emit(decks[i].id, other))
-		screen.add_child(panel)
+	return panel
 
 
 func waiting(text: String) -> void:

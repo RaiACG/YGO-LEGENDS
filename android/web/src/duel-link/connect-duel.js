@@ -3,11 +3,11 @@
 //
 // Received besides DuelHost's own messages:
 //   {t:"hello"}                    the screen (re)connected: answered with "ready" and, during a duel, where it stands
-//   {t:"start", player, cpu, seed} a new duel, with deck names from decks.js
+//   {t:"start", player, cpu, seed} a new duel, with deck ids from decks.js
 //   {t:"card", code}               a card's text
 import { MobileDuel } from "../engine/duel.js";
 import { DuelHost } from "./duel-host.js";
-import { deckCards, DECKS } from "./decks.js";
+import { listDecks } from "./decks.js";
 
 // readJson(name): one of the game's data files, parsed.
 async function loadDuel(readJson) {
@@ -25,14 +25,17 @@ async function loadDuel(readJson) {
   const engine = await new MobileDuel(cards).init([data, scripts]);
   return {
     engine,
-    byName: new Map(cards.map((card) => [card.name, card.id])),
+    decks: listDecks(
+      content,
+      new Map(cards.map((card) => [card.name, card.id])),
+    ),
   };
 }
 
 // readJson(name) reads one of the game's data files; send(message) reaches the screen. Returns the function that takes
 // the screen's messages.
 export async function connectDuel(readJson, send) {
-  const { engine, byName } = await loadDuel(readJson);
+  const { engine, decks } = await loadDuel(readJson);
   // What the screen needs to pick the duel up again after iOS closed the connection.
   let state = null;
   let last = null;
@@ -46,7 +49,12 @@ export async function connectDuel(readJson, send) {
     send({
       t: "ready",
       playing: !!state,
-      decks: Object.entries(DECKS).map(([id, { title }]) => ({ id, title })),
+      decks: decks.map(({ id, title, subtitle, ace }) => ({
+        id,
+        title,
+        subtitle,
+        ace,
+      })),
     });
     if (state) send({ t: "step", events: [], state });
     if (last) send(last);
@@ -70,7 +78,8 @@ export async function connectDuel(readJson, send) {
   const start = ({ player, cpu, seed }) => {
     if (engine.h) engine.destroy();
     state = last = null;
-    host.start(deckCards(player, byName), deckCards(cpu, byName), seed);
+    const find = (id) => decks.find((deck) => deck.id === id);
+    host.start(find(player), find(cpu), seed);
   };
   return (message) => {
     try {

@@ -5,7 +5,6 @@ extends Node3D
 const USABLE := Color(0.25, 0.75, 1.0, 1.0)
 const CHOOSABLE := Color(1.0, 0.78, 0.3, 1.0)
 const PICKED := Color(0.35, 1.0, 0.6, 1.0)
-const ACES := {"blue-eyes": 89631139, "dark-magician": 46986414}
 const TAP_SLOP := 14.0
 const PILE_NAMES := {
 	Places.GRAVE: "Graveyard", Places.BANISHED: "Banished", Places.EXTRA: "Extra Deck", Places.DECK: "Deck",
@@ -55,8 +54,6 @@ func _ready() -> void:
 	get_window().size_changed.connect(_layout)
 	_layout()
 	_hud.waiting("LOADING")
-	for ace: int in ACES.values():
-		_art.texture(ace)
 
 
 func _layout() -> void:
@@ -90,8 +87,6 @@ func _on_message(message: Dictionary) -> void:
 			_hud.learn(message)
 		"ready":
 			_decks = message.decks
-			for deck: Dictionary in _decks:
-				deck.ace = ACES[deck.id]
 			_clear_question()
 			if message.playing:
 				_hud.start_duel()
