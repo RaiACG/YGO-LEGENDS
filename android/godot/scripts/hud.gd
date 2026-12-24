@@ -4,13 +4,16 @@ extends CanvasLayer
 
 signal answered(picks: Variant)
 signal command(option: int)
-signal started(player: String, cpu: String)
+signal paused
 signal wants_card(code: int)
 
 const PICTURES := "card_pictures"
 const FONT_WEIGHT := 650
+const HEADLINE_WEIGHT := 800
+const HEADLINE_LEAN := 0.2
 const FONT := preload("res://art/Oxanium.woff2")
 const CUT_IN := preload("res://shaders/cut_in.gdshader")
+const SEAL := preload("res://shaders/seal.gdshader")
 const SLANT := preload("res://shaders/slant.gdshader")
 const BLUE := Color(0.3, 0.72, 1.0)
 const RED := Color(1.0, 0.36, 0.42)
@@ -24,29 +27,25 @@ const ACTION_NAMES := {
 const ACTION_COLORS := {"attack": RED, "activate": GOLD, "special": GREEN}
 ## The artwork's window on a card scan, as shares of its width and height.
 const ART_WINDOW := Rect2(0.115, 0.185, 0.77, 0.525)
-const PLATE := Vector2(196, 62)
+const PLATE := Vector2(232, 62)
+const SMALL_PLATE := Vector2(190, 58)
+## The seal behind an activated card, by the card's height.
+const ACTIVATION_SEAL := 1.35
+const NARROW := 560.0
+const MENU_BUTTON := Vector2(70, 36)
 const MARGIN := 10.0
 ## How far from the card panel a tapped card's buttons still fit.
 const DETAIL_ROOM := 60.0
 const ABOVE_PANELS := 2
 ## How far a finger may move and still tap instead of scroll.
 const TAP_SLOP := 12.0
-## Where the title of a full screen stands (share of the height) and its height.
-const SCREEN_TITLE := 0.03
-const SCREEN_TITLE_HEIGHT := 90.0
-## Largest letters of a title, and how wide a letter is for its size.
-const MAX_TITLE := 64.0
-const TITLE_LETTER := 0.72
-## A deck in the choice: its smallest width, the picture's height by width, and the room for its names.
-const DECK_WIDTH := 170.0
-const DECK_SHAPE := 0.72
-const DECK_LABEL := 48.0
 ## The height of an Over-Frame card in the summoning band, as a share of the band.
 const OVERFRAME_BURST := 1.4
-## Darkens the table behind the deck choice and the result.
-const SCREEN_SHADE := Color(0.01, 0.02, 0.06, 0.62)
 
 var art: CardArt
+var look: Theme
+## The leaning letters of titles and banners.
+var headline := FontVariation.new()
 var safe := Rect2()
 var _root := Control.new()
 var _plates: Array[LifePlate] = []
@@ -61,7 +60,7 @@ var _texts := {}
 var _activation: Control
 var _phase_options: Array = []
 var _stats := {}
-var _over: Control
+var _menu_button: CutButton
 
 
 func _ready() -> void:
@@ -70,23 +69,32 @@ func _ready() -> void:
 	font.base_font = FONT
 	font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): FONT_WEIGHT}
 	theme.default_font = font
+	headline.base_font = FONT
+	headline.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): HEADLINE_WEIGHT}
+	headline.variation_transform = Transform2D(Vector2(1.0, HEADLINE_LEAN), Vector2.DOWN, Vector2.ZERO)
 	art.changed.connect(_on_art_changed)
 	theme.default_font_size = 15
 	_root.theme = theme
+	look = theme
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_root)
 	_plates = [LifePlate.new("YOU", BLUE, false), LifePlate.new("CPU", RED, true)]
 	_phase = CutButton.new("", BLUE)
 	_phase.font_size = 17
+	_phase.pips = PHASES.size()
 	_phase.pressed.connect(_open_phases)
-	_turn_label = _label("", 12, Color(1, 1, 1, 0.7))
-	for node: Control in [_plates[0], _plates[1], _phase, _turn_label]:
+	_turn_label = text_label("", 12, Color(1, 1, 1, 0.7))
+	_menu_button = CutButton.new("MENU", BLUE)
+	_menu_button.font_size = 12
+	_menu_button.size = MENU_BUTTON
+	_menu_button.pressed.connect(paused.emit)
+	for node: Control in [_plates[0], _plates[1], _phase, _turn_label, _menu_button]:
 		node.visible = false
 		_root.add_child(node)
 
 
-func _label(text: String, size: int, color := Color.WHITE) -> Label:
+func text_label(text: String, size: int, color := Color.WHITE) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", size)
@@ -96,19 +104,19 @@ func _label(text: String, size: int, color := Color.WHITE) -> Label:
 	return label
 
 
-func _picture(code: int) -> TextureRect:
+func card_picture(code: int) -> TextureRect:
 	var picture := TextureRect.new()
 	picture.texture = art.texture(code)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_follow(picture, code, false)
+	follow(picture, code, false)
 	return picture
 
 
 ## Keeps a picture up to date when its scan arrives late.
-func _follow(picture: TextureRect, code: int, cropped: bool) -> void:
+func follow(picture: TextureRect, code: int, cropped: bool) -> void:
 	picture.set_meta("code", code)
 	picture.set_meta("cropped", cropped)
 	picture.add_to_group(PICTURES)
@@ -117,10 +125,10 @@ func _follow(picture: TextureRect, code: int, cropped: bool) -> void:
 func _on_art_changed(code: int) -> void:
 	for picture: TextureRect in get_tree().get_nodes_in_group(PICTURES):
 		if picture.get_meta("code") == code:
-			picture.texture = _artwork(code) if picture.get_meta("cropped") else art.texture(code)
+			picture.texture = artwork(code) if picture.get_meta("cropped") else art.texture(code)
 
 
-func _artwork(code: int) -> AtlasTexture:
+func artwork(code: int) -> AtlasTexture:
 	var texture := art.texture(code)
 	var crop := AtlasTexture.new()
 	crop.atlas = texture
@@ -135,11 +143,12 @@ func _artwork(code: int) -> AtlasTexture:
 func layout(area: Rect2) -> void:
 	safe = area
 	var tall := safe.size.y > safe.size.x
-	var plate := PLATE if safe.size.x > 560 else Vector2(150, 58)
+	var plate := PLATE if safe.size.x > NARROW else SMALL_PLATE
 	_plates[0].size = plate
 	_plates[1].size = plate
 	_plates[1].position = Vector2(safe.end.x - plate.x, safe.position.y)
 	_plates[0].position = Vector2(safe.position.x, safe.end.y - plate.y)
+	_menu_button.position = safe.position
 	_phase.size = Vector2(104, 46)
 	_phase.position = Vector2(safe.end.x - _phase.size.x, safe.end.y - _phase.size.y)
 	if tall:
@@ -167,12 +176,29 @@ func field_area() -> Rect2:
 # --- the duel's numbers ---
 
 
+func _show_duel(shown: bool) -> void:
+	for node: Control in [_plates[0], _plates[1], _phase, _turn_label, _menu_button]:
+		node.visible = shown
+
+
+func end_duel() -> void:
+	_show_duel(false)
+	end_activation()
+
+
 func start_duel() -> void:
-	for node: Control in [_plates[0], _plates[1], _phase, _turn_label]:
-		node.visible = true
-	if _over:
-		_over.queue_free()
-		_over = null
+	_show_duel(true)
+
+
+## Shows whose decks these are: {title, ace} of the player's and the CPU's.
+func show_fighters(own: Dictionary, foe: Dictionary) -> void:
+	_plates[1].title = foe.title
+	for i in 2:
+		_plates[i].show_portrait(self, int([own, foe][i].ace))
+
+
+func plate_centre(player: int) -> Vector2:
+	return _plates[player].get_rect().get_center()
 
 
 func sync(state: Dictionary) -> void:
@@ -186,17 +212,21 @@ func sync(state: Dictionary) -> void:
 func show_phase(phase: int) -> void:
 	# The Battle Phase has several steps (8 to 128).
 	_phase.text = PHASES.get(phase, "BATTLE" if phase < 256 else "")
+	_phase.lit = PHASES.values().find(_phase.text) + 1
 
 
 ## ATK and DEF under the monsters: `stats` maps a place to {text, at, color}.
 func show_stats(stats: Dictionary) -> void:
+	# Neighbouring zones are too close for one line there.
+	var narrow := safe.size.x < NARROW
 	for key: String in _stats.keys():
 		if not stats.has(key):
 			_stats[key].queue_free()
 			_stats.erase(key)
 	for key: String in stats:
 		if not _stats.has(key):
-			var label := _label("", 14)
+			var label := text_label("", 14)
+			label.add_theme_constant_override("line_spacing", -2)
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			label.add_theme_constant_override("outline_size", 5)
 			label.add_theme_color_override("font_outline_color", Color(0.01, 0.02, 0.05, 0.95))
@@ -204,13 +234,13 @@ func show_stats(stats: Dictionary) -> void:
 			_root.add_child(label)
 			_root.move_child(label, 0)
 			_stats[key] = label
-		_stats[key].text = stats[key].text
+		_stats[key].text = stats[key].text.replace(" / ", "\n") if narrow else stats[key].text
 		_stats[key].position = stats[key].at - Vector2(55, 10)
 
 
 func life_change(player: int, amount: int) -> void:
 	var plate := _plates[player]
-	var label := _label("%+d" % amount, 34, GREEN if amount > 0 else Color(1.0, 0.45, 0.35))
+	var label := text_label("%+d" % amount, 34, GREEN if amount > 0 else Color(1.0, 0.45, 0.35))
 	label.add_theme_constant_override("outline_size", 8)
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	_root.add_child(label)
@@ -240,7 +270,8 @@ func _banner(text: String, color: Color, size: int, time: float) -> void:
 	material.set_shader_parameter("tint", color)
 	band.material = material
 	_root.add_child(band)
-	var label := _label(text, size)
+	var label := text_label(text, size)
+	label.add_theme_font_override("font", headline)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.size = band.size
@@ -279,7 +310,8 @@ func cut_in(code: int, title: String, color: Color, time: float, from_right: boo
 	var picture := _overframe_card(code, band.size.y) if art.is_overframe(code) else _slanted_artwork(code, band.size.y)
 	picture.position.y = (band.size.y - picture.size.y) / 2
 	band.add_child(picture)
-	var label := _label(title.to_upper(), int(clampf(view.x / 24.0, 20, 40)))
+	var label := text_label(title.to_upper(), int(clampf(view.x / 24.0, 20, 40)))
+	label.add_theme_font_override("font", headline)
 	label.add_theme_constant_override("outline_size", 10)
 	label.add_theme_color_override("font_outline_color", Color(color.darkened(0.75), 0.95))
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -315,8 +347,8 @@ func cut_in(code: int, title: String, color: Color, time: float, from_right: boo
 
 func _slanted_artwork(code: int, band_height: float) -> TextureRect:
 	var picture := TextureRect.new()
-	picture.texture = _artwork(code)
-	_follow(picture, code, true)
+	picture.texture = artwork(code)
+	follow(picture, code, true)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	var slant := ShaderMaterial.new()
@@ -329,22 +361,25 @@ func _slanted_artwork(code: int, band_height: float) -> TextureRect:
 
 # A card whose artwork breaks its frame is shown whole and bursts out of the band as well.
 func _overframe_card(code: int, band_height: float) -> TextureRect:
-	var picture := _picture(code)
+	var picture := card_picture(code)
 	var height := minf(band_height * OVERFRAME_BURST, safe.size.y)
 	picture.size = Vector2(height * Places.CARD.x / Places.CARD.y, height)
 	return picture
 
 
 ## The card being activated, large at its owner's side with its chain number.
-func activation(code: int, title: String, size: int, foe: bool) -> void:
+func activation(code: int, title: String, size: int, foe: bool, color: Color) -> void:
 	end_activation()
 	_activation = Control.new()
 	_activation.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var height := minf(safe.size.y * 0.42, 280.0)
-	var picture := _picture(code)
+	var picture := card_picture(code)
 	picture.size = Vector2(height / Places.CARD.y, height)
+	picture.pivot_offset = picture.size / 2
+	picture.scale.x = 0.0
+	_activation.add_child(seal(picture.size / 2, height * ACTIVATION_SEAL, color, 6.0))
 	_activation.add_child(picture)
-	var label := _label(title if size == 1 else "CHAIN %d · %s" % [size, title], 15, GOLD)
+	var label := text_label(title if size == 1 else "CHAIN %d · %s" % [size, title], 15, color.lightened(0.35))
 	label.size = Vector2(picture.size.x, 40)
 	label.position.y = height + 5
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -357,6 +392,21 @@ func activation(code: int, title: String, size: int, foe: bool) -> void:
 	var tween := _activation.create_tween().set_parallel()
 	tween.tween_property(_activation, "position:x", x, 0.22).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_activation, "modulate:a", 1.0, 0.12)
+	tween.tween_property(picture, "scale:x", 1.0, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## The turning seal as an ornament around `centre`.
+func seal(centre: Vector2, size: float, color: Color, points: float) -> ColorRect:
+	var ornament := ColorRect.new()
+	ornament.size = Vector2.ONE * size
+	ornament.position = centre - ornament.size / 2
+	ornament.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var material := ShaderMaterial.new()
+	material.shader = SEAL
+	material.set_shader_parameter("tint", color)
+	material.set_shader_parameter("points", points)
+	ornament.material = material
+	return ornament
 
 
 func end_activation() -> void:
@@ -399,7 +449,7 @@ func show_card(code: int, tapped := Vector2.INF) -> void:
 	elif room.has_point(tapped):
 		panel.position = Vector2(safe.end.x - panel.size.x, safe.position.y + PLATE.y + MARGIN)
 		panel.size.y = _turn_label.position.y - MARGIN - panel.position.y
-	var picture := _picture(code)
+	var picture := card_picture(code)
 	var width := 104.0 if tall else 150.0
 	picture.size = Vector2(width, width * Places.CARD.y)
 	picture.position = Vector2(8, 8) if tall else Vector2((panel.size.x - width) / 2, 10)
@@ -499,7 +549,7 @@ func ask_on_table(title: String, buttons: Array, over_hand: bool) -> void:
 	close_question()
 	var bar := CutPanel.new(Color(GOLD, 0.85), 10.0)
 	bar.set_meta("over_hand", over_hand)
-	var label := _label(title, 15)
+	var label := text_label(title, 15)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var width := minf(safe.size.x - 20, 440)
@@ -535,7 +585,7 @@ func _sheet(title: String, size: Vector2) -> CutPanel:
 	sheet.fill = Color(0.02, 0.03, 0.065, 0.96)
 	sheet.mouse_filter = Control.MOUSE_FILTER_STOP
 	sheet.size = size
-	var label := _label(title, 17)
+	var label := text_label(title, 17)
 	label.size = Vector2(size.x - 28, 48)
 	label.position = Vector2(14, 6)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -583,23 +633,23 @@ func ask_position(ask: Dictionary) -> void:
 		var holder := Control.new()
 		holder.position = Vector2(16 + cell * i, 58)
 		holder.size = Vector2(cell, 164)
-		var picture := _picture(int(options[i].code) if pos & Places.FACE_UP else 0)
+		var picture := card_picture(int(options[i].code) if pos & Places.FACE_UP else 0)
 		picture.size = Vector2(82, 120)
 		picture.position = Vector2((cell - 82) / 2, 2)
 		picture.pivot_offset = picture.size / 2
 		if pos & Places.DEFENSE:
 			picture.rotation = PI / 2
 		holder.add_child(picture)
-		var label := _label(options[i].label, 12)
+		var label := text_label(options[i].label, 12)
 		label.size = Vector2(cell, 20)
 		label.position.y = 132
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		holder.add_child(label)
-		_on_tap(holder, func() -> void: answered.emit([i]))
+		on_tap(holder, func() -> void: answered.emit([i]))
 		sheet.add_child(holder)
 
 
-func _on_tap(control: Control, action: Callable) -> void:
+func on_tap(control: Control, action: Callable) -> void:
 	control.gui_input.connect(func(event: InputEvent) -> void:
 		if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
 			return
@@ -633,12 +683,12 @@ func ask_cards(ask: Dictionary) -> void:
 	var refresh := func() -> void:
 		confirm.modulate.a = 1.0 if picks.size() >= ask.min else 0.35
 	for i in options.size():
-		var picture := _picture(int(options[i].code))
+		var picture := card_picture(int(options[i].code))
 		picture.custom_minimum_size = cell
 		picture.mouse_filter = Control.MOUSE_FILTER_PASS
 		if options[i].get("on", false):
 			picture.modulate = Color(1.0, 0.85, 0.5)
-		_on_tap(picture, func() -> void:
+		on_tap(picture, func() -> void:
 			show_card(int(options[i].code))
 			if i in picks:
 				picks.erase(i)
@@ -663,87 +713,3 @@ func ask_cards(ask: Dictionary) -> void:
 		cancel.pressed.connect(func() -> void: answered.emit(null))
 		sheet.add_child(cancel)
 	refresh.call()
-
-
-# --- before and after the duel ---
-
-
-func _screen(title: String, color: Color) -> Control:
-	if _over:
-		_over.queue_free()
-	_over = Control.new()
-	_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_over.size = _root.size
-	_root.add_child(_over)
-	var shade := ColorRect.new()
-	shade.color = SCREEN_SHADE
-	shade.size = _root.size
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_over.add_child(shade)
-	var letters := minf(safe.size.x / (title.length() * TITLE_LETTER), MAX_TITLE)
-	var label := _label(title, int(letters), color.lightened(0.6))
-	label.add_theme_constant_override("outline_size", 14)
-	label.add_theme_color_override("font_outline_color", Color(color.darkened(0.7), 0.9))
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.size = Vector2(safe.size.x, SCREEN_TITLE_HEIGHT)
-	label.position.x = safe.position.x
-	label.position.y = safe.position.y + safe.size.y * SCREEN_TITLE
-	_over.add_child(label)
-	return _over
-
-
-## Choose your deck, then your opponent's. `decks` are {id, title, subtitle, ace}.
-func choose_deck(title: String, color: Color, decks: Array) -> void:
-	_deck_grid(title, color, decks, func(own: String) -> void:
-		_deck_grid("CHOOSE YOUR OPPONENT", RED, decks, func(foe: String) -> void: started.emit(own, foe)))
-
-
-func _deck_grid(title: String, color: Color, decks: Array, chosen: Callable) -> void:
-	var screen := _screen(title, color)
-	var scroll := ScrollContainer.new()
-	scroll.scroll_deadzone = int(TAP_SLOP)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var top := safe.size.y * SCREEN_TITLE + SCREEN_TITLE_HEIGHT
-	scroll.position = safe.position + Vector2(0, top)
-	scroll.size = safe.size - Vector2(0, top)
-	var columns := maxi(int(safe.size.x / DECK_WIDTH), 2)
-	var width := (safe.size.x - MARGIN * (columns + 1)) / columns
-	var grid := GridContainer.new()
-	grid.columns = columns
-	grid.add_theme_constant_override("h_separation", int(MARGIN))
-	grid.add_theme_constant_override("v_separation", int(MARGIN))
-	for deck: Dictionary in decks:
-		var panel := _deck_panel(deck, Vector2(width, width * DECK_SHAPE + DECK_LABEL))
-		_on_tap(panel, func() -> void: chosen.call(deck.id))
-		grid.add_child(panel)
-	scroll.add_child(grid)
-	screen.add_child(scroll)
-
-
-func _deck_panel(deck: Dictionary, size: Vector2) -> CutPanel:
-	var panel := CutPanel.new(Color(GOLD, 0.8), 14.0)
-	panel.custom_minimum_size = size
-	panel.mouse_filter = Control.MOUSE_FILTER_PASS
-	var picture := TextureRect.new()
-	picture.texture = _artwork(int(deck.ace))
-	_follow(picture, int(deck.ace), true)
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	picture.position = Vector2(3, 3)
-	picture.size = Vector2(size.x - 6, size.y - DECK_LABEL)
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(picture)
-	var title := _label(deck.title, 14)
-	title.position = Vector2(8, size.y - DECK_LABEL + 5)
-	var subtitle := _label(deck.subtitle, 11, GOLD)
-	subtitle.position = Vector2(8, size.y - DECK_LABEL + 24)
-	for label: Label in [title, subtitle]:
-		label.size = Vector2(size.x - 16, 20)
-		label.clip_text = true
-		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		panel.add_child(label)
-	return panel
-
-
-func waiting(text: String) -> void:
-	_screen(text, BLUE)

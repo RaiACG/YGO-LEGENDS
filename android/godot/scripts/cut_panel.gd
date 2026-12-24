@@ -1,34 +1,46 @@
 class_name CutPanel
 extends Control
-## A dark glass panel with two cut corners and a bright rim, the shape every panel and button of the duel shares.
+## A pane of frosted glass with two cut corners and a glowing rim (glass_panel.gdshader), the shape every panel and
+## button of the game shares. The glass is a sheet of its own behind the panel, so text on the panel stays plain.
 
-var fill := Color(0.03, 0.045, 0.085, 0.92)
-var fill_end := Color(0.05, 0.08, 0.15, 0.92)
-var rim := Color(0.35, 0.75, 1.0, 0.75)
-var cut := 10.0
-var thickness := 1.5
+const GLASS := preload("res://shaders/glass_panel.gdshader")
+
+var fill := Color(0.03, 0.045, 0.085, 0.92):
+	set(value):
+		fill = value
+		_paint("fill", value)
+var fill_end := Color(0.05, 0.08, 0.15, 0.92):
+	set(value):
+		fill_end = value
+		_paint("fill_end", value)
+var rim := Color(0.35, 0.75, 1.0, 0.75):
+	set(value):
+		rim = value
+		_paint("rim", value)
+var _glass := ColorRect.new()
 
 
 func _init(rim_color := Color(0.35, 0.75, 1.0, 0.75), corner := 10.0) -> void:
+	var look := ShaderMaterial.new()
+	look.shader = GLASS
+	look.set_shader_parameter("cut", corner)
+	look.set_shader_parameter("phase", randf())
+	_glass.material = look
+	_glass.show_behind_parent = true
+	_glass.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_glass)
+	# A size given before the panel is on screen sends no signal of its own.
+	ready.connect(_fit)
+	resized.connect(_fit)
 	rim = rim_color
-	cut = corner
+	fill = fill
+	fill_end = fill_end
 
 
-func _shape() -> PackedVector2Array:
-	var c := minf(cut, minf(size.x, size.y) / 2)
-	return PackedVector2Array([
-		Vector2(c, 0), Vector2(size.x, 0), Vector2(size.x, size.y - c),
-		Vector2(size.x - c, size.y), Vector2(0, size.y), Vector2(0, c),
-	])
+func _paint(part: String, color: Color) -> void:
+	(_glass.material as ShaderMaterial).set_shader_parameter(part, color)
 
 
-func _draw() -> void:
-	if size.x < 2 or size.y < 2:
-		return
-	var points := _shape()
-	var colors := PackedColorArray()
-	for point in points:
-		colors.append(fill.lerp(fill_end, point.y / size.y))
-	draw_polygon(points, colors)
-	points.append(points[0])
-	draw_polyline(points, rim, thickness, true)
+func _fit() -> void:
+	_glass.size = size
+	(_glass.material as ShaderMaterial).set_shader_parameter("size", size)

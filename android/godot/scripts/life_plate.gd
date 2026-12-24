@@ -1,14 +1,18 @@
 class_name LifePlate
 extends CutPanel
-## A duelist's name and Life Points. The number rolls to its new value and the bar drains behind it.
+## A duelist's portrait, name and Life Points. The number rolls to its new value and the bar drains behind it.
 
 const FULL := 8000.0
+const PORTRAIT := preload("res://shaders/slant.gdshader")
+const PORTRAIT_WIDTH := 74.0
+const INSET := 12.0
 
 var title := ""
 var mirrored := false
 var _shown := FULL
 var _trail := FULL
 var _tween: Tween
+var _portrait: TextureRect
 
 
 func _init(name_text: String, color: Color, right: bool) -> void:
@@ -16,6 +20,25 @@ func _init(name_text: String, color: Color, right: bool) -> void:
 	title = name_text
 	mirrored = right
 	mouse_filter = MOUSE_FILTER_IGNORE
+
+
+## The main card of the duelist's deck, at the plate's outer end.
+func show_portrait(hud: Hud, code: int) -> void:
+	if _portrait:
+		_portrait.queue_free()
+	_portrait = TextureRect.new()
+	_portrait.texture = hud.artwork(code)
+	hud.follow(_portrait, code, true)
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_portrait.mouse_filter = MOUSE_FILTER_IGNORE
+	var look := ShaderMaterial.new()
+	look.shader = PORTRAIT
+	_portrait.material = look
+	_portrait.size = Vector2(PORTRAIT_WIDTH, size.y - 4)
+	_portrait.position = Vector2(size.x - PORTRAIT_WIDTH - 2 if mirrored else 2.0, 2)
+	add_child(_portrait)
+	queue_redraw()
 
 
 func set_life(value: float, time := 0.7) -> void:
@@ -37,18 +60,25 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
+# Where text and bar stand, beside the portrait.
+func _text_room() -> Rect2:
+	var taken := PORTRAIT_WIDTH - 6 if _portrait else 0.0
+	return Rect2(INSET if mirrored else INSET + taken, 0, size.x - 2 * INSET - taken, size.y)
+
+
 func _bar(share: float, color: Color) -> void:
-	var width := (size.x - 24) * clampf(share, 0, 1)
-	var left := size.x - 12 - width if mirrored else 12.0
-	draw_rect(Rect2(left, size.y - 11, width, 5), color)
+	var room := _text_room()
+	var width := room.size.x * clampf(share, 0, 1)
+	draw_rect(Rect2(room.end.x - width if mirrored else room.position.x, size.y - 11, width, 5), color)
 
 
 func _draw() -> void:
-	super()
 	var font := get_theme_default_font()
 	var align := HORIZONTAL_ALIGNMENT_RIGHT if mirrored else HORIZONTAL_ALIGNMENT_LEFT
-	draw_string(font, Vector2(12, 17), title, align, size.x - 24, 12, Color(rim.lightened(0.5), 0.95))
-	draw_string(font, Vector2(12, size.y - 17), str(roundi(_shown)), align, size.x - 24, 27, Color.WHITE)
+	var room := _text_room()
+	var left := room.position.x
+	draw_string(font, Vector2(left, 17), title, align, room.size.x, 12, Color(rim.lightened(0.5), 0.95))
+	draw_string(font, Vector2(left, size.y - 17), str(roundi(_shown)), align, room.size.x, 27, Color.WHITE)
 	_bar(1.0, Color(1, 1, 1, 0.1))
 	_bar(_trail / FULL, Color(1.0, 0.85, 0.4, 0.9))
 	_bar(_shown / FULL, rim)

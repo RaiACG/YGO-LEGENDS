@@ -9,6 +9,10 @@ const FIT_STEPS := 24
 const HAND_DEPTH := 6.0
 const HAND_LEAN := 0.05
 const SHAKE_FADE := 2.6
+const MENU_SPOT := Vector3(0, 3.4, 11.5)
+const MENU_VIEW := Vector3(0, 6.4, -27)
+const MENU_DRIFT := Vector3(0.5, 0.25, 0)
+const SWOOP_TIME := 1.5
 
 var safe := Rect2()
 var hand_height := 120.0
@@ -16,6 +20,9 @@ var far_hand_height := 60.0
 var lifted := -1
 var _home := Transform3D()
 var _shake := 0.0
+# In the main menu the camera looks at the star and drifts.
+var _in_menu := false
+var _age := 0.0
 
 
 func _ready() -> void:
@@ -82,11 +89,34 @@ func hand_place(player: int, index: int, count: int, face_up: bool) -> Transform
 	return _home * Transform3D(turn.scaled_local(Vector3.ONE * size), local)
 
 
+## Looks at the star and its rings, for the main menu.
+func enter_menu() -> void:
+	_in_menu = true
+	_look_at_star()
+
+
+## Flies from the main menu's view down to the table.
+func swoop() -> void:
+	_in_menu = false
+	var from := transform
+	create_tween().tween_method(func(t: float) -> void: transform = from.interpolate_with(_home, t), 0.0, 1.0, SWOOP_TIME) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+
+func _look_at_star() -> void:
+	var drift := MENU_DRIFT * Vector3(sin(_age * 0.17), sin(_age * 0.23), 0)
+	look_at_from_position(MENU_SPOT + drift, MENU_VIEW)
+
+
 func shake(strength: float) -> void:
 	_shake = maxf(_shake, strength)
 
 
 func _process(delta: float) -> void:
+	if _in_menu:
+		_age += delta
+		_look_at_star()
+		return
 	if _shake <= 0.0:
 		return
 	_shake = maxf(_shake - delta * SHAKE_FADE * maxf(_shake, 0.05), 0.0)

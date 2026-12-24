@@ -1,9 +1,29 @@
 class_name Effects
 extends Node3D
-## Short-lived light on the field: shock rings, light columns, sparks and attack trails.
+## Short-lived light on the field: seals, shock rings, light columns, phantoms, shards, sparks and trails.
 
 const RING := preload("res://shaders/ring.gdshader")
 const BEAM := preload("res://shaders/beam.gdshader")
+const CIRCLE := preload("res://shaders/circle.gdshader")
+const SLASH := preload("res://shaders/slash.gdshader")
+const SPIRIT := preload("res://shaders/spirit.gdshader")
+const SHATTER := preload("res://shaders/shatter.gdshader")
+const SHARD_COLUMNS := 6
+const SHARD_ROWS := 8
+const SHARD_JITTER := 0.36
+const TRAIL_LIFE := 0.45
+## How each attribute's light moves: [pull along the vertical, speed, spread, swirl, size].
+const ELEMENTS := {
+	1: [-14.0, 6.5, 70.0, 0.0, 0.2], # Earth: heavy chunks
+	2: [-9.0, 6.0, 45.0, 0.0, 0.11], # Water: a fountain
+	4: [3.5, 2.6, 60.0, 0.0, 0.22], # Fire: rising embers
+	8: [1.0, 1.6, 90.0, 9.0, 0.12], # Wind: a whirl
+	16: [0.5, 3.6, 180.0, 0.0, 0.14], # Light: a halo of stars
+	32: [1.6, 1.2, 180.0, -5.0, 0.3], # Dark: a slow black tide
+	64: [2.0, 5.0, 180.0, 4.0, 0.16], # Divine: all of it
+}
+
+static var _shards: ArrayMesh
 
 
 ## A small additive quad that always faces the camera, for particles.
@@ -66,17 +86,150 @@ func beam(at: Vector3, width: float, height: float, color: Color, time := 0.8) -
 		node.rotation.y = turn
 
 
+## The turning seal under a summoned monster; `points` is the number of its star's corners.
+func circle(at: Vector3, size: float, color: Color, points: float, time := 1.4) -> void:
+	var node := _shader_quad(CIRCLE, Vector2.ONE * size, color, time)
+	node.material_override.set_shader_parameter("points", points)
+	node.position = at + Vector3.UP * 0.07
+	node.rotation.x = -PI / 2
+
+
+## A blade of light over `at`, facing the camera.
+func slash(at: Vector3, size: float, color: Color, turn: float, time := 0.34) -> void:
+	var node := _shader_quad(SLASH, Vector2.ONE * size, color, time)
+	node.global_basis = get_viewport().get_camera_3d().global_basis * Basis(Vector3.BACK, turn)
+	node.position = at
+
+
+## The monster's artwork rises from its card as a phantom.
+func spirit(at: Vector3, picture: Texture2D, whole_card: bool, height: float, color: Color, time := 1.5) -> void:
+	var window := Rect2(0, 0, 1, 1) if whole_card else Hud.ART_WINDOW
+	var width := height / Places.CARD.y if whole_card else height
+	var node := _shader_quad(SPIRIT, Vector2(width, height), color, time)
+	var look: ShaderMaterial = node.material_override
+	look.set_shader_parameter("picture", picture)
+	look.set_shader_parameter("window", Vector4(window.position.x, window.position.y, window.size.x, window.size.y))
+	node.global_basis = get_viewport().get_camera_3d().global_basis
+	node.position = at + Vector3.UP * height * 0.3
+	node.create_tween().tween_property(node, "position:y", height * 0.2, time).as_relative()
+
+
+## Bursts a card lying at `place` into shards of its own picture.
+func shatter(place: Transform3D, picture: Texture2D, color: Color, time := 0.95) -> void:
+	var node := _shader_quad(SHATTER, Vector2.ONE, color, time)
+	node.mesh = _shard_mesh()
+	node.material_override.set_shader_parameter("picture", picture)
+	node.transform = place
+	# The shards leave the card's own bounds.
+	node.extra_cull_margin = 6.0
+
+
+static func _shard_mesh() -> ArrayMesh:
+	if _shards:
+		return _shards
+	var corners := []
+	for row in SHARD_ROWS + 1:
+		for column in SHARD_COLUMNS + 1:
+			var spot := Vector2(column, row)
+			if column % SHARD_COLUMNS and row % SHARD_ROWS:
+				spot += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * SHARD_JITTER
+			corners.append(spot / Vector2(SHARD_COLUMNS, SHARD_ROWS))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in SHARD_ROWS:
+		for column in SHARD_COLUMNS:
+			var first := row * (SHARD_COLUMNS + 1) + column
+			var below := first + SHARD_COLUMNS + 1
+			for shard: Array in [[first, first + 1, below], [first + 1, below + 1, below]]:
+				var middle: Vector2 = (corners[shard[0]] + corners[shard[1]] + corners[shard[2]]) / 3
+				tool.set_color(Color(randf(), randf(), randf()))
+				tool.set_uv2(_on_card(middle))
+				for corner: int in shard:
+					tool.set_uv(corners[corner])
+					var spot := _on_card(corners[corner])
+					tool.add_vertex(Vector3(spot.x, spot.y, 0))
+	_shards = tool.commit()
+	return _shards
+
+
+# From a place on the picture (0 to 1, down) to one on the card (from its middle, up).
+static func _on_card(share: Vector2) -> Vector2:
+	return (share - Vector2(0.5, 0.5)) * Vector2(1, -1) * Places.CARD
+
+
+## Sparks that stream from a moving node until `time` is over.
+func trail(node: Node3D, color: Color, time: float, size := 0.16) -> void:
+	var stream := _emitter(color, 90, TRAIL_LIFE, size)
+	var motion: ParticleProcessMaterial = stream.process_material
+	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	motion.emission_sphere_radius = 0.35
+	motion.gravity = Vector3.ZERO
+	motion.initial_velocity_max = 0.6
+	stream.local_coords = false
+	node.add_child(stream)
+	var tween := stream.create_tween()
+	tween.tween_interval(time)
+	tween.tween_callback(func() -> void: stream.emitting = false)
+	tween.tween_interval(TRAIL_LIFE)
+	tween.tween_callback(stream.queue_free)
+
+
+## A wisp of light that flies from one place to another in an arc.
+func wisp(from: Vector3, to: Vector3, color: Color, time := 0.45) -> void:
+	var node := Node3D.new()
+	node.position = from
+	add_child(node)
+	trail(node, color, time, 0.22)
+	var tween := node.create_tween()
+	tween.tween_method(
+			func(t: float) -> void: node.position = from.lerp(to, t) + Vector3.UP * sin(t * PI) * 1.4, 0.0, 1.0, time)
+	tween.tween_interval(TRAIL_LIFE + 0.1)
+	tween.tween_callback(node.queue_free)
+
+
+## A burst that behaves like the monster's attribute.
+func element(at: Vector3, attribute: int, color: Color, count: int) -> void:
+	var way: Array = ELEMENTS.get(attribute, ELEMENTS[16])
+	var burst := _emitter(color, count, 1.3, way[4])
+	burst.one_shot = true
+	burst.explosiveness = 0.8
+	var motion: ParticleProcessMaterial = burst.process_material
+	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	motion.emission_ring_axis = Vector3.UP
+	motion.emission_ring_radius = 1.1
+	motion.emission_ring_inner_radius = 0.5
+	motion.emission_ring_height = 0.1
+	motion.gravity = Vector3(0, way[0], 0)
+	motion.initial_velocity_min = way[1] * 0.4
+	motion.initial_velocity_max = way[1]
+	motion.spread = way[2]
+	motion.tangential_accel_min = way[3] * 0.6
+	motion.tangential_accel_max = way[3]
+	burst.position = at
+	add_child(burst)
+	burst.finished.connect(burst.queue_free)
+
+
 func sparks(at: Vector3, color: Color, count := 40, speed := 5.0, size := 0.12) -> void:
-	var burst := GPUParticles3D.new()
+	var burst := _emitter(color, count, 0.8, size)
 	burst.one_shot = true
 	burst.explosiveness = 0.95
-	burst.amount = count
-	burst.lifetime = 0.8
+	var motion: ParticleProcessMaterial = burst.process_material
+	motion.initial_velocity_min = speed * 0.3
+	motion.initial_velocity_max = speed
+	burst.position = at
+	add_child(burst)
+	burst.finished.connect(burst.queue_free)
+
+
+# Glowing dots that start white, take the colour and fade.
+func _emitter(color: Color, count: int, life: float, size: float) -> GPUParticles3D:
+	var emitter := GPUParticles3D.new()
+	emitter.amount = count
+	emitter.lifetime = life
 	var motion := ParticleProcessMaterial.new()
 	motion.direction = Vector3.UP
 	motion.spread = 85.0
-	motion.initial_velocity_min = speed * 0.3
-	motion.initial_velocity_max = speed
 	motion.gravity = Vector3(0, -7, 0)
 	motion.damping_min = 1.0
 	motion.damping_max = 3.0
@@ -88,9 +241,6 @@ func sparks(at: Vector3, color: Color, count := 40, speed := 5.0, size := 0.12) 
 	var ramp := GradientTexture1D.new()
 	ramp.gradient = fade
 	motion.color_ramp = ramp
-	burst.process_material = motion
-	burst.draw_pass_1 = spark_mesh(size, Color.WHITE)
-	burst.position = at
-	add_child(burst)
-	burst.emitting = true
-	burst.finished.connect(burst.queue_free)
+	emitter.process_material = motion
+	emitter.draw_pass_1 = spark_mesh(size, Color.WHITE)
+	return emitter

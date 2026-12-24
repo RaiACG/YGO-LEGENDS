@@ -4,10 +4,12 @@
 // Received besides DuelHost's own messages:
 //   {t:"hello"}                    the screen (re)connected: answered with "ready" and, during a duel, where it stands
 //   {t:"start", player, cpu, seed} a new duel, with deck ids from decks.js
+//   {t:"leave"}                    the player left the duel: forget it
 //   {t:"card", code}               a card's text
 import { MobileDuel } from "../engine/duel.js";
 import { DuelHost } from "./duel-host.js";
 import { listDecks } from "./decks.js";
+import { replayVersion } from "../generated/replay-version.js";
 
 // readJson(name): one of the game's data files, parsed.
 async function loadDuel(readJson) {
@@ -49,6 +51,7 @@ export async function connectDuel(readJson, send) {
     send({
       t: "ready",
       playing: !!state,
+      version: replayVersion,
       decks: decks.map(({ id, title, subtitle, ace }) => ({
         id,
         title,
@@ -75,9 +78,13 @@ export async function connectDuel(readJson, send) {
       def: monster ? card.defense : null,
     });
   };
-  const start = ({ player, cpu, seed }) => {
+  const leave = () => {
     if (engine.h) engine.destroy();
     state = last = null;
+    host.ask = null;
+  };
+  const start = ({ player, cpu, seed }) => {
+    leave();
     const find = (id) => decks.find((deck) => deck.id === id);
     host.start(find(player), find(cpu), seed);
   };
@@ -85,6 +92,7 @@ export async function connectDuel(readJson, send) {
     try {
       if (message.t === "hello") greet();
       else if (message.t === "start") start(message);
+      else if (message.t === "leave") leave();
       else if (message.t === "card") describe(message.code);
       else {
         if (message.t === "answer") last = null;

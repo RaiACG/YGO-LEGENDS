@@ -1,6 +1,6 @@
 extends Node3D
 ## The duel screen: connects the rules engine (link.gd) to the table (board.gd) and the panels (hud.gd), and turns taps
-## into answers. Messages are listed in android/web/src/duel-link/duel-host.js.
+## into answers. Around the duel it shows the main menu and the other full screens (screens.gd). Messages are listed in android/web/src/duel-link/duel-host.js.
 
 const USABLE := Color(0.25, 0.75, 1.0, 1.0)
 const CHOOSABLE := Color(1.0, 0.78, 0.3, 1.0)
@@ -13,6 +13,11 @@ const PHASE_ACTIONS := ["battle-phase", "main-2", "end-turn"]
 const AUTOPLAY := "--autoplay"
 # The rules engine needs the processor more than the table does while it loads.
 const LOADING_FPS := 10
+## How long the two decks face each other before the duel, and how fast an abandoned move plays out unseen.
+const VERSUS_TIME := 1.9
+const SKIP_SPEED := 20.0
+const SCREENS_LAYER := 2
+const TOUCH_LAYER := 3
 
 var _link := DuelLink.new()
 var _art := CardArt.new()
@@ -21,12 +26,16 @@ var _effects := Effects.new()
 var _sounds := Sounds.new()
 var _camera := DuelCamera.new()
 var _board := Board.new()
+var _fx := ScreenFx.new()
 var _hud := Hud.new()
+var _screens: Screens
+var _showcase: Showcase
 var _queue: Array[Dictionary] = []
 var _playing := false
 var _ask := {}
 var _picks: Array[int] = []
-var _decks: Array = []
+var _in_duel := false
+var _loading := true
 var _last := ["", ""]
 var _press := Vector2.INF
 # While the screen asks something of its own (which card of a pile).
@@ -39,6 +48,7 @@ func _ready() -> void:
 		add_child(Autoplay.Report.new())
 	if OS.has_feature("mobile"):
 		get_window().content_scale_factor = maxf(DisplayServer.screen_get_scale(), 1.0)
+	Settings.read()
 	_hud.art = _art
 	_board.art = _art
 	_board.effects = _effects
@@ -46,18 +56,52 @@ func _ready() -> void:
 	_board.sounds = _sounds
 	_board.hud = _hud
 	_board.camera = _camera
-	for node: Node in [_link, _art, _arena, _effects, _sounds, _camera, _hud, _board]:
+	_board.fx = _fx
+	for node: Node in [_link, _art, _arena, _effects, _sounds, _camera, _hud, _fx, _board]:
 		add_child(node)
 	_camera.make_current()
 	_link.received.connect(_on_message)
 	_hud.answered.connect(answer)
 	_hud.command.connect(func(option: int) -> void: answer([option]))
 	_hud.wants_card.connect(func(code: int) -> void: _link.send({"t": "card", "code": code}))
-	_hud.started.connect(start)
+	_hud.paused.connect(_pause)
+	_add_screens()
 	get_window().size_changed.connect(_layout)
 	_layout()
-	_hud.waiting("LOADING")
+	_leave_table()
+	_screens.loading()
 	Engine.max_fps = LOADING_FPS
+
+
+func _add_screens() -> void:
+	_screens = Screens.new(_hud)
+	_screens.started.connect(start)
+	_screens.menu_asked.connect(_open_menu)
+	_screens.rematch_asked.connect(func() -> void: start(_last[0], _last[1]))
+	_screens.tapped.connect(_sounds.play.bind("tap"))
+	_screens.setting_changed.connect(func(_key: String) -> void: _apply_settings())
+	var layer := CanvasLayer.new()
+	layer.layer = SCREENS_LAYER
+	layer.add_child(_screens)
+	add_child(layer)
+	var top := CanvasLayer.new()
+	top.layer = TOUCH_LAYER
+	top.add_child(TouchGlow.new())
+	add_child(top)
+	_showcase = Showcase.new(_art, _effects)
+	add_child(_showcase)
+
+
+func _apply_settings() -> void:
+	var volume: float = Settings.value("volume")
+	AudioServer.set_bus_mute(0, volume == 0.0)
+	AudioServer.set_bus_volume_linear(0, volume)
+	_set_speed()
+	_link.send({"t": "chains", "mode": Settings.value("chains")})
+
+
+func _set_speed() -> void:
+	Engine.time_scale = Settings.value("speed") if _in_duel else 1.0
 
 
 func _layout() -> void:
@@ -74,12 +118,54 @@ func _layout() -> void:
 			safe = Rect2(margins[0], margins[1], view.x - margins[0] - margins[2], view.y - margins[1] - margins[3])
 	safe = safe.grow(-8)
 	_hud.layout(safe)
+	_screens.layout(safe, view)
+	_showcase.stand(_camera, _screens.showcase_area())
 	_camera.safe = safe
 	_camera.hand_height = _hud.hand_room()
 	_camera.far_hand_height = _hud.hand_room() * 0.52
 	_camera.fit(_hud.field_area(), view)
 	for player in 2:
 		_board.layout_hand(player, 0.1)
+	if not _in_duel:
+		_camera.enter_menu()
+
+
+# --- main menu ---
+
+
+# The table goes away and the camera looks at the star.
+func _leave_table() -> void:
+	_in_duel = false
+	_set_speed()
+	_hud.end_duel()
+	_clear_question()
+	_board.reset()
+	_board.visible = false
+	_arena.show_table(false)
+	_camera.enter_menu()
+
+
+func _open_menu() -> void:
+	if _in_duel:
+		_link.send({"t": "leave"})
+		await _finish_moves()
+	_leave_table()
+	_showcase.visible = true
+	_screens.menu()
+
+
+# Lets a move that is still playing run out quickly: its cards must not vanish under it.
+func _finish_moves() -> void:
+	_queue.clear()
+	Engine.time_scale = SKIP_SPEED
+	while _playing:
+		await get_tree().process_frame
+	_set_speed()
+
+
+func _pause() -> void:
+	_sounds.play("tap")
+	_screens.pause()
 
 
 # --- messages ---
@@ -91,19 +177,35 @@ func _on_message(message: Dictionary) -> void:
 			_hud.learn(message)
 		"ready":
 			Engine.max_fps = 0
-			_decks = message.decks
-			_clear_question()
-			if message.playing:
-				_hud.start_duel()
-			else:
-				_hud.choose_deck("CHOOSE YOUR DECK", Hud.BLUE, _decks)
-				if AUTOPLAY in OS.get_cmdline_user_args():
-					add_child(Autoplay.new(self))
+			_on_ready_message(message)
 		"error":
 			push_error(message.text)
 		_:
-			_queue.append(message)
-			_play_queue()
+			# A left duel may still have sent something.
+			if _in_duel:
+				_queue.append(message)
+				_play_queue()
+
+
+# The engine is there: for the first time, or again after iOS closed the connection.
+func _on_ready_message(message: Dictionary) -> void:
+	_screens.decks = message.decks
+	_screens.version = message.version
+	_apply_settings()
+	var first := _loading
+	_loading = false
+	if message.playing and (first or _in_duel):
+		_clear_question()
+		if first:
+			_screens.close()
+			_enter_duel()
+	elif message.playing:
+		_link.send({"t": "leave"})
+	elif first or _in_duel:
+		_in_duel = false
+		_open_menu()
+		if first and AUTOPLAY in OS.get_cmdline_user_args():
+			add_child(Autoplay.new(self))
 
 
 func _play_queue() -> void:
@@ -127,16 +229,35 @@ func _play_queue() -> void:
 
 func start(player: String, cpu: String) -> void:
 	_last = [player, cpu]
-	_sounds.play("turn")
-	_hud.start_duel()
-	_board.state = {}
+	_in_duel = false
+	_sounds.play("ace")
+	_screens.versus(player, cpu)
+	await get_tree().create_timer(VERSUS_TIME).timeout
+	_board.reset()
+	_screens.close()
+	_hud.show_fighters(_screens.deck(player), _screens.deck(cpu))
+	_enter_duel()
 	_link.send({"t": "start", "player": player, "cpu": cpu, "seed": randi()})
 
 
+func _enter_duel() -> void:
+	_in_duel = true
+	_set_speed()
+	_showcase.visible = false
+	_board.visible = true
+	_arena.show_table(true)
+	_hud.start_duel()
+	_camera.swoop()
+
+
 func _show_result(winner: int) -> void:
+	# The table stays in view behind the result.
+	_in_duel = false
+	_set_speed()
 	var title: String = {0: "VICTORY", 1: "DEFEAT"}.get(winner, "DRAW")
 	_sounds.play("ace" if winner == 0 else "life")
-	_hud.choose_deck(title, Hud.GOLD if winner == 0 else Hud.RED, _decks)
+	_hud.end_duel()
+	_screens.result(title, Hud.GOLD if winner == 0 else Hud.RED)
 
 
 # --- questions ---
@@ -268,7 +389,7 @@ func _same_place(one: Dictionary, other: Dictionary) -> bool:
 
 
 func _tap(point: Vector2) -> void:
-	if _choosing or _hud.covers(point):
+	if not _in_duel or _choosing or _hud.covers(point):
 		return
 	_hud.clear_tools()
 	var place := _place_at(point)

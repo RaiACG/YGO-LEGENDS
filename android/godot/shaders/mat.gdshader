@@ -55,5 +55,5 @@ void fragment() {
 	// A band of light along the border between the halves.
 	color += tint * exp(-(at.y + h.y) * 9.0) * (0.25 + 0.5 * active);
 	ALBEDO = color;
-	ALPHA = 0.96 * smoothstep(0.0, -fwidth(d), d);
+	ALPHA = 0.9 * smoothstep(0.0, -fwidth(d), d);
 }

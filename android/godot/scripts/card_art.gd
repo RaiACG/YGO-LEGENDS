@@ -1,13 +1,15 @@
 class_name CardArt
 extends Node
 ## Card pictures: the high-definition scans, downloaded once and kept in user://cards. Until one arrives a card shows
-## the placeholder. Over-Frame cards (artwork that breaks out of its frame) come with the app. `changed` tells the cards on screen that a picture is ready.
+## the placeholder. Over-Frame cards (artwork that breaks out of its frame) come with the app. `changed` tells the
+## cards on screen that a picture is ready.
 
 signal changed(code: int)
 
 const SOURCE := "https://images.ygoprodeck.com/images/cards/%d.jpg"
 const FOLDER := "user://cards"
-const OVERFRAME := "res://art/overframe/%d.jpg"
+const OVERFRAME_FOLDER := "res://art/overframe"
+const OVERFRAME := OVERFRAME_FOLDER + "/%d.jpg"
 const BOARD_WIDTH := 512
 const BOARD_HEIGHT := 746
 const DOWNLOADS := 6
@@ -45,6 +47,14 @@ func is_ready(code: int) -> bool:
 ## Whether the card's artwork breaks out of its frame.
 func is_overframe(code: int) -> bool:
 	return ResourceLoader.exists(OVERFRAME % code)
+
+
+## Every card whose artwork breaks out of its frame.
+func overframe_codes() -> Array[int]:
+	var codes: Array[int] = []
+	for file in ResourceLoader.list_directory(OVERFRAME_FOLDER):
+		codes.append(file.to_int())
+	return codes
 
 
 ## Downloads a duel's cards ahead of their first appearance.

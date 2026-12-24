@@ -6,6 +6,7 @@ const FACE := preload("res://shaders/card_face.gdshader")
 const OUTLINE := preload("res://shaders/outline.gdshader")
 const GLOW_SCALE := Vector2(1.42, 1.3)
 const THICKNESS := 0.012
+const FOIL := 0.55
 
 static var _quad: QuadMesh
 static var _glow_quad: QuadMesh
@@ -19,6 +20,11 @@ var _back: ShaderMaterial
 var _glow: ShaderMaterial
 var _glow_mesh: MeshInstance3D
 var _move: Tween
+
+
+## The picture on its face now.
+func picture() -> Texture2D:
+	return _art.texture(code)
 
 
 func _init(art: CardArt) -> void:
@@ -64,12 +70,18 @@ func _on_art_changed(ready_code: int) -> void:
 func show_code(value: int) -> void:
 	code = value
 	_front.set_shader_parameter("picture", _art.texture(code))
+	foil(FOIL if _art.is_overframe(code) else 0.0)
+
+
+## How strongly the face shimmers like a foil card.
+func foil(amount: float) -> void:
+	_front.set_shader_parameter("foil", amount)
 
 
 func glow(color: Color) -> void:
 	_glow_mesh.visible = color.a > 0
 	_glow.set_shader_parameter("tint", color)
-	_front.set_shader_parameter("sheen", 0.6 if color.a > 0 else 0.0)
+	_front.set_shader_parameter("sheen", 0.35 if color.a > 0 else 0.0)
 
 
 func dim(amount: float) -> void:

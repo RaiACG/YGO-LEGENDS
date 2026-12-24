@@ -13,8 +13,24 @@ const CARDS_PER_LAYER := 7
 const LAYER_HEIGHT := 0.045
 const MATERIAL_STEP := Vector3(0.09, -0.012, 0.07)
 
-const TYPE_EXTRA := 0x40 | 0x2000 | 0x800000 | 0x4000000
-const TYPE_RITUAL := 0x80
+## The seal of a summoning: its star's corners and colour. Fusion, Ritual, Synchro, Xyz, Link.
+const PLAIN_SEAL := 3.0
+const SEALS := {
+	0x40: [5.0, Color(0.78, 0.4, 1.0)], 0x80: [6.0, Color(0.35, 0.6, 1.0)], 0x2000: [4.0, Color(0.5, 1.0, 0.7)],
+	0x800000: [7.0, Color(1.0, 0.82, 0.4)], 0x4000000: [8.0, Color(0.3, 0.75, 1.0)],
+}
+const SPELL := 2
+const TRAP := 4
+const SPELL_COLOR := Color(0.25, 0.95, 0.72)
+const TRAP_COLOR := Color(1.0, 0.35, 0.75)
+const SHARD_LIGHT := Color(0.7, 0.85, 1.0)
+const SPIRIT_HEIGHT := 4.6
+const HIT_STOP := 0.07
+const HIT_STOP_SPEED := 0.05
+const SLASH_TURN := 0.55
+## Life Points lost at once that crack the display.
+const HEAVY_DAMAGE := 2000
+const BATTLE_PHASE := 8
 const ACE_ATTACK := 2500
 const ACE_TIME := 1.25
 const ATTRIBUTE_COLORS := {
@@ -28,6 +44,7 @@ var arena: Arena
 var sounds: Sounds
 var hud: Hud
 var camera: DuelCamera
+var fx: ScreenFx
 var state := {}
 var _cards := {}
 var _hands: Array[Array] = [[], []]
@@ -139,6 +156,18 @@ func hands() -> Array[Array]:
 	return _hands
 
 
+## Clears the table for another duel.
+func reset() -> void:
+	state = {}
+	for cards: Array in _hands + _piles.values() + _materials.values() + [_cards.values()]:
+		for card: Card3D in cards:
+			card.queue_free()
+	_hands = [[], []]
+	for kept: Dictionary in [_piles, _materials, _cards]:
+		kept.clear()
+	clear_marks()
+
+
 # --- playing what happened ---
 
 
@@ -191,7 +220,7 @@ func _on_move(event: Dictionary) -> void:
 		return
 	var destroyed := Places.on_field(int(from.l)) and goal == Places.GRAVE
 	if destroyed:
-		_shatter(card)
+		_shatter(card, to)
 	var key := Places.key_of(to)
 	var place := place_of(player, goal, int(to.s), int(to.pos))
 	if Places.on_field(goal):
@@ -218,10 +247,13 @@ func _absorb(card: Card3D, to: Dictionary) -> void:
 	await _pause(0.2)
 
 
-func _shatter(card: Card3D) -> void:
-	card.flash(0.3)
-	effects.sparks(card.global_position, Color(0.75, 0.85, 1.0), 34, 6.0)
-	effects.ring(card.global_position, 2.6, Color(0.7, 0.85, 1.0, 0.8), 0.4)
+func _shatter(card: Card3D, to: Dictionary) -> void:
+	effects.shatter(card.global_transform, card.picture(), SHARD_LIGHT)
+	effects.sparks(card.global_position, SHARD_LIGHT, 40, 6.0)
+	effects.ring(card.global_position, 3.2, Color(SHARD_LIGHT, 0.8), 0.45)
+	effects.wisp(card.global_position, Places.spot(int(to.p), int(to.l), 0), SHARD_LIGHT)
+	# What is left of it reaches the Graveyard unseen.
+	card.visible = false
 	sounds.play("break", randf_range(0.9, 1.1))
 
 
@@ -232,15 +264,13 @@ func _on_summon(event: Dictionary) -> void:
 	var type := int(event.type)
 	var color: Color = ATTRIBUTE_COLORS.get(int(event.attribute), GOLD)
 	card.show_code(int(event.code))
-	var ace: bool = type & (TYPE_EXTRA | TYPE_RITUAL) or event.attack >= ACE_ATTACK
+	var seal := _seal_of(type)
+	var ace: bool = seal[0] != PLAIN_SEAL or event.attack >= ACE_ATTACK
 	var spot := card.transform
 	var at := Places.spot(int(event.at.p), int(event.at.l), int(event.at.s))
+	effects.circle(at, 5.2 if ace else 3.0, seal[1] if seal[1] else color, seal[0], 2.6 if ace else 0.9)
 	if ace:
-		sounds.play("ace")
-		effects.beam(at, 2.2, 9.0, color, 1.0)
-		hud.cut_in(int(event.code), event.name, color, ACE_TIME, int(event.at.p) == 1)
-		arena.flare(1.0)
-		await _pause(ACE_TIME)
+		await _enter_ace(event, card, at, color)
 	else:
 		sounds.play("summon", 1.0 if event.how == "normal" else 1.12, -4)
 		effects.beam(at, 1.4, 5.0, color, 0.6)
@@ -248,14 +278,52 @@ func _on_summon(event: Dictionary) -> void:
 	var raised := place_of(int(event.at.p), int(event.at.l), int(event.at.s), card.pos)
 	raised.origin += Vector3.UP * (3.2 if ace else 1.6)
 	card.transform = raised.scaled_local(Vector3.ONE * 1.15)
+	card.visible = true
 	card.flash(0.5)
+	effects.trail(card, color, 0.2)
 	card.travel(spot, 0.2 if ace else 0.24)
 	await _pause(0.2)
 	sounds.play("slam", 0.85 if ace else 1.1, 0 if ace else -5)
 	effects.ring(at, 7.5 if ace else 4.0, color, 0.7)
-	effects.sparks(at, color, 90 if ace else 30, 8.0 if ace else 4.5)
-	camera.shake(0.22 if ace else 0.05)
-	await _pause(0.45 if ace else 0.25)
+	effects.element(at, int(event.attribute), color, 130 if ace else 40)
+	camera.shake(0.2 if ace else 0.04)
+	if ace:
+		fx.wave(camera.unproject_position(at))
+		effects.sparks(at, color, 90, 8.0)
+		effects.spirit(at, card.picture(), art.is_overframe(card.code), SPIRIT_HEIGHT, color)
+		await _hit_stop()
+	await _pause(0.75 if ace else 0.25)
+
+
+# The seal's corners and, for the kinds of the Extra Deck, its own colour.
+func _seal_of(type: int) -> Array:
+	for kind: int in SEALS:
+		if type & kind:
+			return SEALS[kind]
+	return [PLAIN_SEAL, null]
+
+
+# A column of light swallows the zone while the artwork sweeps over the display.
+func _enter_ace(event: Dictionary, card: Card3D, at: Vector3, color: Color) -> void:
+	sounds.play("ace")
+	card.visible = false
+	effects.beam(at, 2.4, 10.0, color, 1.0)
+	arena.flare(1.0)
+	if Settings.value("cut_ins"):
+		hud.cut_in(int(event.code), event.name, color, ACE_TIME, int(event.at.p) == 1)
+		await _pause(ACE_TIME)
+	else:
+		await _pause(0.4)
+
+
+# Everything stands still for a moment when a blow lands.
+func _hit_stop() -> void:
+	var speed := Engine.time_scale
+	Engine.time_scale = speed * HIT_STOP_SPEED
+	await get_tree().create_timer(HIT_STOP, true, false, true).timeout
+	# Unless the duel was left meanwhile.
+	if is_equal_approx(Engine.time_scale, speed * HIT_STOP_SPEED):
+		Engine.time_scale = speed
 
 
 func _on_position(event: Dictionary) -> void:
@@ -270,13 +338,18 @@ func _on_position(event: Dictionary) -> void:
 
 
 func _on_chain(event: Dictionary) -> void:
+	var color := GOLD
+	if int(event.type) & (SPELL | TRAP):
+		color = SPELL_COLOR if int(event.type) & SPELL else TRAP_COLOR
 	var at := Places.spot(int(event.at.p), int(event.at.l), int(event.at.s))
 	var card := _card_from(event.at)
 	if card and int(event.at.l) != Places.HAND:
 		card.flash(0.5)
-		effects.ring(at, 3.4, GOLD, 0.6)
+		effects.circle(at, 3.6, color, PLAIN_SEAL * 2, 1.2)
+		effects.ring(at, 3.4, color, 0.6)
+		effects.beam(at, 1.2, 4.0, color, 0.7)
 	sounds.play("chain", 1.0 + 0.12 * (event.size - 1))
-	hud.activation(int(event.code), event.name, int(event.size), int(event.at.p) == 1)
+	hud.activation(int(event.code), event.name, int(event.size), int(event.at.p) == 1, color)
 	await _pause(0.75)
 
 
@@ -306,12 +379,19 @@ func _on_turn(event: Dictionary) -> void:
 
 func _on_phase(event: Dictionary) -> void:
 	hud.show_phase(int(event.phase))
+	if int(event.phase) == BATTLE_PHASE:
+		sounds.play("attack", 0.7, -6)
+		hud.note("BATTLE PHASE", FAR_RIM)
 
 
 func _on_damage(event: Dictionary) -> void:
 	hud.life_change(int(event.p), -int(event.amount))
 	sounds.play("life")
-	camera.shake(clampf(event.amount / 8000.0, 0.04, 0.35))
+	camera.shake(clampf(event.amount / 8000.0, 0.04, 0.3))
+	if int(event.p) == 0:
+		fx.pain(clampf(event.amount / float(HEAVY_DAMAGE), 0.3, 1.0))
+	if event.amount >= HEAVY_DAMAGE:
+		fx.crack(hud.plate_centre(int(event.p)))
 	await _pause(0.55)
 
 
@@ -347,7 +427,7 @@ func _on_attack(event: Dictionary) -> void:
 	await _pause(0.28)
 
 
-# The attacker rises, strikes its target (or the duelist) and returns.
+# The attacker rises, strikes its target (or the duelist) and returns. A strong one sends its phantom ahead.
 func _on_battle(event: Dictionary) -> void:
 	var card := _card_from(event.from)
 	if not card:
@@ -359,24 +439,47 @@ func _on_battle(event: Dictionary) -> void:
 	if event.to:
 		target = _card_from(event.to)
 		goal = Places.spot(int(event.to.p), int(event.to.l), int(event.to.s)) + Vector3.UP * 0.35
+	var color := NEAR_RIM if player == 0 else FAR_RIM
+	var strong := _attack_of(event.from) >= ACE_ATTACK
 	var away := (goal - home.origin).normalized()
 	var windup := Transform3D(home.basis, home.origin - away * 0.7 + Vector3.UP * 0.9)
 	card.travel(windup, 0.2)
-	await _pause(0.2)
+	if strong:
+		sounds.play("summon", 1.3, -6)
+		effects.circle(home.origin, 3.4, color, PLAIN_SEAL, 0.9)
+		effects.spirit(home.origin, card.picture(), art.is_overframe(card.code), SPIRIT_HEIGHT * 0.8, color, 0.9)
+		await _pause(0.45)
+	else:
+		await _pause(0.2)
 	sounds.play("attack")
+	effects.trail(card, color, 0.2, 0.24)
 	card.travel(Transform3D(home.basis, goal - away * 0.5), 0.13)
 	await _pause(0.12)
-	var color := NEAR_RIM if player == 0 else FAR_RIM
 	sounds.play("hit")
-	effects.ring(goal, 5.0, Color(1.0, 0.85, 0.6), 0.45)
-	effects.sparks(goal, color.lightened(0.3), 80, 9.0, 0.14)
-	camera.shake(0.24)
+	effects.slash(goal + Vector3.UP * 0.4, 7.0 if strong else 5.0, color, SLASH_TURN)
+	if strong:
+		effects.slash(goal + Vector3.UP * 0.4, 7.0, Color(1.0, 0.85, 0.6), -SLASH_TURN)
+	effects.ring(goal, 6.0 if strong else 4.5, Color(1.0, 0.85, 0.6), 0.45)
+	effects.sparks(goal, color.lightened(0.3), 130 if strong else 70, 9.0, 0.14)
+	camera.shake(0.2 if strong else 0.12)
 	arena.flare(0.4)
 	if target:
 		target.flash(0.35)
+		fx.wave(camera.unproject_position(goal), 1.0 if strong else 0.6)
+	else:
+		fx.crack(camera.unproject_position(goal))
+	await _hit_stop()
 	await _pause(0.1)
 	card.travel(home, 0.3, 0.5)
 	await _pause(0.25)
+
+
+func _attack_of(at: Dictionary) -> int:
+	if state.is_empty():
+		return 0
+	var row: Array = state.sides[int(at.p)].monsters
+	var info: Variant = row[int(at.s)]
+	return int(info.atk) if info else 0
 
 
 # --- the engine's board ---

@@ -1,0 +1,33 @@
+class_name Settings
+## What the player set, kept in user://settings.cfg.
+
+const FILE := "user://settings.cfg"
+const SECTION := "duel"
+## Every setting as [title, [[name shown, value], ...]]; the first value is the default.
+const CHOICES := {
+	"speed": ["Duel speed", [["Normal", 1.0], ["Fast", 1.5], ["Fastest", 2.2]]],
+	"cut_ins": ["Summon scenes", [["Boss monsters", true], ["Off", false]]],
+	"chains": ["Ask to chain", [["Auto", "auto"], ["Always", "on"], ["Never", "off"]]],
+	"volume": ["Sound", [["Full", 1.0], ["Half", 0.4], ["Off", 0.0]]],
+}
+
+static var _values := {}
+
+
+static func read() -> void:
+	var file := ConfigFile.new()
+	file.load(FILE)
+	for key: String in CHOICES:
+		_values[key] = file.get_value(SECTION, key, CHOICES[key][1][0][1])
+
+
+static func value(key: String) -> Variant:
+	return _values[key]
+
+
+static func change(key: String, to: Variant) -> void:
+	_values[key] = to
+	var file := ConfigFile.new()
+	for name: String in _values:
+		file.set_value(SECTION, name, _values[name])
+	file.save(FILE)
