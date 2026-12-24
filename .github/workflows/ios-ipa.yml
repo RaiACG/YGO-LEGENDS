@@ -33,12 +33,12 @@ jobs:
         with: { name: web, path: releases/web-ios }
   ipa:
     needs: web
-    runs-on: macos-lates
+    runs-on: macos-15-intel
     steps:
       - uses: actions/download-artifact@v4
         with: { name: web, path: web }
       - name: Write the app wrapper
-        run: macos-15-intel
+        run: |
           cat > App.swift <<'SWIFT'
           import SwiftUI
           import WebKit
