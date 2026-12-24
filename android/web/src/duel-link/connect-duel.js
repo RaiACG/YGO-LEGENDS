@@ -6,7 +6,11 @@
 //   {t:"start", player, cpu, seed} a new duel, with deck ids from decks.js
 //   {t:"leave"}                    the player left the duel: forget it
 //   {t:"card", code}               a card's text
+//   {t:"run", action, ...}         the roguelike (campaign-host.js)
+//   {t:"surrender"}                gives up the run's duel
 import { MobileDuel } from "../engine/duel.js";
+import { pythonCore } from "../python/python-core.js";
+import { CampaignHost } from "./campaign-host.js";
 import { DuelHost } from "./duel-host.js";
 import { listDecks } from "./decks.js";
 import { replayVersion } from "../generated/replay-version.js";
@@ -30,6 +34,7 @@ async function loadDuel(readJson) {
   const engine = await new MobileDuel(cards).init([data, scripts]);
   return {
     engine,
+    content,
     decks: listDecks(
       content,
       new Map(cards.map((card) => [card.name, card.id])),
@@ -37,10 +42,21 @@ async function loadDuel(readJson) {
   };
 }
 
+// The campaign's Python, started when the roguelike is first opened. pyodide: the folder of the Pyodide files.
+async function startPython(readJson, pyodide) {
+  const python = pythonCore();
+  const [files] = await Promise.all([
+    readJson("campaign-files.json"),
+    python.start({ indexURL: pyodide, fromBytes: true }),
+  ]);
+  python.files(files);
+  return python;
+}
+
 // readJson(name) reads one of the game's data files; send(message) reaches the screen. Returns the function that takes
 // the screen's messages.
-export async function connectDuel(readJson, send) {
-  const { engine, decks } = await loadDuel(readJson);
+export async function connectDuel(readJson, send, pyodide) {
+  const { engine, decks, content } = await loadDuel(readJson);
   // What the screen needs to pick the duel up again after iOS closed the connection.
   let state = null;
   let last = null;
@@ -48,8 +64,16 @@ export async function connectDuel(readJson, send) {
     if (message.t === "step") state = message.state;
     last = message.t === "step" ? null : message;
     send(message);
+    if (message.t === "over" && campaign.dueling)
+      campaign.finish(message.winner);
   };
   const host = new DuelHost(engine, remember);
+  const campaign = new CampaignHost({
+    startPython: () => startPython(readJson, pyodide),
+    content,
+    host,
+    send,
+  });
   // The decks as the screen shows them, each with its strongest monsters (`cards`) and every picture a duel
   // with it needs (`all`).
   const attack = (id) => Number(engine.cards.get(id)?.atk) || 0;
@@ -94,6 +118,7 @@ export async function connectDuel(readJson, send) {
     });
   };
   const leave = () => {
+    if (campaign.dueling) campaign.pause();
     if (engine.h) engine.destroy();
     state = last = null;
     host.ask = null;
@@ -108,6 +133,8 @@ export async function connectDuel(readJson, send) {
       if (message.t === "hello") greet();
       else if (message.t === "start") start(message);
       else if (message.t === "leave") leave();
+      else if (message.t === "run") campaign.receive(message);
+      else if (message.t === "surrender") campaign.surrender();
       else if (message.t === "card") describe(message.code);
       else {
         if (message.t === "answer") last = null;

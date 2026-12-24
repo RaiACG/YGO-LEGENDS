@@ -6,6 +6,8 @@ signal answered(picks: Variant)
 signal command(option: int)
 signal paused
 signal wants_card(code: int)
+## A card's text has come (learn()).
+signal learned(code: int)
 
 const PICTURES := "card_pictures"
 const FONT := preload("res://art/SairaSemiCondensed-SemiBold.woff2")
@@ -202,11 +204,12 @@ func start_duel() -> void:
 	_show_duel(true)
 
 
-## Shows whose decks these are: {title, ace} of the player's and the CPU's.
+## Shows whose decks these are: {title, ace or picture} of the player's and the CPU's.
 func show_fighters(own: Dictionary, foe: Dictionary) -> void:
 	_plates[1].title = foe.title
 	for i in 2:
-		_plates[i].show_portrait(self, int([own, foe][i].ace))
+		_plates[i].show_portrait(self, [own, foe][i])
+		_plates[i].start_life([own, foe][i].get("life", LifePlate.START))
 
 
 func plate_centre(player: int) -> Vector2:
@@ -450,8 +453,24 @@ func end_activation() -> void:
 
 func learn(message: Dictionary) -> void:
 	_texts[int(message.code)] = message
+	learned.emit(int(message.code))
 	if int(message.code) == _detail_code:
 		show_card(_detail_code, _detail_tap)
+
+
+## A card's {name, kind, atk, def, text}; empty when it has yet to come (`learned`).
+func card_text(code: int) -> Dictionary:
+	if not _texts.has(code):
+		wants_card.emit(code)
+	return _texts.get(code, {})
+
+
+## card_text() as rich text.
+static func card_words(info: Dictionary) -> String:
+	var numbers := ""
+	if info.atk != null:
+		numbers = "\n[color=#ffd37a]ATK %d   DEF %d[/color]" % [info.atk, info.def if info.def != null else 0]
+	return "[font_size=17]%s[/font_size]\n[color=#8fd0ff]%s[/color]%s\n\n%s" % [info.name, info.kind, numbers, info.text]
 
 
 ## A card's picture, kind and text at the side of the display, away from the finger at `tapped`.
@@ -461,10 +480,9 @@ func show_card(code: int, tapped := Vector2.INF) -> void:
 	if code == 0:
 		return
 	_detail_code = code
-	if not _texts.has(code):
-		wants_card.emit(code)
+	var info := card_text(code)
+	if info.is_empty():
 		return
-	var info: Dictionary = _texts[code]
 	var tall := safe.size.y > safe.size.x
 	var panel := CutPanel.new(Color(BLUE, 0.8), 14.0)
 	panel.size = Vector2(minf(safe.size.x - 90, 480), 168) if tall else Vector2(236, safe.size.y - PLATE.y - MARGIN * 3)
@@ -484,12 +502,7 @@ func show_card(code: int, tapped := Vector2.INF) -> void:
 	text.bbcode_enabled = true
 	text.add_theme_font_size_override("normal_font_size", 12)
 	text.add_theme_font_size_override("bold_font_size", 16)
-	var numbers := ""
-	if info.atk != null:
-		numbers = "\n[color=#ffd37a]ATK %d   DEF %d[/color]" % [info.atk, info.def if info.def != null else 0]
-	text.text = "[font_size=17]%s[/font_size]\n[color=#8fd0ff]%s[/color]%s\n\n%s" % [
-		info.name, info.kind, numbers, info.text,
-	]
+	text.text = card_words(info)
 	var left := width + 16 if tall else 10.0
 	var top := 8.0 if tall else picture.size.y + 18
 	text.position = Vector2(left, top)

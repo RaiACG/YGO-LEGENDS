@@ -5,9 +5,12 @@ import { connectDuel } from "./connect-duel.js";
 
 const native = webkit.messageHandlers.duel;
 const readJson = async (name) => (await fetch(name)).json();
+const PYODIDE = new URL("pyodide/", location.href).href;
 
-connectDuel(readJson, (message) =>
-  native.postMessage(JSON.stringify(message)),
+connectDuel(
+  readJson,
+  (message) => native.postMessage(JSON.stringify(message)),
+  PYODIDE,
 ).then(
   (receive) => {
     globalThis.duelMessage = (text) => receive(JSON.parse(text));

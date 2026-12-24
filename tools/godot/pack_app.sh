@@ -10,8 +10,11 @@ client=$root/android/web
 
 rm -rf "$out/web"
 mkdir -p "$out/web"
-cp -R "$client/src" "$client/vendor" "$out/web/"
-cp "$client"/public/{content,all-cards,engine-data,scripts}.json "$out/web/"
+cp -R "$client/src" "$client/vendor" "$client/pyodide" "$out/web/"
+cp "$client"/public/{content,all-cards,engine-data,scripts,campaign-files}.json "$out/web/"
+# The roguelike's pictures: android/godot/scripts/picture_book.gd reads them from here.
+mkdir "$out/web/assets"
+cp -R "$client"/public/assets/{relics,opponents,packs,decks} "$client"/public/assets/*.png "$out/web/assets/"
 cat > "$out/web/duel-link.html" << 'HTML'
 <!doctype html>
 <meta charset="utf-8" />

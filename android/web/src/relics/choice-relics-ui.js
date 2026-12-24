@@ -4,6 +4,7 @@
 // The run holds the pending choice (choice_relics.py); these only draw it. Lists stay short so typing stays smooth.
 import { safe } from "../packs/experience-ui.js";
 import { fusionHint, pureChaosMarkup } from "./relic-inspect.js";
+export { pendingCardChoice, pendingRelicChoice } from "./pending-choices.js";
 import { cardMatchesQuery, localCardText, foldSearch } from "../core/i18n.js";
 // Randomized cards (Random Pack) are not real cards: the Card Picker never offers them (Discord, 2026-11-17).
 import { isRandomId } from "../collector/collector-rules.js";
@@ -17,40 +18,6 @@ const ANCIENT_TREASURE = 190000050,
 // The Card Picker's current search text, type filter and selected card id (state kept between redraws).
 export const cardPick = { q: "", type: "all", selected: null };
 export const namePick = { q: "", selected: null };
-
-// Set It Up (shadow relic) and Lucky Loot (fused), 2026-12-09: a card to pick, as relics_dec9b.pending_choice works it out.
-export function pendingCardChoice(run) {
-  if (!run || run.challenge_level === -1) return null;
-  const chosen = run.set_it_up_cards || [],
-    left =
-      (run.artifacts || []).filter((key) => key === "cursed_set_it_up").length -
-      chosen.length;
-  if (left > 0) {
-    const deck = [
-      ...new Set(
-        (run.selected || [])
-          .map((index) => run.pool?.[index])
-          .filter((id) => id != null && !chosen.includes(id)),
-      ),
-    ];
-    if (deck.length) return { kind: "set_it_up", cards: deck, left };
-  }
-  const loot = run.lucky_loot;
-  if (loot?.left > 0 && loot.cards?.length)
-    return { kind: "lucky_loot", cards: loot.cards, left: loot.left };
-  return null;
-}
-// True while the run still owes the player a choice: a relic offer, Card Picks, Name Changer picks or weight picks.
-export function pendingRelicChoice(run) {
-  return (
-    !!run &&
-    run.challenge_level !== -1 &&
-    (!!run.relic_offer?.options?.length ||
-      (run.card_picks || 0) > 0 ||
-      (run.name_change_picks || 0) > 0 ||
-      (run.weight_picks?.length || 0) > 0)
-  );
-}
 
 // The face buttons for a weighted coin (Heads 1 / Tails 0) or a weighted die (1-6); data-face carries the value.
 export function weightPickMarkup(key, btn) {

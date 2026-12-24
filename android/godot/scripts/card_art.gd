@@ -20,6 +20,8 @@ const DOWNLOADS := 6
 
 var back: Texture2D = preload("res://art/card-back.jpg")
 var blank: Texture2D
+## Made-up cards of a run have no scan: the real card whose artwork each one borrows.
+var looks := {}
 var _textures := {}
 var _queue: Array[int] = []
 var _busy := 0
@@ -28,13 +30,14 @@ var _tasks: Array[int] = []
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(FOLDER)
-	var image := Image.create(8, 8, false, Image.FORMAT_RGB8)
+	var image := Image.create(11, 16, false, Image.FORMAT_RGB8)
 	image.fill(Color(0.16, 0.18, 0.24))
 	blank = ImageTexture.create_from_image(image)
 
 
 ## The picture for a card code, 0 for a card the player cannot see.
-func texture(code: int) -> Texture2D:
+func texture(shown: int) -> Texture2D:
+	var code: int = looks.get(shown, shown)
 	if code == 0:
 		return back
 	if not _textures.has(code):

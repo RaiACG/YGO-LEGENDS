@@ -93,6 +93,7 @@ export class DuelHost {
 
   start(player, cpu, seed = Date.now() >>> 0) {
     this.events = [];
+    this.engine.humanSeats = [];
     this.engine.start(
       shuffleCPUDeck(player.main, seed, 0),
       shuffleCPUDeck(cpu.main, seed, 1),
@@ -103,8 +104,42 @@ export class DuelHost {
       player.extra,
       cpu.extra,
     );
+    this.begin();
+  }
+
+  // A duel of the roguelike run (mobile_backend.py "begin"): its own decks, Life Points, relics and rules. answers: those
+  // given before the app was closed. record(answer) is called with every new one, the CPU's too.
+  startRun(duel, answers, record) {
+    this.events = [];
+    this.engine.humanSeats = [PLAYER];
+    this.engine.start(
+      duel.deck,
+      duel.enemy,
+      duel.lp,
+      duel.enemyLP,
+      duel.draw,
+      duel.seed,
+      duel.extra,
+      duel.enemyExtra,
+      duel.passives,
+      duel.enemyDraw ?? HAND_SIZE,
+      null,
+      duel.rules ?? null,
+    );
+    for (const answer of answers) this.engine.respond(answer);
+    if (answers.length) this.events = [];
+    this.begin(record);
+  }
+
+  begin(record = null) {
+    this.record = record;
     this.engine.replayRecord = null;
     this.advance();
+  }
+
+  respond(answer) {
+    this.engine.respond(answer);
+    this.record?.(answer);
   }
 
   receive(message) {
@@ -114,7 +149,7 @@ export class DuelHost {
     const response = this.response(message.picks);
     if (!response) return this.send(this.ask.message);
     try {
-      this.engine.respond(response);
+      this.respond(response);
     } catch {
       // The engine refused it and still waits on the same prompt.
       return this.send(this.ask.message);
@@ -134,9 +169,9 @@ export class DuelHost {
       this.step();
       const { finished, pending } = this.engine;
       if (finished) return this.send({ t: "over", winner: finished.player });
-      if (pending.player !== PLAYER) this.engine.respond(this.engine.auto());
+      if (pending.player !== PLAYER) this.respond(this.engine.auto());
       else if (this.declines(pending))
-        this.engine.respond({ type: R.SELECT_CHAIN, index: null });
+        this.respond({ type: R.SELECT_CHAIN, index: null });
       else return this.sendAsk(pending);
     }
   }

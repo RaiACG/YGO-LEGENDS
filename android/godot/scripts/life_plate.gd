@@ -2,7 +2,7 @@ class_name LifePlate
 extends CutPanel
 ## A duelist's portrait, name and Life Points. The number rolls to its new value and the bar drains behind it.
 
-const FULL := 8000.0
+const START := 8000.0
 const PORTRAIT := preload("res://shaders/slant.gdshader")
 const NUMBERS := preload("res://art/SairaSemiCondensed-ExtraBold.woff2")
 const PORTRAIT_WIDTH := 74.0
@@ -10,8 +10,9 @@ const INSET := 12.0
 
 var title := ""
 var mirrored := false
-var _shown := FULL
-var _trail := FULL
+var _full := START
+var _shown := START
+var _trail := START
 var _tween: Tween
 var _portrait: TextureRect
 
@@ -25,13 +26,17 @@ func _init(name_text: String, color: Color, right: bool) -> void:
 	resized.connect(_place_portrait)
 
 
-## The main card of the duelist's deck, at the plate's outer end.
-func show_portrait(hud: Hud, code: int) -> void:
+## The duelist's own picture or their deck's main card, at the plate's outer end.
+func show_portrait(hud: Hud, duelist: Dictionary) -> void:
 	if _portrait:
 		_portrait.queue_free()
 	_portrait = TextureRect.new()
-	_portrait.texture = hud.artwork(code)
-	hud.follow(_portrait, code, true)
+	if duelist.has("picture"):
+		var portrait := _portrait
+		PictureBook.fetch(duelist.picture, func(texture: Texture2D) -> void: portrait.texture = texture)
+	else:
+		_portrait.texture = hud.artwork(int(duelist.ace))
+		hud.follow(_portrait, int(duelist.ace), true)
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_portrait.mouse_filter = MOUSE_FILTER_IGNORE
@@ -46,6 +51,16 @@ func _place_portrait() -> void:
 	if _portrait:
 		_portrait.size = Vector2(PORTRAIT_WIDTH, size.y - 4)
 		_portrait.position = Vector2(size.x - PORTRAIT_WIDTH - 2 if mirrored else 2.0, 2)
+	queue_redraw()
+
+
+## The Life Points a duel begins with, without rolling there.
+func start_life(value: float) -> void:
+	if _tween:
+		_tween.kill()
+	_full = value
+	_shown = value
+	_trail = value
 	queue_redraw()
 
 
@@ -88,5 +103,5 @@ func _draw() -> void:
 	draw_string(font, Vector2(left, 17), title, align, room.size.x, 12, Color(rim.lightened(0.5), 0.95))
 	draw_string(NUMBERS, Vector2(left, size.y - 16), str(roundi(_shown)), align, room.size.x, 29, Color.WHITE)
 	_bar(1.0, Color(1, 1, 1, 0.1))
-	_bar(_trail / FULL, Color(1.0, 0.85, 0.4, 0.9))
-	_bar(_shown / FULL, rim)
+	_bar(_trail / _full, Color(1.0, 0.85, 0.4, 0.9))
+	_bar(_shown / _full, rim)

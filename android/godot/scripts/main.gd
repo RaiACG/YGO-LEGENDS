@@ -42,6 +42,9 @@ var _safe := Rect2()
 var _on_title := false
 # While the screen asks something of its own (which card of a pile).
 var _choosing := false
+# While the duel belongs to a roguelike run.
+var _in_run := false
+var _waiting_for_table := false
 
 
 func _ready() -> void:
@@ -97,6 +100,9 @@ func _add_screens() -> void:
 	add_child(top)
 	_showcase = Showcase.new(_art)
 	add_child(_showcase)
+	_screens.run_asked.connect(_ask_run)
+	_screens.surrendered.connect(_surrender)
+	add_child(PictureBook.new())
 
 
 func _apply_settings() -> void:
@@ -157,6 +163,7 @@ func _open_menu() -> void:
 	if _in_duel:
 		_link.send({"t": "leave"})
 		await _finish_moves()
+	_in_run = false
 	_leave_table()
 	_on_title = false
 	_show_key_art()
@@ -191,7 +198,7 @@ func _finish_moves() -> void:
 
 func _pause() -> void:
 	_sounds.play("tap")
-	_screens.pause()
+	_screens.pause(_in_run)
 
 
 # --- messages ---
@@ -201,6 +208,18 @@ func _on_message(message: Dictionary) -> void:
 	match message.t:
 		"card":
 			_hud.learn(message)
+		"screen":
+			if not _in_duel:
+				_screens.run_page(message)
+		"saves":
+			RunSave.write(message.text)
+		"note":
+			_screens.say(message.text)
+		"look":
+			for code: String in message.cards:
+				_art.looks[code.to_int()] = int(message.cards[code])
+		"run-duel":
+			_start_run_duel(message)
 		"ready":
 			Engine.max_fps = 0
 			_on_ready_message(message)
@@ -208,7 +227,7 @@ func _on_message(message: Dictionary) -> void:
 			push_error(message.text)
 		_:
 			# A left duel may still have sent something.
-			if _in_duel:
+			if _in_duel or _waiting_for_table:
 				_queue.append(message)
 				_play_queue()
 
@@ -240,7 +259,7 @@ func _on_ready_message(message: Dictionary) -> void:
 
 
 func _play_queue() -> void:
-	if _playing:
+	if _playing or _waiting_for_table:
 		return
 	_playing = true
 	while not _queue.is_empty():
@@ -260,16 +279,64 @@ func _play_queue() -> void:
 
 func start(player: String, cpu: String) -> void:
 	_last = [player, cpu]
+	await _face_off(_screens.deck(player), _screens.deck(cpu))
+	_link.send({"t": "start", "player": player, "cpu": cpu, "seed": randi()})
+
+
+# The two decks face each other, then the table appears.
+func _face_off(own: Dictionary, foe: Dictionary) -> void:
 	_in_duel = false
 	_sounds.play("ace")
-	_screens.versus(player, cpu)
-	_art.preload_cards(_screens.deck(player).all + _screens.deck(cpu).all)
+	_screens.versus([own, foe])
+	_art.preload_cards(own.all + foe.all)
 	await get_tree().create_timer(VERSUS_TIME).timeout
 	_board.reset()
 	_screens.close()
-	_hud.show_fighters(_screens.deck(player), _screens.deck(cpu))
+	_hud.show_fighters(own, foe)
 	_enter_duel()
-	_link.send({"t": "start", "player": player, "cpu": cpu, "seed": randi()})
+
+
+# --- roguelike ---
+
+
+# Passes a tap on a page of the run to the host; the page that follows comes back as a message.
+func _ask_run(action: String, value: Variant) -> void:
+	if action == "open":
+		_screens.waiting("OPENING THE RUN")
+		_link.send({"t": "run", "action": action, "saves": RunSave.read()})
+		return
+	_link.send({"t": "run", "action": action, "value": value})
+	if action == "leave":
+		_open_menu()
+
+
+# The engine starts at once: its first moves wait in the queue until the table is there.
+func _start_run_duel(message: Dictionary) -> void:
+	_in_run = true
+	_queue.clear()
+	_waiting_for_table = true
+	await _face_off(message.own, message.foe)
+	_waiting_for_table = false
+	_play_queue()
+
+
+func _surrender() -> void:
+	if not _in_run:
+		_open_menu()
+		return
+	_link.send({"t": "surrender"})
+	await _finish_moves()
+	_clear_question()
+	_show_result(1)
+
+
+# Back from a run's duel to the page that follows it.
+func _continue_run() -> void:
+	_in_run = false
+	_leave_table()
+	_show_key_art()
+	_screens.waiting("...")
+	_ask_run("show", "")
 
 
 func _start_quick_duel() -> void:
@@ -297,7 +364,7 @@ func _show_result(winner: int) -> void:
 		Profile.record(winner == 0)
 	_sounds.play("ace" if winner == 0 else "life")
 	_hud.end_duel()
-	_screens.result(title, Hud.GOLD if winner == 0 else Hud.RED)
+	_screens.result(title, Hud.GOLD if winner == 0 else Hud.RED, [["Continue", Hud.GOLD, _continue_run]] if _in_run else [])
 
 
 # --- questions ---

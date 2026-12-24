@@ -1,7 +1,7 @@
 class_name Screens
 extends Control
 ## The full screens around a duel: title, main menu (home.gd), deck choice (deck_picker.gd), the decks face to face, the
-## Over-Frame gallery, settings, pause and result. One shows at a time; `layout` builds it again for another display size.
+## Over-Frame gallery, the roguelike's pages (run_screen.gd), settings, pause and result. One shows at a time; `layout` builds it again for another display size.
 
 signal started(player: String, cpu: String)
 signal menu_asked
@@ -10,6 +10,8 @@ signal quick_asked
 signal tapped
 signal card_shown(code: int)
 signal setting_changed(key: String)
+signal surrendered
+signal run_asked(action: String, value: Variant)
 
 const VERSUS := preload("res://shaders/versus.gdshader")
 const RAYS := preload("res://shaders/rays.gdshader")
@@ -37,6 +39,7 @@ const LOGO_LETTERS := 5.6
 const MAX_LOGO := 128.0
 const VERSUS_TIME := 1.9
 const VERSUS_LETTERS := 96
+const NEWS_TIME := 2.4
 const POP_CELLS := 24
 const POP_STEP := 0.025
 
@@ -49,6 +52,8 @@ var _back := Callable()
 var _last_foe := FIRST_FOE
 var _clash: ShaderMaterial
 var _fighters := {}
+var _run: RunScreen
+var _run_title := ""
 
 
 func _init(hud: Hud) -> void:
@@ -277,6 +282,8 @@ func _open(what: String) -> void:
 			choose_opponent()
 		"quick":
 			quick_asked.emit()
+		"run":
+			run_asked.emit("open", null)
 		"decks":
 			choose_deck()
 		"gallery":
@@ -314,8 +321,8 @@ func deck(id: String) -> Dictionary:
 	return decks[maxi(decks.find_custom(func(one: Dictionary) -> bool: return one.id == id), 0)]
 
 
-## Both decks' main cards crash into each other across the display. Done once the screen covers everything.
-func versus(own: String, foe: String) -> void:
+## The player's and the CPU's {title, subtitle, ace or picture} crash into each other across the display.
+func versus(fighters: Array) -> void:
 	_show(func() -> void:
 		_shade(Color.BLACK)
 		var clash := ColorRect.new()
@@ -325,10 +332,9 @@ func versus(own: String, foe: String) -> void:
 		look.set_shader_parameter("size", size)
 		clash.material = look
 		add_child(clash)
-		var fighters := [deck(own), deck(foe)]
 		for i in fighters.size():
 			var name_of := "near" if i == 0 else "far"
-			_fighters[name_of] = int(fighters[i].ace)
+			_fighters[name_of] = fighters[i]
 			_name_fighter(fighters[i], i)
 		_clash = look
 		_show_fighters()
@@ -346,13 +352,19 @@ func versus(own: String, foe: String) -> void:
 
 func _show_fighters() -> void:
 	for side: String in _fighters:
-		_clash.set_shader_parameter(side, _hud.art.portrait(_fighters[side]))
-		_clash.set_shader_parameter(side + "_window", Hud.portrait_uniform(_fighters[side]))
+		var fighter: Dictionary = _fighters[side]
+		if fighter.has("picture"):
+			var look := _clash
+			look.set_shader_parameter(side + "_cut", 1.0)
+			PictureBook.fetch(fighter.picture, func(picture: Texture2D) -> void: look.set_shader_parameter(side, picture))
+		else:
+			_clash.set_shader_parameter(side, _hud.art.portrait(int(fighter.ace)))
+			_clash.set_shader_parameter(side + "_window", Hud.portrait_uniform(int(fighter.ace)))
 
 
 # A scan may arrive while the two face each other.
 func _on_art_changed(code: int) -> void:
-	if code in _fighters.values():
+	if _fighters.values().any(func(fighter: Dictionary) -> bool: return fighter.get("ace", 0) == code):
 		_show_fighters()
 
 
@@ -399,6 +411,47 @@ func _enlarge(code: int) -> void:
 	_show(_add_back.bind(gallery))
 
 
+# --- roguelike ---
+
+
+func waiting(line: String) -> void:
+	_show(func() -> void:
+		_shade(DEEP_SHADE)
+		_title(line, BLUE, _safe.size.y * 0.42))
+
+
+## A page of the run. The same page shown again stays where it was scrolled to.
+func run_page(screen: Dictionary) -> void:
+	var same: bool = _run and is_instance_valid(_run) and _run_title == screen.title
+	var scrolled := _run.scrolled() if same else 0
+	_run_title = screen.title
+	_show(func() -> void:
+		_shade(DEEP_SHADE)
+		_run = RunScreen.new(_hud, screen, _safe, scrolled, not same)
+		_run.tapped.connect(tapped.emit)
+		_run.asked.connect(run_asked.emit)
+		add_child(_run), not same)
+
+
+## A line of news over the page, such as why something was refused.
+func say(text: String) -> void:
+	var pane := CutPanel.new(GOLD, 12.0)
+	pane.size = Vector2(minf(_safe.size.x - MARGIN * 2, 460), 58)
+	pane.position = Vector2(_safe.get_center().x - pane.size.x / 2, _safe.position.y + TITLE_HEIGHT)
+	pane.mouse_filter = MOUSE_FILTER_IGNORE
+	var label := _hud.text_label(text, 16)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.size = pane.size
+	pane.add_child(label)
+	add_child(pane)
+	var tween := pane.create_tween()
+	tween.tween_interval(NEWS_TIME)
+	tween.tween_property(pane, "modulate:a", 0.0, 0.3)
+	tween.tween_callback(pane.queue_free)
+
+
 # --- settings, pause and result ---
 
 
@@ -435,16 +488,20 @@ func _choose(key: String, value: Variant) -> void:
 	_show(_build_settings, false)
 
 
-func pause() -> void:
+## A duel of a run can also be left for later.
+func pause(in_run: bool) -> void:
 	_show(func() -> void:
 		_shade()
 		_title("PAUSED", BLUE, _safe.size.y * 0.16)
-		_buttons([
-			["Resume", GOLD, close], ["Settings", BLUE, settings.bind(pause)], ["Surrender", RED, menu_asked.emit],
-		]))
+		var rows := [["Resume", GOLD, close], ["Settings", BLUE, settings.bind(pause.bind(in_run))]]
+		if in_run:
+			rows.append(["Save and leave", BLUE, menu_asked.emit])
+		rows.append(["Surrender", RED, surrendered.emit])
+		_buttons(rows))
 
 
-func result(title: String, color: Color) -> void:
+## `rows`: the ways on, as _buttons() takes them; the ones of a free duel when there are none.
+func result(title: String, color: Color, rows: Array) -> void:
 	_show(func() -> void:
 		_shade()
 		var middle := Vector2(_safe.get_center().x, _safe.position.y + _safe.size.y * 0.16 + TITLE_HEIGHT / 2)
@@ -454,7 +511,7 @@ func result(title: String, color: Color) -> void:
 		words.pivot_offset = words.size / 2
 		words.scale = Vector2.ONE * 2.4
 		words.create_tween().tween_property(words, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		_buttons([
+		_buttons(rows if rows else [
 			["Rematch", GOLD, rematch_asked.emit], ["New opponent", BLUE, choose_opponent], ["Main menu", BLUE, menu_asked.emit],
 		]))
 

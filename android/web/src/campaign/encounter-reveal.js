@@ -1,7 +1,13 @@
 // The route screen's opponent cards (portraits that are reveal buttons, rewards, packs), the boss banner and reroll
 // controls, and the duel intro / boss reel cinematics. Imported by mobile.js and tag-ui.js.
-import { freeJarUse, revealPrice } from "../relics/jar-relics.js";
+import { revealPrice } from "../relics/jar-relics.js";
 import { isBossRound, duelTier } from "./run-shape.js";
+import {
+  bossRerollPrice,
+  canPeekDeck,
+  hasSpyglass,
+} from "./opponent-access.js";
+export { bossRerollPrice, canPeekDeck, hasSpyglass };
 import { rewardIcon } from "../rewards/reward-icons.js";
 import { coinLabel } from "../shop/coin-label.js";
 import { isFavouritePack } from "../packs/pack-favourites.js";
@@ -56,20 +62,6 @@ export function routeRelicChip(content, reward) {
 }
 const ucTag =
   '<span class="uc-opponent-tag" title="Ultimate Collector opponent" aria-label="Ultimate Collector opponent">UC</span>';
-// True when the run has Deck Spyglass, or a mirror relic copying it.
-export const hasSpyglass = (run) =>
-  (run.artifacts || []).includes("deck_spyglass") ||
-  run.mirror_copy === "deck_spyglass";
-// Discord Dec 22 (Dingosig; dev: "if an opponent is revealed you can check their deck list"): View deck shows for every
-// revealed opponent, not only with Deck Spyglass. Bosses are always revealed (mobile_backend / tag_campaign peek-deck).
-export const canPeekDeck = (r, i) =>
-  hasSpyglass(r) || isBossRound(r) || (r.revealed_opponents || []).includes(i);
-// Coins for the next boss reroll: 30, 50, then 100 rising by 50 each time; 0 when a Cyber Jar use makes it free.
-export const bossRerollPrice = (run) => {
-  if (freeJarUse(run, "cyber_jar", "boss")) return 0;
-  const rerolls = Math.max(0, Number(run.boss_rerolls) || 0);
-  return rerolls < 2 ? [30, 50][rerolls] : 100 + (rerolls - 2) * 50;
-};
 // What revealing costs: coins, or LP under Blood Toll in solo runs (payment.py), keeping 1 LP.
 export function revealCost(run) {
   const price = revealPrice(run),
