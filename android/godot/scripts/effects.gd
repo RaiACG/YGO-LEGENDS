@@ -8,26 +8,29 @@ const CIRCLE := preload("res://shaders/circle.gdshader")
 const SLASH := preload("res://shaders/slash.gdshader")
 const SPIRIT := preload("res://shaders/spirit.gdshader")
 const SHATTER := preload("res://shaders/shatter.gdshader")
+const SPRITES := "res://art/particles/%s.png"
+## How much larger a monster itself appears than a phantom.
+const HERO_SCALE := 1.5
 const SHARD_COLUMNS := 6
 const SHARD_ROWS := 8
 const SHARD_JITTER := 0.36
 const TRAIL_LIFE := 0.45
-## How each attribute's light moves: [pull along the vertical, speed, spread, swirl, size].
+## How each attribute's light moves: [pull along the vertical, speed, spread, swirl, size, picture].
 const ELEMENTS := {
-	1: [-14.0, 6.5, 70.0, 0.0, 0.2], # Earth: heavy chunks
-	2: [-9.0, 6.0, 45.0, 0.0, 0.11], # Water: a fountain
-	4: [3.5, 2.6, 60.0, 0.0, 0.22], # Fire: rising embers
-	8: [1.0, 1.6, 90.0, 9.0, 0.12], # Wind: a whirl
-	16: [0.5, 3.6, 180.0, 0.0, 0.14], # Light: a halo of stars
-	32: [1.6, 1.2, 180.0, -5.0, 0.3], # Dark: a slow black tide
-	64: [2.0, 5.0, 180.0, 4.0, 0.16], # Divine: all of it
+	1: [-14.0, 6.5, 70.0, 0.0, 0.42, "dirt_02"], # Earth: heavy chunks
+	2: [-9.0, 6.0, 45.0, 0.0, 0.16, "circle_05"], # Water: a fountain
+	4: [3.5, 2.6, 60.0, 0.0, 1.1, "flame_04"], # Fire: rising embers
+	8: [1.0, 1.6, 90.0, 9.0, 0.8, "twirl_02"], # Wind: a whirl
+	16: [0.5, 3.6, 180.0, 0.0, 0.42, "star_06"], # Light: a halo of stars
+	32: [1.6, 1.2, 180.0, -5.0, 1.3, "smoke_04"], # Dark: a slow black tide
+	64: [2.0, 5.0, 180.0, 4.0, 0.8, "spark_01"], # Divine: all of it
 }
 
 static var _shards: ArrayMesh
 
 
 ## A small additive quad that always faces the camera, for particles.
-static func spark_mesh(size: float, color: Color) -> QuadMesh:
+static func spark_mesh(size: float, color: Color, picture := "") -> QuadMesh:
 	var mesh := QuadMesh.new()
 	mesh.size = Vector2.ONE * size
 	var material := StandardMaterial3D.new()
@@ -37,7 +40,7 @@ static func spark_mesh(size: float, color: Color) -> QuadMesh:
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	material.vertex_color_use_as_albedo = true
 	material.albedo_color = color
-	material.albedo_texture = _soft_dot()
+	material.albedo_texture = load(SPRITES % picture) if picture else _soft_dot()
 	mesh.material = material
 	return mesh
 
@@ -94,6 +97,34 @@ func circle(at: Vector3, size: float, color: Color, points: float, time := 1.4) 
 	node.rotation.x = -PI / 2
 
 
+## A picture from art/particles that flares up at `at`, grows and fades. It faces the camera, or lies on the table.
+func flash(at: Vector3, picture: String, size: float, color: Color, time := 0.4, flat := false) -> void:
+	var node := MeshInstance3D.new()
+	var mesh := spark_mesh(1.0, color, picture)
+	var material: StandardMaterial3D = mesh.material
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	node.mesh = mesh
+	add_child(node)
+	var turn := randf() * TAU
+	node.basis = Basis(Vector3.RIGHT, -PI / 2) if flat else get_viewport().get_camera_3d().global_basis
+	node.basis *= Basis(Vector3.BACK, turn)
+	node.position = at
+	node.scale = Vector3.ONE * size * 0.5
+	var tween := node.create_tween().set_parallel()
+	tween.tween_property(node, "scale", Vector3.ONE * size, time).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tween.tween_property(material, "albedo_color", Color(color, 0), time).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(node.queue_free)
+
+
+## Lightning that crackles over a place for a moment.
+func lightning(at: Vector3, size: float, color: Color, strikes := 4) -> void:
+	for i in strikes:
+		var spot := at + Vector3(randf_range(-0.5, 0.5), 0.3, randf_range(-0.4, 0.4)) * size * 0.4
+		get_tree().create_timer(i * 0.07).timeout.connect(
+				flash.bind(spot, ["spark_01", "spark_02"][i % 2], size, color, 0.22))
+
+
 ## A blade of light over `at`, facing the camera.
 func slash(at: Vector3, size: float, color: Color, turn: float, time := 0.34) -> void:
 	var node := _shader_quad(SLASH, Vector2.ONE * size, color, time)
@@ -101,17 +132,23 @@ func slash(at: Vector3, size: float, color: Color, turn: float, time := 0.34) ->
 	node.position = at
 
 
-## The monster's artwork rises from its card as a phantom.
-func spirit(at: Vector3, picture: Texture2D, whole_card: bool, height: float, color: Color, time := 1.5) -> void:
-	var window := Rect2(0, 0, 1, 1) if whole_card else Hud.ART_WINDOW
-	var width := height / Places.CARD.y if whole_card else height
-	var node := _shader_quad(SPIRIT, Vector2(width, height), color, time)
+## The monster rises from its card: itself when there is a large artwork of it, else a phantom of the card's picture.
+func spirit(at: Vector3, card: Card3D, height: float, color: Color, time := 1.5) -> void:
+	var cut_out := CardArt.has_hero(card.code) or CardArt.has_figure(card.code)
+	var whole_card := not cut_out and CardArt.is_overframe(card.code)
+	var tall := height * (HERO_SCALE if cut_out else 1.0)
+	var width := tall / Places.CARD.y if whole_card else tall
+	var node := _shader_quad(SPIRIT, Vector2(width, tall), color, time)
 	var look: ShaderMaterial = node.material_override
+	var picture := card.picture()
+	if cut_out:
+		picture = CardArt.hero(card.code) if CardArt.has_hero(card.code) else CardArt.figure(card.code)
 	look.set_shader_parameter("picture", picture)
-	look.set_shader_parameter("window", Vector4(window.position.x, window.position.y, window.size.x, window.size.y))
+	look.set_shader_parameter("outlined", float(cut_out))
+	look.set_shader_parameter("window", Vector4(0, 0, 1, 1) if whole_card or cut_out else Hud.window_uniform(card.code))
 	node.global_basis = get_viewport().get_camera_3d().global_basis
-	node.position = at + Vector3.UP * height * 0.3
-	node.create_tween().tween_property(node, "position:y", height * 0.2, time).as_relative()
+	node.position = at + Vector3.UP * tall * 0.3
+	node.create_tween().tween_property(node, "position:y", tall * 0.12, time).as_relative()
 
 
 ## Bursts a card lying at `place` into shards of its own picture.
@@ -190,7 +227,7 @@ func wisp(from: Vector3, to: Vector3, color: Color, time := 0.45) -> void:
 ## A burst that behaves like the monster's attribute.
 func element(at: Vector3, attribute: int, color: Color, count: int) -> void:
 	var way: Array = ELEMENTS.get(attribute, ELEMENTS[16])
-	var burst := _emitter(color, count, 1.3, way[4])
+	var burst := _emitter(color, count, 1.3, way[4], way[5])
 	burst.one_shot = true
 	burst.explosiveness = 0.8
 	var motion: ParticleProcessMaterial = burst.process_material
@@ -217,13 +254,16 @@ func sparks(at: Vector3, color: Color, count := 40, speed := 5.0, size := 0.12) 
 	var motion: ParticleProcessMaterial = burst.process_material
 	motion.initial_velocity_min = speed * 0.3
 	motion.initial_velocity_max = speed
+	# From a small ball: in a single point they would add up to a white blot.
+	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	motion.emission_sphere_radius = 0.6
 	burst.position = at
 	add_child(burst)
 	burst.finished.connect(burst.queue_free)
 
 
-# Glowing dots that start white, take the colour and fade.
-func _emitter(color: Color, count: int, life: float, size: float) -> GPUParticles3D:
+# Glowing dots that start bright, take the colour and fade.
+func _emitter(color: Color, count: int, life: float, size: float, picture := "") -> GPUParticles3D:
 	var emitter := GPUParticles3D.new()
 	emitter.amount = count
 	emitter.lifetime = life
@@ -236,11 +276,13 @@ func _emitter(color: Color, count: int, life: float, size: float) -> GPUParticle
 	motion.scale_min = 0.4
 	motion.scale_max = 1.4
 	var fade := Gradient.new()
-	fade.colors = PackedColorArray([Color.WHITE, color, Color(color, 0)])
+	fade.colors = PackedColorArray([color.lightened(0.5), color, Color(color, 0)])
 	fade.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
 	var ramp := GradientTexture1D.new()
 	ramp.gradient = fade
 	motion.color_ramp = ramp
 	emitter.process_material = motion
-	emitter.draw_pass_1 = spark_mesh(size, Color.WHITE)
+	emitter.draw_pass_1 = spark_mesh(size, Color.WHITE, picture)
+	if picture:
+		motion.angle_max = 360.0
 	return emitter

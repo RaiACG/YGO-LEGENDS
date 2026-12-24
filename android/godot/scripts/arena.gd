@@ -26,6 +26,7 @@ const DIAL_SIZE := 46.0
 const GLOW_SIZE := Vector2(21.0, 17.0)
 const CRYSTALS := 22
 const FLARE_FADE := 1.4
+const TABLE_CALM := 0.85
 
 var _nebula: ShaderMaterial
 var _star: ShaderMaterial
@@ -34,6 +35,8 @@ var _bands: Array[MeshInstance3D] = []
 var _mats: Array[ShaderMaterial] = []
 var _table := Node3D.new()
 var _glare := 0.0
+# Space is darker during a duel, so that the cards stand out.
+var _calm := 1.0
 
 
 func _ready() -> void:
@@ -180,6 +183,8 @@ func _add_mat(player: int) -> void:
 ## The table with its mats; the main menu shows the arena without it.
 func show_table(shown: bool) -> void:
 	_table.visible = shown
+	_calm = TABLE_CALM if shown else 1.0
+	_light(0.0)
 
 
 ## Lights up the half of the player whose turn it is.
@@ -199,6 +204,10 @@ func _process(delta: float) -> void:
 	if _glare <= 0.0:
 		return
 	_glare = maxf(_glare - delta * FLARE_FADE, 0.0)
-	_nebula.set_shader_parameter("strength", 1.0 + _glare * 1.3)
-	_star.set_shader_parameter("strength", 1.0 + _glare)
-	_dial.set_shader_parameter("strength", 1.0 + _glare * 2.5)
+	_light(_glare)
+
+
+func _light(glare: float) -> void:
+	_nebula.set_shader_parameter("strength", _calm + glare * 1.3)
+	_star.set_shader_parameter("strength", 1.0 + glare)
+	_dial.set_shader_parameter("strength", _calm + glare * 2.5)

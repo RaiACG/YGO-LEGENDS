@@ -8,10 +8,10 @@ signal paused
 signal wants_card(code: int)
 
 const PICTURES := "card_pictures"
-const FONT_WEIGHT := 650
-const HEADLINE_WEIGHT := 800
-const HEADLINE_LEAN := 0.2
-const FONT := preload("res://art/Oxanium.woff2")
+const FONT := preload("res://art/SairaSemiCondensed-SemiBold.woff2")
+const HEADLINE_FONT := preload("res://art/SairaSemiCondensed-ExtraBold.woff2")
+## How far the letters of headlines lean.
+const HEADLINE_LEAN := 0.16
 const CUT_IN := preload("res://shaders/cut_in.gdshader")
 const SEAL := preload("res://shaders/seal.gdshader")
 const SLANT := preload("res://shaders/slant.gdshader")
@@ -27,24 +27,26 @@ const ACTION_NAMES := {
 const ACTION_COLORS := {"attack": RED, "activate": GOLD, "special": GREEN}
 ## The artwork's window on a card scan, as shares of its width and height.
 const ART_WINDOW := Rect2(0.115, 0.185, 0.77, 0.525)
+## The same for an Over-Frame card, whose monster reaches beyond that window.
+const OVERFRAME_WINDOW := Rect2(0.08, 0.125, 0.84, 0.577)
 const PLATE := Vector2(232, 62)
 const SMALL_PLATE := Vector2(190, 58)
 ## The seal behind an activated card, by the card's height.
 const ACTIVATION_SEAL := 1.35
 const NARROW := 560.0
-const MENU_BUTTON := Vector2(70, 36)
+const MENU_BUTTON := Vector2(46, 42)
 const MARGIN := 10.0
 ## How far from the card panel a tapped card's buttons still fit.
 const DETAIL_ROOM := 60.0
 const ABOVE_PANELS := 2
 ## How far a finger may move and still tap instead of scroll.
 const TAP_SLOP := 12.0
-## The height of an Over-Frame card in the summoning band, as a share of the band.
+## The height of an Over-Frame card or a monster itself in the summoning band, as a share of the band.
 const OVERFRAME_BURST := 1.4
 
 var art: CardArt
 var look: Theme
-## The leaning letters of titles and banners.
+## The letters of titles and banners.
 var headline := FontVariation.new()
 var safe := Rect2()
 var _root := Control.new()
@@ -65,13 +67,9 @@ var _menu_button: CutButton
 
 func _ready() -> void:
 	var theme := Theme.new()
-	var font := FontVariation.new()
-	font.base_font = FONT
-	font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): FONT_WEIGHT}
-	theme.default_font = font
-	headline.base_font = FONT
-	headline.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): HEADLINE_WEIGHT}
-	headline.variation_transform = Transform2D(Vector2(1.0, HEADLINE_LEAN), Vector2.DOWN, Vector2.ZERO)
+	theme.default_font = FONT
+	headline.base_font = HEADLINE_FONT
+	headline.variation_transform = Transform2D(Vector2(1, 0), Vector2(HEADLINE_LEAN, 1), Vector2.ZERO)
 	art.changed.connect(_on_art_changed)
 	theme.default_font_size = 15
 	_root.theme = theme
@@ -85,8 +83,7 @@ func _ready() -> void:
 	_phase.pips = PHASES.size()
 	_phase.pressed.connect(_open_phases)
 	_turn_label = text_label("", 12, Color(1, 1, 1, 0.7))
-	_menu_button = CutButton.new("MENU", BLUE)
-	_menu_button.font_size = 12
+	_menu_button = IconButton.new("menu", BLUE)
 	_menu_button.size = MENU_BUTTON
 	_menu_button.pressed.connect(paused.emit)
 	for node: Control in [_plates[0], _plates[1], _phase, _turn_label, _menu_button]:
@@ -102,6 +99,21 @@ func text_label(text: String, size: int, color := Color.WHITE) -> Label:
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
+
+
+## The same for CardArt.portrait().
+static func portrait_uniform(code: int) -> Vector4:
+	return Vector4(0, 0, 1, 1) if CardArt.has_hero(code) else window_uniform(code)
+
+
+static func window_of(code: int) -> Rect2:
+	return OVERFRAME_WINDOW if CardArt.is_overframe(code) else ART_WINDOW
+
+
+## window_of() as the shaders want it.
+static func window_uniform(code: int) -> Vector4:
+	var window := window_of(code)
+	return Vector4(window.position.x, window.position.y, window.size.x, window.size.y)
 
 
 func card_picture(code: int) -> TextureRect:
@@ -133,7 +145,7 @@ func artwork(code: int) -> AtlasTexture:
 	var crop := AtlasTexture.new()
 	crop.atlas = texture
 	var size := texture.get_size()
-	crop.region = Rect2(ART_WINDOW.position * size, ART_WINDOW.size * size)
+	crop.region = Rect2(window_of(code).position * size, window_of(code).size * size)
 	return crop
 
 
@@ -307,7 +319,7 @@ func cut_in(code: int, title: String, color: Color, time: float, from_right: boo
 	material.set_shader_parameter("tint", color)
 	band.material = material
 	_root.add_child(band)
-	var picture := _overframe_card(code, band.size.y) if art.is_overframe(code) else _slanted_artwork(code, band.size.y)
+	var picture := _entering(code, band.size.y)
 	picture.position.y = (band.size.y - picture.size.y) / 2
 	band.add_child(picture)
 	var label := text_label(title.to_upper(), int(clampf(view.x / 24.0, 20, 40)))
@@ -320,6 +332,7 @@ func cut_in(code: int, title: String, color: Color, time: float, from_right: boo
 	band.add_child(label)
 	var rest := view.x * 0.06
 	var text_rest := rest + picture.size.x * 0.92
+	label.size.x = minf(label.size.x, view.x - text_rest - 2 * MARGIN)
 	if from_right:
 		rest = view.x * 0.94 - picture.size.x
 		text_rest = rest - label.size.x + picture.size.x * 0.08
@@ -343,6 +356,19 @@ func cut_in(code: int, title: String, color: Color, time: float, from_right: boo
 	tween.parallel().tween_property(picture, "modulate:a", 0.0, 0.14)
 	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.14)
 	tween.tween_callback(band.queue_free)
+
+
+# What sweeps across the band: a card that breaks its frame, the monster itself, or else its artwork.
+func _entering(code: int, band_height: float) -> TextureRect:
+	if CardArt.is_overframe(code):
+		return _overframe_card(code, band_height)
+	if not CardArt.has_hero(code):
+		return _slanted_artwork(code, band_height)
+	var picture := TextureRect.new()
+	picture.texture = CardArt.hero(code)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.size = Vector2.ONE * minf(band_height * OVERFRAME_BURST, safe.size.y)
+	return picture
 
 
 func _slanted_artwork(code: int, band_height: float) -> TextureRect:

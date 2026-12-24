@@ -1,44 +1,44 @@
 class_name Screens
 extends Control
-## The full screens around a duel: loading, main menu, deck choice, the two decks face to face, Over-Frame gallery, settings, pause and result. One
-## shows at a time; `layout` builds it again for another display size.
+## The full screens around a duel: title, main menu (home.gd), deck choice (deck_picker.gd), the decks face to face, the
+## Over-Frame gallery, settings, pause and result. One shows at a time; `layout` builds it again for another display size.
 
 signal started(player: String, cpu: String)
 signal menu_asked
 signal rematch_asked
+signal quick_asked
 signal tapped
+signal card_shown(code: int)
 signal setting_changed(key: String)
 
 const VERSUS := preload("res://shaders/versus.gdshader")
 const RAYS := preload("res://shaders/rays.gdshader")
 const LOGO := preload("res://shaders/logo.gdshader")
+const LOGO_FONT := preload("res://art/Cinzel.woff2")
+const LOGO_WEIGHT := 900
 const GOLD := Hud.GOLD
 const BLUE := Hud.BLUE
 const RED := Hud.RED
-const VIOLET := Color(0.72, 0.5, 1.0)
-const SHADE := Color(0.01, 0.02, 0.06, 0.62)
+const SHADE := Color(0.008, 0.012, 0.03, 0.62)
+## Behind the lists, where the key art must not distract.
+const DEEP_SHADE := Color(0.008, 0.012, 0.03, 0.7)
 const MARGIN := Hud.MARGIN
 const TITLE_HEIGHT := 76.0
 const MAX_TITLE := 54.0
 ## How wide a letter is for its size.
-const LETTER := 0.72
-const DECK_WIDTH := 170.0
-const DECK_SHAPE := 0.72
-const DECK_LABEL := 48.0
+const LETTER := 0.62
+const HEAD_LETTERS := 32.0
+const BACK_SIZE := Vector2(56, 50)
 const CARD_WIDTH := 128.0
+const FIRST_FOE := "dark-magician"
+## Where the logo stands (share of the height), how many of its letters fill the display and how large they may be.
+const LOGO_SHARE := 0.7
+const LOGO_LETTERS := 5.6
+const MAX_LOGO := 128.0
 const VERSUS_TIME := 1.9
 const VERSUS_LETTERS := 96
 const POP_CELLS := 24
 const POP_STEP := 0.025
-const ENTRANCE := 0.42
-const ENTRANCE_STEP := 0.07
-## The main menu's tiles: [title, line below, card on the tile, colour, which screen it opens].
-const MENU := [
-	["DUEL", "Choose a deck and an opponent", 89631139, BLUE, "decks"],
-	["ROGUELIKE", "Your campaign is coming here next", 46986414, VIOLET, ""],
-	["OVER-FRAME", "Cards that break the frame", 37818794, GOLD, "gallery"],
-	["SETTINGS", "Speed, scenes, sound", 5318639, Color(0.55, 0.75, 0.85), "settings"],
-]
 
 var decks: Array = []
 var version := ""
@@ -46,6 +46,7 @@ var _hud: Hud
 var _safe := Rect2()
 var _build := Callable()
 var _back := Callable()
+var _last_foe := FIRST_FOE
 var _clash: ShaderMaterial
 var _fighters := {}
 
@@ -104,6 +105,21 @@ func _shade(color := SHADE) -> void:
 	add_child(shade)
 
 
+# Darkens the lower half, so that the logo stands out from the monster.
+func _add_foot_shade() -> void:
+	var fade := GradientTexture2D.new()
+	fade.fill_to = Vector2(0, 1)
+	fade.gradient = Gradient.new()
+	fade.gradient.colors = PackedColorArray([Color(SHADE, 0.0), Color(SHADE, 0.92)])
+	var shade := TextureRect.new()
+	shade.texture = fade
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.position = Vector2(0, size.y * 0.35)
+	shade.size = Vector2(size.x, size.y * 0.65)
+	shade.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(shade)
+
+
 func _title(text: String, color: Color, top := 0.0, room := _safe.size.x) -> Label:
 	var letters := minf(room / (text.length() * LETTER), MAX_TITLE)
 	var title := _hud.text_label(text, int(letters), color.lightened(0.6))
@@ -128,11 +144,33 @@ func _button(text: String, color: Color, place: Rect2, action: Callable) -> CutB
 	return button
 
 
-# A screen's head: its title between a way back and nothing.
+# A screen's head: the way back, its title beside it and a fine line below.
 func _head(text: String, color: Color, back: Callable) -> void:
-	_shade()
-	_title(text, color, 0.0, _safe.size.x - 2 * 100.0)
-	_button("Back", BLUE, Rect2(_safe.position + Vector2(0, 16), Vector2(84, 44)), back)
+	_shade(DEEP_SHADE)
+	_add_back(back)
+	var left := BACK_SIZE.x + MARGIN * 1.6
+	var room := _safe.size.x - left
+	var title := _hud.text_label(text, int(minf(room / (text.length() * LETTER), HEAD_LETTERS)))
+	title.add_theme_font_override("font", _hud.headline)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.position = _safe.position + Vector2(left, 0)
+	title.size = Vector2(room, BACK_SIZE.y + 4)
+	add_child(title)
+	for part: Array in [[_safe.size.x, Color(1, 1, 1, 0.14)], [minf(_safe.size.x * 0.3, 220.0), color]]:
+		var line := ColorRect.new()
+		line.color = part[1]
+		line.position = _safe.position + Vector2(0, BACK_SIZE.y + MARGIN)
+		line.size = Vector2(part[0], 1.5)
+		add_child(line)
+
+
+func _add_back(action: Callable) -> void:
+	var back := IconButton.new("back", GOLD)
+	back.position = _safe.position + Vector2(0, 2)
+	back.size = BACK_SIZE
+	back.pressed.connect(tapped.emit)
+	back.pressed.connect(action)
+	add_child(back)
 
 
 func _grid(cell_width: float) -> GridContainer:
@@ -167,82 +205,80 @@ func _cell_width(grid: GridContainer) -> float:
 	return (_safe.size.x - MARGIN * (grid.columns + 1)) / grid.columns
 
 
-# --- loading and main menu ---
+# --- title and main menu ---
 
 
 func loading() -> void:
+	_show(_build_title.bind("Preparing the arena"))
+
+
+## The title, waiting for a tap.
+func title() -> void:
 	_show(func() -> void:
-		_shade(Color(0.0, 0.005, 0.02, 0.8))
-		var middle := Vector2(_safe.get_center().x, _safe.position.y + _safe.size.y * 0.4 + TITLE_HEIGHT / 2)
-		add_child(_hud.seal(middle, minf(_safe.size.x, _safe.size.y) * 0.8, Color(BLUE, 0.7), 5.0))
-		_title("LOADING", BLUE, _safe.size.y * 0.4))
+		_build_title("Tap to begin")
+		var cover := Control.new()
+		cover.size = size
+		_hud.on_tap(cover, func() -> void:
+			tapped.emit()
+			menu_asked.emit())
+		add_child(cover), false)
+
+
+## Where the monster stands behind the title: in the middle, larger than the display.
+static func title_spot(view: Vector2) -> Rect2:
+	var side := maxf(view.x * 1.05, view.y * 0.95)
+	return Rect2(Vector2(view.x - side, (view.y - side) * 0.3) / Vector2(2, 1), Vector2.ONE * side)
+
+
+func _build_title(line: String) -> void:
+	_add_foot_shade()
+	var middle := Vector2(_safe.get_center().x, _safe.position.y + _safe.size.y * LOGO_SHARE)
+	var letters := int(minf(_safe.size.x / LOGO_LETTERS, MAX_LOGO))
+	var logo := _hud.text_label("LEGENDS", letters)
+	var gold := ShaderMaterial.new()
+	gold.shader = LOGO
+	logo.material = gold
+	var above := _hud.text_label("ROGUE DUELIST", int(letters * 0.26), Color(0.85, 0.92, 1.0))
+	var letters_of := FontVariation.new()
+	letters_of.base_font = LOGO_FONT
+	letters_of.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): LOGO_WEIGHT}
+	for label: Label in [logo, above]:
+		label.add_theme_font_override("font", letters_of)
+		add_child(label)
+		label.reset_size()
+		label.position = middle - label.size / 2
+	above.position.y -= letters * 0.72
+	gold.set_shader_parameter("size", logo.size)
+	var hint := _hud.text_label(line, 20, Color(1, 1, 1, 0.92))
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.size = Vector2(_safe.size.x, 30)
+	hint.position = Vector2(_safe.position.x, _safe.position.y + _safe.size.y * 0.88)
+	add_child(hint)
+	var breathe := hint.create_tween().set_loops()
+	breathe.tween_property(hint, "modulate:a", 0.25, 1.1).set_trans(Tween.TRANS_SINE)
+	breathe.tween_property(hint, "modulate:a", 1.0, 1.1).set_trans(Tween.TRANS_SINE)
+	if version:
+		var label := _hud.text_label("v%s" % version, 12, Color(1, 1, 1, 0.6))
+		label.position = Vector2(_safe.position.x + 2, _safe.end.y - 16)
+		add_child(label)
 
 
 func menu() -> void:
-	_show(_build_menu)
+	_show(func() -> void:
+		var home := Home.new(_hud, _safe, deck(Profile.deck), version)
+		home.asked.connect(_open)
+		add_child(home))
 
 
-## Where the main menu leaves room for the showcase card.
-func showcase_area() -> Rect2:
-	if _tall():
-		return Rect2(_safe.position + Vector2(0, _safe.size.y * 0.15), _safe.size * Vector2(1, 0.4))
-	return Rect2(_safe.position + _safe.size * Vector2(0.5, 0.06), _safe.size * Vector2(0.5, 0.88))
-
-
-func _build_menu() -> void:
-	var tall := _tall()
-	var width := _safe.size.x if tall else _safe.size.x * 0.48
-	var logo_height := _add_logo(width)
-	var gap := MARGIN
-	var top := _safe.position.y + (_safe.size.y * 0.57 if tall else logo_height + gap * 2)
-	var height := _safe.end.y - top - 22
-	# DUEL is the largest, the campaign next, and two small ones share the last row.
-	var rows := [height * 0.4 - gap, height * 0.33 - gap, height * 0.27]
-	var half := (width - gap) / 2
-	var places := [
-		Rect2(0, 0, width, rows[0]), Rect2(0, rows[0] + gap, width, rows[1]),
-		Rect2(0, rows[0] + rows[1] + gap * 2, half, rows[2]), Rect2(half + gap, rows[0] + rows[1] + gap * 2, half, rows[2]),
-	]
-	for i in MENU.size():
-		var entry: Array = MENU[i]
-		var tile := MenuTile.new(_hud, entry[0], entry[1], entry[2], entry[3], entry[4] == "")
-		add_child(tile)
-		tile.size = places[i].size
-		var rest: Vector2 = places[i].position + Vector2(_safe.position.x, top)
-		tile.position = rest - Vector2(width * 0.5, 0)
-		tile.modulate.a = 0
-		var tween := tile.create_tween().set_parallel()
-		tween.tween_property(tile, "position", rest, ENTRANCE).set_delay(i * ENTRANCE_STEP) \
-				.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-		tween.tween_property(tile, "modulate:a", 1.0, ENTRANCE).set_delay(i * ENTRANCE_STEP)
-		tile.pressed.connect(tapped.emit)
-		tile.pressed.connect(_open.bind(entry[4]))
-	var label := _hud.text_label("v%s" % version, 11, Color(1, 1, 1, 0.55))
-	label.position = Vector2(_safe.position.x + 2, _safe.end.y - 15)
-	add_child(label)
-
-
-func _add_logo(width: float) -> float:
-	var letters := int(minf(width / 5.4, 76))
-	var small := _hud.text_label("Y G O", int(letters * 0.3), BLUE.lightened(0.4))
-	small.position = _safe.position + Vector2(4, 0)
-	add_child(small)
-	var logo := _hud.text_label("LEGENDS", letters)
-	logo.add_theme_font_override("font", _hud.headline)
-	add_child(logo)
-	logo.reset_size()
-	logo.position = _safe.position + Vector2(0, letters * 0.22)
-	var gold := ShaderMaterial.new()
-	gold.shader = LOGO
-	gold.set_shader_parameter("size", logo.size)
-	logo.material = gold
-	return letters * 1.45
-
-
-func _open(screen: String) -> void:
-	match screen:
+func _open(what: String) -> void:
+	tapped.emit()
+	match what:
+		"duel":
+			choose_opponent()
+		"quick":
+			quick_asked.emit()
 		"decks":
-			choose_decks()
+			choose_deck()
 		"gallery":
 			gallery()
 		"settings":
@@ -252,50 +288,30 @@ func _open(screen: String) -> void:
 # --- decks ---
 
 
-## Choose your deck, then your opponent's. `decks` are {id, title, subtitle, ace}.
-func choose_decks() -> void:
-	_show(_build_decks.bind("CHOOSE YOUR DECK", BLUE, menu_asked.emit, func(own: String) -> void:
-		_show(_build_decks.bind("CHOOSE YOUR OPPONENT", RED, choose_decks, func(foe: String) -> void:
-			started.emit(own, foe)))))
+func choose_deck() -> void:
+	_show(_build_picker.bind("YOUR DECK", BLUE, Profile.deck, "USE THIS DECK", func(id: String) -> void:
+		Profile.use_deck(id)
+		menu_asked.emit()))
 
 
-func _build_decks(title: String, color: Color, back: Callable, chosen: Callable) -> void:
-	_head(title, color, back)
-	var grid := _grid(DECK_WIDTH)
-	var width := _cell_width(grid)
-	for deck: Dictionary in decks:
-		var panel := _deck_panel(deck, Vector2(width, width * DECK_SHAPE + DECK_LABEL))
-		_hud.on_tap(panel, func() -> void: chosen.call(deck.id))
-		grid.add_child(panel)
-	_pop_in(grid)
+func choose_opponent() -> void:
+	_show(_build_picker.bind("CHOOSE YOUR OPPONENT", RED, _last_foe, "DUEL", func(id: String) -> void:
+		_last_foe = id
+		started.emit(Profile.deck, id)))
 
 
-func _deck_panel(deck: Dictionary, shape: Vector2) -> CutPanel:
-	var panel := CutPanel.new(Color(GOLD, 0.8), 14.0)
-	panel.custom_minimum_size = shape
-	panel.mouse_filter = Control.MOUSE_FILTER_PASS
-	var picture := TextureRect.new()
-	picture.texture = _hud.artwork(int(deck.ace))
-	_hud.follow(picture, int(deck.ace), true)
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	picture.position = Vector2(3, 3)
-	picture.size = Vector2(shape.x - 6, shape.y - DECK_LABEL)
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(picture)
-	var title := _hud.text_label(deck.title, 14)
-	title.position = Vector2(8, shape.y - DECK_LABEL + 5)
-	var subtitle := _hud.text_label(deck.subtitle, 11, GOLD)
-	subtitle.position = Vector2(8, shape.y - DECK_LABEL + 24)
-	for label: Label in [title, subtitle]:
-		label.size = Vector2(shape.x - 16, 20)
-		label.clip_text = true
-		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		panel.add_child(label)
-	return panel
+func _build_picker(heading: String, color: Color, selected: String, confirm: String, chosen: Callable) -> void:
+	_head(heading, color, menu_asked.emit)
+	var area := Rect2(_safe.position + Vector2(0, TITLE_HEIGHT), _safe.size - Vector2(0, TITLE_HEIGHT))
+	var picker := DeckPicker.new(_hud, decks, selected, confirm, color, area)
+	picker.chosen.connect(func(_id: String) -> void: tapped.emit())
+	picker.chosen.connect(chosen)
+	add_child(picker)
 
+
+# An unknown deck (it may have left the game) is the first one.
 func deck(id: String) -> Dictionary:
-	return decks[decks.find_custom(func(one: Dictionary) -> bool: return one.id == id)]
+	return decks[maxi(decks.find_custom(func(one: Dictionary) -> bool: return one.id == id), 0)]
 
 
 ## Both decks' main cards crash into each other across the display. Done once the screen covers everything.
@@ -307,8 +323,6 @@ func versus(own: String, foe: String) -> void:
 		var look := ShaderMaterial.new()
 		look.shader = VERSUS
 		look.set_shader_parameter("size", size)
-		var window := Hud.ART_WINDOW
-		look.set_shader_parameter("window", Vector4(window.position.x, window.position.y, window.size.x, window.size.y))
 		clash.material = look
 		add_child(clash)
 		var fighters := [deck(own), deck(foe)]
@@ -332,7 +346,8 @@ func versus(own: String, foe: String) -> void:
 
 func _show_fighters() -> void:
 	for side: String in _fighters:
-		_clash.set_shader_parameter(side, _hud.art.texture(_fighters[side]))
+		_clash.set_shader_parameter(side, _hud.art.portrait(_fighters[side]))
+		_clash.set_shader_parameter(side + "_window", Hud.portrait_uniform(_fighters[side]))
 
 
 # A scan may arrive while the two face each other.
@@ -377,17 +392,11 @@ func gallery() -> void:
 		_pop_in(grid))
 
 
+# The card itself hangs in space behind the screen (showcase.gd).
 func _enlarge(code: int) -> void:
-	_show(func() -> void:
-		_shade(Color(0, 0.005, 0.02, 0.86))
-		var height := minf(_safe.size.y, _safe.size.x * Places.CARD.y)
-		var picture := _hud.card_picture(code)
-		picture.size = Vector2(height / Places.CARD.y, height)
-		picture.position = _safe.get_center() - picture.size / 2
-		picture.mouse_filter = MOUSE_FILTER_STOP
-		_hud.on_tap(picture, gallery)
-		add_child(picture)
-		_button("Back", BLUE, Rect2(_safe.position + Vector2(0, 16), Vector2(84, 44)), gallery))
+	tapped.emit()
+	card_shown.emit(code)
+	_show(_add_back.bind(gallery))
 
 
 # --- settings, pause and result ---
@@ -431,7 +440,7 @@ func pause() -> void:
 		_shade()
 		_title("PAUSED", BLUE, _safe.size.y * 0.16)
 		_buttons([
-			["Resume", BLUE, close], ["Settings", BLUE, settings.bind(pause)], ["Surrender", RED, menu_asked.emit],
+			["Resume", GOLD, close], ["Settings", BLUE, settings.bind(pause)], ["Surrender", RED, menu_asked.emit],
 		]))
 
 
@@ -446,7 +455,7 @@ func result(title: String, color: Color) -> void:
 		words.scale = Vector2.ONE * 2.4
 		words.create_tween().tween_property(words, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_buttons([
-			["Rematch", GOLD, rematch_asked.emit], ["Change decks", BLUE, choose_decks], ["Main menu", BLUE, menu_asked.emit],
+			["Rematch", GOLD, rematch_asked.emit], ["New opponent", BLUE, choose_opponent], ["Main menu", BLUE, menu_asked.emit],
 		]))
 
 
@@ -467,5 +476,7 @@ func _buttons(rows: Array) -> void:
 	var button := Vector2(minf(_safe.size.x * 0.7, 300), 56)
 	var top := _safe.position.y + _safe.size.y * 0.16 + TITLE_HEIGHT + MARGIN * 3
 	for row: Array in rows:
-		_button(row[0], row[1], Rect2(Vector2(_safe.get_center().x - button.x / 2, top), button), row[2]).font_size = 19
+		var made := _button(row[0], row[1], Rect2(Vector2(_safe.get_center().x - button.x / 2, top), button), row[2])
+		made.font_size = 20
+		made.primary = row[1] == GOLD
 		top += button.y + MARGIN + 4

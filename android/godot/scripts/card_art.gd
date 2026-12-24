@@ -10,6 +10,10 @@ const SOURCE := "https://images.ygoprodeck.com/images/cards/%d.jpg"
 const FOLDER := "user://cards"
 const OVERFRAME_FOLDER := "res://art/overframe"
 const OVERFRAME := OVERFRAME_FOLDER + "/%d.jpg"
+## Large artworks of the decks' main monsters; their alpha is the monster's outline.
+const HERO := "res://art/heroes/%d.webp"
+## Monsters cut out of their artwork, as they stand on the field.
+const FIGURE := "res://art/figures/%d.webp"
 const BOARD_WIDTH := 512
 const BOARD_HEIGHT := 746
 const DOWNLOADS := 6
@@ -45,8 +49,29 @@ func is_ready(code: int) -> bool:
 
 
 ## Whether the card's artwork breaks out of its frame.
-func is_overframe(code: int) -> bool:
+static func is_overframe(code: int) -> bool:
 	return ResourceLoader.exists(OVERFRAME % code)
+
+
+static func has_hero(code: int) -> bool:
+	return ResourceLoader.exists(HERO % code)
+
+
+static func hero(code: int) -> Texture2D:
+	return load(HERO % code)
+
+
+static func has_figure(code: int) -> bool:
+	return ResourceLoader.exists(FIGURE % code)
+
+
+static func figure(code: int) -> Texture2D:
+	return load(FIGURE % code)
+
+
+## The sharpest picture of a card's artwork; Hud.portrait_uniform() tells which part of it to show.
+func portrait(code: int) -> Texture2D:
+	return hero(code) if has_hero(code) else texture(code)
 
 
 ## Every card whose artwork breaks out of its frame.

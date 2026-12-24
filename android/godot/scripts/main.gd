@@ -38,6 +38,8 @@ var _in_duel := false
 var _loading := true
 var _last := ["", ""]
 var _press := Vector2.INF
+var _safe := Rect2()
+var _on_title := false
 # While the screen asks something of its own (which card of a pile).
 var _choosing := false
 
@@ -49,6 +51,7 @@ func _ready() -> void:
 	if OS.has_feature("mobile"):
 		get_window().content_scale_factor = maxf(DisplayServer.screen_get_scale(), 1.0)
 	Settings.read()
+	Profile.read()
 	_hud.art = _art
 	_board.art = _art
 	_board.effects = _effects
@@ -77,7 +80,11 @@ func _add_screens() -> void:
 	_screens = Screens.new(_hud)
 	_screens.started.connect(start)
 	_screens.menu_asked.connect(_open_menu)
+	_screens.quick_asked.connect(_start_quick_duel)
 	_screens.rematch_asked.connect(func() -> void: start(_last[0], _last[1]))
+	_screens.card_shown.connect(func(code: int) -> void:
+		_show_space(true)
+		_showcase.show_card(code))
 	_screens.tapped.connect(_sounds.play.bind("tap"))
 	_screens.setting_changed.connect(func(_key: String) -> void: _apply_settings())
 	var layer := CanvasLayer.new()
@@ -88,7 +95,7 @@ func _add_screens() -> void:
 	top.layer = TOUCH_LAYER
 	top.add_child(TouchGlow.new())
 	add_child(top)
-	_showcase = Showcase.new(_art, _effects)
+	_showcase = Showcase.new(_art)
 	add_child(_showcase)
 
 
@@ -119,7 +126,8 @@ func _layout() -> void:
 	safe = safe.grow(-8)
 	_hud.layout(safe)
 	_screens.layout(safe, view)
-	_showcase.stand(_camera, _screens.showcase_area())
+	_safe = safe
+	_stand_key_art()
 	_camera.safe = safe
 	_camera.hand_height = _hud.hand_room()
 	_camera.far_hand_height = _hud.hand_room() * 0.52
@@ -150,8 +158,26 @@ func _open_menu() -> void:
 		_link.send({"t": "leave"})
 		await _finish_moves()
 	_leave_table()
-	_showcase.visible = true
+	_on_title = false
+	_show_key_art()
 	_screens.menu()
+
+
+# Space is behind everything but the key art, which fills the display itself.
+func _show_space(shown: bool) -> void:
+	_arena.visible = shown
+
+
+func _stand_key_art() -> void:
+	var view := get_viewport().get_visible_rect().size
+	_showcase.stand(_camera, _safe, Screens.title_spot(view) if _on_title else Home.art_spot(_safe, view))
+
+
+func _show_key_art() -> void:
+	_show_space(false)
+	_stand_key_art()
+	var deck := _screens.deck(Profile.deck)
+	_showcase.show_art([deck.ace] + deck.cards.filter(func(code: float) -> bool: return code != deck.ace))
 
 
 # Lets a move that is still playing run out quickly: its cards must not vanish under it.
@@ -202,8 +228,13 @@ func _on_ready_message(message: Dictionary) -> void:
 	elif message.playing:
 		_link.send({"t": "leave"})
 	elif first or _in_duel:
-		_in_duel = false
-		_open_menu()
+		if first:
+			_on_title = true
+			_show_key_art()
+			_screens.title()
+		else:
+			_in_duel = false
+			_open_menu()
 		if first and AUTOPLAY in OS.get_cmdline_user_args():
 			add_child(Autoplay.new(self))
 
@@ -240,11 +271,17 @@ func start(player: String, cpu: String) -> void:
 	_link.send({"t": "start", "player": player, "cpu": cpu, "seed": randi()})
 
 
+func _start_quick_duel() -> void:
+	var others := _screens.decks.filter(func(deck: Dictionary) -> bool: return deck.id != Profile.deck)
+	start(Profile.deck, others.pick_random().id)
+
+
 func _enter_duel() -> void:
 	_in_duel = true
 	_set_speed()
-	_showcase.visible = false
+	_showcase.put_away()
 	_board.visible = true
+	_show_space(true)
 	_arena.show_table(true)
 	_hud.start_duel()
 	_camera.swoop()
@@ -255,6 +292,8 @@ func _show_result(winner: int) -> void:
 	_in_duel = false
 	_set_speed()
 	var title: String = {0: "VICTORY", 1: "DEFEAT"}.get(winner, "DRAW")
+	if winner in [0, 1]:
+		Profile.record(winner == 0)
 	_sounds.play("ace" if winner == 0 else "life")
 	_hud.end_duel()
 	_screens.result(title, Hud.GOLD if winner == 0 else Hud.RED)

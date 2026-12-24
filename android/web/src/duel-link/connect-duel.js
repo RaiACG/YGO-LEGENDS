@@ -11,6 +11,9 @@ import { DuelHost } from "./duel-host.js";
 import { listDecks } from "./decks.js";
 import { replayVersion } from "../generated/replay-version.js";
 
+// How many of a deck's cards the screen shows when choosing one.
+const HIGHLIGHTS = 8;
+
 // readJson(name): one of the game's data files, parsed.
 async function loadDuel(readJson) {
   const [content, added, data, scripts] = await Promise.all(
@@ -47,17 +50,24 @@ export async function connectDuel(readJson, send) {
     send(message);
   };
   const host = new DuelHost(engine, remember);
+  // The decks as the screen shows them, each with its strongest monsters.
+  const attack = (id) => Number(engine.cards.get(id)?.atk) || 0;
+  const shown = decks.map(({ id, title, subtitle, ace, main, extra }) => ({
+    id,
+    title,
+    subtitle,
+    ace,
+    size: main.length + extra.length,
+    cards: [...new Set([...extra, ...main])]
+      .sort((a, b) => attack(b) - attack(a))
+      .slice(0, HIGHLIGHTS),
+  }));
   const greet = () => {
     send({
       t: "ready",
       playing: !!state,
       version: replayVersion,
-      decks: decks.map(({ id, title, subtitle, ace }) => ({
-        id,
-        title,
-        subtitle,
-        ace,
-      })),
+      decks: shown,
     });
     if (state) send({ t: "step", events: [], state });
     if (last) send(last);

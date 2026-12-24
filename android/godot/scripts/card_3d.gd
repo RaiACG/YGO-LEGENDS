@@ -20,6 +20,7 @@ var _back: ShaderMaterial
 var _glow: ShaderMaterial
 var _glow_mesh: MeshInstance3D
 var _move: Tween
+var _figure: Figure
 
 
 ## The picture on its face now.
@@ -71,6 +72,22 @@ func show_code(value: int) -> void:
 	code = value
 	_front.set_shader_parameter("picture", _art.texture(code))
 	foil(FOIL if _art.is_overframe(code) else 0.0)
+
+
+## Lets the monster stand over its card, or puts it away.
+func stand(up: bool) -> void:
+	if _figure and (not up or _figure.code != code):
+		_figure.queue_free()
+		_figure = null
+	if up and not _figure and CardArt.has_figure(code):
+		_figure = Figure.new(self)
+		add_child(_figure)
+	if _figure:
+		_figure.guard(bool(pos & Places.DEFENSE))
+
+
+func is_standing() -> bool:
+	return _figure != null
 
 
 ## How strongly the face shimmers like a foil card.

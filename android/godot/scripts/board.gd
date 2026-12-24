@@ -140,6 +140,7 @@ func _take(at: Dictionary, code: int) -> Card3D:
 		add_child(card)
 		var from := location & ~Places.OVERLAY
 		card.transform = place_of(player, from if from else Places.DECK, sequence, int(at.pos))
+	card.stand(false)
 	if code:
 		card.show_code(code)
 	return card
@@ -285,12 +286,14 @@ func _on_summon(event: Dictionary) -> void:
 	await _pause(0.2)
 	sounds.play("slam", 0.85 if ace else 1.1, 0 if ace else -5)
 	effects.ring(at, 7.5 if ace else 4.0, color, 0.7)
-	effects.element(at, int(event.attribute), color, 130 if ace else 40)
+	effects.element(at, int(event.attribute), color, 60 if ace else 24)
+	effects.flash(at + Vector3.UP * 0.06, "smoke_09", 7.0 if ace else 4.2, Color(color, 0.6), 0.8, true)
+	effects.flash(at + Vector3.UP * 0.3, "star_09", 3.6 if ace else 2.2, Color(color, 0.55), 0.3)
 	camera.shake(0.2 if ace else 0.04)
 	if ace:
 		fx.wave(camera.unproject_position(at))
 		effects.sparks(at, color, 90, 8.0)
-		effects.spirit(at, card.picture(), art.is_overframe(card.code), SPIRIT_HEIGHT, color)
+		effects.spirit(at, card, SPIRIT_HEIGHT, color)
 		await _hit_stop()
 	await _pause(0.75 if ace else 0.25)
 
@@ -309,6 +312,7 @@ func _enter_ace(event: Dictionary, card: Card3D, at: Vector3, color: Color) -> v
 	card.visible = false
 	effects.beam(at, 2.4, 10.0, color, 1.0)
 	arena.flare(1.0)
+	effects.lightning(at, 5.0, color, 7)
 	if Settings.value("cut_ins"):
 		hud.cut_in(int(event.code), event.name, color, ACE_TIME, int(event.at.p) == 1)
 		await _pause(ACE_TIME)
@@ -447,7 +451,8 @@ func _on_battle(event: Dictionary) -> void:
 	if strong:
 		sounds.play("summon", 1.3, -6)
 		effects.circle(home.origin, 3.4, color, PLAIN_SEAL, 0.9)
-		effects.spirit(home.origin, card.picture(), art.is_overframe(card.code), SPIRIT_HEIGHT * 0.8, color, 0.9)
+		if not card.is_standing():
+			effects.spirit(home.origin, card, SPIRIT_HEIGHT * 0.8, color, 0.9)
 		await _pause(0.45)
 	else:
 		await _pause(0.2)
@@ -460,6 +465,9 @@ func _on_battle(event: Dictionary) -> void:
 	if strong:
 		effects.slash(goal + Vector3.UP * 0.4, 7.0, Color(1.0, 0.85, 0.6), -SLASH_TURN)
 	effects.ring(goal, 6.0 if strong else 4.5, Color(1.0, 0.85, 0.6), 0.45)
+	effects.flash(goal + Vector3.UP * 0.4, "scorch_01", 5.0 if strong else 3.8, Color(1.0, 0.6, 0.25, 0.8), 0.3)
+	effects.flash(goal + Vector3.UP * 0.1, "smoke_09", 6.0, Color(color, 0.5), 0.7, true)
+	effects.lightning(goal, 4.0 if strong else 2.8, color, 6 if strong else 3)
 	effects.sparks(goal, color.lightened(0.3), 130 if strong else 70, 9.0, 0.14)
 	camera.shake(0.2 if strong else 0.12)
 	arena.flare(0.4)
@@ -522,6 +530,7 @@ func _sync_row(player: int, location: int, row: Array, seen: Dictionary) -> void
 		card.pos = int(info.pos)
 		if not card.transform.is_equal_approx(place):
 			card.travel(place, 0.2)
+		card.stand(location == Places.MONSTERS and bool(card.pos & Places.FACE_UP) and Settings.value("figures"))
 		_sync_materials(key, info.get("materials", []), place)
 
 

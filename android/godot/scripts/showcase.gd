@@ -1,55 +1,137 @@
 class_name Showcase
 extends Node3D
-## The main menu's centrepiece: a card whose artwork breaks its frame hovers before the star, sways, and spins to the next.
+## What stands behind the menus: a deck's monster before its own scene (key_art.gdshader), or one card of the gallery as
+## a foil card that follows a finger and the tilt of the phone.
 
-const FIRST := 30397786 # Blue-Eyes White Dragon, the White Phantom Beast
-const STAY := 7.0
-const SPIN_TIME := 0.9
-const SWAY := 0.38
+const KEY_ART := preload("res://shaders/key_art.gdshader")
+const STAY := 9.0
+const CHANGE_TIME := 0.9
+const SWAY := 0.3
 const BOB := 0.03
 const DEPTH := 6.0
-const FILL := 0.86
+const ART_DEPTH := 11.0
 ## Tilting the phone and dragging a finger turn the card.
 const TILT := 0.5
 const TILT_FOLLOW := 5.0
 const DRAG := 0.012
-const DRAG_RETURN := 2.0
+const DRAG_RETURN := 1.4
 const GRAVITY := 9.8
 const FOIL := 1.0
 
+var _art: CardArt
+var _camera: Camera3D
+var _spot := Rect2()
+var _card_area := Rect2()
 var _card: Card3D
-var _effects: Effects
+var _picture := MeshInstance3D.new()
+var _look := ShaderMaterial.new()
 var _codes: Array[int] = []
 var _shown := 0
 var _age := 0.0
-var _spin := 0.0
 var _tilt := Vector2.ZERO
 var _held := Vector2.ZERO # how the phone is usually held
-var _drag := 0.0
-var _camera: Camera3D
-var _area := Rect2()
+var _drag := Vector2.ZERO
+var _change: Tween
 
 
-func _init(art: CardArt, effects: Effects) -> void:
-	_effects = effects
-	_codes.assign(art.overframe_codes())
-	# The dragon first, then any order.
-	_codes.shuffle()
-	_codes.erase(FIRST)
-	_codes.push_front(FIRST)
+func _init(art: CardArt) -> void:
+	_art = art
 	_card = Card3D.new(art)
+	_card.visible = false
 	add_child(_card)
-	_card.show_code(FIRST)
+	var mesh := QuadMesh.new()
+	_picture.mesh = mesh
+	_look.shader = KEY_ART
+	_picture.material_override = _look
+	_picture.sorting_offset = -100.0
+	_picture.visible = false
+	add_child(_picture)
+
+
+func _ready() -> void:
+	var timer := Timer.new()
+	timer.timeout.connect(_next)
+	add_child(timer)
+	timer.start(STAY)
+
+
+## Where a single card has room and, on the display, the monster of the key art stands.
+func stand(camera: Camera3D, card_area: Rect2, spot: Rect2) -> void:
+	_camera = camera
+	_card_area = card_area
+	_spot = spot
+
+
+## The monsters of these cards in turn, beginning with the first; cards without a large artwork are left out.
+func show_art(codes: Array) -> void:
+	_card.visible = false
+	_picture.visible = true
+	var heroes: Array[int] = []
+	heroes.assign(codes.filter(func(code: float) -> bool: return CardArt.has_hero(int(code))))
+	if heroes and heroes != _codes:
+		_codes = heroes
+		_shown = 0
+		_settle()
+
+
+func show_card(code: int) -> void:
+	_picture.visible = false
+	_card.visible = true
+	_card.show_code(code)
+	_card.foil(FOIL)
+	_drag = Vector2.ZERO
+
+
+func put_away() -> void:
+	_card.visible = false
+	_picture.visible = false
+
+
+# Ends a change: the monster shown is the only one.
+func _settle() -> void:
+	if _change:
+		_change.kill()
+	_look.set_shader_parameter("picture", CardArt.hero(_codes[_shown]))
+	_look.set_shader_parameter("change", 0.0)
+
+
+func _next() -> void:
+	if not _picture.visible or _codes.size() < 2:
+		return
+	_shown = (_shown + 1) % _codes.size()
+	_look.set_shader_parameter("next", CardArt.hero(_codes[_shown]))
+	_change = create_tween()
+	_change.tween_method(func(v: float) -> void: _look.set_shader_parameter("change", v), 0.0, 1.0, CHANGE_TIME)
+	_change.tween_callback(_settle)
 
 
 func _process(delta: float) -> void:
-	if not visible or not _camera:
+	if not _camera or not (_card.visible or _picture.visible):
 		return
 	_age += delta
-	_follow_camera()
 	_read_tilt(delta)
-	_card.position.y = sin(_age * 0.9) * BOB
-	_card.rotation = Vector3(sin(_age * 0.6) * 0.05 + _tilt.y, sin(_age * 0.55) * SWAY + _spin + _tilt.x + _drag, 0)
+	if _picture.visible:
+		var view := get_viewport().get_visible_rect().size
+		_place(_picture, Rect2(Vector2.ZERO, view), ART_DEPTH, view.y)
+		(_picture.mesh as QuadMesh).size = Vector2(view.aspect(), 1.0)
+		var middle := _spot.get_center() / view.y
+		_look.set_shader_parameter("aspect", view.aspect())
+		_look.set_shader_parameter("spot", Vector3(middle.x, middle.y, _spot.size.y / view.y))
+		_look.set_shader_parameter("lean", _tilt + Vector2(sin(_age * 0.21), cos(_age * 0.17)) * 0.3)
+	else:
+		_place(_card, _card_area, DEPTH, minf(_card_area.size.y, _card_area.size.x * Places.CARD.y) / Places.CARD.y)
+		var turn := Vector3(
+				sin(_age * 0.6) * 0.05 + _tilt.y + _drag.y, sin(_age * 0.55) * SWAY + _tilt.x + _drag.x, 0)
+		_card.basis = _card.basis * Basis.from_euler(turn)
+		_card.position += _camera.global_basis.y * sin(_age * 0.9) * BOB
+
+
+# Puts a node before the camera at a place on the display; one unit of it becomes `points` high.
+func _place(node: Node3D, area: Rect2, depth: float, points: float) -> void:
+	var view := get_viewport().get_visible_rect().size
+	var unit := 2.0 * depth * tan(deg_to_rad(_camera.fov) / 2) / view.y
+	node.global_basis = _camera.global_basis.scaled_local(Vector3.ONE * points * unit)
+	node.global_position = _camera.project_position(area.get_center(), depth)
 
 
 # Follows how far the phone leans from the way it is held; without a sensor nothing happens.
@@ -58,46 +140,9 @@ func _read_tilt(delta: float) -> void:
 	var lean := Vector2(gravity.x, gravity.y)
 	_held = _held.lerp(lean, minf(delta * 0.4, 1.0))
 	_tilt = _tilt.lerp((lean - _held) * TILT, minf(delta * TILT_FOLLOW, 1.0))
-	_drag = lerpf(_drag, 0.0, minf(delta * DRAG_RETURN, 1.0))
+	_drag = _drag.lerp(Vector2.ZERO, minf(delta * DRAG_RETURN, 1.0))
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
-		_drag = clampf(_drag + event.relative.x * DRAG, -PI, PI)
-
-
-func _ready() -> void:
-	_card.foil(FOIL)
-	var timer := Timer.new()
-	timer.timeout.connect(_next)
-	add_child(timer)
-	timer.start(STAY)
-
-
-## Puts the card in front of `camera`, filling `area` (screen points).
-func stand(camera: Camera3D, area: Rect2) -> void:
-	_camera = camera
-	_area = area
-
-
-func _follow_camera() -> void:
-	var view := get_viewport().get_visible_rect().size
-	var unit := 2.0 * DEPTH * tan(deg_to_rad(_camera.fov) / 2) / view.y
-	var height := minf(_area.size.y, _area.size.x * Places.CARD.y) * FILL * unit
-	global_basis = _camera.global_basis.scaled_local(Vector3.ONE * height / Places.CARD.y)
-	global_position = _camera.project_position(_area.get_center(), DEPTH)
-
-
-func _next() -> void:
-	if not visible:
-		return
-	_shown = (_shown + 1) % _codes.size()
-	var tween := create_tween()
-	tween.tween_property(self, "_spin", PI, SPIN_TIME / 2).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
-	# Its back faces the player now.
-	tween.tween_callback(func() -> void:
-		_card.show_code(_codes[_shown])
-		_card.foil(FOIL))
-	tween.tween_callback(func() -> void: _effects.sparks(global_position, Color(0.6, 0.8, 1.0), 60, 5.0))
-	tween.tween_property(self, "_spin", TAU, SPIN_TIME / 2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tween.tween_callback(func() -> void: _spin = 0.0)
+	if _card.visible and event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_drag += event.relative * DRAG

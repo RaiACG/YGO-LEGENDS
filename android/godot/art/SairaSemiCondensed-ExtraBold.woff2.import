@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://cl27jjsebcwxa"
-path="res://.godot/imported/Oxanium.woff2-b9b3d4ad97a97bb26ddcbea8e04e2134.fontdata"
+uid="uid://ckl44k2vjy68u"
+path="res://.godot/imported/SairaSemiCondensed-ExtraBold.woff2-c644ac2b87f831869af8a71c362ec05b.fontdata"
 
 [deps]
 
-source_file="res://art/Oxanium.woff2"
-dest_files=["res://.godot/imported/Oxanium.woff2-b9b3d4ad97a97bb26ddcbea8e04e2134.fontdata"]
+source_file="res://art/SairaSemiCondensed-ExtraBold.woff2"
+dest_files=["res://.godot/imported/SairaSemiCondensed-ExtraBold.woff2-c644ac2b87f831869af8a71c362ec05b.fontdata"]
 
 [params]
 

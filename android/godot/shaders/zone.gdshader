@@ -16,8 +16,8 @@ void fragment() {
 	float inside = step(d, 0.0);
 	float halo = inside * exp(d * 5.5);
 	float pulse = 0.65 + 0.35 * sin(TIME * 5.0);
-	vec3 color = rim.rgb * (hair * 0.5 + bracket * 1.15 + halo * (0.1 + lit * pulse * 1.3));
+	vec3 color = rim.rgb * (hair * 0.5 + bracket * 1.2 + halo * 0.16) + rim.rgb * halo * lit * pulse * 1.3;
 	color += vec3(0.008, 0.012, 0.022) * inside + rim.rgb * lit * 0.12 * inside;
 	ALBEDO = color;
-	ALPHA = clamp(hair * rim.a * 0.75 + bracket * rim.a + inside * (0.6 + lit * pulse * 0.3), 0.0, 1.0);
+	ALPHA = clamp(hair * rim.a * 0.55 + bracket * rim.a * 0.85 + inside * (0.5 + lit * pulse * 0.3), 0.0, 1.0);
 }

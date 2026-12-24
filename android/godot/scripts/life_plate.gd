@@ -4,6 +4,7 @@ extends CutPanel
 
 const FULL := 8000.0
 const PORTRAIT := preload("res://shaders/slant.gdshader")
+const NUMBERS := preload("res://art/SairaSemiCondensed-ExtraBold.woff2")
 const PORTRAIT_WIDTH := 74.0
 const INSET := 12.0
 
@@ -78,7 +79,7 @@ func _draw() -> void:
 	var room := _text_room()
 	var left := room.position.x
 	draw_string(font, Vector2(left, 17), title, align, room.size.x, 12, Color(rim.lightened(0.5), 0.95))
-	draw_string(font, Vector2(left, size.y - 17), str(roundi(_shown)), align, room.size.x, 27, Color.WHITE)
+	draw_string(NUMBERS, Vector2(left, size.y - 16), str(roundi(_shown)), align, room.size.x, 29, Color.WHITE)
 	_bar(1.0, Color(1, 1, 1, 0.1))
 	_bar(_trail / FULL, Color(1.0, 0.85, 0.4, 0.9))
 	_bar(_shown / FULL, rim)

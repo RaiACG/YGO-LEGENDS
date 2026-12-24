@@ -18,19 +18,24 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 `tools/godot/pack_app.sh` and, on a Mac, `tools/godot/ios/build_app.sh`; there a hidden web view
 (`tools/godot/ios/DuelEngine.mm`) runs the rules engine. `--autoplay` after `--` makes the app play by itself, for tests.
 
-| Script                                           | What it does                                                                     |
-| ------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `main.gd`                                        | Connects everything; turns taps into answers                                     |
-| `link.gd`                                        | The connection to the rules engine                                               |
-| `board.gd`                                       | Cards on the table; plays what happened, then matches the engine's board         |
-| `screens.gd`                                     | Main menu, deck choice, the decks face to face, gallery, settings, pause, result |
-| `showcase.gd`, `menu_tile.gd`                    | The menu's turning foil card; its large tiles                                    |
-| `settings.gd`                                    | What the player set, kept on the device                                          |
-| `hud.gd`                                         | Life Points, phases, card panel, questions, summon cut-ins                       |
-| `duel_camera.gd`                                 | Frames the field on any display; hand cards; shake                               |
-| `arena.gd`, `effects.gd`                         | Space around the table and the mats; seals, phantoms, shards and sparks          |
-| `screen_fx.gd`, `touch_glow.gd`                  | Ripples, cracks and pain over the picture; light under the finger                |
-| `cut_panel.gd`, `cut_button.gd`, `life_plate.gd` | Frosted glass panels, buttons and Life Point plates                              |
-| `card_3d.gd`, `card_art.gd`                      | A card; its high-definition picture, downloaded once                             |
-| `places.gd`                                      | Zones, positions and the engine's location codes                                 |
-| `sounds.gd`, `autoplay.gd`                       | Sound effects; plays by itself                                                   |
+| Script                                           | What it does                                                             |
+| ------------------------------------------------ | ------------------------------------------------------------------------ |
+| `main.gd`                                        | Connects everything; turns taps into answers                             |
+| `link.gd`                                        | The connection to the rules engine                                       |
+| `board.gd`                                       | Cards on the table; plays what happened, then matches the engine's board |
+| `screens.gd`                                     | Title, the decks face to face, gallery, settings, pause, result          |
+| `home.gd`, `menu_tile.gd`                        | The main menu; its tiles, whose monsters step out of them                |
+| `deck_picker.gd`, `portrait.gd`                  | Choosing a deck or an opponent; a framed artwork                         |
+| `showcase.gd`                                    | The large monster behind the menus; the gallery's turning foil card      |
+| `profile.gd`                                     | The deck in use, duels won and lost, the player's level                  |
+| `settings.gd`                                    | What the player set, kept on the device                                  |
+| `hud.gd`                                         | Life Points, phases, card panel, questions, summon cut-ins               |
+| `duel_camera.gd`                                 | Frames the field on any display; hand cards; shake                       |
+| `arena.gd`, `effects.gd`                         | Space around the table and the mats; seals, phantoms, shards and sparks  |
+| `screen_fx.gd`, `touch_glow.gd`                  | Ripples, cracks and pain over the picture; light under the finger        |
+| `cut_panel.gd`, `cut_button.gd`, `life_plate.gd` | Glass panels, buttons and Life Point plates                              |
+| `icon_button.gd`                                 | Small buttons with a drawn symbol                                        |
+| `card_3d.gd`, `card_art.gd`                      | A card; its high-definition picture, downloaded once                     |
+| `figure.gd`                                      | The monster that stands over its card                                    |
+| `places.gd`                                      | Zones, positions and the engine's location codes                         |
+| `sounds.gd`, `autoplay.gd`                       | Sound effects; plays by itself                                           |
