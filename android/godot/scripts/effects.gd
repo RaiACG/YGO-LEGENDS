@@ -14,11 +14,14 @@ const STREAM := preload("res://shaders/stream.gdshader")
 const SLAM := preload("res://shaders/slam.gdshader")
 const DOME := preload("res://shaders/dome.gdshader")
 const BLAST := preload("res://shaders/blast.gdshader")
+const SWORDS := preload("res://shaders/swords.gdshader")
 const SPRITES := "res://art/particles/%s.png"
 ## How much larger a monster itself appears than a phantom.
 const HERO_SCALE := 1.5
 ## How large a dome is as it appears, as a share of its size.
 const DOME_START := 0.3
+## Of the light over a pile that takes a card in.
+const SWALLOW_SIZE := 2.3
 const SHARD_COLUMNS := 6
 const SHARD_ROWS := 8
 const SHARD_JITTER := 0.36
@@ -81,7 +84,9 @@ static func _soft_dot() -> GradientTexture2D:
 ## Shows every kind of light once, too small and dark to see: the graphics chip prepares each at its first appearance,
 ## which would hold up the move it belongs to. `at` must be in view.
 func warm_up(at: Vector3, picture: Texture2D) -> void:
-	for shader: Shader in [RING, BEAM, CIRCLE, SLASH, SPIRIT, VORTEX, STREAK, STREAM, SLAM, DOME, BLAST]:
+	for shader: Shader in [
+		RING, BEAM, CIRCLE, SLASH, SPIRIT, VORTEX, STREAK, STREAM, SLAM, DOME, BLAST, SWORDS, AimLine.SHADER,
+	]:
 		shader_quad(shader, Vector2.ONE * UNSEEN, Color.BLACK, WARM_TIME).position = at
 	shatter(Transform3D(Basis.from_scale(Vector3.ONE * UNSEEN), at), picture, Color.BLACK, WARM_TIME)
 	for sprite in ResourceLoader.list_directory(SPRITES.get_base_dir()):
@@ -121,9 +126,10 @@ func slam(place: Transform3D, size: float, color: Color, time := 0.7) -> void:
 	node.transform = Transform3D(place.basis.orthonormalized(), place.origin + Vector3.UP * 0.05)
 
 
-## A dome of light swells over `at` and is gone.
-func dome(at: Vector3, size: float, color: Color, time := 0.7) -> void:
+## A dome of light swells over `at` and is gone; with `cells` it is a net of six-sided ones.
+func dome(at: Vector3, size: float, color: Color, cells := false, time := 0.7) -> void:
 	var node := shader_quad(DOME, Vector2.ONE, color, time)
+	node.material_override.set_shader_parameter("cells", cells)
 	node.mesh = SphereMesh.new()
 	node.position = at
 	node.scale = Vector3.ONE * size * DOME_START
@@ -131,12 +137,27 @@ func dome(at: Vector3, size: float, color: Color, time := 0.7) -> void:
 			Tween.EASE_OUT)
 
 
-## A white burst with a torn edge that lies on the table.
-func blast(at: Vector3, size: float, color: Color, time := 0.6) -> void:
+## A burst with a torn edge that lies on the table: `white` or, at 0, in its own colour.
+func blast(at: Vector3, size: float, color: Color, time := 0.6, white := 1.0) -> void:
 	var node := shader_quad(BLAST, Vector2.ONE * size, color, time)
+	node.material_override.set_shader_parameter("white", white)
 	node.material_override.set_shader_parameter("seed", randf() * 40.0)
 	node.position = at + Vector3.UP * 0.12
 	node.rotation.x = -PI / 2
+
+
+## Two swords clash over `at`, turned to the camera.
+func swords(at: Vector3, size: float, color: Color, time := 0.55) -> void:
+	var node := shader_quad(SWORDS, Vector2.ONE * size, color, time)
+	node.basis = get_viewport().get_camera_3d().global_basis
+	node.position = at
+
+
+## A pile takes a card in: light winds into it and flares up.
+func swallow(at: Vector3, color: Color) -> void:
+	vortex(at, SWALLOW_SIZE, color, color.lightened(0.5), 0.6)
+	flash(at + Vector3.UP * 0.5, "flame_04", SWALLOW_SIZE, color, 0.55)
+	sparks(at, color, 14, 2.5)
 
 
 ## Two crossed columns, so the beam has body from any side.
@@ -312,12 +333,14 @@ func stream(from: Vector3, to: Vector3, width: float, color: Color, time: float,
 	var node := shader_quad(STREAM, Vector2(way.length(), width), color, time)
 	for setting: String in look:
 		node.material_override.set_shader_parameter(setting, look[setting])
-	# Its broad side faces the camera.
-	var along := way.normalized()
-	var toward_camera := get_viewport().get_camera_3d().global_position - (from + to) / 2
-	var up := toward_camera.cross(along).normalized()
-	node.basis = Basis(along, up, along.cross(up))
 	node.position = (from + to) / 2
+	node.basis = ribbon(way.normalized(), get_viewport().get_camera_3d().global_position - node.position)
+
+
+## How a band that runs `along` a way lies, for its broad side to face the camera.
+static func ribbon(along: Vector3, toward_camera: Vector3) -> Basis:
+	var up := toward_camera.cross(along).normalized()
+	return Basis(along, up, along.cross(up))
 
 
 func after(time: float, what: Callable) -> void:

@@ -60,13 +60,24 @@ func frame(at: Vector3, weight: Weight, time: float, turn := 0.0) -> void:
 	camera.focus(at, shot[0], shot[1], turn, time)
 
 
-## A blow lands: everything shakes, flares up and stands still for a moment.
-func strike(at: Vector3, weight: Weight, ripple := 0.0) -> void:
+## Whether the camera is close to a scene.
+func is_staged() -> bool:
+	return _staged
+
+
+## A blow lands: everything shakes, flares up and stands still for a moment. That moment is drawn in ink when `ink` gives
+## it a colour.
+func strike(at: Vector3, weight: Weight, ripple := 0.0, ink := Color.TRANSPARENT) -> void:
 	camera.shake(SHAKE[weight])
 	arena.flare(FLARE[weight])
 	if ripple > 0.0:
 		fx.wave(camera.unproject_position(at), ripple)
+	var inked := ink.a > 0.0 and shows_cut_ins()
+	if inked:
+		fx.ink(camera.unproject_position(at), ink)
 	await _hit_stop(HIT_STOP[weight])
+	if inked:
+		fx.dry()
 
 
 func _hit_stop(time: float) -> void:

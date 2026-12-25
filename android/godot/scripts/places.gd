@@ -13,6 +13,7 @@ const OVERLAY := 128
 const PILES := DECK | GRAVE | BANISHED | EXTRA
 
 const FACE_UP := 5
+const ATTACK := 3
 const DEFENSE := 12
 
 const CARD := Vector2(1.0, 1.46)

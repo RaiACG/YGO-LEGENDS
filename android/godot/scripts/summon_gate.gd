@@ -22,6 +22,8 @@ const FADE_TIME := 0.3
 const CARD_ROOM := 0.6
 const CARD_HEIGHT := 0.46 # of the display's shorter side
 const MOST_CARDS := 8
+## How far the materials of a Fusion Summon are wound up as they meet.
+const WIND := 14.0
 ## When the materials appear, start to fly, and are gone, as shares of the scene.
 const APPEAR := 0.04
 const FLY := 0.32
@@ -46,6 +48,7 @@ var _pane := ColorRect.new()
 var _gate: Array
 var _cards: Array[TextureRect] = []
 var _numbers: Array[Label] = []
+var _winds := false
 var _skipped := false
 
 
@@ -83,6 +86,7 @@ static func warm_up(parent: Control) -> void:
 
 func _init(kind: int, level: int, arrows: int) -> void:
 	_gate = GATES[kind]
+	_winds = kind == Bursts.FUSION
 	_look.shader = _gate[0]
 	_look.set_shader_parameter("haze", haze())
 	if kind == Bursts.SYNCHRO:
@@ -216,6 +220,8 @@ func _place_card(number: int, age: float) -> void:
 	card.rotation = (sin(turn * 2.0) * 0.12 + _gate[2] * 5.0 * flown)
 	card.modulate.a = there * smoothstep(1.0, 0.92, flown)
 	card.material.set_shader_parameter("light", smoothstep(0.02, 0.6, flown))
+	if _winds:
+		card.material.set_shader_parameter("wind", WIND * flown)
 
 
 func _gui_input(event: InputEvent) -> void:

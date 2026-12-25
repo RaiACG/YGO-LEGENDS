@@ -796,7 +796,8 @@ func _lift(index: int) -> void:
 
 func _process(_delta: float) -> void:
 	var stats := {}
-	if not _board.state.is_empty():
+	# In a close-up they would stand before the scene.
+	if not _board.state.is_empty() and not _board.director.is_staged():
 		for player in 2:
 			var row: Array = _board.state.sides[player].monsters
 			for sequence in row.size():

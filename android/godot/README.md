@@ -18,37 +18,39 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 `tools/godot/pack_app.sh` and, on a Mac, `tools/godot/ios/build_app.sh`; there a hidden web view
 (`tools/godot/ios/DuelEngine.mm`) runs the rules engine. `--autoplay` after `--` makes the app play by itself, for tests.
 
-| Script                                           | What it does                                                             |
-| ------------------------------------------------ | ------------------------------------------------------------------------ |
-| `main.gd`                                        | Connects everything; turns taps into answers                             |
-| `link.gd`                                        | The connection to the rules engine                                       |
-| `board.gd`                                       | Cards on the table; plays what happened, then matches the engine's board |
-| `screens.gd`                                     | Title, the decks face to face, gallery, settings, pause, result          |
-| `home.gd`, `menu_tile.gd`                        | The main menu; its tiles, whose monsters step out of them                |
-| `deck_picker.gd`, `portrait.gd`                  | Choosing a deck or an opponent; a framed artwork                         |
-| `free_duel.gd`                                   | The page of a free duel: the player's deck against the opponent's        |
-| `deck_builder.gd`, `choice_sheet.gd`             | Building a deck from every card of the game; choosing a filter           |
-| `deck_book.gd`                                   | The decks the player built, kept on the device                           |
-| `showcase.gd`                                    | The large monster behind the menus; the gallery's turning foil card      |
-| `profile.gd`                                     | The deck in use, duels won and lost, the player's level                  |
-| `settings.gd`                                    | What the player set, kept on the device                                  |
-| `hud.gd`                                         | Life Points, phases, card panel, questions                                |
-| `summon_gate.gd`, `monster_reveal.gd`            | The full-screen scenes of a summon: its gate, then the monster           |
-| `level_stars.gd`                                 | The stars that count a summoned ace's level                              |
-| `phase_banner.gd`, `flying_word.gd`              | The bands of turns and phases; CHAIN and RESOLVE letter by letter        |
-| `director.gd`                                    | Stages great moments: camera, hands, quiet, the stop of a blow           |
-| `duel_camera.gd`                                 | Frames the field on any display; moves in; hand cards; shake             |
-| `arena.gd`, `space_arena.gd`, `court_arena.gd`   | What every arena can do; deep space; the Veiled Court in the sky          |
-| `effects.gd`, `bursts.gd`, `strikes.gd`          | Shared effects; how each kind of card arrives; how each attribute attacks |
-| `chain_scene.gd`, `steel_chain.gd`               | The cards of a chain, bound by steel                                     |
-| `chain_mark.gd`                                  | The number of a chain's link over its card on the table                  |
-| `living_card.gd`                                 | A card whose monster steps out of its frame                              |
-| `screen_fx.gd`, `touch_glow.gd`                  | Ripples, cracks and pain over the picture; light under the finger        |
-| `cut_panel.gd`, `cut_button.gd`, `life_plate.gd` | Glass panels, buttons and Life Point plates                              |
-| `icon_button.gd`                                 | Small buttons with a drawn symbol                                        |
-| `card_3d.gd`, `card_art.gd`                      | A card; its high-definition picture, downloaded once                     |
-| `figure.gd`                                      | The monster that stands over its card                                    |
-| `places.gd`                                      | Zones, positions and the engine's location codes                         |
-| `sounds.gd`, `autoplay.gd`                       | Sound effects and ambience; plays by itself                              |
-| `music.gd`, `pace.gd`                            | The music and its tense layer; detail given up for fluid duels           |
-| `relic_bar.gd`, `relic_sheet.gd`                 | The relics of a run's duel                                               |
+| Script                                             | What it does                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------- |
+| `main.gd`                                          | Connects everything; turns taps into answers                              |
+| `link.gd`                                          | The connection to the rules engine                                        |
+| `board.gd`                                         | Cards on the table; plays what happened, then matches the engine's board  |
+| `screens.gd`                                       | Title, the decks face to face, gallery, settings, pause, result           |
+| `home.gd`, `menu_tile.gd`                          | The main menu; its tiles, whose monsters step out of them                 |
+| `deck_picker.gd`, `portrait.gd`                    | Choosing a deck or an opponent; a framed artwork                          |
+| `free_duel.gd`                                     | The page of a free duel: the player's deck against the opponent's         |
+| `deck_builder.gd`, `choice_sheet.gd`               | Building a deck from every card of the game; choosing a filter            |
+| `deck_book.gd`                                     | The decks the player built, kept on the device                            |
+| `showcase.gd`                                      | The large monster behind the menus; the gallery's turning foil card       |
+| `profile.gd`                                       | The deck in use, duels won and lost, the player's level                   |
+| `settings.gd`                                      | What the player set, kept on the device                                   |
+| `hud.gd`                                           | Life Points, phases, card panel, questions                                |
+| `summon_gate.gd`, `monster_reveal.gd`              | The full-screen scenes of a summon: its gate, then the monster            |
+| `level_stars.gd`                                   | The stars that count a summoned ace's level                               |
+| `phase_banner.gd`, `flying_word.gd`                | The bands of turns and phases; CHAIN and RESOLVE letter by letter         |
+| `director.gd`                                      | Stages great moments: camera, hands, quiet, the stop of a blow            |
+| `duel_camera.gd`                                   | Frames the field on any display; moves in; hand cards; shake              |
+| `arena.gd`, `space_arena.gd`, `court_arena.gd`     | What every arena can do; deep space; the Veiled Court in the sky          |
+| `effects.gd`, `bursts.gd`, `strikes.gd`            | Shared effects; how each kind of card arrives; how each attribute attacks |
+| `chain_scene.gd`, `steel_chain.gd`                 | The cards of a chain, bound by steel                                      |
+| `aim_line.gd`, `sweeping_word.gd`, `final_blow.gd` | An attack: its line to the target, DIRECT ATTACK, the last blow's ribbons |
+| `flying_number.gd`                                 | Life Points that slam onto the table and fly into their plate             |
+| `chain_mark.gd`                                    | The number of a chain's link over its card on the table                   |
+| `living_card.gd`                                   | A card whose monster steps out of its frame                               |
+| `screen_fx.gd`, `touch_glow.gd`                    | Ripples, cracks, speed lines and ink over all; light under the finger     |
+| `cut_panel.gd`, `cut_button.gd`, `life_plate.gd`   | Glass panels, buttons and Life Point plates                               |
+| `icon_button.gd`                                   | Small buttons with a drawn symbol                                         |
+| `card_3d.gd`, `card_art.gd`                        | A card; its high-definition picture, downloaded once                      |
+| `figure.gd`                                        | The monster that stands over its card                                     |
+| `places.gd`                                        | Zones, positions and the engine's location codes                          |
+| `sounds.gd`, `autoplay.gd`                         | Sound effects and ambience; plays by itself                               |
+| `music.gd`, `pace.gd`                              | The music and its tense layer; detail given up for fluid duels            |
+| `relic_bar.gd`, `relic_sheet.gd`                   | The relics of a run's duel                                                |

@@ -81,6 +81,16 @@ SOUNDS = {
             ("sting-tech-short", 0.3, 0.8, 1.0),
         ],
     ),
+    "pendulum": (
+        1.8,
+        [
+            ("opengameart/bell-2", 0.0, 0.6, 1.0),
+            ("opengameart/whoosh-2", 0.0, 0.6, 0.6),
+            ("shimmer-medium-sparkle", 0.25, 0.6, 1.0),
+            ("opengameart/whoosh-2", 0.6, 0.6, 0.7),
+            ("sting-bright-short", 0.8, 0.7, 0.9),
+        ],
+    ),
     # --- cards being activated ---
     "spell": (
         1.1,
@@ -232,7 +242,41 @@ SOUNDS = {
             ("impact-sounds/impactMetal_light_002", 0.1, 0.5, 1.2),
         ],
     ),
+    # --- the words and banners over the table ---
+    "phase": (
+        0.6,
+        [("swish-hard", 0.0, 0.7, 0.9), ("impact-medium-soft", 0.08, 0.5, 1.3)],
+    ),
+    "word": (
+        0.8,
+        [
+            ("whoosh-fast-medium", 0.0, 0.6, 1.2),
+            ("cinematic-metal-big", 0.16, 0.5, 1.3),
+            ("impact-medium-firm", 0.16, 0.8, 1.0),
+        ],
+    ),
     # --- the table ---
+    "aim": (
+        0.6,
+        [
+            ("sci-fi-sounds/laserLarge_002", 0.0, 0.3, 1.5),
+            ("swipe-fast-firm", 0.0, 0.8, 1.0),
+        ],
+    ),
+    "clash": (
+        0.9,
+        [
+            ("rpg-audio/knifeSlice2", 0.0, 0.7, 1.1),
+            ("opengameart/clang-1", 0.05, 0.8, 1.3),
+        ],
+    ),
+    "swallow": (
+        0.7,
+        [
+            ("reverse-whoosh-short-soft", 0.0, 0.7, 1.4),
+            ("opengameart/whoosh-2", 0.16, 0.6, 0.8),
+        ],
+    ),
     "crack": (
         1.2,
         [

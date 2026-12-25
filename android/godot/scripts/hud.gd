@@ -118,6 +118,7 @@ var _texts := {}
 var _activation: Control
 var _effect: Control
 var _spotlight: ColorRect
+var _final_blow: FinalBlow
 var _shown_banner: PhaseBanner
 var _phase_options: Array = []
 var _stats := {}
@@ -426,21 +427,15 @@ func life_lost(player: int, more := 0.0) -> float:
 
 
 func life_change(player: int, amount: int) -> void:
+	var field := field_area()
+	var letters := int(minf(field.size.x, field.size.y) * FlyingNumber.LETTERS)
+	var number := FlyingNumber.new(amount, letters, GREEN if amount > 0 else LifePlate.HURT)
+	_root.add_child(number)
 	var plate := _plates[player]
-	var label := text_label("%+d" % amount, 34, GREEN if amount > 0 else Color(1.0, 0.45, 0.35))
-	label.add_theme_constant_override("outline_size", 8)
-	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	_root.add_child(label)
-	label.reset_size()
-	label.pivot_offset = label.size / 2
-	var toward := -1.0 if player == 0 else 1.0
-	label.position = plate.position + Vector2((plate.size.x - label.size.x) / 2, plate.size.y * toward * 0.95)
-	label.scale = Vector2.ONE * 1.9
-	var tween := label.create_tween()
-	tween.tween_property(label, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(0.7)
-	tween.tween_property(label, "modulate:a", 0.0, 0.3)
-	tween.tween_callback(label.queue_free)
+	# The plate counts to a fixed number, so that it does no harm if the engine's own count is there first.
+	number.play(
+			field.position + field.size * Vector2(0.5, 0.72 if player == 0 else 0.28), plate_centre(player),
+			plate.set_life.bind(plate.after(amount)))
 
 
 # --- banners ---
@@ -475,6 +470,26 @@ func fly(text: String, color: Color, rest: float) -> void:
 	var word := FlyingWord.new()
 	_root.add_child(word)
 	word.play(self, text, _root.size * Vector2(0.5, 0.5), int(minf(_root.size.x * WORD_SHARE, WORD_LETTERS)), color, rest)
+
+
+## Words that shoot over the whole display, from the side of the player they speak for.
+func sweep(words: String, player: int) -> void:
+	var word := SweepingWord.new()
+	_root.add_child(word)
+	word.play(self, words, BLUE_BAND if player == 0 else RED_BAND, 1.0 if player == 0 else -1.0)
+
+
+## Ribbons at both sides announce that this attack would end the duel, until `call_off_final_blow`.
+func announce_final_blow(player: int) -> void:
+	call_off_final_blow()
+	_final_blow = FinalBlow.new(headline, GOLD if player == 0 else RED)
+	_root.add_child(_final_blow)
+
+
+func call_off_final_blow() -> void:
+	if _final_blow:
+		_final_blow.leave()
+	_final_blow = null
 
 
 ## The gate of a summon from the Extra Deck opens at `from` and draws in its materials; returns as it bursts.

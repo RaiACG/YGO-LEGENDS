@@ -12,8 +12,9 @@ float hash(float n) {
 	return fract(sin(n * 91.345) * 47453.5453);
 }
 
+// Always from the full picture: where an angle jumps back to its start, a smaller one would show as a line.
 float cloud(vec2 at) {
-	return texture(haze, at).r;
+	return textureLod(haze, at, 0.0).r;
 }
 
 mat2 turned(float angle) {

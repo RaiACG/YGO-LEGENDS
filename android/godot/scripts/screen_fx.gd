@@ -1,6 +1,7 @@
 class_name ScreenFx
 extends CanvasLayer
-## What a blow does to the whole picture (impact.gdshader): a ripple, cracked glass, a red edge. Off while nothing
+## What a blow does to the whole picture (impact.gdshader): a ripple, cracked glass, a red edge, drawn speed lines, a
+## moment in ink. Off while nothing
 ## happens, as it costs a copy of the screen.
 
 const IMPACT := preload("res://shaders/impact.gdshader")
@@ -49,6 +50,28 @@ func wave(at: Vector2, strength := 1.0) -> void:
 func crack(at: Vector2) -> void:
 	wave(at, 1.4)
 	_run("crack", 1.0, 0.0, CRACK_TIME)
+
+
+## Speed lines close in on a point on the display, stay for `time` and vanish.
+func rush(at: Vector2, time: float) -> void:
+	_look.set_shader_parameter("rush_centre", at / _pane.size)
+	_run("rush", 1.0, 0.0, time)
+
+
+## The picture turns into a drawing of two colours around a point, until `dry`.
+func ink(at: Vector2, color: Color) -> void:
+	_active += 1
+	_pane.visible = true
+	_look.set_shader_parameter("size", _pane.size)
+	_look.set_shader_parameter("rush_centre", at / _pane.size)
+	_look.set_shader_parameter("ink_color", color)
+	_look.set_shader_parameter("ink", 1.0)
+
+
+func dry() -> void:
+	_look.set_shader_parameter("ink", 0.0)
+	_active -= 1
+	_pane.visible = _active > 0
 
 
 func pain(amount: float) -> void:

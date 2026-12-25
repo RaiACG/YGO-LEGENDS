@@ -28,6 +28,8 @@ const TRAP_COLOR := Color(1.0, 0.35, 0.75)
 const SHARD_LIGHT := Color(0.7, 0.85, 1.0)
 const SPIRIT_HEIGHT := 4.6
 ## How long an attack gathers, and that of a strong monster.
+const AIM_PAUSE := 0.36
+const SWEEP_PAUSE := 0.3
 const CHARGE := 0.24
 const STRONG_CHARGE := 0.45
 ## Life Points lost at once that crack the display.
@@ -53,6 +55,20 @@ const OFFERING_LIGHT := Color(0.75, 0.88, 1.0)
 ## How long the seal under it is seen before the gate opens.
 const GATE_DELAY := 0.22
 const ACE_TIME := 1.6
+## How long Life Points take to fly into their plate, and to be paid.
+const LIFE_PAUSE := FlyingNumber.TIME + 0.05
+## The burst where a duelist is struck, and that of the blow that ends the duel.
+const DIRECT_SIZE := 7.0
+const FINISH_SIZE := 17.0
+const FINISH_TIME := 1.2
+const FINISH_REST := 0.7
+const FINISH_COLOR := Color(1.0, 0.16, 0.2)
+## The size of the swords over an attacking monster, and the speed lines after them.
+const SWORDS_SIZE := 2.2
+const RUSH_TIME := 0.4
+## The light of a pile that takes a card in.
+const PILE_LIGHTS := {Places.GRAVE: Color(0.25, 0.6, 1.0), Places.BANISHED: Color(0.75, 0.3, 1.0)}
+const SWALLOW_DELAY := 0.26
 ## The first phases of a turn follow each other quickly.
 const PHASE_TIME := 0.62
 const PHASE_PAUSE := 0.42
@@ -92,6 +108,9 @@ var _turn_of := 0
 # The numbers over the cards of the chain (ChainMark), and whether it has begun to resolve.
 var _chain_marks: Array[ChainMark] = []
 var _resolving := false
+# Points from the attacker to its target while an attack is under way, and the attacker's place (Places.key).
+var _aim: AimLine
+var _attacker := ""
 
 
 func _ready() -> void:
@@ -236,6 +255,7 @@ func hands() -> Array[Array]:
 func reset() -> void:
 	state = {}
 	_offered.clear()
+	_end_aim()
 	_clear_marks_of_chain()
 	for cards: Array in _hands + _piles.values() + _materials.values() + [_cards.values()]:
 		for card: Card3D in cards:
@@ -310,8 +330,9 @@ func _on_move(event: Dictionary) -> void:
 	if goal == 0:
 		await _absorb(card)
 		return
-	if destroyed:
-		_shatter(card, to)
+	# A monster beaten in battle has burst already.
+	if destroyed and card.visible:
+		_shatter(card)
 	var key := Places.key_of(to)
 	var place := place_of(player, goal, int(to.s), int(to.pos))
 	if Places.on_field(goal):
@@ -329,7 +350,16 @@ func _on_move(event: Dictionary) -> void:
 	else:
 		sounds.play("card", 0.85, -4)
 		card.travel(place, 0.34, 0.8).tween_callback(card.queue_free)
+		if destroyed:
+			effects.wisp(card.global_position, place.origin, SHARD_LIGHT)
+		if PILE_LIGHTS.has(goal):
+			effects.after(SWALLOW_DELAY, _swallow.bind(place.origin, PILE_LIGHTS[goal]))
 		await _pause(DESTROYED_PAUSE if destroyed else 0.18)
+
+
+func _swallow(at: Vector3, color: Color) -> void:
+	effects.swallow(at, color)
+	sounds.play("swallow", randf_range(0.94, 1.06), -9)
 
 
 # A card given up for a summon: it rises as light, or slips under an Xyz Monster that is there already.
@@ -353,11 +383,10 @@ func _absorb(card: Card3D) -> void:
 	await _pause(0.2)
 
 
-func _shatter(card: Card3D, to: Dictionary) -> void:
+func _shatter(card: Card3D) -> void:
 	effects.shatter(card.global_transform, card.picture(), SHARD_LIGHT)
 	effects.sparks(card.global_position, SHARD_LIGHT, 40, 6.0)
 	effects.blast(card.global_position, 5.2, SHARD_LIGHT)
-	effects.wisp(card.global_position, Places.spot(int(to.p), int(to.l), 0), SHARD_LIGHT)
 	# What is left of it reaches the Graveyard unseen.
 	card.visible = false
 	sounds.play("break", randf_range(0.9, 1.1))
@@ -422,7 +451,7 @@ func _fall(event: Dictionary, card: Card3D, at: Vector3, color: Color, ace: bool
 	card.travel(spot, FALL_TIME, 0.0, Tween.EASE_IN)
 	await _pause(FALL_TIME)
 	sounds.play("slam", 0.85 if ace else 1.1, 0 if ace else -3)
-	effects.dome(at, 6.4 if ace else 3.8, light)
+	effects.dome(at, 6.4 if ace else 3.8, light, bool(int(event.type) & Bursts.LINK))
 	effects.slam(spot, 8.0 if ace else 5.0, light, 0.8 if ace else 0.6)
 	effects.element(at, int(event.attribute), color, 60 if ace else 24)
 	effects.flash(at + Vector3.UP * 0.06, "smoke_09", 7.0 if ace else 4.2, Color(color, 0.4), 0.8, true)
@@ -514,6 +543,7 @@ func _on_chain(event: Dictionary) -> void:
 	if hud.chain.count() > 1 and Director.shows_cut_ins():
 		hud.end_activation()
 		hud.fly("CHAIN", ChainMark.COLOR, WORD_REST)
+		sounds.play("word", 1.1, -4)
 		await hud.chain.play()
 	else:
 		hud.activation(event, _on_display(card, at), color)
@@ -524,6 +554,7 @@ func _on_resolve(_event: Dictionary) -> void:
 	hud.end_activation()
 	if _chain_marks.size() > 1 and not _resolving and Director.shows_cut_ins():
 		hud.fly("RESOLVE", GOLD, WORD_REST)
+		sounds.play("word", 0.9, -4)
 		await _pause(RESOLVE_PAUSE)
 	_resolving = true
 	if Director.shows_cut_ins():
@@ -586,11 +617,14 @@ func _on_turn(event: Dictionary) -> void:
 
 
 func _on_phase(event: Dictionary) -> void:
+	_end_aim()
 	hud.show_phase(int(event.phase))
 	if not Hud.PHASE_NAMES.has(int(event.phase)):
 		return
 	if int(event.phase) == BATTLE_PHASE:
 		sounds.play("attack", 0.7, -6)
+	else:
+		sounds.play("phase", 1.0, -8)
 	hud.phase_banner(int(event.phase), _turn_of == 0, PHASE_TIME)
 	if Director.shows_cut_ins():
 		await _pause(PHASE_PAUSE)
@@ -606,19 +640,41 @@ func _on_damage(event: Dictionary) -> void:
 		fx.pain(clampf(event.amount / float(HEAVY_DAMAGE), 0.3, 1.0))
 	if event.amount >= HEAVY_DAMAGE:
 		fx.crack(hud.plate_centre(int(event.p)))
-	await _pause(0.55)
+	if hud.life_lost(int(event.p), event.amount) >= 1.0:
+		await _finish(int(event.p))
+	await _pause(LIFE_PAUSE)
+
+
+# The last Life Points are gone: the picture stands still in ink, then a red burst covers the table.
+func _finish(loser: int) -> void:
+	var at := _duelist_place(loser)
+	fx.crack(camera.unproject_position(at))
+	fx.rush(camera.unproject_position(at), FINISH_TIME)
+	sounds.play("divine_hit", 0.8)
+	# A white burst of this size would dazzle: only its heart is bright.
+	effects.blast(at, FINISH_SIZE, FINISH_COLOR.darkened(0.25), FINISH_TIME, 0.0)
+	effects.blast(at, DIRECT_SIZE, FINISH_COLOR, FINISH_TIME * 0.6, 0.6)
+	effects.dome(at, FINISH_SIZE, FINISH_COLOR, false, FINISH_TIME)
+	effects.sparks(at, FINISH_COLOR, 120, 12.0)
+	await director.strike(at, Director.Weight.GRAND, 0.0, FINISH_COLOR)
+	await _pause(FINISH_REST)
+
+
+# Where a player is struck: at their end of the table.
+static func _duelist_place(player: int) -> Vector3:
+	return Vector3(0, 0.6, 6.2 if player == 0 else -6.2)
 
 
 func _on_pay(event: Dictionary) -> void:
 	hud.life_change(int(event.p), -int(event.amount))
 	sounds.play("life", 1.2, -6)
-	await _pause(0.4)
+	await _pause(LIFE_PAUSE)
 
 
 func _on_recover(event: Dictionary) -> void:
 	hud.life_change(int(event.p), int(event.amount))
 	sounds.play("chain", 0.8)
-	await _pause(0.4)
+	await _pause(LIFE_PAUSE)
 
 
 func _on_coin(event: Dictionary) -> void:
@@ -636,9 +692,49 @@ func _on_attack(event: Dictionary) -> void:
 	if not card:
 		return
 	effects.ring(card.global_position, 2.6, FAR_RIM, 0.4)
-	card.flash(0.3)
-	sounds.play("chain", 0.7)
-	await _pause(0.28)
+	sounds.play("aim", 1.0, -5)
+	_end_aim()
+	var player := int(event.from.p)
+	var from := card.global_position
+	var to := _duelist_place(1 - player)
+	if event.to:
+		to = Places.spot(int(event.to.p), int(event.to.l), int(event.to.s))
+	_aim = AimLine.new(from, to, NEAR_RIM if player == 0 else FAR_RIM, camera.position - (from + to) / 2)
+	_attacker = Places.key_of(event.from)
+	add_child(_aim)
+	effects.swords(from + Vector3.UP * 0.5, SWORDS_SIZE, Strikes.COLORS[_attribute_at(event.from)])
+	sounds.play("clash", randf_range(0.94, 1.06), -6)
+	if _would_end_duel(event):
+		hud.announce_final_blow(player)
+	if not event.to and Director.shows_cut_ins():
+		hud.sweep("DIRECT ATTACK", player)
+		await _pause(SWEEP_PAUSE)
+	await _pause(AIM_PAUSE)
+
+
+# Whether an attack takes the last Life Points, by what the monsters' numbers say.
+func _would_end_duel(event: Dictionary) -> bool:
+	var loss := _attack_of(event.from)
+	if event.to:
+		if not int(_fighter(event.to).get("pos", 0)) & Places.ATTACK:
+			return false
+		loss -= _attack_of(event.to)
+	return hud.life_lost(1 - int(event.from.p), loss) >= 1.0
+
+
+func _attribute_at(at: Dictionary) -> int:
+	return Strikes.attribute_of(int(_fighter(at).get("attribute", 0)))
+
+
+func _on_attack_stopped(_event: Dictionary) -> void:
+	_end_aim()
+
+
+func _end_aim() -> void:
+	hud.call_off_final_blow()
+	if _aim:
+		_aim.fade()
+	_aim = null
 
 
 # The attacker rises, its attribute's power gathers and strikes the target (or the duelist), and it returns.
@@ -647,9 +743,9 @@ func _on_battle(event: Dictionary) -> void:
 	if not card:
 		return
 	var player := int(event.from.p)
-	var attribute := Strikes.attribute_of(int(_fighter(event.from).get("attribute", 0)))
+	var attribute := _attribute_at(event.from)
 	var home := card.transform
-	var goal := Vector3(0, 0.6, -6.2 if player == 0 else 6.2)
+	var goal := _duelist_place(1 - player)
 	var target: Card3D = null
 	if event.to:
 		target = _card_from(event.to)
@@ -667,7 +763,10 @@ func _on_battle(event: Dictionary) -> void:
 	if strong:
 		effects.circle(home.origin, 3.4, color, PLAIN_SEAL, 0.9)
 		effects.spirit(home.origin, card, SPIRIT_HEIGHT * 0.8, color, 0.9)
+		if Director.shows_cut_ins():
+			fx.rush(camera.unproject_position(windup.origin), charge + RUSH_TIME)
 	await _pause(charge)
+	_end_aim()
 	strikes.sound(attribute, "launch", strong)
 	# The camera follows the blow to its target.
 	director.frame(goal, weight, Strikes.FLIGHT, -turn * 0.5)
@@ -686,7 +785,11 @@ func _on_battle(event: Dictionary) -> void:
 		target.flash(0.35)
 	else:
 		fx.crack(camera.unproject_position(goal))
-	await director.strike(goal, weight, (1.0 if strong else 0.6) if target else 0.0)
+		effects.blast(goal, DIRECT_SIZE, color)
+		effects.dome(goal, DIRECT_SIZE, color)
+	if target and event.to.get("lost", false):
+		_shatter(target)
+	await director.strike(goal, weight, (1.0 if strong else 0.6) if target else 0.0, color if strong else Color.TRANSPARENT)
 	await _pause(0.18)
 	card.travel(home, 0.3, 0.5)
 	await _pause(0.25)
@@ -723,6 +826,8 @@ func sync(new_state: Dictionary) -> void:
 		if not seen.has(key):
 			_cards[key].queue_free()
 			_cards.erase(key)
+	if _aim and not _cards.has(_attacker):
+		_end_aim()
 	hud.sync(state)
 	sounds.music.follow(maxf(hud.life_lost(0), hud.life_lost(1)))
 
@@ -741,6 +846,7 @@ func _sync_row(player: int, location: int, row: Array, seen: Dictionary) -> void
 			add_child(card)
 			card.transform = place
 			_cards[key] = card
+		card.visible = true
 		card.show_code(int(info.code))
 		card.pos = int(info.pos)
 		card.shroud(Places.shows_set(player, location, card.pos))
