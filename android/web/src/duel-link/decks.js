@@ -84,6 +84,28 @@ const OWN_DECKS = {
   },
 };
 
+// Duelists whose decks are left out: nobody of the main cast (game/run/cast.py).
+const EXTRAS = new Set([5, 9]); // Lumis and Umbra, Bonz
+// Two decks of one kind that share more of their cards than this are the same deck twice (user, 2026-12-25).
+const SAME_DECK = 0.56;
+
+// How much of the smaller deck the other one holds too.
+function sharedCards(one, other) {
+  const free = Map.groupBy([...one.main, ...one.extra], (id) => id);
+  const cards = [...other.main, ...other.extra];
+  const shared = cards.filter((id) => free.get(id)?.pop()).length;
+  return shared / Math.min(cards.length, one.main.length + one.extra.length);
+}
+
+// The decks without near copies of an earlier one.
+function withoutCopies(decks) {
+  const kept = [];
+  for (const deck of decks)
+    if (!kept.some((other) => sharedCards(other, deck) > SAME_DECK))
+      kept.push(deck);
+  return kept;
+}
+
 function ownDeck([id, { title, ace, main, extra }], byName) {
   const card = (name) => {
     if (!byName.has(name)) throw Error(`No card named ${name}.`);
@@ -101,11 +123,14 @@ function ownDeck([id, { title, ace, main, extra }], byName) {
   };
 }
 
-// Every deck as {id, title, subtitle, ace, main, extra}: cards are ids, ace is the card on the deck's picture.
+// Every deck once, as {id, title, subtitle, ace, main, extra}: cards are ids, ace is the card on the deck's picture.
 // byName: Map of card name to id.
 export function listDecks(content, byName) {
   const duelists = Object.values(content.cpuDecks)
     .flat()
+    .filter((deck) => !EXTRAS.has(deck.character))
+    // Of two alike the stronger one stays.
+    .sort((a, b) => b.tier - a.tier)
     .map((deck) => {
       const { name, cards } = content.characters[deck.character];
       const named = deck.name && deck.name !== name ? deck.name : "";
@@ -122,5 +147,15 @@ export function listDecks(content, byName) {
       };
     });
   const own = Object.entries(OWN_DECKS).map((entry) => ownDeck(entry, byName));
-  return [...own, ...PLANNED_DECKS, ...duelists];
+  const order = new Map(
+    Object.values(content.cpuDecks)
+      .flat()
+      .map((deck, at) => [deck.deck, at]),
+  );
+  return [
+    ...withoutCopies([...own, ...PLANNED_DECKS]),
+    ...withoutCopies(duelists).sort(
+      (a, b) => order.get(a.id) - order.get(b.id),
+    ),
+  ];
 }

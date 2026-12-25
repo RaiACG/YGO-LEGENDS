@@ -5,6 +5,8 @@
 // Sent:     {t:"step", events, state}   what happened since the last step, then the board after it
 //           {t:"ask", id, kind, title, options, min, max, cancel, relic}
 //                                       relic (also on options): the player's relic behind it, if any
+//                                       whyCaption, why, whyFoe, whyCode: what a "chain" answers to, and its
+//                                       options' name, what and text: what each effect does (ask-context.js)
 //           {t:"over", winner}          0 = player, 1 = CPU, else a draw
 // Received: {t:"answer", id, picks}     indices into options, or null to cancel or decline
 //           {t:"chains", mode}          "auto", "on" or "off": when to offer cards that could be activated
@@ -12,6 +14,7 @@ import { M, R, I, B, L } from "../engine/duel.js";
 import { shuffleCPUDeck } from "../ai/cpu-deck-model.js";
 import { Pilot } from "../ai/pilots/pilot.js";
 import { OcgAttribute, OcgRace } from "../../vendor/package/dist/index.js";
+import { AskContext } from "./ask-context.js";
 import { actingRelic, optionRelic } from "./duel-relics.js";
 
 export const PLAYER = 0;
@@ -88,11 +91,16 @@ export class DuelHost {
     this.askId = 0;
     this.chains = "auto";
     this.pilot = null;
+    this.context = new AskContext(engine, (card) => {
+      const code = this.seenCode({ position: 0, ...card });
+      return code ? engine.name(code) : "";
+    });
     const read = engine.onMessage.bind(engine);
     engine.onMessage = (message) => {
       const event = this.event(message);
       if (event) this.events.push(event);
       const result = read(message);
+      this.context.watch(message);
       this.consult((pilot) => pilot.watch(message));
       return result;
     };
@@ -462,6 +470,8 @@ export class DuelHost {
         const options = cards.map(({ label, response }) =>
           this.cardOption(prompt.selects[response.index], {
             label,
+            name: engine.name(prompt.selects[response.index].code),
+            ...this.context.effect(prompt.selects[response.index]),
             relic: optionRelic(
               engine,
               prompt,
@@ -474,6 +484,7 @@ export class DuelHost {
           message: {
             kind: "chain",
             title: engine.chainDepth ? "Chain a card?" : "Activate a card?",
+            ...this.context.why(),
             options,
             cancel: !prompt.forced,
           },
@@ -532,14 +543,28 @@ export class DuelHost {
         };
       }
       case M.SELECT_EFFECTYN:
+        return {
+          message: {
+            kind: "chain",
+            title: "Use this effect?",
+            ...this.context.why(),
+            options: [
+              this.cardOption(prompt, {
+                label: "Yes",
+                name: engine.name(prompt.code),
+                ...this.context.effect({ code: prompt.code }),
+                relic: optionRelic(engine, prompt),
+              }),
+            ],
+            cancel: true,
+          },
+          answer: (picks) => choices[picks ? 0 : 1].response,
+        };
       case M.SELECT_YESNO:
         return {
           message: {
             relic: optionRelic(engine, prompt),
-            title:
-              prompt.type === M.SELECT_EFFECTYN
-                ? `Use the effect of ${engine.name(prompt.code)}?`
-                : engine.description(prompt.description) || "Use this effect?",
+            title: engine.description(prompt.description) || "Use this effect?",
             options: [
               { label: "Yes", code: prompt.code },
               { label: "No", code: 0 },

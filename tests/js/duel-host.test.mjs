@@ -74,3 +74,18 @@ describe("duel host", () => {
     engine.destroy();
   });
 });
+
+test("every offer to activate a card says why it comes and what the card does", () => {
+  const offers = [6, 7, 8]
+    .flatMap(play)
+    .filter(({ t, kind }) => t === "ask" && kind === "chain");
+  expect(offers.length).toBeGreaterThan(0);
+  for (const { whyCaption, why, options } of offers) {
+    expect(whyCaption).toMatch(/^YOUR? /);
+    expect(why).toBeTruthy();
+    for (const { name, text } of options) {
+      expect(name).toBeTruthy();
+      expect(text).toBeTruthy();
+    }
+  }
+});

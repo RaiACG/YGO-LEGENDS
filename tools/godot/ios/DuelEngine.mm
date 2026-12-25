@@ -15,6 +15,8 @@
 
 static NSString *const kScheme = @"app";
 static NSString *const kPage = @"app://duel/duel-link.html";
+// What the page asks for below this folder is one of the player's files, with its whole path.
+static NSString *const kOwnFiles = @"/documents/";
 static NSString *const kPickPicture = @"pick-picture";
 static const uint16_t kPort = 47811;
 static const useconds_t kRetryMicroseconds = 300000;
@@ -85,8 +87,7 @@ static const CGFloat kHiddenSize = 16;
 // --- the page's files ---
 
 - (void)webView:(WKWebView *)webView startURLSchemeTask:(id<WKURLSchemeTask>)task {
-    NSURL *file = [[NSBundle.mainBundle.bundleURL URLByAppendingPathComponent:@"web"]
-        URLByAppendingPathComponent:task.request.URL.path];
+    NSURL *file = [self fileAt:task.request.URL.path];
     NSData *data = [NSData dataWithContentsOfURL:file options:NSDataReadingMappedIfSafe error:nil];
     NSLog(@"DUEL %@ %@", data ? @"serves" : @"misses", task.request.URL.path);
     NSDictionary *types = @{
@@ -106,6 +107,11 @@ static const CGFloat kHiddenSize = 16;
                                                        headerFields:headers]];
     [task didReceiveData:data ?: NSData.data];
     [task didFinish];
+}
+
+- (NSURL *)fileAt:(NSString *)path {
+    if ([path hasPrefix:kOwnFiles]) return [NSURL fileURLWithPath:[path substringFromIndex:kOwnFiles.length - 1]];
+    return [[NSBundle.mainBundle.bundleURL URLByAppendingPathComponent:@"web"] URLByAppendingPathComponent:path];
 }
 
 - (void)webView:(WKWebView *)webView stopURLSchemeTask:(id<WKURLSchemeTask>)task {

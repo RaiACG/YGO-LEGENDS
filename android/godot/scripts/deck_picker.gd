@@ -169,7 +169,7 @@ func _add_chips(top: float, room: float) -> void:
 	var width := (room - GAP * (decks.size() - 1)) / decks.size()
 	for i in decks.size():
 		var current: bool = decks[i].id == _deck.id
-		var chip := CutButton.new(NUMERALS[i], GOLD if current else Hud.BLUE)
+		var chip := CutButton.new(NUMERALS[i] if i < NUMERALS.size() else str(i + 1), GOLD if current else Hud.BLUE)
 		chip.face = _hud.headline
 		if current:
 			chip.fill_end = GOLD.darkened(0.6)

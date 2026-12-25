@@ -676,6 +676,30 @@ def compute_card_ceilings():
     return dict(sorted(out.items()))
 
 
+def _ready_ceilings():
+    """Works out _card_ceilings once, the mods' categories included."""
+    global _card_ceilings, _mod_ceilings
+    if _card_ceilings is None:
+        _card_ceilings = compute_card_ceilings()
+    # Mods that change card categories: their ceilings follow the new membership once (or their own "ceiling").
+    if _mods and not _mod_ceilings:
+        _card_ceilings = dict(
+            compute_card_ceilings()
+            if _mod_weights.card_category_specs()
+            else _card_ceilings
+        )
+        for tag in _mod_weights.card_category_specs():
+            if _mod_weights.ceiling_of(tag) is not None:
+                _card_ceilings[tag] = _mod_weights.ceiling_of(tag)
+        _mod_ceilings = True
+
+
+def warm_up():
+    """Works out what the first shop needs of every card, so that opening it does not wait for that."""
+    _ready_ceilings()
+    related_index()
+
+
 def card_multipliers(cards, run: Run, memo=None):
     """{card id: offer multiplier} for general stock singles; in Tag, half of each Deck's change.
     memo: a dict shared by calls with the same run and Deck (one restock): the Deck's tags and each card's own multiplier
@@ -695,22 +719,9 @@ def card_multipliers(cards, run: Run, memo=None):
 
 def _card_multipliers_one(cards, run: Run, memo=None):
     """card_multipliers for one player's Deck; `memo` keeps the Deck's tag gains and each card's result for the restock."""
-    global _card_ceilings, _mod_ceilings
     import campaign as g
 
-    if _card_ceilings is None:
-        _card_ceilings = compute_card_ceilings()
-    # Mods that change card categories: their ceilings follow the new membership once (or their own "ceiling").
-    if _mods and not _mod_ceilings:
-        _card_ceilings = dict(
-            compute_card_ceilings()
-            if _mod_weights.card_category_specs()
-            else _card_ceilings
-        )
-        for tag in _mod_weights.card_category_specs():
-            if _mod_weights.ceiling_of(tag) is not None:
-                _card_ceilings[tag] = _mod_weights.ceiling_of(tag)
-        _mod_ceilings = True
+    _ready_ceilings()
     if memo and "pool" in memo:
         pool, total, gain, related, raw = (
             memo["pool"],

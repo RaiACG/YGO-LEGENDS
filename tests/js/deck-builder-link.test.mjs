@@ -1,8 +1,8 @@
 // Free Duels on the Godot screen: finding any card (card-finder.js) and duelling with decks the player built
 // (custom-decks.js), through the messages the screen sends.
 import fs from "node:fs";
+import { deflateRawSync } from "node:zlib";
 import { beforeAll, expect, test, vi } from "vitest";
-import { PAGE } from "../../android/web/src/duel-link/card-finder.js";
 import { connectDuel } from "../../android/web/src/duel-link/connect-duel.js";
 
 const LOAD_TIMEOUT = 60000;
@@ -25,7 +25,7 @@ const names = async ({ cards }) => {
     ...(await readJson("content.json")).cards,
     ...(await readJson("all-cards.json")).cards,
   ];
-  return cards.map(({ id }) => content.find((card) => card.id === id).name);
+  return cards.map((id) => content.find((card) => card.id === id).name);
 };
 
 beforeAll(async () => {
@@ -35,11 +35,9 @@ beforeAll(async () => {
 }, LOAD_TIMEOUT);
 
 test("every card of the game can be found", () => {
-  const first = find({});
-  expect(first.total).toBeGreaterThan(14000);
-  expect(first.cards).toHaveLength(PAGE);
-  const last = find({ from: first.total - 1 });
-  expect(last.cards).toHaveLength(1);
+  const { cards } = find({});
+  expect(cards.length).toBeGreaterThan(14000);
+  expect(new Set(cards).size).toBe(cards.length);
 });
 
 test("a name is found without its punctuation, before cards that only mention it", async () => {
@@ -49,9 +47,11 @@ test("a name is found without its punctuation, before cards that only mention it
 
 test("filters narrow the search down", async () => {
   const links = find({ kind: "link", attribute: "DARK", text: "decode" });
-  expect(links.cards).toContainEqual({ id: DECODE_TALKER, extra: true });
+  expect(links.cards).toContain(DECODE_TALKER);
+  expect(links.extra).toContain(DECODE_TALKER);
   const strongest = find({ kind: "normal", race: "Dragon", order: "atk" });
-  expect(strongest.cards[0]).toEqual({ id: BLUE_EYES, extra: false });
+  expect(strongest.cards[0]).toBe(BLUE_EYES);
+  expect(strongest.extra).toEqual([]);
 });
 
 test("an unfinished deck says what it needs and cannot duel", async () => {
@@ -67,12 +67,49 @@ test("an unfinished deck says what it needs and cannot duel", async () => {
   await vi.waitUntil(() => heard.error);
 });
 
+const base64 = (codes) =>
+  Buffer.from(new Uint32Array(codes).buffer).toString("base64");
+const readDeck = async (text) => {
+  delete heard["deck-read"];
+  receive({ t: "read-deck", text });
+  await vi.waitUntil(() => heard["deck-read"]);
+  return heard["deck-read"];
+};
+
+test("decks shared as text are read, whatever program made them", async () => {
+  const main = [BLUE_EYES, BLUE_EYES, LUSTER_SOLDIER];
+  const deck = { main: expect.arrayContaining(main), extra: [DECODE_TALKER] };
+  const all = [...main, DECODE_TALKER];
+  const omega = Buffer.concat([
+    Buffer.from([all.length, 1]),
+    Buffer.from(new Uint32Array([...all, LUSTER_SOLDIER]).buffer),
+  ]);
+  for (const text of [
+    `ydke://${base64(main)}!${base64([DECODE_TALKER])}!${base64([BLUE_EYES])}!`,
+    deflateRawSync(omega).toString("base64"),
+    `#main\n${main.join("\n")}\n#extra\n${DECODE_TALKER}\n!side\n${BLUE_EYES}`,
+    "2x Blue-Eyes White Dragon\nBlack Luster Soldier\n1 Decode Talker",
+  ]) {
+    const read = await readDeck(text);
+    expect(read).toMatchObject({ ...deck, unknown: 0 });
+    expect(read.main).toHaveLength(main.length);
+  }
+});
+
+test("another artwork's number means the same card, and a text without a deck gives none", async () => {
+  const [alternate, unknown] = [89631140, 5];
+  const read = await readDeck(`ydke://${base64([alternate, unknown])}!!!`);
+  expect(read).toMatchObject({ main: [BLUE_EYES], extra: [], unknown: 1 });
+  for (const text of ["hello there", "ydke://", "https://example.com/deck"])
+    expect(await readDeck(text)).toMatchObject({ main: [], extra: [] });
+});
+
 test("a built deck duels, with cards of any era", async () => {
   const spread = find({ kind: "effect", level: 4, order: "atk" }).cards;
   const saved = {
     id: "own-2",
     title: "Mine",
-    main: [LUSTER_SOLDIER, ...spread.slice(0, 39).map(({ id }) => id)],
+    main: [LUSTER_SOLDIER, ...spread.slice(0, 39)],
     extra: [DECODE_TALKER],
   };
   const [deck] = ask({ t: "decks", decks: [saved] }, "decks").decks;

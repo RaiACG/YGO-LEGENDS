@@ -26,13 +26,37 @@ static func _save() -> void:
 
 ## A new deck, which joins the book with its first card: an empty one, or a copy of `original`.
 static func start(original := {}) -> Dictionary:
-	var title := NEW_TITLE
-	if original:
-		title = "%s (my copy)" % original.title
+	var title := _free_title("%s (my copy)" % original.title if original else NEW_TITLE)
 	return {
 		"id": "own-%d" % int(Time.get_unix_time_from_system() * 1000),
 		"title": title, "main": original.get("main", []).map(_to_code), "extra": original.get("extra", []).map(_to_code),
 	}
+
+
+## A deck of these cards under that name, in the book.
+static func add(title: String, main: Array, extra: Array) -> Dictionary:
+	var deck := start({"title": title, "main": main, "extra": extra})
+	deck.title = _free_title(title)
+	put(deck)
+	return deck
+
+
+# "My Deck", then "My Deck 2": decks of one name would share a cell of the deck list.
+static func _free_title(title: String) -> String:
+	var taken := decks.map(func(deck: Dictionary) -> String: return deck.title)
+	var free := title
+	var number := 2
+	while free in taken:
+		free = "%s %d" % [title, number]
+		number += 1
+	return free
+
+
+## The deck as text that other simulators and deck sites read too: its card numbers in base64, then an empty side deck.
+static func code_of(deck: Dictionary) -> String:
+	var parts := [deck.main, deck.extra].map(func(codes: Array) -> String:
+		return Marshalls.raw_to_base64(PackedInt32Array(codes).to_byte_array()) if codes else "")
+	return "ydke://%s!%s!!" % parts
 
 
 ## The player's deck of that id to work on, or null for a deck of the game.

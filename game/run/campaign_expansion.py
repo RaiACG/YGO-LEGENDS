@@ -23,6 +23,7 @@ from collections import Counter
 
 import archetype_relics
 import card_rarity
+import cast
 import mod_hooks
 import relic_affinity
 import shop_rewards
@@ -42,6 +43,7 @@ def banish_price(run: Run):
     )
 
 
+import all_eras
 import approved_relics as ar
 import cursed_relics
 import encounters
@@ -855,7 +857,11 @@ def install(g) -> None:
         # worldwide CPU stats. Duels 7 and 8 have offered every duelist since 2026-11-26.
         else:
             choices = list(GAME_DECKS)
-        eligible = eligible_opponents(deck_round(run), run.get("loop", 0))
+        eligible = [
+            i
+            for i in eligible_opponents(deck_round(run), run.get("loop", 0))
+            if cast.appears(i)
+        ]
         choices += [
             i
             for i in eligible
@@ -1711,6 +1717,7 @@ def install(g) -> None:
             - amount(duel_run, "enemy_lp")
         )
         enemy_lp = max(1, enemy_lp + 4000 * ar.copies(duel_run, "cursed_loaded_purse"))
+        enemy_lp += all_eras.boss_life(run)
         if owns(mirror, "glass_shard"):
             enemy_lp = ART_INFO["glass_shard"]["amount"]
         enemy_lp = max(
@@ -2689,7 +2696,7 @@ def install(g) -> None:
             p["id"]
             for p in PACKS
             if p["id"] not in current
-            and shop_rewards.pack_offered(p, rng)
+            and shop_rewards.pack_offered(p, rng, run)
             and unlocks.available("pack", p["id"], profile)
             and mod_shop.pack_for(relic_affinity.team(run), p)
         ]
@@ -2739,6 +2746,7 @@ def install(g) -> None:
             union = list({c["id"]: c for cs in packs.values() for c in cs}.values())
             mult = relic_affinity.card_multipliers(union, run, {}) if union else {}
             bias = run.get("bias", "")
+            fits = {c["id"] for c in union if bias and shop_rewards.matches(c, bias)}
             parts = {}
             for pid, cs in packs.items():
                 if not cs:
@@ -2746,11 +2754,7 @@ def install(g) -> None:
                 deck = sum(
                     min(1.0, max(0.0, mult.get(c["id"], 1) - 1)) for c in cs
                 ) / len(cs)
-                cat = (
-                    sum(1 for c in cs if shop_rewards.matches(c, bias)) / len(cs)
-                    if bias
-                    else 0.0
-                )
+                cat = sum(1 for c in cs if c["id"] in fits) / len(cs)
                 parts[pid] = (deck, cat)
             _pack_parts_memo.clear()
             _pack_parts_memo.update(key=key, parts=parts)
@@ -3132,7 +3136,7 @@ def install(g) -> None:
             p["id"]
             for p in PACKS
             if p["id"] not in tied_ids
-            and shop_rewards.pack_offered(p, rng)
+            and shop_rewards.pack_offered(p, rng, run)
             and unlocks.available("pack", p["id"], profile)
             and mod_shop.pack_for(relic_affinity.team(run), p)
         ]

@@ -402,10 +402,19 @@ export function applyPatch(target, patch, key = "id") {
       const i = index(id);
       if (i >= 0) list[i] = mergeValue(list[i], change);
     }
+    // The first place of each id, as index() finds it: a mod may add thousands of cards.
+    const places = new Map();
+    list.forEach((item, i) => {
+      const id = String(isPlainObject(item) ? item[key] : item);
+      if (!places.has(id)) places.set(id, i);
+    });
     for (const item of patch.add || []) {
-      const i = isPlainObject(item) ? index(item[key]) : -1;
-      if (i >= 0) list[i] = item;
-      else list.push(item);
+      const id = isPlainObject(item) ? String(item[key]) : null;
+      if (places.has(id)) list[places.get(id)] = item;
+      else {
+        if (id !== null) places.set(id, list.length);
+        list.push(item);
+      }
     }
     return list;
   }

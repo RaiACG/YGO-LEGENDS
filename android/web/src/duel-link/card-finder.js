@@ -2,7 +2,6 @@
 import { CARD_FRAMES, CARD_SUBTYPES } from "../deck/deck-filters.js";
 import { isExtraDeckCard } from "../engine/extra-deck.js";
 
-export const PAGE = 60; // cards sent at once
 const SHORTEST_TEXT = 3; // letters from which the cards' texts are searched too
 const MONSTER = 1;
 const ATTRIBUTES = [
@@ -71,8 +70,9 @@ export class CardFinder {
     return typed.length >= SHORTEST_TEXT && row.text.includes(typed) ? 2 : -1;
   }
 
-  // wish: {text, kind, attribute, race, level, order, from}, all optional. Returns {total, from, cards: [{id, extra}]}.
-  find({ text = "", kind, attribute, race, level, order, from = 0 }) {
+  // wish: {text, kind, attribute, race, level, order}, all optional. Returns the ids of every card found, and which of
+  // them go to the Extra Deck: {cards, extra}.
+  find({ text = "", kind, attribute, race, level, order }) {
     const typed = plain(text);
     const isKind = [...CARD_FRAMES, ...CARD_SUBTYPES].find(
       ([id]) => id === kind,
@@ -89,13 +89,10 @@ export class CardFinder {
       .map((row) => ({ card: row.card, rank: this.rank(row, typed) }))
       .filter(({ rank }) => rank >= 0)
       .sort((a, b) => a.rank - b.rank || compare(a.card, b.card));
+    const ids = (rows) => rows.map(({ card }) => card.id);
     return {
-      total: found.length,
-      from,
-      cards: found.slice(from, from + PAGE).map(({ card }) => ({
-        id: card.id,
-        extra: isExtraDeckCard(card),
-      })),
+      cards: ids(found),
+      extra: ids(found.filter(({ card }) => isExtraDeckCard(card))),
     };
   }
 }

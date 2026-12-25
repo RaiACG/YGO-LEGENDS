@@ -12,7 +12,7 @@ export function relicItem(content, key, more = {}) {
     id: key,
     name,
     text,
-    art: RELIC_CARDS[key],
+    art: RELIC_CARDS[key] ?? content.relicCards?.[key],
     ...more,
   };
 }

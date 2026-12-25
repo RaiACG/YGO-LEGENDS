@@ -4,7 +4,8 @@
 //
 // A screen: {page, title, note, stats: [[label, value]], sections: [{title, items, big}], buttons, back}
 // Items and buttons: campaign-items.js; an item with a `verb` opens a closer look first, whose button says that word, and
-// `extras` are further buttons there. page "deck" lets the player pick from the pool: {pool, selected, min, max}.
+// `extras` are further buttons there. A page with `find` has a search field whose text is sent as [find, text]; `search`
+// narrows the list on the spot. page "deck" lets the player pick from the pool: {pool, selected, min, max}.
 import { levelDescription } from "../campaign/challenge-level.js";
 import {
   rememberedLevel,
@@ -35,12 +36,17 @@ import {
 } from "./campaign-items.js";
 
 const REWARD_REROLL = 15; // reward_slots.PRICE
+const ORDER_PRICE = 100; // all_eras.PICK_PRICE, up to ORDER_CARDS cards of the player's choice
+const ORDER_CARDS = 3; // all_eras.PICK_CARDS
+const ORDER_SHOWN = 60; // cards found that the order book lists
 const LP_PER_COIN = 10; // Blood Toll: coins are paid in LP (payment.py)
 const COIN_FACES = [
   ["Heads", 1],
   ["Tails", 0],
 ];
 const DIE_FACES = [1, 2, 3, 4, 5, 6].map((face) => [String(face), face]);
+
+export const NO_ORDER = { find: "", cards: [] };
 
 const paysInLP = (run) => run.artifacts.includes("cursed_blood_toll");
 const canPay = (run, cost) =>
@@ -70,12 +76,14 @@ function stats(run) {
 
 // --- before a run ---
 
-function startScreen({ content, profile, run }) {
+function startScreen({ content, profile, run, allEras }) {
   const open = (id) => profile.unlocked.includes(id);
   const going = run && !["gameover", "complete"].includes(run.stage);
   return {
     title: "CHOOSE YOUR DUELIST",
-    note: "Win nine duels. Build your deck and collect relics on the way.",
+    note: allEras
+      ? "Travel through every era of the game. Your deck and your relics grow with each duel."
+      : "Win nine duels. Build your deck and collect relics on the way.",
     sections: [
       {
         items: content.playable
@@ -89,15 +97,26 @@ function startScreen({ content, profile, run }) {
           ),
       },
     ],
-    buttons: going
-      ? [
-          button(
-            `CONTINUE  ·  ${content.characters[run.character].name}`,
-            ["continue"],
-            { primary: true },
-          ),
-        ]
-      : [],
+    buttons: [
+      ...(going
+        ? [
+            button(
+              `CONTINUE  ·  ${content.characters[run.character].name}`,
+              ["continue"],
+              { primary: true },
+            ),
+          ]
+        : []),
+      ...(allEras
+        ? []
+        : [
+            button("ADD EVERY ERA  ·  10 MB", ["get-duelists"], {
+              primary: !going,
+              confirm:
+                "Downloads the duelists, decks and relics of GX, 5D's, ZEXAL, ARC-V and VRAINS once, from Rogue Duelist All-in-One by tKwNw. A run then travels through every era. A run you have started stays as it is.",
+            }),
+          ]),
+    ],
     back: ["leave"],
   };
 }
@@ -508,11 +527,61 @@ function shopScreen({ content, run }) {
     ].filter((section) => section.items.length),
     buttons: [
       paid(run, "REROLL", shopRerollPrice(run), ["shop-reroll"]),
+      ...(!fixed && canOrder(run)
+        ? [paid(run, "ANY 3 CARDS", ORDER_PRICE, show("order"))]
+        : []),
       button("RELICS", show("relics")),
       ...(fixed ? [] : [button("DECK", show("deck"))]),
       button("NEXT DUEL", show("routes"), { primary: true }),
     ],
     back: show("start"),
+  };
+}
+
+// Whether this shop still sells the cards of the player's choice (all_eras.can_pick).
+const canOrder = (run) =>
+  String(run.card_order) !== String([run.loop || 0, run.round]);
+
+// The shop's order book: up to three cards, from every card the run knows.
+function orderScreen({ run, finder }, { find, cards }) {
+  const { cards: found } = finder.find({
+    text: find,
+    order: find ? "name" : "atk",
+  });
+  const full = cards.length >= ORDER_CARDS;
+  return {
+    title: "CARDS FROM ANY ERA",
+    note: `Choose up to ${ORDER_CARDS} cards. This shop takes one order.`,
+    stats: stats(run),
+    find: "order-find",
+    text: find,
+    sections: [
+      {
+        title: `YOUR ORDER  ·  ${cards.length} OF ${ORDER_CARDS}`,
+        items: cards.map((id) =>
+          cardItem(id, { send: ["order-toggle", id], verb: "TAKE BACK" }),
+        ),
+      },
+      {
+        title:
+          found.length > ORDER_SHOWN
+            ? `THE FIRST ${ORDER_SHOWN} OF ${found.length} CARDS  ·  type a name to find others`
+            : `${found.length} CARDS`,
+        items: found.slice(0, ORDER_SHOWN).map((id) =>
+          cardItem(id, {
+            owned: run.pool.filter((own) => own === id).length,
+            ...(full ? {} : { send: ["order-toggle", id], verb: "CHOOSE" }),
+          }),
+        ),
+      },
+    ],
+    buttons: [
+      paid(run, "ORDER", ORDER_PRICE, ["pick-cards", cards], {
+        primary: true,
+        disabled: !cards.length || !canPay(run, ORDER_PRICE),
+      }),
+    ],
+    back: show("shop"),
   };
 }
 
@@ -626,9 +695,13 @@ function endScreen({ content, run }) {
   };
 }
 
-// state: {content, profile, run}. page: "" for wherever the run stands, "start", "duelist:<id>", "shop", "routes", "deck",
-// "relics" or "opened" (the cards just bought). choice: the loadout and level picked so far; opened: card ids to look at.
-export function campaignScreen(state, { page = "", choice = {}, opened } = {}) {
+// state: {content, profile, run, finder: a CardFinder of the run's cards, allEras}. page: "" for wherever the run stands, "start", "duelist:<id>", "shop", "routes", "deck",
+// "relics", "order" or "opened" (the cards just bought). choice: the loadout and level picked so far; order: what was
+// looked for and chosen there; opened: card ids to look at.
+export function campaignScreen(
+  state,
+  { page = "", choice = {}, order = NO_ORDER, opened } = {},
+) {
   const { run } = state;
   const build = () => {
     if (page.startsWith("duelist:"))
@@ -647,6 +720,8 @@ export function campaignScreen(state, { page = "", choice = {}, opened } = {}) {
     const choiceScreen = relicChoice(state);
     if (choiceScreen) return choiceScreen;
     if (page === "relics") return relicsScreen(state);
+    if (page === "order" && run.stage === "shop" && canOrder(run))
+      return orderScreen(state, order);
     const fixed = fixedDeck(run, state.content.characters[run.character]);
     if (page === "deck" || (run.stage === "draft" && !page && !fixed))
       return deckScreen(state);

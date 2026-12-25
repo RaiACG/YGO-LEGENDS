@@ -368,12 +368,33 @@ def _ids(tag):
     return _set(tag, "cards")
 
 
+def _index(prefixes, inside):
+    """The mods' categories whose name starts with one of `prefixes` (inside) or with none, sorted for a quick look at
+    one card: (every category that lists its exact cards, {card id: those that list it}, the others).
+    """
+    cache_key = ("index", prefixes)
+    if cache_key not in _sets:
+        listed, by_card, others = set(), {}, []
+        for tag, spec in data()["card_categories"].items():
+            if tag.startswith(prefixes) != inside:
+                continue
+            if "cards" not in spec:
+                others.append(tag)
+                continue
+            listed.add(tag)
+            for cid in _ids(tag):
+                by_card.setdefault(cid, []).append(tag)
+        _sets[cache_key] = (listed, by_card, others)
+    return _sets[cache_key]
+
+
 def adjust_tags(c, tags):
     """card_tags with the mods' categories applied (tags: the game's own set, changed in place). Set codes and archetype
     relic lists are handled by card_weight_tags and theme lists."""
-    for tag in data()["card_categories"]:
-        if tag.startswith(("set:", "relic:")):
-            continue
+    listed, by_card, others = _index(("set:", "relic:"), False)
+    tags -= listed
+    tags.update(by_card.get(c["id"], ()))
+    for tag in others:
         if member(tag, c, tag in tags):
             tags.add(tag)
         else:
@@ -383,14 +404,16 @@ def adjust_tags(c, tags):
 
 def adjust_set_tags(c, tags):
     """card_weight_tags with the mods' archetype ("set:<code>") categories applied."""
-    out = list(tags)
-    for tag in data()["card_categories"]:
-        if tag.startswith("set:"):
-            has = tag in out
-            if member(tag, c, has) and not has:
-                out.append(tag)
-            elif has and not member(tag, c, has):
-                out.remove(tag)
+    listed, by_card, others = _index(("set:",), True)
+    here = by_card.get(c["id"], ())
+    out = [tag for tag in tags if tag not in listed or tag in here]
+    out += [tag for tag in here if tag not in out]
+    for tag in others:
+        has = tag in out
+        if member(tag, c, has) and not has:
+            out.append(tag)
+        elif has and not member(tag, c, has):
+            out.remove(tag)
     return out
 
 

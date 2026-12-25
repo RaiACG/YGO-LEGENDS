@@ -13,6 +13,8 @@ signal picture_asked(from: String)
 signal decks_changed
 ## A search among all cards; show_found() takes the answer.
 signal card_searched(wish: Dictionary)
+## A deck shared as text; take_shared_deck() takes the answer.
+signal deck_pasted(text: String)
 signal tapped
 signal card_shown(code: int)
 signal setting_changed(key: String)
@@ -40,13 +42,17 @@ const LETTER := 0.62
 const HEAD_LETTERS := 32.0
 const BACK_SIZE := Vector2(56, 50)
 const CARD_WIDTH := 128.0
-const NEW_DECK := Vector2(128, 46)
+const DECK_BUTTON := Vector2(124, 46)
+## The same where the display is too narrow for the heading beside two of them; it shows the first word only.
+const SHORT_DECK_BUTTON := Vector2(74, 46)
+const PASTED_TITLE := "Shared Deck"
 const FIRST_FOE := "dark-magician"
 ## Where the logo stands (share of the height), how many of its letters fill the display and how large they may be.
 const LOGO_SHARE := 0.7
 const LOGO_LETTERS := 5.6
 const MAX_LOGO := 128.0
 const VERSUS_TIME := 1.9
+const PROGRESS := Vector2(260, 5)
 const VERSUS_LETTERS := 96
 const NEWS_TIME := 2.4
 const POP_CELLS := 24
@@ -71,9 +77,11 @@ var _clash: ShaderMaterial
 var _fighters := {}
 var _run: RunScreen
 var _run_title := ""
+var _progress: ColorRect
 var _builder: DeckBuilder
 var _wish := {}
 # What to do once the engine has the changed decks.
+var _after_paste := Callable()
 var _after_decks := Callable()
 
 
@@ -322,11 +330,47 @@ func choose_deck(back := menu_asked.emit, selected := "") -> void:
 		Profile.use_deck(id)
 		back.call()
 	_show(func() -> void:
-		var picker := _build_picker("YOUR DECK", BLUE, selected if selected else Profile.deck, "USE THIS DECK", chosen, back, NEW_DECK.x + MARGIN)
+		var picker := _build_picker("YOUR DECK", BLUE, selected if selected else Profile.deck, "USE THIS DECK", chosen, back, 2 * (_deck_button_size().x + MARGIN))
 		picker.allow_editing()
 		picker.edit_asked.connect(_edit.bind(back))
-		var place := Rect2(_safe.end.x - NEW_DECK.x, _safe.position.y + 2, NEW_DECK.x, NEW_DECK.y)
-		_button("NEW DECK", GOLD, place, build_deck.bind(DeckBook.start(), back)))
+		_deck_button("NEW DECK", 0, build_deck.bind(DeckBook.start(), back))
+		_deck_button("PASTE CODE", 1, _paste_deck.bind(func(id: String) -> void: choose_deck(back, id))))
+
+
+# A button beside a deck list's heading; `order` counts from the right.
+func _deck_button(text: String, order: int, action: Callable) -> void:
+	var size := _deck_button_size()
+	var left := _safe.end.x - size.x - order * (size.x + MARGIN)
+	var label := text if size == DECK_BUTTON else text.get_slice(" ", 0)
+	_button(label, GOLD, Rect2(Vector2(left, _safe.position.y + 2), size), action).font_size = 16
+
+
+func _deck_button_size() -> Vector2:
+	return SHORT_DECK_BUTTON if _safe.size.x < Hud.NARROW else DECK_BUTTON
+
+
+# Reads the deck the player copied elsewhere; `next` gets its id once it is among the decks.
+func _paste_deck(next: Callable) -> void:
+	_after_paste = next
+	var text := DisplayServer.clipboard_get()
+	if text.strip_edges():
+		deck_pasted.emit(text)
+	else:
+		say("Copy a deck code first, then tap here.")
+
+
+## The answer to a pasted deck: {main, extra, unknown}.
+func take_shared_deck(read: Dictionary) -> void:
+	if not read.main and not read.extra:
+		say("That is no deck code. It reads ydke:// codes, YGO Omega codes and deck lists.")
+		return
+	var added := DeckBook.add(PASTED_TITLE, read.main, read.extra)
+	var line := "%s added with %d cards." % [added.title, added.main.size() + added.extra.size()]
+	if read.unknown:
+		line += " %d are not in this game." % int(read.unknown)
+	_finish_deck(func() -> void:
+		_after_paste.call(added.id)
+		say(line))
 
 
 func choose_opponent() -> void:
@@ -355,9 +399,7 @@ func _on_free_duel(what: String) -> void:
 		"own":
 			choose_deck(free_duel)
 		"foe":
-			_show(_build_picker.bind("THE OPPONENT", RED, _last_foe, "USE THIS DECK", func(id: String) -> void:
-				_last_foe = id
-				free_duel(), free_duel))
+			_choose_rival(_last_foe)
 		"random":
 			_last_foe = decks.filter(func(one: Dictionary) -> bool: return not one.get("missing") and one.id != _last_foe).pick_random().id
 			free_duel()
@@ -365,6 +407,14 @@ func _on_free_duel(what: String) -> void:
 			build_deck(DeckBook.start(), free_duel)
 		"duel":
 			_start_duel()
+
+
+func _choose_rival(selected: String) -> void:
+	_show(func() -> void:
+		_build_picker("THE OPPONENT", RED, selected, "USE THIS DECK", func(id: String) -> void:
+			_last_foe = id
+			free_duel(), free_duel, _deck_button_size().x + MARGIN)
+		_deck_button("PASTE CODE", 0, _paste_deck.bind(_choose_rival)))
 
 
 # The player's own deck opens as it is, one of the game as a copy.
@@ -381,7 +431,7 @@ func build_deck(built: Dictionary, back: Callable) -> void:
 		_builder = DeckBuilder.new(_hud, built, _wish, filters, limits, _safe)
 		_builder.tapped.connect(tapped.emit)
 		_builder.searched.connect(card_searched.emit)
-		_builder.refused.connect(say)
+		_builder.news.connect(say)
 		_builder.picture_asked.connect(func(code: int) -> void: _edit_picture(code, _show.bind(_build)))
 		_builder.finished.connect(_finish_deck.bind(choose_deck.bind(back, built.id)))
 		_builder.duel_asked.connect(_finish_deck.bind(func() -> void:
@@ -538,6 +588,16 @@ func waiting(line: String) -> void:
 	_show(func() -> void:
 		_shade(DEEP_SHADE)
 		_title(line, BLUE, _safe.size.y * 0.42))
+
+
+## How far the work the player waits for has come, below its line: 0 to 1.
+func show_progress(share: float) -> void:
+	if not is_instance_valid(_progress) or not _progress.is_inside_tree():
+		_progress = ColorRect.new()
+		_progress.color = GOLD
+		_progress.position = Vector2(_safe.get_center().x - PROGRESS.x / 2, _safe.position.y + _safe.size.y * 0.56)
+		add_child(_progress)
+	_progress.size = Vector2(PROGRESS.x * share, PROGRESS.y)
 
 
 ## A page of the run. The same page shown again stays where it was scrolled to.

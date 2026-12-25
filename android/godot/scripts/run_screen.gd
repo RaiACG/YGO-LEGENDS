@@ -69,7 +69,7 @@ func _init(hud: Hud, screen: Dictionary, area: Rect2, scrolled := 0, animated :=
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		note.add_theme_constant_override("line_spacing", -2)
 		body = body.grow_side(SIDE_TOP, -height - 6)
-	if screen.get("search"):
+	if screen.get("search") or screen.get("find"):
 		_build_search(Rect2(body.position, Vector2(body.size.x, SEARCH_HEIGHT)))
 		body = body.grow_side(SIDE_TOP, -SEARCH_HEIGHT - GAP)
 	_build_scroll(body)
@@ -204,10 +204,16 @@ func _build_search(place: Rect2) -> void:
 	field.position = place.position
 	field.size = place.size
 	field.add_theme_font_size_override("font_size", 18)
-	field.text_changed.connect(func(text: String) -> void:
-		_search = text.to_lower()
-		_animated = false
-		_fill())
+	if _screen.get("find"):
+		# The host searches, among more cards than the page holds.
+		field.placeholder_text = "Type a card's name"
+		field.text = _screen.get("text", "")
+		field.text_submitted.connect(func(text: String) -> void: asked.emit(_screen.find, text))
+	else:
+		field.text_changed.connect(func(text: String) -> void:
+			_search = text.to_lower()
+			_animated = false
+			_fill())
 	add_child(field)
 
 

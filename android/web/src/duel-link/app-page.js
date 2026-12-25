@@ -4,7 +4,10 @@
 import { connectDuel } from "./connect-duel.js";
 
 const native = webkit.messageHandlers.duel;
-const readJson = async (name) => (await fetch(name)).json();
+// The player's own files, asked for with their whole path, come from /documents (DuelEngine.mm).
+const OWN_FILES = "documents";
+const readJson = async (name) =>
+  (await fetch(name.startsWith("/") ? OWN_FILES + name : name)).json();
 const PYODIDE = new URL("pyodide/", location.href).href;
 
 connectDuel(

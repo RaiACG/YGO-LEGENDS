@@ -110,6 +110,16 @@ def _game_archetypes():
 _names = None
 
 
+def is_card_name(name: str) -> bool:
+    """Whether card_codes() knows `name`, without listing every card."""
+    import campaign
+
+    if campaign.BY_NAME:
+        card = campaign.BY_NAME.get(name)
+        return isinstance(card, dict) and bool(card.get("id"))
+    return bool(card_codes().get(name))
+
+
 def card_codes():
     """Card name -> card id for the "card" parameters (see above)."""
     global _names

@@ -785,6 +785,14 @@ func _sheet(title: String, size: Vector2, heading := 48.0) -> CutPanel:
 	return sheet
 
 
+## Whether to activate a card now: why the game asks, and what each card would do.
+func ask_chain(ask: Dictionary) -> void:
+	close_question()
+	_question = ChainSheet.new(self, ask, safe)
+	_question.chosen.connect(answered.emit)
+	_root.add_child(_question)
+
+
 ## A few plain answers under each other, or side by side when there are two.
 func ask_buttons(ask: Dictionary) -> void:
 	var options: Array = ask.options

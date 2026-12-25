@@ -5,6 +5,7 @@
 //   {t:"hello", decks}             the screen (re)connected: answered with "ready" and, during a duel, where it stands
 //   {t:"decks", decks}             the player's own decks changed: answered with "decks", the list of all decks
 //   {t:"find", ...}                a search among all cards (card-finder.js): answered with "found"
+//   {t:"read-deck", text}          a deck shared as text (deck-code.js): answered with "deck-read"
 //   {t:"start", player, cpu, seed} a new duel, with deck ids from decks.js
 //   {t:"leave"}                    the player left the duel: forget it
 //   {t:"card", code}               a card's text
@@ -14,9 +15,10 @@ import { loadPlan } from "../ai/pilots/plans.js";
 import { MobileDuel } from "../engine/duel.js";
 import { pythonCore } from "../python/python-core.js";
 import { CampaignHost } from "./campaign-host.js";
-import { CardFinder, PAGE } from "./card-finder.js";
+import { CardFinder } from "./card-finder.js";
 import { customDeck, DECK_LIMITS } from "./custom-decks.js";
 import { DuelHost } from "./duel-host.js";
+import { readDeckCode } from "./deck-code.js";
 import { listDecks } from "./decks.js";
 import { replayVersion } from "../generated/replay-version.js";
 
@@ -40,6 +42,7 @@ async function loadDuel(readJson) {
   return {
     engine,
     content,
+    artworks: added.artworks,
     finder: new CardFinder([...content.cards, ...added.cards]),
     decks: listDecks(
       content,
@@ -49,23 +52,21 @@ async function loadDuel(readJson) {
 }
 
 // The campaign's Python, started when the roguelike is first opened. pyodide: the folder of the Pyodide files.
-async function startPython(readJson, pyodide) {
+async function startPython(files, pyodide) {
   const python = pythonCore();
-  const [files] = await Promise.all([
-    readJson("campaign-files.json"),
-    python.start({ indexURL: pyodide, fromBytes: true }),
-  ]);
+  await python.start({ indexURL: pyodide, fromBytes: true });
   python.files(files);
   return python;
 }
 
-// readJson(name) reads one of the game's data files; send(message) reaches the screen. Returns the function that takes
+// readJson(name) reads one of the game's data files, or one of the player's with its whole path; send(message) reaches the screen. Returns the function that takes
 // the screen's messages.
 export async function connectDuel(readJson, send, pyodide) {
   const {
     engine,
     decks: gameDecks,
     content,
+    artworks,
     finder,
   } = await loadDuel(readJson);
   // What the screen needs to pick the duel up again after iOS closed the connection.
@@ -80,7 +81,8 @@ export async function connectDuel(readJson, send, pyodide) {
   };
   const host = new DuelHost(engine, remember);
   const campaign = new CampaignHost({
-    startPython: () => startPython(readJson, pyodide),
+    startPython: (files) => startPython(files, pyodide),
+    readJson,
     content,
     host,
     send,
@@ -114,7 +116,7 @@ export async function connectDuel(readJson, send, pyodide) {
       version: replayVersion,
       decks: shownDecks(),
       filters: finder.filters,
-      limits: { ...DECK_LIMITS, page: PAGE },
+      limits: DECK_LIMITS,
     });
     if (state) send({ t: "step", events: [], state });
     if (last) send(last);
@@ -134,6 +136,14 @@ export async function connectDuel(readJson, send, pyodide) {
       atk: monster ? card.atk : null,
       def: monster ? card.defense : null,
     });
+  };
+  const readDeck = async ({ text }) => {
+    const { found, unknown } = await readDeckCode(text, engine.cards, artworks);
+    const { main, extra } = customDeck(
+      { main: found, extra: [] },
+      engine.cards,
+    );
+    send({ t: "deck-read", main, extra, unknown });
   };
   let departures = 0;
   const leave = () => {
@@ -168,6 +178,7 @@ export async function connectDuel(readJson, send, pyodide) {
         send({ t: "decks", decks: shownDecks() });
       } else if (message.t === "find")
         send({ t: "found", ...finder.find(message) });
+      else if (message.t === "read-deck") readDeck(message).catch(report);
       else if (message.t === "start") start(message).catch(report);
       else if (message.t === "leave") leave();
       else if (message.t === "run") campaign.receive(message);

@@ -7,6 +7,7 @@ there is no longer a per-opponent theme table.
 import functools
 import random
 import re
+import all_eras
 import card_rarity
 from game_types import Card, Profile, Rng, Run
 from content import ART_INFO, CHARACTERS, PACK_BY_ID
@@ -861,7 +862,7 @@ _MENTION_PATTERN = re.compile(
 )
 
 
-@functools.lru_cache(maxsize=4096)
+@functools.lru_cache(maxsize=None)
 def mentioned(text: str):
     """The Types and Attributes named anywhere in a card text (as a frozenset of category keys)."""
     return frozenset(match.group(1) for match in _MENTION_PATTERN.finditer(text or ""))
@@ -876,7 +877,7 @@ _HARM = re.compile(
 )
 
 
-@functools.lru_cache(maxsize=4096)
+@functools.lru_cache(maxsize=None)  # a shop asks about every card of every pack
 def supported(text: str):
     """Like mentioned(), but skips Types/Attributes the card only names to hurt them (see _HARM)."""
     good = set()
@@ -2716,8 +2717,11 @@ def is_real(pack):
     return not pack["id"].startswith(CUSTOM_PACKS)
 
 
-def pack_offered(pack, rng: Rng):
-    """Real boosters and a mod's packs; those with a shop_chance only join some shops' pools."""
+def pack_offered(pack, rng: Rng, run: Run | None = None):
+    """Real boosters and a mod's packs; those with a shop_chance only join some shops' pools, and a journey through the
+    eras (all_eras.py) offers those of its era."""
+    if run and not all_eras.pack_offered(run, pack, rng):
+        return False
     return is_real(pack) and rng.random() < pack.get("shop_chance", 1)
 
 
@@ -2820,7 +2824,7 @@ def route_rewards(routes, rng: Rng, profile: Profile | None = None, runs=None):
         pack["id"]
         for pack in PACKS
         if not pack.get("draft_only")
-        and pack_offered(pack, rng)
+        and pack_offered(pack, rng, runs if isinstance(runs, dict) else None)
         and unlocks.available("pack", pack["id"], profile)
         and __import__("mod_shop").pack_for(runs, pack)
     ]

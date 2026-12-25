@@ -222,6 +222,12 @@ def dispatch(raw):
         return partial(
             sandbox.duel_setup(value) if action == "sandbox-setup" else sandbox.relics()
         )
+    if action == "pick-cards":
+        import all_eras
+
+        result = all_eras.pick_cards(run, value)
+        g.save(run)
+        return json.dumps(dict(**state(), result=result), ensure_ascii=False)
     if action == "choose-monster-type":
         from feedback_update import choose_type
 

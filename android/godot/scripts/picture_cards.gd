@@ -17,7 +17,7 @@ const CHANGED := "Cards with your own pictures"
 
 var _hud: Hud
 var _wish: Dictionary
-var _list := ScrollContainer.new()
+var _list: CardWall
 var _line: Label
 var _typing := 0
 
@@ -39,12 +39,10 @@ func _init(hud: Hud, wish: Dictionary, area: Rect2) -> void:
 	_line.position = area.position + Vector2(0, FIELD_HEIGHT + 4)
 	_line.size = Vector2(area.size.x, LINE)
 	add_child(_line)
-	_list.scroll_deadzone = int(Hud.TAP_SLOP)
-	_list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_list.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	var top := FIELD_HEIGHT + LINE + GAP
-	_list.position = area.position + Vector2(0, top)
-	_list.size = area.size - Vector2(0, top)
+	_list = CardWall.new(hud, area.grow_side(SIDE_TOP, -top), CARD_WIDTH)
+	_list.chosen.connect(chosen.emit)
+	_list.moved.connect(func(_first: int) -> void: hud.thumbs.preload_cards(_list.seen()))
 	add_child(_list)
 
 
@@ -66,35 +64,17 @@ func _search() -> void:
 	if _wish.get("text", "").strip_edges():
 		searched.emit(_wish)
 	else:
-		var codes := CardPictures.codes()
+		var codes: Array[int] = []
+		codes.assign(CardPictures.codes())
 		_line.text = CHANGED if codes else EMPTY
-		_fill(codes)
+		_list.show_cards(codes)
 
 
-## The answer to a search: {total, cards: [{id}]}.
+## The answer to a search: {cards}, the codes of the cards found.
 func show_found(found: Dictionary) -> void:
 	if not _wish.get("text", "").strip_edges():
 		return
-	var codes: Array = found.cards.map(func(card: Dictionary) -> int: return int(card.id))
-	_line.text = "%d found" % int(found.total)
-	if found.total > codes.size():
-		_line.text = "The first %d of %d. Type more of its name to find others." % [codes.size(), int(found.total)]
-	_fill(codes)
-
-
-func _fill(codes: Array) -> void:
-	for old in _list.get_children():
-		_list.remove_child(old)
-		old.queue_free()
-	var grid := GridContainer.new()
-	grid.columns = maxi(int((_list.size.x + 4) / (CARD_WIDTH + 4)), 3)
-	grid.add_theme_constant_override("h_separation", 4)
-	grid.add_theme_constant_override("v_separation", 4)
-	var width := (_list.size.x + 4) / grid.columns - 4
-	for code: int in codes:
-		var cell := RunCell.new(_hud, {"kind": "card", "id": code, "small": true}, width, Hud.GOLD)
-		cell.tapped.connect(chosen.emit.bind(code))
-		grid.add_child(cell)
-	_list.add_child(grid)
-	_list.scroll_vertical = 0
-	_hud.thumbs.preload_cards(codes)
+	var codes: Array[int] = []
+	codes.assign(found.cards)
+	_line.text = "%d found" % codes.size()
+	_list.show_cards(codes)

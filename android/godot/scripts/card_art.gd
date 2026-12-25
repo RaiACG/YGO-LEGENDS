@@ -143,7 +143,8 @@ func preload_cards(codes: Array) -> void:
 	_queue = _queue.filter(func(code: int) -> bool: return code in wanted)
 	for code: int in wanted:
 		texture(code)
-	_ready_monsters(wanted)
+	if _size != SMALL_SIZE:
+		_ready_monsters(wanted)
 
 
 # Reads the large pictures of a duel's monsters ahead: read in the moment of a summon, they would hold up its animation.

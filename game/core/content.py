@@ -7,6 +7,7 @@ imports from here. Mods change it through mod_hooks.content_loaded at the very e
 
 import json
 
+import cast
 import game_path
 from game_types import Rng, Run
 
@@ -960,7 +961,9 @@ MAX_POOL = 100000
 BOSS_EVERY = 3  # every third duel is a boss duel
 # Keep stable save/opponent IDs; the three retired TP slots are not selectable.
 DUELS_PER_TIER = 3  # a duel tier lasts three rounds: tier = round // DUELS_PER_TIER + 1, up to Tier 3
-PLAYABLE_IDS = [i for i in range(len(CHARACTERS)) if i not in (25, 26, 27)]
+PLAYABLE_IDS = [
+    i for i in range(len(CHARACTERS)) if i not in (25, 26, 27) and cast.appears(i)
+]
 
 
 # Mokuba follows the shared draft configuration like the other fixed starters.
@@ -1067,13 +1070,13 @@ def opponent_record(round_index, index: int, loop=0):
         return read(
             row.get("tier_decks", {}).get(str(tier), row["deck"]), dict(row, tier=tier)
         )
-    row = (
-        json.loads((game_path.DATA / "tier4-decks.json").read_text(encoding="utf8"))[
-            str(index)
-        ]
-        if loop >= 1
-        else OPPONENT_TIERS[str(index)][min(2, round_index // DUELS_PER_TIER)]
-    )
+    rows = OPPONENT_TIERS[str(index)]
+    row = rows[min(2, round_index // DUELS_PER_TIER)]
+    if loop:
+        tier4 = json.loads(
+            (game_path.DATA / "tier4-decks.json").read_text(encoding="utf8")
+        )
+        row = tier4.get(str(index), rows[-1])
     return read(row["deck"], row)
 
 
@@ -1507,8 +1510,11 @@ def eligible_opponents(round_index, loop=0):
             for i, row in TIER_EXCLUSIVE_OPPONENTS.items()
             if row.get("tier") == 4 and str(i) in tier4
         ]
+        # A mod's duelist has no Tier 4 deck and plays the strongest of its three.
         return (
-            [i for i in GAME_DECKS if str(i) in tier4] + list(UC_OPPONENTS) + tier4_only
+            [i for i in GAME_DECKS if str(i) in tier4 or CHARACTERS[i].get("mod_key")]
+            + list(UC_OPPONENTS)
+            + tier4_only
         )
     return list(GAME_DECKS) + (
         []

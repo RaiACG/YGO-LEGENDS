@@ -184,6 +184,25 @@ def translate(cards, texts):
             ]
 
 
+def _artworks(cards):
+    """{code: id in `cards`} for the other codes of these cards: alternate artworks and earlier printings, which decks
+    made in other programs may name (android/web/src/duel-link/deck-code.js)."""
+    by_name = {card["name"]: card["id"] for card in cards}
+    ids = set(by_name.values())
+    codes = {}
+    for name in ("cards.cdb", *card_databases.new_sets()):
+        with sqlite3.connect(card_databases.TARGET / name) as db:
+            rows = db.execute(
+                "SELECT d.id,d.alias,t.name FROM datas d JOIN texts t USING(id) WHERE ot & ?",
+                (OCG_AND_TCG,),
+            )
+            for code, alias, card_name in rows:
+                card = alias if alias in ids else by_name.get(card_name)
+                if card and code not in ids:
+                    codes[code] = card
+    return codes
+
+
 def write(pool, known_tokens):
     """Writes the cards that are neither in `pool` (content cards) nor in `known_tokens`; returns how many."""
     ids = {c["id"] for c in pool} | {c["id"] for c in known_tokens}
@@ -201,10 +220,13 @@ def write(pool, known_tokens):
             elif card["name"] not in names:
                 names.add(card["name"])
                 cards.append(card)
+    artworks = _artworks(pool + cards)
     translate(cards + tokens, json.loads(ENGLISH.read_text(encoding="utf8")))
     cards.sort(key=lambda card: card["name"])
     TARGET.write_text(
-        json.dumps(dict(cards=cards, tokens=tokens), ensure_ascii=False),
+        json.dumps(
+            dict(cards=cards, tokens=tokens, artworks=artworks), ensure_ascii=False
+        ),
         encoding="utf8",
     )
     return len(cards)

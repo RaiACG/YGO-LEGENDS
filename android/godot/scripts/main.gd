@@ -55,6 +55,8 @@ var _on_title := false
 var _choosing := false
 # While the duel belongs to a roguelike run.
 var _in_run := false
+# Told on the next page of the run.
+var _run_news := ""
 var _against_boss := false
 var _waiting_for_table := false
 
@@ -101,6 +103,7 @@ func _add_screens() -> void:
 	_screens.menu_asked.connect(_open_menu)
 	_screens.decks_changed.connect(func() -> void: _link.send({"t": "decks", "decks": DeckBook.decks}))
 	_screens.card_searched.connect(func(wish: Dictionary) -> void: _link.send(wish.merged({"t": "find"})))
+	_screens.deck_pasted.connect(func(text: String) -> void: _link.send({"t": "read-deck", "text": text}))
 	_screens.title_asked.connect(_open_title)
 	_screens.picture_asked.connect(func(from: String) -> void:
 		_link.send({"t": "pick-picture", "from": from, "to": PickedPicture.path(), "outline": PickedPicture.outline_path()}))
@@ -265,6 +268,9 @@ func _on_message(message: Dictionary) -> void:
 		"screen":
 			if not _in_duel:
 				_screens.run_page(message)
+				if _run_news:
+					_screens.say(_run_news)
+					_run_news = ""
 		"saves":
 			RunSave.write(message.text)
 		"note":
@@ -276,6 +282,8 @@ func _on_message(message: Dictionary) -> void:
 			_start_run_duel(message)
 		"decks":
 			_screens.take_decks(message.decks)
+		"deck-read":
+			_screens.take_shared_deck(message)
 		"picture":
 			_screens.take_picture(message.found)
 		"found":
@@ -311,6 +319,8 @@ func _on_ready_message(message: Dictionary) -> void:
 	elif first or _in_duel:
 		if first:
 			_open_title()
+			# Its page works while the menu shows, so that the roguelike opens at once.
+			_start_run_host("prepare")
 		else:
 			_in_duel = false
 			_open_menu()
@@ -365,11 +375,32 @@ func _face_off(own: Dictionary, foe: Dictionary) -> void:
 func _ask_run(action: String, value: Variant) -> void:
 	if action == "open":
 		_screens.waiting("OPENING THE RUN")
-		_link.send({"t": "run", "action": action, "saves": RunSave.read()})
+		_start_run_host(action)
+		return
+	if action == "get-duelists":
+		_get_duelists()
 		return
 	_link.send({"t": "run", "action": action, "value": value})
 	if action == "leave":
 		_open_menu()
+
+
+func _start_run_host(action: String) -> void:
+	_link.send({"t": "run", "action": action, "saves": RunSave.read(), "duelists": DuelistLibrary.places()})
+
+
+# Fetches the duelists of the later eras; the roguelike then opens with them.
+func _get_duelists() -> void:
+	var library := DuelistLibrary.new()
+	add_child(library)
+	_screens.waiting("FETCHING THE DUELISTS")
+	library.progressed.connect(_screens.show_progress)
+	library.fetch()
+	var done: bool = await library.finished
+	library.queue_free()
+	if not done:
+		_run_news = "The duelists did not arrive. Check your connection and try again."
+	_ask_run("open", null)
 
 
 # The engine starts at once: its first moves wait in the queue until the table is there.
@@ -455,7 +486,12 @@ func _show_ask(ask: Dictionary) -> void:
 			_hud.ask_on_table(ask.title, [], true)
 		"position":
 			_hud.ask_position(ask)
-		"cards", "chain":
+		"chain":
+			for option: Dictionary in options:
+				if _on_table(option.at):
+					_board.mark(option.at, CHOOSABLE)
+			_hud.ask_chain(ask)
+		"cards":
 			if options.all(func(option: Dictionary) -> bool: return _on_table(option.at)):
 				for option: Dictionary in options:
 					_board.mark(option.at, CHOOSABLE)
@@ -510,7 +546,7 @@ func _ask_on_table() -> void:
 	if _ask.max > 1:
 		buttons.append(["OK %d" % _picks.size(), _confirm, Hud.GOLD])
 	if _ask.cancel:
-		buttons.append(["Pass" if _ask.kind == "chain" else "Cancel", answer.bind(null), Hud.BLUE])
+		buttons.append(["Cancel", answer.bind(null), Hud.BLUE])
 	var in_hand := func(option: Dictionary) -> bool: return int(option.at.l) == Places.HAND
 	_hud.ask_on_table(_ask.title, buttons, not _ask.options.any(in_hand))
 

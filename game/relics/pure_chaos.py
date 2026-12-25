@@ -356,9 +356,7 @@ def _nameable(c):
     """
     import mod_relic_blocks as mrb
 
-    return c.get("randomized") is None and bool(
-        mrb.card_codes().get(c.get("name") or "")
-    )
+    return c.get("randomized") is None and mrb.is_card_name(c.get("name") or "")
 
 
 def _named(where):

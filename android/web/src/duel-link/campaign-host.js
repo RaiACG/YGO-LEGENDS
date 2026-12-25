@@ -2,7 +2,12 @@
 // does in the web client; this passes the player's taps to it, sends the screen that follows (campaign-screens.js), plays
 // the run's duels through DuelHost and hands every save to Godot, which keeps it in a file.
 //
-// Received: {t:"run", action:"open", saves}   start, with the text of the last {t:"saves"}
+// Received: {t:"run", action:"prepare", saves, duelists}
+//                                             the same as "open" but shows nothing: the screen sends it from its menu
+//           {t:"run", action:"open", saves, duelists}
+//                                             start, with the text of the last {t:"saves"}; duelists: where the
+//                                             downloaded duelists are ({texts, pictures}), which open the journey
+//                                             through all eras (all-eras.js), or null
 //           {t:"run", action, value}          an item's or button's `send`
 // Sent:     {t:"screen", ...}                 campaign-screens.js
 //           {t:"saves", text}                 the save files to keep
@@ -11,7 +16,9 @@
 //                                             (campaign-items.js); DuelHost's messages follow
 //           {t:"look", cards}                 randomized cards: which real card's picture each one borrows
 import { isBossRound } from "../campaign/run-shape.js";
-import { campaignScreen } from "./campaign-screens.js";
+import { eraRules, joinEras, showEras } from "./all-eras.js";
+import { campaignScreen, NO_ORDER } from "./campaign-screens.js";
+import { CardFinder } from "./card-finder.js";
 import { relicItem } from "./campaign-items.js";
 import { PLAYER } from "./duel-host.js";
 import { duelRelics } from "./duel-relics.js";
@@ -19,6 +26,14 @@ import { duelRelics } from "./duel-relics.js";
 const CPU = 1;
 const START_PYTHON =
   "import sys\nsys.path[:0]=['/game/game','/game']\nimport game_path\ngame_path.install()\nimport mobile_backend, relics_dec25\nrelics_dec25.offers_by_hand=True";
+// What the screens show of the mods' duelists, packs and relics (the web client's mod_hooks.ui_content_json also writes
+// every relic's Lua, which takes seconds).
+const MOD_CONTENT = `
+import json, content, mod_hooks
+json.dumps(dict(characters=content.CHARACTERS, playable=mod_hooks.display_order(content), packs=content.PACKS,
+    artifacts=content.ARTIFACTS, curses=content.CURSES))`;
+const WARM_UP = "import relic_affinity\nrelic_affinity.warm_up()";
+const STARTS = { prepare: true, open: true };
 const DISPATCH = "mobile_backend.dispatch(request_json)";
 // Actions whose result is a list of cards to look at.
 const OPEN_CARDS = {
@@ -40,10 +55,24 @@ const decode = (answer) =>
       : value,
   );
 
+// The order page after a search or after a card went in or out.
+function changedOrder(order, action, value) {
+  if (action === "order-find") return { ...order, find: value };
+  const { cards } = order;
+  return {
+    ...order,
+    cards: cards.includes(value)
+      ? cards.filter((id) => id !== value)
+      : [...cards, value],
+  };
+}
+
 export class CampaignHost {
-  // startPython(): a started python-core.js with the campaign's files. content: content.json. host: the DuelHost.
-  constructor({ startPython, content, host, send }) {
+  // startPython(files): a started python-core.js with these campaign files. readJson(name): one of the game's data files,
+  // or of the player's with its whole path. content: content.json. host: the DuelHost.
+  constructor({ startPython, readJson, content, host, send }) {
     this.startPython = startPython;
+    this.readJson = readJson;
     this.content = content;
     this.host = host;
     this.send = send;
@@ -55,12 +84,17 @@ export class CampaignHost {
   resetPage() {
     this.page = "";
     this.choice = {};
+    this.order = NO_ORDER;
     this.opened = null;
   }
 
   receive(message) {
     this.queue = this.queue
-      .then(() => this.act(message.action, message.value, message.saves))
+      .then(() =>
+        message.action in STARTS
+          ? this[message.action](message)
+          : this.act(message.action, message.value),
+      )
       .catch((error) => this.refuse(error));
     return this.queue;
   }
@@ -77,10 +111,9 @@ export class CampaignHost {
     if (this.state) this.show();
   }
 
-  async act(action, value, saves) {
+  async act(action, value) {
     // A second tap on the same opponent.
     if (this.dueling) return undefined;
-    if (action === "open") return this.open(saves);
     if (action === "leave") return this.resetPage();
     if (action === "show") {
       this.page = value;
@@ -89,6 +122,10 @@ export class CampaignHost {
     }
     if (action === "choose-start") {
       this.choice = value;
+      return this.show();
+    }
+    if (action === "order-find" || action === "order-toggle") {
+      this.order = changedOrder(this.order, action, value);
       return this.show();
     }
     if (action === "continue") {
@@ -120,26 +157,72 @@ export class CampaignHost {
         cards: result,
         next: ["show", "shop"],
       };
+    if (action === "pick-cards") {
+      this.opened = {
+        title: "NEW CARDS",
+        cards: result,
+        next: ["show", "shop"],
+      };
+      this.order = NO_ORDER;
+    }
     if (["new", "champion", "next-loop"].includes(action)) this.resetPage();
     await this.save();
   }
 
-  async open(saves) {
-    if (!this.python) {
-      this.python = await this.startPython();
-      if (saves) await this.python.restoreSaves(JSON.parse(saves));
-      await this.python.run(START_PYTHON);
-      await this.command("init");
-    }
+  // Starts the campaign; again when the player has downloaded the duelists since.
+  async open(message) {
+    await this.prepare(message);
     this.resetPage();
     this.page = "start";
     this.show();
   }
 
+  async prepare({ saves, duelists }) {
+    if (!this.python || (duelists && !this.mods)) {
+      const files = await this.readJson("campaign-files.json");
+      if (duelists) await this.addDuelists(files, duelists);
+      this.python = await this.startPython(files);
+      if (saves) await this.python.restoreSaves(JSON.parse(saves));
+      await this.python.run(START_PYTHON);
+      if (duelists) await this.showDuelists(duelists);
+      await this.command("init");
+      this.finder = new CardFinder(this.content.cards);
+      await this.python.run(WARM_UP);
+    }
+  }
+
+  async addDuelists(files, { texts }) {
+    const [library, { cards }] = await Promise.all([
+      this.readJson(texts),
+      this.readJson("all-cards.json"),
+    ]);
+    this.mods = joinEras(files, library, cards);
+  }
+
+  async showDuelists({ pictures }) {
+    const built = JSON.parse(await this.python.run(MOD_CONTENT));
+    showEras(this.content, this.mods, built, pictures);
+    const { cards, data, scripts } = eraRules(
+      this.host.engine,
+      this.content,
+      this.mods,
+    );
+    this.learn(cards, data);
+    this.runScripts = scripts;
+  }
+
   show() {
     this.send({
       t: "screen",
-      ...campaignScreen({ ...this.state, content: this.content }, this),
+      ...campaignScreen(
+        {
+          ...this.state,
+          content: this.content,
+          finder: this.finder,
+          allEras: !!this.mods,
+        },
+        this,
+      ),
     });
   }
 
@@ -166,16 +249,36 @@ export class CampaignHost {
     const { cards } = await this.command("random-cards");
     const { engine } = this.host;
     const look = {};
+    this.learn(
+      cards.map(({ card }) => card),
+      Object.fromEntries(cards.map(({ card }) => [card.id, card.data])),
+    );
     for (const { card, script } of cards) {
-      engine.cards.set(card.id, card);
-      engine.data[card.id] = { ...card.data, race: BigInt(card.data.race) };
       engine.scripts[`c${card.id}.lua`] = script;
       look[card.id] = card.randomized?.art_from ?? 0;
     }
     if (cards.length) this.send({ t: "look", cards: look });
   }
 
+  // Cards new to the rules engine. data: {card id: its numbers}.
+  learn(cards, data) {
+    const { engine } = this.host;
+    for (const card of cards) engine.cards.set(card.id, card);
+    for (const [id, numbers] of Object.entries(data))
+      engine.data[id] = { ...numbers, race: BigInt(numbers.race) };
+  }
+
   // --- duels ---
+
+  // The downloaded duelists' rules count in the run's duels only.
+  useScripts(scripts) {
+    if (!scripts) return;
+    const { engine } = this.host;
+    this.usualScripts ??= Object.fromEntries(
+      Object.keys(scripts).map((name) => [name, engine.scripts[name]]),
+    );
+    Object.assign(engine.scripts, scripts);
+  }
 
   // Begins the run's duel, or picks a saved one up where it stopped.
   duel() {
@@ -193,6 +296,7 @@ export class CampaignHost {
       };
     };
     this.dueling = true;
+    this.useScripts(this.runScripts);
     this.send({
       t: "run-duel",
       boss: isBossRound(run) && !run.encore_active,
@@ -226,6 +330,7 @@ export class CampaignHost {
   // Leaves the duel for later.
   async pause() {
     this.dueling = false;
+    this.useScripts(this.usualScripts);
     await this.queue;
     await this.command("duel-checkpoint");
     await this.save();
@@ -238,6 +343,7 @@ export class CampaignHost {
   // The duel is over: the campaign counts it, and the next screen waits for {action:"show"}.
   finish(winner) {
     this.dueling = false;
+    this.useScripts(this.usualScripts);
     const { engine } = this.host;
     const result = {
       winner,
