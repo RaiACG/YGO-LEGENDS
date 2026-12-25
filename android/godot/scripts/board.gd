@@ -376,12 +376,19 @@ func _on_chain(event: Dictionary) -> void:
 		else:
 			bursts.monster(at, int(event.attribute), ATTRIBUTE_COLORS.get(int(event.attribute), GOLD))
 	sounds.play("chain", 1.0 + 0.12 * (event.size - 1))
-	hud.activation(int(event.code), event.name, int(event.size), int(event.at.p) == 1, color)
-	await _pause(0.75)
+	hud.chain.add(int(event.code), int(event.size))
+	if hud.chain.count() > 1 and Settings.value("cut_ins"):
+		hud.end_activation()
+		await hud.chain.play()
+	else:
+		hud.activation(int(event.code), event.name, int(event.size), int(event.at.p) == 1, color)
+		await _pause(0.75)
 
 
 func _on_resolve(_event: Dictionary) -> void:
 	hud.end_activation()
+	if Settings.value("cut_ins"):
+		await hud.chain.resolve()
 
 
 func _on_negated(_event: Dictionary) -> void:

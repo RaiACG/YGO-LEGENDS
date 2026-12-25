@@ -58,6 +58,7 @@ var look: Theme
 ## The letters of titles and banners.
 var headline := FontVariation.new()
 var safe := Rect2()
+var chain: ChainScene
 var _root := Control.new()
 var _plates: Array[LifePlate] = []
 var _phase: CutButton
@@ -86,6 +87,8 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_root)
+	chain = ChainScene.new(art, headline)
+	_root.add_child(chain)
 	_plates = [LifePlate.new("YOU", BLUE, false), LifePlate.new("CPU", RED, true)]
 	_phase = CutButton.new("", BLUE)
 	_phase.font_size = 17

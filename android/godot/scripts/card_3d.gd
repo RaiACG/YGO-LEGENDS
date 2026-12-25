@@ -101,6 +101,11 @@ func glow(color: Color) -> void:
 	_front.set_shader_parameter("sheen", 0.35 if color.a > 0 else 0.0)
 
 
+## Lays the glow behind the card, so that it does not shine over what is wrapped around it.
+func sink_glow(depth: float) -> void:
+	_glow_mesh.position.z = -depth
+
+
 func dim(amount: float) -> void:
 	_front.set_shader_parameter("dim", amount)
 
