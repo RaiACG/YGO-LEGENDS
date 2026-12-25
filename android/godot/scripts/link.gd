@@ -40,7 +40,7 @@ func _process(_delta: float) -> void:
 		_peer = _server.take_connection()
 		_peer.set_no_delay(true)
 		_pending.clear()
-		send({"t": "hello"})
+		send({"t": "hello", "decks": DeckBook.decks})
 	if not _peer:
 		return
 	_peer.poll()

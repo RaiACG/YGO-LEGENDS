@@ -60,6 +60,7 @@ func _ready() -> void:
 		get_window().content_scale_factor = maxf(DisplayServer.screen_get_scale(), 1.0)
 	Settings.read()
 	Profile.read()
+	DeckBook.read()
 	_hud.art = _art
 	_board.art = _art
 	_board.effects = _effects
@@ -88,7 +89,8 @@ func _add_screens() -> void:
 	_screens = Screens.new(_hud)
 	_screens.started.connect(start)
 	_screens.menu_asked.connect(_open_menu)
-	_screens.quick_asked.connect(_start_quick_duel)
+	_screens.decks_changed.connect(func() -> void: _link.send({"t": "decks", "decks": DeckBook.decks}))
+	_screens.card_searched.connect(func(wish: Dictionary) -> void: _link.send(wish.merged({"t": "find"})))
 	_screens.rematch_asked.connect(func() -> void: start(_last[0], _last[1]))
 	_screens.card_shown.connect(func(code: int) -> void:
 		_show_space(true)
@@ -244,6 +246,10 @@ func _on_message(message: Dictionary) -> void:
 				_art.looks[code.to_int()] = int(message.cards[code])
 		"run-duel":
 			_start_run_duel(message)
+		"decks":
+			_screens.take_decks(message.decks)
+		"found":
+			_screens.show_found(message)
 		"ready":
 			Engine.max_fps = 0
 			_on_ready_message(message)
@@ -258,7 +264,9 @@ func _on_message(message: Dictionary) -> void:
 
 # The engine is there: for the first time, or again after iOS closed the connection.
 func _on_ready_message(message: Dictionary) -> void:
-	_screens.decks = message.decks
+	_screens.filters = message.filters
+	_screens.limits = message.limits
+	_screens.take_decks(message.decks)
 	_screens.version = message.version
 	_apply_settings()
 	var first := _loading
@@ -361,11 +369,6 @@ func _continue_run() -> void:
 	_show_key_art()
 	_screens.waiting("...")
 	_ask_run("show", "")
-
-
-func _start_quick_duel() -> void:
-	var others := _screens.decks.filter(func(deck: Dictionary) -> bool: return deck.id != Profile.deck)
-	start(Profile.deck, others.pick_random().id)
 
 
 func _enter_duel() -> void:

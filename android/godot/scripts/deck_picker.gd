@@ -3,6 +3,8 @@ extends Control
 ## Choosing a deck: the duelists on one side, the chosen one's decks with their strongest cards on the other.
 
 signal chosen(id: String)
+## The player wants to change the deck, or a copy of it.
+signal edit_asked(id: String)
 
 const GAP := Hud.MARGIN
 const GOLD := Hud.GOLD
@@ -10,6 +12,7 @@ const CELL := 118.0
 const NAME_HEIGHT := 46.0
 const CARDS_SHOWN := 6
 const CONFIRM_HEIGHT := 62.0
+const EDIT_SHARE := 0.36
 const CHIP_HEIGHT := 40.0
 const NUMERALS := ["I", "II", "III", "IV", "V", "VI"]
 const POP_CELLS := 24
@@ -24,6 +27,7 @@ var _cells := {}
 var _panel_place := Rect2()
 var _panel: CutPanel
 var _deck := {}
+var _editable := false
 
 
 func _init(hud: Hud, decks: Array, selected: String, confirm: String, accent: Color, area: Rect2) -> void:
@@ -44,6 +48,12 @@ func _init(hud: Hud, decks: Array, selected: String, confirm: String, accent: Co
 	else:
 		_panel_place = Rect2(list.end.x + GAP, area.position.y, area.size.x - list.size.x - GAP, area.size.y)
 	_add_list(list)
+	_show_deck(_deck)
+
+
+## Offers to change the shown deck.
+func allow_editing() -> void:
+	_editable = true
 	_show_deck(_deck)
 
 
@@ -130,14 +140,27 @@ func _show_deck(deck: Dictionary) -> void:
 		_add_chips(top, inner.x)
 		top += CHIP_HEIGHT + GAP
 	_add_cards(deck.cards, Vector2(12, top), Vector2(inner.x, card_height))
-	var confirm := CutButton.new(_confirm, GOLD)
-	confirm.primary = true
+	var missing := int(deck.get("missing", 0))
+	var confirm := CutButton.new("FINISH THIS DECK" if missing and _editable else "NOT FINISHED" if missing else _confirm, GOLD)
+	confirm.primary = not missing
 	confirm.face = _hud.headline
 	confirm.font_size = 24
 	confirm.size = Vector2(inner.x, CONFIRM_HEIGHT)
 	confirm.position = Vector2(12, _panel.size.y - 12 - CONFIRM_HEIGHT)
-	confirm.pressed.connect(func() -> void: chosen.emit(_deck.id))
+	if not missing:
+		confirm.pressed.connect(func() -> void: chosen.emit(_deck.id))
+	elif _editable:
+		confirm.pressed.connect(func() -> void: edit_asked.emit(_deck.id))
 	_panel.add_child(confirm)
+	if _editable and not missing:
+		var edit := CutButton.new("EDIT" if deck.get("custom") else "COPY & EDIT", Hud.BLUE)
+		edit.size = Vector2(inner.x * EDIT_SHARE - GAP, CONFIRM_HEIGHT)
+		edit.position = confirm.position
+		edit.pressed.connect(func() -> void: edit_asked.emit(_deck.id))
+		_panel.add_child(edit)
+		confirm.size.x -= edit.size.x + GAP
+		confirm.position.x += edit.size.x + GAP
+		confirm.font_size = 20
 
 
 # The duelist's decks, from the first to the strongest.

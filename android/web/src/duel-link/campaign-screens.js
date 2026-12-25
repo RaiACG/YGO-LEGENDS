@@ -24,6 +24,7 @@ import { curseDescription, shopRerollPrice } from "../packs/experience-ui.js";
 import { pendingCardChoice } from "../relics/pending-choices.js";
 import { revealPrice } from "../relics/jar-relics.js";
 import { relicBanishPrice } from "../relics/relic-lock.js";
+import { hasXray } from "../shop/xray-glasses.js";
 import {
   button,
   cardItem,
@@ -456,7 +457,11 @@ function shopScreen({ content, run }) {
         ...more,
         owned: run.pool.filter((id) => id === item.id).length,
       });
-    if (item.kind === "pack") return packItem(content, item.id, more);
+    if (item.kind === "pack")
+      return packItem(content, item.id, {
+        ...more,
+        extras: hasXray(run) ? [button("Look inside", ["xray-pack", at])] : [],
+      });
     if (item.kind === "artifact")
       return relicItem(content, item.id, {
         ...more,
@@ -569,6 +574,10 @@ function deckScreen(state) {
     max: deckMaximum(run, character),
     buttons: [
       button("AUTO", ["auto"], { primary: missing > 0 }),
+      button("CLEAR", ["deselect-all"], {
+        disabled: !run.selected.length,
+        confirm: "Every card goes back to your collection.",
+      }),
       button("NEXT DUEL", show("routes"), {
         primary: !missing,
         disabled: missing > 0,

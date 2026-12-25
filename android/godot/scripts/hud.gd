@@ -54,6 +54,8 @@ const BURST_DELAY := 0.34
 const BURST_ROOM := 0.76
 
 var art: CardArt
+## Small pictures of the same cards, for the deck builder.
+var thumbs := CardArt.new(true)
 var look: Theme
 ## The letters of titles and banners.
 var headline := FontVariation.new()
@@ -81,6 +83,8 @@ func _ready() -> void:
 	headline.base_font = HEADLINE_FONT
 	headline.variation_transform = Transform2D(Vector2(1, 0), Vector2(HEADLINE_LEAN, 1), Vector2.ZERO)
 	art.changed.connect(_on_art_changed)
+	thumbs.changed.connect(_on_art_changed.bind(true))
+	add_child(thumbs)
 	theme.default_font_size = 15
 	_root.theme = theme
 	look = theme
@@ -128,14 +132,15 @@ static func window_uniform(code: int) -> Vector4:
 	return Vector4(window.position.x, window.position.y, window.size.x, window.size.y)
 
 
-func card_picture(code: int) -> TextureRect:
+func card_picture(code: int, small := false) -> TextureRect:
 	var picture := TextureRect.new()
-	picture.texture = art.texture(code)
+	picture.texture = (thumbs if small else art).texture(code)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	follow(picture, code, false)
+	picture.set_meta("small", small)
 	return picture
 
 
@@ -157,10 +162,10 @@ func follow(picture: TextureRect, code: int, cropped: bool) -> void:
 	picture.add_to_group(PICTURES)
 
 
-func _on_art_changed(code: int) -> void:
+func _on_art_changed(code: int, small := false) -> void:
 	for picture: TextureRect in get_tree().get_nodes_in_group(PICTURES):
-		if picture.get_meta("code") == code:
-			picture.texture = artwork(code) if picture.get_meta("cropped") else art.texture(code)
+		if picture.get_meta("code") == code and picture.get_meta("small", false) == small:
+			picture.texture = artwork(code) if picture.get_meta("cropped") else (thumbs if small else art).texture(code)
 
 
 func artwork(code: int) -> AtlasTexture:

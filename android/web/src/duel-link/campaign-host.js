@@ -17,7 +17,10 @@ const START_PYTHON =
   "import sys\nsys.path[:0]=['/game/game','/game']\nimport game_path\ngame_path.install()\nimport mobile_backend";
 const DISPATCH = "mobile_backend.dispatch(request_json)";
 // Actions whose result is a list of cards to look at.
-const OPEN_CARDS = { "peek-deck": "THEIR DECK" };
+const OPEN_CARDS = {
+  "peek-deck": "THEIR DECK",
+  "xray-pack": "INSIDE THIS PACK",
+};
 
 // Engine answers hold 64-bit numbers, which JSON does not: "123n" stands for them (as in the web client's saves).
 const encode = (answer) =>

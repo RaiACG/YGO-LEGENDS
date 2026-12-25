@@ -2,7 +2,9 @@
 // view behind the game (app-page.js); on a computer, tools/godot/duel_host.mjs runs it in Node.
 //
 // Received besides DuelHost's own messages:
-//   {t:"hello"}                    the screen (re)connected: answered with "ready" and, during a duel, where it stands
+//   {t:"hello", decks}             the screen (re)connected: answered with "ready" and, during a duel, where it stands
+//   {t:"decks", decks}             the player's own decks changed: answered with "decks", the list of all decks
+//   {t:"find", ...}                a search among all cards (card-finder.js): answered with "found"
 //   {t:"start", player, cpu, seed} a new duel, with deck ids from decks.js
 //   {t:"leave"}                    the player left the duel: forget it
 //   {t:"card", code}               a card's text
@@ -12,6 +14,8 @@ import { loadPlan } from "../ai/pilots/plans.js";
 import { MobileDuel } from "../engine/duel.js";
 import { pythonCore } from "../python/python-core.js";
 import { CampaignHost } from "./campaign-host.js";
+import { CardFinder, PAGE } from "./card-finder.js";
+import { customDeck, DECK_LIMITS } from "./custom-decks.js";
 import { DuelHost } from "./duel-host.js";
 import { listDecks } from "./decks.js";
 import { replayVersion } from "../generated/replay-version.js";
@@ -36,6 +40,7 @@ async function loadDuel(readJson) {
   return {
     engine,
     content,
+    finder: new CardFinder([...content.cards, ...added.cards]),
     decks: listDecks(
       content,
       new Map(cards.map((card) => [card.name, card.id])),
@@ -57,7 +62,12 @@ async function startPython(readJson, pyodide) {
 // readJson(name) reads one of the game's data files; send(message) reaches the screen. Returns the function that takes
 // the screen's messages.
 export async function connectDuel(readJson, send, pyodide) {
-  const { engine, decks, content } = await loadDuel(readJson);
+  const {
+    engine,
+    decks: gameDecks,
+    content,
+    finder,
+  } = await loadDuel(readJson);
   // What the screen needs to pick the duel up again after iOS closed the connection.
   let state = null;
   let last = null;
@@ -78,26 +88,33 @@ export async function connectDuel(readJson, send, pyodide) {
   // The decks as the screen shows them, each with its strongest monsters (`cards`) and every picture a duel
   // with it needs (`all`).
   const attack = (id) => Number(engine.cards.get(id)?.atk) || 0;
-  const shown = decks.map(({ id, title, subtitle, ace, main, extra }) => {
+  const show = (deck) => {
+    const { main, extra } = deck;
     const all = [...new Set([...extra, ...main])].sort(
       (a, b) => attack(b) - attack(a),
     );
     return {
-      id,
-      title,
-      subtitle,
-      ace,
+      ...deck,
+      plan: undefined,
       size: main.length + extra.length,
       cards: all.slice(0, HIGHLIGHTS),
       all,
     };
-  });
+  };
+  const shownGameDecks = gameDecks.map(show);
+  let ownDecks = [];
+  const keepDecks = (saved = []) => {
+    ownDecks = saved.map((deck) => customDeck(deck, engine.cards));
+  };
+  const shownDecks = () => [...ownDecks.map(show), ...shownGameDecks];
   const greet = () => {
     send({
       t: "ready",
       playing: !!state,
       version: replayVersion,
-      decks: shown,
+      decks: shownDecks(),
+      filters: finder.filters,
+      limits: { ...DECK_LIMITS, page: PAGE },
     });
     if (state) send({ t: "step", events: [], state });
     if (last) send(last);
@@ -130,15 +147,27 @@ export async function connectDuel(readJson, send, pyodide) {
     send({ t: "error", text: String(error?.message || error) });
   const start = async ({ player, cpu, seed }) => {
     leave();
-    const find = (id) => decks.find((deck) => deck.id === id),
+    const find = (id) => {
+      const deck = [...ownDecks, ...gameDecks].find((one) => one.id === id);
+      if (!deck || deck.missing) throw Error(`Deck ${id} cannot duel.`);
+      return deck;
+    };
+    const own = find(player),
+      foe = find(cpu),
       starting = departures,
-      plan = await loadPlan(find(cpu).plan);
-    if (starting === departures)
-      host.start(find(player), find(cpu), seed, plan);
+      plan = await loadPlan(foe.plan);
+    if (starting === departures) host.start(own, foe, seed, plan);
   };
   return (message) => {
     try {
-      if (message.t === "hello") greet();
+      if (message.t === "hello") {
+        keepDecks(message.decks);
+        greet();
+      } else if (message.t === "decks") {
+        keepDecks(message.decks);
+        send({ t: "decks", decks: shownDecks() });
+      } else if (message.t === "find")
+        send({ t: "found", ...finder.find(message) });
       else if (message.t === "start") start(message).catch(report);
       else if (message.t === "leave") leave();
       else if (message.t === "run") campaign.receive(message);

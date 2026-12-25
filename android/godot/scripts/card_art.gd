@@ -2,12 +2,15 @@ class_name CardArt
 extends Node
 ## Card pictures: the high-definition scans, downloaded once and kept in user://cards. Until one arrives a card shows
 ## the placeholder. Over-Frame cards (artwork that breaks out of its frame) come with the app. `changed` tells the
-## cards on screen that a picture is ready.
+## cards on screen that a picture is ready. A `small` one keeps small pictures, for lists of very many cards.
 
 signal changed(code: int)
 
 const SOURCE := "https://images.ygoprodeck.com/images/cards/%d.jpg"
 const FOLDER := "user://cards"
+const SMALL_SOURCE := "https://images.ygoprodeck.com/images/cards_small/%d.jpg"
+const SMALL_FOLDER := "user://cards-small"
+const SMALL_SIZE := Vector2i(268, 391)
 const OVERFRAME_FOLDER := "res://art/overframe"
 const OVERFRAME := OVERFRAME_FOLDER + "/%d.jpg"
 ## Large artworks of the decks' main monsters; their alpha is the monster's outline.
@@ -29,14 +32,24 @@ var back: Texture2D = preload("res://art/card-back.jpg")
 var blank: Texture2D
 ## Made-up cards of a run have no scan: the real card whose artwork each one borrows.
 var looks := {}
+var _source := SOURCE
+var _folder := FOLDER
+var _size := CARD_SIZE
 var _textures := {}
 var _queue: Array[int] = []
 var _busy := 0
 var _tasks: Array[int] = []
 
 
+func _init(small := false) -> void:
+	if small:
+		_source = SMALL_SOURCE
+		_folder = SMALL_FOLDER
+		_size = SMALL_SIZE
+
+
 func _ready() -> void:
-	DirAccess.make_dir_recursive_absolute(FOLDER)
+	DirAccess.make_dir_recursive_absolute(_folder)
 	var image := Image.create(11, 16, false, Image.FORMAT_RGB8)
 	image.fill(Color(0.16, 0.18, 0.24))
 	blank = ImageTexture.create_from_image(image)
@@ -102,8 +115,9 @@ func preload_cards(codes: Array) -> void:
 	# Numbers in the host's messages arrive as floats.
 	var wanted := codes.map(func(code: float) -> int: return int(code))
 	for code: int in _textures.keys():
-		if is_ready(code) and code not in wanted:
+		if (is_ready(code) or code in _queue) and code not in wanted:
 			_textures.erase(code)
+	_queue = _queue.filter(func(code: int) -> bool: return code in wanted)
 	for code: int in wanted:
 		texture(code)
 
@@ -115,14 +129,14 @@ func _next() -> void:
 
 
 func _load(code: int) -> void:
-	var path := "%s/%d.jpg" % [FOLDER, code]
+	var path := "%s/%d.jpg" % [_folder, code]
 	if is_overframe(code):
 		path = OVERFRAME % code
 	elif not FileAccess.file_exists(path):
 		var request := HTTPRequest.new()
 		request.use_threads = true
 		add_child(request)
-		var started := request.request(SOURCE % code) == OK
+		var started := request.request(_source % code) == OK
 		if started:
 			var answer: Array = await request.request_completed
 			if answer[1] == 200:
@@ -143,8 +157,8 @@ func _decode(code: int, path: String) -> void:
 	var bundled := path.begins_with("res://")
 	var image: Image = load(path).get_image() if bundled else Image.load_from_file(path)
 	if image:
-		if image.get_size() != CARD_SIZE:
-			image.resize(CARD_SIZE.x, CARD_SIZE.y, Image.INTERPOLATE_LANCZOS)
+		if image.get_size() != _size:
+			image.resize(_size.x, _size.y, Image.INTERPOLATE_LANCZOS)
 		image.generate_mipmaps()
 	_show.call_deferred(code, image)
 
@@ -155,7 +169,8 @@ func _exit_tree() -> void:
 
 
 func _show(code: int, image: Image) -> void:
-	if image:
+	# It may have left the list meanwhile.
+	if image and _textures.has(code):
 		_textures[code] = ImageTexture.create_from_image(image)
 		changed.emit(code)
 	_done()

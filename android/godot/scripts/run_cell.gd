@@ -62,7 +62,7 @@ func _build() -> void:
 			_build_word()
 			return
 		"card":
-			var picture := _hud.card_picture(int(item.id))
+			var picture := _hud.card_picture(int(item.id), item.get("small", false))
 			picture.size = Vector2(size.x, size.x * SHAPES.card)
 			add_child(picture)
 		_:

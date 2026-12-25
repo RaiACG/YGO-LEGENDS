@@ -1,12 +1,15 @@
 class_name Screens
 extends Control
 ## The full screens around a duel: title, main menu (home.gd), deck choice (deck_picker.gd), the decks face to face, the
-## Over-Frame gallery, the roguelike's pages (run_screen.gd), settings, pause and result. One shows at a time; `layout` builds it again for another display size.
+## Over-Frame gallery, free duels (free_duel.gd) and the deck builder (deck_builder.gd), the roguelike's pages (run_screen.gd), settings, pause and result. One shows at a time; `layout` builds it again for another display size.
 
 signal started(player: String, cpu: String)
 signal menu_asked
 signal rematch_asked
-signal quick_asked
+## The deck book changed: the rules engine must hear of it.
+signal decks_changed
+## A search among all cards; show_found() takes the answer.
+signal card_searched(wish: Dictionary)
 signal tapped
 signal card_shown(code: int)
 signal setting_changed(key: String)
@@ -32,6 +35,7 @@ const LETTER := 0.62
 const HEAD_LETTERS := 32.0
 const BACK_SIZE := Vector2(56, 50)
 const CARD_WIDTH := 128.0
+const NEW_DECK := Vector2(128, 46)
 const FIRST_FOE := "dark-magician"
 ## Where the logo stands (share of the height), how many of its letters fill the display and how large they may be.
 const LOGO_SHARE := 0.7
@@ -45,6 +49,9 @@ const POP_STEP := 0.025
 
 var decks: Array = []
 var version := ""
+## What the search offers and how large a deck may be (the engine's "ready" message).
+var filters := {}
+var limits := {}
 var _hud: Hud
 var _safe := Rect2()
 var _build := Callable()
@@ -54,6 +61,10 @@ var _clash: ShaderMaterial
 var _fighters := {}
 var _run: RunScreen
 var _run_title := ""
+var _builder: DeckBuilder
+var _wish := {}
+# What to do once the engine has the changed decks.
+var _after_decks := Callable()
 
 
 func _init(hud: Hud) -> void:
@@ -149,12 +160,12 @@ func _button(text: String, color: Color, place: Rect2, action: Callable) -> CutB
 	return button
 
 
-# A screen's head: the way back, its title beside it and a fine line below.
-func _head(text: String, color: Color, back: Callable) -> void:
+# A screen's head: the way back, its title beside it and a fine line below. `taken`: room for a button at its end.
+func _head(text: String, color: Color, back: Callable, taken := 0.0) -> void:
 	_shade(DEEP_SHADE)
 	_add_back(back)
 	var left := BACK_SIZE.x + MARGIN * 1.6
-	var room := _safe.size.x - left
+	var room := _safe.size.x - left - taken
 	var title := _hud.text_label(text, int(minf(room / (text.length() * LETTER), HEAD_LETTERS)))
 	title.add_theme_font_override("font", _hud.headline)
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -280,8 +291,8 @@ func _open(what: String) -> void:
 	match what:
 		"duel":
 			choose_opponent()
-		"quick":
-			quick_asked.emit()
+		"free":
+			free_duel()
 		"run":
 			run_asked.emit("open", null)
 		"decks":
@@ -295,30 +306,121 @@ func _open(what: String) -> void:
 # --- decks ---
 
 
-func choose_deck() -> void:
-	_show(_build_picker.bind("YOUR DECK", BLUE, Profile.deck, "USE THIS DECK", func(id: String) -> void:
+## `back`: the page to return to, the main menu if there is none.
+func choose_deck(back := menu_asked.emit, selected := "") -> void:
+	var chosen := func(id: String) -> void:
 		Profile.use_deck(id)
-		menu_asked.emit()))
+		back.call()
+	_show(func() -> void:
+		var picker := _build_picker("YOUR DECK", BLUE, selected if selected else Profile.deck, "USE THIS DECK", chosen, back, NEW_DECK.x + MARGIN)
+		picker.allow_editing()
+		picker.edit_asked.connect(_edit.bind(back))
+		var place := Rect2(_safe.end.x - NEW_DECK.x, _safe.position.y + 2, NEW_DECK.x, NEW_DECK.y)
+		_button("NEW DECK", GOLD, place, build_deck.bind(DeckBook.start(), back)))
 
 
 func choose_opponent() -> void:
 	_show(_build_picker.bind("CHOOSE YOUR OPPONENT", RED, _last_foe, "DUEL", func(id: String) -> void:
 		_last_foe = id
-		started.emit(Profile.deck, id)))
+		_start_duel(), menu_asked.emit))
 
 
-func _build_picker(heading: String, color: Color, selected: String, confirm: String, chosen: Callable) -> void:
-	_head(heading, color, menu_asked.emit)
+func _start_duel() -> void:
+	started.emit(playable(Profile.deck).id, playable(_last_foe).id)
+
+
+## The player's deck and the opponent's, side by side.
+func free_duel() -> void:
+	_show(func() -> void:
+		_head("FREE DUEL", RED, menu_asked.emit)
+		var area := Rect2(_safe.position + Vector2(0, TITLE_HEIGHT), _safe.size - Vector2(0, TITLE_HEIGHT))
+		var page := FreeDuel.new(_hud, playable(Profile.deck), playable(_last_foe), area)
+		page.asked.connect(_on_free_duel)
+		add_child(page))
+
+
+func _on_free_duel(what: String) -> void:
+	tapped.emit()
+	match what:
+		"own":
+			choose_deck(free_duel)
+		"foe":
+			_show(_build_picker.bind("THE OPPONENT", RED, _last_foe, "USE THIS DECK", func(id: String) -> void:
+				_last_foe = id
+				free_duel(), free_duel))
+		"random":
+			_last_foe = decks.filter(func(one: Dictionary) -> bool: return not one.get("missing") and one.id != _last_foe).pick_random().id
+			free_duel()
+		"build":
+			build_deck(DeckBook.start(), free_duel)
+		"duel":
+			_start_duel()
+
+
+# The player's own deck opens as it is, one of the game as a copy.
+func _edit(id: String, back: Callable) -> void:
+	var own: Variant = DeckBook.open(id)
+	build_deck(own if own else DeckBook.start(deck(id)), back)
+
+
+func build_deck(built: Dictionary, back: Callable) -> void:
+	tapped.emit()
+	_wish = {}
+	_show(func() -> void:
+		_shade(DEEP_SHADE)
+		_builder = DeckBuilder.new(_hud, built, _wish, filters, limits, _safe)
+		_builder.tapped.connect(tapped.emit)
+		_builder.searched.connect(card_searched.emit)
+		_builder.refused.connect(say)
+		_builder.finished.connect(_finish_deck.bind(choose_deck.bind(back, built.id)))
+		_builder.duel_asked.connect(_finish_deck.bind(func() -> void:
+			Profile.use_deck(built.id)
+			free_duel()))
+		add_child(_builder))
+
+
+# The engine learns of the changed deck before the next page lists it.
+func _finish_deck(next: Callable) -> void:
+	_after_decks = next
+	decks_changed.emit()
+
+
+func take_decks(list: Array) -> void:
+	decks = list
+	if _after_decks.is_valid():
+		var next := _after_decks
+		_after_decks = Callable()
+		next.call()
+
+
+func show_found(found: Dictionary) -> void:
+	if is_instance_valid(_builder) and not _builder.is_queued_for_deletion():
+		_builder.show_found(found)
+
+
+func _build_picker(heading: String, color: Color, selected: String, confirm: String, chosen: Callable, back: Callable, taken := 0.0) -> DeckPicker:
+	_head(heading, color, back, taken)
 	var area := Rect2(_safe.position + Vector2(0, TITLE_HEIGHT), _safe.size - Vector2(0, TITLE_HEIGHT))
 	var picker := DeckPicker.new(_hud, decks, selected, confirm, color, area)
 	picker.chosen.connect(func(_id: String) -> void: tapped.emit())
 	picker.chosen.connect(chosen)
 	add_child(picker)
+	return picker
 
 
-# An unknown deck (it may have left the game) is the first one.
+# An unknown deck (it may have left the game) is the first of the game's own.
 func deck(id: String) -> Dictionary:
-	return decks[maxi(decks.find_custom(func(one: Dictionary) -> bool: return one.id == id), 0)]
+	for wanted: String in [id, Profile.FIRST_DECK]:
+		var at := decks.find_custom(func(one: Dictionary) -> bool: return one.id == wanted)
+		if at >= 0:
+			return decks[at]
+	return decks[0]
+
+
+## The deck of that id, or the first of the game's own while it is unfinished.
+func playable(id: String) -> Dictionary:
+	var wanted := deck(id)
+	return deck(Profile.FIRST_DECK) if wanted.get("missing") else wanted
 
 
 ## The player's and the CPU's {title, subtitle, ace or picture} crash into each other across the display.
@@ -512,7 +614,7 @@ func result(title: String, color: Color, rows: Array) -> void:
 		words.scale = Vector2.ONE * 2.4
 		words.create_tween().tween_property(words, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_buttons(rows if rows else [
-			["Rematch", GOLD, rematch_asked.emit], ["New opponent", BLUE, choose_opponent], ["Main menu", BLUE, menu_asked.emit],
+			["Rematch", GOLD, rematch_asked.emit], ["Change decks", BLUE, free_duel], ["Main menu", BLUE, menu_asked.emit],
 		]))
 
 

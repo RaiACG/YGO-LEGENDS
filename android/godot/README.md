@@ -26,6 +26,9 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 | `screens.gd`                                     | Title, the decks face to face, gallery, settings, pause, result          |
 | `home.gd`, `menu_tile.gd`                        | The main menu; its tiles, whose monsters step out of them                |
 | `deck_picker.gd`, `portrait.gd`                  | Choosing a deck or an opponent; a framed artwork                         |
+| `free_duel.gd`                                   | The page of a free duel: the player's deck against the opponent's        |
+| `deck_builder.gd`, `choice_sheet.gd`             | Building a deck from every card of the game; choosing a filter           |
+| `deck_book.gd`                                   | The decks the player built, kept on the device                           |
 | `showcase.gd`                                    | The large monster behind the menus; the gallery's turning foil card      |
 | `profile.gd`                                     | The deck in use, duels won and lost, the player's level                  |
 | `settings.gd`                                    | What the player set, kept on the device                                  |
