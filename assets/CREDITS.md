@@ -51,3 +51,5 @@ Veiled Court arena (`android/godot/art/court/`): the shape of the lion is "Lion 
 Sounds of the duel's animations (`android/godot/sound/*.ogg`): mixed by `tools/godot/mix_sounds.py` from recordings that their packages state to be CC0 1.0: game-sound-effects 0.2.5 (sounds by Kenney, https://kenney.nl , and authors on OpenGameArt and Freesound) and @fastmotion/sfx 0.7.0 (SFX Kit by Wyzowl).
 
 Ambience of the arenas (`android/godot/sound/ambience_*.ogg`): composed by `tools/godot/compose_ambience.py`, the game's own.
+
+Music of the Godot app (`android/godot/sound/music_*.ogg`): the game's own, composed in `tools/godot/music_scores.py` and played by `tools/godot/compose_music.py` with the sound font MuseScore_General by S. Christian Collins (MIT licence, parts CC0), based on Fluid (R3) by Frank Wen.

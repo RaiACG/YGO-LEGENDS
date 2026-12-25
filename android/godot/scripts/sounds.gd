@@ -1,10 +1,10 @@
 class_name Sounds
 extends Node
-## Plays the short effects in res://sound, several at once, over the arena's ambience.
+## Plays the short effects in res://sound, several at once, over the arena's ambience and the music (music.gd).
 
 const VOICES := 14
-const AMBIENCE_LEVEL := -9.0
-const HUSHED_LEVEL := -22.0
+const AMBIENCE_LEVEL := -17.0
+const HUSHED_LEVEL := -26.0
 const SILENT := -60.0
 const HUSH_TIME := 0.35
 const FADE_TIME := 1.6
@@ -12,6 +12,7 @@ const FADE_TIME := 1.6
 const MIXED := "res://sound/%s.ogg"
 const SIMPLE := "res://sound/%s.wav"
 
+var music := Music.new()
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
 var _air := AudioStreamPlayer.new()
@@ -21,6 +22,7 @@ var _air_fade: Tween
 func _ready() -> void:
 	# Many sounds at once stay clean.
 	AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())
+	add_child(music)
 	add_child(_air)
 	for i in VOICES:
 		var voice := AudioStreamPlayer.new()
@@ -49,8 +51,9 @@ func surround(loop: String) -> void:
 	_fade_air(AMBIENCE_LEVEL, FADE_TIME)
 
 
-## Quiets the ambience for a great moment, or lets it come back.
+## Quiets ambience and music for a great moment, or lets it come back.
 func hush(quiet: bool) -> void:
+	music.hush(quiet)
 	_fade_air(HUSHED_LEVEL if quiet else AMBIENCE_LEVEL, HUSH_TIME if quiet else FADE_TIME)
 
 

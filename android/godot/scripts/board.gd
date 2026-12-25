@@ -581,6 +581,7 @@ func sync(new_state: Dictionary) -> void:
 			_cards[key].queue_free()
 			_cards.erase(key)
 	hud.sync(state)
+	sounds.music.follow(maxf(hud.life_lost(0), hud.life_lost(1)))
 
 
 func _sync_row(player: int, location: int, row: Array, seen: Dictionary) -> void:

@@ -46,3 +46,5 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 | `figure.gd`                                      | The monster that stands over its card                                    |
 | `places.gd`                                      | Zones, positions and the engine's location codes                         |
 | `sounds.gd`, `autoplay.gd`                       | Sound effects and ambience; plays by itself                              |
+| `music.gd`, `pace.gd`                            | The music and its tense layer; detail given up for fluid duels           |
+| `relic_bar.gd`, `relic_sheet.gd`                 | The relics of a run's duel                                               |

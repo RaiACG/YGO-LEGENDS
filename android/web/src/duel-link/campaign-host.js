@@ -7,9 +7,10 @@
 // Sent:     {t:"screen", ...}                 campaign-screens.js
 //           {t:"saves", text}                 the save files to keep
 //           {t:"note", text}                  why something was refused
-//           {t:"run-duel", foe, own}          a duel of the run begins, each side with its relics
+//           {t:"run-duel", foe, own, boss}    a duel of the run begins, each side with its relics
 //                                             (campaign-items.js); DuelHost's messages follow
 //           {t:"look", cards}                 randomized cards: which real card's picture each one borrows
+import { isBossRound } from "../campaign/run-shape.js";
 import { campaignScreen } from "./campaign-screens.js";
 import { relicItem } from "./campaign-items.js";
 import { PLAYER } from "./duel-host.js";
@@ -194,6 +195,7 @@ export class CampaignHost {
     this.dueling = true;
     this.send({
       t: "run-duel",
+      boss: isBossRound(run) && !run.encore_active,
       own: {
         ...person(run.character, duel.lp, PLAYER),
         all: [...duel.deck, ...duel.extra],

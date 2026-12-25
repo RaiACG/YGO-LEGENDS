@@ -55,6 +55,7 @@ var _on_title := false
 var _choosing := false
 # While the duel belongs to a roguelike run.
 var _in_run := false
+var _against_boss := false
 var _waiting_for_table := false
 
 
@@ -128,6 +129,7 @@ func _apply_settings() -> void:
 	var volume: float = Settings.value("volume")
 	AudioServer.set_bus_mute(0, volume == 0.0)
 	AudioServer.set_bus_volume_linear(0, volume)
+	Music.set_volume(Settings.value("music"))
 	_build_arena()
 	_pace.hold_finest(Settings.value("picture") == "finest")
 	_set_speed()
@@ -229,6 +231,7 @@ func _stand_key_art() -> void:
 
 # The player's own pictures behind title and home screen, or those that come with the game.
 func _show_key_art() -> void:
+	_sounds.music.play("menu")
 	_show_space(false)
 	_stand_key_art()
 	var own := TitlePictures.all()
@@ -372,6 +375,7 @@ func _ask_run(action: String, value: Variant) -> void:
 # The engine starts at once: its first moves wait in the queue until the table is there.
 func _start_run_duel(message: Dictionary) -> void:
 	_in_run = true
+	_against_boss = message.boss
 	_queue.clear()
 	_waiting_for_table = true
 	await _face_off(message.own, message.foe)
@@ -400,6 +404,7 @@ func _continue_run() -> void:
 
 func _enter_duel() -> void:
 	_in_duel = true
+	_sounds.music.play("boss" if _in_run and _against_boss else "duel")
 	_set_speed()
 	_showcase.put_away()
 	_board.visible = true
