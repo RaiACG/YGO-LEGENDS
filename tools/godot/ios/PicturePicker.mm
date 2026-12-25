@@ -1,4 +1,4 @@
-// Fetches a picture for the title; see PicturePicker.h. Apple's own picker shows the photos and hands over only the
+// Fetches a picture; see PicturePicker.h. Apple's own picker shows the photos and hands over only the
 // chosen one, so the app needs no permission for the library.
 #import "PicturePicker.h"
 

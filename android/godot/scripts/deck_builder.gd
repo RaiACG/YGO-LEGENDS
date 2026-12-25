@@ -8,6 +8,7 @@ signal tapped
 signal searched(wish: Dictionary)
 signal finished
 signal duel_asked
+signal picture_asked(code: int)
 signal refused(why: String)
 
 const GAP := Hud.MARGIN
@@ -23,7 +24,7 @@ const DECK_SHARE_TALL := 0.31
 const TOOL_WIDTH := 104.0
 const TYPING_PAUSE := 0.25
 const LONGEST_TITLE := 28
-const HINT := "Tap a card to add it.\nTap it here to take it out.\nHold any card to read it."
+const HINT := "Tap a card to add it.\nTap it here to take it out.\nHold any card to read it or change its picture."
 ## The filters: [key in the search, heading and word when it is off].
 const FILTERS := [["kind", "CARD"], ["attribute", "ATTRIBUTE"], ["race", "TYPE"], ["level", "LEVEL"], ["order", "SORT"]]
 const FILTER_LETTERS := 13.0
@@ -372,4 +373,7 @@ func _ask_duel() -> void:
 
 func _read(code: int) -> void:
 	tapped.emit()
-	add_child(RunSheet.new(_hud, {"kind": "card", "id": code}, _area, Hud.BLUE))
+	var item := {"kind": "card", "id": code, "extras": [{"label": "CHANGE PICTURE", "send": ["picture"]}]}
+	var sheet := RunSheet.new(_hud, item, _area, Hud.BLUE)
+	sheet.sent.connect(func(_send: Array) -> void: picture_asked.emit(code))
+	add_child(sheet)

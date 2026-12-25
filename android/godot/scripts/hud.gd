@@ -31,6 +31,8 @@ const ACTION_COLORS := {"attack": RED, "activate": GOLD, "special": GREEN}
 const ART_WINDOW := Rect2(0.115, 0.185, 0.77, 0.525)
 ## The same for an Over-Frame card, whose monster reaches beyond that window.
 const OVERFRAME_WINDOW := Rect2(0.08, 0.125, 0.84, 0.577)
+## The same for a card the player covered with a picture.
+const WHOLE_WINDOW := Rect2(0, 0.06, 1, 0.686)
 const PLATE := Vector2(232, 62)
 const SMALL_PLATE := Vector2(190, 58)
 ## The seal behind an activated card, by the card's height.
@@ -123,6 +125,8 @@ static func portrait_uniform(code: int) -> Vector4:
 
 
 static func window_of(code: int) -> Rect2:
+	if CardPictures.of(code).get("style") == CardPictures.WHOLE:
+		return WHOLE_WINDOW
 	return OVERFRAME_WINDOW if CardArt.is_overframe(code) else ART_WINDOW
 
 
@@ -160,6 +164,12 @@ func follow(picture: TextureRect, code: int, cropped: bool) -> void:
 	picture.set_meta("code", code)
 	picture.set_meta("cropped", cropped)
 	picture.add_to_group(PICTURES)
+
+
+## Shows a card anew after its own artwork changed.
+func renew_card(code: int) -> void:
+	art.renew(code)
+	thumbs.renew(code)
 
 
 func _on_art_changed(code: int, small := false) -> void:

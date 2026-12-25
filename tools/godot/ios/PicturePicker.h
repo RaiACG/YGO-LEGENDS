@@ -1,4 +1,4 @@
-// Fetches a picture for the title (android/godot/scripts/title_pictures.gd) from Photos or the clipboard.
+// Fetches a picture for the title or a card (android/godot/scripts/picked_picture.gd) from Photos or the clipboard.
 #import <PhotosUI/PhotosUI.h>
 #import <UIKit/UIKit.h>
 

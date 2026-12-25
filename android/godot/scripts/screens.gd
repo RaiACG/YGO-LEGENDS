@@ -7,7 +7,7 @@ signal started(player: String, cpu: String)
 signal menu_asked
 signal rematch_asked
 signal title_asked
-## A picture for the title is wanted from "photos" or "clipboard"; take_picture() takes the answer.
+## A picture is wanted from "photos" or "clipboard"; take_picture() takes the answer.
 signal picture_asked(from: String)
 ## The deck book changed: the rules engine must hear of it.
 signal decks_changed
@@ -60,6 +60,10 @@ var _safe := Rect2()
 var _build := Callable()
 var _back := Callable()
 var _during_duel := false
+var _picture_cards: PictureCards
+var _picture_wish := {}
+# Keeps the picture just picked and tells whether it could; the page that asked for it sets this.
+var _keep_picture := Callable()
 var _last_foe := FIRST_FOE
 var _clash: ShaderMaterial
 var _fighters := {}
@@ -376,6 +380,7 @@ func build_deck(built: Dictionary, back: Callable) -> void:
 		_builder.tapped.connect(tapped.emit)
 		_builder.searched.connect(card_searched.emit)
 		_builder.refused.connect(say)
+		_builder.picture_asked.connect(func(code: int) -> void: _edit_picture(code, _show.bind(_build)))
 		_builder.finished.connect(_finish_deck.bind(choose_deck.bind(back, built.id)))
 		_builder.duel_asked.connect(_finish_deck.bind(func() -> void:
 			Profile.use_deck(built.id)
@@ -398,8 +403,15 @@ func take_decks(list: Array) -> void:
 
 
 func show_found(found: Dictionary) -> void:
-	if is_instance_valid(_builder) and not _builder.is_queued_for_deletion():
+	if _is_shown(_builder):
 		_builder.show_found(found)
+	elif _is_shown(_picture_cards):
+		_picture_cards.show_found(found)
+
+
+# Untyped: a page that is gone is not even a Control any more.
+func _is_shown(page: Variant) -> bool:
+	return is_instance_valid(page) and not page.is_queued_for_deletion()
 
 
 func _build_picker(heading: String, color: Color, selected: String, confirm: String, chosen: Callable, back: Callable, taken := 0.0) -> DeckPicker:
@@ -588,7 +600,11 @@ func _build_settings() -> void:
 				button.fill_end = GOLD.darkened(0.68)
 		top += row
 	if not _during_duel:
-		_button("Title pictures", BLUE, Rect2(left, top + MARGIN, width, minf(row - MARGIN, 48)), title_pictures)
+		var half := (width - MARGIN) / 2
+		var place := Rect2(left, top + MARGIN, half, minf(row - MARGIN, 48))
+		_button("Title pictures", BLUE, place, title_pictures)
+		place.position.x += half + MARGIN
+		_button("Card pictures", BLUE, place, card_pictures)
 
 
 func _choose(key: String, value: Variant) -> void:
@@ -599,11 +615,12 @@ func _choose(key: String, value: Variant) -> void:
 
 ## The player's own pictures behind the title.
 func title_pictures() -> void:
+	_keep_picture = TitlePictures.keep
 	_show(_build_title_pictures)
 
 
 func _build_title_pictures() -> void:
-	_head("TITLE PICTURES", BLUE, settings.bind(_back))
+	_head("TITLE PICTURES", BLUE, _leave_pictures)
 	var page := TitlePage.new(_hud, TitlePictures.all(), _safe.grow_side(SIDE_TOP, -TITLE_HEIGHT - MARGIN))
 	page.add_asked.connect(func(from: String) -> void:
 		tapped.emit()
@@ -615,15 +632,56 @@ func _build_title_pictures() -> void:
 		tapped.emit()
 		TitlePictures.remove(file)
 		_show(_build_title_pictures, false))
-	page.look_asked.connect(title_asked.emit)
+	page.look_asked.connect(func() -> void:
+		_keep_picture = Callable()
+		title_asked.emit())
 	add_child(page)
+
+
+# A picture that arrives after this belongs to no page any more.
+func _leave_pictures() -> void:
+	_keep_picture = Callable()
+	settings(_back)
+
+
+## The player's own artworks: which card gets one.
+func card_pictures() -> void:
+	_show(func() -> void:
+		_head("CARD PICTURES", BLUE, _leave_pictures)
+		_picture_cards = PictureCards.new(_hud, _picture_wish, _safe.grow_side(SIDE_TOP, -TITLE_HEIGHT - MARGIN))
+		_picture_cards.searched.connect(card_searched.emit)
+		_picture_cards.chosen.connect(func(code: int) -> void:
+			tapped.emit()
+			_edit_picture(code, card_pictures))
+		add_child(_picture_cards))
+
+
+func _edit_picture(code: int, back: Callable) -> void:
+	# Tells whether it is a Pendulum Monster, whose artwork is wider.
+	_hud.card_text(code)
+	_keep_picture = func() -> bool:
+		var kept := CardPictures.keep(code, "Pendulum" in _hud.card_text(code).get("kind", ""))
+		_hud.renew_card(code)
+		return kept
+	_show(func() -> void:
+		_head("CARD PICTURE", BLUE, func() -> void:
+			_keep_picture = Callable()
+			back.call())
+		var editor := PictureEditor.new(_hud, code, _safe.grow_side(SIDE_TOP, -TITLE_HEIGHT - MARGIN))
+		editor.tapped.connect(tapped.emit)
+		editor.pick_asked.connect(picture_asked.emit)
+		editor.changed.connect(func() -> void:
+			_hud.renew_card(code)
+			_show(_build, false))
+		add_child(editor))
 
 
 ## `found`: a picture arrived; otherwise there was none to take.
 func take_picture(found: bool) -> void:
-	var kept := found and TitlePictures.keep()
-	if _build == _build_title_pictures:
-		_show(_build_title_pictures, false)
+	if not _keep_picture.is_valid():
+		return
+	var kept: bool = found and _keep_picture.call()
+	_show(_build, false)
 	if not kept:
 		say("No picture was found there.")
 

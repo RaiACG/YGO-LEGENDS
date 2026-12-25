@@ -186,7 +186,7 @@ static const CGFloat kHiddenSize = 16;
     }
 }
 
-// The one message that is not for the page: the screen wants a picture for its title. False for any other.
+// The one message that is not for the page: the screen wants a picture. False for any other.
 - (BOOL)pickPicture:(NSString *)line {
     if (![line containsString:kPickPicture]) return NO;
     NSDictionary *wish = [NSJSONSerialization JSONObjectWithData:[line dataUsingEncoding:NSUTF8StringEncoding]

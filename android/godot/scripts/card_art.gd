@@ -2,7 +2,7 @@ class_name CardArt
 extends Node
 ## Card pictures: the high-definition scans, downloaded once and kept in user://cards. Until one arrives a card shows
 ## the placeholder. Over-Frame cards (artwork that breaks out of its frame) come with the app. `changed` tells the
-## cards on screen that a picture is ready. A `small` one keeps small pictures, for lists of very many cards.
+## cards on screen that a picture is ready. The player's own artworks (card_pictures.gd) replace all others. A `small` one keeps small pictures, for lists of very many cards.
 
 signal changed(code: int)
 
@@ -67,17 +67,24 @@ func texture(shown: int) -> Texture2D:
 	return _textures[code]
 
 
+## Makes a card's picture again after its own artwork changed. The old one shows until then.
+func renew(code: int) -> void:
+	if _textures.has(code) and code not in _queue:
+		_queue.append(code)
+		_next()
+
+
 func is_ready(code: int) -> bool:
 	return code == 0 or (_textures.has(code) and _textures[code] != blank)
 
 
 ## Whether the card's artwork breaks out of its frame.
 static func is_overframe(code: int) -> bool:
-	return ResourceLoader.exists(OVERFRAME % code)
+	return ResourceLoader.exists(OVERFRAME % code) and not CardPictures.has(code)
 
 
 static func has_hero(code: int) -> bool:
-	return ResourceLoader.exists(HERO % code)
+	return ResourceLoader.exists(HERO % code) and not CardPictures.has(code)
 
 
 static func hero(code: int) -> Texture2D:
@@ -85,7 +92,7 @@ static func hero(code: int) -> Texture2D:
 
 
 static func has_figure(code: int) -> bool:
-	return ResourceLoader.exists(FIGURE % code)
+	return ResourceLoader.exists(FIGURE % code) and not CardPictures.has(code)
 
 
 ## Whether the monster can step out of a large picture of its card.
@@ -145,7 +152,7 @@ func _load(code: int) -> void:
 				file.close()
 		request.queue_free()
 	if is_overframe(code) or FileAccess.file_exists(path):
-		_tasks.append(WorkerThreadPool.add_task(_decode.bind(code, path)))
+		_tasks.append(WorkerThreadPool.add_task(_decode.bind(code, path, CardPictures.of(code))))
 	else:
 		# Asked for again the next time the card appears.
 		_textures.erase(code)
@@ -153,14 +160,16 @@ func _load(code: int) -> void:
 
 
 # On a worker thread: decoding a scan would drop frames.
-func _decode(code: int, path: String) -> void:
+func _decode(code: int, path: String, own: Dictionary) -> void:
 	var bundled := path.begins_with("res://")
 	var image: Image = load(path).get_image() if bundled else Image.load_from_file(path)
 	if image:
 		if image.get_size() != _size:
 			image.resize(_size.x, _size.y, Image.INTERPOLATE_LANCZOS)
+		if own:
+			image = CardPictures.compose(own, image, _size == SMALL_SIZE)
 		image.generate_mipmaps()
-	_show.call_deferred(code, image)
+	_show.call_deferred(code, image, own)
 
 
 func _exit_tree() -> void:
@@ -168,9 +177,9 @@ func _exit_tree() -> void:
 		WorkerThreadPool.wait_for_task_completion(task)
 
 
-func _show(code: int, image: Image) -> void:
-	# It may have left the list meanwhile.
-	if image and _textures.has(code):
+func _show(code: int, image: Image, own: Dictionary) -> void:
+	# It may have left the list meanwhile, or got another artwork, which renew() has asked for.
+	if image and _textures.has(code) and own == CardPictures.of(code):
 		_textures[code] = ImageTexture.create_from_image(image)
 		changed.emit(code)
 	_done()

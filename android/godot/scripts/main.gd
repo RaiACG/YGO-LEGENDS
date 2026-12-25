@@ -63,6 +63,7 @@ func _ready() -> void:
 	Settings.read()
 	Profile.read()
 	DeckBook.read()
+	CardPictures.read()
 	_hud.art = _art
 	_board.art = _art
 	_board.effects = _effects
@@ -95,7 +96,7 @@ func _add_screens() -> void:
 	_screens.card_searched.connect(func(wish: Dictionary) -> void: _link.send(wish.merged({"t": "find"})))
 	_screens.title_asked.connect(_open_title)
 	_screens.picture_asked.connect(func(from: String) -> void:
-		_link.send({"t": "pick-picture", "from": from, "to": TitlePictures.place_for_new()}))
+		_link.send({"t": "pick-picture", "from": from, "to": PickedPicture.path()}))
 	_screens.rematch_asked.connect(func() -> void: start(_last[0], _last[1]))
 	_screens.card_shown.connect(func(code: int) -> void:
 		_show_space(true)
@@ -228,6 +229,11 @@ func _show_key_art() -> void:
 			_showcase.show_art(TITLE_ART)
 		return
 	var deck := _screens.deck(Profile.deck)
+	var own := CardPictures.of(int(deck.ace))
+	if own:
+		var files: Array[String] = [own.file]
+		_showcase.show_pictures(files)
+		return
 	_showcase.show_art([deck.ace] + deck.cards.filter(func(code: float) -> bool: return code != deck.ace))
 
 
