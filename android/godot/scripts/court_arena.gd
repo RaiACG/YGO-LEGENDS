@@ -1,10 +1,8 @@
 class_name CourtArena
 extends Arena
-## The Veiled Court: a table of midnight stone and gold on an island in the sky, watched by winged oracles and golden
-## lions. Crystal flames light it, broken rock floats around it, and the table cracks as Life Points are lost.
+## The Veiled Court: a table of midnight stone and gold on an island in the sky, watched by golden lions. Crystal flames light it, broken rock floats around it, and the table cracks as Life Points are lost.
 
 const ART := "res://art/court/%s.webp"
-const ORACLE := "res://art/court/oracle.glb"
 const LION := "res://art/court/lion.gltf"
 const STONE := preload("res://shaders/court_table.gdshader")
 const PAINTED := preload("res://shaders/painted.gdshader")
@@ -12,7 +10,6 @@ const ISLAND := preload("res://shaders/island.gdshader")
 const HEAVENS := preload("res://shaders/heavens.gdshader")
 const FLAME := preload("res://shaders/flame.gdshader")
 const SHAFT := preload("res://shaders/shaft.gdshader")
-const HALO := preload("res://shaders/halo.gdshader")
 const MIST := preload("res://shaders/mist.gdshader")
 
 const IVORY := Color(0.74, 0.76, 0.92)
@@ -26,20 +23,11 @@ const ISLAND_RADIUS := 15.0
 const ISLAND_DEPTH := 11.0
 const CUT := 0.75 # of the table's corners
 const TABLE_THICKNESS := 0.9
-## What stands on the left, and mirrored on the right: [model, colour, place, turn to the middle, height].
-const STATUES := [
-	[ORACLE, IVORY, Vector3(-8.9, 0.3, -4.4), 0.7, 2.3], [LION, GOLD, Vector3(-4.7, 0.5, -7.2), 0.3, 1.7],
-	[ORACLE, IVORY, Vector3(-7.5, 0.5, -12.0), 0.35, 5.0], [LION, GOLD, Vector3(-9.6, 0.6, 3.4), 1.1, 1.7],
+## The lions on the left, mirrored on the right: [place, turn to the middle, height].
+const LIONS := [
+	[Vector3(-8.7, 0.5, -4.3), 0.7, 1.9], [Vector3(-4.7, 0.5, -7.2), 0.3, 1.7],
+	[Vector3(-7.5, 1.2, -12.0), 0.35, 4.2], [Vector3(-9.6, 0.6, 3.4), 1.1, 1.7],
 ]
-## The colours of an oracle's parts, by the names they have in her model. Her star shines by itself.
-const ORACLE_PAINT := {
-	"stone": Color(0.86, 0.85, 0.97), "cloth": Color(0.42, 0.32, 0.8), "gold": GOLD, "hair": Color(0.98, 0.86, 0.72), "line": Color(0.2, 0.16, 0.5),
-	"lips": Color(0.92, 0.5, 0.62), "light": AZURE,
-}
-const ORACLE_HEIGHT := 1.96 # to the top of her crown, in the model
-const STAR_GLOW := 1.6
-const HALO_HEIGHT := 0.93 # of the statue's
-const HALO_SIZE := 0.5
 const RELIEF := 0.6 # fine relief only flickers at this distance
 const GOLD_GLOW := 0.12
 const MATTE_SHINE := 0.05 # of everything that is not gold
@@ -65,7 +53,6 @@ var _sky := ShaderMaterial.new()
 var _ground: ShaderMaterial
 var _lights: Array[OmniLight3D] = []
 var _rocks: Array[Node3D] = []
-var _halos: Array[ShaderMaterial] = []
 var _lost := [0.0, 0.0]
 var _age := 0.0
 
@@ -81,8 +68,8 @@ func _ready() -> void:
 	add_child(_table)
 	_add_table()
 	for side: float in [1.0, -1.0]:
-		for statue: Array in STATUES:
-			_add_statue(statue, side)
+		for lion: Array in LIONS:
+			_add_lion(lion, side)
 		for flame: Vector3 in FLAMES:
 			_add_flame(flame * Vector3(side, 1, 1) + Vector3.UP * GROUND)
 	_add_rocks()
@@ -214,42 +201,24 @@ static func _slab_mesh() -> ArrayMesh:
 	return tool.commit()
 
 
-func _add_statue(statue: Array, side: float) -> void:
-	var path: String = statue[0]
-	var height: float = statue[4]
-	var at: Vector3 = statue[2] * Vector3(side, 1, 1) + Vector3.UP * GROUND
-	var model: Node3D = load(path).instantiate()
-	var tallest := ORACLE_HEIGHT
-	for body: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		if path == ORACLE:
-			body.material_override = _paint(ORACLE_PAINT[String(body.name)])
-			if body.name == "light":
-				body.material_override.set_shader_parameter("glow", STAR_GLOW)
-		else:
-			var title := path.get_file().get_basename()
-			body.material_override = _paint(statue[1], _picture(title + "_normal"), _picture(title + "_shade"))
-			body.material_override.set_shader_parameter("relief_depth", RELIEF)
-			tallest = body.get_aabb().size.y
-	model.scale = Vector3.ONE * height / tallest
-	model.rotation.y = statue[3] * side
+func _add_lion(lion: Array, side: float) -> void:
+	var tall: float = lion[0].y
+	var height: float = lion[2]
+	var at: Vector3 = lion[0] * Vector3(side, 1, 1) + Vector3.UP * GROUND
+	var model: Node3D = load(LION).instantiate()
+	var body: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
+	var look := _paint(GOLD, _picture("lion_normal"), _picture("lion_shade"))
+	look.set_shader_parameter("relief_depth", RELIEF)
+	body.material_override = look
+	model.scale = Vector3.ONE * height / body.get_aabb().size.y
+	model.rotation.y = lion[1] * side
 	model.position = at
 	add_child(model)
-	if path == ORACLE:
-		_add_halo(at, height, model.rotation.y)
 	# It stands on a plinth: ivory between two golden steps.
 	var wide := height * PLINTH_RADIUS
-	var tall: float = statue[2].y
 	_add_solid(self, _drum(wide * 1.12, wide * 1.06, 0.16, 8), _paint(GOLD), at + Vector3.DOWN * (tall - 0.08))
 	_add_solid(self, _drum(wide, wide, tall, 8), _paint(IVORY.darkened(0.15)), at + Vector3.DOWN * tall / 2)
 	_add_solid(self, _drum(wide * 1.04, wide * 1.08, 0.1, 8), _paint(GOLD), at + Vector3.DOWN * 0.05)
-
-
-func _add_halo(foot: Vector3, height: float, turn: float) -> void:
-	var behind := Vector3.BACK.rotated(Vector3.UP, turn) * -0.1 * height
-	var halo := _add_mesh(self, _quad(Vector2.ONE * height * HALO_SIZE), HALO, foot + behind + Vector3.UP * height * HALO_HEIGHT)
-	halo.rotation.y = turn
-	halo.material_override.set_shader_parameter("phase", foot.x)
-	_halos.append(halo.material_override)
 
 
 func _add_flame(at: Vector3) -> void:
@@ -356,5 +325,3 @@ func _process(delta: float) -> void:
 func _light(strength: float) -> void:
 	_stone.set_shader_parameter("flare", strength)
 	_ground.set_shader_parameter("flare", strength)
-	for halo in _halos:
-		halo.set_shader_parameter("flare", strength)
