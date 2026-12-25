@@ -6,6 +6,8 @@ const FACE := preload("res://shaders/card_face.gdshader")
 const AURA := preload("res://shaders/aura.gdshader")
 const SMOKE := preload("res://shaders/smoke.gdshader")
 const OUTLINE := preload("res://shaders/outline.gdshader")
+const SHADOW := preload("res://shaders/card_shadow.gdshader")
+const SHADOW_SCALE := Vector2(1.36, 1.25)
 const GLOW_SCALE := Vector2(1.42, 1.3)
 const AURA_SCALE := Vector2(1.5, 1.36)
 const SMOKE_SCALE := Vector2(1.95, 1.65)
@@ -19,6 +21,7 @@ static var _quad: QuadMesh
 static var _glow_quad: QuadMesh
 static var _aura_quad: QuadMesh
 static var _smoke_quad: QuadMesh
+static var _shadow_quad: QuadMesh
 
 var code := 0
 var pos := Places.FACE_UP
@@ -43,7 +46,8 @@ func picture() -> Texture2D:
 	return _art.texture(code)
 
 
-func _init(art: CardArt) -> void:
+## `on_table`: it throws a shadow on the table under it.
+func _init(art: CardArt, on_table := true) -> void:
 	_art = art
 	if not _quad:
 		_quad = QuadMesh.new()
@@ -54,6 +58,10 @@ func _init(art: CardArt) -> void:
 		_aura_quad.size = Places.CARD * AURA_SCALE
 		_smoke_quad = QuadMesh.new()
 		_smoke_quad.size = Places.CARD * SMOKE_SCALE
+		_shadow_quad = QuadMesh.new()
+		_shadow_quad.size = Places.CARD * SHADOW_SCALE
+	if on_table:
+		_add_shadow()
 	_front = _side(0.0)
 	_back = _side(PI)
 	_back.set_shader_parameter("picture", art.back)
@@ -68,6 +76,18 @@ func _init(art: CardArt) -> void:
 	add_child(_glow_mesh)
 	art.changed.connect(_on_art_changed)
 	show_code(0)
+
+
+func _add_shadow() -> void:
+	var shadow := MeshInstance3D.new()
+	shadow.mesh = _shadow_quad
+	shadow.material_override = ShaderMaterial.new()
+	shadow.material_override.shader = SHADOW
+	shadow.material_override.set_shader_parameter("inner", Vector2.ONE / SHADOW_SCALE)
+	# Under everything else that is see-through on the table.
+	shadow.material_override.render_priority = -1
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(shadow)
 
 
 func _side(turn: float) -> ShaderMaterial:

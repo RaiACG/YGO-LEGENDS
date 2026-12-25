@@ -162,7 +162,7 @@ func _open() -> void:
 func _hang(code: int, number: int, place: Array, back: int) -> void:
 	var view := 2.0 * DISTANCE * tan(deg_to_rad(FOV) / 2)
 	var share: Vector2 = place[0] - Vector2.ONE / 2
-	var card := Card3D.new(_art)
+	var card := Card3D.new(_art, false)
 	_world.add_child(card)
 	card.show_code(code)
 	card.glow(NUMBER_COLOR if back else POWER)

@@ -23,7 +23,7 @@ ROOM_TIME = 3.5  # seconds until the echo is gone
 
 # Each piece: chords in half tones from A2, the notes of its bells, how much wind there is and how bright it is.
 PIECES = {
-    "ambience_court": {
+    "ambience_sanctum": {
         "chords": (
             (0, 7, 12, 15, 19),
             (-4, 8, 12, 15, 20),

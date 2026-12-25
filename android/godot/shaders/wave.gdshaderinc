@@ -1,4 +1,4 @@
-// The wave of light that runs through the Veiled Court's gold from where something happened on the table.
+// The wave of light that runs through the Celestial Sanctum's gold from where something happened on the table.
 uniform vec2 wave_at = vec2(0.0); // on the table, in the world's units
 uniform float wave_front = 0.0; // how far it has come
 uniform float wave_light = 0.0;

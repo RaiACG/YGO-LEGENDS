@@ -6,7 +6,7 @@ const SECTION := "duel"
 ## Every setting as [title, [[name shown, value], ...]]; the first value is the default.
 const CHOICES := {
 	"speed": ["Duel speed", [["Normal", 1.0], ["Fast", 1.5], ["Fastest", 2.2]]],
-	"arena": ["Arena", [["Veiled Court", "court"], ["Deep space", "space"]]],
+	"arena": ["Arena", [["Celestial Sanctum", "sanctum"], ["Deep space", "space"]]],
 	"picture": ["Picture", [["Fluid", "fluid"], ["Finest", "finest"]]],
 	"scenes": ["Duel scenes", [["Cinematic", "cinematic"], ["Short", "short"], ["Off", "off"]]],
 	"finishes": ["Card finishes", [["Animated", "alive"], ["Foil only", "foil"], ["Off", "off"]]],
@@ -22,7 +22,11 @@ static func read() -> void:
 	var file := ConfigFile.new()
 	file.load(FILE)
 	for key: String in CHOICES:
-		_values[key] = file.get_value(SECTION, key, CHOICES[key][1][0][1])
+		var first: Variant = CHOICES[key][1][0][1]
+		var kept: Variant = file.get_value(SECTION, key, first)
+		# An older version may have kept a value that is no longer offered.
+		var offered: bool = CHOICES[key][1].any(func(choice: Array) -> bool: return choice[1] == kept)
+		_values[key] = kept if offered else first
 
 
 static func value(key: String) -> Variant:

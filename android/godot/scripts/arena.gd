@@ -1,6 +1,6 @@
 class_name Arena
 extends Node3D
-## Where the duel takes place. Every arena builds its own scene around the table (space_arena.gd, court_arena.gd) and
+## Where the duel takes place. Every arena builds its own scene around the table (space_arena.gd, sanctum_arena.gd) and
 ## answers to what happens in the duel.
 
 const NEAR_COLOR := Color(0.25, 0.6, 1.0)
@@ -17,7 +17,7 @@ var _glare := 0.0
 
 
 static func create(kind: String) -> Arena:
-	return SpaceArena.new() if kind == "space" else CourtArena.new()
+	return SpaceArena.new() if kind == "space" else SanctumArena.new()
 
 
 ## The table; the main menu shows the arena without it.

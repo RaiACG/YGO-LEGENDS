@@ -36,7 +36,7 @@ var _change: Tween
 
 func _init(art: CardArt) -> void:
 	_art = art
-	_card = Card3D.new(art)
+	_card = Card3D.new(art, false)
 	_card.visible = false
 	add_child(_card)
 	var mesh := QuadMesh.new()
