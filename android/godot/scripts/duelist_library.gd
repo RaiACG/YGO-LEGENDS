@@ -10,6 +10,8 @@ signal finished(done: bool)
 
 ## This version is the one the game was tested with.
 const RELEASE := "https://github.com/tKwNw/Rogue-Duelist-All-In-One/releases/download/v3.0.25/Rogue_Duelist_All_In_One_3.0.25.zip"
+## In bytes. GitHub's server does not answer a request for "the last bytes" of a file, so its end must be known.
+const RELEASE_SIZE := 266669357
 const FOLDER := "user://duelists"
 const TEXTS := FOLDER + "/texts.json"
 const PICTURES := FOLDER + "/"
@@ -93,7 +95,7 @@ func _ask_for(part: String) -> PackedByteArray:
 # The needed files of the ZIP by their place in it: {name, start, end, packed, size, crc, method}.
 func _list_files() -> Array[Dictionary]:
 	var files: Array[Dictionary] = []
-	var tail := await _ask_for("bytes=-%d" % TAIL)
+	var tail := await _ask_for("bytes=%d-%d" % [RELEASE_SIZE - TAIL, RELEASE_SIZE - 1])
 	var last := tail.size() - END_SIZE
 	while last >= 0 and tail.decode_u32(last) != END_MARK:
 		last -= 1

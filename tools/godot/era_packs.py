@@ -5,7 +5,8 @@ rules engine has are listed, so tools/build_android.py must have written content
 Duel cards are in neither.
 
     python tools/godot/era_packs.py
-Writes assets/data/era-packs.json; run it again when a new set is out.
+Writes assets/data/era-packs.json; run it again when a new set is out. Its picture then goes to assets/img/packs/EN-<set code>.jpg,
+600 px wide (from "<set code>-BoosterEN" on Yugipedia; the ones on YGOPRODeck are tiny).
 """
 
 import json
