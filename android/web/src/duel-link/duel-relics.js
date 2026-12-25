@@ -6,6 +6,8 @@ import { usableRelics } from "../relics/relic-usable.js";
 const MESSAGE_HINT = 2; // HINT_MESSAGE in constant.lua
 // passives.py RELIC_HINT + a relic's index: that relic acted.
 const RELIC_HINT = 1800000000;
+// passives.py RELIC_USE + a relic's index: the description of an effect the player uses by hand.
+const RELIC_USE = 1870000000;
 // Every list of a prompt that can hold a relic's effect.
 const NO_OPTIONS = {
   activates: [],
@@ -23,6 +25,9 @@ export const actingRelic = (engine, message) =>
 // The player's relic that gives the option `entry` of the prompt's list `list`, or undefined. Without a list: the relic
 // whose question the whole prompt is.
 export function optionRelic(engine, prompt, list, entry) {
+  const byHand = Number(entry?.description) - RELIC_USE;
+  if (byHand >= 0 && engine.aiModifiers?.relicFeedback?.[byHand])
+    return engine.aiModifiers.relicFeedback[byHand];
   const owned = engine.aiModifiers?.activeRelics?.[0] || [];
   if (!owned.length) return undefined;
   const only = list

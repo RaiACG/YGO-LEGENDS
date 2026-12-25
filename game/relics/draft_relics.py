@@ -12,6 +12,7 @@ import campaign as g
 import content
 import passives
 import relic_fusions
+import relics_dec25
 
 # Opening-hand relics act through the draw count, not the script, so the script test below misses them.
 OPENING = ("rulebook",)
@@ -67,6 +68,8 @@ NOT_IN_DUEL = frozenset(
         "take_it_steady",  # victory coins (relics_dec24b)
         "gun",  # an instant win has no place in a PvP Draft (relics_dec24b)
     }
+    # used by hand, which only the Godot screen offers
+    | set(relics_dec25.BY_HAND)
 )
 
 # Relics left out of online PvP on purpose. Zombie's Bargain (+800 ATK, you cannot gain LP) made Draft matches

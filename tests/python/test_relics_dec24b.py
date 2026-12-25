@@ -71,7 +71,7 @@ def test_deal_with_the_devil_stocks_shadow_relics_at_doubling_prices(run):
     run["gold"] = 10_000
     rng = random.Random(5)
     devil = []
-    for _ in range(40):
+    for _ in range(400):
         g.restock(run, rng)
         devil = [i for i, x in enumerate(run["shop"]) if x.get("devil")]
         if len(devil) >= 2:

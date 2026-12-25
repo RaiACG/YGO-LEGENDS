@@ -18,7 +18,7 @@ import { duelRelics } from "./duel-relics.js";
 
 const CPU = 1;
 const START_PYTHON =
-  "import sys\nsys.path[:0]=['/game/game','/game']\nimport game_path\ngame_path.install()\nimport mobile_backend";
+  "import sys\nsys.path[:0]=['/game/game','/game']\nimport game_path\ngame_path.install()\nimport mobile_backend, relics_dec25\nrelics_dec25.offers_by_hand=True";
 const DISPATCH = "mobile_backend.dispatch(request_json)";
 // Actions whose result is a list of cards to look at.
 const OPEN_CARDS = {

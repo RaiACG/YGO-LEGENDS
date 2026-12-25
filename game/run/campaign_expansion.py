@@ -51,6 +51,7 @@ import random_cards
 import relic_fusions
 import relics_dec24
 import relics_dec24b
+import relics_dec25
 import storage
 import unlocks
 from content import *
@@ -247,6 +248,8 @@ def shop_relic_eligible(run: Run, key: str):
         return False
     # The second set of Dec 24 picks decide some of their own offers (relics_dec24b.eligible).
     if relics_dec24b.eligible(run, key) is False:
+        return False
+    if relics_dec25.eligible(run, key) is False:
         return False
     # Singleton Pact fixes the deck rules these relics would change.
     if key in ("deck_thinning", "broken_limiter") and ar.has(

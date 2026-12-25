@@ -415,4 +415,17 @@ export const RELIC_CARDS = {
   sudden_death: 35059553, // Kaiser Colosseum
   destiny_draw: 45809008, // Destiny Draw
   grandmasters_scroll: 99212922, // White Dragon Ninja
+  crown_of_the_old_king: 21672573, // Emperor Sem
+  heirs_of_the_throne: 5758500, // Soul Release
+  courtly_welcome: 72405967, // Royal Tribute
+  plain_truth: 62271284, // Justi-Break
+  border_toll: 94861297, // The Forceful Checkpoint
+  great_equalizer: 67443336, // Balance of Judgment
+  third_bell: 77087109, // Clock Resonator
+  returning_page: 29228529, // Spell Reproduction
+  masters_exchange: 5556668, // Exchange
+  stopped_hourglass: 43530283, // Hourglass of Courage
+  fallen_star: 64274292, // Meteorain
+  devils_toss: 96012004, // Lucky Chance
+  twin_dawn: 40225398, // Twin-Sword Marauder
 };

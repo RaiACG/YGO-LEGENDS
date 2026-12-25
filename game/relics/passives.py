@@ -16,6 +16,7 @@ from game_types import Run
 # Beast-Warrior in script() below.
 # Hint numbers for the client (duel.js): one of these plus the relic's index in ART_INFO says which relic it is about.
 RELIC_HINT = 1800000000  # the relic acted
+RELIC_USE = 1870000000  # description of an effect used by hand (relics_dec25.ignition)
 AMPLIFIED_LEVEL = 2  # Challenge Level from which curses are amplified
 TOON_SETCODE = 0x62  # the "Toon" archetype
 MIRROR_RELICS = 2  # relics Relic Mirror gives the opponent
@@ -232,6 +233,10 @@ local t=r:Clone() t:SetCode(EFFECT_CHANGE_ATTRIBUTE) t:SetValue({attribute}) if 
         text = text.replace(
             "--[[relic-ask]]",
             f"Duel.Hint(HINT_MESSAGE,0,{1850000000 + list(ART_INFO).index(current_relic)}) ",
+        )
+        text = text.replace(
+            "--[[relic-use]]",
+            f"x:SetDescription({RELIC_USE + list(ART_INFO).index(current_relic)})",
         )
         # Every other prompt of the relic gets a name-only hint, so the client's prompt names the relic (duel.js
         # trackPromptRelic; Discord, Deds, 2026-11-21). Prompts follow a selection hint or are a yes/no in an if.
