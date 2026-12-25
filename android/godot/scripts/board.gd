@@ -365,6 +365,17 @@ func _on_summon(event: Dictionary) -> void:
 	await _fall(event, card, at, color, ace)
 
 
+# The scales of a Pendulum Summon open their gate; its monsters follow one by one.
+func _on_pendulum(event: Dictionary) -> void:
+	bursts.herald(Bursts.PENDULUM)
+	if not Director.is_cinematic():
+		return
+	var pictures: Array[Texture2D] = []
+	for code: float in event.cards:
+		pictures.append(art.texture(int(code)))
+	await hud.gate(Bursts.PENDULUM, event, hud.safe.get_center(), pictures)
+
+
 # The monster shows itself above its zone, large and turned to the player.
 func _present(event: Dictionary, card: Card3D, at: Vector3, color: Color) -> void:
 	sounds.play("summon", 1.0 if event.how == "normal" else 1.12, -4)

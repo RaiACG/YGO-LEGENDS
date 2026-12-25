@@ -69,7 +69,7 @@ func play(event: Dictionary, color: Color, time: float) -> void:
 		_slide(tween, picture, rest, off, time)
 	var words := _words(event, color, view, edges)
 	add_child(words)
-	_slide(tween, words, words.position, -off, time)
+	_slide(tween, words, words.position, -off, time, 0.0)
 	tween.tween_method(_set_open, 1.0, 0.0, OPEN_TIME).set_delay(time - OPEN_TIME).set_ease(Tween.EASE_IN)
 	tween.tween_property(self, "modulate:a", 0.0, OPEN_TIME * 0.6).set_delay(time - OPEN_TIME * 0.6)
 	tween.chain().tween_callback(queue_free)
@@ -83,11 +83,11 @@ func _set_open(share: float) -> void:
 	_look.set_shader_parameter("open", share)
 
 
-# It shoots in from the side `off`, then drifts on slowly.
-func _slide(tween: Tween, node: Control, rest: Vector2, off: float, time: float) -> void:
+# It shoots in from the side `off`, then drifts on slowly by `drift`.
+func _slide(tween: Tween, node: Control, rest: Vector2, off: float, time: float, drift := DRIFT) -> void:
 	node.position = rest + Vector2(off, 0)
 	tween.tween_property(node, "position:x", rest.x, SLIDE_TIME).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tween.tween_property(node, "position:x", rest.x - off * DRIFT, time - SLIDE_TIME).set_delay(SLIDE_TIME)
+	tween.tween_property(node, "position:x", rest.x - off * drift, time - SLIDE_TIME).set_delay(SLIDE_TIME)
 
 
 # What stands on the stage itself: a card that breaks its frame, a monster bursting out of its card, or the monster alone;

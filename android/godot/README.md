@@ -32,7 +32,8 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 | `showcase.gd`                                    | The large monster behind the menus; the gallery's turning foil card      |
 | `profile.gd`                                     | The deck in use, duels won and lost, the player's level                  |
 | `settings.gd`                                    | What the player set, kept on the device                                  |
-| `hud.gd`                                         | Life Points, phases, card panel, questions, summon cut-ins               |
+| `hud.gd`                                         | Life Points, phases, card panel, questions                                |
+| `summon_gate.gd`, `monster_reveal.gd`            | The full-screen scenes of a summon: its gate, then the monster           |
 | `director.gd`                                    | Stages great moments: camera, hands, quiet, the stop of a blow           |
 | `duel_camera.gd`                                 | Frames the field on any display; moves in; hand cards; shake             |
 | `arena.gd`, `space_arena.gd`, `court_arena.gd`   | What every arena can do; deep space; the Veiled Court in the sky          |

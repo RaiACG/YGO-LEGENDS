@@ -464,9 +464,10 @@ func note(text: String, color: Color) -> void:
 
 ## The gate of a summon from the Extra Deck opens at `from` and draws in its materials; returns as it bursts.
 func gate(kind: int, event: Dictionary, from: Vector2, pictures: Array[Texture2D]) -> void:
-	var scene := SummonGate.new(kind, int(event.level), int(event.get("arrows", 0)))
+	var scene := SummonGate.new(kind, int(event.get("level", 0)), int(event.get("arrows", 0)))
+	scene.font = headline
 	_root.add_child(scene)
-	await scene.play(from, pictures)
+	await scene.play(from, pictures, event.get("scales", []))
 
 
 ## Prepares the scenes that fill the display.

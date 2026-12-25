@@ -2,7 +2,8 @@
 // the CPU (engine/duel.js) and talks in plain JSON: what happened, the board as the player may see it, and what the
 // player can choose. The transport is socket-link.js; tests call it directly.
 //
-// Sent:     {t:"step", events, state}   what happened since the last step, then the board after it
+// Sent:     {t:"step", events, state}   what happened since the last step, then the board after it.
+//                                       Moves carry why, summons arrows and a Pendulum Summon opens with its scales
 //           {t:"ask", id, kind, title, options, min, max, cancel, relic}
 //                                       relic (also on options): the player's relic behind it, if any
 //                                       whyCaption, why, whyFoe, whyCode: what a "chain" answers to, and its
@@ -32,6 +33,8 @@ const MOVE_REASONS = [
 // Overlay units (Xyz materials) carry this bit on top of their monster's location.
 const OVERLAY = 0x80;
 const TYPE_MONSTER = 0x1;
+// The outer Spell & Trap Zones, where the scales lie.
+const PENDULUM_ZONES = [0, 4];
 const HIDDEN_LOCATIONS = L.HAND | L.DECK | L.EXTRA;
 
 const IDLE_ACTIONS = {
@@ -106,6 +109,7 @@ export class DuelHost {
     });
     const read = engine.onMessage.bind(engine);
     engine.onMessage = (message) => {
+      this.openPendulum(message);
       const event = this.event(message);
       if (event) this.events.push(event);
       const result = read(message);
@@ -169,8 +173,33 @@ export class DuelHost {
     const attacking =
       answer.type === R.SELECT_BATTLECMD && answer.action === B.SELECT_BATTLE;
     this.hint = attacking ? "Choose what to attack" : "";
+    if (answer.type === R.SELECT_IDLECMD) this.scales = this.usedScales(answer);
     this.engine.respond(answer);
     this.record?.(answer);
+  }
+
+  // The two scales of the Pendulum Summon that an answer to an idle prompt begins, else null.
+  usedScales({ action, index }) {
+    if (action !== I.SELECT_SPECIAL_SUMMON) return null;
+    const entry = this.engine.pending.special_summons[index];
+    if (entry?.location !== L.SZONE) return null;
+    const { spells } = this.state().sides[entry.controller];
+    const cards = PENDULUM_ZONES.map((zone) => spells[zone]?.code);
+    if (!cards.every(Boolean)) return null;
+    return {
+      k: "pendulum",
+      p: entry.controller,
+      cards,
+      scales: cards.map((code) => this.engine.data[code].lscale || 0),
+    };
+  }
+
+  // A Pendulum Summon is told right before its first monster moves: until then its choice can still be taken back.
+  openPendulum(message) {
+    if (!this.scales || message.type !== M.MOVE) return;
+    if (message.to.location !== L.MZONE) return;
+    this.events.push(this.scales);
+    this.scales = null;
   }
 
   receive(message) {

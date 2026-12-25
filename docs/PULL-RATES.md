@@ -37,7 +37,7 @@ The game's own packs (character packs, Custom packs, the Millennium Puzzle packs
 
 ## Ultra Rares of Master Duel (Dec 25)
 
-Cards that are Ultra Rare in Master Duel have an artwork that moves, and the user found that runs gave them out "like water": 72% of the last era's packs held one. `card_rarity.pack_weights` now holds them to a small share of the draws of every pack (`ULTRA_RARE_SHARES`), about one in seven packs, and shops stock them a quarter as often (`stock_weight`). `assets/data/ultra-rares.json` lists them.
+Cards that are Ultra Rare in Master Duel have an artwork that moves, and the user found that runs gave them out "like water": 72% of the last era's packs held one. `card_rarity.pack_weights` now gives them the same small share of the draws of every pack (`ULTRA_RARE_SHARES`): it lowers rich packs and raises poor ones, so that about one in seven packs holds one, and shops stock them a quarter as often (`stock_weight`). `assets/data/ultra-rares.json` lists them.
 
 ## Real rates (used 1 to 1 in 0.2.65 only)
 

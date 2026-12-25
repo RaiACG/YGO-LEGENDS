@@ -46,7 +46,7 @@ Opponents' deck plans (`android/web/src/ai/pilots/`): converted to JavaScript fr
 
 Booster pictures, December 2026: the existing pictures, enlarged with Real-ESRGAN (https://github.com/xinntao/Real-ESRGAN).
 
-Veiled Court arena (`android/godot/art/court/`): the shape of the lion is "Lion Head" from Poly Haven (https://polyhaven.com), CC0 1.0, fetched by `tools/godot/court_assets.py`. Its colours, the table (`tools/godot/court_table.py`), the island and the sky are the game's own.
+Veiled Court arena (`android/godot/art/court/`): "Gothic Statue", "Lion Head", "Rock Moss Set 01", "Fern 02", "Seaworn Stone Tiles", "Aerial Grass Rock", "Marble Rock 01" and the sky "Citrus Orchard (Pure Sky)" from Poly Haven (https://polyhaven.com), CC0 1.0, fetched and graded by `tools/godot/court_assets.py`. The table is the game's own (`tools/godot/court_table.py`), with the veins of "Marble Rock 01".
 
 Sounds of the duel's animations (`android/godot/sound/*.ogg`): mixed by `tools/godot/mix_sounds.py` from recordings that their packages state to be CC0 1.0: game-sound-effects 0.2.5 (sounds by Kenney, https://kenney.nl , and authors on OpenGameArt and Freesound) and @fastmotion/sfx 0.7.0 (SFX Kit by Wyzowl).
 

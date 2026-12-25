@@ -99,6 +99,12 @@ test("two scales Pendulum Summon the monsters between them", () => {
   const { monsters } = sent.findLast((m) => m.t === "step").state.sides[0];
   expect(sent.some((m) => m.t === "ask" && m.finish)).toBe(true);
   expect(monsters.filter(Boolean).length).toBeGreaterThan(1);
+  // The scene of the summon comes once, right before the first monster.
+  const told = events(sent);
+  const opened = told.findIndex((e) => e.k === "pendulum");
+  expect(told[opened]).toMatchObject({ p: 0, scales: [1, 8] });
+  expect(told[opened + 1].k).toBe("move");
+  expect(told.filter((e) => e.k === "pendulum")).toHaveLength(1);
 });
 
 test("a Link Summon tells its arrows and which cards were its materials", () => {

@@ -1,8 +1,10 @@
 class_name SummonGate
-extends ColorRect
+extends TextureRect
 ## The scene of a Fusion, Ritual, Synchro, Xyz or Link Summon: the display opens into a gate (gate_*.gdshader), the
 ## materials fly into it and turn into light, and it bursts. A tap skips to the burst.
 
+## The gate is soft light: half of the display's points in each direction draw it as well as all of them.
+const SHARPNESS := 0.5
 ## A gate's shader, its colour, and how the materials fly in: how often they circle on their way.
 const GATES := {
 	Bursts.FUSION: [preload("res://shaders/gate_fusion.gdshader"), Color(0.8, 0.35, 1.0), 0.75],
@@ -10,6 +12,7 @@ const GATES := {
 	Bursts.SYNCHRO: [preload("res://shaders/gate_synchro.gdshader"), Color(0.3, 1.0, 0.55), 0.12],
 	Bursts.XYZ: [preload("res://shaders/gate_xyz.gdshader"), Color(1.0, 0.75, 0.35), 0.6],
 	Bursts.LINK: [preload("res://shaders/gate_link.gdshader"), Color(0.35, 0.7, 1.0), 0.0],
+	Bursts.PENDULUM: [preload("res://shaders/gate_pendulum.gdshader"), Color(0.5, 1.0, 0.85), 0.0],
 }
 const CARD := preload("res://shaders/gate_card.gdshader")
 const TIME := 1.7
@@ -24,21 +27,32 @@ const APPEAR := 0.04
 const FLY := 0.32
 const GONE := 0.78
 const START_RADIUS := Vector2(0.58, 0.4) # of the display, from its middle
+## The scales of a Pendulum Summon stand in their columns of light.
+const SCALE_COLUMN := 0.33 # from the middle, as a share of the longer side
+const SCALE_NARROW := 0.34 # the same on an upright display, of its width
+const SCALE_SIZE := 0.62 # of a material's
+const NUMBER_SIZE := 0.14 # of the shorter side
+const SCALE_COLORS := [Color(0.35, 0.65, 1.0), Color(1.0, 0.35, 0.38)]
 const WARM_TIME := 0.3
 const HAZE_SIZE := 512
 
 static var _haze: NoiseTexture2D
 
+## The letters of the scales' numbers.
+var font: Font
 var _look := ShaderMaterial.new()
+var _world := SubViewport.new()
+var _pane := ColorRect.new()
 var _gate: Array
 var _cards: Array[TextureRect] = []
+var _numbers: Array[Label] = []
 var _skipped := false
 
 
 ## The kind of summon with a gate that a monster's type stands for, or 0.
 static func kind_of(type: int) -> int:
 	for kind: int in GATES:
-		if type & kind:
+		if type & kind and kind != Bursts.PENDULUM:
 			return kind
 	return 0
 
@@ -75,18 +89,29 @@ func _init(kind: int, level: int, arrows: int) -> void:
 		_look.set_shader_parameter("stars_shown", float(level))
 	elif kind == Bursts.LINK:
 		_look.set_shader_parameter("arrows", arrows)
-	material = _look
+	_pane.material = _look
+	_world.transparent_bg = true
+	_world.disable_3d = true
+	_world.render_target_update_mode = SubViewport.UPDATE_WHEN_PARENT_VISIBLE
+	_world.add_child(_pane)
+	add_child(_world)
+	expand_mode = EXPAND_IGNORE_SIZE
+	texture = _world.get_texture()
+	_draw_as(Vector2i.ONE * 2)
 
 
 ## Opens at `from`, a point on the display, draws in the materials' pictures and returns when it bursts; then it fades by
 ## itself, over whatever stands behind it.
-func play(from: Vector2, pictures: Array[Texture2D]) -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+func play(from: Vector2, pictures: Array[Texture2D], scales := []) -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var view := get_parent_control().size
+	_draw_as(Vector2i(get_window().size * SHARPNESS))
 	_look.set_shader_parameter("size", view)
 	_look.set_shader_parameter("centre", from / view)
 	for picture: Texture2D in pictures.slice(0, MOST_CARDS):
 		_add_card(picture, view)
+	for i in scales.size():
+		_add_number(i, int(scales[i]))
 	var tween := create_tween()
 	tween.tween_method(_set_age, 0.0, 1.0, TIME)
 	tween.parallel().tween_method(
@@ -98,10 +123,16 @@ func play(from: Vector2, pictures: Array[Texture2D]) -> void:
 	tween.kill()
 	_rest_table(false)
 	_set_age(1.0)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = MOUSE_FILTER_IGNORE
 	var fade := create_tween()
 	fade.tween_property(self, "modulate:a", 0.0, FADE_TIME)
 	fade.tween_callback(queue_free)
+
+
+# Sets how many points the gate is drawn with.
+func _draw_as(points: Vector2i) -> void:
+	_world.size = points
+	_pane.size = points
 
 
 func _rest_table(rests: bool) -> void:
@@ -129,10 +160,44 @@ func _add_card(picture: Texture2D, view: Vector2) -> void:
 	_cards.append(card)
 
 
+# The number of a scale under its card.
+func _add_number(side: int, scale_number: int) -> void:
+	var view := get_parent_control().size
+	var number := Label.new()
+	number.text = str(scale_number)
+	number.add_theme_font_override("font", font)
+	number.add_theme_font_size_override("font_size", int(minf(view.x, view.y) * NUMBER_SIZE))
+	number.add_theme_color_override("font_outline_color", SCALE_COLORS[side].darkened(0.6))
+	number.add_theme_constant_override("outline_size", int(minf(view.x, view.y) * NUMBER_SIZE * 0.2))
+	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	number.mouse_filter = MOUSE_FILTER_IGNORE
+	number.size.x = _cards[side].size.x
+	add_child(number)
+	_numbers.append(number)
+
+
+# A scale hangs in its column and its number below it.
+func _place_scale(side: int, age: float) -> void:
+	var card := _cards[side]
+	var column := size.x * (SCALE_COLUMN if size.x > size.y else SCALE_NARROW) * (-1.0 if side == 0 else 1.0)
+	var there := smoothstep(APPEAR, APPEAR + 0.14, age)
+	var middle := Vector2(size.x / 2 + column, size.y * (0.44 + 0.08 * (1.0 - there)))
+	card.position = middle - card.size / 2
+	card.scale = Vector2.ONE * SCALE_SIZE
+	card.modulate.a = there * smoothstep(1.0, 0.9, age)
+	card.material.set_shader_parameter("tint", SCALE_COLORS[side])
+	var number := _numbers[side]
+	number.position = middle + Vector2(-number.size.x / 2, card.size.y * CARD_ROOM * SCALE_SIZE / 2 + 4)
+	number.modulate.a = card.modulate.a
+
+
 func _set_age(age: float) -> void:
 	_look.set_shader_parameter("age", age)
 	for i in _cards.size():
-		_place_card(i, age)
+		if _numbers:
+			_place_scale(i, age)
+		else:
+			_place_card(i, age)
 
 
 # Each material hangs at its place around the middle, then winds into it, smaller and brighter all the way.

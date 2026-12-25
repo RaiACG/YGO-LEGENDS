@@ -40,7 +40,7 @@ void fragment() {
 	float across = tall ? at.x : at.y;
 	// The backdrop drifts against the pane.
 	vec2 wide = (UV - 0.5) * size / max(size.x, size.y);
-	vec3 color = blurred(wide * mix(0.78, 0.7, age) + vec2(0.5, 0.42)) * 0.62;
+	vec3 color = blurred(wide * mix(0.78, 0.7, age) + vec2(0.5, 0.42)) * 0.42;
 	color = mix(color, tint.rgb * dot(color, vec3(0.4, 0.5, 0.2)) * 1.5, 0.4);
 	// Lines of speed, slanted like the pane.
 	float row = floor((tall ? UV.x + UV.y * lean : UV.y - UV.x * lean * 0.4) * 110.0);
@@ -61,12 +61,12 @@ void fragment() {
 		float glint = exp(-pow((along - mix(-0.4, 1.5, age * 1.6) + across * 0.3) * 14.0, 2.0));
 		color = mix(color, sharp + glint * 0.35, inside);
 		float rim = min(abs(along - edges.x), abs(along - edges.y));
-		color += mix(tint.rgb, vec3(1.0), 0.75) * (smoothstep(0.0042, 0.0022, rim) + 0.45 * exp(-rim * 60.0) + 0.0);
+		color += mix(tint.rgb, vec3(1.0), 0.75) * (smoothstep(0.0042, 0.0022, rim) + 0.45 * exp(-rim * 60.0));
 		float second = min(abs(along - edges.x + 0.014), abs(along - edges.y - 0.014));
 		color += tint.rgb * smoothstep(0.0022, 0.0008, second);
 	}
 	// It opens like a blade that is drawn across the display, and closes the same way.
-	float cut = abs(along - 0.5 + (across - 0.5) * 0.5) * 1.0;
+	float cut = abs(along - 0.5 + (across - 0.5) * 0.5);
 	float seen = smoothstep(open * 1.1, open * 1.1 - 0.02, cut);
 	color += mix(tint.rgb, vec3(1.0), 0.7) * exp(-abs(cut - open * 1.1) * 40.0) * step(open, 0.99) * 1.5;
 	COLOR = vec4(color, seen);
