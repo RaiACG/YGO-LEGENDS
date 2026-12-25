@@ -694,7 +694,7 @@ function endScreen({ content, profile, run }) {
         : []),
       ...legacyButton(profile),
       button("NEW RUN", show("start"), {
-        primary: !profile.legacy?.offer?.length,
+        primary: !profile.legacy?.picks,
       }),
     ],
     back: ["leave"],
@@ -703,19 +703,19 @@ function endScreen({ content, profile, run }) {
 
 // state: {content, profile, run, finder: a CardFinder of the run's cards, allEras}. page: "" for wherever the run stands, "start", "duelist:<id>", "shop", "routes", "deck",
 // "relics", "order", "legacy", "legacy-keep" or "opened" (the cards just bought). choice: the loadout and level picked so far; order: what was
-// looked for and chosen there; legacy: the cards picked so far to keep; opened: card ids to look at.
+// looked for and chosen there; opened: card ids to look at.
 export function campaignScreen(
   state,
-  { page = "", choice = {}, order = NO_ORDER, legacy = [], opened } = {},
+  { page = "", choice = {}, order = NO_ORDER, opened } = {},
 ) {
   const { run } = state;
   const build = () => {
     if (page.startsWith("duelist:"))
       return duelistScreen(state, Number(page.split(":")[1]), choice);
-    if (page === "legacy") return legacyScreen(state);
-    if (page === "legacy-keep") return keepScreen(state, legacy);
-    if (!run || page === "start") return startScreen(state);
     if (opened) return cardsScreen(opened.title, opened.cards, opened.next);
+    if (page === "legacy") return legacyScreen(state);
+    if (page === "legacy-keep") return keepScreen(state);
+    if (!run || page === "start") return startScreen(state);
     if (run.reward_slots?.pending) return rewardScreen(state);
     if (["gameover", "complete"].includes(run.stage)) return endScreen(state);
     if (run.cursed_offer) return shadowScreen(state);

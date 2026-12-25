@@ -232,10 +232,10 @@ def dispatch(raw):
         import legacy_cards
 
         if action == "legacy-keep":
-            legacy_cards.keep(value)
+            result = legacy_cards.keep(int(value))
         else:
             legacy_cards.set_rarity(int(value["card"]), value["rarity"])
-        return json.dumps(state(), ensure_ascii=False)
+        return json.dumps(dict(**state(), result=result), ensure_ascii=False)
     if action == "choose-monster-type":
         from feedback_update import choose_type
 

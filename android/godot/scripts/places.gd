@@ -74,13 +74,18 @@ static func spot(player: int, location: int, sequence: int) -> Vector3:
 	return Vector3(x * COLUMN * side, LIFT, z * side)
 
 
+## Whether a card is a set Spell or Trap of the player's own, which lies with its face up for them (Card3D.shroud).
+static func shows_set(player: int, location: int, position: int) -> bool:
+	return player == 0 and location == SPELLS and not position & FACE_UP
+
+
 ## How a card lies: flat, turned to its owner, sideways in Defense Position, face-down cards on their front.
 static func lie(player: int, location: int, position: int) -> Basis:
 	var turn := 0.0 if player == 0 else PI
 	if location == MONSTERS and position & DEFENSE:
 		turn += PI / 2
 	var basis := Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, -PI / 2)
-	var face_up := bool(position & FACE_UP)
+	var face_up := bool(position & FACE_UP) or shows_set(player, location, position)
 	if location == DECK or location == EXTRA:
 		face_up = false
 	return basis if face_up else basis * Basis(Vector3.UP, PI)

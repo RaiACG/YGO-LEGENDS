@@ -1,15 +1,17 @@
-"""Legacy cards: whoever wins a run keeps three of its cards, which start every later run in the deck, and earns points that
-raise their rarity (user, 2026-12-25).
+"""Legacy cards: every run won adds three cards that all later runs start with, one of the player's choice from that run and
+two random ones, and points that raise their rarity (user, 2026-12-25).
 
-The profile's "legacy" holds it all: "cards" (the three kept), "offer" (the cards of the last run won, until the player has
-chosen), "points" and "rarities" ({card id: {"shown": rarity, "paid": points}}). Every win offers a new choice of three, so
-the number of cards never grows. A rarity changes how a card looks (finish.gd), not how it plays.
-"""
+The profile's "legacy" holds it all: "chosen" and "found" (the cards of either kind, one entry a copy), "picks" (choices
+still to make), "offer" (the cards of the last run won), "points" and "rarities" ({card id: {"shown": rarity, "paid":
+points}}). A rarity changes how a card looks (finish.gd), not how it plays."""
+
+import random
+from collections import Counter
 
 import storage
-from game_types import Run
+from game_types import Rng, Run
 
-SLOTS = 3
+FOUND_EACH_WIN = 2
 WIN_POINTS = 4  # and one more for each Challenge Level
 # What a card costs in all to reach each rarity: Rare, Super Rare, Ultra Rare and the Full Frame print.
 PRICES = {"R": 1, "SR": 2, "UR": 4, "FF": 6}
@@ -21,7 +23,14 @@ def of(profile):
     legacy = profile.get("legacy")
     if not isinstance(legacy, dict):
         legacy = profile["legacy"] = {}
-    for key, empty in {"cards": [], "offer": [], "points": 0, "rarities": {}}.items():
+    for key, empty in {
+        "chosen": [],
+        "found": [],
+        "picks": 0,
+        "offer": [],
+        "points": 0,
+        "rarities": {},
+    }.items():
         if not isinstance(legacy.get(key), type(empty)):
             legacy[key] = empty
     return legacy
@@ -39,34 +48,51 @@ def _is_real(cid):
 
 
 def award(profile, run: Run) -> None:
-    """A run was won: points, and the choice among its cards and those kept before."""
+    """A run was won: points, and a card to choose from it."""
     legacy = of(profile)
     legacy["points"] += WIN_POINTS + max(0, int(run.get("challenge_level") or 0))
-    legacy["offer"] = sorted(
-        {c for c in run["pool"] if _is_real(c)} | {*legacy["cards"]}
-    )
+    legacy["picks"] += 1
+    legacy["offer"] = sorted({cid for cid in run["pool"] if _is_real(cid)})
 
 
-def keep(cards) -> None:
-    """The player's choice after a win."""
+def _find(owned, rng: Rng):
+    """A random card the player does not have yet; once they have every card, one they have the fewest of."""
+    import campaign as g
+
+    cards = [cid for cid in g.BY_ID if _is_real(cid)]
+    copies = Counter(owned)
+    fewest = min(copies[cid] for cid in cards)
+    return rng.choice([cid for cid in cards if copies[cid] == fewest])
+
+
+def keep(cid, rng: Rng = random):
+    """The player's choice after a win. Returns the new cards: it and the random ones."""
     profile = storage.profile()
     legacy = of(profile)
-    cards = [int(cid) for cid in cards]
-    if not legacy["offer"]:
-        raise ValueError("Win a run to choose your legacy cards.")
-    if not 1 <= len(cards) <= SLOTS or len(set(cards)) != len(cards):
-        raise ValueError(f"Choose 1 to {SLOTS} different cards.")
-    if not set(cards) <= set(legacy["offer"]):
+    if not legacy["picks"]:
+        raise ValueError("Win a run to choose a legacy card.")
+    if cid not in legacy["offer"]:
         raise ValueError("That card was not in the run.")
-    legacy.update(cards=cards, offer=[])
+    if legacy["chosen"].count(cid) >= COPIES:
+        raise ValueError(f"You already have {COPIES} of that card.")
+    legacy["picks"] -= 1
+    legacy["chosen"].append(cid)
+    new = [cid]
+    for _ in range(FOUND_EACH_WIN):
+        found = _find(legacy["chosen"] + legacy["found"], rng)
+        legacy["found"].append(found)
+        new.append(found)
+    if not legacy["picks"]:
+        legacy["offer"] = []
     storage.write(storage.ROOT / "profile.json", profile)
+    return new
 
 
 def set_rarity(cid, rarity) -> None:
     """Shows a legacy card in a rarity; the player pays what it costs beyond the points already spent on the card."""
     profile = storage.profile()
     legacy = of(profile)
-    if cid not in legacy["cards"] or rarity not in PRICES:
+    if cid not in legacy["chosen"] + legacy["found"] or rarity not in PRICES:
         raise ValueError("Only your legacy cards can change their rarity.")
     paid = legacy["rarities"].get(str(cid), {}).get("paid", 0)
     price = max(0, PRICES[rarity] - paid)
@@ -78,11 +104,12 @@ def set_rarity(cid, rarity) -> None:
 
 
 def start(run: Run) -> None:
-    """Puts the legacy cards into a new run and its deck. A card this game does not know now (its duelists are not
-    installed) stays out."""
+    """Adds the legacy cards to a new run: the chosen ones are in its deck, the found ones wait in the collection. A card
+    this game does not know now (its duelists are not installed) stays out."""
     import campaign as g
 
-    for cid in of(storage.profile())["cards"]:
+    legacy = of(storage.profile())
+    for cid in legacy["chosen"]:
         if cid not in g.BY_ID:
             continue
         run["pool"].append(cid)
@@ -92,3 +119,4 @@ def start(run: Run) -> None:
         )
         if copies < COPIES:
             run["selected"].append(len(run["pool"]) - 1)
+    run["pool"] += [cid for cid in legacy["found"] if cid in g.BY_ID]

@@ -179,6 +179,7 @@ func _take(at: Dictionary, code: int) -> Card3D:
 	if code:
 		card.show_code(code)
 	card.wake(false)
+	card.shroud(false)
 	return card
 
 
@@ -279,6 +280,7 @@ func _on_move(event: Dictionary) -> void:
 			_cards[key].queue_free()
 		_cards[key] = card
 		card.travel(place, 0.3, 1.0)
+		card.shroud(Places.shows_set(player, goal, int(to.pos)))
 		sounds.play("card")
 		await _pause(0.3)
 	else:
@@ -391,6 +393,7 @@ func _on_position(event: Dictionary) -> void:
 	card.show_code(int(event.code))
 	card.pos = int(event.pos)
 	card.travel(place_of(int(event.at.p), int(event.at.l), int(event.at.s), card.pos), 0.3, 0.7)
+	card.shroud(Places.shows_set(int(event.at.p), int(event.at.l), card.pos))
 	sounds.play("card", 1.15)
 	await _pause(0.3)
 
@@ -600,6 +603,7 @@ func _sync_row(player: int, location: int, row: Array, seen: Dictionary) -> void
 			_cards[key] = card
 		card.show_code(int(info.code))
 		card.pos = int(info.pos)
+		card.shroud(Places.shows_set(player, location, card.pos))
 		card.wake(location == Places.MONSTERS and bool(card.pos & Places.FACE_UP))
 		if not card.transform.is_equal_approx(place):
 			card.travel(place, 0.2)

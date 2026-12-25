@@ -1,8 +1,9 @@
 class_name CardArt
 extends Node
 ## Card pictures: the high-definition scans, downloaded once and kept in user://cards. Until one arrives a card shows
-## the placeholder. Over-Frame cards (artwork that breaks out of its frame) come with the app. `changed` tells the
-## cards on screen that a picture is ready. The player's own artworks (card_pictures.gd) replace all others. A `small` one keeps small pictures, for lists of very many cards.
+## the placeholder. Over-Frame cards (artwork that breaks out of its frame) come with the app, and so do cards whose scan is
+## missing or Japanese (tools/godot/pack_app.sh). `changed` tells the cards on screen that a picture is ready. The player's
+## own artworks (card_pictures.gd) replace all others. A `small` one keeps small pictures, for lists of very many cards.
 
 signal changed(code: int)
 
@@ -13,6 +14,7 @@ const SMALL_FOLDER := "user://cards-small"
 const SMALL_SIZE := Vector2i(268, 391)
 const OVERFRAME_FOLDER := "res://art/overframe"
 const OVERFRAME := OVERFRAME_FOLDER + "/%d.jpg"
+const SHIPPED := "res://art/shipped/%d.jpg"
 ## Large artworks of the decks' main monsters; their alpha is the monster's outline.
 const HERO := "res://art/heroes/%d.webp"
 ## Monsters cut out of their artwork.
@@ -185,6 +187,8 @@ func _load(code: int) -> void:
 	var overframe := is_overframe(code)
 	if overframe:
 		path = OVERFRAME % code
+	elif ResourceLoader.exists(SHIPPED % code):
+		path = SHIPPED % code
 	elif not FileAccess.file_exists(path):
 		var request := HTTPRequest.new()
 		request.use_threads = true
@@ -197,7 +201,7 @@ func _load(code: int) -> void:
 				file.store_buffer(answer[3])
 				file.close()
 		request.queue_free()
-	if overframe or FileAccess.file_exists(path):
+	if path.begins_with("res://") or FileAccess.file_exists(path):
 		_tasks.append(WorkerThreadPool.add_task(_decode.bind(code, path, CardPictures.of(code))))
 	else:
 		# Asked for again the next time the card appears.
@@ -220,7 +224,7 @@ func _decode(code: int, path: String, own: Dictionary) -> void:
 				monster = CardPictures.cut_out(own)
 				background = CardPictures.continue_behind(monster) if monster else null
 		image.generate_mipmaps()
-	_show.call_deferred(code, image, bundled, own, monster, background)
+	_show.call_deferred(code, image, path == OVERFRAME % code, own, monster, background)
 
 
 func _exit_tree() -> void:

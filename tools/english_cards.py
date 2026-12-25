@@ -39,6 +39,8 @@ ENGLISH_SIZE = (813, 1185)
 QUALITY = 84
 # What the server sends for a card without a picture: the card back. The game draws those itself.
 CARD_BACKS = (19438484,)
+# Cards long out in English whose scan on the server became a Japanese one.
+REPLACED_SCANS = (95658967,)
 # Entries of the list that are wrong: two cards mixed up, and Greek letters spelled out.
 KEEP_NAMES = (48739627, 74733322, 86170989, 98535702)
 # Archetype names the databases and the list spell differently.
@@ -318,7 +320,7 @@ def english_card(scan, card, frame, clean, english_twin):
 def write_pictures(cache, cards, listed):
     """An English picture for every card whose own is Japanese; returns how many."""
     by_name = {entry["name"]: entry for entry in listed.values()}
-    recent = recent_cards()
+    recent = recent_cards() | {*REPLACED_SCANS}
     cards = [c for c in cards if c["id"] in recent and c["id"] not in CARD_BACKS]
     with ThreadPoolExecutor(DOWNLOADS) as pool:
         files = list(pool.map(lambda card: picture(cache, card["id"]), cards))

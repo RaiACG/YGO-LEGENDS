@@ -1,2 +1,4 @@
 # Godot's cache; it rebuilds it.
 .godot/
+# Card pictures that tools/godot/pack_app.sh copies here.
+/art/shipped/

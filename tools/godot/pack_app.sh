@@ -21,5 +21,11 @@ cat > "$out/web/duel-link.html" << 'HTML'
 <script type="module" src="src/duel-link/app-page.js"></script>
 HTML
 
+# Pictures the server lacks or only has in Japanese: the English cards of tools/english_cards.py and the game's own cards.
+shipped=$root/android/godot/art/shipped
+rm -rf "$shipped"
+mkdir "$shipped"
+cp "$root"/assets/img/cards-english/*.jpg "$root"/assets/img/cards/190000*.jpg "$shipped/"
+
 "$GODOT" --headless --path "$root/android/godot" --import > /dev/null
 "$GODOT" --headless --path "$root/android/godot" --export-pack iOS "$out/duel.pck"

@@ -1,18 +1,23 @@
 class_name Card3D
 extends Node3D
-## One card on the table: a front and a back, a glow around it and the numbers under a monster. Its local +Z is the front.
+## One card on the table: a front and a back, a glow around it, and smoke over one that is set. Its local +Z is the front.
 
 const FACE := preload("res://shaders/card_face.gdshader")
 const AURA := preload("res://shaders/aura.gdshader")
+const SMOKE := preload("res://shaders/smoke.gdshader")
 const OUTLINE := preload("res://shaders/outline.gdshader")
 const GLOW_SCALE := Vector2(1.42, 1.3)
 const AURA_SCALE := Vector2(1.5, 1.36)
+const SMOKE_SCALE := Vector2(1.95, 1.65)
+const SMOKE_HEIGHT := 0.03
+const SHROUD_TIME := 0.6
 const THICKNESS := 0.012
 const WAKE_TIME := 0.5
 
 static var _quad: QuadMesh
 static var _glow_quad: QuadMesh
 static var _aura_quad: QuadMesh
+static var _smoke_quad: QuadMesh
 
 var code := 0
 var pos := Places.FACE_UP
@@ -26,6 +31,10 @@ var _move: Tween
 var _awake := false
 # The light around an awake royal or full-frame card, or null.
 var _aura: MeshInstance3D
+var _shrouded := false
+# The smoke of a set card, or null.
+var _smoke: MeshInstance3D
+var _drift: Tween
 
 
 ## The picture on its face now.
@@ -42,6 +51,8 @@ func _init(art: CardArt) -> void:
 		_glow_quad.size = Places.CARD * GLOW_SCALE
 		_aura_quad = QuadMesh.new()
 		_aura_quad.size = Places.CARD * AURA_SCALE
+		_smoke_quad = QuadMesh.new()
+		_smoke_quad.size = Places.CARD * SMOKE_SCALE
 	_front = _side(0.0)
 	_back = _side(PI)
 	_back.set_shader_parameter("picture", art.back)
@@ -117,6 +128,36 @@ func _dress_aura() -> void:
 	if _aura:
 		_aura.material_override.set_shader_parameter("picture", _art.texture(code))
 		Finish.dress(_aura.material_override, code)
+
+
+## The player's own set card shows its face, in the dark and wrapped in smoke.
+func shroud(on: bool) -> void:
+	if on == _shrouded:
+		return
+	_shrouded = on
+	if on and not _smoke:
+		_smoke = MeshInstance3D.new()
+		_smoke.mesh = _smoke_quad
+		_smoke.material_override = ShaderMaterial.new()
+		_smoke.material_override.shader = SMOKE
+		_smoke.material_override.set_shader_parameter("inner", Vector2.ONE / SMOKE_SCALE)
+		_smoke.material_override.set_shader_parameter("phase", randf() * 60.0)
+		_smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_smoke.position.z = SMOKE_HEIGHT
+		add_child(_smoke)
+	if _drift:
+		_drift.kill()
+	_drift = create_tween()
+	_drift.tween_method(_set_shroud, float(not on), float(on), SHROUD_TIME)
+	if not on:
+		_drift.tween_callback(func() -> void:
+			_smoke.queue_free()
+			_smoke = null)
+
+
+func _set_shroud(share: float) -> void:
+	_front.set_shader_parameter("shroud", share)
+	_smoke.material_override.set_shader_parameter("shroud", share)
 
 
 func glow(color: Color) -> void:

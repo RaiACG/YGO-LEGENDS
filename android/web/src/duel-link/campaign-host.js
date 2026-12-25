@@ -23,7 +23,6 @@ import { CardFinder } from "./card-finder.js";
 import { relicItem } from "./campaign-items.js";
 import { PLAYER } from "./duel-host.js";
 import { duelRelics } from "./duel-relics.js";
-import { toggled } from "./legacy-screens.js";
 
 const CPU = 1;
 const START_PYTHON =
@@ -60,7 +59,13 @@ const decode = (answer) =>
 // The order page after a search or after a card went in or out.
 function changedOrder(order, action, value) {
   if (action === "order-find") return { ...order, find: value };
-  return { ...order, cards: toggled(order.cards, value) };
+  const { cards } = order;
+  return {
+    ...order,
+    cards: cards.includes(value)
+      ? cards.filter((id) => id !== value)
+      : [...cards, value],
+  };
 }
 
 export class CampaignHost {
@@ -81,7 +86,6 @@ export class CampaignHost {
     this.page = "";
     this.choice = {};
     this.order = NO_ORDER;
-    this.legacy = [];
     this.opened = null;
   }
 
@@ -125,10 +129,6 @@ export class CampaignHost {
       this.order = changedOrder(this.order, action, value);
       return this.show();
     }
-    if (action === "legacy-toggle") {
-      this.legacy = toggled(this.legacy, value);
-      return this.show();
-    }
     if (action === "continue") {
       this.resetPage();
       return this.state.run.stage === "duel" ? this.duel() : this.show();
@@ -166,7 +166,12 @@ export class CampaignHost {
       };
       this.order = NO_ORDER;
     }
-    if (action === "legacy-keep") this.page = "legacy";
+    if (action === "legacy-keep")
+      this.opened = {
+        title: "NEW LEGACY CARDS",
+        cards: result,
+        next: ["show", "legacy"],
+      };
     if (["new", "champion", "next-loop"].includes(action)) this.resetPage();
     await this.save();
   }
