@@ -12,7 +12,8 @@
 // Sent:     {t:"screen", ...}                 campaign-screens.js
 //           {t:"saves", text}                 the save files to keep
 //           {t:"note", text}                  why something was refused
-//           {t:"run-duel", foe, own, boss}    a duel of the run begins, each side with its relics
+//           {t:"run-duel", foe, own, boss, first, resumed}    a duel of the run begins, each side with its relics;
+//                                     first: who begins, 0 or 1; resumed: it goes on where it was left
 //                                             (campaign-items.js); DuelHost's messages follow
 //           {t:"legacy", rarities}            the rarities the player gave to legacy cards ({card id: rarity})
 //           {t:"look", cards}                 randomized cards: which real card's picture each one borrows
@@ -318,6 +319,8 @@ export class CampaignHost {
     this.send({
       t: "run-duel",
       boss: isBossRound(run) && !run.encore_active,
+      first: run.first_player ?? PLAYER,
+      resumed: !!duel.responses?.length,
       own: {
         ...person(run.character, duel.lp, PLAYER),
         all: [...duel.deck, ...duel.extra],

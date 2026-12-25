@@ -24,7 +24,7 @@ static const CGFloat kOutlineSide = 512;
         [self save:UIPasteboard.generalPasteboard.image];
         return;
     }
-    UIViewController *screen = [self topScreen];
+    UIViewController *screen = [PicturePicker topScreen];
     if ([screen isKindOfClass:PHPickerViewController.class]) return;
     PHPickerConfiguration *configuration = [PHPickerConfiguration new];
     configuration.filter = PHPickerFilter.imagesFilter;
@@ -33,7 +33,7 @@ static const CGFloat kOutlineSide = 512;
     [screen presentViewController:picker animated:YES completion:nil];
 }
 
-- (UIViewController *)topScreen {
++ (UIViewController *)topScreen {
     UIViewController *screen = nil;
     for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
         if ([scene isKindOfClass:UIWindowScene.class])

@@ -14,6 +14,15 @@ const SHAKE_FADE := 2.6
 const HAND_AWAY := 2.2
 ## How much closer still it comes on an upright display, where the table is small.
 const CLOSER_WHEN_TALL := 0.12
+## The opening hand, held up: its distance, heights as shares of the view's, widths as shares of its room.
+const DEAL_DEPTH := 5.5
+const DEAL_ROOM := 0.84
+const DEAL_HEIGHT := 0.38
+const DEAL_LEAST := 2.6 # cards that must fit side by side
+const DEAL_GAP := 1.05
+const DEAL_RISE := 0.03
+const DEAL_BEND := 0.03
+const DEAL_LEAN := 0.05
 const MENU_SPOT := Vector3(0, 3.4, 11.5)
 const MENU_VIEW := Vector3(0, 6.4, -27)
 const MENU_DRIFT := Vector3(0.5, 0.25, 0)
@@ -109,6 +118,21 @@ func hand_place(player: int, index: int, count: int, face_up: bool) -> Transform
 	if not face_up:
 		turn = turn * Basis(Vector3.UP, PI)
 	return _home * Transform3D(turn.scaled_local(Vector3.ONE * size), local)
+
+
+## Where a card of the opening hand is held up: in a wide fan in the middle of the view.
+func deal_place(index: int, count: int) -> Transform3D:
+	var view := get_viewport().get_visible_rect().size
+	var tall := 2.0 * DEAL_DEPTH * tan(deg_to_rad(FIELD_OF_VIEW) / 2)
+	var room := tall * view.x / view.y * DEAL_ROOM
+	# Side by side, or overlapping when the display is narrow.
+	var height := minf(tall * DEAL_HEIGHT, room / DEAL_LEAST * Places.CARD.y / Places.CARD.x)
+	var width := height * Places.CARD.x / Places.CARD.y
+	var step := minf(width * DEAL_GAP, (room - width) / maxf(count - 1, 1))
+	var offset := index - (count - 1) / 2.0
+	var spot := Vector3(offset * step, DEAL_RISE * tall - absf(offset) * height * DEAL_BEND, -DEAL_DEPTH + index * 0.02)
+	var turn := Basis(Vector3.BACK, -offset * DEAL_LEAN)
+	return _home * Transform3D(turn.scaled_local(Vector3.ONE * height / Places.CARD.y), spot)
 
 
 ## Looks at the star and its rings, for the main menu.

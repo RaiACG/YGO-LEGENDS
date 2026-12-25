@@ -80,6 +80,17 @@ func start_life(value: float) -> void:
 	queue_redraw()
 
 
+## Rolls up from nothing to the Life Points the duel begins with.
+func roll_up(time: float) -> void:
+	_trail = 0.0
+	_shown = 0.0
+	if _tween:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_method(_roll, 0.0, _life, time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	_tween.tween_callback(func() -> void: _trail = _life)
+
+
 ## The Life Points there will be after a change.
 func after(amount: float) -> float:
 	return maxf(_life + amount, 0.0)
@@ -101,6 +112,7 @@ func set_life(value: float, time := 0.7) -> void:
 
 func _roll(value: float) -> void:
 	_shown = value
+	queue_redraw()
 
 
 func _process(_delta: float) -> void:

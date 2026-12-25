@@ -76,6 +76,15 @@ const PHASE_PAUSE := 0.42
 const ACTIVATION_TIME := 1.05
 const WORD_REST := 0.22
 const RESOLVE_PAUSE := 0.5
+## Whose turn it is before the first.
+const NOBODY := -1
+## The opening hands: a card's flight, the time between two, and how long the player's are held up.
+const DEAL_TIME := 0.36
+const DEAL_STEP := 0.13
+const DEAL_LOOK := 0.35
+const DEAL_ARC := 0.8
+const DEAL_PITCH := 0.92
+const DEAL_PITCH_STEP := 0.05
 ## How strongly the arena answers to a plain summon, an effect and a card that breaks; an ace is 1.
 const SUMMON_WAVE := 0.45
 const EFFECT_WAVE := 0.5
@@ -108,7 +117,7 @@ var _materials := {}
 # The pictures of the cards just given up for a summon, and whether the next card to move is the one summoned.
 var _offered: Array[Texture2D] = []
 var _entering := false
-var _turn_of := 0
+var _turn_of := NOBODY
 # The numbers over the cards of the chain (ChainMark), and whether it has begun to resolve.
 var _chain_marks: Array[ChainMark] = []
 var _resolving := false
@@ -265,6 +274,7 @@ func reset() -> void:
 		for card: Card3D in cards:
 			card.queue_free()
 	_hands = [[], []]
+	_turn_of = NOBODY
 	for kept: Dictionary in [_piles, _materials, _cards]:
 		kept.clear()
 	clear_marks()
@@ -276,6 +286,9 @@ func reset() -> void:
 func play(step: Dictionary) -> void:
 	if state.is_empty():
 		state = step.state
+		for player in 2:
+			_sync_pile(player, Places.DECK, 0)
+			_sync_pile(player, Places.EXTRA, 0)
 	for i: int in step.events.size():
 		var event: Dictionary = step.events[i]
 		var method := "_on_" + (event.k as String).replace("-", "_")
@@ -298,6 +311,9 @@ func _on_relic(event: Dictionary) -> void:
 
 func _on_draw(event: Dictionary) -> void:
 	var player := int(event.p)
+	if _turn_of == NOBODY and Director.shows_cut_ins():
+		await _deal(player, event.codes)
+		return
 	for code: float in event.codes:
 		var card := Card3D.new(art)
 		add_child(card)
@@ -308,6 +324,27 @@ func _on_draw(event: Dictionary) -> void:
 		layout_hand(player, 0.42)
 		await _pause(0.1)
 	await _pause(0.3)
+
+
+# The opening hand, card by card: the player's own are held up for a look before they go into the hand.
+func _deal(player: int, codes: Array) -> void:
+	for i in codes.size():
+		var card := Card3D.new(art)
+		add_child(card)
+		card.transform = place_of(player, Places.DECK, 0, 0)
+		card.show_code(int(codes[i]))
+		_hands[player].append(card)
+		sounds.play("draw", DEAL_PITCH + i * DEAL_PITCH_STEP)
+		if player == 0:
+			card.travel(camera.deal_place(i, codes.size()), DEAL_TIME, DEAL_ARC, Tween.EASE_OUT)
+		else:
+			layout_hand(player, DEAL_TIME)
+		await _pause(DEAL_STEP if player == 0 else DEAL_STEP / 2)
+	if player == 0:
+		await _pause(DEAL_TIME + DEAL_LOOK)
+		sounds.play("card")
+		layout_hand(player, DEAL_TIME)
+	await _pause(DEAL_TIME)
 
 
 func _on_move(event: Dictionary) -> void:

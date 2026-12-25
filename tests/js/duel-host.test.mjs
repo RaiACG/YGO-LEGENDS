@@ -48,6 +48,24 @@ describe("duel host", () => {
     );
   });
 
+  test("lets the CPU begin after a lost coin toss", () => {
+    const sent = [];
+    const host = new DuelHost(engine, (message) => sent.push(message));
+    host.start(...DECKS, 3, null, 1 - PLAYER);
+    const steps = sent.filter((message) => message.t === "step");
+    const turns = steps.flatMap(({ events }) =>
+      events.filter(({ k }) => k === "turn"),
+    );
+    expect(turns[0]).toEqual({ k: "turn", p: 1 - PLAYER });
+    answerAll(host, sent, random(3));
+    expect(sent.at(-1).t).toBe("over");
+    const attacker = sent
+      .flatMap((message) => message.events || [])
+      .filter(({ k }) => k === "turn" || k === "attack");
+    expect(attacker[1].k).toBe("turn");
+    engine.destroy();
+  });
+
   test("never shows the CPU's draws or face-down cards", () => {
     for (const { t, state, events } of play(5)) {
       if (t !== "step") continue;

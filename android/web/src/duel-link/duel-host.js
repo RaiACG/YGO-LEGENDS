@@ -16,6 +16,7 @@ import { shuffleCPUDeck } from "../ai/cpu-deck-model.js";
 import { Pilot } from "../ai/pilots/pilot.js";
 import { OcgAttribute, OcgRace } from "../../vendor/package/dist/index.js";
 import { AskContext } from "./ask-context.js";
+import { CPU_BEGINS, hiddenTurns } from "./coin-toss.js";
 import { actingRelic, optionRelic } from "./duel-relics.js";
 
 export const PLAYER = 0;
@@ -119,9 +120,10 @@ export class DuelHost {
     };
   }
 
-  // Plan: the CPU deck's own plan (ai/pilots/plans.js), or null to leave its duel to the general CPU.
-  start(player, cpu, seed = Date.now() >>> 0, Plan = null) {
+  // Plan: the CPU deck's own plan (ai/pilots/plans.js), or null to leave its duel to the general CPU. first: who begins.
+  start(player, cpu, seed = Date.now() >>> 0, Plan = null, first = PLAYER) {
     this.events = [];
+    this.turns = 0;
     this.pilot = Plan && new Pilot(Plan, this.engine, CPU, cpu);
     this.engine.humanSeats = [];
     this.engine.start(
@@ -133,6 +135,7 @@ export class DuelHost {
       seed,
       player.extra,
       cpu.extra,
+      first === CPU ? CPU_BEGINS : "",
     );
     this.begin();
   }
@@ -141,6 +144,7 @@ export class DuelHost {
   // given before the app was closed. record(answer) is called with every new one, the CPU's too.
   startRun(duel, answers, record) {
     this.events = [];
+    this.turns = 0;
     this.pilot = null;
     this.engine.humanSeats = [PLAYER];
     this.engine.start(
@@ -306,7 +310,7 @@ export class DuelHost {
     const snapshot = this.engine.snapshot();
     return {
       lp: [...snapshot.lp],
-      turn: snapshot.turn,
+      turn: snapshot.turn - hiddenTurns(this.engine),
       phase: snapshot.phase,
       player: snapshot.player,
       sides: snapshot.players.map((side) => ({
@@ -342,6 +346,11 @@ export class DuelHost {
     };
   }
 
+  // Whether the turn is the empty one before a CPU that begins.
+  isHidden() {
+    return this.turns <= hiddenTurns(this.engine);
+  }
+
   // The screen's event for an engine message, or null for one it does not show.
   event(message) {
     if (PLAIN_EVENTS[message.type]) return { k: PLAIN_EVENTS[message.type] };
@@ -372,9 +381,10 @@ export class DuelHost {
           this.hint = this.engine.description(message.hint);
         return this.relicEvent(message);
       case M.NEW_TURN:
-        return { k: "turn", p: message.player };
+        this.turns++;
+        return this.isHidden() ? null : { k: "turn", p: message.player };
       case M.NEW_PHASE:
-        return { k: "phase", phase: message.phase };
+        return this.isHidden() ? null : { k: "phase", phase: message.phase };
       case M.DRAW:
         return {
           k: "draw",

@@ -9,6 +9,8 @@ signal rematch_asked
 signal title_asked
 ## A picture is wanted from "photos" or "clipboard"; take_picture() takes the answer.
 signal picture_asked(from: String)
+signal music_asked(piece: String)
+signal music_changed
 ## The deck book changed: the rules engine must hear of it.
 signal decks_changed
 ## A search among all cards; show_found() takes the answer.
@@ -22,7 +24,6 @@ signal surrendered
 signal run_asked(action: String, value: Variant)
 
 const VERSUS := preload("res://shaders/versus.gdshader")
-const RAYS := preload("res://shaders/rays.gdshader")
 const LOGO := preload("res://shaders/logo.gdshader")
 const LOGO_FONT := preload("res://art/Cinzel.woff2")
 const LOGO_WEIGHT := 900
@@ -77,6 +78,7 @@ var _clash: ShaderMaterial
 var _fighters := {}
 var _run: RunScreen
 var _run_title := ""
+var _result_is_new := false
 var _progress: ColorRect
 var _builder: DeckBuilder
 var _wish := {}
@@ -666,17 +668,47 @@ func _build_settings() -> void:
 				button.fill_end = GOLD.darkened(0.68)
 		top += row
 	if not _during_duel:
-		var half := (width - MARGIN) / 2
-		var place := Rect2(left, top + MARGIN, half, minf(row - MARGIN, 48))
-		_button("Menu pictures", BLUE, place, title_pictures)
-		place.position.x += half + MARGIN
-		_button("Card pictures", BLUE, place, card_pictures)
+		var pages := [["Menu pictures", title_pictures], ["Card pictures", card_pictures], ["My music", own_music]]
+		var each := (width - MARGIN * (pages.size() - 1)) / pages.size()
+		var place := Rect2(left, top + MARGIN, each, minf(row - MARGIN, 48))
+		for page: Array in pages:
+			_button(page[0], BLUE, place, page[1])
+			place.position.x += each + MARGIN
 
 
 func _choose(key: String, value: Variant) -> void:
 	Settings.change(key, value)
 	setting_changed.emit(key)
 	_show(_build_settings, false)
+
+
+## The player's own songs in place of the game's music.
+func own_music() -> void:
+	_show(_build_own_music)
+
+
+func _build_own_music() -> void:
+	_head("MY MUSIC", BLUE, settings.bind(_back))
+	var page := MusicPage.new(_hud, _safe.grow_side(SIDE_TOP, -TITLE_HEIGHT - MARGIN))
+	page.add_asked.connect(func(piece: String) -> void:
+		tapped.emit()
+		music_asked.emit(piece))
+	page.clear_asked.connect(func(piece: String) -> void:
+		tapped.emit()
+		OwnMusic.clear(piece)
+		music_changed.emit()
+		_show(_build_own_music, false))
+	add_child(page)
+
+
+## New songs arrived from the picker, or could not be read.
+func take_music(added: int, failed: int) -> void:
+	if added:
+		music_changed.emit()
+	if _build == _build_own_music:
+		_show(_build_own_music, false)
+	if failed:
+		say("%d of the files could not be read." % failed)
 
 
 ## The player's own pictures behind the title.
@@ -759,43 +791,38 @@ func pause(in_run: bool) -> void:
 		if in_run:
 			rows.append(["Save and leave", BLUE, menu_asked.emit])
 		rows.append(["Surrender", RED, surrendered.emit])
-		_buttons(rows))
+		_buttons(rows, _below_title()))
 
 
-## `rows`: the ways on, as _buttons() takes them; the ones of a free duel when there are none.
-func result(title: String, color: Color, rows: Array) -> void:
+## `winner`: 0 the player, 1 the CPU, else nobody. `fighter`: whose artwork is shown. `rows`: the ways on, as _buttons()
+## takes them; the ones of a free duel when there are none.
+func result(winner: int, fighter: Dictionary, facts: String, rows: Array) -> void:
+	_result_is_new = true
 	_show(func() -> void:
-		_shade()
-		var middle := Vector2(_safe.get_center().x, _safe.position.y + _safe.size.y * 0.16 + TITLE_HEIGHT / 2)
-		_add_rays(middle, color)
-		add_child(_hud.seal(middle, _safe.size.y * 0.4, Color(color, 0.55), 5.0))
-		var words := _title(title, color, _safe.size.y * 0.16)
-		words.pivot_offset = words.size / 2
-		words.scale = Vector2.ONE * 2.4
-		words.create_tween().tween_property(words, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		var outcome := Outcome.new(_hud, _safe, size, winner, fighter, facts)
+		add_child(outcome)
 		_buttons(rows if rows else [
 			["Rematch", GOLD, rematch_asked.emit], ["Change decks", BLUE, free_duel], ["Main menu", BLUE, menu_asked.emit],
-		]))
+		], outcome.room_for_ways)
+		# Only once: not again when the phone is unfolded.
+		if _result_is_new:
+			_result_is_new = false
+			outcome.play(), false)
 
 
-func _add_rays(middle: Vector2, color: Color) -> void:
-	var rays := ColorRect.new()
-	rays.size = Vector2.ONE * maxf(size.x, size.y) * 1.3
-	rays.position = middle - rays.size / 2
-	rays.mouse_filter = MOUSE_FILTER_IGNORE
-	var look := ShaderMaterial.new()
-	look.shader = RAYS
-	look.set_shader_parameter("tint", color)
-	rays.material = look
-	add_child(rays)
-
-
-# A column of buttons in the middle: [text, colour, action].
-func _buttons(rows: Array) -> void:
-	var button := Vector2(minf(_safe.size.x * 0.7, 300), 56)
+# The room of _buttons() below a screen's title.
+func _below_title() -> Rect2:
 	var top := _safe.position.y + _safe.size.y * 0.16 + TITLE_HEIGHT + MARGIN * 3
+	return Rect2(_safe.position.x, top, _safe.size.x, _safe.end.y - top)
+
+
+# A column of buttons in the middle of `room`: [text, colour, action].
+func _buttons(rows: Array, room: Rect2) -> void:
+	var high := minf(56, room.size.y / rows.size() - MARGIN - 4)
+	var button := Vector2(minf(room.size.x * 0.7, 300), high)
+	var top := room.position.y
 	for row: Array in rows:
-		var made := _button(row[0], row[1], Rect2(Vector2(_safe.get_center().x - button.x / 2, top), button), row[2])
+		var made := _button(row[0], row[1], Rect2(Vector2(room.get_center().x - button.x / 2, top), button), row[2])
 		made.font_size = 20
 		made.primary = row[1] == GOLD
 		top += button.y + MARGIN + 4

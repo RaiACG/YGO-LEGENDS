@@ -1,10 +1,13 @@
 class_name Music
 extends Node
 ## The music (tools/godot/compose_music.py): one piece at a time, each melting into the next. A duel's pieces have a
-## second layer of drums, brass and choir that runs in step with the first and joins it when the duel gets tense.
+## second layer of drums, brass and choir that runs in step with the first and joins it when the duel gets tense. The
+## player's own songs (own_music.gd) take the place of a piece.
 
 const PIECE := "res://sound/music_%s.ogg"
 const FULL := "res://sound/music_%s_full.ogg"
+## A piece that has others to take turns with.
+const TURNS := {"duel": ["duel", "sands"]}
 const BUS := &"Music"
 const LEVEL := -8.0
 const HUSHED_LEVEL := -16.0
@@ -36,7 +39,7 @@ static func set_volume(volume: float) -> void:
 	AudioServer.set_bus_volume_linear(bus, volume)
 
 
-## Goes over to a piece: "menu", "duel" or "boss".
+## Goes over to a piece: "menu", "duel", "boss", "win" or "lose".
 func play(piece: String) -> void:
 	if piece == _piece:
 		return
@@ -46,11 +49,11 @@ func play(piece: String) -> void:
 		_leave(_player)
 	_streams = AudioStreamSynchronized.new()
 	_streams.stream_count = 1
-	_streams.set_sync_stream(0, _loop(PIECE % piece))
-	if ResourceLoader.exists(FULL % piece):
-		_streams.stream_count = 2
-		_streams.set_sync_stream(1, _loop(FULL % piece))
-		_streams.set_sync_stream_volume(1, SILENT)
+	var own := OwnMusic.pick(piece)
+	if own:
+		_streams.set_sync_stream(0, own)
+	else:
+		_take_piece(TURNS[piece].pick_random() if TURNS.has(piece) else piece)
 	_player = AudioStreamPlayer.new()
 	_player.stream = _streams
 	_player.bus = BUS
@@ -58,6 +61,21 @@ func play(piece: String) -> void:
 	add_child(_player)
 	_player.play()
 	_fade_to(LEVEL, FADE_TIME)
+
+
+## Begins the piece anew after the player's songs for it changed.
+func renew() -> void:
+	var piece := _piece
+	_piece = ""
+	play(piece)
+
+
+func _take_piece(piece: String) -> void:
+	_streams.set_sync_stream(0, _loop(PIECE % piece))
+	if ResourceLoader.exists(FULL % piece):
+		_streams.stream_count = 2
+		_streams.set_sync_stream(1, _loop(FULL % piece))
+		_streams.set_sync_stream_volume(1, SILENT)
 
 
 ## Lets the full layer join in, or leave. `lost`: the larger share of Life Points a side has lost.

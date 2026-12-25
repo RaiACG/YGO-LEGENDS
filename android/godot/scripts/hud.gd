@@ -32,6 +32,7 @@ const BLUE_BAND := Color(0.2, 0.42, 1.0)
 const RED_BAND := Color(0.95, 0.12, 0.24)
 const TURN_LETTERS := 50
 const PHASE_LETTERS := 34
+const LIFE_FILL_TIME := 1.0
 ## The letters of CHAIN and RESOLVE: at most this large, or this share of the display's width.
 const WORD_LETTERS := 104.0
 const WORD_SHARE := 0.15
@@ -327,6 +328,8 @@ func end_duel() -> void:
 
 func start_duel() -> void:
 	_show_duel(true)
+	for plate: LifePlate in _plates:
+		plate.roll_up(LIFE_FILL_TIME)
 
 
 ## Shows whose decks these are: {title, ace or picture} of the player's and the CPU's.

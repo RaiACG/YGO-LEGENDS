@@ -243,6 +243,18 @@ SOUNDS = {
         ],
     ),
     # --- the words and banners over the table ---
+    "coin": (
+        1.5,
+        [("whoosh-fast-soft", 0.0, 0.4, 1.2), ("money-coin-spin", 0.0, 1.0, 1.0)],
+    ),
+    "coin_land": (
+        1.3,
+        [
+            ("money-coin-drop", 0.0, 0.7, 0.8),
+            ("cinematic-metal-big", 0.0, 0.6, 1.4),
+            ("shimmer-short-bright", 0.05, 0.5, 1.0),
+        ],
+    ),
     "phase": (
         0.6,
         [("swish-hard", 0.0, 0.7, 0.9), ("impact-medium-soft", 0.08, 0.5, 1.3)],

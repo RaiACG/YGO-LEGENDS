@@ -19,6 +19,10 @@ const LOADING_FPS := 10
 ## How long the two decks face each other before the duel, and how fast an abandoned move plays out unseen.
 const VERSUS_TIME := 1.9
 const SKIP_SPEED := 20.0
+## The coin toss: until it flies, how long it is looked at, and how long the word after it stays.
+const TOSS_DELAY := 0.7
+const TOSS_REST := 0.45
+const TOSS_WORD := 0.75
 const SCREENS_LAYER := 2
 ## The heroines behind the title, in turn: Dark Magician Girl the Dragon Knight, Silent Magician, Selene and Kagari.
 const TITLE_ART: Array[int] = [43892408, 41175645, 45819647, 63288573]
@@ -59,6 +63,10 @@ var _in_run := false
 var _run_news := ""
 var _against_boss := false
 var _waiting_for_table := false
+# While the coin decides who begins; a free duel is sent to the engine only after it.
+var _tossing := false
+# The two of the last duel: {title, ace or picture}.
+var _fighters := []
 
 
 func _ready() -> void:
@@ -108,6 +116,9 @@ func _add_screens() -> void:
 	_screens.title_asked.connect(_open_title)
 	_screens.picture_asked.connect(func(from: String) -> void:
 		_link.send({"t": "pick-picture", "from": from, "to": PickedPicture.path(), "outline": PickedPicture.outline_path()}))
+	_screens.music_asked.connect(func(piece: String) -> void:
+		_link.send({"t": "pick-music", "to": OwnMusic.target(piece)}))
+	_screens.music_changed.connect(_sounds.music.renew)
 	_screens.rematch_asked.connect(func() -> void: start(_last[0], _last[1]))
 	_screens.card_shown.connect(func(code: int) -> void:
 		_show_space(true)
@@ -197,6 +208,9 @@ func _layout() -> void:
 # The table goes away and the camera looks at the star.
 func _leave_table() -> void:
 	_in_duel = false
+	if _choosing:
+		# Whoever waits for an answer gets none.
+		_hud.answered.emit(null)
 	_set_speed()
 	_hud.end_duel()
 	_clear_question()
@@ -290,6 +304,8 @@ func _on_message(message: Dictionary) -> void:
 			_screens.take_shared_deck(message)
 		"picture":
 			_screens.take_picture(message.found)
+		"music":
+			_screens.take_music(int(message.added), int(message.failed))
 		"found":
 			_screens.show_found(message)
 		"ready":
@@ -320,7 +336,7 @@ func _on_ready_message(message: Dictionary) -> void:
 			_enter_duel()
 	elif message.playing:
 		_link.send({"t": "leave"})
-	elif first or _in_duel:
+	elif first or (_in_duel and not _tossing):
 		if first:
 			_open_title()
 			# Its page works while the menu shows, so that the roguelike opens at once.
@@ -354,14 +370,17 @@ func _play_queue() -> void:
 func start(player: String, cpu: String) -> void:
 	_last = [player, cpu]
 	await _face_off(_screens.deck(player), _screens.deck(cpu))
-	_link.send({"t": "start", "player": player, "cpu": cpu, "seed": randi()})
+	var first := await _toss_coin(randi() % 2, true)
+	if _in_duel:
+		_link.send({"t": "start", "player": player, "cpu": cpu, "seed": randi(), "first": first})
 
 
 # The two decks face each other, then the table appears.
 func _face_off(own: Dictionary, foe: Dictionary) -> void:
 	_in_duel = false
+	_fighters = [own, foe]
 	_sounds.play("ace")
-	_screens.versus([own, foe])
+	_screens.versus(_fighters)
 	_art.preload_cards(own.all + foe.all)
 	await get_tree().create_timer(VERSUS_TIME).timeout
 	_board.reset()
@@ -370,6 +389,39 @@ func _face_off(own: Dictionary, foe: Dictionary) -> void:
 	# The relics may need room beside the field.
 	_layout()
 	_enter_duel()
+
+
+# A coin decides who begins: 0 the player, 1 the CPU. `may_choose`: whether a player who wins it can let the CPU begin.
+func _toss_coin(winner: int, may_choose: bool) -> int:
+	_tossing = true
+	var coin: CoinToss
+	if Director.shows_cut_ins():
+		await _wait(TOSS_DELAY)
+		coin = CoinToss.new(_hud, _fighters)
+		_camera.add_child(coin)
+		_sounds.play("coin")
+		await coin.fly(winner)
+		_sounds.play("coin_land")
+		_arena.react(Vector3.ZERO, Hud.GOLD, 1.0)
+		await _wait(TOSS_REST)
+	var first := winner
+	if winner == 0 and may_choose and _in_duel and not Autoplay.is_on():
+		var choices := [["FIRST", _hud.answered.emit.bind([0]), Hud.GOLD], ["SECOND", _hud.answered.emit.bind([1]), Hud.BLUE]]
+		_hud.ask_on_table("You won the toss! Go...", choices, true)
+		var chosen: Variant = await _own_answer()
+		first = chosen[0] if chosen else 0
+	if coin:
+		coin.leave()
+	if _in_duel:
+		_sounds.play("word")
+		_hud.sweep("YOU GO FIRST" if first == 0 else "YOU GO SECOND", first)
+		await _wait(TOSS_WORD)
+	_tossing = false
+	return first
+
+
+func _wait(time: float) -> void:
+	await get_tree().create_timer(time).timeout
 
 
 # --- roguelike ---
@@ -414,8 +466,11 @@ func _start_run_duel(message: Dictionary) -> void:
 	_queue.clear()
 	_waiting_for_table = true
 	await _face_off(message.own, message.foe)
+	if not message.resumed:
+		await _toss_coin(int(message.first), false)
 	_waiting_for_table = false
-	_play_queue()
+	if _in_duel:
+		_play_queue()
 
 
 func _surrender() -> void:
@@ -458,12 +513,22 @@ func _show_result(winner: int) -> void:
 	# The table stays in view behind the result.
 	_in_duel = false
 	_set_speed()
-	var title: String = {0: "VICTORY", 1: "DEFEAT"}.get(winner, "DRAW")
 	if winner in [0, 1]:
 		Profile.record(winner == 0)
-	_sounds.play("ace" if winner == 0 else "life")
+	_sounds.play("ace" if winner == 0 else "crack")
+	_sounds.music.play("win" if winner == 0 else "lose")
 	_hud.end_duel()
-	_screens.result(title, Hud.GOLD if winner == 0 else Hud.RED, [["Continue", Hud.GOLD, _continue_run]] if _in_run else [])
+	var fighter: Dictionary = _fighters[winner] if winner in range(_fighters.size()) else {}
+	_screens.result(winner, fighter, _duel_facts(winner), [["Continue", Hud.GOLD, _continue_run]] if _in_run else [])
+
+
+# What the duel came to, in a line.
+func _duel_facts(winner: int) -> String:
+	if _board.state.is_empty():
+		return ""
+	var turns := int(_board.state.turn)
+	var facts := "%d %s" % [turns, "TURN" if turns == 1 else "TURNS"]
+	return facts + "   ·   %d LP LEFT" % int(_board.state.lp[winner]) if winner in [0, 1] else facts
 
 
 # --- questions ---

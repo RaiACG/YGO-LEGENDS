@@ -514,4 +514,246 @@ def boss():
     )
 
 
-SONGS = {"music_menu": menu, "music_duel": duel, "music_boss": boss}
+def sands():
+    """A second piece for duels: an old temple in the desert, with harpsichord and organ over a walking beat, in the
+    scale of the East (D Eb F# G A Bb C)."""
+    gate = chords(
+        "D2 D4 F#4 A4 | D2 D4 F#4 A4 | Eb2 Eb4 G4 Bb4 | D2 D4 F#4 A4 |"
+        "G1 D4 G4 Bb4 | C2 C4 Eb4 G4 | Eb2 Eb4 G4 Bb4 | D2 D4 F#4 A4"
+    )
+    halls = chords(
+        "G1 D4 G4 Bb4 | F2 C4 F4 A4 | Eb2 Eb4 G4 Bb4 | D2 D4 F#4 A4 |"
+        "C2 C4 Eb4 G4 | G1 D4 G4 Bb4 | Eb2 C4 Eb4 A4 | D2 D4 F#4 A4"
+    )
+    call = (
+        "D5:3 Eb5:1 F#5:2 G5:2 | A5:6 G5:1 F#5:1 | G5:3 F#5:1 Eb5:2 G5:2 | F#5:2 Eb5:2 D5:4 |"
+        "Bb5:3 A5:1 G5:2 D5:2 | Eb5:3 D5:1 C5:4 | Eb5:2 G5:2 Bb5:3 G5:1 | A5:6 -:2"
+    )
+    answer = (
+        "D6:4 C6:1 Bb5:1 A5:2 | C6:4 Bb5:1 A5:1 F5:2 | Bb5:3 G5:1 Eb5:2 G5:2 | A5:2 F#5:2 D5:4 |"
+        "Eb5:2 G5:2 C6:3 D6:1 | Bb5:4 G5:2 D5:2 | C6:2 A5:2 Eb5:3 F#5:1 | D5:6 -:2"
+    )
+    song = [*gate, *gate, *gate, *halls, *gate, *halls]
+    march = [*range(8, 48)]
+    return Song(
+        132,
+        48,
+        [
+            Part(
+                "harpsichord",
+                (0, 6),
+                -20,
+                -0.3,
+                0.3,
+                notes=broken(song, [0, 1, 2, 1, 3, 2, 1, 2], 0.5, 0, 0.65, 0, 0.8)
+                + tune(call, 32, 0.8),
+            ),
+            Part(
+                "low strings",
+                (0, 48),
+                -18,
+                0.35,
+                0.3,
+                notes=pulse(song, "x...x.o.x...x.ox", 0, 0.8, 12),
+            ),
+            Part("strings", (0, 48), -21, 0.0, 0.5, notes=held(song[8:], 8, 0.6)),
+            Part(
+                "oboe",
+                (0, 68),
+                -18,
+                0.2,
+                0.5,
+                notes=tune(call, 8, 0.75) + tune(call, 16, 0.7),
+            ),
+            Part(
+                "violins",
+                (20, 49),
+                -18,
+                -0.2,
+                0.45,
+                notes=tune(call, 16, 0.75)
+                + tune(answer, 24, 0.85)
+                + tune(answer, 40, 0.9),
+            ),
+            Part(
+                "horns",
+                (0, 60),
+                -18,
+                0.25,
+                0.45,
+                notes=tune(answer, 24, 0.8, -12) + tune(answer, 40, 0.88, -12),
+            ),
+            Part(
+                "bells",
+                (0, 14),
+                -27,
+                0.4,
+                0.6,
+                notes=pulse(song[:8], "x...............", 0, 0.7, 24)
+                + pulse(song[24:32], "x...............", 24, 0.6, 24),
+            ),
+            Part(
+                "bass",
+                (0, 33),
+                -19,
+                0,
+                0.03,
+                notes=pulse(song[8:], "x..xx...x..xx.x.", 8, 0.8, 12),
+            ),
+            Part(
+                "beat",
+                (128, 24),
+                -20,
+                0.0,
+                0.12,
+                notes=beat(KICK, "x..x....x.x.....", march, 0.85)
+                + beat(SNARE, "....x.......x..o", march, 0.7)
+                + beat(HAT, "x.oox.oox.oox.oo", march, 0.4),
+            ),
+            Part(
+                "cymbals",
+                (128, 48),
+                -27,
+                0.0,
+                0.5,
+                notes=beat(CRASH, "x...............", (8, 16, 24, 32, 40), 0.75),
+            ),
+            Part(
+                "organ",
+                (0, 19),
+                -20,
+                0.0,
+                0.5,
+                "full",
+                notes=held(song, 0, 0.75) + held(song, 0, 0.7, 12, True),
+            ),
+            Part("choir", (0, 52), -19, 0.0, 0.6, "full", notes=held(song, 0, 0.75)),
+            Part(
+                "taiko",
+                (0, 116),
+                -17,
+                0.0,
+                0.4,
+                "full",
+                notes=beat(TAIKO, "x..xx.x.x..xx.xx", range(48), 0.95)
+                + beat(TAIKO_HIGH, "..o....o..o....o", range(48), 0.7),
+            ),
+            Part(
+                "timpani",
+                (0, 47),
+                -21,
+                -0.1,
+                0.4,
+                "full",
+                notes=pulse(song, "x.....x.x.....xx", 0, 0.88, 12),
+            ),
+        ],
+    )
+
+
+def win():
+    """After a won duel: brass calls out, then a bright march goes on for as long as the page is open."""
+    harmony = chords(
+        "D2 F#4 A4 D5 | G1 G4 B4 D5 | Bb1 F4 Bb4 D5 | C2 G4 C5 E5 |"
+        "D2 F#4 A4 D5 | B1 F#4 B4 D5 | G1 G4 B4 D5 | A1 E4 A4 C#5"
+    )
+    fanfare = (
+        "D5:1 D5:1 D5:1 F#5:1 A5:4 | B5:3 A5:1 G5:2 B5:2 | Bb5:3 A5:1 F5:4 | G5:2 A5:2 C6:4 |"
+        "D6:3 A5:1 F#5:4 | D5:2 F#5:2 B5:4 | B5:2 A5:2 G5:2 E5:2 | A5:8"
+    )
+    song = [*harmony, *harmony]
+    return Song(
+        138,
+        16,
+        [
+            Part("trumpets", (0, 56), -16, 0.15, 0.4, notes=tune(fanfare, 0, 0.9)),
+            Part(
+                "horns",
+                (0, 60),
+                -17,
+                -0.2,
+                0.45,
+                notes=tune(fanfare, 0, 0.85, -12) + tune(fanfare, 8, 0.75, -12),
+            ),
+            Part("violins", (20, 49), -18, -0.2, 0.45, notes=tune(fanfare, 8, 0.8)),
+            Part("strings", (0, 48), -20, 0.0, 0.5, notes=held(song, 0, 0.65)),
+            Part(
+                "harp",
+                (0, 46),
+                -22,
+                0.35,
+                0.5,
+                notes=broken(song, [0, 1, 2, 3, 4, 3, 2, 1], 0.5, 0, 0.65, 0, 1.5),
+            ),
+            Part(
+                "low strings",
+                (0, 48),
+                -19,
+                0.3,
+                0.25,
+                notes=pulse(song, "x...x.x.x...x.x.", 0, 0.8, 12),
+            ),
+            Part(
+                "timpani",
+                (0, 47),
+                -21,
+                -0.1,
+                0.4,
+                notes=pulse(song, "x.......x...x.x.", 0, 0.8, 12),
+            ),
+            Part(
+                "beat",
+                (128, 48),
+                -20,
+                0.0,
+                0.3,
+                notes=beat(SNARE, "x.oox.o.x.oox.xx", range(16), 0.6)
+                + beat(CRASH, "x...............", (0, 8), 0.8),
+            ),
+        ],
+    )
+
+
+def lose():
+    """After a lost duel: a slow piano and a cello, with a temple bell far away."""
+    harmony = chords(
+        "D2 A3 D4 F4 | Bb1 Bb3 D4 F4 | G1 Bb3 D4 G4 | A1 A3 C#4 E4 |"
+        "D2 A3 D4 F4 | Eb2 Bb3 Eb4 G4 | G1 Bb3 D4 G4 | A1 A3 C#4 E4"
+    )
+    lament = "A4:4 F4:2 E4:2 | D4:8 | Bb4:4 A4:2 G4:2 | E4:8 | F4:4 A4:2 D5:2 | Eb5:6 D5:2 | Bb4:4 G4:4 | A4:8"
+    return Song(
+        72,
+        8,
+        [
+            Part(
+                "piano",
+                (0, 0),
+                -18,
+                -0.1,
+                0.5,
+                notes=broken(harmony, [0, 1, 2, 3, 2, 1, 2, 1], 0.5, 0, 0.5, 0, 2.0),
+            ),
+            Part("cello", (0, 42), -17, 0.2, 0.55, notes=tune(lament, 0, 0.7)),
+            Part("strings", (0, 49), -23, 0.0, 0.6, notes=held(harmony, 0, 0.45)),
+            Part("bass", (0, 43), -23, 0.0, 0.3, notes=held(harmony, 0, 0.5, 12, True)),
+            Part(
+                "bell",
+                (0, 14),
+                -29,
+                0.4,
+                0.8,
+                notes=pulse(harmony[:1], "x...............", 0, 0.6, 24)
+                + pulse(harmony[4:5], "x...............", 4, 0.5, 24),
+            ),
+        ],
+    )
+
+
+SONGS = {
+    "music_menu": menu,
+    "music_duel": duel,
+    "music_sands": sands,
+    "music_boss": boss,
+    "music_win": win,
+    "music_lose": lose,
+}

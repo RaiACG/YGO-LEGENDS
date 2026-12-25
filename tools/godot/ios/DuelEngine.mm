@@ -6,6 +6,7 @@
 #import <UIKit/UIKit.h>
 #import <WebKit/WebKit.h>
 
+#import "MusicPicker.h"
 #import "PicturePicker.h"
 
 #include <arpa/inet.h>
@@ -18,6 +19,7 @@ static NSString *const kPage = @"app://duel/duel-link.html";
 // What the page asks for below this folder is one of the player's files, with its whole path.
 static NSString *const kOwnFiles = @"/documents/";
 static NSString *const kPickPicture = @"pick-picture";
+static NSString *const kPickMusic = @"pick-music";
 static const uint16_t kPort = 47811;
 static const useconds_t kRetryMicroseconds = 300000;
 static const NSTimeInterval kWindowRetrySeconds = 0.1;
@@ -32,6 +34,7 @@ static const CGFloat kHiddenSize = 16;
     dispatch_queue_t _writes;
     int _socket;
     PicturePicker *_pictures;
+    MusicPicker *_songs;
 }
 
 + (DuelEngine *)shared {
@@ -52,6 +55,7 @@ static const CGFloat kHiddenSize = 16;
     }
     _socket = -1;
     _pictures = [PicturePicker new];
+    _songs = [MusicPicker new];
     _writes = dispatch_queue_create("duel.writes", DISPATCH_QUEUE_SERIAL);
     // Writing to a connection iOS closed must fail, not end the app.
     signal(SIGPIPE, SIG_IGN);
@@ -182,7 +186,7 @@ static const CGFloat kHiddenSize = 16;
                                                encoding:NSUTF8StringEncoding];
         [pending replaceBytesInRange:NSMakeRange(0, end.location + 1) withBytes:NULL length:0];
         dispatch_async(dispatch_get_main_queue(), ^{
-            if ([self pickPicture:line]) return;
+            if ([self pick:line]) return;
             [self->_page callAsyncJavaScript:@"duelMessage(text)"
                                    arguments:@{@"text" : line}
                                      inFrame:nil
@@ -192,13 +196,23 @@ static const CGFloat kHiddenSize = 16;
     }
 }
 
-// The one message that is not for the page: the screen wants a picture. False for any other.
-- (BOOL)pickPicture:(NSString *)line {
-    if (![line containsString:kPickPicture]) return NO;
+// The messages that are not for the page: the screen wants a picture or songs. False for any other.
+- (BOOL)pick:(NSString *)line {
+    if (![line containsString:kPickPicture] && ![line containsString:kPickMusic]) return NO;
     NSDictionary *wish = [NSJSONSerialization JSONObjectWithData:[line dataUsingEncoding:NSUTF8StringEncoding]
                                                          options:0
                                                            error:nil];
-    if (![wish[@"t"] isEqual:kPickPicture]) return NO;
+    if ([wish[@"t"] isEqual:kPickPicture]) {
+        [self pickPicture:wish];
+    } else if ([wish[@"t"] isEqual:kPickMusic]) {
+        [self pickMusic:wish];
+    } else {
+        return NO;
+    }
+    return YES;
+}
+
+- (void)pickPicture:(NSDictionary *)wish {
     [_pictures pickFrom:wish[@"from"]
                      to:wish[@"to"]
                 outline:wish[@"outline"]
@@ -207,7 +221,14 @@ static const CGFloat kHiddenSize = 16;
                        [self tell:found.boolValue ? @"{\"t\":\"picture\",\"found\":true}"
                                                   : @"{\"t\":\"picture\",\"found\":false}"];
                    }];
-    return YES;
+}
+
+- (void)pickMusic:(NSDictionary *)wish {
+    [_songs pickInto:wish[@"to"]
+                done:^(NSInteger added, NSInteger failed) {
+                    [self tell:[NSString stringWithFormat:@"{\"t\":\"music\",\"added\":%ld,\"failed\":%ld}", (long)added,
+                                                          (long)failed]];
+                }];
 }
 
 @end

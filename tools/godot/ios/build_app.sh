@@ -15,15 +15,15 @@ if [ "$sdk" = iphonesimulator ]; then
 fi
 
 mkdir -p "$app"
-for part in DuelEngine PicturePicker; do
+for part in DuelEngine PicturePicker MusicPicker; do
   xcrun --sdk "$sdk" clang++ -target "$target" -isysroot "$(xcrun --sdk "$sdk" --show-sdk-path)" \
     -std=c++17 -O2 -fobjc-arc -fmodules -fcxx-modules -c "$here/$part.mm" -o "$work/$part.o"
 done
 # swiftc links: Godot's start-up code is partly Swift.
-xcrun --sdk "$sdk" swiftc -target "$target" "$work/DuelEngine.o" "$work/PicturePicker.o" \
+xcrun --sdk "$sdk" swiftc -target "$target" "$work/DuelEngine.o" "$work/PicturePicker.o" "$work/MusicPicker.o" \
   "$libraries/libgodot.ios.release.xcframework/$slice/libgodot.a" \
   "$libraries/MoltenVK.xcframework/$slice/libMoltenVK.a" \
-  -lc++ -framework WebKit -framework PhotosUI -framework Vision -Xlinker -dead_strip -o "$app/LegendsDuel"
+  -lc++ -framework WebKit -framework PhotosUI -framework Vision -framework AVFoundation -framework UniformTypeIdentifiers -Xlinker -dead_strip -o "$app/LegendsDuel"
 cp "$packed/duel.pck" "$app/LegendsDuel.pck"
 cp -R "$packed/web" "$app/web"
 

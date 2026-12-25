@@ -6,7 +6,7 @@
 //   {t:"decks", decks}             the player's own decks changed: answered with "decks", the list of all decks
 //   {t:"find", ...}                a search among all cards (card-finder.js): answered with "found"
 //   {t:"read-deck", text}          a deck shared as text (deck-code.js): answered with "deck-read"
-//   {t:"start", player, cpu, seed} a new duel, with deck ids from decks.js
+//   {t:"start", player, cpu, seed, first} a new duel, with deck ids from decks.js; first: who begins, 0 or 1
 //   {t:"leave"}                    the player left the duel: forget it
 //   {t:"card", code}               a card's text
 //   {t:"run", action, ...}         the roguelike (campaign-host.js)
@@ -155,7 +155,7 @@ export async function connectDuel(readJson, send, pyodide) {
   };
   const report = (error) =>
     send({ t: "error", text: String(error?.message || error) });
-  const start = async ({ player, cpu, seed }) => {
+  const start = async ({ player, cpu, seed, first }) => {
     leave();
     const find = (id) => {
       const deck = [...ownDecks, ...gameDecks].find((one) => one.id === id);
@@ -166,7 +166,7 @@ export async function connectDuel(readJson, send, pyodide) {
       foe = find(cpu),
       starting = departures,
       plan = await loadPlan(foe.plan);
-    if (starting === departures) host.start(own, foe, seed, plan);
+    if (starting === departures) host.start(own, foe, seed, plan, first);
   };
   return (message) => {
     try {
