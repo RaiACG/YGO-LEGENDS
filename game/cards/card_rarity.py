@@ -24,7 +24,8 @@ ULTRA.update(
 )
 # The Ultra Rares of Master Duel, whose artwork moves (android/godot/scripts/finish.gd; written by tools/godot/card_facts.py).
 # The packs of the last eras are full of them, so a run dealt them out without end (user, 2026-12-25: "given out like
-# water"). Of the draws from a pack's common and rare list at most these shares give one: about one in every seven packs.
+# water"). Of the draws from a pack's common and rare list these shares give one, in the packs of every era alike ("don't be
+# stingy").
 ULTRA_RARES = frozenset(
     json.loads((game_path.DATA / "ultra-rares.json").read_text(encoding="utf8"))[
         "cards"
@@ -68,8 +69,8 @@ def stock_weight(cid: int):
 
 
 def pack_weights(pack):
-    """{card id as a string: extra weight} for the draws from a pack: its own rarity_weights, with its Ultra Rares held to
-    ULTRA_RARE_SHARES."""
+    """{card id as a string: extra weight} for the draws from a pack: its own rarity_weights, with its Ultra Rares brought
+    to ULTRA_RARE_SHARES."""
     weights = dict(pack.get("rarity_weights") or {})
     # The common list comes last: more cards are drawn from it, so its weight counts for a card of both.
     for name in ("rare", "common"):
@@ -84,7 +85,7 @@ def pack_weights(pack):
         if not total[True] or not total[False]:
             continue
         share = ULTRA_RARE_SHARES[name]
-        factor = min(1.0, share / (1 - share) * total[False] / total[True])
+        factor = share / (1 - share) * total[False] / total[True]
         for cid in cards & ULTRA_RARES:
             weights[str(cid)] = own[cid] * factor
     return weights
