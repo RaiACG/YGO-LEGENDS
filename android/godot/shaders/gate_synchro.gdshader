@@ -56,7 +56,7 @@ void fragment() {
 	}
 	// The beam.
 	float beam = smoothstep(0.55, 0.85, age);
-	color += mix(GREEN, vec3(1.0), 0.6) * glow(p.y, 0.05 * beam) * beam * 0.9 + GREEN * glow(p.x, 0.02 * beam) * beam * 0.35;
+	color += mix(GREEN, vec3(1.0), 0.6) * glow(p.y, 0.001 + 0.05 * beam) * beam * 0.9 + GREEN * glow(p.x, 0.001 + 0.02 * beam) * beam * 0.35;
 	color += stars(p, 3.5, 120.0) * mix(GREEN, vec3(1.0), 0.6) * 1.4;
 	COLOR = gate_picture(color, UV, vec3(0.6, 1.0, 0.75));
 }

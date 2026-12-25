@@ -44,7 +44,7 @@ void fragment() {
 	}
 	// The light that rises from the middle of the seal.
 	float pillar = smoothstep(0.5, 0.88, age);
-	color += mix(BLUE, PALE, 0.6) * glow(p.x, 0.1 * pillar) * pillar * smoothstep(0.5, 0.1, p.y) * 0.7;
+	color += mix(BLUE, PALE, 0.6) * glow(p.x, 0.001 + 0.1 * pillar) * pillar * smoothstep(0.5, 0.1, p.y) * 0.7;
 	color += stars(p - vec2(0.0, 0.2), 1.6, 50.0) * PALE * 0.9;
 	COLOR = gate_picture(color, UV, vec3(0.65, 0.82, 1.0));
 }
