@@ -56,6 +56,11 @@ PATCHES = [
         "case 36:{const location=e.u8(),count=e.u8(),from=Array.from({length:count},()=>p(e)),to=Array.from({length:count},()=>p(e));return{type:t,location,cards:from.map((f,i)=>({from:f,to:to[i]}))}}case 37:return{type:t",
     ),
     (
+        "Moves: keep the reason (destroyed, Tributed, used as material ...) that the core sends last.",
+        "case 50:return{type:t,card:e.u32(),from:p(e),to:p(e)}",
+        "case 50:return{type:t,card:e.u32(),from:p(e),to:p(e),reason:e.u32()}",
+    ),
+    (
         "Sort answers are the order bytes alone, with no length byte in front.",
         "t.i8(-1);break}t.i8(e.order.length);for(let r of e.order)t.i8(r)",
         "t.i8(-1);break}for(let r of e.order)t.i8(r)",

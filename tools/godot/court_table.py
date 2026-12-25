@@ -1,23 +1,29 @@
-"""Carves the table of the Veiled Court (android/godot/art/court/table*.webp): midnight stone with inlaid gold.
+"""Carves the table of the Veiled Court (android/godot/art/court/table*.webp): veined marble with inlaid gold.
 
 usage: court_table.py
 
-Needs numpy and Pillow. Everything is drawn here: heights in world units become normals, hollows become shade. The
-places of the zones are those of android/godot/scripts/places.gd.
+Needs numpy, Pillow and the network. The veins are those of a scanned marble from Poly Haven, CC0 1.0; everything else
+is drawn here: heights in world units become normals, hollows become shade. The places of the zones are those of
+android/godot/scripts/places.gd.
 """
 
-from pathlib import Path
+import io
 
 import numpy as np
+from court_assets import TARGET, fetch, picture_url
 from PIL import Image
 
-TARGET = Path(__file__).resolve().parents[2] / "android/godot/art/court"
 QUALITY = 92
 BLOCK = 4  # pixels: graphics chips store pictures in squares of this size
-# What the table is painted with: its raised stone, the sunken zones and the inlay.
-STONE = np.array([0.22, 0.26, 0.52])
-DEEP = np.array([0.09, 0.11, 0.3])
-GOLD = np.array([1.0, 0.76, 0.36])
+# The marble of the near and of the far half, as [its darkest parts, its body, its veins].
+SAPPHIRE = np.array([[0.012, 0.03, 0.09], [0.05, 0.11, 0.27], [0.42, 0.58, 0.82]])
+GARNET = np.array([[0.05, 0.01, 0.02], [0.21, 0.045, 0.07], [0.8, 0.5, 0.42]])
+GOLD = np.array([0.98, 0.72, 0.38])
+SCAN = "marble_rock_01"
+SCAN_SPAN = 5.5  # world units that the scan covers
+ZONE_DARKNESS = (
+    0.3  # of the polished stone in the zones, next to the marble around them
+)
 
 # --- the table, as in places.gd ---
 HALF = np.array([6.45, 4.72])
@@ -25,9 +31,13 @@ TABLE_PIXELS = 238  # for each world unit
 COLUMN, MONSTER_ROW, SPELL_ROW, EXTRA_COLUMN = 1.72, 2.0, 3.67, 1.0
 PILE_COLUMN, BANISHED_ROW = 3.05, 0.36
 ZONE = np.array([0.76, 0.78])
-EMBLEM = 0.3  # how golden the emblem in a zone is
 CUT = 0.2  # of a zone's corners
 CRACK_CELLS = 95
+RAIL = (0.05, 0.25)  # from the table's edge to the rail's two sides
+BEADS = 0.19  # from one bead of the rail to the next
+MEDALLION = 0.74
+MOULDING = 0.023  # half the width of the golden frame around a zone
+MEDALLION_RAYS = 8
 
 
 def noise(shape, slope, seed, coarsest=1):
@@ -45,6 +55,11 @@ def noise(shape, slope, seed, coarsest=1):
 def step(low, high, value):
     share = np.clip((value - low) / (high - low), 0, 1)
     return share * share * (3 - 2 * share)
+
+
+def band(low, high, value, soft):
+    """1 between two values, 0 outside them, with soft borders."""
+    return step(low - soft, low + soft, value) * step(high + soft, high - soft, value)
 
 
 def groove(distance, width):
@@ -95,19 +110,39 @@ def save(name, field):
     print(name, pixels.shape)
 
 
-def save_stone(name, height, color, gold, per_unit):
+def marble(shape):
+    """The scanned marble spread over a picture: 0 in its darkest parts, 1 in its veins."""
+    scan = Image.open(io.BytesIO(fetch(picture_url(SCAN, "Diffuse", "2k")))).convert(
+        "L"
+    )
+    side = round(SCAN_SPAN * TABLE_PIXELS)
+    stone = np.asarray(scan.resize((side, side), Image.LANCZOS), dtype=float) / 255
+    # Its dark cracks become the light veins.
+    stone = 1 - stone
+    low, high = np.percentile(stone, [3, 99.6])
+    repeats = [-(-length // side) for length in shape]
+    return np.tile(np.clip((stone - low) / (high - low), 0, 1), repeats)[
+        : shape[0], : shape[1]
+    ]
+
+
+def tinted(veins, tones):
+    """Marble in one colour, from its darkest parts over its body to its veins."""
+    body = step(0.0, 0.5, veins)[..., None]
+    lines = step(0.5, 0.95, veins)[..., None] ** 1.6
+    color = tones[0] + (tones[1] - tones[0]) * body
+    return color + (tones[2] - color) * lines * 0.8
+
+
+def save_stone(name, height, color, gold, rough, per_unit):
     """Saves the colour, the normals, and [shade in hollows, roughness, metal]."""
     down, right = np.gradient(height * per_unit)
     normal = np.stack([-right, down, np.ones_like(height)], axis=-1)
     normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
-    hollow = blurred(height, per_unit * 0.06) - height
-    wide = blurred(height, per_unit * 0.2) - height
-    shade = np.clip(1 - np.maximum(hollow, 0) * 9 - np.maximum(wide, 0) * 4, 0.25, 1)
-    # Edges catch the light, as an illustrator would draw them.
-    lit = np.clip(-hollow * 10, 0, 0.6)
-    color = color * (0.5 + 0.5 * shade[..., None]) * (1 + lit[..., None])
-    rough = 0.3 - 0.08 * gold
-    save(name, color)
+    hollow = blurred(height, per_unit * 0.05) - height
+    wide = blurred(height, per_unit * 0.16) - height
+    shade = np.clip(1 - np.maximum(hollow, 0) * 14 - np.maximum(wide, 0) * 6, 0.12, 1)
+    save(name, color * (0.35 + 0.65 * shade[..., None]))
     save(f"{name}_normal", normal * 0.5 + 0.5)
     save(f"{name}_surface", np.stack([shade, rough, gold], axis=-1))
 
@@ -128,42 +163,87 @@ def zone_places():
     return [*places, (PILE_COLUMN * COLUMN, BANISHED_ROW, False)]
 
 
-def carve_zone(at_x, at_y, single):
-    """The height and the gold of one zone around its middle."""
+def zone_edge(at_x, at_y):
+    """How far places around the middle of a zone lie outside it; inside it is negative."""
     x, y = np.abs(at_x), np.abs(at_y)
-    edge = np.maximum(
+    return np.maximum(
         np.maximum(x - ZONE[0], y - ZONE[1]), (x + y - ZONE.sum() + CUT) * 0.7071
     )
-    # A sunken field with a raised frame around it and a fine gold line in it.
-    height = -0.05 * step(0.0, -0.035, edge) + 0.022 * groove(edge - 0.035, 0.05)
-    gold = groove(edge + 0.085, 0.02)
-    height -= 0.012 * gold
+
+
+def carve_zone(at_x, at_y, single):
+    """The height, the gold and the polished floor of one zone around its middle."""
+    x, y = np.abs(at_x), np.abs(at_y)
+    edge = zone_edge(at_x, at_y)
+    # A round golden moulding, a step of marble inside it, and the sunken floor.
+    moulding = np.sqrt(np.clip(1 - ((edge - 0.022) / MOULDING) ** 2, 0, 1))
+    lip = band(-0.075, -0.004, edge, 0.004)
+    floor = step(-0.07, -0.085, edge)
+    height = 0.035 * moulding - 0.03 * lip - 0.075 * floor
+    gold = step(0.0, 0.2, moulding)
     far, turn = np.hypot(at_x, at_y), np.arctan2(at_y, at_x)
     if single:
-        # The sun: a disc, a ring and twelve rays.
-        rays = (
-            groove(np.abs(np.sin(turn * 6)) * far, 0.022)
-            * step(0.25, 0.28, far)
-            * step(0.55, 0.5, far)
-        )
-        lines = np.maximum.reduce(
+        petals = 0.3 + 0.12 * np.abs(np.cos(turn * 4)) ** 0.6
+        emblem = np.maximum.reduce(
             [
-                groove(far - 0.17, 0.018),
-                groove(far - 0.22, 0.012),
-                rays,
-                groove(far - 0.58, 0.014),
+                groove(far - petals, 0.02),
+                groove(far - 0.5, 0.014),
+                groove(far - 0.1, 0.018),
             ]
         )
     else:
-        diamond = x + y
-        lines = np.maximum(groove(diamond - 0.55, 0.02), groove(diamond - 0.42, 0.012))
-    # A finer frame inside the first, and leaves of gold in its four corners.
-    fine = groove(edge + 0.14, 0.009)
-    corner_x, corner_y = x - ZONE[0] + 0.3, y - ZONE[1] + 0.3
-    leaf = np.abs(corner_x - corner_y) + 0.35 * np.abs(corner_x + corner_y)
-    leaves = 1 - step(0.045, 0.06, leaf)
-    gold = np.maximum.reduce([gold, 0.55 * fine, 0.9 * leaves, EMBLEM * lines])
-    return height - 0.02 * lines + 0.012 * leaves, gold
+        emblem = np.maximum(
+            groove(x + y - 0.52, 0.02), groove(np.maximum(x, y) - 0.36, 0.016)
+        )
+    # Clasps over the four corners of the moulding.
+    corner_x, corner_y = x - ZONE[0] + 0.1, y - ZONE[1] + 0.1
+    clasp = step(
+        0.075, 0.06, np.abs(corner_x - corner_y) * 0.55 + np.abs(corner_x + corner_y)
+    )
+    height += 0.03 * clasp * (1 - moulding * 0.5)
+    hairline = groove(edge + 0.13, 0.009)
+    return (
+        height,
+        np.maximum.reduce([gold, clasp, 0.8 * hairline]),
+        floor,
+        emblem * floor,
+    )
+
+
+def carve_medallion(x, y):
+    """The height and the gold of the sun in the middle of the table, between the two zones there."""
+    far, turn = np.hypot(x, y), np.arctan2(y, x)
+    rim = np.sqrt(np.clip(1 - ((far - MEDALLION) / 0.05) ** 2, 0, 1))
+    boss = np.sqrt(np.clip(1 - (far / 0.17) ** 2, 0, 1))
+    # Rays with a ridge along their middle; every other one is shorter.
+    share = np.abs(((turn / np.pi * MEDALLION_RAYS + 1) % 2) - 1)
+    second = np.abs(((turn / np.pi * MEDALLION_RAYS) % 2) - 1)
+    rays = np.zeros_like(far)
+    for part, length in ((share, 0.64), (second, 0.46)):
+        width = np.clip((length - far) / length, 0, 1) * 0.85
+        ray = np.clip(1 - part / np.maximum(width, 1e-3), 0, 1)
+        rays = np.maximum(rays, ray * (far < length))
+    rays *= step(0.2, 0.22, far)
+    height = 0.06 * rim + 0.08 * boss + 0.05 * rays
+    dish = step(MEDALLION, MEDALLION - 0.04, far)
+    return height - 0.05 * dish * (1 - np.maximum(rays, boss)), np.maximum.reduce(
+        [step(0.0, 0.2, rim), step(0.0, 0.2, boss), step(0.02, 0.1, rays)]
+    )
+
+
+def carve_rail(edge, along):
+    """The height and the gold of the moulding along the table's edge: a row of beads between two bars."""
+    outer, inner = -RAIL[0], -RAIL[1]
+    bars = np.maximum(
+        np.sqrt(np.clip(1 - ((edge - outer) / 0.03) ** 2, 0, 1)),
+        np.sqrt(np.clip(1 - ((edge - inner) / 0.03) ** 2, 0, 1)),
+    )
+    bead_x = (along / BEADS + 0.5) % 1 - 0.5
+    bead = np.hypot(bead_x * BEADS, edge - (outer + inner) / 2)
+    beads = np.sqrt(np.clip(1 - (bead / 0.058) ** 2, 0, 1))
+    channel = band(inner, outer, edge, 0.01)
+    height = 0.05 * bars + 0.05 * beads - 0.03 * channel
+    return height, np.maximum(step(0.0, 0.2, bars), step(0.0, 0.2, beads))
 
 
 def table():
@@ -171,60 +251,54 @@ def table():
     shape = (size[1], size[0])
     y, x = np.mgrid[0 : shape[0], 0 : shape[1]] / TABLE_PIXELS
     x, y = x - HALF[0], y - HALF[1]
-    height, gold = np.zeros(shape), np.zeros(shape)
+    height, gold, floors, emblems = (np.zeros(shape) for _ in range(4))
+    share = step(-0.02, 0.02, y)  # how much a place belongs to the near half
+    taken = np.zeros(shape)
     zones = [
         (px * side, py * side, single)
         for px, py, single in zone_places()
         for side in (1, -1)
     ]
     zones += [(-EXTRA_COLUMN * COLUMN, 0, True), (EXTRA_COLUMN * COLUMN, 0, True)]
-    inside = np.zeros(shape, bool)
     for px, py, single in zones:
-        near = (np.abs(x - px) < 1.0) & (np.abs(y - py) < 1.0)
+        near = (np.abs(x - px) < 0.86) & (np.abs(y - py) < 0.86)
         rows, columns = np.where(near.any(axis=1))[0], np.where(near.any(axis=0))[0]
         part = np.s_[rows[0] : rows[-1] + 1, columns[0] : columns[-1] + 1]
-        carved, inlaid = carve_zone(x[part] - px, y[part] - py, single)
+        carved, inlaid, floor, emblem = carve_zone(x[part] - px, y[part] - py, single)
         height[part] += carved
         gold[part] = np.maximum(gold[part], inlaid)
-        inside[part] |= (np.abs(x[part] - px) < ZONE[0] + 0.08) & (
-            np.abs(y[part] - py) < ZONE[1] + 0.08
-        )
-    free = 1 - blurred(inside.astype(float), 3)
-    # The border between the halves: a gold band that the two zones in its middle interrupt.
-    band = groove(np.abs(y) - 0.07, 0.02) * free
-    # A great ring around the middle, cut by the zones, and a rail along the edge.
-    far = np.hypot(x, y)
-    ring = np.maximum(groove(far - 2.62, 0.03), groove(far - 2.75, 0.014)) * free
+        floors[part] = np.maximum(floors[part], floor)
+        emblems[part] = np.maximum(emblems[part], emblem)
+        inside = zone_edge(x[part] - px, y[part] - py)
+        taken[part] = np.maximum(taken[part], step(0.05, 0.04, inside))
+        if py:
+            # The piles beside the border reach over it, but stay their owner's.
+            share[part] = np.where(inside < 0, float(py > 0), share[part])
+    # The border between the halves: a golden bar from each side to the zones in the middle.
+    bar = np.sqrt(np.clip(1 - (y / 0.045) ** 2, 0, 1)) * (1 - taken)
+    middle, sun = carve_medallion(x, y)
+    outside = step(MEDALLION + 0.05, MEDALLION + 0.07, np.hypot(x, y))
+    height += 0.045 * bar * outside + middle
+    gold = np.maximum.reduce([gold, step(0.0, 0.2, bar) * outside, sun])
     edge = np.maximum(np.abs(x) - HALF[0], np.abs(y) - HALF[1])
     corner = (np.abs(x) + np.abs(y) - HALF.sum() + 0.75) * 0.7071
-    edge = np.maximum(edge, corner)
-    rail = groove(edge + 0.13, 0.035)
-    height += 0.05 * step(-0.24, -0.2, edge) - 0.06 * step(-0.05, 0.0, edge)
-    # A star of gold where four blocks meet.
-    stars = np.zeros(shape)
-    for row in (-2.835, 2.835):
-        for column in (-4.38, -2.58, -0.86, 0.86, 2.58, 4.38):
-            dx, dy = np.abs(x - column), np.abs(y - row)
-            stars = np.maximum(
-                stars, 1 - step(0.085, 0.1, dx + dy + 5 * np.minimum(dx, dy))
-            )
-    gold = np.maximum(gold, stars * free)
-    gold = np.maximum.reduce([gold, band, ring * 0.9, rail])
-    height -= 0.015 * np.maximum(band, ring)
-    # Blocks: the joints lie between the rows of zones.
-    joints = np.zeros(shape)
-    for row in (1.16, 2.835):
-        joints = np.maximum(joints, groove(np.abs(y) - row, 0.014) * free)
-    for column in (0.86, 2.58, 4.38):
-        joints = np.maximum(
-            joints, groove(np.abs(x) - column, 0.014) * free * (np.abs(y) > 1.16)
-        )
-    height -= 0.03 * joints
-    color = DEEP + (STONE - DEEP) * step(-0.05, 0.03, height)[..., None]
-    # Lighter towards the middle of the table, so that the eye rests there.
-    color *= (1.25 - 0.45 * np.clip(far / HALF[0], 0, 1))[..., None]
-    color += (GOLD - color) * gold[..., None]
-    save_stone("table", height, color, gold, TABLE_PIXELS)
+    along = np.where(np.abs(x) - HALF[0] > np.abs(y) - HALF[1], y, x)
+    along = np.where(corner > edge, (np.abs(x) - np.abs(y)) * 0.7071, along)
+    rail, rail_gold = carve_rail(np.maximum(edge, corner), along)
+    height += rail
+    gold = np.maximum(gold, rail_gold)
+    height -= 0.012 * emblems
+    veins = marble(shape)
+    share = share[..., None]
+    color = tinted(veins, GARNET) * (1 - share) + tinted(veins, SAPPHIRE) * share
+    color *= 1 - (1 - ZONE_DARKNESS) * floors[..., None]
+    # The emblems are only polished into the floor: a little lighter, and less smooth.
+    color += (SAPPHIRE[2] * share + GARNET[2] * (1 - share)) * 0.2 * emblems[..., None]
+    worn = 0.5 + 0.5 * noise(shape, 1.1, 21, 6)
+    color += (GOLD * (0.82 + 0.18 * worn[..., None]) - color) * gold[..., None]
+    rough = 0.3 + 0.16 * veins - 0.14 * floors + 0.25 * emblems
+    rough += (0.24 + 0.2 * worn - rough) * gold
+    save_stone("table", height, color, gold, rough, TABLE_PIXELS)
     save_cracks(shape)
 
 

@@ -1,58 +1,64 @@
 class_name CourtArena
 extends Arena
-## The Veiled Court: a table of midnight stone and gold on an island in the sky, watched by golden lions. Crystal flames light it, broken rock floats around it, and the table cracks as Life Points are lost.
+## The Veiled Court: a marble table on the overgrown terrace of a ruined temple above the clouds, in the evening. Veiled
+## queens and lions of stone stand around it, blue flames light it, and it cracks as Life Points are lost.
 
 const ART := "res://art/court/%s.webp"
-const LION := "res://art/court/lion.gltf"
+const MODEL := "res://art/court/%s.gltf"
 const STONE := preload("res://shaders/court_table.gdshader")
-const PAINTED := preload("res://shaders/painted.gdshader")
-const ISLAND := preload("res://shaders/island.gdshader")
-const HEAVENS := preload("res://shaders/heavens.gdshader")
+const TERRACE := preload("res://shaders/terrace.gdshader")
 const FLAME := preload("res://shaders/flame.gdshader")
 const SHAFT := preload("res://shaders/shaft.gdshader")
 const MIST := preload("res://shaders/mist.gdshader")
 
-const IVORY := Color(0.74, 0.76, 0.92)
-const GOLD := Color(0.95, 0.62, 0.2)
-const ROCK := Color(0.34, 0.33, 0.62)
+const GOLD := Color(0.96, 0.62, 0.26)
 const AZURE := Color(0.2, 0.62, 1.0)
-const DAWN := Color(1.0, 0.86, 0.72)
+const DAWN := Color(1.0, 0.8, 0.6)
+const HAZE := Color(0.1, 0.16, 0.36)
+const LEAVES := Color(0.6, 0.72, 0.62)
 
 const GROUND := -1.3
-const ISLAND_RADIUS := 15.0
-const ISLAND_DEPTH := 11.0
+const TERRACE_RADIUS := 15.0
 const CUT := 0.75 # of the table's corners
 const TABLE_THICKNESS := 0.9
-## The lions on the left, mirrored on the right: [place, turn to the middle, height].
-const LIONS := [
-	[Vector3(-8.7, 0.5, -4.3), 0.7, 1.9], [Vector3(-4.7, 0.5, -7.2), 0.3, 1.7],
-	[Vector3(-7.5, 1.2, -12.0), 0.35, 4.2], [Vector3(-9.6, 0.6, 3.4), 1.1, 1.7],
+## What stands on the left, mirrored on the right: [place, turn to the middle, height].
+const QUEENS := [[Vector3(-4.5, 0.5, -6.7), 0.3, 2.3]]
+const LIONS := [[Vector3(-7.9, 0.6, -3.3), 0.75, 1.5], [Vector3(-8.6, 0.6, 3.6), 1.2, 1.5]]
+const PLINTH_RADIUS := 0.4 # of a statue's height
+## [place of the foot, height]; a low one is broken.
+const COLUMNS := [
+	[Vector3(-10.6, 0, -9.4), 6.5], [Vector3(-3.8, 0, -12.2), 6.5], [Vector3(-12.4, 0, -1.0), 2.4],
+	[Vector3(-11.6, 0, 7.6), 5.0],
 ]
-const RELIEF := 0.6 # fine relief only flickers at this distance
-const GOLD_GLOW := 0.12
-const MATTE_SHINE := 0.05 # of everything that is not gold
-const PLINTH_RADIUS := 0.42 # of a statue's height
-const FLAMES := [Vector3(-6.9, 0, -6.2), Vector3(-8.7, 0, 0.6), Vector3(-3.6, 0, -11.5)]
+const COLUMN_RADIUS := 0.62
+const FLUTES := 20
+const FLUTE_DEPTH := 0.13
+const FLAMES := [Vector3(-6.7, 0, -5.9), Vector3(-8.1, 0, 0.4), Vector3(-2.4, 0, -9.0)]
 const FLAME_HEIGHT := 1.5
 const FLAME_SIZE := Vector2(1.1, 1.9)
-const FLAME_LIGHT := 0.9
-const FLAME_RANGE := 7.0
+const FLAME_LIGHT := 2.4
+const FLAME_RANGE := 6.5
 const FLICKER := 0.1
-const ROCKS := 18
-const ROCK_SHAPES := 4
-## A broken rock from its flat top to its tip: [height, radius].
-const ROCK_RINGS := [[0.0, 0.86], [-0.14, 1.0], [-0.5, 0.78], [-0.95, 0.5], [-1.35, 0.26], [-1.8, 0.03]]
-const ROCK_SIDES := 9
+## Scattered over the terrace outside the table: how many, their sizes and between which radii.
+const SCATTER_SEED := 7
+const ROCKS := [26, 0.35, 1.05, 10.0, 15.2]
+const FERNS := [54, 0.9, 1.9, 8.8, 14.4]
+const ROCK_SINKS := 0.25 # of its height
+const CLIFFS := 20
+const CLIFF_SIZE := 2.6
+const ISLES := 14
 const PETALS := 70
 const SHAFTS := 5
 const COOL_TIME := 2.5 # until a new crack no longer glows
 const RESTING_HEAT := 0.14
+const SUN := Vector3(-0.85, 2.5, 0) # from behind on the right, so that the mouldings shine
+const SUN_GLOSS := 0.3 # its mirror image would hide the zones it falls on
+const SKY_TURN := 0.6
 
 var _stone := ShaderMaterial.new()
-var _sky := ShaderMaterial.new()
 var _ground: ShaderMaterial
 var _lights: Array[OmniLight3D] = []
-var _rocks: Array[Node3D] = []
+var _isles: Array[Node3D] = []
 var _lost := [0.0, 0.0]
 var _age := 0.0
 
@@ -63,38 +69,54 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	# The same terrace every time.
+	seed(SCATTER_SEED)
 	_add_sky()
 	_add_sun()
-	_add_island()
+	_add_terrace()
 	add_child(_table)
 	_add_table()
 	for side: float in [1.0, -1.0]:
+		for queen: Array in QUEENS:
+			_add_statue("queen", queen, side)
 		for lion: Array in LIONS:
-			_add_lion(lion, side)
+			_add_statue("lion", lion, side)
+		for column: Array in COLUMNS:
+			_add_column(column[0] * Vector3(side, 1, 1) + Vector3.UP * GROUND, column[1])
 		for flame: Vector3 in FLAMES:
 			_add_flame(flame * Vector3(side, 1, 1) + Vector3.UP * GROUND)
-	_add_rocks()
+	_scatter("rocks", ROCKS, _surface("rocks"))
+	_scatter("fern", FERNS, _leaves())
+	_add_cliffs()
 	_add_shafts()
-	var petals := Effects.spark_mesh(0.07, Color(GOLD, 0.8))
+	randomize()
+	var petals := Effects.spark_mesh(0.06, Color(GOLD, 0.7))
 	_add_drift(petals, PETALS, 10.0, Vector3(0, 2, -3), Vector3(13, 3, 11))
 
 
 func _add_sky() -> void:
 	_add_environment(Color.BLACK)
-	_sky.shader = HEAVENS
 	var sky := Sky.new()
-	sky.sky_material = _sky
-	sky.radiance_size = Sky.RADIANCE_SIZE_128
-	# The sky moves too slowly for its light to change.
+	var look := PanoramaSkyMaterial.new()
+	look.panorama = _picture("sky")
+	sky.sky_material = look
+	sky.radiance_size = Sky.RADIANCE_SIZE_256
 	sky.process_mode = Sky.PROCESS_MODE_QUALITY
 	environment.sky = sky
 	environment.background_mode = Environment.BG_SKY
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.42, 0.45, 0.85)
-	environment.ambient_light_energy = 0.42
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.ambient_light_energy = 1.0
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	environment.sky_rotation = Vector3(0, SKY_TURN, 0)
+	# What lies far below sinks into the evening's haze.
+	environment.fog_enabled = true
+	environment.fog_light_color = HAZE
+	environment.fog_density = 0.0
+	environment.fog_height = GROUND - 1.0
+	environment.fog_height_density = 0.12
+	environment.fog_sky_affect = 0.0
 	# Contact shadows and reflections need the full renderer; pace.gd turns them on and off.
-	environment.ssao_radius = 0.7
+	environment.ssao_radius = 0.9
 	environment.ssao_intensity = 2.4
 	environment.ssr_max_steps = 48
 
@@ -102,11 +124,13 @@ func _add_sky() -> void:
 func _add_sun() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.light_color = DAWN
-	sun.light_energy = 1.05
-	sun.rotation = Vector3(-0.9, 0.65, 0)
+	sun.light_energy = 1.7
+	sun.rotation = SUN
+	sun.light_specular = SUN_GLOSS
 	sun.shadow_enabled = true
-	sun.shadow_blur = 0.6
-	sun.directional_shadow_max_distance = 45.0
+	sun.shadow_blur = 1.2
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = 32.0
 	add_child(sun)
 
 
@@ -114,18 +138,41 @@ func _picture(name_text: String) -> Texture2D:
 	return load(ART % name_text)
 
 
-func _paint(color: Color, relief: Texture2D = null, shade: Texture2D = null) -> ShaderMaterial:
-	var look := ShaderMaterial.new()
-	look.shader = PAINTED
-	look.set_shader_parameter("color", color)
-	look.set_shader_parameter("rim_color", AZURE.lightened(0.35))
-	if color == GOLD:
-		look.set_shader_parameter("glow", GOLD_GLOW)
-	else:
-		look.set_shader_parameter("shine_strength", MATTE_SHINE)
-	if relief:
-		look.set_shader_parameter("relief", relief)
-		look.set_shader_parameter("shade", shade)
+## A scanned surface with its relief and its shade. `span`: laid over the shape from all sides, once every so many units.
+func _surface(name_text: String, span := 0.0, color := Color.WHITE) -> StandardMaterial3D:
+	var look := StandardMaterial3D.new()
+	look.albedo_texture = _picture(name_text)
+	look.albedo_color = color
+	look.normal_enabled = true
+	look.normal_texture = _picture(name_text + "_normal")
+	var parts := _picture(name_text + "_surface")
+	look.ao_enabled = true
+	look.ao_texture = parts
+	look.ao_light_affect = 0.5
+	look.roughness_texture = parts
+	look.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	look.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if span:
+		look.uv1_triplanar = true
+		look.uv1_world_triplanar = true
+		look.uv1_scale = Vector3.ONE / span
+	return look
+
+
+func _leaves() -> StandardMaterial3D:
+	var look := _surface("fern", 0.0, LEAVES)
+	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	look.cull_mode = BaseMaterial3D.CULL_DISABLED
+	look.backlight_enabled = true
+	look.backlight = Color(0.12, 0.2, 0.08)
+	return look
+
+
+func _gold() -> StandardMaterial3D:
+	var look := _surface("marble", 1.3, GOLD)
+	look.albedo_texture = null
+	look.metallic = 0.9
+	look.roughness = 0.6
 	return look
 
 
@@ -147,19 +194,31 @@ static func _drum(below: float, above: float, height: float, sides := 64) -> Cyl
 	return mesh
 
 
-func _add_island() -> void:
-	var floor_mesh := _quad(Vector2.ONE * ISLAND_RADIUS * 2)
-	var ground := _add_mesh(self, floor_mesh, ISLAND, Vector3(0, GROUND, 0))
+func _add_terrace() -> void:
+	var floor_mesh := _quad(Vector2.ONE * TERRACE_RADIUS * 2)
+	floor_mesh.subdivide_width = 1
+	var ground := _add_mesh(self, floor_mesh, TERRACE, Vector3(0, GROUND, 0))
 	ground.rotation.x = -PI / 2
 	_ground = ground.material_override
-	_ground.set_shader_parameter("size", ISLAND_RADIUS)
-	var mist := _add_mesh(self, floor_mesh, MIST, Vector3(0, GROUND + 0.5, 0))
+	_ground.set_shader_parameter("size", TERRACE_RADIUS)
+	for part: String in ["paving", "paving_normal", "paving_surface", "moss"]:
+		_ground.set_shader_parameter(part, _picture(part))
+	_ground.set_shader_parameter("clouds", _clouds())
+	var mist := _add_mesh(self, floor_mesh, MIST, Vector3(0, GROUND + 0.4, 0))
 	mist.rotation.x = -PI / 2
-	# Its golden rim, then the rock it is broken from.
-	var rim := _drum(ISLAND_RADIUS, ISLAND_RADIUS, 0.5, 96)
-	_add_solid(self, rim, _paint(GOLD), Vector3(0, GROUND - 0.27, 0))
-	var rock := _add_solid(self, _rock_mesh(), _paint(ROCK), Vector3(0, GROUND - 0.5, 0))
-	rock.scale = Vector3(ISLAND_RADIUS, ISLAND_DEPTH / 1.8, ISLAND_RADIUS) * 0.97
+
+
+static func _clouds() -> NoiseTexture2D:
+	var noise := FastNoiseLite.new()
+	noise.seed = SCATTER_SEED
+	noise.frequency = 0.012
+	var clouds := NoiseTexture2D.new()
+	clouds.width = 512
+	clouds.height = 512
+	clouds.seamless = true
+	clouds.generate_mipmaps = true
+	clouds.noise = noise
+	return clouds
 
 
 func _add_table() -> void:
@@ -200,33 +259,76 @@ static func _slab_mesh() -> ArrayMesh:
 	return tool.commit()
 
 
-func _add_lion(lion: Array, side: float) -> void:
-	var tall: float = lion[0].y
-	var height: float = lion[2]
-	var at: Vector3 = lion[0] * Vector3(side, 1, 1) + Vector3.UP * GROUND
-	var model: Node3D = load(LION).instantiate()
+func _add_statue(model_name: String, statue: Array, side: float) -> void:
+	var tall: float = statue[0].y
+	var height: float = statue[2]
+	var at: Vector3 = statue[0] * Vector3(side, 1, 1) + Vector3.UP * GROUND
+	var model: Node3D = load(MODEL % model_name).instantiate()
 	var body: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
-	var look := _paint(GOLD, _picture("lion_normal"), _picture("lion_shade"))
-	look.set_shader_parameter("relief_depth", RELIEF)
-	body.material_override = look
-	model.scale = Vector3.ONE * height / body.get_aabb().size.y
-	model.rotation.y = lion[1] * side
+	body.material_override = _surface(model_name)
+	var bounds := body.get_aabb()
+	model.scale = Vector3.ONE * height / bounds.size.y
+	model.rotation.y = statue[1] * side
+	# Scans have their origin anywhere: the statue stands with its middle on the plinth.
+	body.position = -Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
 	model.position = at
 	add_child(model)
-	# It stands on a plinth: ivory between two golden steps.
+	# It stands on a plinth: marble between two steps, with a golden band.
 	var wide := height * PLINTH_RADIUS
-	_add_solid(self, _drum(wide * 1.12, wide * 1.06, 0.16, 8), _paint(GOLD), at + Vector3.DOWN * (tall - 0.08))
-	_add_solid(self, _drum(wide, wide, tall, 8), _paint(IVORY.darkened(0.15)), at + Vector3.DOWN * tall / 2)
-	_add_solid(self, _drum(wide * 1.04, wide * 1.08, 0.1, 8), _paint(GOLD), at + Vector3.DOWN * 0.05)
+	var marble := _surface("marble", 2.4)
+	_add_solid(self, _drum(wide * 1.16, wide * 1.12, 0.18, 8), marble, at + Vector3.DOWN * (tall - 0.09))
+	_add_solid(self, _drum(wide, wide, tall, 8), marble, at + Vector3.DOWN * tall / 2)
+	_add_solid(self, _drum(wide * 1.03, wide * 1.03, 0.07, 8), _gold(), at + Vector3.DOWN * 0.16)
+	_add_solid(self, _drum(wide * 1.02, wide * 1.08, 0.12, 8), marble, at + Vector3.DOWN * 0.06)
+
+
+## A fluted column on a square foot; the tall ones carry a capital.
+func _add_column(at: Vector3, height: float) -> void:
+	var marble := _surface("marble", 2.4)
+	var block := BoxMesh.new()
+	block.size = Vector3(COLUMN_RADIUS * 2.9, 0.3, COLUMN_RADIUS * 2.9)
+	_add_solid(self, block, marble, at + Vector3.UP * 0.15)
+	_add_solid(self, _drum(COLUMN_RADIUS * 1.3, COLUMN_RADIUS * 1.12, 0.22), marble, at + Vector3.UP * 0.4)
+	var broken := height < COLUMNS[0][1]
+	_add_solid(self, _fluted(height, broken), marble, at + Vector3.UP * 0.5)
+	if broken:
+		return
+	var top := at + Vector3.UP * (height + 0.5)
+	_add_solid(self, _drum(COLUMN_RADIUS * 0.95, COLUMN_RADIUS * 1.4, 0.4), _gold(), top + Vector3.UP * 0.2)
+	_add_solid(self, block, marble, top + Vector3.UP * 0.55)
+
+
+## The shaft of a column with its grooves, a little slimmer towards the top; a broken one ends in a slanting break.
+static func _fluted(height: float, broken: bool) -> ArrayMesh:
+	var sides := FLUTES * 6
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var corner := func(i: int, level: float) -> Vector3:
+		var turn := TAU * i / sides
+		var radius := COLUMN_RADIUS * (1.0 - 0.14 * level) * (1.0 - FLUTE_DEPTH * absf(sin(turn * FLUTES / 2.0)))
+		var y := height * level
+		if broken and level > 0.0:
+			y += sin(turn * 2.0 + 0.7) * 0.3 + sin(turn * 7.0) * 0.09
+		return Vector3(cos(turn) * radius, y, sin(turn) * radius)
+	for i in sides:
+		var near: Vector3 = corner.call(i, 0.0)
+		var next: Vector3 = corner.call(i + 1, 0.0)
+		var above: Vector3 = corner.call(i, 1.0)
+		var beside: Vector3 = corner.call(i + 1, 1.0)
+		for spot: Vector3 in [near, next, above, above, next, beside, above, beside, Vector3.UP * height * 0.97]:
+			tool.add_vertex(spot)
+	tool.generate_normals()
+	return tool.commit()
 
 
 func _add_flame(at: Vector3) -> void:
 	# A foot, a shaft, a knot and the bowl: [radius below, radius above, from, to].
+	var gold := _gold()
 	for piece: Array in [
 		[0.4, 0.14, 0.0, 0.16], [0.08, 0.06, 0.16, 1.1], [0.13, 0.13, 0.62, 0.7], [0.1, 0.46, 1.1, FLAME_HEIGHT],
 	]:
 		var middle: float = (piece[2] + piece[3]) / 2
-		_add_solid(self, _drum(piece[0], piece[1], piece[3] - piece[2], 24), _paint(GOLD), at + Vector3.UP * middle)
+		_add_solid(self, _drum(piece[0], piece[1], piece[3] - piece[2], 24), gold, at + Vector3.UP * middle)
 	var fire := at + Vector3.UP * FLAME_HEIGHT
 	var flame := _add_mesh(self, _quad(FLAME_SIZE), FLAME, fire + Vector3.UP * FLAME_SIZE.y * 0.42)
 	flame.material_override.set_shader_parameter("phase", randf() * 10.0)
@@ -240,46 +342,51 @@ func _add_flame(at: Vector3) -> void:
 	_lights.append(light)
 
 
-## A rock that broke off with a flat top: rings of uneven corners, joined by hard-edged facets.
-static func _rock_mesh() -> ArrayMesh:
-	var rings: Array[PackedVector3Array] = []
-	for ring: Array in ROCK_RINGS:
-		var corners := PackedVector3Array()
-		for i in ROCK_SIDES:
-			var turn := TAU * i / ROCK_SIDES
-			var radius: float = ring[1] * randf_range(0.78, 1.15)
-			var height: float = ring[0] * randf_range(0.85, 1.15)
-			corners.append(Vector3(cos(turn) * radius, height, sin(turn) * radius))
-		rings.append(corners)
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.set_smooth_group(-1)
-	for i in ROCK_SIDES:
-		var next := (i + 1) % ROCK_SIDES
-		for corner: Vector3 in [Vector3.ZERO, rings[0][i], rings[0][next]]:
-			tool.add_vertex(corner)
-		for level in rings.size() - 1:
-			var above := rings[level]
-			var under := rings[level + 1]
-			for corner: Vector3 in [above[i], under[i], above[next], above[next], under[i], under[next]]:
-				tool.add_vertex(corner)
-	tool.generate_normals()
-	return tool.commit()
+## The shapes of a scan that shows several of its kind.
+static func _shapes(model_name: String) -> Array[Mesh]:
+	var model: Node = load(MODEL % model_name).instantiate()
+	var shapes: Array[Mesh] = []
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		shapes.append(part.mesh)
+	model.free()
+	return shapes
 
 
-func _add_rocks() -> void:
-	var look := _paint(ROCK)
-	var shapes: Array[ArrayMesh] = []
-	for i in ROCK_SHAPES:
-		shapes.append(_rock_mesh())
-	for i in ROCKS:
+## Strews shapes over the terrace, where neither the table nor a statue stands; `how` is a list like ROCKS.
+func _scatter(model_name: String, how: Array, look: Material) -> void:
+	var shapes := _shapes(model_name)
+	for i: int in how[0]:
+		var turn := randf() * TAU
+		var far := randf_range(how[3], how[4])
+		var shape := shapes[i % shapes.size()]
+		var at := Vector3(cos(turn) * far, GROUND, sin(turn) * far)
+		var size := randf_range(how[1], how[2])
+		if model_name == "rocks":
+			at.y -= shape.get_aabb().size.y * size * ROCK_SINKS
+		var node := _add_solid(self, shape, look, at)
+		node.scale = Vector3.ONE * size
+		node.rotation.y = randf() * TAU
+
+
+## The cliff that the terrace crowns, and isles that float below and beyond it.
+func _add_cliffs() -> void:
+	var shapes := _shapes("rocks")
+	var look := _surface("rocks")
+	for i in CLIFFS:
+		var turn := TAU * i / CLIFFS
+		var at := Vector3(cos(turn), 0, sin(turn)) * (TERRACE_RADIUS - 1.6) + Vector3.UP * (GROUND - 2.9)
+		var cliff := _add_solid(self, shapes[i % shapes.size()], look, at)
+		cliff.scale = Vector3(1.0, 1.3, 1.0) * CLIFF_SIZE * randf_range(0.8, 1.15)
+		cliff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cliff.rotation = Vector3(randf_range(-0.3, 0.3), randf() * TAU, randf_range(-0.3, 0.3))
+	for i in ISLES:
 		var side := -1.0 if i % 2 else 1.0
-		var size := randf_range(0.5, 2.4)
-		var at := Vector3(side * randf_range(17, 34), randf_range(-9, 9), randf_range(-42, -2))
-		var rock := _add_solid(self, shapes[i % ROCK_SHAPES], look, at)
-		rock.scale = Vector3(size, size * randf_range(0.8, 1.5), size)
-		rock.rotation = Vector3(randf_range(-0.2, 0.2), randf() * TAU, randf_range(-0.2, 0.2))
-		_rocks.append(rock)
+		var isle := _add_solid(self, shapes[i % shapes.size()], look, Vector3(
+				side * randf_range(17, 30), randf_range(-14, -3), randf_range(-34, 4)))
+		isle.scale = Vector3.ONE * randf_range(0.8, 2.6)
+		isle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		isle.rotation = Vector3(randf_range(-0.4, 0.4), randf() * TAU, randf_range(-0.4, 0.4))
+		_isles.append(isle)
 
 
 func _add_shafts() -> void:
@@ -316,9 +423,9 @@ func _process(delta: float) -> void:
 	for i in _lights.size():
 		var unrest := sin(_age * 7.0 + i * 2.1) * 0.6 + sin(_age * 13.0 + i * 4.7) * 0.4
 		_lights[i].light_energy = FLAME_LIGHT * (1.0 + FLICKER * unrest + _glare)
-	for i in _rocks.size():
-		_rocks[i].position.y += sin(_age * 0.5 + i * 1.3) * 0.12 * delta
-		_rocks[i].rotate_y(delta * 0.03)
+	for i in _isles.size():
+		_isles[i].position.y += sin(_age * 0.5 + i * 1.3) * 0.12 * delta
+		_isles[i].rotate_y(delta * 0.03)
 
 
 func _light(strength: float) -> void:

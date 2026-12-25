@@ -8,6 +8,7 @@ const RITUAL := 0x80
 const SYNCHRO := 0x2000
 const XYZ := 0x800000
 const LINK := 0x4000000
+const SOUNDS := {FUSION: "fusion", RITUAL: "ritual", SYNCHRO: "synchro", XYZ: "xyz", LINK: "link"}
 const FUSION_FIRE := Color(1.0, 0.5, 0.2)
 const STAR_POINTS := 6
 const RITUAL_STEP := 0.05
@@ -22,22 +23,22 @@ var effects: Effects
 var sounds: Sounds
 
 
+## The sound of a kind of summon.
+func herald(kind: int) -> void:
+	sounds.play(SOUNDS[kind])
+
+
 ## The summon's own scene; false for a summon that has none. level: how many lights a Synchro Summon gathers.
 func summon(type: int, level: int, at: Vector3, color: Color) -> bool:
 	if type & FUSION:
-		sounds.play("fusion")
 		_fusion(at, color)
 	elif type & RITUAL:
-		sounds.play("ritual")
 		_ritual(at, color)
 	elif type & SYNCHRO:
-		sounds.play("synchro")
 		_synchro(at, color, clampi(level, 1, MOST_LIGHTS))
 	elif type & XYZ:
-		sounds.play("xyz")
 		_xyz(at, color)
 	elif type & LINK:
-		sounds.play("link")
 		_link(at, color)
 	else:
 		return false

@@ -20,7 +20,6 @@ const HEADLINE_FONT := preload("res://art/SairaSemiCondensed-ExtraBold.woff2")
 const HEADLINE_LEAN := 0.16
 const CUT_IN := preload("res://shaders/cut_in.gdshader")
 const SEAL := preload("res://shaders/seal.gdshader")
-const SLANT := preload("res://shaders/slant.gdshader")
 const BLUE := Color(0.3, 0.72, 1.0)
 const RED := Color(1.0, 0.36, 0.42)
 const GOLD := Color(1.0, 0.8, 0.38)
@@ -76,12 +75,6 @@ const ACTIONS_ROOM := 78.0
 const ABOVE_PANELS := 2
 ## How far a finger may move and still tap instead of scroll.
 const TAP_SLOP := 12.0
-## The height of an Over-Frame card or a monster itself in the summoning band, as a share of the band.
-const OVERFRAME_BURST := 1.4
-## How long a card in the summoning band rests before its monster bursts out.
-const BURST_DELAY := 0.34
-## The height of that card, as a share of the display, that leaves room for the monster above it.
-const BURST_ROOM := 0.76
 
 var art: CardArt
 ## Small pictures of the same cards, for the deck builder.
@@ -469,101 +462,23 @@ func note(text: String, color: Color) -> void:
 	_banner(text, color, 30, 0.5)
 
 
-## An ace monster's entrance: its artwork sweeps across a band of speed lines with its name.
-func cut_in(code: int, title: String, color: Color, time: float, from_right: bool) -> void:
-	var view := _root.size
-	var band := ColorRect.new()
-	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	band.size = Vector2(view.x, minf(view.y * 0.62, view.x * 0.8))
-	band.position.y = (view.y - band.size.y) / 2
-	var material := ShaderMaterial.new()
-	material.shader = CUT_IN
-	material.set_shader_parameter("tint", color)
-	band.material = material
-	_root.add_child(band)
-	var picture := _entering(code, band.size.y)
-	var overhang := picture.size.x * (LivingCard.OVERHANG if picture is LivingCard else 0.0)
-	picture.position.y = (band.size.y - picture.size.y) / 2 + overhang / 2
-	band.add_child(picture)
-	var label := text_label(title.to_upper(), int(clampf(view.x / 24.0, 20, 40)))
-	label.add_theme_font_override("font", headline)
-	label.add_theme_constant_override("outline_size", 10)
-	label.add_theme_color_override("font_outline_color", Color(color.darkened(0.75), 0.95))
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.size = Vector2(view.x * 0.5, band.size.y)
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	band.add_child(label)
-	var rest := view.x * 0.06 + overhang
-	var text_rest := rest + picture.size.x * 0.92 + overhang * 2
-	label.size.x = minf(label.size.x, view.x - text_rest - 2 * MARGIN)
-	if from_right:
-		rest = view.x * 0.94 - picture.size.x - overhang
-		text_rest = rest - label.size.x + picture.size.x * 0.08 - overhang * 2
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	if view.y > view.x:
-		# Upright there is no room beside the picture: the name goes below it.
-		rest = (view.x - picture.size.x) / 2
-		text_rest = MARGIN
-		label.size = Vector2(view.x - 2 * MARGIN, 0)
-		label.position.y = maxf(band.size.y, picture.position.y + picture.size.y) + MARGIN
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var off := view.x * (1.0 if from_right else -1.0)
-	picture.position.x = rest + off
-	label.position.x = text_rest - off
-	var tween := band.create_tween()
-	tween.tween_method(func(v: float) -> void: material.set_shader_parameter("open", v), 0.0, 1.0, 0.18)
-	tween.parallel().tween_property(picture, "position:x", rest, 0.34).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tween.parallel().tween_property(label, "position:x", text_rest, 0.4).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tween.tween_property(picture, "position:x", rest - off * 0.03, time - 0.62)
-	tween.tween_method(func(v: float) -> void: material.set_shader_parameter("open", v), 1.0, 0.0, 0.2)
-	tween.parallel().tween_property(picture, "modulate:a", 0.0, 0.14)
-	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.14)
-	tween.tween_callback(band.queue_free)
+## The gate of a summon from the Extra Deck opens at `from` and draws in its materials; returns as it bursts.
+func gate(kind: int, event: Dictionary, from: Vector2, pictures: Array[Texture2D]) -> void:
+	var scene := SummonGate.new(kind, int(event.level), int(event.get("arrows", 0)))
+	_root.add_child(scene)
+	await scene.play(from, pictures)
 
 
-# What sweeps across the band: a card that breaks its frame, the monster itself, or else its artwork.
-func _entering(code: int, band_height: float) -> Control:
-	if CardArt.is_overframe(code):
-		return _overframe_card(code, band_height)
-	if CardArt.can_break_out(code):
-		return _breaking_out(code, band_height)
-	if not CardArt.has_hero(code):
-		return _slanted_artwork(code, band_height)
-	var picture := TextureRect.new()
-	picture.texture = CardArt.hero(code)
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.size = Vector2.ONE * minf(band_height * OVERFRAME_BURST, safe.size.y)
-	return picture
+## Prepares the scenes that fill the display.
+func warm_up() -> void:
+	SummonGate.warm_up(_root)
 
 
-# The card slides in whole, then the monster bursts out of it.
-func _breaking_out(code: int, band_height: float) -> LivingCard:
-	var height := minf(band_height * OVERFRAME_BURST, safe.size.y * BURST_ROOM)
-	var card := LivingCard.new(self, code, height * Places.CARD.x / Places.CARD.y)
-	card.step_out(LivingCard.BURST, BURST_DELAY)
-	return card
-
-
-func _slanted_artwork(code: int, band_height: float) -> TextureRect:
-	var picture := TextureRect.new()
-	picture.texture = artwork(code)
-	follow(picture, code, true)
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	var slant := ShaderMaterial.new()
-	slant.shader = SLANT
-	picture.material = slant
-	var height := band_height * 0.94
-	picture.size = Vector2(height * 1.05, height)
-	return picture
-
-
-# A card whose artwork breaks its frame is shown whole and bursts out of the band as well.
-func _overframe_card(code: int, band_height: float) -> TextureRect:
-	var picture := card_picture(code)
-	var height := minf(band_height * OVERFRAME_BURST, safe.size.y)
-	picture.size = Vector2(height * Places.CARD.x / Places.CARD.y, height)
-	return picture
+## A summoned ace fills the display for `time` seconds.
+func reveal(event: Dictionary, color: Color, time: float) -> void:
+	var scene := MonsterReveal.new(self, event, color)
+	_root.add_child(scene)
+	scene.play(event, color, time)
 
 
 ## The card being activated, large at its owner's side with its chain number.

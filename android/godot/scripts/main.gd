@@ -450,6 +450,7 @@ func _enter_duel() -> void:
 	if not _warm:
 		_warm = true
 		_effects.warm_up(Vector3.UP, _art.back)
+		_hud.warm_up()
 	_camera.swoop()
 
 
@@ -800,7 +801,7 @@ func _process(_delta: float) -> void:
 			var row: Array = _board.state.sides[player].monsters
 			for sequence in row.size():
 				var card := _board.card_at(player, Places.MONSTERS, sequence)
-				if card and row[sequence] and row[sequence].code:
+				if card and card.lies() and row[sequence] and row[sequence].code:
 					stats[Places.key(player, Places.MONSTERS, sequence)] = _stat_line(row[sequence], card)
 	_hud.show_stats(stats)
 

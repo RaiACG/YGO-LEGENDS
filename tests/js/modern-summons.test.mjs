@@ -52,40 +52,65 @@ test("the engine knows both Pendulum Scales and the Link Arrows", () => {
   expect(facts).toContain(`arrows ${DECODE_TALKER_ARROWS}`);
 });
 
-test("two scales Pendulum Summon the monsters between them", () => {
+// Plays a duel that sets one scale of each kind, Pendulum Summons as many monsters as it is offered and, when `link` is
+// set, Link Summons with them. Returns everything the host sent.
+function pendulumDuel(link) {
   const sent = [];
   const host = new DuelHost(engine, (message) => sent.push(message));
   host.start(deck, deck, 3);
   // The lower scale first, in the left zone: with the higher one there, a right scale read as 0 went unnoticed.
   const scales = [STARGAZER, TIMEGAZER];
-  let summoning = false,
-    finishing = false;
-  // Sets one scale of each kind, then Pendulum Summons as many monsters as it is offered.
-  const answer = ({ kind, options, min, finish }) => {
-    if (kind !== "command") {
-      finishing ||= !!finish;
+  let summoned = false;
+  const answer = ({ kind, options, min }) => {
+    if (kind !== "command")
       return options.length ? [...Array(Math.max(1, min)).keys()] : null;
-    }
     const find = (test) => options.findIndex(test);
     const summon = find((option) => option.action === "pendulum");
     if (summon >= 0) {
       expect(options[summon].at.l).toBe(SPELL_ZONES);
-      summoning = true;
+      summoned = true;
       return [summon];
     }
+    const linked = find((option) => option.code === DECODE_TALKER);
+    if (linked >= 0) return [linked];
     const scale = find(
       ({ action, code }) => action === "scale" && code === scales[0],
     );
     if (scale >= 0) scales.shift();
     return [scale >= 0 ? scale : find((o) => o.action === "end-turn")];
   };
+  const isLinked = () =>
+    events(sent).some((e) => e.k === "summon" && e.code === DECODE_TALKER);
   for (let i = 0; i < MOST_QUESTIONS; i++) {
     const ask = sent.at(-1);
-    if (ask.t !== "ask" || (summoning && ask.kind === "command")) break;
+    if (ask.t !== "ask") break;
+    if (summoned && ask.kind === "command" && (!link || isLinked())) break;
     host.receive({ t: "answer", id: ask.id, picks: answer(ask) });
   }
-  const { monsters } = sent.findLast((m) => m.t === "step").state.sides[0];
   engine.destroy();
-  expect(finishing).toBe(true);
+  return sent;
+}
+
+const events = (sent) =>
+  sent.filter((m) => m.t === "step").flatMap((m) => m.events);
+
+test("two scales Pendulum Summon the monsters between them", () => {
+  const sent = pendulumDuel(false);
+  const { monsters } = sent.findLast((m) => m.t === "step").state.sides[0];
+  expect(sent.some((m) => m.t === "ask" && m.finish)).toBe(true);
   expect(monsters.filter(Boolean).length).toBeGreaterThan(1);
+});
+
+test("a Link Summon tells its arrows and which cards were its materials", () => {
+  const told = events(pendulumDuel(true));
+  const summon = told.findIndex(
+    (e) => e.k === "summon" && e.code === DECODE_TALKER,
+  );
+  expect(told[summon]?.arrows).toBe(DECODE_TALKER_ARROWS);
+  const materials = told
+    .slice(0, summon)
+    .filter((e) => e.k === "move" && e.why === "material");
+  expect(materials.length).toBeGreaterThan(1);
+  // The monster moves to its zone right before its summon is told: its scene hides the move.
+  expect(told[summon - 1]).toMatchObject({ k: "move", code: DECODE_TALKER });
 });

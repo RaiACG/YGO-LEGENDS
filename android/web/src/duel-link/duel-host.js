@@ -23,6 +23,12 @@ const START_LP = 8000;
 const HAND_SIZE = 5;
 const SELECTION_HINT = 3; // HINT_SELECTMSG in constant.lua
 const FACE_UP = 5; // OcgPosition.FACEUP
+// Why a card left its place, as the screen tells it apart: [the engine's reason, the event's word]. The first that fits.
+const MOVE_REASONS = [
+  [0x8, "material"],
+  [0x2, "tribute"],
+  [0x1, "destroyed"],
+];
 // Overlay units (Xyz materials) carry this bit on top of their monster's location.
 const OVERLAY = 0x80;
 const TYPE_MONSTER = 0x1;
@@ -291,7 +297,7 @@ export class DuelHost {
   // --- what happened ---
 
   moved(message) {
-    const { from, to, card: code } = message;
+    const { from, to, card: code, reason } = message;
     // Face-up at either end, or the player's own card: its picture may be shown.
     const seen = [from, to].some(
       (place) =>
@@ -301,6 +307,7 @@ export class DuelHost {
     return {
       k: "move",
       code: seen ? code : 0,
+      why: MOVE_REASONS.find(([bit]) => reason & bit)?.[1] || "",
       from: { ...cardPlace(from), pos: from.position },
       to: { ...cardPlace(to), pos: to.position },
     };
@@ -324,6 +331,7 @@ export class DuelHost {
         level: this.engine.data[message.code]?.level || 0,
         attack: this.engine.data[message.code]?.attack || 0,
         attribute: this.engine.data[message.code]?.attribute || 0,
+        arrows: this.engine.data[message.code]?.link_marker || 0,
         name: this.engine.name(message.code),
         at: cardPlace(message),
       };

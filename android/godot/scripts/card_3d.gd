@@ -13,6 +13,7 @@ const SMOKE_HEIGHT := 0.03
 const SHROUD_TIME := 0.6
 const THICKNESS := 0.012
 const WAKE_TIME := 0.5
+const LYING_HEIGHT := 0.3
 
 static var _quad: QuadMesh
 static var _glow_quad: QuadMesh
@@ -184,8 +185,21 @@ func _set_flash(value: float) -> void:
 	_front.set_shader_parameter("flash", value)
 
 
+## Whether it is seen on the table, not on its way there.
+func lies() -> bool:
+	return visible and position.y < LYING_HEIGHT
+
+
+## Turns into light that rises to `up` and is gone: a Tribute or a material.
+func ascend(up: Vector3, time: float) -> void:
+	glow(Color.TRANSPARENT)
+	create_tween().tween_method(_set_flash, 0.0, 1.0, time * 0.6)
+	var thin := Transform3D(transform.basis.scaled_local(Vector3.ONE * 0.12), up)
+	travel(thin, time).tween_callback(queue_free)
+
+
 ## Moves to a transform in an arc of the given height.
-func travel(to: Transform3D, time: float, arc := 0.0) -> Tween:
+func travel(to: Transform3D, time: float, arc := 0.0, ease := Tween.EASE_IN_OUT) -> Tween:
 	if _move:
 		_move.kill()
 	var from := transform
@@ -198,5 +212,5 @@ func travel(to: Transform3D, time: float, arc := 0.0) -> Tween:
 		var turn := Basis(turn_from.slerp(turn_to, t)).scaled_local(scale_from.lerp(scale_to, t))
 		transform = Transform3D(turn, origin)
 	_move = create_tween()
-	_move.tween_method(follow, 0.0, 1.0, time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_move.tween_method(follow, 0.0, 1.0, time).set_trans(Tween.TRANS_CUBIC).set_ease(ease)
 	return _move

@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bqcfo1wp61vv3"
-path.bptc="res://.godot/imported/lion_shade.webp-463fc8cd0d94a05f70b0711e31d0724c.bptc.ctex"
-path.astc="res://.godot/imported/lion_shade.webp-463fc8cd0d94a05f70b0711e31d0724c.astc.ctex"
+uid="uid://bktjuf7veox76"
+path.bptc="res://.godot/imported/paving_surface.webp-bac4e3442b0c9ac87ece177a176e5773.bptc.ctex"
+path.astc="res://.godot/imported/paving_surface.webp-bac4e3442b0c9ac87ece177a176e5773.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://art/court/lion_shade.webp"
-dest_files=["res://.godot/imported/lion_shade.webp-463fc8cd0d94a05f70b0711e31d0724c.bptc.ctex", "res://.godot/imported/lion_shade.webp-463fc8cd0d94a05f70b0711e31d0724c.astc.ctex"]
+source_file="res://art/court/paving_surface.webp"
+dest_files=["res://.godot/imported/paving_surface.webp-bac4e3442b0c9ac87ece177a176e5773.bptc.ctex", "res://.godot/imported/paving_surface.webp-bac4e3442b0c9ac87ece177a176e5773.astc.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

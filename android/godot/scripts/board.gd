@@ -37,7 +37,22 @@ const BATTLE_PHASE := 8
 const STAGE_HEIGHT := Vector3(0, 0.8, 0)
 const SUMMON_TURN := 0.16
 const ATTACK_TURN := 0.22
-const ACE_TIME := 1.25
+## A monster shows itself above its zone before it falls: how high, how much larger, and how far it turns to the camera.
+const PRESENT_HEIGHT := 3.2
+const PRESENT_SCALE := 2.0
+const PRESENT_TURN := 0.75
+const PRESENT_TIME := 0.26
+const PRESENT_REST := 0.24
+const FALL_TIME := 0.13
+const ACE_HEIGHT := 3.6
+## A Tribute or a material turns into light.
+const OFFERINGS: Array[String] = ["material", "tribute"]
+const ASCENT := 2.4
+const ASCENT_TIME := 0.5
+const OFFERING_LIGHT := Color(0.75, 0.88, 1.0)
+## How long the seal under it is seen before the gate opens.
+const GATE_DELAY := 0.22
+const ACE_TIME := 1.45
 ## How much longer the scene is when the monster bursts out of its card.
 const BURST_TIME := 0.5
 const ATTRIBUTE_COLORS := {
@@ -61,6 +76,9 @@ var _hands: Array[Array] = [[], []]
 var _piles := {}
 var _zones := {}
 var _materials := {}
+# The pictures of the cards just given up for a summon, and whether the next card to move is the one summoned.
+var _offered: Array[Texture2D] = []
+var _entering := false
 
 
 func _ready() -> void:
@@ -204,6 +222,7 @@ func hands() -> Array[Array]:
 ## Clears the table for another duel.
 func reset() -> void:
 	state = {}
+	_offered.clear()
 	for cards: Array in _hands + _piles.values() + _materials.values() + [_cards.values()]:
 		for card: Card3D in cards:
 			card.queue_free()
@@ -222,9 +241,11 @@ func play(step: Dictionary) -> void:
 	for i: int in step.events.size():
 		var event: Dictionary = step.events[i]
 		var method := "_on_" + (event.k as String).replace("-", "_")
+		var next: String = step.events[i + 1].k if i + 1 < step.events.size() else ""
+		_entering = next == "summon"
 		if has_method(method):
 			await call(method, event)
-		director.close(step.events[i + 1].k if i + 1 < step.events.size() else "")
+		director.close(next)
 	sync(step.state)
 
 
@@ -256,7 +277,8 @@ func _on_move(event: Dictionary) -> void:
 	var to: Dictionary = event.to
 	var goal := int(to.l)
 	var player := int(to.p)
-	var destroyed := Places.on_field(int(from.l)) and goal == Places.GRAVE
+	var why: String = event.get("why", "")
+	var destroyed := Places.on_field(int(from.l)) and why == "destroyed"
 	var card := _take(from, int(event.code))
 	if goal == Places.HAND:
 		_hands[player].append(card)
@@ -268,8 +290,11 @@ func _on_move(event: Dictionary) -> void:
 		return
 	if int(from.l) == Places.HAND:
 		layout_hand(int(from.p))
-	if goal == 0 or goal & Places.OVERLAY:
-		await _absorb(card, to)
+	if why in OFFERINGS or goal & Places.OVERLAY:
+		await _offer(card, to)
+		return
+	if goal == 0:
+		await _absorb(card)
 		return
 	if destroyed:
 		_shatter(card, to)
@@ -279,6 +304,10 @@ func _on_move(event: Dictionary) -> void:
 		if _cards.has(key):
 			_cards[key].queue_free()
 		_cards[key] = card
+		if _entering:
+			# Its summon shows how it comes to its place.
+			card.pos = int(to.pos)
+			return
 		card.travel(place, 0.3, 1.0)
 		card.shroud(Places.shows_set(player, goal, int(to.pos)))
 		sounds.play("card")
@@ -289,14 +318,24 @@ func _on_move(event: Dictionary) -> void:
 		await _pause(0.18)
 
 
-# A token leaving the game, or a card that becomes an Xyz Monster's material.
-func _absorb(card: Card3D, to: Dictionary) -> void:
-	if int(to.l) & Places.OVERLAY:
-		var spot := place_of(int(to.p), int(to.l) & ~Places.OVERLAY, int(to.s), Places.FACE_UP)
-		effects.sparks(card.global_position, GOLD, 14, 3.0)
-		card.travel(spot.scaled_local(Vector3.ONE * 0.6), 0.3, 1.2).tween_callback(card.queue_free)
+# A card given up for a summon: it rises as light, or slips under an Xyz Monster that is there already.
+func _offer(card: Card3D, to: Dictionary) -> void:
+	var under: Card3D = _cards.get(Places.key(int(to.p), Places.MONSTERS, int(to.s))) if int(to.l) & Places.OVERLAY else null
+	if card.code:
+		_offered.append(card.picture())
+	sounds.play("draw", 1.3, -6)
+	effects.sparks(card.global_position, OFFERING_LIGHT, 18, 3.0)
+	if under and under != card:
+		card.travel(under.transform.scaled_local(Vector3.ONE * 0.6), 0.3, 1.2).tween_callback(card.queue_free)
 	else:
-		card.queue_free()
+		effects.beam(card.global_position, 0.9, 3.4, OFFERING_LIGHT, 0.55)
+		card.ascend(card.global_position + Vector3.UP * ASCENT, ASCENT_TIME)
+	await _pause(0.16)
+
+
+# A token that leaves the game.
+func _absorb(card: Card3D) -> void:
+	card.ascend(card.global_position + Vector3.UP * ASCENT, ASCENT_TIME)
 	await _pause(0.2)
 
 
@@ -314,36 +353,54 @@ func _on_summon(event: Dictionary) -> void:
 	var card := _card_from(event.at)
 	if not card:
 		return
-	var type := int(event.type)
 	var color: Color = ATTRIBUTE_COLORS.get(int(event.attribute), GOLD)
-	card.show_code(int(event.code))
-	var seal := _seal_of(type)
+	var seal := _seal_of(int(event.type))
 	var ace: bool = seal[0] != PLAIN_SEAL or event.attack >= Director.GRAND_ATTACK
-	var spot := card.transform
 	var at := Places.spot(int(event.at.p), int(event.at.l), int(event.at.s))
-	effects.circle(at, 5.2 if ace else 3.0, seal[1] if seal[1] else color, seal[0], 2.6 if ace else 0.9)
+	card.show_code(int(event.code))
 	if ace:
-		director.frame(at + STAGE_HEIGHT, Director.Weight.GRAND, 0.7, -SUMMON_TURN)
 		await _enter_ace(event, card, at, color)
 	else:
-		sounds.play("summon", 1.0 if event.how == "normal" else 1.12, -4)
-		effects.beam(at, 1.4, 5.0, color, 0.6)
-	# The card hangs in the air, then slams down.
-	var raised := place_of(int(event.at.p), int(event.at.l), int(event.at.s), card.pos)
-	raised.origin += Vector3.UP * (3.2 if ace else 1.6)
-	card.transform = raised.scaled_local(Vector3.ONE * 1.15)
-	card.visible = true
-	card.flash(0.5)
+		await _present(event, card, at, color)
+	await _fall(event, card, at, color, ace)
+
+
+# The monster shows itself above its zone, large and turned to the player.
+func _present(event: Dictionary, card: Card3D, at: Vector3, color: Color) -> void:
+	sounds.play("summon", 1.0 if event.how == "normal" else 1.12, -4)
+	effects.circle(at, 3.4, color, PLAIN_SEAL, 1.0)
+	effects.beam(at, 1.4, 5.0, color, 0.6)
+	var lie := Places.lie(int(event.at.p), int(event.at.l), card.pos)
+	# Not all the way towards the camera: it stays above the table.
+	var facing := lie.slerp(camera.basis.orthonormalized(), PRESENT_TURN)
+	var toward := (camera.position - at).normalized()
+	card.travel(
+			Transform3D(facing.scaled_local(Vector3.ONE * PRESENT_SCALE), at + toward * PRESENT_HEIGHT), PRESENT_TIME, 0.6)
+	card.flash(0.4)
+	await _pause(PRESENT_TIME + PRESENT_REST)
+
+
+# It falls onto its zone, and the table answers.
+func _fall(event: Dictionary, card: Card3D, at: Vector3, color: Color, ace: bool) -> void:
+	var seal := _seal_of(int(event.type))
+	var light: Color = seal[1] if seal[1] else color
+	var spot := place_of(int(event.at.p), int(event.at.l), int(event.at.s), card.pos)
+	if ace:
+		# It comes from high above, out of the light of its scene.
+		var high := spot.scaled_local(Vector3.ONE * PRESENT_SCALE)
+		high.origin += Vector3.UP * ACE_HEIGHT
+		card.transform = high
+		card.visible = true
+		card.flash(0.5)
 	card.wake(bool(card.pos & Places.FACE_UP))
-	effects.trail(card, color, 0.2)
-	card.travel(spot, 0.2 if ace else 0.24)
-	await _pause(0.2)
-	sounds.play("slam", 0.85 if ace else 1.1, 0 if ace else -5)
-	effects.ring(at, 7.5 if ace else 4.0, color, 0.7)
+	effects.trail(card, color, FALL_TIME)
+	card.travel(spot, FALL_TIME, 0.0, Tween.EASE_IN)
+	await _pause(FALL_TIME)
+	sounds.play("slam", 0.85 if ace else 1.1, 0 if ace else -3)
+	effects.slam(spot, 8.0 if ace else 5.0, light, 0.8 if ace else 0.6)
 	effects.element(at, int(event.attribute), color, 60 if ace else 24)
-	effects.flash(at + Vector3.UP * 0.06, "smoke_09", 7.0 if ace else 4.2, Color(color, 0.42), 0.8, true)
-	effects.flash(at + Vector3.UP * 0.3, "star_09", 3.6 if ace else 2.2, Color(color, 0.55), 0.3)
-	bursts.summon(type, int(event.level), at, seal[1] if seal[1] else color)
+	effects.flash(at + Vector3.UP * 0.06, "smoke_09", 7.0 if ace else 4.2, Color(color, 0.4), 0.8, true)
+	bursts.summon(int(event.type), int(event.level), at, light)
 	if ace:
 		effects.sparks(at, color, 90, 8.0)
 		# After its own scene a phantom would only hide the summon's light.
@@ -353,7 +410,7 @@ func _on_summon(event: Dictionary) -> void:
 		director.frame(at + STAGE_HEIGHT, Director.Weight.GRAND, 1.0, SUMMON_TURN)
 		await director.strike(at, Director.Weight.GRAND, 1.0)
 	else:
-		camera.shake(0.04)
+		camera.shake(0.06)
 	await _pause(0.75 if ace else 0.25)
 
 
@@ -370,20 +427,32 @@ func _breaks_out(code: int) -> bool:
 	return Director.shows_cut_ins() and CardArt.can_break_out(code)
 
 
-# A column of light swallows the zone while the artwork sweeps over the display.
+# The gate of its kind opens, then the monster's artwork sweeps over the display.
 func _enter_ace(event: Dictionary, card: Card3D, at: Vector3, color: Color) -> void:
-	sounds.play("ace")
+	var kind := SummonGate.kind_of(int(event.type))
+	var seal := _seal_of(int(event.type))
+	var offered := _offered
+	_offered = []
 	card.visible = false
+	effects.circle(at, 5.2, seal[1] if seal[1] else color, seal[0], 1.6)
 	effects.beam(at, 2.4, 10.0, color, 1.0)
+	director.frame(at + STAGE_HEIGHT, Director.Weight.GRAND, 0.7, -SUMMON_TURN)
+	if kind:
+		bursts.herald(kind)
+	if kind and Director.is_cinematic():
+		await _pause(GATE_DELAY)
+		await hud.gate(kind, event, camera.unproject_position(at), offered)
+	sounds.play("ace")
 	effects.lightning(at, 5.0, color, 7)
-	if Director.shows_cut_ins():
-		var time := ACE_TIME + (BURST_TIME if _breaks_out(int(event.code)) else 0.0)
-		if _breaks_out(int(event.code)):
-			effects.after(Hud.BURST_DELAY, sounds.play.bind("burst"))
-		hud.cut_in(int(event.code), event.name, color, time, int(event.at.p) == 1)
-		await _pause(time)
-	else:
+	if not Director.shows_cut_ins():
 		await _pause(0.4)
+		return
+	var breaks_out := _breaks_out(int(event.code))
+	var time := ACE_TIME + (BURST_TIME if breaks_out else 0.0)
+	if breaks_out:
+		effects.after(MonsterReveal.BURST_DELAY, sounds.play.bind("burst"))
+	hud.reveal(event, color, time)
+	await _pause(time)
 
 
 func _on_position(event: Dictionary) -> void:
@@ -443,6 +512,7 @@ func _on_target(event: Dictionary) -> void:
 
 
 func _on_turn(event: Dictionary) -> void:
+	_offered.clear()
 	sounds.play("turn")
 	arena.show_turn(int(event.p))
 	hud.turn_banner(int(event.p) == 0)
