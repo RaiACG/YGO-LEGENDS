@@ -57,7 +57,7 @@ ROWS = [
         "riptide",
         "Riptide",
         60,
-        "Once per Duel, if a WATER monster you control is destroyed by battle: Return the monster that destroyed it to the hand.",
+        "Once per turn, if a WATER monster you control is destroyed by battle: Return the monster that destroyed it to the hand.",
         "Penguin Soldier",
         "WATER",
         "defense",
@@ -121,14 +121,14 @@ FUSED = [
     (
         "inferno_crown",
         "Inferno Crown",
-        "FIRE monsters you control gain 400 ATK/DEF. Each time a FIRE monster you control is destroyed and sent to your GY: Inflict 1000 damage to your opponent. Once per turn, if a FIRE monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to half that monster's original ATK.",
+        "FIRE monsters you control gain 500 ATK/DEF. Each time a FIRE monster you control is destroyed and sent to your GY: Inflict 1000 damage to your opponent. Once per turn, if a FIRE monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to half that monster's original ATK.",
         "Infernal Flame Emperor",
         ("ember", "funeral_pyre"),
     ),
     (
         "maelstrom",
         "Maelstrom",
-        "WATER monsters you control gain 400 ATK/DEF. Each time a WATER monster you control is destroyed by battle, return the monster that destroyed it to the hand. WATER monsters you control gain this effect.\n● Once per turn, during your Main Phase, if you control 3 or more face-up WATER monsters: You can target 1 card your opponent controls; return it to the hand.",
+        "WATER monsters you control gain 500 ATK/DEF. Each time a WATER monster you control is destroyed by battle, return the monster that destroyed it to the hand. WATER monsters you control gain this effect.\n● Once per turn, during your Main Phase, if you control 3 or more face-up WATER monsters: You can target 1 card your opponent controls; return it to the hand.",
         "Tornado Wall",
         ("tide", "riptide"),
     ),
@@ -136,21 +136,21 @@ FUSED = [
     (
         "cyclone_crown",
         "Cyclone Crown",
-        "WIND monsters you control gain 400 ATK/DEF. Each time you Normal or Flip Summon a WIND monster: You can target 1 card your opponent controls; return it to the hand. When an opponent's monster declares an attack on a WIND monster you control, while it is the only monster you control: You can make that attack a direct attack.",
+        "WIND monsters you control gain 500 ATK/DEF. Each time you Normal or Flip Summon a WIND monster: You can target 1 card your opponent controls; return it to the hand. When an opponent's monster declares an attack on a WIND monster you control, while it is the only monster you control: You can make that attack a direct attack.",
         "Raiza the Storm Monarch",
         ("gale", "tailwind"),
     ),
     (
         "gaias_bulwark",
         "Gaia's Bulwark",
-        "EARTH monsters you control gain 400 ATK/DEF. Any battle damage your opponent takes from battles involving a Defense Position EARTH monster you control is doubled. Attack Position monsters your opponent controls must attack, if able. Once per turn, at the start of your opponent's Battle Phase: You can change 1 Defense Position monster your opponent controls to face-up Attack Position.",
+        "EARTH monsters you control gain 500 ATK/DEF. Any battle damage your opponent takes from battles involving a Defense Position EARTH monster you control is doubled. Attack Position monsters your opponent controls must attack, if able. Once per turn, at the start of your opponent's Battle Phase: You can change 1 Defense Position monster your opponent controls to face-up Attack Position.",
         "Granmarg the Rock Monarch",
         ("earth", "bedrock", "cursed_barbarians_rage"),
     ),
     (
         "wildfire",
         "Wildfire",
-        "Pyro monsters you control gain 600 ATK. FIRE monsters you control gain 200 ATK/DEF. Each time a Pyro monster you control destroys an opponent's monster by battle: Inflict 1000 damage to your opponent.",
+        "Pyro monsters you control gain 600 ATK. FIRE monsters you control gain 300 ATK/DEF. Each time a Pyro monster you control destroys an opponent's monster by battle: Inflict 1000 damage to your opponent.",
         "Spirit of Flames",
         ("storm_core", "ember"),
     ),
@@ -314,15 +314,15 @@ def fire_destroyed(damage):
     )
 
 
-def water_return(once_per_duel) -> str:
-    """Riptide (once per Duel; mandatory) and Maelstrom (each time): the opponent's monster that destroyed your WATER
+def water_return(once_per_turn) -> str:
+    """Riptide (once per turn; mandatory) and Maelstrom (each time): the opponent's monster that destroyed your WATER
     monster by battle goes back to the hand (a Fusion Monster to the Extra Deck)."""
-    return f"""do local used=false
+    return f"""do local used=-1
 local function killer(eg) for c in eg:Iter() do if c:IsPreviousControler(0) and c:IsPreviousLocation(LOCATION_MZONE) and (c:GetPreviousAttributeOnField()&ATTRIBUTE_WATER)~=0 then
  local rc=c:GetReasonCard() if rc and rc:IsLocation(LOCATION_MZONE) and rc:IsControler(1) and rc:IsAbleToHand() then return rc end end end end
 local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_BATTLE_DESTROYED)
-e:SetCondition(function(e,tp,eg) return {"not used and " if once_per_duel else ""}killer(eg)~=nil end)
-e:SetOperation(function(e,tp,eg) local rc=killer(eg) if not rc then return end {"used=true " if once_per_duel else ""}--[[relic-hint]] Duel.SendtoHand(rc,nil,REASON_EFFECT) end)
+e:SetCondition(function(e,tp,eg) return {"used~=Duel.GetTurnCount() and " if once_per_turn else ""}killer(eg)~=nil end)
+e:SetOperation(function(e,tp,eg) local rc=killer(eg) if not rc then return end {"used=Duel.GetTurnCount() " if once_per_turn else ""}--[[relic-hint]] Duel.SendtoHand(rc,nil,REASON_EFFECT) end)
 Duel.RegisterEffect(e,0) end"""
 
 
@@ -496,7 +496,7 @@ def fused(key: str):
             + " end"
         )
         return "\n".join(
-            (both(400, "c:IsAttribute(ATTRIBUTE_FIRE)"), fire_destroyed(1000), half)
+            (both(500, "c:IsAttribute(ATTRIBUTE_FIRE)"), fire_destroyed(1000), half)
         )
     if key == "maelstrom":
         # The Main Phase return is an Ignition Effect on each face-up WATER monster you control (shared once per turn), like
@@ -518,7 +518,7 @@ def fused(key: str):
  s:SetOperation(function(e) local tc=Duel.GetFirstTarget() if tc and tc:IsRelateToEffect(e) then --[[relic-hint]] Duel.SendtoHand(tc,nil,REASON_EFFECT) end end)
  c:RegisterEffect(s){finish} end"""
         return "\n".join(
-            (both(400, "c:IsAttribute(ATTRIBUTE_WATER)"), water_return(False), bounce)
+            (both(500, "c:IsAttribute(ATTRIBUTE_WATER)"), water_return(False), bounce)
         )
     if key == "cyclone_crown":
         direct = """do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_ATTACK_ANNOUNCE)
@@ -527,7 +527,7 @@ e:SetCondition(function() local a,t=Duel.GetAttacker(),Duel.GetAttackTarget()
 e:SetOperation(function() --[[relic-ask]] if not Duel.SelectYesNo(0,94) then return end --[[relic-hint]] Duel.ChangeAttackTarget(nil) end) Duel.RegisterEffect(e,0) end"""
         return "\n".join(
             (
-                both(400, "c:IsAttribute(ATTRIBUTE_WIND)"),
+                both(500, "c:IsAttribute(ATTRIBUTE_WIND)"),
                 wind_bounce(True, False),
                 direct,
             )
@@ -547,7 +547,7 @@ e:SetTarget(function(e,c) return c:IsAttackPos() end) Duel.RegisterEffect(e,0) e
             "Duel.GetTurnPlayer()==1 and Duel.IsExistingMatchingCard(Card.IsDefensePos,0,0,LOCATION_MZONE,1,nil)",
         )
         return "\n".join(
-            (both(400, "c:IsAttribute(ATTRIBUTE_EARTH)"), earth_double(), force, turn)
+            (both(500, "c:IsAttribute(ATTRIBUTE_EARTH)"), earth_double(), force, turn)
         )
     if key == "wildfire":
         pyro = "function(c) return c:IsControler(0) and c:IsRace(RACE_PYRO) and c:IsStatus(STATUS_OPPO_BATTLE) end"
@@ -559,7 +559,7 @@ e:SetTarget(function(e,c) return c:IsAttackPos() end) Duel.RegisterEffect(e,0) e
         return "\n".join(
             (
                 stat("EFFECT_UPDATE_ATTACK", 600, "c:IsRace(RACE_PYRO)"),
-                both(200, "c:IsAttribute(ATTRIBUTE_FIRE)"),
+                both(300, "c:IsAttribute(ATTRIBUTE_FIRE)"),
                 burn,
             )
         )

@@ -355,7 +355,19 @@ CHARACTERS.append(
 
 # Retain definitions for existing saves; exclude these from new offers and the collection.
 # Fusion Weapon (fusion_insignia) removed from the game by the user, 2026-12-13 (and from Fusion Gate's recipe).
-RETIRED_ARTIFACTS = frozenset({"feather", "fusion_insignia"})
+RETIRED_ARTIFACTS = frozenset(
+    {
+        "feather",
+        "fusion_insignia",
+        # Nobody missed these (user, 2026-12-25: "make sure they're fun, usable and not dumb").
+        "disturbed_sleep",
+        "impossible_shuffle",
+        "parasite_infestation",
+        "rulebook",
+        "third_gate",
+        "waning_star",
+    }
+)
 # Relics (called artifacts in the code): ARTIFACTS maps relic id -> (name, price, description); ART_INFO maps it to the
 # effect data (art, effect, amount, tag, filter). Relic ids are kept in saves.
 ARTIFACTS = {}

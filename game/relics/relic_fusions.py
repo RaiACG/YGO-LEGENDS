@@ -16,14 +16,14 @@ FUSED = [
     (
         "chaos_orb",
         "Chaos Orb",
-        "LIGHT and DARK monsters you control gain 400 ATK/DEF.",
+        "LIGHT and DARK monsters you control gain 500 ATK/DEF.",
         "Black Luster Soldier - Envoy of the Beginning",
         ("light", "dark"),
     ),
     (
         "four_elements",
         "Four Elements",
-        "Monsters you control gain 200 ATK/DEF for each different Attribute among monsters you control.",
+        "Monsters you control gain 300 ATK/DEF for each different Attribute among monsters you control.",
         "Doriado",
         ("ember", "tide", "gale", "earth"),
     ),
@@ -108,7 +108,7 @@ FUSED = [
     (
         "union_buster",
         "Union Buster",
-        "Monsters you control gain 400 ATK for each monster equipped to them. When you Normal Summon a monster whose name is listed on a Union monster in your hand or Deck: Equip 1 of those Union monsters to that monster.",
+        "Monsters you control gain 500 ATK for each monster equipped to them. When you Normal Summon a monster whose name is listed on a Union monster in your hand or Deck: Equip 1 of those Union monsters to that monster.",
         "XYZ-Dragon Cannon",
         ("union_dock", "union_hangar", "unionize"),
     ),
@@ -126,7 +126,7 @@ FUSED = [
     (
         "unstable_dna",
         "Unstable DNA",
-        "At the start of each Duel: Select 1 Type and 1 Attribute. All of both players' monsters everywhere become the selected Type and Attribute. Monsters you control gain 100 ATK for every face-up monster on the field with the selected Type and Attribute.",
+        "At the start of each Duel: Select 1 Type and 1 Attribute. All of both players' monsters everywhere become the selected Type and Attribute. Monsters you control gain 200 ATK for every face-up monster on the field with the selected Type and Attribute.",
         "Swamp Mirrorer",
         ("dna_rewrite", "kindred_bond")
         + tuple(
@@ -156,42 +156,42 @@ FUSED = [
     (
         "gaia_plate",
         "Gaia Plate",
-        "Monsters you control gain 1500 DEF. Once per turn, a Defense Position monster you control cannot be destroyed by battle.",
+        "Monsters you control gain 2200 DEF. Once per turn, a Defense Position monster you control cannot be destroyed by battle.",
         "Big Shield Gardna",
         ("cursed_brittle_armor", "buckler"),
     ),
     (
         "masterwork_blade",
         "Masterwork Blade",
-        "Monsters you control gain 800 ATK.",
+        "Monsters you control gain 1000 ATK.",
         "Legendary Sword",
         ("cursed_cracked_sword", "blade", "sword"),
     ),
     (
         "endless_archive",
         "Divine Archive",
-        "Draw 1 additional card for your normal draw during your Draw Phase. Your hand size limit is 8.",
+        "Draw 1 additional card for your normal draw during your Draw Phase. Your hand size limit is 9.",
         "Graceful Charity",
         ("cursed_starving_library", "deep_pockets", "inkwell"),
     ),
     (
         "giant_killers_cradle",
         "Giant-Killer's Cradle",
-        "Level 3 or lower monsters you control gain 1000 ATK and cannot be destroyed by battle with Level 5 or higher monsters.",
+        "Level 3 or lower monsters you control gain 1400 ATK and cannot be destroyed by battle with Level 5 or higher monsters.",
         "Little-Winguard",
         ("cursed_ashen_nursery", "small", "protect_the_weak"),
     ),
     (
         "titans_covenant",
         "Titan's Covenant",
-        "Level 5 or higher monsters you control gain 1200 ATK. Level 7 or higher monsters you Tribute Summon require 1 less Tribute.",
+        "Level 5 or higher monsters you control gain 1500 ATK. Level 7 or higher monsters you Tribute Summon require 1 less Tribute.",
         "Mobius the Frost Monarch",
         ("cursed_giants_oath", "tribute", "tribute_free"),
     ),
     (
         "commoners_crown",
         "Commoner's Crown",
-        "Normal Monsters you control gain 1000 ATK/DEF and cannot be destroyed by your opponent's card effects.",
+        "Normal Monsters you control gain 1500 ATK/DEF and cannot be destroyed by your opponent's card effects.",
         "La Jinn the Mystical Genie of the Lamp",
         ("cursed_commoners_chain", "normal", "epitaph", "normal_barrier"),
     ),
@@ -206,14 +206,14 @@ FUSED = [
     (
         "grand_ritual_altar",
         "Grand Ritual Altar",
-        "Monsters you control gain 200 ATK for each time you Ritual Summon a monster during this run, across all Duels. Each time you Ritual Summon, draw 1 card.",
+        "Monsters you control gain 300 ATK for each time you Ritual Summon a monster during this run, across all Duels. Each time you Ritual Summon, draw 1 card.",
         "Shinato's Ark",
         ("cursed_ritual_scar", "ritual_incense", "ritual_vestment"),
     ),
     (
         "tyrants_throne",
         "Tyrant's Throne",
-        "While you control exactly 1 monster, it gains 1200 ATK, can make a second attack during each Battle Phase, and is unaffected by your opponent's Spell Cards.",
+        "While you control exactly 1 monster, it gains 1600 ATK, can make a second attack during each Battle Phase, and is unaffected by your opponent's Spell Cards.",
         "Dark Master - Zorc",
         ("cursed_solitary_tyrant", "solo", "sword"),
     ),
@@ -257,7 +257,7 @@ FUSED = [
     (
         "level_up_chain",
         "Level Up Chain",
-        'Once per Duel, during either player\'s Standby Phase, if you have a Level 1–4 "LV" monster in your Deck: Add 1 of them to your hand at random. Once per Duel, during either player\'s Standby Phase, if you have "Level Up!" in your Deck: Add it to your hand. Your "LV" monsters gain 500 ATK and are unaffected by your opponent\'s monster effects.',
+        'Once per Duel, during either player\'s Standby Phase, if you have a Level 1–4 "LV" monster in your Deck: Add 1 of them to your hand at random. Once per Duel, during either player\'s Standby Phase, if you have "Level Up!" in your Deck: Add it to your hand. Your "LV" monsters gain 700 ATK and are unaffected by your opponent\'s monster effects.',
         "Horus the Black Flame Dragon LV8",
         ("level_one", "level_up_relic", "swordsman_oath"),
     ),
@@ -292,7 +292,7 @@ FUSED = [
     (
         "guardians_armory",
         "Guardian’s Armory",
-        'Once per Duel, during either player\'s Standby Phase: Add 1 random "Guardian" monster and its corresponding Equip Spell to your hand. Equipped monsters you control gain 500 ATK. A "Guardian" monster you control cannot be targeted or destroyed by your opponent\'s card effects while its corresponding Equip Spell is face-up on the field.',
+        'Once per Duel, during either player\'s Standby Phase: Add 1 random "Guardian" monster and its corresponding Equip Spell to your hand. Equipped monsters you control gain 700 ATK. A "Guardian" monster you control cannot be targeted or destroyed by your opponent\'s card effects while its corresponding Equip Spell is face-up on the field.',
         "Gravity Axe - Grarl",
         ("guardian_arsenal", "armory_aid", "armory_crest"),
     ),
@@ -308,7 +308,7 @@ FUSED = [
     (
         "immortal_dark_magic",
         "Immortal Dark Magic",
-        'Spellcaster and "Dark Magician" monsters you control gain 600 ATK. When you Normal Summon a Spellcaster monster: You can Special Summon 1 "Dark Magician" monster from your Deck, and add 1 card that mentions "Dark Magician" from your Deck to your hand. When a "Dark Magician" monster you control is destroyed and sent to the GY: Special Summon 1 monster that mentions "Dark Magician" from your Deck or Extra Deck, ignoring its Summoning conditions.',
+        'Spellcaster and "Dark Magician" monsters you control gain 900 ATK. When you Normal Summon a Spellcaster monster: You can Special Summon 1 "Dark Magician" monster from your Deck, and add 1 card that mentions "Dark Magician" from your Deck to your hand. When a "Dark Magician" monster you control is destroyed and sent to the GY: Special Summon 1 monster that mentions "Dark Magician" from your Deck or Extra Deck, ignoring its Summoning conditions.',
         "Dark Magic Attack",
         ("mage", "magicians_bond", "master_and_apprentice", "black_chaos_rite"),
     ),
@@ -422,7 +422,7 @@ FUSED = [
     (
         "rallying_banner",
         "Rallying Banner",
-        "Level 4 monsters you control gain 500 ATK/DEF. While your LP are lower than your opponent's, monsters you control gain 700 ATK.",
+        "Level 4 monsters you control gain 700 ATK/DEF. While your LP are lower than your opponent's, monsters you control gain 900 ATK.",
         "Banner of Courage",
         ("village_banner", "desperate", "twin_banner"),
     ),
@@ -444,7 +444,7 @@ FUSED = [
     (
         "ocean_dominion",
         "Ocean Dominion",
-        'Once per Duel, during either player\'s Standby Phase, if you have "Umi" or "A Legendary Ocean" in your Deck: Place 1 of them face-up in your Field Zone. Field Spells you control cannot be destroyed by card effects. Aqua, Fish, and Sea Serpent monsters you control gain 600 ATK.',
+        'Once per Duel, during either player\'s Standby Phase, if you have "Umi" or "A Legendary Ocean" in your Deck: Place 1 of them face-up in your Field Zone. Field Spells you control cannot be destroyed by card effects. Aqua, Fish, and Sea Serpent monsters you control gain 800 ATK.',
         "The Legendary Fisherman",
         ("shell", "ocean_relic"),
     ),
@@ -458,7 +458,7 @@ FUSED = [
     (
         "vampires_feast",
         "Vampire's Feast",
-        "Each time a monster you control destroys an opponent's monster by battle, gain LP equal to half the destroyed monster's original ATK. Each time you gain LP by an effect other than \"Vampire's Feast\", gain 200 additional LP.",
+        "Each time a monster you control destroys an opponent's monster by battle, gain LP equal to half the destroyed monster's original ATK. Each time you gain LP by an effect other than \"Vampire's Feast\", gain 500 additional LP.",
         "Vampire Genesis",
         ("healing_echo", "cursed_vampiric_contact", "scarab"),
     ),
@@ -595,10 +595,15 @@ def have(artifacts, key: str):
     )
 
 
+# Fused relics that keep the signature abilities of their pieces (relic_signatures.plain); install() fills it.
+KEEPS_ABILITIES = set()
+
+
 def install(artifact, new: bool = False) -> None:
     """Registers the fused relics with content.py's relic builder `artifact`: price = what the needed pieces cost together,
     tag = the first piece's tag that is not 'economy'. content.py calls it twice: new=False for the older sets once every
     piece exists, new=True for NEW_KEYS after the later relics."""
+    import relic_signatures
     from content import ART_INFO, ARTIFACTS
 
     for key, name, text, art, pieces in FUSED:
@@ -617,6 +622,10 @@ def install(artifact, new: bool = False) -> None:
         price = [ARTIFACTS[piece][1] for piece in need] + sorted(
             ARTIFACTS[piece][1] for piece in pieces if piece not in need
         )[: NEEDED.get(key, len(pieces)) - len(need)]
+        if relic_signatures.plain(text):
+            KEEPS_ABILITIES.add(key)
+            names = {piece: ARTIFACTS[piece][0] for piece in pieces}
+            text += relic_signatures.fused_text(pieces, names)
         artifact(key, name, sum(price), text, art, effect, amount, tag)
 
 
@@ -772,12 +781,12 @@ def effect(kind: str):
     )
     if key == "chaos_orb":
         return both(
-            400, "c:IsAttribute(ATTRIBUTE_LIGHT|ATTRIBUTE_DARK)"
+            500, "c:IsAttribute(ATTRIBUTE_LIGHT|ATTRIBUTE_DARK)"
         )  # Discord Dec 19 #2: ATK/DEF
     if key == "four_elements":
         return both("""function(e,c) local seen,n=0,0
  for m in Duel.GetMatchingGroup(Card.IsFaceup,0,LOCATION_MZONE,0,nil):Iter() do seen=seen|m:GetAttribute() end
- while seen>0 do n=n+(seen&1) seen=seen>>1 end return 200*n end""")
+ while seen>0 do n=n+(seen&1) seen=seen>>1 end return 300*n end""")
     if key == "harpie_nest":
         return (
             stat("EFFECT_UPDATE_ATTACK", 800, "c:IsSetCard(0x64)")
@@ -798,7 +807,7 @@ e:SetValue(function(e,c) return harpie(c) end) Duel.RegisterEffect(e,0) end"""
         return (
             stat(
                 "EFFECT_UPDATE_ATTACK",
-                "function(e,c) return 400*c:GetEquipGroup():FilterCount(function(x) return x:GetOriginalType()&TYPE_MONSTER~=0 end,nil) end",
+                "function(e,c) return 500*c:GetEquipGroup():FilterCount(function(x) return x:GetOriginalType()&TYPE_MONSTER~=0 end,nil) end",
             )
             + f"""
 do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_SUMMON_SUCCESS)
@@ -924,7 +933,7 @@ Duel.RegisterEffect(dice,0) end"""
  Duel.RegisterEffect(e,0)
  local atk=Effect.GlobalEffect() atk:SetType(EFFECT_TYPE_FIELD) atk:SetCode(EFFECT_UPDATE_ATTACK) atk:SetTargetRange(LOCATION_MZONE,0)
  atk:SetTarget(function(e,c) return c:IsFaceup() end)
- atk:SetValue(function(e,c) return 100*Duel.GetMatchingGroupCount(chosen,0,LOCATION_MZONE,LOCATION_MZONE,nil) end) Duel.RegisterEffect(atk,0) end"""
+ atk:SetValue(function(e,c) return 200*Duel.GetMatchingGroupCount(chosen,0,LOCATION_MZONE,LOCATION_MZONE,nil) end) Duel.RegisterEffect(atk,0) end"""
     if key == "genetic_override":
         # Yours gain every Type and Attribute wherever they are; the opponent's become the pick, asked like Unstable DNA's at the
         # first Draw Phase. The ATK counts every monster in both Monster Zones, face-down ones too (the user's text).
@@ -984,23 +993,23 @@ e:SetTargetRange(LOCATION_HAND|LOCATION_DECK|LOCATION_EXTRA|LOCATION_GRAVE|LOCAT
         return fused
     if key == "gaia_plate":
         return (
-            stat("EFFECT_UPDATE_DEFENSE", 1500)
+            stat("EFFECT_UPDATE_DEFENSE", 2200)
             + """
 do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_INDESTRUCTABLE_COUNT) e:SetTargetRange(LOCATION_MZONE,0)
 e:SetTarget(function(e,c) return c:IsDefensePos() end) e:SetCountLimit(1) e:SetValue(function(e,re,r) return (r&REASON_BATTLE)~=0 end) Duel.RegisterEffect(e,0) end"""
         )
     if key == "masterwork_blade":
-        return stat("EFFECT_UPDATE_ATTACK", 800)
+        return stat("EFFECT_UPDATE_ATTACK", 1000)
     # Hand limits are rewritten by passives.py from approved_relic_effects.relic_hand_limit (8 and 4 are the markers).
     if key == "endless_archive":
         return (
             player_rule("EFFECT_DRAW_COUNT", 2)
             + "\n"
-            + player_rule("EFFECT_HAND_LIMIT", 8)
+            + player_rule("EFFECT_HAND_LIMIT", 9)
         )
     if key == "giant_killers_cradle":
         return (
-            stat("EFFECT_UPDATE_ATTACK", 1000, "c:IsLevelBelow(3)")
+            stat("EFFECT_UPDATE_ATTACK", 1400, "c:IsLevelBelow(3)")
             + "\n"
             + stat(
                 "EFFECT_INDESTRUCTABLE_BATTLE",
@@ -1069,13 +1078,13 @@ if #g>0 then Duel.SpecialSummon(g,0,0,0,true,false,POS_FACEUP) end""",
         from artifact_effects import effect as base
 
         return (
-            stat("EFFECT_UPDATE_ATTACK", 1200, "c:IsLevelAbove(5)")
+            stat("EFFECT_UPDATE_ATTACK", 1500, "c:IsLevelAbove(5)")
             + "\n"
             + base("tribute_free", 0, "")
         )
     if key == "commoners_crown":
         return (
-            both(1000, "c:IsType(TYPE_NORMAL)")
+            both(1500, "c:IsType(TYPE_NORMAL)")
             + "\n"
             + stat(
                 "EFFECT_INDESTRUCTABLE_EFFECT",
@@ -1116,7 +1125,7 @@ h:SetOperation(function(e,tp,eg,ep,ev) Duel.SetLP(0,Duel.GetLP(0)-math.floor(ev*
         # Shares Ritual Scar's run-long count (RITUAL_SCAR_COUNT from passives.py, carried over by its 1900000051 hints).
         return (
             "do local n=RITUAL_SCAR_COUNT "
-            + stat("EFFECT_UPDATE_ATTACK", "function() return 200*n end")
+            + stat("EFFECT_UPDATE_ATTACK", "function() return 300*n end")
             + " "
             + event(
                 "EVENT_SPSUMMON_SUCCESS",
@@ -1127,7 +1136,7 @@ h:SetOperation(function(e,tp,eg,ep,ev) Duel.SetLP(0,Duel.GetLP(0)-math.floor(ev*
     if key == "tyrants_throne":
         alone = "Duel.GetFieldGroupCount(0,LOCATION_MZONE,0)==1"
         return (
-            stat("EFFECT_UPDATE_ATTACK", 1200, alone)
+            stat("EFFECT_UPDATE_ATTACK", 1600, alone)
             + "\n"
             + stat("EFFECT_EXTRA_ATTACK", 1, alone)
             + "\n"
@@ -1244,7 +1253,7 @@ Duel.RegisterEffect(e,0) end"""
             [
                 base("starting_low_level", 0),
                 opening,
-                stat("EFFECT_UPDATE_ATTACK", 500, lv_filter),
+                stat("EFFECT_UPDATE_ATTACK", 700, lv_filter),
                 # The opponent's monster effects only (user, 2026-11-22). Immune to every monster effect, Silent Magician LV4 never
                 # took a Spell Counter from its own effect (Discord, Nameless).
                 # The effect's controller against the protected monster's, so it holds in any seat and for tokens whose effects the
@@ -1388,7 +1397,7 @@ do local function gate(c) return c:IsCode("""
 
         return my_pride_and_soul()
     if key == "guardians_armory":
-        return stat("EFFECT_UPDATE_ATTACK", 500, "#c:GetEquipGroup()>0") + """
+        return stat("EFFECT_UPDATE_ATTACK", 700, "#c:GetEquipGroup()>0") + """
 do local pairs={{73544866,68427465},{10755153,95638658},{74367458,69243953},
                 {47150851,32022366},{9633505,95515060},{46037213,21900719}}
  local function protected(e,c)
@@ -1591,9 +1600,9 @@ a:SetOperation(function(e) pending=false if used==Duel.GetTurnCount() or Duel.Ge
         )
     if key == "rallying_banner":
         return (
-            both(500, "c:IsLevel(4)")
+            both(700, "c:IsLevel(4)")
             + "\n"
-            + stat("EFFECT_UPDATE_ATTACK", 700, "Duel.GetLP(0)<Duel.GetLP(1)")
+            + stat("EFFECT_UPDATE_ATTACK", 900, "Duel.GetLP(0)<Duel.GetLP(1)")
         )
     if key == "duelist_kingdom_rules":
         field = "Duel.IsExistingMatchingCard(Card.IsFaceup,0,LOCATION_FZONE,0,1,nil)"
@@ -1633,7 +1642,7 @@ e:SetTarget(function(e,c) return c:IsFaceup() and c:IsType(TYPE_FIELD) end) e:Se
 """
             + stat(
                 "EFFECT_UPDATE_ATTACK",
-                600,
+                800,
                 "c:IsRace(RACE_AQUA|RACE_FISH|RACE_SEASERPENT)",
             )
         )
@@ -1663,7 +1672,7 @@ e:SetTarget(function(e,c) return c:IsFaceup() and c:IsType(TYPE_FIELD) end) e:Se
             )
         )
     if key == "vampires_feast":
-        # Healing Echo's label (937201) on both parts: the +200 skips this relic's own healing and never feeds itself.
+        # Healing Echo's label (937201) on both parts: the +500 skips this relic's own healing and never feeds itself.
         label = lambda s, code: s.replace(
             f"e:SetCode({code})", f"e:SetCode({code}) e:SetLabel(937201)"
         )
@@ -1678,7 +1687,7 @@ e:SetTarget(function(e,c) return c:IsFaceup() and c:IsType(TYPE_FIELD) end) e:Se
         echo = label(
             event(
                 "EVENT_RECOVER",
-                "Duel.Recover(0,200,REASON_EFFECT)",
+                "Duel.Recover(0,500,REASON_EFFECT)",
                 "ep==0 and ev>0 and re~=nil and re:GetLabel()~=937201",
             ),
             "EVENT_RECOVER",

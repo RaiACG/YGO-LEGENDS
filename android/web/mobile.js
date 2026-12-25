@@ -15522,7 +15522,7 @@ function coinBonusMarkup(earned = {}) {
   const row = (label, value, note) =>
     `<div class="coin-bonus-row ${value ? "earned" : ""}" role="listitem"><span>${esc(label)}<small>${note}</small></span><b>${value > 0 ? "+" : ""}${value}<img src="assets/ui/coins.png" alt="coins"></b></div>`;
 
-  return `<div class="coin-bonus-summary"><b>${pvp ? "No campaign coins in PvP" : `${count} / ${rules.length} bonuses earned · ${total >= 0 ? "+" : ""}${total} coins`}</b><p>${pvp ? "These bonuses apply to campaign duels." : "Bonuses are paid if you win. Victory adds 30 coins; tiers stack, up to 400 total before relic modifiers. Early wins earn up to 205 extra coins. Turn penalties increase after turns 10, 20, 30 and onward. See the shop coin scorecard for amounts."}</p></div><div class="coin-bonus-list" role="list" tabindex="0">${rules
+  return `<div class="coin-bonus-summary"><b>${pvp ? "No campaign coins in PvP" : `${count} / ${rules.length} bonuses earned · ${total >= 0 ? "+" : ""}${total} coins`}</b><p>${pvp ? "These bonuses apply to campaign duels." : "Bonuses are paid if you win. Victory adds 60 coins; tiers stack, up to 400 total before relic modifiers. Early wins earn up to 205 extra coins. Turn penalties increase after turns 10, 20, 30 and onward. See the shop coin scorecard for amounts."}</p></div><div class="coin-bonus-list" role="list" tabindex="0">${rules
     .map((x) => {
       const got = !pvp && Object.hasOwn(earned, x.label);
       return row(

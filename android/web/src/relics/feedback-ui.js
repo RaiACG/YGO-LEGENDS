@@ -482,20 +482,20 @@ export function deckStats(card, run, index, info) {
       atk += amount;
     else if (effect === "variant_chitin_carapace" && isR("Insect")) def += 800;
     else if (effect === "variant_village_banner" && level === 4) {
-      atk += 200;
-      def += 200;
-    } else if (
-      (effect === "approved_ritual_vestment" && typeBits & 128) ||
-      (effect === "approved_fusion_insignia" && typeBits & 64)
-    ) {
+      atk += 400;
+      def += 400;
+    } else if (effect === "approved_ritual_vestment" && typeBits & 128) {
+      atk += 700;
+      def += 700;
+    } else if (effect === "approved_fusion_insignia" && typeBits & 64) {
       atk += 300;
       def += 300;
     } else if (effect === "approved_blood_crown") atk += 500;
     else if (effect === "approved_brittle_armor") {
       atk -= 300;
-      def += 900;
+      def += 1200;
     } else if (effect === "approved_cracked_sword") {
-      atk += 300;
+      atk += 600;
       def -= 1000;
     } else if (effect === "approved_ashen_nursery")
       atk += level <= 3 ? 700 : level >= 5 ? -700 : 0;
@@ -504,37 +504,37 @@ export function deckStats(card, run, index, info) {
     else if (effect === "approved_giants_oath")
       atk += level >= 5 ? 800 : level <= 4 ? -300 : 0;
     else if (effect === "approved_commoners_chain") {
-      const change = typeBits & 16 ? 300 : typeBits & 32 ? -200 : 0;
+      const change = typeBits & 16 ? 600 : typeBits & 32 ? -200 : 0;
       atk += change;
       def += change;
     } else if (effect === "approved_zombies_bargain") atk += 800;
-    else if (effect === "approved_warriors_vow") atk += 200;
+    else if (effect === "approved_warriors_vow") atk += 500;
     else if (effect === "approved_ritual_scar")
       atk += 100 * ritualScarCount(run) - 300;
     else if (effect === "approved_fusion_fever" && typeBits & 64) atk += 1000;
     // Discord Dec 19 #15 (Nori): inSet, so Name Changer's "LV" counts in the deck editor as in the Duel (Level Up Chain did).
-    else if (effect === "variant_swordsman_oath" && inSet(0x41)) atk += 400;
+    else if (effect === "variant_swordsman_oath" && inSet(0x41)) atk += 600;
     else if (effect === "approved_golden_grave") def -= 400;
     else if (effect === "approved_iron_silence") {
       atk += 600;
       def += 600;
     }
     // Fused relics (relic_fusions.py) with permanent bonuses.
-    else if (effect === "fused_gaia_plate") def += 1500;
-    else if (effect === "fused_masterwork_blade") atk += 800;
-    else if (effect === "fused_giant_killers_cradle" && level <= 3) atk += 1000;
-    else if (effect === "fused_titans_covenant" && level >= 5) atk += 1200;
+    else if (effect === "fused_gaia_plate") def += 2200;
+    else if (effect === "fused_masterwork_blade") atk += 1000;
+    else if (effect === "fused_giant_killers_cradle" && level <= 3) atk += 1400;
+    else if (effect === "fused_titans_covenant" && level >= 5) atk += 1500;
     else if (effect === "fused_commoners_crown" && typeBits & 16) {
-      atk += 1000;
-      def += 1000;
+      atk += 1500;
+      def += 1500;
     } else if (effect === "fused_undying_legion" && isR("Zombie")) atk += 1200;
     else if (effect === "fused_immortal_dark_magic" && isR("Spellcaster"))
-      atk += 600;
+      atk += 900;
     else if (effect === "fused_my_pride_and_soul" && isR("Dragon")) {
       atk += 800;
       def += 800;
     } else if (effect === "fused_grand_ritual_altar")
-      atk += 200 * ritualScarCount(run);
+      atk += 300 * ritualScarCount(run);
     // Archetype and card-type bonuses (Discord, 2026-11-14: Spirit Sanctuary's +500 was missing from the editor).
     else if (effect === "fused_spirit_sanctuary" && typeBits & 0x200)
       atk += 500;
@@ -542,8 +542,8 @@ export function deckStats(card, run, index, info) {
       effect === "fused_chaos_orb" &&
       cardAttributes.some((x) => x === "LIGHT" || x === "DARK")
     ) {
-      atk += 400;
-      def += 400;
+      atk += 500;
+      def += 500;
     } // ATK/DEF (Discord Dec 19 #2)
     // relics_dec9.py (2026-12-09).
     else if (effect === "fused_dark_rulers_court" && isR("Fiend")) atk += 600;
@@ -556,35 +556,35 @@ export function deckStats(card, run, index, info) {
       effect === "fused_inferno_crown" &&
       cardAttributes.includes("FIRE")
     ) {
-      atk += 400;
-      def += 400;
+      atk += 500;
+      def += 500;
     } else if (
       effect === "fused_maelstrom" &&
       cardAttributes.includes("WATER")
     ) {
-      atk += 400;
-      def += 400;
+      atk += 500;
+      def += 500;
     } else if (
       effect === "fused_cyclone_crown" &&
       cardAttributes.includes("WIND")
     ) {
-      atk += 400;
-      def += 400;
+      atk += 500;
+      def += 500;
     } // ATK/DEF (Discord Dec 19 #2)
     else if (
       effect === "fused_gaias_bulwark" &&
       cardAttributes.includes("EARTH")
     ) {
-      atk += 400;
-      def += 400;
+      atk += 500;
+      def += 500;
     } else if (
       effect === "fused_wildfire" &&
       (isR("Pyro") || cardAttributes.includes("FIRE"))
     ) {
       if (isR("Pyro")) atk += 600;
       if (cardAttributes.includes("FIRE")) {
-        atk += 200;
-        def += 200;
+        atk += 300;
+        def += 300;
       }
     }
     // relics_dec9b.py (2026-12-09).
@@ -603,11 +603,8 @@ export function deckStats(card, run, index, info) {
     else if (effect === "fused_necrovalley_throne" && inSet(0x2e)) {
       atk += 800;
       def += 800;
-    } else if (
-      (effect === "fused_level_up_chain" && inSet(0x41)) ||
-      (effect === "fused_gadget_gadget" && inSet(0x51))
-    )
-      atk += 500;
+    } else if (effect === "fused_level_up_chain" && inSet(0x41)) atk += 700;
+    else if (effect === "fused_gadget_gadget" && inSet(0x51)) atk += 500;
     // Toon Kingdom: Toon monsters +500 ATK (Discord, Prunk44, 2026-11-23: the preview left it out).
     else if (effect === "fused_toon_kingdom" && typeBits & 0x400000) atk += 500;
     // Insect Swarm +800 ATK/DEF to Insects, Eternal Garden +800 ATK to Plants (Discord, Kingstersam and CITYDRIVER,
@@ -625,17 +622,20 @@ export function deckStats(card, run, index, info) {
     // Nov 29 fused relics: their lasting bonuses (Storm Conduit's base +600 only; field-count and LP bonuses wait for the Duel).
     else if (
       (effect === "fused_machine_kings_coating" && isR("Machine")) ||
-      (effect === "fused_storm_conduit" && isR("Thunder")) ||
-      (effect === "fused_ocean_dominion" &&
-        ["Aqua", "Fish", "Sea Serpent"].some(isR))
+      (effect === "fused_storm_conduit" && isR("Thunder"))
     )
       atk += 600;
+    else if (
+      effect === "fused_ocean_dominion" &&
+      ["Aqua", "Fish", "Sea Serpent"].some(isR)
+    )
+      atk += 800;
     else if (effect === "fused_living_monolith" && isR("Rock")) {
       atk += 600;
       def += 600;
     } else if (effect === "fused_rallying_banner" && level === 4) {
-      atk += 500;
-      def += 500;
+      atk += 700;
+      def += 700;
     } else if (effect === "fused_labyrinth_bastion") def += 600;
   }
 

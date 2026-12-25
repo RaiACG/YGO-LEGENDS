@@ -34,7 +34,7 @@ ROWS = [
         "photosynthesis",
         "Photosynthesis",
         85,
-        "Once per turn, during your Standby Phase: Gain 300 LP for each face-up Plant monster you control.",
+        "Once per turn, during your Standby Phase: Gain 500 LP for each face-up Plant monster you control.",
         "The World Tree",
         "Plant",
     ),
@@ -42,7 +42,7 @@ ROWS = [
         "spring_growth",
         "Spring Growth",
         90,
-        "Once per turn, during your Standby Phase: Each face-up Plant monster you control gains 200 ATK.",
+        "Once per turn, during your Standby Phase: Each face-up Plant monster you control gains 300 ATK.",
         "Gigantic Cephalotus",
         "Plant",
     ),
@@ -93,7 +93,7 @@ ROWS = [
         "swordsman_oath",
         "Level Bonus",
         85,
-        'Your "LV" monsters gain 400 ATK.',
+        'Your "LV" monsters gain 600 ATK.',
         "Silent Swordsman LV5",
         "LV",
     ),
@@ -101,7 +101,7 @@ ROWS = [
         "static_coil",
         "Damage Echo",
         90,
-        "Each time you inflict effect damage to your opponent, inflict 200 additional effect damage. This cannot trigger itself.",
+        "Each time you inflict effect damage to your opponent, inflict 300 additional effect damage. This cannot trigger itself.",
         "Wave-Motion Cannon",
         "",
     ),
@@ -109,7 +109,7 @@ ROWS = [
         "counterweight",
         "Counterweight",
         90,
-        "Monsters you control gain 100 ATK for each Spell Counter on your field.",
+        "Monsters you control gain 150 ATK for each Spell Counter on your field.",
         "Pitch-Black Power Stone",
         "Spellcaster",
     ),
@@ -117,7 +117,7 @@ ROWS = [
         "jar_of_echoes",
         "Jar of Echoes",
         90,
-        "Once per turn, during your Standby Phase: Change 1 face-up monster you control to face-down Defense Position.",
+        "Once per turn, during your Standby Phase: You can change 1 face-up monster you control to face-down Defense Position. Once per turn, when a monster you control is flipped face-up: Draw 1 card.",
         "Morphing Jar",
         "",
     ),
@@ -133,7 +133,7 @@ ROWS = [
         "village_banner",
         "Veteran's Might",
         85,
-        "Level 4 monsters you control gain 200 ATK/DEF.",
+        "Level 4 monsters you control gain 400 ATK/DEF.",
         "Gagagigo",
         "",
     ),
@@ -141,7 +141,7 @@ ROWS = [
         "dragon_triumph",
         "Dragon's Claws",
         90,
-        "Each time a Dragon monster you control destroys an opponent's monster by battle, inflict 500 damage to your opponent.",
+        "Each time a Dragon monster you control destroys an opponent's monster by battle, inflict 800 damage to your opponent.",
         "Dragon's Rage",
         "Dragon",
     ),
@@ -149,7 +149,7 @@ ROWS = [
         "armory_crest",
         "Armory Crest",
         85,
-        "Equipped monsters you control gain 300 ATK.",
+        "Equipped monsters you control gain 500 ATK.",
         "Maha Vailo",
         "",
     ),
@@ -200,6 +200,7 @@ ROWS = [
     ),
 ]
 METALMORPH = 68540058  # Metalmorph (added to the Deck by campaign_expansion when Metal Coating is owned)
+SMALL_MOTH = 300  # ATK and DEF of Pollinator's and Living Hive's Token
 MOTH_TOKEN = 190000057  # data/custom-tokens.json
 SANCTUARY = 56433456  # The Sanctuary in the Sky
 PARACIDE = (
@@ -302,6 +303,20 @@ Duel.RegisterEffect(e,0) end"""
     )
 
 
+def moth_token() -> str:
+    """Special Summons the Moth LV line's Moth Token (data/custom-tokens.json) as a small Insect in Defense Position."""
+    return f"""if Duel.GetLocationCount(0,LOCATION_MZONE)<=0 then return end
+ if not Duel.IsPlayerCanSpecialSummonMonster(0,{MOTH_TOKEN},0,TYPES_TOKEN,{SMALL_MOTH},{SMALL_MOTH},1,RACE_INSECT,ATTRIBUTE_EARTH,POS_FACEUP_DEFENSE) then return end
+ local token=Duel.CreateToken(0,{MOTH_TOKEN})
+ if Duel.SpecialSummonStep(token,0,0,0,false,false,POS_FACEUP_DEFENSE) then
+  for _,set in ipairs({{{{EFFECT_SET_BASE_ATTACK,{SMALL_MOTH}}},{{EFFECT_SET_BASE_DEFENSE,{SMALL_MOTH}}},{{EFFECT_CHANGE_LEVEL,1}}}}) do
+   local e1=Effect.CreateEffect(token) e1:SetType(EFFECT_TYPE_SINGLE) e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE) e1:SetCode(set[1]) e1:SetValue(set[2])
+   e1:SetReset(RESET_EVENT|RESETS_STANDARD&~RESET_TOFIELD) token:RegisterEffect(e1)
+  end
+ end
+ Duel.SpecialSummonComplete()"""
+
+
 def install(artifact) -> None:
     """Registers every ROWS relic. The extra arguments are: effect kind 'variant_<key>', amount 0, tag 'offense'."""
     for key, name, price, text, art, filter in ROWS:
@@ -347,7 +362,7 @@ def effect(kind: str):
 
         return phase(
             "STANDBY",
-            f"Duel.Recover(0,300*Duel.GetMatchingGroupCount({plant},0,LOCATION_MZONE,0,nil),REASON_EFFECT)",
+            f"Duel.Recover(0,500*Duel.GetMatchingGroupCount({plant},0,LOCATION_MZONE,0,nil),REASON_EFFECT)",
             has_plant,
         )
     if key == "spring_growth":
@@ -357,27 +372,17 @@ def effect(kind: str):
         return phase(
             "STANDBY",
             f"""--[[relic-hint]] for c in Duel.GetMatchingGroup({plant},0,LOCATION_MZONE,0,nil):Iter() do
-  local e1=Effect.CreateEffect(c) e1:SetType(EFFECT_TYPE_SINGLE) e1:SetCode(EFFECT_UPDATE_ATTACK) e1:SetValue(200)
+  local e1=Effect.CreateEffect(c) e1:SetType(EFFECT_TYPE_SINGLE) e1:SetCode(EFFECT_UPDATE_ATTACK) e1:SetValue(300)
   e1:SetReset(RESET_EVENT|RESETS_STANDARD) c:RegisterEffect(e1)
  end""",
             has_plant,
         )
     if key == "pollinator":
-        # Reuses the Moth LV line's Moth Token (data/custom-tokens.json) as a Level 1 300/300 Insect.
         from approved_relic_effects import phase
 
         return phase(
             "END",
-            f"""if Duel.GetLocationCount(0,LOCATION_MZONE)<=0 then return end
- if not Duel.IsPlayerCanSpecialSummonMonster(0,{MOTH_TOKEN},0,TYPES_TOKEN,300,300,1,RACE_INSECT,ATTRIBUTE_EARTH,POS_FACEUP_DEFENSE) then return end
- local token=Duel.CreateToken(0,{MOTH_TOKEN})
- if Duel.SpecialSummonStep(token,0,0,0,false,false,POS_FACEUP_DEFENSE) then
-  for _,set in ipairs({{{{EFFECT_SET_BASE_ATTACK,300}},{{EFFECT_SET_BASE_DEFENSE,300}},{{EFFECT_CHANGE_LEVEL,1}}}}) do
-   local e1=Effect.CreateEffect(token) e1:SetType(EFFECT_TYPE_SINGLE) e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE) e1:SetCode(set[1]) e1:SetValue(set[2])
-   e1:SetReset(RESET_EVENT|RESETS_STANDARD&~RESET_TOFIELD) token:RegisterEffect(e1)
-  end
- end
- Duel.SpecialSummonComplete()""",
+            moth_token(),
             has_plant,
         )
     if key == "sanctuary_hymn":
@@ -430,13 +435,13 @@ e:SetOperation(function(e) e:Reset() local tc=Duel.CreateToken(0,PARACIDE) Duel.
             "local n=eg:FilterCount(function(c) return c:IsControler(0) and c:IsSummonType(SUMMON_TYPE_FUSION) end,nil) if n>0 then --[[relic-hint]] end for i=1,n do Duel.Hint(HINT_MESSAGE,0,900000003) end",
         )
     if key == "swordsman_oath":
-        return stat("EFFECT_UPDATE_ATTACK", 400, "c:IsSetCard(SET_LV)")
+        return stat("EFFECT_UPDATE_ATTACK", 600, "c:IsSetCard(SET_LV)")
     if key == "static_coil":
         # Shared label prevents mirrored copies from triggering one another forever (937202 is just a unique number for
         # this relic: the damage this relic deals carries it, and the condition ignores damage that carries it).
         return event(
             "EVENT_DAMAGE",
-            "Duel.Damage(1,200,REASON_EFFECT)",
+            "Duel.Damage(1,300,REASON_EFFECT)",
             "ep==1 and ev>0 and (r&REASON_EFFECT)~=0 and rp==0 and re~=nil and re:GetLabel()~=937202",
         ).replace(
             "e:SetCode(EVENT_DAMAGE)", "e:SetCode(EVENT_DAMAGE) e:SetLabel(937202)"
@@ -444,16 +449,22 @@ e:SetOperation(function(e) e:Reset() local tc=Duel.CreateToken(0,PARACIDE) Duel.
     if key == "counterweight":
         return stat(
             "EFFECT_UPDATE_ATTACK",
-            "function() return 100*Duel.GetCounter(0,1,0,0x1) end",
+            "function() return 150*Duel.GetCounter(0,1,0,0x1) end",
         )
     if key == "jar_of_echoes":
         valid = "function(c) return c:IsFaceup() and c:IsCanTurnSet() end"
-        return event(
+        hide = event(
             "EVENT_PHASE|PHASE_STANDBY",
-            f"--[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_POSCHANGE) local g=Duel.SelectMatchingCard(0,{valid},0,LOCATION_MZONE,0,1,1,nil) if #g>0 then Duel.ChangePosition(g,POS_FACEDOWN_DEFENSE) end",
+            f"--[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_POSCHANGE) local g=Duel.SelectMatchingCard(0,{valid},0,LOCATION_MZONE,0,0,1,nil) if #g>0 then Duel.ChangePosition(g,POS_FACEDOWN_DEFENSE) end",
             f"Duel.GetTurnPlayer()==0 and Duel.IsExistingMatchingCard({valid},0,LOCATION_MZONE,0,1,nil)",
             True,
         )
+        flipped = event(
+            "EVENT_FLIP",
+            "used=Duel.GetTurnCount() Duel.Draw(0,1,REASON_EFFECT)",
+            "used~=Duel.GetTurnCount() and eg:IsExists(function(c) return c:IsControler(0) end,1,nil)",
+        )
+        return f"do local used=-1 {hide} {flipped} end"
     if key == "ritual_incense":
         return event(
             "EVENT_SPSUMMON_SUCCESS",
@@ -462,14 +473,14 @@ e:SetOperation(function(e) e:Reset() local tc=Duel.CreateToken(0,PARACIDE) Duel.
         )
     if key == "village_banner":
         return (
-            stat("EFFECT_UPDATE_ATTACK", 200, "c:IsLevel(4)")
+            stat("EFFECT_UPDATE_ATTACK", 400, "c:IsLevel(4)")
             + "\n"
-            + stat("EFFECT_UPDATE_DEFENSE", 200, "c:IsLevel(4)")
+            + stat("EFFECT_UPDATE_DEFENSE", 400, "c:IsLevel(4)")
         )
     if key == "dragon_triumph":
         return event(
             "EVENT_BATTLE_DESTROYING",
-            "Duel.Damage(1,500,REASON_EFFECT)",
+            "Duel.Damage(1,800,REASON_EFFECT)",
             "eg:IsExists(function(c) return c:IsControler(0) and c:IsRace(RACE_DRAGON) and c:IsStatus(STATUS_OPPO_BATTLE) end,1,nil)",
         )
     # Magnet Warrior is set code 0x3066 (Alpha, Beta, Gamma); Valkyrion is a Magna Warrior (0x1066), added to the search by id (2026-11-30).
@@ -490,7 +501,7 @@ e:SetOperation(function(e) e:Reset() local tc=Duel.CreateToken(0,PARACIDE) Duel.
     if key == "cold_blood":
         return cold_blood()
     if key == "armory_crest":
-        return stat("EFFECT_UPDATE_ATTACK", 300, "c:GetEquipCount()>0")
+        return stat("EFFECT_UPDATE_ATTACK", 500, "c:GetEquipCount()>0")
     # The Deck's Metalmorph once per Duel, during either player's Standby Phase; getting the relic adds 1 to the card pool
     # (user, 2026-12-21: "rework to 'from your deck' but also make it add 1 metalmorph to your collection").
     if key == "metal_coating":

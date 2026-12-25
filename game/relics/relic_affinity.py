@@ -350,6 +350,32 @@ RULES = {
     "hearts_and_wings": (("weak_atk",), COMMON),
     "blissfully_unaware": (("weak_atk",), COMMON),
 }
+# The original relics of 2026-12-25 (relics_dec25.py) that need one kind of Deck.
+RULES.update(
+    {
+        "crown_of_the_old_king": (("level:high",), COMMON),
+        "heirs_of_the_throne": (("level:high",), COMMON),
+        "courtly_welcome": (("level:high",), COMMON),
+        "plain_truth": (("normal",), COMMON),
+    }
+)
+# Relics with a Deck theme that help any Deck.
+ANY_DECK = frozenset(
+    {
+        "arcane_resonance",
+        "anime_rule",
+        "exile_standard",
+        "eclipse",
+        "grave_lantern",
+        "patient_guardian",
+        "solo",
+        "stars_aligned",
+        "sword_and_shield",
+        "token_defender",
+        "dimensional_rift",
+    }
+)
+USABLE_FROM = 3  # cards of its theme in the Deck, from which a relic is worth offering
 # Further weight groups for relics that suit more than one kind of deck (user, 2026-11-14). Each group is weighed on its own
 # and the relic takes the strongest one: a relic in two groups is never boosted by both at once (theme rolls: since
 # 2026-12-19 only the theme the Deck fits best may offer it, archetype_relics.theme_owners).
@@ -546,6 +572,24 @@ def details(keys, run: Run):
         return (bool(counts), max(counts, default=0))
 
     return {key: one(key) for key in keys}
+
+
+def usable(key: str, run: Run) -> bool:
+    """Whether the run's Deck can use the relic: one with a Deck theme needs USABLE_FROM cards of it (user, 2026-12-25:
+    shops full of relics nobody could use). Fixed Decks change after every Duel, and an empty Deck says nothing yet.
+    """
+    import archetype_relics
+
+    if (
+        key in ANY_DECK
+        or key in archetype_relics.SHOP_RELICS
+        or key in archetype_relics.loadout_relics(run)
+        or archetype_relics.flat_weights(run)
+        or not deck_cards(run)
+    ):
+        return True
+    themed, matches = details([key], run)[key]
+    return not themed or matches >= USABLE_FROM
 
 
 # General stock singles use the same deck weighting as relics (user, 2026-11-13). A card's weight givers are its Type,

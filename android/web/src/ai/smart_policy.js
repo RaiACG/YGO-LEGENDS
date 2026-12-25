@@ -373,6 +373,13 @@ const TABLE_KINDS = new Set([
   "overcharge",
   "terrorking_atk",
 ]);
+// Jester's Coin: what the last toss (1 heads, -1 tails, 0 none yet) adds to ATK and DEF.
+const JESTER_HEADS = 700,
+  JESTER_TAILS = -400;
+function jesterBonus(call) {
+  if (!call) return 0;
+  return call > 0 ? JESTER_HEADS : JESTER_TAILS;
+}
 export function relicTableKinds() {
   return TABLE_KINDS;
 }
@@ -470,11 +477,11 @@ export function smartContext(e, p, L, prompt = null) {
       return 0;
     const count = (side, key) =>
       relics(side).filter((relicKey) => relicKey === key).length;
-    /* Retribution Ward (fused relic): their effect damage is 400 lower (CPU sees the new relics, Dec 12). */ const reduction =
+    /* Retribution Ward (fused relic): their effect damage is 600 lower (CPU sees the new relics, Dec 12). */ const reduction =
       (e.aiModifiers?.statRelics?.[1 - p] || [])
         .filter((entry) => entry.effect === "reduce")
         .reduce((sum, entry) => sum + (entry.amount || 0), 0) +
-      400 * count(1 - p, "retribution_ward");
+      600 * count(1 - p, "retribution_ward");
     const dealt = Math.floor(
       Math.max(0, raw - reduction) *
         1.5 **
@@ -492,7 +499,7 @@ export function smartContext(e, p, L, prompt = null) {
         (e.aiModifiers?.statRelics?.[p] || [])
           .filter((entry) => entry.effect === "reduce")
           .reduce((sum, entry) => sum + (entry.amount || 0), 0) +
-        400 * count(p, "retribution_ward");
+        600 * count(p, "retribution_ward");
     const taken = Math.floor(
       Math.max(0, raw - reduction) *
         1.5 **
@@ -16468,7 +16475,7 @@ export function smartContext(e, p, L, prompt = null) {
             value = match ? amount : 0;
             break;
           case "approved_brittle_armor":
-            value = 900;
+            value = 1200;
             break;
           case "approved_cracked_sword":
             value = -1000;
@@ -16477,13 +16484,13 @@ export function smartContext(e, p, L, prompt = null) {
             value = 600;
             break;
           case "approved_ritual_vestment":
-            value = hasType(TYPE_RITUAL) ? 300 : 0;
+            value = hasType(TYPE_RITUAL) ? 700 : 0;
             break;
           case "approved_fusion_insignia":
             value = hasType(TYPE_FUSION) ? 300 : 0;
             break;
           case "approved_trap_weaver":
-            value = hasType(TYPE_TRAPMONSTER) ? 400 : 0;
+            value = hasType(TYPE_TRAPMONSTER) ? 500 : 0;
             break;
           case "approved_twin_banner":
             value =
@@ -16491,18 +16498,18 @@ export function smartContext(e, p, L, prompt = null) {
               field.some(
                 (x) => !same(x, c) && face(x) && statRace(x) !== statRace(c),
               )
-                ? 200
+                ? 600
                 : 0;
             break;
           case "approved_commoners_chain":
             value = hasType(TYPE_NORMAL)
-              ? 300
+              ? 600
               : hasType(TYPE_EFFECT)
                 ? -200
                 : 0;
             break;
           case "approved_nocturnal_guard":
-            value = e.player !== side ? 600 : 0;
+            value = e.player !== side ? 1000 : 0;
             break;
           case "approved_golden_grave":
             value = -400;
@@ -16523,7 +16530,7 @@ export function smartContext(e, p, L, prompt = null) {
             );
             break;
           case "approved_jesters_coin":
-            value = side === 0 ? 300 * (e.jesterCall || 0) : 0;
+            value = side === 0 ? jesterBonus(e.jesterCall) : 0;
             break;
           case "variant_chitin_carapace":
           case "fused_insect_swarm":
@@ -16543,35 +16550,35 @@ export function smartContext(e, p, L, prompt = null) {
             value = setMatch(c, SET_GRAVEKEEPERS) ? 800 : 0;
             break;
           case "fused_gaia_plate":
-            value = 1500;
+            value = 2200;
             break;
           case "fused_commoners_crown":
-            value = hasType(TYPE_NORMAL) ? 1000 : 0;
+            value = hasType(TYPE_NORMAL) ? 1500 : 0;
             break;
           // relics_dec9.py (2026-12-09).
           case "fused_inferno_crown":
-            value = hasAttribute(c, "FIRE") ? 400 : 0;
+            value = hasAttribute(c, "FIRE") ? 500 : 0;
             break;
           case "fused_maelstrom":
-            value = hasAttribute(c, "WATER") ? 400 : 0;
+            value = hasAttribute(c, "WATER") ? 500 : 0;
             break;
           case "fused_gaias_bulwark":
-            value = hasAttribute(c, "EARTH") ? 400 : 0;
+            value = hasAttribute(c, "EARTH") ? 500 : 0;
             break;
           case "fused_wildfire":
-            value = hasAttribute(c, "FIRE") ? 200 : 0;
+            value = hasAttribute(c, "FIRE") ? 300 : 0;
             break;
           // Discord Dec 19 #2: the Orb fused relics give DEF too (relic_fusions.py, relics_dec9.py).
           case "fused_chaos_orb":
             value =
-              hasAttribute(c, "LIGHT") || hasAttribute(c, "DARK") ? 400 : 0;
+              hasAttribute(c, "LIGHT") || hasAttribute(c, "DARK") ? 500 : 0;
             break;
           case "fused_cyclone_crown":
-            value = hasAttribute(c, "WIND") ? 400 : 0;
+            value = hasAttribute(c, "WIND") ? 500 : 0;
             break;
           case "fused_four_elements":
             value =
-              200 *
+              300 *
               [
                 "EARTH",
                 "WATER",
@@ -16601,7 +16608,7 @@ export function smartContext(e, p, L, prompt = null) {
             value = isRace(c, "Rock") ? 600 : 0;
             break;
           case "fused_rallying_banner":
-            value = level === 4 ? 500 : 0;
+            value = level === 4 ? 700 : 0;
             break;
           case "fused_labyrinth_bastion":
             value = 600;
@@ -16612,7 +16619,7 @@ export function smartContext(e, p, L, prompt = null) {
               : 0;
             break;
           case "variant_village_banner":
-            value = lvl(c) === 4 ? 200 : 0;
+            value = lvl(c) === 4 ? 400 : 0;
             break;
           case "eclipse":
             value = ["LIGHT", "DARK"].every((attribute) =>
@@ -16800,25 +16807,25 @@ export function smartContext(e, p, L, prompt = null) {
             value = -300;
             break;
           case "approved_cracked_sword":
-            value = 300;
+            value = 600;
             break;
           case "approved_zombies_bargain":
             value = 800;
             break;
           case "approved_warriors_vow":
-            value = 200;
+            value = 500;
             break;
           case "approved_iron_silence":
             value = 600;
             break;
           case "approved_ritual_vestment":
-            value = hasType(TYPE_RITUAL) ? 300 : 0;
+            value = hasType(TYPE_RITUAL) ? 700 : 0;
             break;
           case "approved_fusion_insignia":
             value = hasType(TYPE_FUSION) ? 300 : 0;
             break;
           case "approved_trap_weaver":
-            value = hasType(TYPE_TRAPMONSTER) ? 400 : 0;
+            value = hasType(TYPE_TRAPMONSTER) ? 500 : 0;
             break;
           case "approved_reckless_spear":
             value = -700;
@@ -16827,7 +16834,7 @@ export function smartContext(e, p, L, prompt = null) {
             value =
               field.length === 2 &&
               field.some((x) => face(x) && statRace(x) !== statRace(c))
-                ? 200
+                ? 600
                 : 0;
             break;
           case "approved_ashen_nursery":
@@ -16838,7 +16845,7 @@ export function smartContext(e, p, L, prompt = null) {
             break;
           case "approved_commoners_chain":
             value = hasType(TYPE_NORMAL)
-              ? 300
+              ? 600
               : hasType(TYPE_EFFECT)
                 ? -200
                 : 0;
@@ -16853,7 +16860,16 @@ export function smartContext(e, p, L, prompt = null) {
             value = handAfter === 0 ? 1000 : 0;
             break;
           case "approved_solitary_tyrant":
-            value = field.length === 1 ? 600 : -400;
+            value = field.length === 1 ? 900 : -400;
+            break;
+          case "approved_grave_lantern":
+            value = Math.min(
+              800,
+              100 *
+                (q(side, L.GRAVE).filter((x) => data(x).type & TYPE_MONSTER)
+                  .length +
+                  tributesToGrave(c)),
+            );
             break;
           case "approved_crowded_crypt":
             value = Math.min(
@@ -16865,7 +16881,7 @@ export function smartContext(e, p, L, prompt = null) {
             );
             break;
           case "approved_nocturnal_guard":
-            value = e.player === side ? -300 : 0;
+            value = e.player === side ? -200 : 0;
             break;
           case "approved_anime_rule_3":
             value = q(side, L.SZONE).some((x) => x.sequence === 5 && face(x))
@@ -16873,15 +16889,15 @@ export function smartContext(e, p, L, prompt = null) {
               : -1000;
             break;
           case "approved_jesters_coin":
-            value = side === 0 ? 300 * (e.jesterCall || 0) : 0;
+            value = side === 0 ? jesterBonus(e.jesterCall) : 0;
             break;
           case "variant_swordsman_oath":
-            value = setMatch(c, SET_LV) ? 400 : 0;
+            value = setMatch(c, SET_LV) ? 600 : 0;
             break;
           // Fused relics (relic_fusions.py).
           case "fused_chaos_orb":
             value =
-              hasAttribute(c, "LIGHT") || hasAttribute(c, "DARK") ? 400 : 0;
+              hasAttribute(c, "LIGHT") || hasAttribute(c, "DARK") ? 500 : 0;
             break;
           // The user's relic picks of 2026-12-09 (relics_dec9.py): permanent bonuses only (Dark Ruler's Court's +300s grow in the duel).
           case "fused_dark_rulers_court":
@@ -16893,21 +16909,21 @@ export function smartContext(e, p, L, prompt = null) {
               : 0;
             break;
           case "fused_inferno_crown":
-            value = hasAttribute(c, "FIRE") ? 400 : 0;
+            value = hasAttribute(c, "FIRE") ? 500 : 0;
             break;
           case "fused_maelstrom":
-            value = hasAttribute(c, "WATER") ? 400 : 0;
+            value = hasAttribute(c, "WATER") ? 500 : 0;
             break;
           case "fused_cyclone_crown":
-            value = hasAttribute(c, "WIND") ? 400 : 0;
+            value = hasAttribute(c, "WIND") ? 500 : 0;
             break;
           case "fused_gaias_bulwark":
-            value = hasAttribute(c, "EARTH") ? 400 : 0;
+            value = hasAttribute(c, "EARTH") ? 500 : 0;
             break;
           case "fused_wildfire":
             value =
               (isRace(c, "Pyro") ? 600 : 0) +
-              (hasAttribute(c, "FIRE") ? 200 : 0);
+              (hasAttribute(c, "FIRE") ? 300 : 0);
             break;
           // relics_dec9b.py (2026-12-09): Apex Predator's +500; the rest change only in the duel (Summons, battles, LP changes).
           case "fused_apex_predator":
@@ -16917,7 +16933,7 @@ export function smartContext(e, p, L, prompt = null) {
             break;
           case "fused_four_elements":
             value =
-              200 *
+              300 *
               [
                 "EARTH",
                 "WATER",
@@ -16945,41 +16961,41 @@ export function smartContext(e, p, L, prompt = null) {
             value = amount * equippedCount(c, TYPE_UNION);
             break;
           case "fused_union_buster":
-            value = 400 * equippedCount(c, TYPE_MONSTER);
+            value = 500 * equippedCount(c, TYPE_MONSTER);
             break;
           case "fused_necrovalley_throne":
             value = setMatch(c, SET_GRAVEKEEPERS) ? 800 : 0;
             break;
           case "fused_masterwork_blade":
-            value = 800;
+            value = 1000;
             break;
           case "fused_giant_killers_cradle":
-            value = level <= 3 ? 1000 : 0;
+            value = level <= 3 ? 1400 : 0;
             break;
           case "fused_titans_covenant":
-            value = level >= 5 ? 1200 : 0;
+            value = level >= 5 ? 1500 : 0;
             break;
           case "fused_commoners_crown":
-            value = hasType(TYPE_NORMAL) ? 1000 : 0;
+            value = hasType(TYPE_NORMAL) ? 1500 : 0;
             break;
           case "fused_undying_legion":
             value = isRace(c, "Zombie") ? 1200 : 0;
             break;
           case "fused_grand_ritual_altar":
-            value = 200 * (e.aiModifiers?.ritualScar || 0);
+            value = 300 * (e.aiModifiers?.ritualScar || 0);
             break;
           case "fused_tyrants_throne":
-            value = field.length === 1 ? 1200 : 0;
+            value = field.length === 1 ? 1600 : 0;
             break;
           case "fused_immortal_dark_magic":
-            value = isRace(c, "Spellcaster") ? 600 : 0;
+            value = isRace(c, "Spellcaster") ? 900 : 0;
             break;
           case "fused_my_pride_and_soul":
             value = isRace(c, "Dragon") ? 800 : 0;
             break;
-          // Level Up Chain: LV monsters +500 ATK (Discord, Nameless, 2026-11-22: Horus LV4's forecast left it out).
+          // Level Up Chain: LV monsters +700 ATK (Discord, Nameless, 2026-11-22: Horus LV4's forecast left it out).
           case "fused_level_up_chain":
-            value = setMatch(c, SET_LV) ? 500 : 0;
+            value = setMatch(c, SET_LV) ? 700 : 0;
             break;
           case "fused_toon_kingdom":
             value = hasType(TYPE_TOON) ? 500 : 0;
@@ -17037,7 +17053,7 @@ export function smartContext(e, p, L, prompt = null) {
             break;
           case "fused_unstable_dna":
             value =
-              100 *
+              200 *
               (field.filter(face).length +
                 q(1 - side, L.MZONE).filter(face).length);
             break;
@@ -17072,7 +17088,7 @@ export function smartContext(e, p, L, prompt = null) {
             break;
           case "fused_rallying_banner":
             value =
-              (level === 4 ? 500 : 0) + (e.lp[side] < e.lp[1 - side] ? 700 : 0);
+              (level === 4 ? 700 : 0) + (e.lp[side] < e.lp[1 - side] ? 900 : 0);
             break;
           case "fused_duelist_kingdom_rules":
             value = q(side, L.SZONE).some((x) => x.sequence === 5 && face(x))
@@ -17081,15 +17097,15 @@ export function smartContext(e, p, L, prompt = null) {
             break;
           case "fused_ocean_dominion":
             value = ["Aqua", "Fish", "Sea Serpent"].some((r) => isRace(c, r))
-              ? 600
+              ? 800
               : 0;
             break;
           case "variant_village_banner":
-            value = level === 4 ? 200 : 0;
+            value = level === 4 ? 400 : 0;
             break;
           case "variant_counterweight":
             value =
-              100 *
+              150 *
               [...q(side, L.MZONE), ...q(side, L.SZONE)].reduce(
                 (sum, x) =>
                   sum + (Number(x.counters?.[1] ?? x.counters?.["1"]) || 0),

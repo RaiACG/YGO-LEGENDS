@@ -26,7 +26,7 @@ def test_the_new_relics_their_prices_and_recipes():
     prices = {key: price for key, _, price, *_ in relics_dec24b.ROWS}
     assert prices["impossible_shuffle"] == 60
     assert prices["doppelganger"] == 90
-    assert prices["take_it_steady"] == 150
+    assert prices["take_it_steady"] == 90
     for key in relics_dec24b.KEYS | relics_dec24b.FUSED_KEYS:
         assert key in content.ARTIFACTS
     assert set(relic_fusions.RECIPES["the_weak_united"]) == set(relics_dec24b.WEAK_KEYS)

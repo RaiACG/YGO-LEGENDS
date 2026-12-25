@@ -25,6 +25,8 @@ const WIDTHS := {"card": 88.0, "relic": 104.0, "pack": 92.0, "person": 142.0, "w
 const BIG_WIDTHS := {"card": 150.0, "relic": 150.0, "pack": 130.0, "person": 168.0, "word": 180.0}
 ## Items are this much larger on a wide display.
 const WIDE_SCALE := 1.35
+# Relics may be this narrow when that puts all of them side by side.
+const RELIC_LEAST := 80.0
 ## A search shows this many items; typing narrows it down.
 const SEARCH_LIMIT := 60
 const MORE_BUTTON := Vector2(190, 32)
@@ -322,6 +324,8 @@ func _add_cells(section: Dictionary, place: Rect2, before: int) -> float:
 		return top
 	var wish: float = (BIG_WIDTHS if section.get("big") else WIDTHS)[items[0].kind] * (1.0 if _is_narrow() else WIDE_SCALE)
 	var columns := maxi(int((wide + GAP) / (wish + GAP)), 2)
+	if items[0].kind == "relic" and (wide + GAP) / items.size() - GAP >= RELIC_LEAST:
+		columns = maxi(columns, items.size())
 	var fitting := (wide + GAP) / columns - GAP
 	# A few large cells grow into the free width, but never taller than the list.
 	if section.get("big") and items.size() < columns:

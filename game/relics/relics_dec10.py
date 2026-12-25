@@ -22,7 +22,7 @@ FUSED = [
     (
         "retribution_ward",
         "Retribution Ward",
-        "Each time you would take effect damage, reduce that damage by 400 (min. 0), and inflict damage to your opponent equal to the amount reduced. Halve battle damage you take (rounded down). Earn 7 coins every time you lose LP, paid after each victory.",
+        "Each time you would take effect damage, reduce that damage by 600 (min. 0), and inflict damage to your opponent equal to the amount reduced. Halve battle damage you take (rounded down). Earn 7 coins every time you lose LP, paid after each victory.",
         "Magic Cylinder",
         ("prism", "no_pain_no_gain", "cursed_defense_proficiency"),
     ),

@@ -34,6 +34,9 @@ import single_prices
 BANISH_PRICE = 20
 BANISH_STEP = 10
 BANISH_MAX = 60
+# Glass Treasury: victory coins are multiplied by this for each copy.
+GLASS_TREASURY = 1.75
+SHOP_RELICS_BASE = 4  # relics a shop offers without any relic that adds more
 
 
 def banish_price(run: Run):
@@ -289,6 +292,8 @@ def _deck_eligible(run: Run, key: str) -> bool:
     ):
         return False
     if not archetype_relics.has_member(key, run):
+        return False
+    if not relic_affinity.usable(key, run):
         return False
     # Relics the Dueling Engine's first loadout cannot use (Deck editing, Deck size; user 2026-12-19).
     if archetype_relics.engine_unusable(run, key):
@@ -1964,6 +1969,8 @@ def install(g) -> None:
         """The coin payout of a won duel: ({line name: coins}, total). `reason` is the EDOPro win reason (None: read it
         from the duel events). The order matters: lines are added, then the multipliers and percentage bonuses apply.
         """
+        import duel_rewards
+
         tally, _ = old_rewards(run, events)
         feat_lines = set(
             tally
@@ -2046,8 +2053,10 @@ def install(g) -> None:
             back = max(0, -(earned - earned // 3) - tally["Slow duel"])
             if back:
                 tally["Deck-out win"] = back
-            if sum(tally.values()) < 30:
-                tally["Victory minimum"] = 30 - sum(tally.values())
+            if sum(tally.values()) < duel_rewards.VICTORY_COINS:
+                tally["Victory minimum"] = duel_rewards.VICTORY_COINS - sum(
+                    tally.values()
+                )
         # Final Countdown (0x11, user 2026-11-18) and Exodia (0x10, user 2026-11-20) wins: no slow duel penalty, and at least
         # their floor after every deduction (the line 'Final Countdown win' / 'Exodia win' tops the total up, below).
         card_win = {
@@ -2081,11 +2090,14 @@ def install(g) -> None:
                 "Magic Mirror" if mirrored else "",
             ]
         if ar.has(run, "cursed_glass_treasury"):
-            bonus = int(total * ((1.25 ** ar.copies(run, "cursed_glass_treasury")) - 1))
+            bonus = int(
+                total
+                * ((GLASS_TREASURY ** ar.copies(run, "cursed_glass_treasury")) - 1)
+            )
             tally["Glass Treasury"] = bonus
             total += bonus
             notes["Glass Treasury"] = [
-                f"+{round((1.25 ** ar.copies(run, 'cursed_glass_treasury') - 1) * 100)}%",
+                f"+{round((GLASS_TREASURY ** ar.copies(run, 'cursed_glass_treasury') - 1) * 100)}%",
                 "",
             ]
         # Speed Duelist (shadow relic, 2026-12-09): x2 by turn 8, x0.5 after turn 12, each copy.
@@ -3324,7 +3336,7 @@ def install(g) -> None:
                 *(r.get("key", "") for r in tag_rewards)
             )
         count = min(
-            3
+            SHOP_RELICS_BASE
             + amount(run, "extra_artifact")
             + 2 * ar.copies(run, "cursed_rusted_compass")
             + 3 * ar.copies(run, "grand_bazaar"),

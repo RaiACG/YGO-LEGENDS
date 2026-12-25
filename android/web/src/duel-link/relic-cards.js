@@ -423,6 +423,19 @@ export const RELIC_CARDS = {
   great_equalizer: 67443336, // Balance of Judgment
   third_bell: 77087109, // Clock Resonator
   returning_page: 29228529, // Spell Reproduction
+  fresh_hand: 58577036, // Reasoning
+  heart_of_the_cards: 5990062, // Reversal Quiz
+  stolen_soul: 81510157, // Soul Taker
+  rod_of_command: 87910978, // Brain Control
+  wheel_of_fate: 46303688, // Roulette Barrel
+  blood_for_power: 85605684, // Berserk Dragon
+  collectors_pride: 1435851, // Dragon Treasure
+  dragons_hoard: 89405199, // Greed
+  guardian_angel: 68007326, // Guardian Angel Joan
+  third_link: 1248895, // Chain Destruction
+  grand_entrance: 61044390, // Chaos End
+  crowd_pleaser: 55013285, // Troop Dragon
+  quick_fuse: 77622396, // Reverse Trap
   masters_exchange: 5556668, // Exchange
   stopped_hourglass: 43530283, // Hourglass of Courage
   fallen_star: 64274292, // Meteorain

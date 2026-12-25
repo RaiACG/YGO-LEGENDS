@@ -9,6 +9,8 @@ relic ones (1800000000 + the relic's index in ART_INFO says which relic acted).
 """
 
 from artifact_effects import effect as expanded_effect
+import relic_fusions
+import relic_signatures
 from content import ART_INFO
 from game_types import Run
 
@@ -357,7 +359,7 @@ Duel.RegisterEffect(e,0) end""")
             "approved_starving_library": 3,
             "approved_crowded_crypt": 2,
             "approved_deep_pockets": 9,
-            "fused_endless_archive": 8,
+            "fused_endless_archive": 9,
             "fused_mass_grave": 4,
         }.get(kind)
         if limit_marker:
@@ -365,9 +367,19 @@ Duel.RegisterEffect(e,0) end""")
                 f"e:SetValue({limit_marker})",
                 f"e:SetValue({hand_limit_value(relic_hand_limit(run),relic_hand_limit_change(run))})",
             )
+        # The relic whose rule runs here: Magic Mirror's copy, or the relic itself.
+        rule = key if info is ART_INFO[key] else copy
+        if rule in relic_fusions.KEEPS_ABILITIES and expanded is not None:
+            expanded += "\n" + relic_signatures.fused_script(
+                relic_fusions.RECIPES[rule]
+            )
         if expanded is not None:
+            expanded = expanded.replace("RELICS_OWNED", str(len(run["artifacts"])))
+            expanded = expanded.replace("COINS_HELD", str(int(run.get("gold", 0) or 0)))
             lines.append(feedback(expanded))
             continue
+        if kind in ("atk", "both"):
+            lines.append(relic_signatures.script(rule))
         if kind == "echo":
             # flag Dec 8 (67bb5a56): a Token cannot be added to the hand, so the opponent's Scapegoat spent Echo Glass on a Sheep
             # Token that never arrived. Tokens are skipped; the relic waits for the first real Level 4 or lower monster.

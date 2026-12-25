@@ -243,10 +243,10 @@ def install(artifact) -> None:
         "token_martyrs",
         "Token Martyrs",
         90,
-        "Each time a Token you control is destroyed, inflict 500 damage to your opponent.",
+        "Each time a Token you control is destroyed, inflict 700 damage to your opponent.",
         60764582,
         "token_burn",
-        500,
+        700,
         "offense",
     )
     artifact(
@@ -500,10 +500,10 @@ def install(artifact) -> None:
         "kindred_bond",
         "Kindred Bond",
         95,
-        "Monsters you control gain 100 ATK/DEF for each other face-up monster you control with the same Type.",
+        "Monsters you control gain 150 ATK/DEF for each other face-up monster you control with the same Type.",
         "Mystical Shine Ball",
         "kindred_bond",
-        100,
+        150,
         "offense",
     )
     artifact(
@@ -531,10 +531,10 @@ def install(artifact) -> None:
         "unionize",
         "Unionize",
         80,
-        "Monsters you control gain 300 ATK for each Union monster equipped to them.",
+        "Monsters you control gain 400 ATK for each Union monster equipped to them.",
         "Union Attack",
         "union_equip_atk",
-        300,
+        400,
         "offense",
     )
     artifact(
@@ -560,7 +560,7 @@ def install(artifact) -> None:
     artifact(
         "loyalty",
         "Loyalty",
-        100,
+        60,
         "Your opponent cannot take control of monsters you control.",
         "Blindly Loyal Goblin",
         "loyalty",

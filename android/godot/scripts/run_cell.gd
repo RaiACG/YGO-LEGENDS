@@ -9,7 +9,7 @@ signal held
 const FRAMED := preload("res://shaders/framed.gdshader")
 const STAGE := preload("res://shaders/stage.gdshader")
 const HOLD_TIME := 0.4
-const FOOT := 40.0
+const RELIC_FOOT := 48.0 # two lines of its name
 const CORNER := 10.0
 const PACK_MARGIN := 9
 const RIM := 1.5
@@ -53,7 +53,7 @@ static func height_of(what: Dictionary, width: float) -> float:
 
 # The room below the picture: for the name, and for a line about it where there is one.
 static func _foot_of(what: Dictionary) -> float:
-	return {"card": 0.0, "relic": FOOT}.get(what.kind, TALL_FOOT)
+	return {"card": 0.0, "relic": RELIC_FOOT}.get(what.kind, TALL_FOOT)
 
 
 func _build() -> void:

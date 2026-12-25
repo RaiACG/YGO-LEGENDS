@@ -102,8 +102,15 @@ def description(key: str, info, previous):
     if key in KEYS:
         return previous
     text = patterns.get(kind, previous)
+    if kind in ("atk", "both"):
+        from relic_signatures import text as signature
+
+        text += signature(key)
     # Magician Staff (2026-11-16 balance picks): "Dark Magician" monsters get a second bonus on top.
     # Discord Dec 9 (TimeLord): "Dark Magician" monsters of every Type get the first bonus too, so the text names them there.
     if kind == "atk" and p.get("dark_magician"):
-        text = f'{label} and "Dark Magician" monsters you control gain {n(a)} ATK. "Dark Magician" monsters you control gain {n(p["dark_magician"])} more ATK.'
+        text = (
+            f'{label} and "Dark Magician" monsters you control gain {n(a)} ATK. "Dark Magician" monsters you control gain {n(p["dark_magician"])} more ATK.'
+            + signature(key)
+        )
     return text

@@ -33,7 +33,7 @@ REGULAR = [
     (
         "cyber_jar",
         "Cyber Jar",
-        100,
+        60,
         "Gain 1 free opponent reveal per encounter and 1 free boss reroll per boss encounter.",
         "Cyber Jar",
     ),
@@ -62,14 +62,14 @@ REGULAR = [
         "grave_lantern",
         "Grave Lantern",
         80,
-        "Monsters you control gain 100 DEF for each monster in your GY (max. 800).",
+        "Monsters you control gain 100 ATK/DEF for each monster in your GY (max. 800).",
         "Spirit of the Pharaoh",
     ),
     (
         "ritual_vestment",
         "Ritual Vestment",
         85,
-        "Ritual Monsters you control gain 300 ATK/DEF.",
+        "Ritual Monsters you control gain 700 ATK/DEF.",
         "Black Illusion Ritual",
     ),
     (
@@ -90,35 +90,35 @@ REGULAR = [
         "patient_guardian",
         "Patient Guardian",
         90,
-        "Once per turn, at the start of your Standby Phase, if you control no Attack Position monsters: Gain 300 LP.",
+        "Once per turn, at the start of your Standby Phase, if you control no Attack Position monsters: Gain 800 LP.",
         "Waboku",
     ),
     (
         "healing_echo",
         "Healing Echo",
         100,
-        'Each time you gain LP by an effect other than "Healing Echo", gain 200 additional LP.',
+        'Each time you gain LP by an effect other than "Healing Echo", gain 400 additional LP.',
         "Dian Keto the Cure Master",
     ),
     (
         "trap_weaver",
         "Trap Weaver",
         80,
-        "Trap Monsters you control gain 400 ATK/DEF.",
+        "Trap Monsters you control gain 500 ATK/DEF.",
         "Embodiment of Apophis",
     ),
     (
         "twin_banner",
         "Twin Banner",
         85,
-        "While you control exactly 2 face-up monsters with different Types and no other monsters, they gain 200 ATK/DEF.",
+        "While you control exactly 2 face-up monsters with different Types and no other monsters, they gain 600 ATK/DEF.",
         "United We Stand",
     ),
     (
         "quiet_library",
         "Quiet Library",
         80,
-        "Once per turn, at the start of your End Phase, if you did not declare an attack this turn: Gain 250 LP.",
+        "Once per turn, at the start of your End Phase, if you did not declare an attack this turn: Gain 800 LP.",
         "Solemn Wishes",
     ),
     (
@@ -189,14 +189,14 @@ REGULAR = [
         "anime_rule",
         "Anime Rule #1",
         55,
-        "You can Normal Summon monsters in face-up Defense Position.",
+        "You can Normal Summon monsters in face-up Defense Position. Defense Position monsters you control gain 500 DEF.",
         "Light of Intervention",
     ),
     (
         "mind_reader",
         "Mind Reader",
         80,
-        "Once per turn, at the start of your Standby Phase: Look at 1 Set card your opponent controls. It stays Set.",
+        "Once per turn, at the start of your Standby Phase: Look at all Set cards your opponent controls. They stay Set.",
         "Mind Haxorz",
     ),
     # Discord relic suggestions (Dragunfire, M) with Thronior's edits, added on the user's request on 2026-11-11.
@@ -241,7 +241,7 @@ REGULAR = [
         "deep_pockets",
         "Deep Pockets",
         70,
-        "Your hand size limit is increased by 3.",
+        "Your hand size limit is increased by 3. While you have 5 or more cards in your hand, monsters you control gain 500 ATK.",
         "Infinite Cards",
     ),
     # Requested by the user on 2026-11-06.
@@ -472,7 +472,7 @@ CURSED = [
         2,
         "hollow_chalice",
         "Hollow Chalice",
-        "Once per turn, at the start of your Standby Phase: Gain 600 LP. Increase all damage you receive by 50% (rounded down).",
+        "Once per turn, at the start of your Standby Phase: Gain 1000 LP. Increase all damage you receive by 50% (rounded down).",
         "Dian Keto the Cure Master",
     ),
     (
@@ -486,14 +486,14 @@ CURSED = [
         4,
         "brittle_armor",
         "Brittle Armor",
-        "Monsters you control gain 900 DEF, but lose 300 ATK.",
+        "Monsters you control gain 1200 DEF, but lose 300 ATK.",
         "Silver Bow and Arrow",
     ),
     (
         5,
         "cracked_sword",
         "Cracked Sword",
-        "Monsters you control gain 300 ATK, but lose 1000 DEF.",
+        "Monsters you control gain 600 ATK, but lose 1000 DEF.",
         "Sword of Deep-Seated",
     ),
     (
@@ -521,7 +521,7 @@ CURSED = [
         10,
         "commoners_chain",
         "Commoner's Chain",
-        "Normal Monsters you control gain 300 ATK/DEF. Effect Monsters you control lose 200 ATK/DEF.",
+        "Normal Monsters you control gain 600 ATK/DEF. Effect Monsters you control lose 200 ATK/DEF.",
         "Kunai with Chain",
     ),
     (
@@ -535,7 +535,7 @@ CURSED = [
         16,
         "warriors_vow",
         "Warrior's Vow",
-        "Monsters you control gain 200 ATK. You cannot manually change your monsters from Attack Position to Defense Position.",
+        "Monsters you control gain 500 ATK. You cannot manually change your monsters from Attack Position to Defense Position.",
         "Axe Raider",
     ),
     (
@@ -563,7 +563,7 @@ CURSED = [
         20,
         "solitary_tyrant",
         "Solitary Tyrant",
-        "While you control exactly 1 monster, it gains 600 ATK. While you control 2 or more monsters, they lose 400 ATK.",
+        "While you control exactly 1 monster, it gains 900 ATK. While you control 2 or more monsters, they lose 400 ATK.",
         "Dark Ruler Ha Des",
     ),
     (
@@ -577,7 +577,7 @@ CURSED = [
         23,
         "glass_treasury",
         "Glass Treasury",
-        "Earn 25% more victory coins (rounded down). You cannot recover LP between Duels.",
+        "Earn 75% more victory coins (rounded down). You cannot recover LP between Duels.",
         "Gamble",
     ),
     (
@@ -640,7 +640,7 @@ CURSED = [
         38,
         "nocturnal_guard",
         "Nocturnal Guard",
-        "During your opponent's turn, monsters you control gain 600 DEF. During your turn, monsters you control lose 300 ATK.",
+        "During your opponent's turn, monsters you control gain 1000 DEF. During your turn, monsters you control lose 200 ATK.",
         "Castle Walls",
     ),
     (
@@ -668,7 +668,7 @@ CURSED = [
         47,
         "blind_fortune",
         "Blind Fortune",
-        "Earn 20 additional coins after each victory. You always go second.",
+        "Earn 50 additional coins after each victory. You always go second.",
         "Time Wizard",
     ),
     (
@@ -703,7 +703,7 @@ CURSED = [
         51,
         "jesters_coin",
         "Jester's Coin",
-        "At the start of your Standby Phase: Toss a coin. Heads: Monsters you control gain 300 ATK/DEF until your next Standby Phase. Tails: They lose 300 ATK/DEF until then.",
+        "At the start of your Standby Phase: Toss a coin. Heads: Monsters you control gain 700 ATK/DEF until your next Standby Phase. Tails: They lose 400 ATK/DEF until then.",
         "Fairy Box",
     ),
     (
@@ -845,8 +845,8 @@ CURSED_PARTS = {
         "You pay 300 LP to activate each Spell Card.",
     ),
     "cursed_jesters_coin": (
-        "At the start of your Standby Phase: Toss a coin. Heads: Monsters you control gain 300 ATK/DEF until your next Standby Phase.",
-        "Tails: They lose 300 ATK/DEF until then.",
+        "At the start of your Standby Phase: Toss a coin. Heads: Monsters you control gain 700 ATK/DEF until your next Standby Phase.",
+        "Tails: They lose 400 ATK/DEF until then.",
     ),
     "glass_shard": ("Coin rewards are tripled.", "You start every Duel with 2000 LP."),
     "cursed_duelists_wager": (
@@ -863,7 +863,7 @@ CURSED_PARTS = {
     ),
     # The automatic split would leave "lose 300 ATK." or "They ..." on its own, or put Ritual Scar's drawback first.
     "cursed_brittle_armor": (
-        "Monsters you control gain 900 DEF.",
+        "Monsters you control gain 1200 DEF.",
         "Monsters you control lose 300 ATK.",
     ),
     "cursed_cracked_sword": (
@@ -1323,7 +1323,7 @@ def eligible(run: Run, key: str) -> bool:
 
 # Relic coin payouts after a duel, per relic copy.
 LOADED_PURSE_COINS = 60
-BLIND_FORTUNE_COINS = 20
+BLIND_FORTUNE_COINS = 50
 OVERKILL_STEP = 1000  # overkill relics pay for each full 1,000 damage past 0 LP
 OVERKILL_BOUNTY_COINS = 20  # per OVERKILL_STEP
 OVERKILL_STREAK_MIN_COINS = 20  # random coins per OVERKILL_STEP, from MIN to MAX

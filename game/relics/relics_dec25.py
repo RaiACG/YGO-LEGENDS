@@ -1,4 +1,4 @@
-"""Original relics of 2026-12-25: they let Decks of the first years keep up with later eras, and five of them are used by hand.
+"""Original relics of 2026-12-25: they let Decks of the first years keep up with later eras, and eleven of them are used by hand.
 
 A relic used by hand is an Ignition Effect of a card that is in no pile (ignition below): the core lists it at location 0
 during your Main Phase, and its description (passives.py --[[relic-use]]) tells the client which relic it is, so that the
@@ -113,11 +113,131 @@ ROWS = [
         "Twin Swords of Flashing Light - Tryce",
         "offense",
     ),
+    (
+        "fresh_hand",
+        "Fresh Hand",
+        110,
+        "Once per Duel, during your Main Phase: You can shuffle your entire hand into the Deck, then draw the same number of cards.",
+        "Reasoning",
+        "draw",
+    ),
+    (
+        "heart_of_the_cards",
+        "Heart of the Cards",
+        180,
+        "Once per Duel, during your Main Phase, if your LP are 4000 or less: You can add 1 card of your choice from your Deck to your hand.",
+        "Reversal Quiz",
+        "draw",
+    ),
+    (
+        "stolen_soul",
+        "Stolen Soul",
+        240,
+        "Once per Duel, during your Main Phase: You can Special Summon 1 monster from either GY.",
+        "Soul Taker",
+        "summon",
+    ),
+    (
+        "rod_of_command",
+        "Rod of Command",
+        200,
+        "Once per Duel, during your Main Phase: You can take control of 1 face-up monster your opponent controls until the End Phase.",
+        "Brain Control",
+        "offense",
+    ),
+    (
+        "wheel_of_fate",
+        "Wheel of Fate",
+        90,
+        "Once per Duel, during your Main Phase: You can toss a coin. Heads: Destroy all monsters your opponent controls. Tails: Destroy all monsters you control.",
+        "Roulette Barrel",
+        "offense",
+    ),
+    (
+        "blood_for_power",
+        "Blood for Power",
+        90,
+        "Once per turn, during your Main Phase: You can pay 1000 LP; 1 face-up monster you control gains 1000 ATK until the end of this turn.",
+        "Berserk Dragon",
+        "offense",
+    ),
+    (
+        "collectors_pride",
+        "Collector's Pride",
+        130,
+        "Monsters you control gain 50 ATK for each relic you own.",
+        "Dragon Treasure",
+        "offense",
+    ),
+    (
+        "dragons_hoard",
+        "Dragon's Hoard",
+        120,
+        "Monsters you control gain 100 ATK for every 50 coins you hold (max. 1000).",
+        "Greed",
+        "offense",
+    ),
+    (
+        "guardian_angel",
+        "Guardian Angel",
+        110,
+        "Once per Duel, the first time your LP become 3000 or less: Draw 2 cards.",
+        "Guardian Angel Joan",
+        "draw",
+    ),
+    (
+        "third_link",
+        "The Third Link",
+        100,
+        "Once per turn, after a Chain of 3 or more cards or effects resolves: Draw 1 card.",
+        "Chain Destruction",
+        "draw",
+    ),
+    (
+        "grand_entrance",
+        "Grand Entrance",
+        160,
+        "Once per turn, when you Special Summon a monster(s) from the Extra Deck: Destroy 1 Spell/Trap your opponent controls.",
+        "Chaos End",
+        "offense",
+    ),
+    (
+        "crowd_pleaser",
+        "Crowd Pleaser",
+        120,
+        "Each time you Summon your third monster in a turn: Draw 1 card.",
+        "Troop Dragon",
+        "summon",
+    ),
+    (
+        "quick_fuse",
+        "Quick Fuse",
+        120,
+        "You can activate Trap Cards the turn they are Set.",
+        "Reverse Trap",
+        "defense",
+    ),
 ]
 CROWN_BOOST = 700
 EQUALIZER_LOSS = 500
 BELL_BOOST = 1000
 TOSS_LOSS = 700  # LP
+HEART_LP = 4000
+BLOOD_PRICE = 1000  # LP
+BLOOD_BOOST = 1000
+RELIC_BOOST = 50
+HOARD_BOOST, HOARD_COINS, HOARD_CAP = 100, 50, 1000
+ANGEL_LP = 3000
+LONG_CHAIN = 3
+CROWD = 3
+# What a Deck needs before the relic is offered.
+TRAPS_NEEDED = 4
+EXTRA_NEEDED = 3
+TYPE_TRAP = 0x4
+TYPES_EXTRA = 0x4802040  # Fusion, Synchro, Xyz and Link
+# The first era's opponents have next to nothing in their Extra Decks.
+EXTRA_DECK_ROUND = 3
+AGAINST_EXTRA_DECKS = ("border_toll", "great_equalizer")
 # The relics used by hand, each with the card that holds its effect: the one whose artwork the relic shows
 # (relic-cards.js), so that a Chain shows the relic. Only a screen that offers these effects may sell them
 # (campaign-host.js turns `offers_by_hand` on).
@@ -127,6 +247,12 @@ BY_HAND = {
     "fallen_star": 64274292,  # Meteorain
     "devils_toss": 96012004,  # Lucky Chance
     "twin_dawn": 40225398,  # Twin-Sword Marauder
+    "fresh_hand": 58577036,  # Reasoning
+    "heart_of_the_cards": 5990062,  # Reversal Quiz
+    "stolen_soul": 81510157,  # Soul Taker
+    "rod_of_command": 87910978,  # Brain Control
+    "wheel_of_fate": 46303688,  # Roulette Barrel
+    "blood_for_power": 85605684,  # Berserk Dragon
 }
 offers_by_hand = False
 DUEL_COUNT = (
@@ -145,7 +271,31 @@ def eligible(run: Run, key: str):
     """False when a run may not be offered the relic `key` of this file."""
     if key in BY_HAND and (not offers_by_hand or run.get("history_mode") == "tag"):
         return False
+    if key in AGAINST_EXTRA_DECKS:
+        return (
+            int(run.get("round", 0) or 0) >= EXTRA_DECK_ROUND or run.get("loop", 0) > 0
+        )
+    if key == "quick_fuse":
+        return deck_holds(
+            run, lambda card: card["data"]["type"] & TYPE_TRAP, TRAPS_NEEDED
+        )
+    if key == "grand_entrance":
+        return deck_holds(run, extra_deck_card, EXTRA_NEEDED)
     return None
+
+
+def extra_deck_card(card) -> bool:
+    """Whether the card goes to the Extra Deck."""
+    return bool(card["data"]["type"] & TYPES_EXTRA)
+
+
+def deck_holds(run: Run, test, needed: int) -> bool:
+    """Whether the Deck has `needed` cards that pass `test`."""
+    import campaign
+    from relic_affinity import deck_cards
+
+    deck = deck_cards(run)
+    return sum(n for code, n in deck.items() if test(campaign.BY_ID[code])) >= needed
 
 
 # ---- duel scripts ------------------------------------------------------------------------------------------------------
@@ -308,6 +458,138 @@ def third_bell() -> str:
     return stat("EFFECT_UPDATE_ATTACK", BELL_BOOST, "Duel.GetTurnCount()%3==0")
 
 
+def fresh_hand() -> str:
+    return ignition(
+        "fresh_hand",
+        "Duel.IsPlayerCanDraw(tp,1) and Duel.IsExistingMatchingCard(Card.IsAbleToDeck,tp,LOCATION_HAND,0,1,nil)",
+        """local g=Duel.GetMatchingGroup(Card.IsAbleToDeck,tp,LOCATION_HAND,0,nil)
+ local n=Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_EFFECT) if n>0 then Duel.ShuffleDeck(tp) Duel.BreakEffect() Duel.Draw(tp,n,REASON_EFFECT) end""",
+        per_duel=True,
+    )
+
+
+def heart_of_the_cards() -> str:
+    return ignition(
+        "heart_of_the_cards",
+        f"Duel.GetLP(tp)<={HEART_LP} and Duel.IsExistingMatchingCard(Card.IsAbleToHand,tp,LOCATION_DECK,0,1,nil)",
+        """Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND) local g=Duel.SelectMatchingCard(tp,Card.IsAbleToHand,tp,LOCATION_DECK,0,1,1,nil)
+ if #g>0 then Duel.SendtoHand(g,nil,REASON_EFFECT) Duel.ConfirmCards(1-tp,g) end""",
+        per_duel=True,
+    )
+
+
+def stolen_soul() -> str:
+    ready = "function(c,e,tp) return c:IsMonster() and c:IsCanBeSpecialSummoned(e,0,tp,false,false) end"
+    return ignition(
+        "stolen_soul",
+        f"Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard({ready},tp,LOCATION_GRAVE,LOCATION_GRAVE,1,nil,e,tp)",
+        f"""Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON) local g=Duel.SelectMatchingCard(tp,{ready},tp,LOCATION_GRAVE,LOCATION_GRAVE,1,1,nil,e,tp)
+ if #g>0 then Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP) end""",
+        per_duel=True,
+    )
+
+
+def rod_of_command() -> str:
+    subject = "function(c) return c:IsFaceup() and c:IsControlerCanBeChanged() end"
+    return ignition(
+        "rod_of_command",
+        f"Duel.IsExistingMatchingCard({subject},tp,0,LOCATION_MZONE,1,nil)",
+        f"""Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_CONTROL) local g=Duel.SelectMatchingCard(tp,{subject},tp,0,LOCATION_MZONE,1,1,nil)
+ if #g>0 then Duel.GetControl(g:GetFirst(),tp,PHASE_END,1) end""",
+        per_duel=True,
+    )
+
+
+def wheel_of_fate() -> str:
+    return ignition(
+        "wheel_of_fate",
+        "Duel.GetFieldGroupCount(tp,0,LOCATION_MZONE)>0",
+        """local side=Duel.TossCoin(tp,1)==COIN_HEADS and 1-tp or tp
+ Duel.Destroy(Duel.GetFieldGroup(side,LOCATION_MZONE,0),REASON_EFFECT)""",
+        per_duel=True,
+    )
+
+
+def blood_for_power() -> str:
+    return ignition(
+        "blood_for_power",
+        f"Duel.CheckLPCost(tp,{BLOOD_PRICE}) and Duel.IsExistingMatchingCard(Card.IsFaceup,tp,LOCATION_MZONE,0,1,nil)",
+        f"""Duel.PayLPCost(tp,{BLOOD_PRICE}) Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)
+ local c=Duel.SelectMatchingCard(tp,Card.IsFaceup,tp,LOCATION_MZONE,0,1,1,nil):GetFirst()
+ if c then local b=Effect.CreateEffect(c) b:SetType(EFFECT_TYPE_SINGLE) b:SetCode(EFFECT_UPDATE_ATTACK) b:SetValue({BLOOD_BOOST})
+ b:SetReset(RESETS_STANDARD_PHASE_END) c:RegisterEffect(b) end""",
+    )
+
+
+def guardian_angel() -> str:
+    from approved_relic_effects import event
+
+    return (
+        "do local used=false "
+        + event(
+            "EVENT_ADJUST",
+            "used=true Duel.Draw(0,2,REASON_EFFECT)",
+            f"not used and Duel.GetTurnCount()>0 and Duel.GetLP(0)>0 and Duel.GetLP(0)<={ANGEL_LP}",
+        )
+        + " end"
+    )
+
+
+def third_link() -> str:
+    from approved_relic_effects import event
+
+    return (
+        "do local used=-1 local long=false "
+        + event("EVENT_CHAINING", "long=true", f"ev>={LONG_CHAIN}")
+        + " "
+        + event(
+            "EVENT_CHAIN_END",
+            "long=false if used~=Duel.GetTurnCount() then used=Duel.GetTurnCount() Duel.Draw(0,1,REASON_EFFECT) end",
+            "long",
+        )
+        + " end"
+    )
+
+
+def grand_entrance() -> str:
+    from approved_relic_effects import event
+
+    star = "function(c) return c:IsSummonPlayer(0) and c:IsSummonLocation(LOCATION_EXTRA) end"
+    return (
+        "do local used=-1 "
+        + event(
+            "EVENT_SPSUMMON_SUCCESS",
+            "used=Duel.GetTurnCount() --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_DESTROY) local g=Duel.SelectMatchingCard(0,Card.IsSpellTrap,0,0,LOCATION_ONFIELD,1,1,nil) --[[relic-hint]] Duel.Destroy(g,REASON_EFFECT)",
+            f"used~=Duel.GetTurnCount() and eg:IsExists({star},1,nil) and Duel.IsExistingMatchingCard(Card.IsSpellTrap,0,0,LOCATION_ONFIELD,1,nil)",
+        )
+        + " end"
+    )
+
+
+def crowd_pleaser() -> str:
+    from approved_relic_effects import event
+
+    count = f"""if turn~=Duel.GetTurnCount() then turn=Duel.GetTurnCount() n=0 end
+ local before=n n=n+eg:FilterCount(function(c) return c:IsSummonPlayer(0) end,nil) if before<{CROWD} and n>={CROWD} then Duel.Draw(0,1,REASON_EFFECT) end"""
+    summons = ("SUMMON_SUCCESS", "SPSUMMON_SUCCESS", "FLIP_SUMMON_SUCCESS")
+    return (
+        "do local turn,n=-1,0 "
+        + " ".join(event("EVENT_" + summon, count) for summon in summons)
+        + " end"
+    )
+
+
+def quick_fuse() -> str:
+    return """do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_TRAP_ACT_IN_SET_TURN) e:SetProperty(EFFECT_FLAG_SET_AVAILABLE)
+e:SetTargetRange(LOCATION_SZONE,0) Duel.RegisterEffect(e,0) end"""
+
+
+def boost(value: str) -> str:
+    from approved_relic_effects import stat
+
+    return stat("EFFECT_UPDATE_ATTACK", value)
+
+
 EFFECTS = {
     "crown_of_the_old_king": crown,
     "heirs_of_the_throne": heirs,
@@ -322,6 +604,22 @@ EFFECTS = {
     "fallen_star": fallen_star,
     "devils_toss": devils_toss,
     "twin_dawn": twin_dawn,
+    "fresh_hand": fresh_hand,
+    "heart_of_the_cards": heart_of_the_cards,
+    "stolen_soul": stolen_soul,
+    "rod_of_command": rod_of_command,
+    "wheel_of_fate": wheel_of_fate,
+    "blood_for_power": blood_for_power,
+    # passives.script writes the run's own numbers over the words in capitals.
+    "collectors_pride": lambda: boost(f"{RELIC_BOOST}*RELICS_OWNED"),
+    "dragons_hoard": lambda: boost(
+        f"math.min({HOARD_CAP},COINS_HELD//{HOARD_COINS}*{HOARD_BOOST})"
+    ),
+    "guardian_angel": guardian_angel,
+    "third_link": third_link,
+    "grand_entrance": grand_entrance,
+    "crowd_pleaser": crowd_pleaser,
+    "quick_fuse": quick_fuse,
 }
 
 

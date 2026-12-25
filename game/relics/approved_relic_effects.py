@@ -198,11 +198,11 @@ def effect(kind: str):
             + " end"
         )
     elif key == "grave_lantern":
-        defense(
+        both(
             "function() return math.min(800,100*Duel.GetMatchingGroupCount(Card.IsMonster,0,LOCATION_GRAVE,0,nil)) end"
         )
     elif key == "ritual_vestment":
-        both(300, "c:IsType(TYPE_RITUAL)")
+        both(700, "c:IsType(TYPE_RITUAL)")
     elif key == "fusion_insignia":
         both(300, "c:IsType(TYPE_FUSION)")
     elif key == "tribute_dividend":
@@ -217,7 +217,7 @@ def effect(kind: str):
         out.append(
             phase(
                 "STANDBY",
-                "Duel.Recover(0,300,REASON_EFFECT)",
+                "Duel.Recover(0,800,REASON_EFFECT)",
                 "not Duel.IsExistingMatchingCard(Card.IsAttackPos,0,LOCATION_MZONE,0,1,nil)",
             )
         )
@@ -226,7 +226,7 @@ def effect(kind: str):
         out.append(
             event(
                 "EVENT_RECOVER",
-                "Duel.Recover(0,200,REASON_EFFECT)",
+                "Duel.Recover(0,400,REASON_EFFECT)",
                 "ep==0 and ev>0 and re~=nil and re:GetLabel()~=937201",
             )
         )
@@ -234,10 +234,10 @@ def effect(kind: str):
             "e:SetCode(EVENT_RECOVER)", "e:SetCode(EVENT_RECOVER) e:SetLabel(937201)"
         )
     elif key == "trap_weaver":
-        both(400, "c:IsType(TYPE_TRAPMONSTER)")
+        both(500, "c:IsType(TYPE_TRAPMONSTER)")
     elif key == "twin_banner":
         both(
-            200,
+            600,
             "Duel.GetFieldGroupCount(0,LOCATION_MZONE,0)==2 and Duel.IsExistingMatchingCard(function(m) return m:IsFaceup() and m:GetRace()~=c:GetRace() end,0,LOCATION_MZONE,0,1,c)",
         )
     elif key == "quiet_library":
@@ -251,7 +251,7 @@ def effect(kind: str):
             + " "
             + phase(
                 "END",
-                "Duel.Recover(0,250,REASON_EFFECT)",
+                "Duel.Recover(0,800,REASON_EFFECT)",
                 "attacked~=Duel.GetTurnCount()",
             )
             + " end"
@@ -260,7 +260,7 @@ def effect(kind: str):
         atk(500)
         out.append(phase("END", "Duel.Damage(0,300,REASON_EFFECT)"))
     elif key == "hollow_chalice":
-        out.append(phase("STANDBY", "Duel.Recover(0,600,REASON_EFFECT)"))
+        out.append(phase("STANDBY", "Duel.Recover(0,1000,REASON_EFFECT)"))
         out.append(
             player_rule(
                 "EFFECT_CHANGE_DAMAGE",
@@ -269,9 +269,9 @@ def effect(kind: str):
         )
     elif key == "brittle_armor":
         atk(-300)
-        defense(900)
+        defense(1200)
     elif key == "cracked_sword":
-        atk(300)
+        atk(600)
         defense(-1000)
     elif key == "starving_library":
         out.append(player_rule("EFFECT_DRAW_COUNT", 2))
@@ -283,7 +283,7 @@ def effect(kind: str):
         atk(800, "c:IsLevelAbove(5)")
         atk(-300, "c:IsLevelBelow(4)")
     elif key == "commoners_chain":
-        both(300, "c:IsType(TYPE_NORMAL)")
+        both(600, "c:IsType(TYPE_NORMAL)")
         both(-200, "c:IsType(TYPE_EFFECT)")
     elif key == "zombies_bargain":
         atk(800)
@@ -295,7 +295,7 @@ def effect(kind: str):
             )
         )
     elif key == "warriors_vow":
-        atk(200)
+        atk(500)
         out.append(stat("EFFECT_CANNOT_CHANGE_POSITION", 1, "c:IsAttackPos()"))
     elif key == "ritual_scar":
         # Each copy keeps its own count, as Tag seats and Relic Mirror register separately. RITUAL_SCAR_COUNT comes from passives.py;
@@ -321,6 +321,7 @@ def effect(kind: str):
         handlimit(4)
     elif key == "deep_pockets":
         handlimit(9)
+        atk(500, "Duel.GetFieldGroupCount(0,LOCATION_HAND,0)>=5")
     elif key == "corpse_ritual":
         # Monsters in your GY count as Ritual Material; the Ritual procedure (Duel.ReleaseRitualMaterial) banishes them.
         out.append(
@@ -410,7 +411,7 @@ local function can(c,e,l,p) return c:IsMonster() and c:GetLevel()==l and c:IsCan
         )
         out.append(stat("EFFECT_CANNOT_DIRECT_ATTACK", 1))
     elif key == "solitary_tyrant":
-        atk(600, "Duel.GetFieldGroupCount(0,LOCATION_MZONE,0)==1")
+        atk(900, "Duel.GetFieldGroupCount(0,LOCATION_MZONE,0)==1")
         atk(-400, "Duel.GetFieldGroupCount(0,LOCATION_MZONE,0)>1")
     elif key == "crowded_crypt":
         atk(
@@ -430,8 +431,8 @@ local function can(c,e,l,p) return c:IsMonster() and c:GetLevel()==l and c:IsCan
         out.append(stat("EFFECT_DIRECT_ATTACK", 1))
         atk(-700)
     elif key == "nocturnal_guard":
-        defense(600, "Duel.GetTurnPlayer()==1")
-        atk(-300, "Duel.GetTurnPlayer()==0")
+        defense(1000, "Duel.GetTurnPlayer()==1")
+        atk(-200, "Duel.GetTurnPlayer()==0")
     elif key == "narrow_gate":
         # The first and last Main Monster Zone and Spell & Trap Zone of both players (sequences 0 and 4: bits 0/4, 8/12, and
         # 16+ for the opponent); the user, 2026-11-23, in place of the fourth and fifth (0x18181818). Field Zones stay open.
@@ -481,11 +482,12 @@ Duel.RegisterEffect(e,0) end"""
         out.append(
             "do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_NORMAL_SUMMON_FACEUP_DEFENSE) e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(1,0) Duel.RegisterEffect(e,0) end"
         )
+        defense(500, "c:IsDefensePos()")
     elif key == "mind_reader":
         out.append(
             phase(
                 "STANDBY",
-                "--[[relic-hint]] --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_CONFIRM) local g=Duel.SelectMatchingCard(0,Card.IsFacedown,0,0,LOCATION_ONFIELD,1,1,nil) if #g>0 then Duel.ConfirmCards(0,g) end",
+                "--[[relic-hint]] Duel.ConfirmCards(0,Duel.GetMatchingGroup(Card.IsFacedown,0,0,LOCATION_ONFIELD,nil))",
                 "Duel.IsExistingMatchingCard(Card.IsFacedown,0,0,LOCATION_ONFIELD,1,nil)",
             )
         )
@@ -495,7 +497,7 @@ Duel.RegisterEffect(e,0) end"""
         # --[[relic-hint]] marks where passives.py shows the relic, since the toss's result is assigned.
         # Almighty (RogueAlmighty) keeps tails from lowering your monsters.
         out.append(
-            "do local call=0 local function value() local v=300*call if RogueAlmighty and v<0 then return 0 end return v end "
+            "do local call=0 local function value() local v=call>0 and 700 or 400*call if RogueAlmighty and v<0 then return 0 end return v end "
             + phase(
                 "STANDBY",
                 "--[[relic-hint]] call=Duel.TossCoin(0,1)==COIN_HEADS and 1 or -1",
@@ -1187,11 +1189,11 @@ def immortal_dark_magic():
     mention it are Magician's Bond's and Master and Apprentice's (DARK_MAGICIANS or the archetype, DARK_MAGICIAN_MENTIONS).
     """
     dark_magician_codes, mentions = codes(DARK_MAGICIANS), codes(DARK_MAGICIAN_MENTIONS)
-    # Discord Dec 9 (TimeLord): "Dark Magician" monsters of every Type gain the 600 ATK too.
+    # Discord Dec 9 (TimeLord): "Dark Magician" monsters of every Type gain the ATK too.
     return (
         stat(
             "EFFECT_UPDATE_ATTACK",
-            600,
+            900,
             f"(c:IsRace(RACE_SPELLCASTER) or c:IsCode({dark_magician_codes}) or c:IsSetCard({DARK_MAGICIAN_SET}))",
         )
         + f"""
@@ -1383,7 +1385,7 @@ def relic_hand_limit(run: Run):
         0,
         (3 if has(run, "cursed_starving_library") else 6)
         + 3 * copies(run, "deep_pockets")
-        + 2 * copies(run, "endless_archive")
+        + 3 * copies(run, "endless_archive")
         - 2 * copies(run, "mass_grave")
         - 2 * copies(run, "cursed_empty_hand_pact")
         - 4 * copies(run, "cursed_crowded_crypt"),

@@ -468,9 +468,9 @@ def loadout_relics(run: Run):
 
 LOADOUT_MIN = 2.0
 # Shop relics (user, 2026-11-29): relics that work on the shop itself (prices, extra stock, rerolls, packs, refunds) and the
-# two pickers always weigh x2 in every relic roll: the weighted shop slots, the random shop slots, Relic Picker's choices and
-# any other offer. Nothing about the Deck, the card pool, the category picked after a Duel, themes, skips or prices changes
-# them (a Discord player bought 105 relics before Card Picker came up).
+# two pickers weigh the same in every relic roll (SHOP_RELIC_WEIGHT; x2 until 2026-12-25): the weighted shop slots, the
+# random ones, Relic Picker's choices and any other offer. Nothing about the Deck, the card pool, the category picked after
+# a Duel, themes, skips or prices changes them (a Discord player bought 105 relics before Card Picker came up).
 SHOP_RELICS = frozenset(
     {
         "bargain",
@@ -492,7 +492,7 @@ SHOP_RELICS = frozenset(
         "deal_with_the_devil",  # relics_dec24b: shadow relics in the shop
     }
 )
-SHOP_RELIC_WEIGHT = 2.0
+SHOP_RELIC_WEIGHT = 1.0
 # 50K survey, Dec 10 (user: "boost economy relics' weight in the first 3 shops by 3x"): relics whose main job is coins
 # (victory coins, coin bounties, discounts, refunds) weigh x3 in the shop stock of the first ECONOMY_SHOPS shops of a run
 # (round 1-3 of the first loop; rerolls in those shops too). A relic can sit here and in its Deck/category groups as well.
@@ -514,7 +514,7 @@ ECONOMY_RELICS = frozenset(
         "receipt",
     }
 )
-ECONOMY_BOOST, ECONOMY_SHOPS = 3.0, 3
+ECONOMY_BOOST, ECONOMY_SHOPS = 1.5, 3
 
 
 def economy_factor(key: str, run: Run, shop):

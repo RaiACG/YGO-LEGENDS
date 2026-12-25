@@ -99,7 +99,7 @@ ROWS = [
     (
         "take_it_steady",
         "Take it Steady",
-        150,
+        90,
         "The Slow Duel penalty no longer applies to your post-Duel rewards.",
         "Time Wizard",
         "economy",
