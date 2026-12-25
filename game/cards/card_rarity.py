@@ -22,6 +22,18 @@ ULTRA.update(
     )["limits"].items()
     if limit == 1
 )
+# The Ultra Rares of Master Duel, whose artwork moves (android/godot/scripts/finish.gd; written by tools/godot/card_facts.py).
+# The packs of the last eras are full of them, so a run dealt them out without end (user, 2026-12-25: "given out like
+# water"). Of the draws from a pack's common and rare list at most these shares give one: about one in every seven packs.
+ULTRA_RARES = frozenset(
+    json.loads((game_path.DATA / "ultra-rares.json").read_text(encoding="utf8"))[
+        "cards"
+    ]
+)
+ULTRA_RARE_SHARES = {"common": 0.005, "rare": 0.1}
+# How often a shop's stock takes one, relative to another card.
+ULTRA_RARE_STOCK = 0.25
+
 # Draw weight of an ULTRA card relative to 1.0 for an ordinary card.
 ULTRA_WEIGHT = 0.65
 
@@ -50,6 +62,43 @@ def weight(cid: int):
     return w * MOD_WEIGHTS[cid] if MOD_WEIGHTS and cid in MOD_WEIGHTS else w
 
 
+def stock_weight(cid: int):
+    """How often a shop stocks a card as a single, relative to others."""
+    return weight(cid) * (ULTRA_RARE_STOCK if cid in ULTRA_RARES else 1.0)
+
+
+def pack_weights(pack):
+    """{card id as a string: extra weight} for the draws from a pack: its own rarity_weights, with its Ultra Rares held to
+    ULTRA_RARE_SHARES."""
+    weights = dict(pack.get("rarity_weights") or {})
+    # The common list comes last: more cards are drawn from it, so its weight counts for a card of both.
+    for name in ("rare", "common"):
+        total = {True: 0.0, False: 0.0}
+        cards = {int(cid) for cid in pack.get(name) or ()}
+        own = {
+            cid: float((pack.get("rarity_weights") or {}).get(str(cid), 1))
+            for cid in cards
+        }
+        for cid in cards:
+            total[cid in ULTRA_RARES] += weight(cid) * own[cid]
+        if not total[True] or not total[False]:
+            continue
+        share = ULTRA_RARE_SHARES[name]
+        factor = min(1.0, share / (1 - share) * total[False] / total[True])
+        for cid in cards & ULTRA_RARES:
+            weights[str(cid)] = own[cid] * factor
+    return weights
+
+
+def starter_weights(pack):
+    """The same for a pack's playable starter monsters, whose draw only the Ultra Rares' limit changes."""
+    return {
+        cid: factor
+        for cid, factor in pack_weights(pack).items()
+        if int(cid) in ULTRA_RARES
+    }
+
+
 def choose(pool, rng: Rng, overrides=None):
     """Pick one card id from pool by weight; overrides maps card id (str or int) to an extra multiplier."""
     overrides = overrides or {}
@@ -63,12 +112,12 @@ def choose(pool, rng: Rng, overrides=None):
     )[0]
 
 
-def sample(pool, count: int, rng: Rng):
+def sample(pool, count: int, rng: Rng, overrides=None):
     """Pick count different card ids from pool by weight (without replacement)."""
     remaining = list(pool)
     out = []
     for _ in range(min(count, len(remaining))):
-        cid = choose(remaining, rng)
+        cid = choose(remaining, rng, overrides)
         out.append(cid)
         remaining.remove(cid)
     return out
@@ -109,9 +158,9 @@ def premium_weights(pack, pool, overrides=None):
 
 def choose_premium(pool, rng: Rng, pack):
     """The rare slot: real pull rates when the pack has them, else card weights as before."""
-    chances = premium_weights(pack, pool, pack.get("rarity_weights"))
+    chances = premium_weights(pack, pool, pack_weights(pack))
     if chances is None:
-        return choose(pool, rng, pack.get("rarity_weights"))
+        return choose(pool, rng, pack_weights(pack))
     return rng.choices(pool, weights=[chances[cid] for cid in pool], k=1)[0]
 
 

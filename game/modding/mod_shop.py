@@ -178,7 +178,7 @@ def open_pack(p, rng: Rng = random, profile: Profile | None = None):
                 ]
         if not pool:
             return None
-        cid = card_rarity.choose(pool, rng, p.get("rarity_weights"))
+        cid = card_rarity.choose(pool, rng, card_rarity.pack_weights(p))
         used.add(g.print_identity(cid))
         out.append(cid)
         return cid

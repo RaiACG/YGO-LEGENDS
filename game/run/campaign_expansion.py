@@ -826,13 +826,16 @@ def install(g) -> None:
         premium = (
             card_rarity.choose_premium(rare, rng, p)
             if rare
-            else card_rarity.choose(common, rng, p.get("rarity_weights"))
+            else card_rarity.choose(common, rng, card_rarity.pack_weights(p))
         )
         used = {g.print_identity(premium)}
         starters = [cid for cid in basic if g.print_identity(cid) not in used]
         count = max(0, min(3, len(basic)) - int(g.normal_starter(premium)))
-        pulls = card_rarity.sample(starters, min(count, len(starters)), rng)
+        pulls = card_rarity.sample(
+            starters, min(count, len(starters)), rng, card_rarity.starter_weights(p)
+        )
         used.update(g.print_identity(cid) for cid in pulls)
+        weights = card_rarity.pack_weights(p)
         while len(pulls) < 8:
             available = [cid for cid in common if g.print_identity(cid) not in used]
             if not available:
@@ -840,7 +843,7 @@ def install(g) -> None:
                     cid for cid in all_cards if g.print_identity(cid) not in used
                 ]
             # A pack's rarity_weights also tune its common draws, e.g. Polymerization in fusion packs.
-            cid = card_rarity.choose(available, rng, p.get("rarity_weights"))
+            cid = card_rarity.choose(available, rng, weights)
             pulls.append(cid)
             used.add(g.print_identity(cid))
         return pulls + [premium]
@@ -2915,7 +2918,7 @@ def install(g) -> None:
                     1
                     / (
                         (4 if c["id"] in like else 1)
-                        * card_rarity.weight(c["id"])
+                        * card_rarity.stock_weight(c["id"])
                         * boost.get(c["id"], 1.0)
                         * modded.get(c["id"], 1.0)
                         * poly.get(c["id"], 1.0)

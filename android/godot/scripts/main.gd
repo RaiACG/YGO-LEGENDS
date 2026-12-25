@@ -86,6 +86,7 @@ func _ready() -> void:
 	_link.received.connect(_on_message)
 	_hud.answered.connect(answer)
 	_hud.command.connect(_command)
+	_hud.effects_tapped.connect(_choose_effect)
 	_hud.wants_card.connect(func(code: int) -> void: _link.send({"t": "card", "code": code}))
 	_hud.relic_tapped.connect(_show_relic)
 	_hud.paused.connect(_pause)
@@ -483,6 +484,7 @@ func _show_ask(ask: Dictionary) -> void:
 				elif int(options[i].at.l):
 					_board.mark(options[i].at, USABLE)
 			_hud.offer_phases(phases)
+			_hud.offer_effects(_usable_effects().size())
 		"zone":
 			for option: Dictionary in options:
 				_board.light_zone(option.at)
@@ -580,6 +582,7 @@ func _clear_question() -> void:
 	_hud.close_question()
 	_hud.hide_card()
 	_hud.offer_phases([])
+	_hud.offer_effects(0)
 	_hud.offer_relics([])
 	_lift(-1)
 
@@ -675,11 +678,39 @@ func _command(option: int) -> void:
 	if chosen.action != "effect" or _options_at(chosen.at).size() == 1:
 		answer([option])
 		return
+	_confirm_effect([option])
+
+
+# Everything the player can activate now. Copies of a card in the same place count once, and relics have a bar of their own.
+func _usable_effects() -> Array:
+	var found := []
+	var seen := []
+	for i in _ask.options.size():
+		var option: Dictionary = _ask.options[i]
+		if not option.has("text") or _relic_of(option):
+			continue
+		var same := [option.code, option.what, option.at.l]
+		if same not in seen:
+			seen.append(same)
+			found.append(i)
+	return found
+
+
+# Shows all effects to choose from.
+func _choose_effect() -> void:
+	if not _ask.is_empty() and not _choosing:
+		_confirm_effect(_usable_effects())
+
+
+# Shows what options do and uses the one the player settles on, if any.
+func _confirm_effect(options: Array) -> void:
 	_hud.clear_tools()
 	_hud.hide_card()
-	_hud.ask_effect(chosen)
-	if await _own_answer() != null:
-		answer([option])
+	_lift(-1)
+	_hud.ask_effects(options.map(func(i: int) -> Dictionary: return _ask.options[i]))
+	var chosen: Variant = await _own_answer()
+	if chosen != null:
+		answer([options[chosen[0]]])
 
 
 func _pick(options: Array, place: Dictionary) -> void:

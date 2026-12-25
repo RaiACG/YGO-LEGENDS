@@ -202,6 +202,8 @@ func _choose(index: int) -> void:
 	picture.size = PICTURE
 	_hud.on_tap(picture, _hud.show_card.bind(code))
 	_detail.add_child(picture)
+	if option.has("at"):
+		_hud.add_origin(picture, option.at, PICTURE)
 	var relic := _hud.relic(option.get("relic", ""))
 	var left := PICTURE.x + INSET
 	var room := _detail.size.x - left

@@ -96,7 +96,8 @@ def inspect_pack(pid, profile: Profile):
             seen.add(identity)
             rows.append({"id": cid, "chance": odds.get(cid, 0)})
         return rows
-    overrides = pack.get("rarity_weights", {})
+    overrides = card_rarity.pack_weights(pack)
+    starter_overrides = card_rarity.starter_weights(pack)
 
     def unique(ids):
         # print identity -> the first allowed card id of that print
@@ -130,26 +131,24 @@ def inspect_pack(pid, profile: Profile):
         else None
     )
 
-    def effective_weight(pool, identity, apply_override: bool = False):
+    def effective_weight(pool, identity, overrides):
         cid = pool[identity]
         weight = card_rarity.weight(cid)
-        if apply_override:
-            weight *= float(overrides.get(str(cid), overrides.get(cid, 1)))
-        return weight
+        return weight * float(overrides.get(str(cid), overrides.get(cid, 1)))
 
     for identity, cid in all_cards.items():
         key = (
-            effective_weight(common, identity, True) if identity in common else 0,
+            effective_weight(common, identity, overrides) if identity in common else 0,
             (
                 (
                     real[premium[identity]]
                     if real
-                    else effective_weight(premium, identity, True)
+                    else effective_weight(premium, identity, overrides)
                 )
                 if identity in premium
                 else 0
             ),
-            effective_weight(basic, identity) if identity in basic else 0,
+            effective_weight(basic, identity, starter_overrides) if identity in basic else 0,
             int(g.normal_starter(premium.get(identity, cid))),
         )
         buckets.setdefault(key, []).append(cid)

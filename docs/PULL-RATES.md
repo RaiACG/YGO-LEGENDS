@@ -35,6 +35,10 @@ The code is `card_rarity.premium_weights` and `choose_premium`. `campaign_expans
 
 The game's own packs (character packs, Custom packs, the Millennium Puzzle packs) do not use real pull rates and stay as they were.
 
+## Ultra Rares of Master Duel (Dec 25)
+
+Cards that are Ultra Rare in Master Duel have an artwork that moves, and the user found that runs gave them out "like water": 72% of the last era's packs held one. `card_rarity.pack_weights` now holds them to a small share of the draws of every pack (`ULTRA_RARE_SHARES`), about one in seven packs, and shops stock them a quarter as often (`stock_weight`). `assets/data/ultra-rares.json` lists them.
+
 ## Real rates (used 1 to 1 in 0.2.65 only)
 
 | Packs                                                                                  | Real pack                             | Rare slot | Super Rare | Ultra Rare | Secret Rare              | Ultimate Rare | Basis                                                                                                                                                                      |

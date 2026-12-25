@@ -2,7 +2,8 @@
 card and whether its artwork is the wide one of a Pendulum Monster.
 
     python tools/godot/card_facts.py
-Writes android/godot/art/card-facts.json; run it again when new cards are added to the game.
+Writes android/godot/art/card-facts.json, and the Ultra Rares to assets/data/ultra-rares.json for the roguelike's packs and
+shops (game/cards/card_rarity.py); run it again when new cards are added to the game.
 """
 
 import json
@@ -11,6 +12,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 FACTS = ROOT / "android/godot/art/card-facts.json"
+ULTRA_RARES = ROOT / "assets/data/ultra-rares.json"
 CARD_LIST = "https://db.ygoprodeck.com/api/v7/cardinfo.php?misc=yes"
 AGENT = "Mozilla/5.0 (compatible; card-game-tool)"
 RARITIES = {"Common": "N", "Rare": "R", "Super Rare": "SR", "Ultra Rare": "UR"}
@@ -47,6 +49,8 @@ def main():
         cards = json.load(answer)["data"]
     facts = gather(cards)
     FACTS.write_text(json.dumps(facts, separators=(",", ":")) + "\n")
+    ultra_rares = {"cards": facts["rarity"]["UR"]}
+    ULTRA_RARES.write_text(json.dumps(ultra_rares, separators=(",", ":")) + "\n")
     print({name: len(found) for name, found in facts["rarity"].items()})
     print("wide", len(facts["wide"]))
 

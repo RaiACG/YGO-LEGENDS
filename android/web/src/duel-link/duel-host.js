@@ -439,7 +439,7 @@ export class DuelHost {
   }
 
   // What the screen calls a command on a card, more exactly than the engine does: "scale" places a Pendulum Monster in a
-  // Pendulum Zone, "pendulum" is the Pendulum Summon and "effect" uses a monster's effect, which comes with its text.
+  // Pendulum Zone, "pendulum" is the Pendulum Summon and "effect" uses a monster's effect. Whatever is activated comes with its text.
   wayToAct(action, entry) {
     // The engine offers a Pendulum Summon as a Special Summon by the card in the left Pendulum Zone.
     if (action === "special" && entry.location === L.SZONE)
@@ -447,9 +447,9 @@ export class DuelHost {
     if (action !== "activate") return { action };
     if (Number(entry.description) === PENDULUM_ACTIVATION)
       return { action: "scale" };
-    if (!(this.engine.data[entry.code]?.type & TYPE_MONSTER)) return { action };
+    const isMonster = this.engine.data[entry.code]?.type & TYPE_MONSTER;
     return {
-      action: "effect",
+      action: isMonster ? "effect" : action,
       name: this.engine.name(entry.code),
       ...this.context.effect(entry),
     };

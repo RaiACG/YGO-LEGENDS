@@ -4,6 +4,8 @@ extends CanvasLayer
 
 signal answered(picks: Variant)
 signal command(option: int)
+## The player wants to see everything they can activate.
+signal effects_tapped
 signal paused
 signal wants_card(code: int)
 ## A card's text has come (learn()).
@@ -31,6 +33,18 @@ const ACTION_NAMES := {
 	"battle-phase": "Battle Phase", "main-2": "Main Phase 2", "end-turn": "End Turn",
 }
 const ACTION_COLORS := {"attack": RED, "activate": GOLD, "effect": GOLD, "scale": GREEN, "special": GREEN, "pendulum": GREEN}
+## Where cards to choose from come from, by place.
+const ORIGINS := {
+	Places.DECK: "DECK", Places.HAND: "HAND", Places.MONSTERS: "FIELD", Places.SPELLS: "FIELD", Places.GRAVE: "GRAVE",
+	Places.BANISHED: "BANISHED", Places.EXTRA: "EXTRA DECK", Places.OVERLAY: "MATERIAL",
+}
+const ORIGIN_COLORS := {
+	Places.DECK: GOLD, Places.HAND: GREEN, Places.GRAVE: Color(0.72, 0.55, 1.0), Places.BANISHED: Color(0.72, 0.76, 0.84),
+}
+const ORIGIN_HEIGHT := 22.0
+## The least cards side by side in a sheet to choose from.
+const PICKER_COLUMNS := 3
+const PHASE_BUTTON := Vector2(104, 46)
 const ACTION_WIDTH := 92.0
 const ACTION_HEIGHT := 40.0
 const ACTION_GAP := 6.0
@@ -82,6 +96,9 @@ var _plates: Array[LifePlate] = []
 var _relics: Array[RelicBar] = []
 var _phase: CutButton
 var _turn_label: Label
+# Opens the sheet of everything the player can activate now.
+var _effects_button: CutButton
+var _effects_offered := false
 var _tools: Array[Control] = []
 var _question: Control
 var _detail: Control
@@ -120,12 +137,18 @@ func _ready() -> void:
 	_phase.pips = PHASES.size()
 	_phase.pressed.connect(_open_phases)
 	_turn_label = text_label("", 12, Color(1, 1, 1, 0.7))
+	_effects_button = CutButton.new("", GOLD)
+	_effects_button.font_size = 15
+	_effects_button.visible = false
+	_effects_button.size = Vector2(PHASE_BUTTON.x, 38)
+	_effects_button.pressed.connect(effects_tapped.emit)
 	_menu_button = IconButton.new("menu", BLUE)
 	_menu_button.size = MENU_BUTTON
 	_menu_button.pressed.connect(paused.emit)
 	for node in _duel_parts():
 		node.visible = false
 		_root.add_child(node)
+	_root.add_child(_effects_button)
 
 
 func text_label(text: String, size: int, color := Color.WHITE) -> Label:
@@ -223,13 +246,14 @@ func layout(area: Rect2) -> void:
 	_plates[1].position = Vector2(safe.end.x - plate.x, safe.position.y)
 	_plates[0].position = Vector2(safe.position.x, safe.end.y - plate.y)
 	_menu_button.position = safe.position
-	_phase.size = Vector2(104, 46)
+	_phase.size = PHASE_BUTTON
 	_phase.position = Vector2(safe.end.x - _phase.size.x, safe.end.y - _phase.size.y)
 	if tall:
 		# The hand needs the whole width: the plate and the phase button move above it.
 		_plates[0].position.y -= hand_room() + MARGIN
 		_phase.position.y -= hand_room() + MARGIN
 	_turn_label.position = _phase.position - Vector2(-4, 19)
+	_effects_button.position = Vector2(safe.end.x, _turn_label.position.y - 4) - _effects_button.size
 	_place_relics(tall)
 	if _question:
 		_place_question()
@@ -686,6 +710,7 @@ func clear_tools() -> void:
 		if is_instance_valid(tool):
 			tool.queue_free()
 	_tools.clear()
+	_effects_button.visible = _effects_offered
 
 
 ## The button that answers without a card: cards chosen one at a time are done with it.
@@ -729,8 +754,17 @@ func offer_phases(options: Array) -> void:
 	_phase.queue_redraw()
 
 
+## A button for the sheet of all `count` effects the player can use now; none when there are too few to choose from.
+func offer_effects(count: int) -> void:
+	_effects_offered = count > 1
+	_effects_button.text = "EFFECTS  %d" % count
+	_effects_button.visible = _effects_offered
+
+
 func _open_phases() -> void:
 	clear_tools()
+	# The phases stand in its place.
+	_effects_button.visible = false
 	var size := Vector2(150, 44)
 	for i in _phase_options.size():
 		var option: Array = _phase_options[i]
@@ -814,9 +848,9 @@ func ask_chain(ask: Dictionary) -> void:
 	_root.add_child(_question)
 
 
-## Shows what an effect does before it is used, with a way back.
-func ask_effect(option: Dictionary) -> void:
-	ask_chain({"why": "", "whyFoe": false, "options": [option], "cancel": true, "back": true})
+## Shows what effects do before one is used, with a way back.
+func ask_effects(options: Array) -> void:
+	ask_chain({"why": "", "whyFoe": false, "options": options, "cancel": true, "back": true})
 
 
 ## A few plain answers under each other, or side by side when there are two.
@@ -882,12 +916,41 @@ func on_tap(control: Control, action: Callable) -> void:
 			action.call())
 
 
+## Where a card to choose comes from, on a band across its foot: cards of the hand, the Deck and the field stand side
+## by side.
+func add_origin(picture: Control, at: Dictionary, room: Vector2) -> void:
+	var place := int(at.l)
+	var origin: String = ORIGINS.get(Places.OVERLAY if place & Places.OVERLAY else place, "")
+	if not origin:
+		return
+	var foe := int(at.p) != 0
+	var color: Color = RED if foe else ORIGIN_COLORS.get(place, BLUE)
+	var band := ColorRect.new()
+	band.color = Color(color.darkened(0.72), 0.94)
+	band.position = Vector2(0, room.y - ORIGIN_HEIGHT)
+	band.size = Vector2(room.x, ORIGIN_HEIGHT)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var edge := ColorRect.new()
+	edge.color = color
+	edge.size = Vector2(room.x, 2)
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band.add_child(edge)
+	var word := text_label("FOE'S " + origin if foe else origin, 12, color.lightened(0.45))
+	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	word.size = band.size
+	band.add_child(word)
+	picture.add_child(band)
+
+
 ## Cards that are not all on the table (Deck, Graveyard ...), in a grid.
 func ask_cards(ask: Dictionary) -> void:
 	var options: Array = ask.options
 	var cell := Vector2(96, 140)
 	var width := safe.size.x - 24
-	var columns := mini(int((width - 36) / (cell.x + 8)), maxi(options.size(), 4))
+	var columns := clampi(int((width - 36) / (cell.x + 8)), PICKER_COLUMNS, maxi(options.size(), 4))
+	# On a narrow display the cards are a little smaller.
+	cell *= minf(1.0, ((width - 36) / columns - 8) / cell.x)
 	var rows := ceili(options.size() / float(columns))
 	width = columns * (cell.x + 8) + 36
 	var height := minf(124 + rows * (cell.y + 8), safe.size.y - 20)
@@ -909,6 +972,8 @@ func ask_cards(ask: Dictionary) -> void:
 		var picture := card_picture(int(options[i].code))
 		picture.custom_minimum_size = cell
 		picture.mouse_filter = Control.MOUSE_FILTER_PASS
+		if options[i].has("at"):
+			add_origin(picture, options[i].at, cell)
 		if options[i].get("on", false):
 			picture.modulate = Color(1.0, 0.85, 0.5)
 		on_tap(picture, func() -> void:

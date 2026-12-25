@@ -61,8 +61,11 @@ func fit(area: Rect2, size: Vector2) -> void:
 	_home = transform
 	if _is_away:
 		transform = _view
-	else:
-		_view = _home
+		return
+	# A flight still under way would end where the field was seen on the display's former size, for good.
+	if _flight:
+		_flight.kill()
+	_view = _home
 
 
 func _field_bounds() -> Rect2:
