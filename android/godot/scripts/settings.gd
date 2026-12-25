@@ -7,6 +7,7 @@ const SECTION := "duel"
 const CHOICES := {
 	"speed": ["Duel speed", [["Normal", 1.0], ["Fast", 1.5], ["Fastest", 2.2]]],
 	"arena": ["Arena", [["Veiled Court", "court"], ["Deep space", "space"]]],
+	"picture": ["Picture", [["Fluid", "fluid"], ["Finest", "finest"]]],
 	"scenes": ["Duel scenes", [["Cinematic", "cinematic"], ["Short", "short"], ["Off", "off"]]],
 	"finishes": ["Card finishes", [["Animated", "alive"], ["Foil only", "foil"], ["Off", "off"]]],
 	"chains": ["Ask to chain", [["Auto", "auto"], ["Always", "on"], ["Never", "off"]]],

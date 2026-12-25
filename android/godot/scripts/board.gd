@@ -231,6 +231,11 @@ func _pause(time: float) -> void:
 	await get_tree().create_timer(time).timeout
 
 
+func _on_relic(event: Dictionary) -> void:
+	hud.relic_acts(int(event.p), event.id)
+	sounds.play("card")
+
+
 func _on_draw(event: Dictionary) -> void:
 	var player := int(event.p)
 	for code: float in event.codes:

@@ -2,6 +2,7 @@ class_name Autoplay
 extends Node
 ## Plays by itself for tests (--autoplay after -- on the command line), as the iOS simulator has no fingers.
 
+const FLAG := "--autoplay"
 const PACE := 0.5
 const ACTIONS := ["special", "summon", "activate", "attack", "set", "battle-phase", "end-turn"]
 const PASS_CHANCE := 0.3
@@ -10,6 +11,10 @@ const DETAIL := 0.3
 
 var _main: Node
 var _wait := PACE
+
+
+static func is_on() -> bool:
+	return FLAG in OS.get_cmdline_user_args()
 
 
 func _init(main: Node) -> void:

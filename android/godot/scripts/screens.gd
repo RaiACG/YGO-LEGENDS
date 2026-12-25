@@ -602,7 +602,7 @@ func _build_settings() -> void:
 	if not _during_duel:
 		var half := (width - MARGIN) / 2
 		var place := Rect2(left, top + MARGIN, half, minf(row - MARGIN, 48))
-		_button("Title pictures", BLUE, place, title_pictures)
+		_button("Menu pictures", BLUE, place, title_pictures)
 		place.position.x += half + MARGIN
 		_button("Card pictures", BLUE, place, card_pictures)
 
@@ -620,7 +620,7 @@ func title_pictures() -> void:
 
 
 func _build_title_pictures() -> void:
-	_head("TITLE PICTURES", BLUE, _leave_pictures)
+	_head("MENU PICTURES", BLUE, _leave_pictures)
 	var page := TitlePage.new(_hud, TitlePictures.all(), _safe.grow_side(SIDE_TOP, -TITLE_HEIGHT - MARGIN))
 	page.add_asked.connect(func(from: String) -> void:
 		tapped.emit()

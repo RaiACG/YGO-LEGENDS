@@ -8,6 +8,8 @@ signal paused
 signal wants_card(code: int)
 ## A card's text has come (learn()).
 signal learned(code: int)
+## A relic's tile was tapped: whose, and the item (campaign-items.js).
+signal relic_tapped(player: int, item: Dictionary)
 
 const PICTURES := "card_pictures"
 const FONT := preload("res://art/SairaSemiCondensed-SemiBold.woff2")
@@ -38,6 +40,10 @@ const SMALL_PLATE := Vector2(190, 58)
 ## The seal behind an activated card, by the card's height.
 const ACTIVATION_SEAL := 1.35
 const NARROW := 560.0
+## The height of the relics' row on an upright display.
+const RELIC_ROW := RelicBar.TILE + 17.0
+## How much taller a question is that names the relic it comes from.
+const RELIC_LINE := 26.0
 const MENU_BUTTON := Vector2(46, 42)
 const MARGIN := 10.0
 const FAR_HAND := 56.0 # height of the CPU's hand cards
@@ -65,6 +71,7 @@ var safe := Rect2()
 var chain: ChainScene
 var _root := Control.new()
 var _plates: Array[LifePlate] = []
+var _relics: Array[RelicBar] = []
 var _phase: CutButton
 var _turn_label: Label
 var _tools: Array[Control] = []
@@ -96,6 +103,10 @@ func _ready() -> void:
 	chain = ChainScene.new(art, headline)
 	_root.add_child(chain)
 	_plates = [LifePlate.new("YOU", BLUE, false), LifePlate.new("CPU", RED, true)]
+	_relics = [RelicBar.new(self, false), RelicBar.new(self, true)]
+	for player in 2:
+		_relics[player].tapped.connect(func(item: Dictionary) -> void: relic_tapped.emit(player, item))
+		_relics[player].all_asked.connect(_show_all_relics.bind(player))
 	_phase = CutButton.new("", BLUE)
 	_phase.font_size = 17
 	_phase.pips = PHASES.size()
@@ -104,7 +115,7 @@ func _ready() -> void:
 	_menu_button = IconButton.new("menu", BLUE)
 	_menu_button.size = MENU_BUTTON
 	_menu_button.pressed.connect(paused.emit)
-	for node: Control in [_plates[0], _plates[1], _phase, _turn_label, _menu_button]:
+	for node in _duel_parts():
 		node.visible = false
 		_root.add_child(node)
 
@@ -211,8 +222,21 @@ func layout(area: Rect2) -> void:
 		_plates[0].position.y -= hand_room() + MARGIN
 		_phase.position.y -= hand_room() + MARGIN
 	_turn_label.position = _phase.position - Vector2(-4, 19)
+	_place_relics(tall)
 	if _question:
 		_place_question()
+
+
+# The player's relics stand in a row above the plate on an upright display, else in a column; the CPU's below its plate.
+func _place_relics(tall: bool) -> void:
+	var own := _plates[0].get_rect()
+	if tall:
+		_relics[0].place(own.position - Vector2(0, RELIC_ROW - RelicBar.GAP), safe.size.x, true, 1)
+	else:
+		var bottom := own.position.y - MARGIN
+		_relics[0].place(Vector2(own.position.x, bottom), bottom - _menu_button.get_rect().end.y - MARGIN, false, -1)
+	var foe := _plates[1].get_rect()
+	_relics[1].place(Vector2(foe.end.x, foe.end.y + RelicBar.GAP), foe.size.x, true, -1)
 
 
 ## How high the player's hand is, in points.
@@ -233,14 +257,20 @@ func field_area() -> Rect2:
 	var tall := safe.size.y > safe.size.x
 	var top := safe.position.y + (72.0 if tall else FAR_HAND + MARGIN)
 	var bottom := safe.end.y - hand_room() * (1.0 if tall else 0.92) - (PLATE.y + MARGIN if tall else 0.0)
+	if tall and _relics[0].relics:
+		bottom -= RELIC_ROW
 	return Rect2(safe.position.x, top, safe.size.x, bottom - top)
 
 
 # --- the duel's numbers ---
 
 
+func _duel_parts() -> Array[Control]:
+	return [_relics[0], _relics[1], _plates[0], _plates[1], _phase, _turn_label, _menu_button]
+
+
 func _show_duel(shown: bool) -> void:
-	for node: Control in [_plates[0], _plates[1], _phase, _turn_label, _menu_button]:
+	for node in _duel_parts():
 		node.visible = shown
 
 
@@ -259,6 +289,7 @@ func show_fighters(own: Dictionary, foe: Dictionary) -> void:
 	for i in 2:
 		_plates[i].show_portrait(self, [own, foe][i])
 		_plates[i].start_life([own, foe][i].get("life", LifePlate.START))
+		_relics[i].show_relics([own, foe][i].get("relics", []))
 
 
 func plate_centre(player: int) -> Vector2:
@@ -277,6 +308,48 @@ func show_phase(phase: int) -> void:
 	# The Battle Phase has several steps (8 to 128).
 	_phase.text = PHASES.get(phase, "BATTLE" if phase < 256 else "")
 	_phase.lit = PHASES.values().find(_phase.text) + 1
+
+
+# --- relics ---
+
+
+## The player's relics that can be used now, by key.
+func offer_relics(keys: Array) -> void:
+	_relics[0].offer(keys)
+
+
+func relic_acts(player: int, key: String) -> void:
+	_relics[player].act(key)
+
+
+## A relic of either side as an item (campaign-items.js), or empty.
+func relic(key: String) -> Dictionary:
+	for bar in _relics:
+		for item: Dictionary in bar.relics:
+			if item.id == key:
+				return item
+	return {}
+
+
+## A closer look at a relic; `sent` hears of the option the player takes there.
+func show_relic(item: Dictionary, sent: Callable) -> void:
+	var sheet := RunSheet.new(self, item, safe, RunCell.RELIC)
+	sheet.z_index = ABOVE_PANELS
+	sheet.sent.connect(sent)
+	_root.add_child(sheet)
+	_tools.append(sheet)
+
+
+func _show_all_relics(player: int) -> void:
+	clear_tools()
+	var sheet := RelicSheet.new(self, _relics[player].relics, safe)
+	sheet.z_index = ABOVE_PANELS
+	sheet.tapped.connect(func(item: Dictionary) -> void: relic_tapped.emit(player, item))
+	_root.add_child(sheet)
+	_tools.append(sheet)
+
+
+# --- the field's numbers ---
 
 
 ## ATK and DEF under the monsters: `stats` maps a place to {text, at, color}.
@@ -581,7 +654,8 @@ func show_card(code: int, tapped := Vector2.INF) -> void:
 	_root.add_child(panel)
 	# Taps go to the last child: the panel must not take those meant for a button drawn over it.
 	for tool in _tools:
-		tool.move_to_front()
+		if is_instance_valid(tool):
+			tool.move_to_front()
 
 
 func hide_card() -> void:
@@ -600,7 +674,9 @@ func covers(point: Vector2) -> bool:
 
 func clear_tools() -> void:
 	for tool in _tools:
-		tool.queue_free()
+		# A closer look at a relic closes itself.
+		if is_instance_valid(tool):
+			tool.queue_free()
 	_tools.clear()
 
 
@@ -690,14 +766,14 @@ func _place_question() -> void:
 			_question.position.y -= hand_room()
 
 
-func _sheet(title: String, size: Vector2) -> CutPanel:
+func _sheet(title: String, size: Vector2, heading := 48.0) -> CutPanel:
 	close_question()
 	var sheet := CutPanel.new(Color(BLUE, 0.9), 18.0)
 	sheet.fill = Color(0.02, 0.03, 0.065, 0.96)
 	sheet.mouse_filter = Control.MOUSE_FILTER_STOP
 	sheet.size = size
 	var label := text_label(title, 17)
-	label.size = Vector2(size.x - 28, 48)
+	label.size = Vector2(size.x - 28, heading)
 	label.position = Vector2(14, 6)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -715,11 +791,13 @@ func ask_buttons(ask: Dictionary) -> void:
 	var pair := options.size() == 2
 	var width := minf(safe.size.x - 24, 430)
 	var rows := 1 if pair else options.size()
-	var height := minf(74 + rows * 50, safe.size.y - 20)
-	var sheet := _sheet(ask.title, Vector2(width, height))
+	var asking := relic(ask.get("relic", ""))
+	var top := 58.0 + (RELIC_LINE if asking else 0.0)
+	var height := minf(top + 16 + rows * 50, safe.size.y - 20)
+	var sheet := _sheet("%s\n%s" % [asking.name, ask.title] if asking else ask.title, Vector2(width, height), top - 10)
 	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(14, 58)
-	scroll.size = Vector2(width - 28, height - 70)
+	scroll.position = Vector2(14, top)
+	scroll.size = Vector2(width - 28, height - top - 12)
 	var box: BoxContainer = HBoxContainer.new() if pair else VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL

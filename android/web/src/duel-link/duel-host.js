@@ -3,7 +3,8 @@
 // player can choose. The transport is socket-link.js; tests call it directly.
 //
 // Sent:     {t:"step", events, state}   what happened since the last step, then the board after it
-//           {t:"ask", id, kind, title, options, min, max, cancel}
+//           {t:"ask", id, kind, title, options, min, max, cancel, relic}
+//                                       relic (also on options): the player's relic behind it, if any
 //           {t:"over", winner}          0 = player, 1 = CPU, else a draw
 // Received: {t:"answer", id, picks}     indices into options, or null to cancel or decline
 //           {t:"chains", mode}          "auto", "on" or "off": when to offer cards that could be activated
@@ -11,6 +12,7 @@ import { M, R, I, B, L } from "../engine/duel.js";
 import { shuffleCPUDeck } from "../ai/cpu-deck-model.js";
 import { Pilot } from "../ai/pilots/pilot.js";
 import { OcgAttribute, OcgRace } from "../../vendor/package/dist/index.js";
+import { actingRelic, optionRelic } from "./duel-relics.js";
 
 export const PLAYER = 0;
 const CPU = 1;
@@ -320,7 +322,7 @@ export class DuelHost {
         // What the next card selection is for ("Select a card to destroy").
         if (message.hint_type === SELECTION_HINT)
           this.hint = this.engine.description(message.hint);
-        return null;
+        return this.relicEvent(message);
       case M.NEW_TURN:
         return { k: "turn", p: message.player };
       case M.NEW_PHASE:
@@ -386,6 +388,11 @@ export class DuelHost {
     return null;
   }
 
+  relicEvent(message) {
+    const id = actingRelic(this.engine, message);
+    return id ? { k: "relic", id, p: message.player } : null;
+  }
+
   // --- what the player can choose ---
 
   // An option that is a card: where it is, and its picture if the player may see it.
@@ -435,9 +442,13 @@ export class DuelHost {
         const options = choices.map(({ label, response }) => {
           const list = prompt[lists[response.action]],
             action = actions[response.action];
-          return list
-            ? this.cardOption(list[response.index], { label, action })
-            : { label, action };
+          if (!list) return { label, action };
+          const entry = list[response.index];
+          return this.cardOption(entry, {
+            label,
+            action,
+            relic: optionRelic(engine, prompt, lists[response.action], entry),
+          });
         });
         return {
           message: { kind: "command", options },
@@ -449,7 +460,15 @@ export class DuelHost {
           (choice) => choice.response.index !== null,
         );
         const options = cards.map(({ label, response }) =>
-          this.cardOption(prompt.selects[response.index], { label }),
+          this.cardOption(prompt.selects[response.index], {
+            label,
+            relic: optionRelic(
+              engine,
+              prompt,
+              "selects",
+              prompt.selects[response.index],
+            ),
+          }),
         );
         return {
           message: {
@@ -516,6 +535,7 @@ export class DuelHost {
       case M.SELECT_YESNO:
         return {
           message: {
+            relic: optionRelic(engine, prompt),
             title:
               prompt.type === M.SELECT_EFFECTYN
                 ? `Use the effect of ${engine.name(prompt.code)}?`

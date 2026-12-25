@@ -18,6 +18,9 @@ const SHARD_COLUMNS := 6
 const SHARD_ROWS := 8
 const SHARD_JITTER := 0.36
 const TRAIL_LIFE := 0.45
+## While the lights are prepared: their size, and how long they stay.
+const UNSEEN := 0.01
+const WARM_TIME := 0.3
 ## How each attribute's light moves: [pull along the vertical, speed, spread, swirl, size, picture].
 const ELEMENTS := {
 	1: [-14.0, 6.5, 70.0, 0.0, 0.42, "dirt_02"], # Earth: heavy chunks
@@ -30,6 +33,8 @@ const ELEMENTS := {
 }
 
 static var _shards: ArrayMesh
+# The pictures of art/particles used so far: read from storage in the midst of a move they would hold it up.
+static var _sprites := {}
 
 
 ## A small additive quad that always faces the camera, for particles.
@@ -43,9 +48,15 @@ static func spark_mesh(size: float, color: Color, picture := "") -> QuadMesh:
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	material.vertex_color_use_as_albedo = true
 	material.albedo_color = color
-	material.albedo_texture = load(SPRITES % picture) if picture else _soft_dot()
+	material.albedo_texture = _sprite(picture) if picture else _soft_dot()
 	mesh.material = material
 	return mesh
+
+
+static func _sprite(picture: String) -> Texture2D:
+	if not _sprites.has(picture):
+		_sprites[picture] = load(SPRITES % picture)
+	return _sprites[picture]
 
 
 static var _dot: GradientTexture2D
@@ -60,6 +71,18 @@ static func _soft_dot() -> GradientTexture2D:
 		_dot.gradient = Gradient.new()
 		_dot.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
 	return _dot
+
+
+## Shows every kind of light once, too small and dark to see: the graphics chip prepares each at its first appearance,
+## which would hold up the move it belongs to. `at` must be in view.
+func warm_up(at: Vector3, picture: Texture2D) -> void:
+	for shader: Shader in [RING, BEAM, CIRCLE, SLASH, SPIRIT, VORTEX, STREAK, STREAM]:
+		shader_quad(shader, Vector2.ONE * UNSEEN, Color.BLACK, WARM_TIME).position = at
+	shatter(Transform3D(Basis.from_scale(Vector3.ONE * UNSEEN), at), picture, Color.BLACK, WARM_TIME)
+	for sprite in ResourceLoader.list_directory(SPRITES.get_base_dir()):
+		if sprite.get_extension() == "png":
+			flash(at, sprite.get_basename(), UNSEEN, Color.BLACK, WARM_TIME)
+	sparks(at, Color.BLACK, 1, 0.0, UNSEEN)
 
 
 ## An upright pane drawn by `shader`, whose `age` runs from 0 to 1 in `time` seconds.

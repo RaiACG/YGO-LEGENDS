@@ -7,10 +7,13 @@
 // Sent:     {t:"screen", ...}                 campaign-screens.js
 //           {t:"saves", text}                 the save files to keep
 //           {t:"note", text}                  why something was refused
-//           {t:"run-duel", foe, own}          a duel of the run begins; DuelHost's messages follow
+//           {t:"run-duel", foe, own}          a duel of the run begins, each side with its relics
+//                                             (campaign-items.js); DuelHost's messages follow
 //           {t:"look", cards}                 randomized cards: which real card's picture each one borrows
 import { campaignScreen } from "./campaign-screens.js";
+import { relicItem } from "./campaign-items.js";
 import { PLAYER } from "./duel-host.js";
+import { duelRelics } from "./duel-relics.js";
 
 const CPU = 1;
 const START_PYTHON =
@@ -177,18 +180,25 @@ export class CampaignHost {
   duel() {
     const { run } = this.state;
     const duel = run.mobile_duel;
-    const person = (id, life) => {
+    const relicsOf = duelRelics(duel.passives);
+    const person = (id, life, side) => {
       const { name, sprite } = this.content.characters[id];
-      return { title: name, subtitle: `${life} LP`, life, picture: sprite };
+      return {
+        title: name,
+        subtitle: `${life} LP`,
+        life,
+        picture: sprite,
+        relics: relicsOf[side].map((key) => relicItem(this.content, key)),
+      };
     };
     this.dueling = true;
     this.send({
       t: "run-duel",
       own: {
-        ...person(run.character, duel.lp),
+        ...person(run.character, duel.lp, PLAYER),
         all: [...duel.deck, ...duel.extra],
       },
-      foe: { ...person(run.opponent, duel.enemyLP), all: [] },
+      foe: { ...person(run.opponent, duel.enemyLP, CPU), all: [] },
     });
     this.host.startRun(duel, (duel.responses || []).map(decode), (answer) =>
       this.record(answer),

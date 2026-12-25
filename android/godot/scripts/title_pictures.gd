@@ -1,5 +1,5 @@
 class_name TitlePictures
-## The pictures the player put behind the title, kept in user://title on this device only.
+## The pictures the player put behind the title and the home screen, kept in user://title on this device only.
 
 const FOLDER := "user://title"
 ## Every picture of the title is read when its turn comes; more than these would never be seen.

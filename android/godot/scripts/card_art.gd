@@ -36,6 +36,8 @@ var _source := SOURCE
 var _folder := FOLDER
 var _size := CARD_SIZE
 var _textures := {}
+## The large pictures of the monsters in the duel, by file; null until they are read.
+var _monsters := {}
 var _queue: Array[int] = []
 var _busy := 0
 # The cards being fetched or read now.
@@ -141,6 +143,33 @@ func preload_cards(codes: Array) -> void:
 	_queue = _queue.filter(func(code: int) -> bool: return code in wanted)
 	for code: int in wanted:
 		texture(code)
+	_ready_monsters(wanted)
+
+
+# Reads the large pictures of a duel's monsters ahead: read in the moment of a summon, they would hold up its animation.
+func _ready_monsters(codes: Array) -> void:
+	var files := {}
+	for code: int in codes:
+		for form: String in [HERO, FIGURE, Finish.BEHIND]:
+			if ResourceLoader.exists(form % code):
+				files[form % code] = _monsters.get(form % code)
+	_monsters = files
+	for file: String in files:
+		if not files[file]:
+			ResourceLoader.load_threaded_request(file)
+	set_process(true)
+
+
+func _process(_delta: float) -> void:
+	var waiting := false
+	for file: String in _monsters:
+		if _monsters[file]:
+			continue
+		if ResourceLoader.load_threaded_get_status(file) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			waiting = true
+		else:
+			_monsters[file] = load(file)
+	set_process(waiting)
 
 
 func _next() -> void:

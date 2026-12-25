@@ -1,6 +1,6 @@
 class_name Showcase
 extends Node3D
-## What stands behind the menus: a deck's monster before its own scene (key_art.gdshader), or one card of the gallery as
+## What stands behind the menus: a monster before its own scene (key_art.gdshader), or one card of the gallery as
 ## a foil card that follows a finger and the tilt of the phone.
 
 const KEY_ART := preload("res://shaders/key_art.gdshader")
@@ -62,13 +62,10 @@ func stand(camera: Camera3D, card_area: Rect2, spot: Rect2) -> void:
 	_spot = spot
 
 
-## The monsters of these cards in turn, beginning with the first; cards without a large artwork are left out.
-func show_art(codes: Array) -> void:
+## The monsters of these cards in turn, as printed; each needs a large artwork in art/heroes.
+func show_art(codes: Array[int]) -> void:
 	_card.visible = false
-	var heroes: Array[int] = []
-	heroes.assign(codes.filter(func(code: float) -> bool: return CardArt.has_hero(int(code))))
-	if heroes:
-		_take_turns(heroes, false)
+	_take_turns(codes, false)
 
 
 ## The player's own pictures in turn. They fill the display.

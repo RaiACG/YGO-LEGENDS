@@ -11,6 +11,7 @@ const FLARE_FADE := 1.4
 var zone_glass := 1.0
 ## The loop in res://sound that is heard here.
 var ambience := "ambience_space"
+var environment: Environment
 var _table := Node3D.new()
 var _glare := 0.0
 
@@ -51,7 +52,7 @@ func _light(_strength: float) -> void:
 
 
 func _add_environment(background: Color) -> Environment:
-	var environment := Environment.new()
+	environment = Environment.new()
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = background
 	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR

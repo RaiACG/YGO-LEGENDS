@@ -14,7 +14,6 @@ const PHASE_ACTIONS := ["battle-phase", "main-2", "end-turn"]
 ## that not even the roundest corners cut into a button.
 const EDGE := 8.0
 const ROUND_CORNER := 24.0
-const AUTOPLAY := "--autoplay"
 # The rules engine needs the processor more than the table does while it loads.
 const LOADING_FPS := 10
 ## How long the two decks face each other before the duel, and how fast an abandoned move plays out unseen.
@@ -23,6 +22,8 @@ const SKIP_SPEED := 20.0
 const SCREENS_LAYER := 2
 ## The heroines behind the title, in turn: Dark Magician Girl the Dragon Knight, Silent Magician, Selene and Kagari.
 const TITLE_ART: Array[int] = [43892408, 41175645, 45819647, 63288573]
+## Behind the home screen: Blue-Eyes White Dragon.
+const HOME_ART: Array[int] = [89631139]
 const TOUCH_LAYER := 3
 
 var _link := DuelLink.new()
@@ -35,6 +36,9 @@ var _camera := DuelCamera.new()
 var _board := Board.new()
 var _fx := ScreenFx.new()
 var _hud := Hud.new()
+var _pace := Pace.new()
+# Whether the lights of a duel have been drawn once.
+var _warm := false
 var _screens: Screens
 var _showcase: Showcase
 var _queue: Array[Dictionary] = []
@@ -55,7 +59,7 @@ var _waiting_for_table := false
 
 
 func _ready() -> void:
-	if AUTOPLAY in OS.get_cmdline_user_args():
+	if Autoplay.is_on():
 		get_viewport().scaling_3d_scale = Autoplay.DETAIL
 		add_child(Autoplay.Report.new())
 	if OS.has_feature("mobile"):
@@ -72,7 +76,7 @@ func _ready() -> void:
 	_board.hud = _hud
 	_board.camera = _camera
 	_board.fx = _fx
-	for node: Node in [_link, _art, _effects, _sounds, _camera, _hud, _fx, _board]:
+	for node: Node in [_link, _art, _effects, _sounds, _camera, _hud, _fx, _board, _pace]:
 		add_child(node)
 	_build_arena()
 	_camera.make_current()
@@ -80,6 +84,7 @@ func _ready() -> void:
 	_hud.answered.connect(answer)
 	_hud.command.connect(func(option: int) -> void: answer([option]))
 	_hud.wants_card.connect(func(code: int) -> void: _link.send({"t": "card", "code": code}))
+	_hud.relic_tapped.connect(_show_relic)
 	_hud.paused.connect(_pause)
 	_add_screens()
 	get_window().size_changed.connect(_layout)
@@ -124,6 +129,7 @@ func _apply_settings() -> void:
 	AudioServer.set_bus_mute(0, volume == 0.0)
 	AudioServer.set_bus_volume_linear(0, volume)
 	_build_arena()
+	_pace.hold_finest(Settings.value("picture") == "finest")
 	_set_speed()
 	_link.send({"t": "chains", "mode": Settings.value("chains")})
 
@@ -141,12 +147,14 @@ func _build_arena() -> void:
 	_arena = Arena.create(kind)
 	_arena.visible = shown
 	add_child(_arena)
+	_pace.take(_arena.environment)
 	_arena.show_table(_board.visible)
 	_board.enter(_arena)
 
 
 func _set_speed() -> void:
 	Engine.time_scale = Settings.value("speed") if _in_duel else 1.0
+	_pace.measuring = _in_duel
 
 
 func _layout() -> void:
@@ -219,23 +227,15 @@ func _stand_key_art() -> void:
 	_showcase.stand(_camera, _safe, Screens.title_spot(view) if _on_title else Home.art_spot(_safe, view))
 
 
+# The player's own pictures behind title and home screen, or those that come with the game.
 func _show_key_art() -> void:
 	_show_space(false)
 	_stand_key_art()
-	if _on_title:
-		var own := TitlePictures.all()
-		if own:
-			_showcase.show_pictures(own)
-		else:
-			_showcase.show_art(TITLE_ART)
-		return
-	var deck := _screens.deck(Profile.deck)
-	var own := CardPictures.of(int(deck.ace))
+	var own := TitlePictures.all()
 	if own:
-		var files: Array[String] = [own.file]
-		_showcase.show_pictures(files)
-		return
-	_showcase.show_art([deck.ace] + deck.cards.filter(func(code: float) -> bool: return code != deck.ace))
+		_showcase.show_pictures(own)
+	else:
+		_showcase.show_art(TITLE_ART if _on_title else HOME_ART)
 
 
 # Lets a move that is still playing run out quickly: its cards must not vanish under it.
@@ -278,7 +278,7 @@ func _on_message(message: Dictionary) -> void:
 		"found":
 			_screens.show_found(message)
 		"ready":
-			Engine.max_fps = 0
+			Engine.max_fps = Pace.FRAMES
 			_on_ready_message(message)
 		"error":
 			push_error(message.text)
@@ -311,7 +311,7 @@ func _on_ready_message(message: Dictionary) -> void:
 		else:
 			_in_duel = false
 			_open_menu()
-		if first and AUTOPLAY in OS.get_cmdline_user_args():
+		if first and Autoplay.is_on():
 			add_child(Autoplay.new(self))
 
 
@@ -350,6 +350,8 @@ func _face_off(own: Dictionary, foe: Dictionary) -> void:
 	_board.reset()
 	_screens.close()
 	_hud.show_fighters(own, foe)
+	# The relics may need room beside the field.
+	_layout()
 	_enter_duel()
 
 
@@ -405,6 +407,9 @@ func _enter_duel() -> void:
 	_arena.show_table(true)
 	_board.enter(_arena)
 	_hud.start_duel()
+	if not _warm:
+		_warm = true
+		_effects.warm_up(Vector3.UP, _art.back)
 	_camera.swoop()
 
 
@@ -429,13 +434,14 @@ func _show_ask(ask: Dictionary) -> void:
 	_board.clear_marks()
 	_hud.offer_phases([])
 	var options: Array = ask.options
+	_hud.offer_relics(_usable_relics(ask))
 	match ask.kind:
 		"command":
 			var phases := []
 			for i in options.size():
 				if options[i].action in PHASE_ACTIONS:
 					phases.append([i, options[i].action])
-				else:
+				elif int(options[i].at.l):
 					_board.mark(options[i].at, USABLE)
 			_hud.offer_phases(phases)
 		"zone":
@@ -453,6 +459,41 @@ func _show_ask(ask: Dictionary) -> void:
 				_hud.ask_cards(ask)
 		_:
 			_hud.ask_buttons(ask)
+
+
+# The relic an option comes from, or "".
+func _relic_of(option: Dictionary) -> String:
+	return option.get("relic", "")
+
+
+# Every relic behind the question or one of its options.
+func _usable_relics(ask: Dictionary) -> Array:
+	var keys := {}
+	for source: Dictionary in [ask] + ask.options:
+		if _relic_of(source):
+			keys[_relic_of(source)] = true
+	return keys.keys()
+
+
+# A closer look at a relic, with a button to use it when it can be.
+func _show_relic(player: int, item: Dictionary) -> void:
+	_sounds.play("tap")
+	_hud.clear_tools()
+	var shown := item.duplicate()
+	var uses := []
+	if player == 0 and _ask:
+		uses = range(_ask.options.size()).filter(func(i: int) -> bool: return _relic_of(_ask.options[i]) == item.id)
+	if uses:
+		shown.merge({"verb": "ACTIVATE", "send": uses})
+	_hud.show_relic(shown, _use_relic.bind(item.name))
+
+
+# One of the options a relic gives: the player picks the card when there are several.
+func _use_relic(options: Array, title: String) -> void:
+	if options.size() == 1:
+		answer(options)
+	else:
+		_choose_option(options, title)
 
 
 func _on_table(at: Dictionary) -> bool:
@@ -495,6 +536,7 @@ func _clear_question() -> void:
 	_hud.close_question()
 	_hud.hide_card()
 	_hud.offer_phases([])
+	_hud.offer_relics([])
 	_lift(-1)
 
 
@@ -569,7 +611,7 @@ func _tap(point: Vector2) -> void:
 				_pick(options, place)
 		"command":
 			if options.size() > 1 and int(place.l) & Places.PILES:
-				_choose_from_pile(options, place)
+				_choose_option(options, PILE_NAMES[int(place.l)])
 				return
 			if options:
 				_sounds.play("tap")
@@ -615,14 +657,15 @@ func _own_answer() -> Variant:
 	return chosen
 
 
-func _show_pile(place: Dictionary, cards: Array) -> Variant:
-	_hud.ask_cards({"title": PILE_NAMES[int(place.l)], "options": cards, "min": 1, "max": 1, "cancel": true})
+func _show_cards(title: String, cards: Array) -> Variant:
+	_hud.ask_cards({"title": title, "options": cards, "min": 1, "max": 1, "cancel": true})
 	return await _own_answer()
 
 
-func _choose_from_pile(options: Array, place: Dictionary) -> void:
+# Lets the player pick one of the question's options by its card.
+func _choose_option(options: Array, title: String) -> void:
 	var asked: float = _ask.id
-	var chosen: Variant = await _show_pile(place, options.map(func(i: int) -> Dictionary: return _ask.options[i]))
+	var chosen: Variant = await _show_cards(title, options.map(func(i: int) -> Dictionary: return _ask.options[i]))
 	if chosen != null and _ask.get("id") == asked:
 		answer([options[chosen[0]]])
 
@@ -634,7 +677,7 @@ func _browse(place: Dictionary) -> void:
 	var side: Dictionary = _board.state.sides[int(place.p)]
 	var codes: Array = side.grave if int(place.l) == Places.GRAVE else side.banished
 	if codes:
-		_show_pile(place, codes.map(func(code: float) -> Dictionary: return {"code": code}))
+		_show_cards(PILE_NAMES[int(place.l)], codes.map(func(code: float) -> Dictionary: return {"code": code}))
 
 
 func _top_of(place: Dictionary) -> Vector2:

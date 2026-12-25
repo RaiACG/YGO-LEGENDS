@@ -80,7 +80,7 @@ func _ready() -> void:
 
 
 func _add_sky() -> void:
-	var environment := _add_environment(Color.BLACK)
+	_add_environment(Color.BLACK)
 	_sky.shader = HEAVENS
 	var sky := Sky.new()
 	sky.sky_material = _sky
@@ -93,11 +93,9 @@ func _add_sky() -> void:
 	environment.ambient_light_color = Color(0.42, 0.45, 0.85)
 	environment.ambient_light_energy = 0.42
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	# These need the full renderer; the simple one leaves them out.
-	environment.ssao_enabled = true
+	# Contact shadows and reflections need the full renderer; pace.gd turns them on and off.
 	environment.ssao_radius = 0.7
 	environment.ssao_intensity = 2.4
-	environment.ssr_enabled = true
 	environment.ssr_max_steps = 48
 
 
