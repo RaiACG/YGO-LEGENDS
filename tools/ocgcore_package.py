@@ -41,6 +41,11 @@ PATCHES = [
         "t.counters[c]=a}}else if(s===u.OWNER&&o===1)t.owner=e.u8()",
     ),
     (
+        "Card data: the right Pendulum Scale and the Link Arrows each follow the field before them directly (the package left a gap, so the core read every right scale as 0 and no arrows).",
+        "e.setUint32(40,t.lscale??0,!0),e.setUint32(48,t.rscale??0,!0),e.setUint32(52,t.link_marker??0,!0)",
+        "e.setUint32(40,t.lscale??0,!0),e.setUint32(44,t.rscale??0,!0),e.setUint32(48,t.link_marker??0,!0)",
+    ),
+    (
         "Select sum: the core sends the cards that must be selected first, and each card's place as a full location record.",
         "type:t,player:e.u8(),select_max:e.u8(),amount:e.u32(),min:e.u32(),max:e.u32(),selects:Array.from({length:e.u32()},()=>({code:e.u32(),controller:e.u8(),location:e.u8(),sequence:e.u32(),amount:e.u32()})),selects_must:Array.from({length:e.u32()},()=>({code:e.u32(),controller:e.u8(),location:e.u8(),sequence:e.u32(),amount:e.u32()",
         "type:t,player:e.u8(),select_max:e.u8(),amount:e.u32(),min:e.u32(),max:e.u32(),selects_must:Array.from({length:e.u32()},()=>({code:e.u32(),...p(e),amount:e.u32()})),selects:Array.from({length:e.u32()},()=>({code:e.u32(),...p(e),amount:e.u32()",

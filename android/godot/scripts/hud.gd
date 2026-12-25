@@ -25,10 +25,18 @@ const GOLD := Color(1.0, 0.8, 0.38)
 const GREEN := Color(0.4, 1.0, 0.65)
 const PHASES := {1: "DRAW", 2: "STANDBY", 4: "MAIN 1", 8: "BATTLE", 256: "MAIN 2", 512: "END"}
 const ACTION_NAMES := {
-	"summon": "Summon", "special": "Special", "set": "Set", "activate": "Activate", "position": "Turn", "attack": "Attack",
+	"summon": "Summon", "special": "Special", "pendulum": "Pendulum Summon", "set": "Set",
+	"activate": "Activate", "effect": "Effect", "scale": "Pendulum",
+	"position": "Turn", "attack": "Attack",
 	"battle-phase": "Battle Phase", "main-2": "Main Phase 2", "end-turn": "End Turn",
 }
-const ACTION_COLORS := {"attack": RED, "activate": GOLD, "special": GREEN}
+const ACTION_COLORS := {"attack": RED, "activate": GOLD, "effect": GOLD, "scale": GREEN, "special": GREEN, "pendulum": GREEN}
+const ACTION_WIDTH := 92.0
+const ACTION_HEIGHT := 40.0
+const ACTION_GAP := 6.0
+## A name of more letters gets a button of this width.
+const LONG_NAME := 12
+const LONG_ACTION := 160.0
 ## The artwork's window on a card scan, as shares of its width and height.
 const ART_WINDOW := Rect2(0.115, 0.185, 0.77, 0.525)
 ## The same for an Over-Frame card, whose monster reaches beyond that window.
@@ -680,15 +688,28 @@ func clear_tools() -> void:
 	_tools.clear()
 
 
+## The button that answers without a card: cards chosen one at a time are done with it.
+static func cancel_name(ask: Dictionary) -> String:
+	return "Done" if ask.get("finish") else "Cancel"
+
+
 ## Buttons over a tapped card. `options` are [option index, action] pairs.
 func show_actions(options: Array, at: Vector2) -> void:
 	clear_tools()
-	var size := Vector2(92, 40)
-	var total := options.size() * (size.x + 6) - 6
+	var names := options.map(func(option: Array) -> String: return ACTION_NAMES[option[1]])
+	# On a narrow display the buttons of a card with many options are smaller.
+	var room := (safe.size.x - 8) / options.size() - ACTION_GAP
+	var widths := names.map(func(title: String) -> float: return LONG_ACTION if title.length() > LONG_NAME else minf(ACTION_WIDTH, room))
+	var total: float = widths.reduce(func(sum: float, width: float) -> float: return sum + width + ACTION_GAP, -ACTION_GAP)
 	var x := clampf(at.x - total / 2, safe.position.x + 4, safe.end.x - total - 4)
-	for option: Array in options:
-		var action: String = option[1]
-		var button := CutButton.new(ACTION_NAMES[action], ACTION_COLORS.get(action, BLUE))
+	for i in options.size():
+		var option: Array = options[i]
+		var size := Vector2(widths[i], ACTION_HEIGHT)
+		# Two effects of one card: "Effect 1" and "Effect 2".
+		var title: String = names[i]
+		if names.count(title) > 1:
+			title += " %d" % (names.slice(0, i).count(title) + 1)
+		var button := CutButton.new(title, ACTION_COLORS.get(option[1], BLUE))
 		button.size = size
 		button.position = Vector2(x, maxf(at.y - size.y - 6, safe.position.y))
 		button.pressed.connect(func() -> void: command.emit(option[0]))
@@ -791,6 +812,11 @@ func ask_chain(ask: Dictionary) -> void:
 	_question = ChainSheet.new(self, ask, safe)
 	_question.chosen.connect(answered.emit)
 	_root.add_child(_question)
+
+
+## Shows what an effect does before it is used, with a way back.
+func ask_effect(option: Dictionary) -> void:
+	ask_chain({"why": "", "whyFoe": false, "options": [option], "cancel": true, "back": true})
 
 
 ## A few plain answers under each other, or side by side when there are two.
@@ -904,7 +930,7 @@ func ask_cards(ask: Dictionary) -> void:
 			answered.emit(picks))
 	sheet.add_child(confirm)
 	if ask.cancel:
-		var cancel := CutButton.new("Cancel", BLUE)
+		var cancel := CutButton.new(cancel_name(ask), BLUE)
 		cancel.size = Vector2(120, 42)
 		cancel.position = Vector2(width / 2 + 6, height - 52)
 		cancel.pressed.connect(func() -> void: answered.emit(null))

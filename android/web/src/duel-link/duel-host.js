@@ -25,6 +25,7 @@ const SELECTION_HINT = 3; // HINT_SELECTMSG in constant.lua
 const FACE_UP = 5; // OcgPosition.FACEUP
 // Overlay units (Xyz materials) carry this bit on top of their monster's location.
 const OVERLAY = 0x80;
+const TYPE_MONSTER = 0x1;
 const HIDDEN_LOCATIONS = L.HAND | L.DECK | L.EXTRA;
 
 const IDLE_ACTIONS = {
@@ -37,6 +38,8 @@ const IDLE_ACTIONS = {
   [I.TO_BP]: "battle-phase",
   [I.TO_EP]: "end-turn",
 };
+// The engine's text for placing a Pendulum Monster in a Pendulum Zone.
+const PENDULUM_ACTIVATION = 1160;
 const BATTLE_ACTIONS = {
   [B.SELECT_BATTLE]: "attack",
   [B.SELECT_CHAIN]: "activate",
@@ -156,6 +159,10 @@ export class DuelHost {
   }
 
   respond(answer) {
+    // The engine gives no hint for the choice of an attack's target. Its other hints arrive while it goes on.
+    const attacking =
+      answer.type === R.SELECT_BATTLECMD && answer.action === B.SELECT_BATTLE;
+    this.hint = attacking ? "Choose what to attack" : "";
     this.engine.respond(answer);
     this.record?.(answer);
   }
@@ -172,11 +179,6 @@ export class DuelHost {
       // The engine refused it and still waits on the same prompt.
       return this.send(this.ask.message);
     }
-    // The engine gives no hint for the choice of an attack's target.
-    const attacking =
-      response.type === R.SELECT_BATTLECMD &&
-      response.action === B.SELECT_BATTLE;
-    this.hint = attacking ? "Choose what to attack" : "";
     this.ask = null;
     this.advance();
   }
@@ -436,6 +438,23 @@ export class DuelHost {
     this.send(this.ask.message);
   }
 
+  // What the screen calls a command on a card, more exactly than the engine does: "scale" places a Pendulum Monster in a
+  // Pendulum Zone, "pendulum" is the Pendulum Summon and "effect" uses a monster's effect, which comes with its text.
+  wayToAct(action, entry) {
+    // The engine offers a Pendulum Summon as a Special Summon by the card in the left Pendulum Zone.
+    if (action === "special" && entry.location === L.SZONE)
+      return { action: "pendulum" };
+    if (action !== "activate") return { action };
+    if (Number(entry.description) === PENDULUM_ACTIVATION)
+      return { action: "scale" };
+    if (!(this.engine.data[entry.code]?.type & TYPE_MONSTER)) return { action };
+    return {
+      action: "effect",
+      name: this.engine.name(entry.code),
+      ...this.context.effect(entry),
+    };
+  }
+
   // {message, answer(picks)}: the options sent, and how picked indices become the engine's response.
   build(prompt) {
     const { engine } = this;
@@ -454,7 +473,7 @@ export class DuelHost {
           const entry = list[response.index];
           return this.cardOption(entry, {
             label,
-            action,
+            ...this.wayToAct(action, entry),
             relic: optionRelic(engine, prompt, lists[response.action], entry),
           });
         });
@@ -533,6 +552,8 @@ export class DuelHost {
               this.cardOption(card, { on: i >= prompt.select_cards.length }),
             ),
             cancel: prompt.can_finish || prompt.can_cancel,
+            // Giving no card then means "these are all", not "never mind".
+            finish: prompt.can_finish,
           },
           answer: (picks) =>
             picks?.length
@@ -552,7 +573,10 @@ export class DuelHost {
               this.cardOption(prompt, {
                 label: "Yes",
                 name: engine.name(prompt.code),
-                ...this.context.effect({ code: prompt.code }),
+                ...this.context.effect({
+                  code: prompt.code,
+                  location: prompt.location,
+                }),
                 relic: optionRelic(engine, prompt),
               }),
             ],

@@ -63,7 +63,7 @@ func _init(hud: Hud, ask: Dictionary, area: Rect2) -> void:
 	_detail.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_detail)
 	top += PICTURE.y + GAP
-	_build_buttons(ask.cancel, top)
+	_build_buttons(ask.cancel, "BACK" if ask.get("back") else "PASS", top)
 	size.y = top + BUTTON_HEIGHT + INSET
 	_choose(0)
 	# At the foot of the display: the far half of the field, with the card that is answered, stays in sight.
@@ -166,11 +166,11 @@ func _build_row(top: float) -> void:
 		_row.append(picture)
 
 
-func _build_buttons(can_pass: bool, top: float) -> void:
+func _build_buttons(can_pass: bool, pass_name: String, top: float) -> void:
 	var left := INSET
 	var room := size.x - INSET * 2
 	if can_pass:
-		var pass_on := CutButton.new("PASS", Hud.BLUE)
+		var pass_on := CutButton.new(pass_name, Hud.BLUE)
 		pass_on.position = Vector2(left, top)
 		pass_on.size = Vector2(room * PASS_SHARE, BUTTON_HEIGHT)
 		pass_on.font_size = 18

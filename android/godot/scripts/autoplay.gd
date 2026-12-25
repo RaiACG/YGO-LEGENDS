@@ -4,7 +4,7 @@ extends Node
 
 const FLAG := "--autoplay"
 const PACE := 0.5
-const ACTIONS := ["special", "summon", "activate", "attack", "set", "battle-phase", "end-turn"]
+const ACTIONS := ["pendulum", "special", "summon", "activate", "effect", "scale", "attack", "set", "battle-phase", "end-turn"]
 const PASS_CHANCE := 0.3
 ## The simulator draws without a graphics chip: less detail leaves time for the rules engine.
 const DETAIL := 0.3

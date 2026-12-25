@@ -85,7 +85,7 @@ func _ready() -> void:
 	_camera.make_current()
 	_link.received.connect(_on_message)
 	_hud.answered.connect(answer)
-	_hud.command.connect(func(option: int) -> void: answer([option]))
+	_hud.command.connect(_command)
 	_hud.wants_card.connect(func(code: int) -> void: _link.send({"t": "card", "code": code}))
 	_hud.relic_tapped.connect(_show_relic)
 	_hud.paused.connect(_pause)
@@ -497,7 +497,7 @@ func _show_ask(ask: Dictionary) -> void:
 		"cards":
 			if options.all(func(option: Dictionary) -> bool: return _on_table(option.at)):
 				for option: Dictionary in options:
-					_board.mark(option.at, CHOOSABLE)
+					_board.mark(option.at, PICKED if option.get("on") else CHOOSABLE)
 				_ask_on_table()
 			else:
 				_hud.ask_cards(ask)
@@ -549,7 +549,7 @@ func _ask_on_table() -> void:
 	if _ask.max > 1:
 		buttons.append(["OK %d" % _picks.size(), _confirm, Hud.GOLD])
 	if _ask.cancel:
-		buttons.append(["Cancel", answer.bind(null), Hud.BLUE])
+		buttons.append([Hud.cancel_name(_ask), answer.bind(null), Hud.GOLD if _ask.get("finish") else Hud.BLUE])
 	var in_hand := func(option: Dictionary) -> bool: return int(option.at.l) == Places.HAND
 	_hud.ask_on_table(_ask.title, buttons, not _ask.options.any(in_hand))
 
@@ -667,6 +667,19 @@ func _tap(point: Vector2) -> void:
 		_hud.show_card(card.code, point)
 	elif options.is_empty() and int(place.l) & (Places.GRAVE | Places.BANISHED):
 		_browse(place)
+
+
+# One of the buttons over a card. An effect cannot be taken back, so a card that could do something else asks first.
+func _command(option: int) -> void:
+	var chosen: Dictionary = _ask.options[option]
+	if chosen.action != "effect" or _options_at(chosen.at).size() == 1:
+		answer([option])
+		return
+	_hud.clear_tools()
+	_hud.hide_card()
+	_hud.ask_effect(chosen)
+	if await _own_answer() != null:
+		answer([option])
 
 
 func _pick(options: Array, place: Dictionary) -> void:

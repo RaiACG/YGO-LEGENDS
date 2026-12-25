@@ -20,6 +20,10 @@ const SUMMONS = {
   [M.FLIPSUMMONING]: "flipped up",
 };
 
+// A Pendulum Monster's text: "[ Pendulum Effect ]", its lines, a rule, "[ Monster Effect ]", its lines.
+const BETWEEN_TEXTS = /\r?\n-{5,}\r?\n/;
+const TEXT_HEADING = /^\[ [A-Za-z ]+ \]\r?\n/;
+
 const STEM = 5; // letters that make words alike: "negate" and "negates"
 const words = (text) =>
   (text.toLowerCase().match(/[a-z]{4,}/g) || []).map((word) =>
@@ -113,10 +117,14 @@ export class AskContext {
     return { ...monsters[sequence], controller, location: L.MZONE };
   }
 
-  // A card's effects: its text without the line that names an Extra Deck monster's materials.
-  effects(code) {
+  // A card's effects: its text without the line that names an Extra Deck monster's materials. A Pendulum Monster has two
+  // texts, and the one that counts depends on where the card is.
+  effects(code, location) {
     const card = this.engine.cards.get(code);
-    const text = card?.desc || "";
+    const [pendulum, monster] = (card?.desc || "").split(BETWEEN_TEXTS);
+    const text = (
+      location === L.SZONE ? pendulum : (monster ?? pendulum)
+    ).replace(TEXT_HEADING, "");
     const [, ...effects] = text.split("\n");
     return isExtraDeckCard(card) && effects.length
       ? effects.join("\n").trim()
@@ -137,8 +145,8 @@ export class AskContext {
   }
 
   // What an effect on offer does: its own short line, if its script has one, and the card's text.
-  effect({ code, description }) {
+  effect({ code, description, location }) {
     const what = this.engine.description(description) || "";
-    return { what, text: fromEffect(this.effects(code), what) };
+    return { what, text: fromEffect(this.effects(code, location), what) };
   }
 }
