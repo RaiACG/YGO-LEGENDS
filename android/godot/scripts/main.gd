@@ -21,6 +21,8 @@ const LOADING_FPS := 10
 const VERSUS_TIME := 1.9
 const SKIP_SPEED := 20.0
 const SCREENS_LAYER := 2
+## The heroines behind the title, in turn: Dark Magician Girl the Dragon Knight, Silent Magician, Selene and Kagari.
+const TITLE_ART: Array[int] = [43892408, 41175645, 45819647, 63288573]
 const TOUCH_LAYER := 3
 
 var _link := DuelLink.new()
@@ -209,6 +211,9 @@ func _stand_key_art() -> void:
 func _show_key_art() -> void:
 	_show_space(false)
 	_stand_key_art()
+	if _on_title:
+		_showcase.show_art(TITLE_ART)
+		return
 	var deck := _screens.deck(Profile.deck)
 	_showcase.show_art([deck.ace] + deck.cards.filter(func(code: float) -> bool: return code != deck.ace))
 
