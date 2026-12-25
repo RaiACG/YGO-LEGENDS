@@ -12,9 +12,10 @@ const HEAD := Vector2(56, 50)
 const CHIP := Vector2(96, 44)
 const FOOT_BUTTON := 54.0
 const FOOT_WIDTH := 210.0
-const NOTE_LINE := 22.0
+## A line of the note with some air: a Label leaves out a line it has not quite the height for.
+const NOTE_LINE := 26.0
 ## About how many points a letter of the note takes.
-const NOTE_LETTER := 7.4
+const NOTE_LETTER := 7.8
 const HEADING_HEIGHT := 28.0
 const LINE_HEIGHT := 26.0
 const SEARCH_HEIGHT := 42.0
@@ -66,6 +67,7 @@ func _init(hud: Hud, screen: Dictionary, area: Rect2, scrolled := 0, animated :=
 	if screen.get("note"):
 		var height := NOTE_LINE * ceilf(screen.note.length() * NOTE_LETTER / body.size.x)
 		var note := _line(self, screen.note, 15, Rect2(body.position, Vector2(body.size.x, height)), Color(1, 1, 1, 0.8))
+		note.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		note.add_theme_constant_override("line_spacing", -2)
 		body = body.grow_side(SIDE_TOP, -height - 6)

@@ -74,7 +74,7 @@ export function keepScreen({ profile }) {
   const copies = (id) => chosen.filter((one) => one === id).length;
   return {
     title: "YOUR LEGACY",
-    note: "Choose a card for every later run. Two random ones join it.",
+    note: "Keep one card for good. Two random ones join it.",
     stats: [["POINTS", points]],
     sections: [
       {
