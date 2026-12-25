@@ -35,12 +35,22 @@ static func of(code: int) -> int:
 	var full_frame := CardArt.has_overframe(code)
 	if _chosen.has(code) and (full_frame or _chosen[code] != FULL_FRAME):
 		return _chosen[code]
-	# A monster with layers of its own is worth more moving than breaking out of its frame.
-	if full_frame and not ResourceLoader.exists(BEHIND % code):
+	# A card that is printed full-frame stays the way it is printed.
+	if full_frame:
 		return FULL_FRAME
-	if full_frame or CardPictures.has(code):
+	if CardPictures.has(code):
 		return ROYAL
 	return OF_RARITY.get(CardFacts.rarity(code), BASIC)
+
+
+## Whether a card's artwork moves.
+static func is_alive(code: int) -> bool:
+	return code != 0 and of(code) == ROYAL and Settings.value("finishes") == ALIVE
+
+
+## Whether light rises around a card on the field.
+static func has_aura(code: int) -> bool:
+	return code != 0 and of(code) >= ROYAL and Settings.value("finishes") == ALIVE
 
 
 ## The rarity shown for a card; being full-frame is one of its own.
@@ -73,7 +83,7 @@ static func dress(look: ShaderMaterial, code: int) -> void:
 	var mode: String = Settings.value("finishes")
 	var finish := of(code) if code and mode != OFF else BASIC
 	look.set_shader_parameter("foil", float(mini(finish, ROYAL)))
-	look.set_shader_parameter("living", float(finish == ROYAL and mode == ALIVE))
+	look.set_shader_parameter("living", float(is_alive(code)))
 	if finish < ROYAL:
 		return
 	var own := CardPictures.of(code)

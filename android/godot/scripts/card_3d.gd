@@ -3,12 +3,16 @@ extends Node3D
 ## One card on the table: a front and a back, a glow around it and the numbers under a monster. Its local +Z is the front.
 
 const FACE := preload("res://shaders/card_face.gdshader")
+const AURA := preload("res://shaders/aura.gdshader")
 const OUTLINE := preload("res://shaders/outline.gdshader")
 const GLOW_SCALE := Vector2(1.42, 1.3)
+const AURA_SCALE := Vector2(1.5, 1.36)
 const THICKNESS := 0.012
+const WAKE_TIME := 0.5
 
 static var _quad: QuadMesh
 static var _glow_quad: QuadMesh
+static var _aura_quad: QuadMesh
 
 var code := 0
 var pos := Places.FACE_UP
@@ -19,6 +23,9 @@ var _back: ShaderMaterial
 var _glow: ShaderMaterial
 var _glow_mesh: MeshInstance3D
 var _move: Tween
+var _awake := false
+# The light around an awake royal or full-frame card, or null.
+var _aura: MeshInstance3D
 
 
 ## The picture on its face now.
@@ -33,6 +40,8 @@ func _init(art: CardArt) -> void:
 		_quad.size = Places.CARD
 		_glow_quad = QuadMesh.new()
 		_glow_quad.size = Places.CARD * GLOW_SCALE
+		_aura_quad = QuadMesh.new()
+		_aura_quad.size = Places.CARD * AURA_SCALE
 	_front = _side(0.0)
 	_back = _side(PI)
 	_back.set_shader_parameter("picture", art.back)
@@ -72,6 +81,42 @@ func show_code(value: int) -> void:
 	code = value
 	_front.set_shader_parameter("picture", _art.texture(code))
 	Finish.dress(_front, code)
+	_dress_aura()
+
+
+## On the field the artwork of a royal card moves more, and light rises around it.
+func wake(up: bool) -> void:
+	if up == _awake:
+		return
+	_awake = up
+	_dress_aura()
+	var tween := create_tween()
+	tween.tween_method(_set_awake, float(not up), float(up), WAKE_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _set_awake(share: float) -> void:
+	_front.set_shader_parameter("awake", maxf(share, 0.0))
+	if _aura:
+		_aura.material_override.set_shader_parameter("awake", maxf(share, 0.0))
+
+
+func _dress_aura() -> void:
+	var wanted := _awake and Finish.has_aura(code)
+	if _aura and not wanted:
+		_aura.queue_free()
+		_aura = null
+	elif wanted and not _aura:
+		_aura = MeshInstance3D.new()
+		_aura.mesh = _aura_quad
+		_aura.material_override = ShaderMaterial.new()
+		_aura.material_override.shader = AURA
+		_aura.material_override.set_shader_parameter("inner", Vector2.ONE / AURA_SCALE)
+		_aura.material_override.set_shader_parameter("awake", _front.get_shader_parameter("awake"))
+		_aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_aura)
+	if _aura:
+		_aura.material_override.set_shader_parameter("picture", _art.texture(code))
+		Finish.dress(_aura.material_override, code)
 
 
 func glow(color: Color) -> void:

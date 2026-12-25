@@ -13,6 +13,8 @@ uniform vec4 outline_window = vec4(0.1218, 0.1899, 0.7565, 0.5139);
 // The background where the monster hides it, in the outline's place; alpha: where that is.
 uniform sampler2D behind : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool layered = false; // whether there is a `behind`
+// How far a small card on the field is awake: its artwork moves enough to see.
+uniform float awake = 0.0;
 uniform float phase = 0.0;
 uniform bool framed = true; // whether the artwork has a border, which shines in gold on a royal card
 
@@ -23,6 +25,10 @@ const float SWAY = 0.012;
 const float WAVE = 0.006;
 // The moved artwork is a little larger than its window, so that no edge shows.
 const float MARGIN = 0.92;
+const float AWAKE_MARGIN = 0.9;
+// An awake card's motion, as a multiple of a large one's. It breathes mostly downwards, so that the upper edge does not cut off its head.
+const float HEAD_ROOM = 0.6;
+const float BOLD = 2.4;
 // A soft outline has no seams: near and far parts pull on each other like cloth.
 const float SOFT = 4.0;
 
@@ -61,13 +67,19 @@ float monster(vec2 at, float blur) {
 
 // Specks of light that rise through the artwork, before and behind the monster.
 float sparks(vec2 at, float layer, float time) {
-	vec2 field = at * vec2(7.0, 5.0) * (1.0 + layer * 0.6) + vec2(layer * 3.7, time * (0.35 + layer * 0.2));
+	vec2 field = at * mix(vec2(7.0, 5.0), vec2(4.0, 3.0), awake) * (1.0 + layer * 0.6) + vec2(layer * 3.7, time * (0.35 + layer * 0.2));
 	vec2 cell = floor(field);
 	float luck = grain(cell + layer * 17.0);
 	vec2 middle = vec2(0.5) + 0.3 * vec2(sin(time * 1.3 + luck * 40.0), cos(time * 0.9 + luck * 70.0));
 	float size = mix(0.03, 0.1, fract(luck * 91.0));
 	float glow = size * size / (dot(fract(field) - middle, fract(field) - middle) + 0.0006);
 	return step(0.55, luck) * min(glow, 3.0) * smoothstep(0.5, 0.25, length(fract(field) - 0.5)) * (0.6 + 0.4 * sin(time * 5.0 + luck * 90.0));
+}
+
+// The main colour of the artwork, as light.
+vec3 scene_tint(sampler2D card) {
+	vec3 tint = textureLod(card, art_window.xy + 0.5 * art_window.zw, 7.0).rgb;
+	return pow(tint / max(max(tint.r, max(tint.g, tint.b)), 0.01), vec3(2.6));
 }
 
 // Half seen parts of a monster belong to it or to the scene, or they would show twice.
@@ -81,29 +93,35 @@ vec3 alight(vec3 color, vec2 place, float time, float amount) {
 	return color + color * strong * (smooth_noise(place * 6.0 + vec2(0.0, time * 1.4)) - 0.35) * 1.1 * amount;
 }
 
-// The artwork at `at` (0 to 1 in its window), alive. `lean`: how far the card is turned away, sideways and up.
-vec3 living_art(sampler2D card, vec2 at, vec2 lean, float time) {
-	vec2 place = 0.5 + (at - 0.5) * MARGIN;
+// How the monster is moved at a place of the artwork: it sways from its foot and breathes; hair and cloth at its rim wave
+// a little more.
+vec2 body_motion(vec2 place, vec2 lean, float time) {
 	float near = monster(place, SOFT);
 	float height = 1.0 - place.y;
-	// The monster: it sways from its foot and breathes; hair and cloth at its rim wave a little more.
-	vec2 body = -lean * NEAR_SHIFT * 0.5;
-	body.x += sin(time * 1.25 + place.y * 2.5) * SWAY * height;
-	body.y += sin(time * 1.7) * BREATH * (0.35 + height);
+	vec2 body = vec2(sin(time * 1.25 + place.y * 2.5) * SWAY * height, (sin(time * 1.7) - HEAD_ROOM * awake) * BREATH * (0.35 + height));
 	float rim = near * (1.0 - near) * 4.0;
 	body += vec2(sin(time * 2.1 + place.y * 11.0 + place.x * 5.0), cos(time * 1.8 + place.x * 9.0)) * WAVE * rim * height;
+	return body * mix(1.0, BOLD, awake) - lean * NEAR_SHIFT * 0.5 * (1.0 - 0.7 * awake);
+}
+
+// The artwork at `at` (0 to 1 in its window), alive. `lean`: how far the card is turned away, sideways and up.
+vec3 living_art(sampler2D card, vec2 at, vec2 lean, float time) {
+	vec2 place = 0.5 + (at - 0.5) * mix(MARGIN, AWAKE_MARGIN, awake);
+	float near = monster(place, SOFT);
+	float height = 1.0 - place.y;
+	vec2 body = body_motion(place, lean, time);
 	// The scene behind it: it shifts the other way and flows.
 	vec2 stream = vec2(
 			smooth_noise(place * 5.0 + vec2(time * 0.35, time * 0.55)),
 			smooth_noise(place * 5.0 + vec2(7.3 - time * 0.3, time * 0.6)));
-	vec2 scene = lean * NEAR_SHIFT * 0.5 + (stream - 0.5) * 2.0 * FLOW;
+	vec2 scene = lean * NEAR_SHIFT * 0.5 + (stream - 0.5) * 2.0 * FLOW * mix(1.0, BOLD, awake);
 	vec3 color;
 	float shape;
 	if (layered) {
 		vec2 far = place + scene;
 		vec4 hidden = texture(behind, on_outline(far));
 		vec3 back = mix(artwork(card, far), hidden.rgb, hidden.a);
-		shape = firm(monster(place + body, 0.0));
+		shape = firm(texture(outline, on_outline(place + body)).a);
 		color = mix(alight(back, place, time, 1.0), alight(artwork(card, place + body), place, time, 0.45), shape);
 	} else {
 		// One picture for both: they pull on each other like cloth.
@@ -112,9 +130,7 @@ vec3 living_art(sampler2D card, vec2 at, vec2 lean, float time) {
 		color = alight(artwork(card, from), place, time, 1.0 - shape * 0.55);
 	}
 	// The scene's own colour, as light for everything that glows in it.
-	vec3 tint = textureLod(card, art_window.xy + vec2(0.5, 0.5) * art_window.zw, 7.0).rgb;
-	tint = pow(tint / max(max(tint.r, max(tint.g, tint.b)), 0.01), vec3(2.6));
-	vec3 light = mix(tint, vec3(1.0), 0.25);
+	vec3 light = mix(scene_tint(card), vec3(1.0), 0.25);
 	color += light * sparks(at + lean * 0.05, 0.0, time) * 0.8 * (1.0 - shape);
 	// Few pass before the monster, and none before its upper half, where its face is.
 	color += light * sparks(at - lean * 0.09, 1.0, time) * 0.7 * (1.0 - shape * smoothstep(0.85, 0.55, at.y));

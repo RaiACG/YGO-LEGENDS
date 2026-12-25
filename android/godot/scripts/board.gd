@@ -10,6 +10,8 @@ const FAR_RIM := Color(1.0, 0.38, 0.42, 0.75)
 const GOLD := Color(1.0, 0.8, 0.35)
 const PILE_LAYERS := 6
 const CARDS_PER_LAYER := 7
+## Monsters lie a little larger than the other cards.
+const MONSTER_SCALE := 1.1
 const LAYER_HEIGHT := 0.045
 const MATERIAL_STEP := Vector3(0.09, -0.012, 0.07)
 
@@ -126,7 +128,8 @@ func place_of(player: int, location: int, sequence: int, pos: int) -> Transform3
 	var spot := Places.spot(player, location, sequence)
 	if location & Places.PILES:
 		spot.y += _pile_height(player, location)
-	return Transform3D(Places.lie(player, location, pos), spot)
+	var turn := Places.lie(player, location, pos)
+	return Transform3D(turn.scaled_local(Vector3.ONE * MONSTER_SCALE) if location == Places.MONSTERS else turn, spot)
 
 
 func _pile_count(player: int, location: int) -> int:
@@ -175,6 +178,7 @@ func _take(at: Dictionary, code: int) -> Card3D:
 		card.transform = place_of(player, from if from else Places.DECK, sequence, int(at.pos))
 	if code:
 		card.show_code(code)
+	card.wake(false)
 	return card
 
 
@@ -323,6 +327,7 @@ func _on_summon(event: Dictionary) -> void:
 	card.transform = raised.scaled_local(Vector3.ONE * 1.15)
 	card.visible = true
 	card.flash(0.5)
+	card.wake(bool(card.pos & Places.FACE_UP))
 	effects.trail(card, color, 0.2)
 	card.travel(spot, 0.2 if ace else 0.24)
 	await _pause(0.2)
@@ -589,6 +594,7 @@ func _sync_row(player: int, location: int, row: Array, seen: Dictionary) -> void
 			_cards[key] = card
 		card.show_code(int(info.code))
 		card.pos = int(info.pos)
+		card.wake(location == Places.MONSTERS and bool(card.pos & Places.FACE_UP))
 		if not card.transform.is_equal_approx(place):
 			card.travel(place, 0.2)
 		_sync_materials(key, info.get("materials", []), place)
