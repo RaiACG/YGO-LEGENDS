@@ -6,6 +6,9 @@ extends Control
 signal started(player: String, cpu: String)
 signal menu_asked
 signal rematch_asked
+signal title_asked
+## A picture for the title is wanted from "photos" or "clipboard"; take_picture() takes the answer.
+signal picture_asked(from: String)
 ## The deck book changed: the rules engine must hear of it.
 signal decks_changed
 ## A search among all cards; show_found() takes the answer.
@@ -56,6 +59,7 @@ var _hud: Hud
 var _safe := Rect2()
 var _build := Callable()
 var _back := Callable()
+var _during_duel := false
 var _last_foe := FIRST_FOE
 var _clash: ShaderMaterial
 var _fighters := {}
@@ -557,8 +561,9 @@ func say(text: String) -> void:
 # --- settings, pause and result ---
 
 
-func settings(back: Callable) -> void:
+func settings(back: Callable, during_duel := false) -> void:
 	_back = back
+	_during_duel = during_duel
 	_show(_build_settings)
 
 
@@ -567,7 +572,7 @@ func _build_settings() -> void:
 	var width := minf(_safe.size.x, 620.0)
 	var left := _safe.get_center().x - width / 2
 	var top := _safe.position.y + TITLE_HEIGHT + MARGIN * 2
-	var row := minf((_safe.end.y - top) / Settings.CHOICES.size(), 104.0)
+	var row := minf((_safe.end.y - top) / (Settings.CHOICES.size() + 1), 104.0)
 	for key: String in Settings.CHOICES:
 		var choice: Array = Settings.CHOICES[key]
 		var label := _hud.text_label(choice[0], 16, BLUE.lightened(0.5))
@@ -582,6 +587,8 @@ func _build_settings() -> void:
 			if chosen:
 				button.fill_end = GOLD.darkened(0.68)
 		top += row
+	if not _during_duel:
+		_button("Title pictures", BLUE, Rect2(left, top + MARGIN, width, minf(row - MARGIN, 48)), title_pictures)
 
 
 func _choose(key: String, value: Variant) -> void:
@@ -590,12 +597,43 @@ func _choose(key: String, value: Variant) -> void:
 	_show(_build_settings, false)
 
 
+## The player's own pictures behind the title.
+func title_pictures() -> void:
+	_show(_build_title_pictures)
+
+
+func _build_title_pictures() -> void:
+	_head("TITLE PICTURES", BLUE, settings.bind(_back))
+	var page := TitlePage.new(_hud, TitlePictures.all(), _safe.grow_side(SIDE_TOP, -TITLE_HEIGHT - MARGIN))
+	page.add_asked.connect(func(from: String) -> void:
+		tapped.emit()
+		if TitlePictures.is_full():
+			say(TitlePage.FULL)
+		else:
+			picture_asked.emit(from))
+	page.remove_asked.connect(func(file: String) -> void:
+		tapped.emit()
+		TitlePictures.remove(file)
+		_show(_build_title_pictures, false))
+	page.look_asked.connect(title_asked.emit)
+	add_child(page)
+
+
+## `found`: a picture arrived; otherwise there was none to take.
+func take_picture(found: bool) -> void:
+	var kept := found and TitlePictures.keep()
+	if _build == _build_title_pictures:
+		_show(_build_title_pictures, false)
+	if not kept:
+		say("No picture was found there.")
+
+
 ## A duel of a run can also be left for later.
 func pause(in_run: bool) -> void:
 	_show(func() -> void:
 		_shade()
 		_title("PAUSED", BLUE, _safe.size.y * 0.16)
-		var rows := [["Resume", GOLD, close], ["Settings", BLUE, settings.bind(pause.bind(in_run))]]
+		var rows := [["Resume", GOLD, close], ["Settings", BLUE, settings.bind(pause.bind(in_run), true)]]
 		if in_run:
 			rows.append(["Save and leave", BLUE, menu_asked.emit])
 		rows.append(["Surrender", RED, surrendered.emit])

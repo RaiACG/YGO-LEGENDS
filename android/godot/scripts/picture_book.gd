@@ -4,6 +4,8 @@ extends Node
 ## app outside its Godot package (tools/godot/pack_app.sh). Read on a worker thread and kept while any screen shows them.
 
 const IN_APP := "web/assets"
+## Files of the player, given with their whole path (title_pictures.gd).
+const OWN := "user://"
 const IN_PROJECT := "../web/public/assets"
 
 static var _book: PictureBook
@@ -22,6 +24,8 @@ func _exit_tree() -> void:
 
 
 static func _path(file: String) -> String:
+	if file.begins_with(OWN):
+		return file
 	if OS.has_feature("editor"):
 		return ProjectSettings.globalize_path("res://").path_join(IN_PROJECT).path_join(file)
 	return OS.get_executable_path().get_base_dir().path_join(IN_APP).path_join(file)

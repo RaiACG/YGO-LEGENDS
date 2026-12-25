@@ -8,6 +8,8 @@ uniform sampler2D picture : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D next : source_color, filter_linear_mipmap, repeat_disable;
 // Where the monster stands on the display: middle and size, in shares of the display's height.
 uniform vec3 spot = vec3(0.9, 0.5, 1.0);
+// The player's own pictures: each fills the display, without a monster cut out of it.
+uniform bool whole = false;
 uniform float aspect = 1.4;
 uniform float change = 0.0;
 uniform vec2 lean = vec2(0.0);
@@ -15,6 +17,8 @@ uniform vec2 lean = vec2(0.0);
 const float BLUR = 4.0;
 const float TINT_BLUR = 9.0;
 const float WIPE_SLANT = 0.35;
+// How much of a picture taller than the display is cut off above, of all that is cut off: faces are rather high up.
+const float COVER_TOP = 0.2;
 
 float hash(float n) {
 	return fract(sin(n * 127.1) * 43758.5);
@@ -75,10 +79,24 @@ vec3 scene(sampler2D from, vec2 p) {
 	return mix(color, body, shape);
 }
 
+// The whole picture, as large as it takes to leave no edge free.
+vec3 covering(sampler2D from, vec2 uv) {
+	vec2 pixels = vec2(textureSize(from, 0));
+	float slim = pixels.x / pixels.y / aspect;
+	vec2 part = slim > 1.0 ? vec2(1.0 / slim, 1.0) : vec2(1.0, slim);
+	part *= 0.97 + 0.01 * sin(TIME * 0.5);
+	vec2 start = (1.0 - part) * vec2(0.5, COVER_TOP);
+	return texture(from, clamp(start + uv * part + lean * 0.015, 0.0, 1.0)).rgb;
+}
+
+vec3 shown(sampler2D from, vec2 uv, vec2 p) {
+	return whole ? covering(from, uv) : scene(from, p);
+}
+
 void fragment() {
 	vec2 p = vec2(UV.x * aspect, UV.y);
 	float front = change * (1.0 + WIPE_SLANT * 2.0) * 1.1 - 0.05 - (UV.x + UV.y * WIPE_SLANT);
-	vec3 color = front > 0.0 && change > 0.0 ? scene(next, p) : scene(picture, p);
+	vec3 color = front > 0.0 && change > 0.0 ? shown(next, UV, p) : shown(picture, UV, p);
 	color += vec3(0.9, 0.97, 1.0) * exp(-abs(front) * 34.0) * step(0.001, change) * 1.6;
 	// The edges are darker, where bars and buttons stand.
 	color *= 1.0 - 0.45 * smoothstep(0.32, 0.72, length(UV - 0.5));

@@ -93,6 +93,9 @@ func _add_screens() -> void:
 	_screens.menu_asked.connect(_open_menu)
 	_screens.decks_changed.connect(func() -> void: _link.send({"t": "decks", "decks": DeckBook.decks}))
 	_screens.card_searched.connect(func(wish: Dictionary) -> void: _link.send(wish.merged({"t": "find"})))
+	_screens.title_asked.connect(_open_title)
+	_screens.picture_asked.connect(func(from: String) -> void:
+		_link.send({"t": "pick-picture", "from": from, "to": TitlePictures.place_for_new()}))
 	_screens.rematch_asked.connect(func() -> void: start(_last[0], _last[1]))
 	_screens.card_shown.connect(func(code: int) -> void:
 		_show_space(true)
@@ -187,6 +190,12 @@ func _leave_table() -> void:
 	_camera.enter_menu()
 
 
+func _open_title() -> void:
+	_on_title = true
+	_show_key_art()
+	_screens.title()
+
+
 func _open_menu() -> void:
 	if _in_duel:
 		_link.send({"t": "leave"})
@@ -212,7 +221,11 @@ func _show_key_art() -> void:
 	_show_space(false)
 	_stand_key_art()
 	if _on_title:
-		_showcase.show_art(TITLE_ART)
+		var own := TitlePictures.all()
+		if own:
+			_showcase.show_pictures(own)
+		else:
+			_showcase.show_art(TITLE_ART)
 		return
 	var deck := _screens.deck(Profile.deck)
 	_showcase.show_art([deck.ace] + deck.cards.filter(func(code: float) -> bool: return code != deck.ace))
@@ -253,6 +266,8 @@ func _on_message(message: Dictionary) -> void:
 			_start_run_duel(message)
 		"decks":
 			_screens.take_decks(message.decks)
+		"picture":
+			_screens.take_picture(message.found)
 		"found":
 			_screens.show_found(message)
 		"ready":
@@ -285,9 +300,7 @@ func _on_ready_message(message: Dictionary) -> void:
 		_link.send({"t": "leave"})
 	elif first or _in_duel:
 		if first:
-			_on_title = true
-			_show_key_art()
-			_screens.title()
+			_open_title()
 		else:
 			_in_duel = false
 			_open_menu()

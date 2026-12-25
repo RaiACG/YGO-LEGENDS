@@ -25,7 +25,8 @@ var _card_area := Rect2()
 var _card: Card3D
 var _picture := MeshInstance3D.new()
 var _look := ShaderMaterial.new()
-var _codes: Array[int] = []
+# What takes turns: card numbers, or files of the player's own pictures.
+var _turns: Array = []
 var _shown := 0
 var _age := 0.0
 var _tilt := Vector2.ZERO
@@ -65,13 +66,43 @@ func stand(camera: Camera3D, card_area: Rect2, spot: Rect2) -> void:
 ## The monsters of these cards in turn, beginning with the first; cards without a large artwork are left out.
 func show_art(codes: Array) -> void:
 	_card.visible = false
-	_picture.visible = true
 	var heroes: Array[int] = []
 	heroes.assign(codes.filter(func(code: float) -> bool: return CardArt.has_hero(int(code))))
-	if heroes and heroes != _codes:
-		_codes = heroes
-		_shown = 0
-		_settle()
+	if heroes:
+		_take_turns(heroes, false)
+
+
+## The player's own pictures in turn. They fill the display.
+func show_pictures(files: Array[String]) -> void:
+	_card.visible = false
+	_take_turns(files, true)
+
+
+func _take_turns(turns: Array, whole: bool) -> void:
+	if turns == _turns:
+		_picture.visible = true
+		return
+	_turns = turns
+	_shown = 0
+	# A file takes a moment to read; until then the old picture must not show.
+	_picture.visible = false
+	_with_picture(func(texture: Texture2D) -> void:
+		_look.set_shader_parameter("whole", whole)
+		_settle(texture)
+		_picture.visible = true)
+
+
+# Gives `take` the picture whose turn it is, unless something else is shown by then.
+func _with_picture(take: Callable) -> void:
+	var turns := _turns
+	var turn: Variant = _turns[_shown]
+	var take_in_time := func(texture: Texture2D) -> void:
+		if turns == _turns and turn == _turns[_shown] and not _card.visible:
+			take.call(texture)
+	if turn is String:
+		PictureBook.fetch(turn, take_in_time)
+	else:
+		take_in_time.call(CardArt.hero(turn))
 
 
 func show_card(code: int) -> void:
@@ -88,21 +119,25 @@ func put_away() -> void:
 
 
 # Ends a change: the monster shown is the only one.
-func _settle() -> void:
+func _settle(texture: Texture2D) -> void:
 	if _change:
 		_change.kill()
-	_look.set_shader_parameter("picture", CardArt.hero(_codes[_shown]))
+	_look.set_shader_parameter("picture", texture)
 	_look.set_shader_parameter("change", 0.0)
 
 
 func _next() -> void:
-	if not _picture.visible or _codes.size() < 2:
+	if not _picture.visible or _turns.size() < 2:
 		return
-	_shown = (_shown + 1) % _codes.size()
-	_look.set_shader_parameter("next", CardArt.hero(_codes[_shown]))
+	_shown = (_shown + 1) % _turns.size()
+	_with_picture(_change_to)
+
+
+func _change_to(texture: Texture2D) -> void:
+	_look.set_shader_parameter("next", texture)
 	_change = create_tween()
 	_change.tween_method(func(v: float) -> void: _look.set_shader_parameter("change", v), 0.0, 1.0, CHANGE_TIME)
-	_change.tween_callback(_settle)
+	_change.tween_callback(_settle.bind(texture))
 
 
 func _process(delta: float) -> void:

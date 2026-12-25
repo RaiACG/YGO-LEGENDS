@@ -6,6 +6,8 @@
 #import <UIKit/UIKit.h>
 #import <WebKit/WebKit.h>
 
+#import "PicturePicker.h"
+
 #include <arpa/inet.h>
 #include <signal.h>
 #include <sys/socket.h>
@@ -13,6 +15,7 @@
 
 static NSString *const kScheme = @"app";
 static NSString *const kPage = @"app://duel/duel-link.html";
+static NSString *const kPickPicture = @"pick-picture";
 static const uint16_t kPort = 47811;
 static const useconds_t kRetryMicroseconds = 300000;
 static const NSTimeInterval kWindowRetrySeconds = 0.1;
@@ -26,6 +29,7 @@ static const CGFloat kHiddenSize = 16;
     WKWebView *_page;
     dispatch_queue_t _writes;
     int _socket;
+    PicturePicker *_pictures;
 }
 
 + (DuelEngine *)shared {
@@ -45,6 +49,7 @@ static const CGFloat kHiddenSize = 16;
         return;
     }
     _socket = -1;
+    _pictures = [PicturePicker new];
     _writes = dispatch_queue_create("duel.writes", DISPATCH_QUEUE_SERIAL);
     // Writing to a connection iOS closed must fail, not end the app.
     signal(SIGPIPE, SIG_IGN);
@@ -120,6 +125,11 @@ static const CGFloat kHiddenSize = 16;
         NSLog(@"DUEL %@", text);
         return;
     }
+    [self tell:text];
+}
+
+// Sends the screen one message.
+- (void)tell:(NSString *)text {
     NSData *line = [[text stringByAppendingString:@"\n"] dataUsingEncoding:NSUTF8StringEncoding];
     dispatch_async(_writes, ^{
         const char *bytes = (const char *)line.bytes;
@@ -166,6 +176,7 @@ static const CGFloat kHiddenSize = 16;
                                                encoding:NSUTF8StringEncoding];
         [pending replaceBytesInRange:NSMakeRange(0, end.location + 1) withBytes:NULL length:0];
         dispatch_async(dispatch_get_main_queue(), ^{
+            if ([self pickPicture:line]) return;
             [self->_page callAsyncJavaScript:@"duelMessage(text)"
                                    arguments:@{@"text" : line}
                                      inFrame:nil
@@ -173,6 +184,23 @@ static const CGFloat kHiddenSize = 16;
                            completionHandler:nil];
         });
     }
+}
+
+// The one message that is not for the page: the screen wants a picture for its title. False for any other.
+- (BOOL)pickPicture:(NSString *)line {
+    if (![line containsString:kPickPicture]) return NO;
+    NSDictionary *wish = [NSJSONSerialization JSONObjectWithData:[line dataUsingEncoding:NSUTF8StringEncoding]
+                                                         options:0
+                                                           error:nil];
+    if (![wish[@"t"] isEqual:kPickPicture]) return NO;
+    [_pictures pickFrom:wish[@"from"]
+                     to:wish[@"to"]
+                   done:^(NSNumber *found) {
+                       if (!found) return;
+                       [self tell:found.boolValue ? @"{\"t\":\"picture\",\"found\":true}"
+                                                  : @"{\"t\":\"picture\",\"found\":false}"];
+                   }];
+    return YES;
 }
 
 @end
