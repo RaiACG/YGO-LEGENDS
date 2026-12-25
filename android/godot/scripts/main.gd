@@ -208,9 +208,7 @@ func _layout() -> void:
 # The table goes away and the camera looks at the star.
 func _leave_table() -> void:
 	_in_duel = false
-	if _choosing:
-		# Whoever waits for an answer gets none.
-		_hud.answered.emit(null)
+	_drop_own_question()
 	_set_speed()
 	_hud.end_duel()
 	_clear_question()
@@ -535,6 +533,7 @@ func _duel_facts(winner: int) -> String:
 
 
 func _show_ask(ask: Dictionary) -> void:
+	_drop_own_question()
 	_ask = ask
 	_picks.clear()
 	_board.clear_marks()
@@ -646,6 +645,7 @@ func answer(picks: Variant) -> void:
 
 
 func _clear_question() -> void:
+	_drop_own_question()
 	_ask = {}
 	_board.clear_marks()
 	_hud.clear_tools()
@@ -792,7 +792,8 @@ func _pick(options: Array, place: Dictionary) -> void:
 			var labels := options.map(func(i: int) -> Dictionary: return {"label": _ask.options[i].label})
 			_hud.ask_buttons({"title": "Which effect?", "options": labels})
 			var chosen: Variant = await _own_answer()
-			answer([options[chosen[0]]])
+			if chosen != null:
+				answer([options[chosen[0]]])
 		return
 	var option: int = options[0]
 	if option in _picks:
@@ -801,6 +802,13 @@ func _pick(options: Array, place: Dictionary) -> void:
 		_picks.append(option)
 	_board.mark(place, PICKED if option in _picks else CHOOSABLE)
 	_ask_on_table()
+
+
+# Whoever waits for an answer to a question of the screen's own gets none: the duel goes on, and the next answer is for
+# the engine.
+func _drop_own_question() -> void:
+	if _choosing:
+		_hud.answered.emit(null)
 
 
 ## The answer to a question the screen asks for itself, which the engine must not see.
