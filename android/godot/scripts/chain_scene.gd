@@ -231,7 +231,8 @@ func _close() -> void:
 
 
 func _clear() -> void:
-	for node: Node3D in _cards + _chains:
+	# Without a type: a chain that burst has removed itself, and a typed loop would stop at it.
+	for node in _cards + _chains:
 		if is_instance_valid(node):
 			node.queue_free()
 	_cards.clear()
