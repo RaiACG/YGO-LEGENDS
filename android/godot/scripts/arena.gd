@@ -35,6 +35,11 @@ func wound(_player: int, _lost: float) -> bool:
 	return false
 
 
+## Something happened at a place on the table: the arena answers in its colour. `strength`: 1 for the greatest moments.
+func react(_at: Vector3, _color: Color, _strength: float) -> void:
+	pass
+
+
 ## Everything that shines flares up when something big happens, then settles.
 func flare(amount: float) -> void:
 	_glare = maxf(_glare, amount)

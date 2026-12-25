@@ -2,6 +2,8 @@
 // turn it is shines, and each half cracks as its player loses Life Points; new cracks glow.
 shader_type spatial;
 
+#include "res://shaders/wave.gdshaderinc"
+
 uniform sampler2D table : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D table_normal : hint_normal, filter_linear_mipmap_anisotropic;
 uniform sampler2D table_surface : filter_linear_mipmap_anisotropic; // shade in hollows, roughness, metal
@@ -17,11 +19,13 @@ const vec3 GOLD = vec3(0.96, 0.46, 0.12);
 const vec2 RAIL = vec2(0.957, 0.94); // where the moulding along the edge begins
 
 varying float face;
+varying vec2 spot; // on the table
 varying float depth; // below the table's top
 
 void vertex() {
 	face = step(0.5, NORMAL.y);
 	depth = -VERTEX.y;
+	spot = VERTEX.xz;
 }
 
 void fragment() {
@@ -54,5 +58,6 @@ void fragment() {
 	ALBEDO *= mix(vec3(1.0), tint * 1.5, gold * turn * inner * 0.75);
 	EMISSION = GOLD * gold * 0.05 * (1.0 - turn * inner);
 	EMISSION += tint * gold * turn * wave * inner * (0.3 + flare * 0.8);
+	EMISSION += wave_color * gold * wave_there(spot) * 3.2;
 	EMISSION += mix(tint, vec3(1.0), 0.35) * 1.7 * split * face * heat;
 }

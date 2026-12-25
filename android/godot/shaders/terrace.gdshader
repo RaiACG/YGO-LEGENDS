@@ -2,6 +2,8 @@
 // circle let into the stone. Light runs through the circle in the colour of the player whose turn it is.
 shader_type spatial;
 
+#include "res://shaders/wave.gdshaderinc"
+
 uniform sampler2D paving : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D paving_normal : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D paving_surface : repeat_enable, filter_linear_mipmap_anisotropic; // shade in hollows, roughness, metal
@@ -54,4 +56,5 @@ void fragment() {
 	ROUGHNESS = mix(mix(surface.g, 0.95, green), mix(0.55, 0.12, wet), max(wet, inlay));
 	float run = pow(0.5 + 0.5 * sin(turn * 3.0 - TIME * 0.9), 4.0);
 	EMISSION = tint * inlay * (0.03 + 0.55 * run + flare);
+	EMISSION += wave_color * inlay * wave_there(at) * 3.0;
 }

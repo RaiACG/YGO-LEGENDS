@@ -1,7 +1,8 @@
 class_name CourtArena
 extends Arena
 ## The Veiled Court: a marble table on the overgrown terrace of a ruined temple above the clouds, in the evening. Veiled
-## queens and lions of stone stand around it, blue flames light it, and it cracks as Life Points are lost.
+## queens and lions of stone stand around it, blue flames light it, and it cracks as Life Points are lost. What happens on it runs through its gold as
+## a wave of light, the flames burn in its colour, and they stay red once a duelist is close to defeat.
 
 const ART := "res://art/court/%s.webp"
 const MODEL := "res://art/court/%s.gltf"
@@ -49,6 +50,14 @@ const CLIFF_SIZE := 2.6
 const ISLES := 14
 const PETALS := 70
 const SHAFTS := 5
+## The wave through the gold: how far it runs, how long, and from which strength on the flames join in.
+const WAVE_REACH := 15.0
+const WAVE_TIME := 1.5
+const FLAMES_JOIN := 0.6
+const FLAME_FADE := 1.6
+## The share of a player's Life Points whose loss turns the flames red.
+const DANGER := 0.75
+const DANGER_COLOR := Color(1.0, 0.16, 0.1)
 const COOL_TIME := 2.5 # until a new crack no longer glows
 const RESTING_HEAT := 0.14
 const SUN := Vector3(-0.85, 2.5, 0) # from behind on the right, so that the mouldings shine
@@ -58,6 +67,12 @@ const SKY_TURN := 0.6
 var _stone := ShaderMaterial.new()
 var _ground: ShaderMaterial
 var _lights: Array[OmniLight3D] = []
+var _flames: Array[ShaderMaterial] = []
+# The flames' colour between two moments, and how much of a moment's colour they still have.
+var _calm_color := AZURE
+var _moment_color := AZURE
+var _moment := 0.0
+var _wave: Tween
 var _isles: Array[Node3D] = []
 var _lost := [0.0, 0.0]
 var _age := 0.0
@@ -332,14 +347,14 @@ func _add_flame(at: Vector3) -> void:
 	var fire := at + Vector3.UP * FLAME_HEIGHT
 	var flame := _add_mesh(self, _quad(FLAME_SIZE), FLAME, fire + Vector3.UP * FLAME_SIZE.y * 0.42)
 	flame.material_override.set_shader_parameter("phase", randf() * 10.0)
-	flame.material_override.set_shader_parameter("color", AZURE)
 	var light := OmniLight3D.new()
-	light.light_color = AZURE.lightened(0.25)
 	light.omni_range = FLAME_RANGE
 	light.light_specular = 0.0
 	light.position = fire + Vector3.UP * 0.7
 	add_child(light)
 	_lights.append(light)
+	_flames.append(flame.material_override)
+	_color_flames()
 
 
 ## The shapes of a scan that shows several of its kind.
@@ -402,12 +417,42 @@ func show_turn(player: int) -> void:
 	_ground.set_shader_parameter("tint", NEAR_COLOR if player == 0 else FAR_COLOR)
 
 
+func react(at: Vector3, color: Color, strength: float) -> void:
+	if _wave:
+		_wave.kill()
+	for look: ShaderMaterial in [_stone, _ground]:
+		look.set_shader_parameter("wave_at", Vector2(at.x, at.z))
+		look.set_shader_parameter("wave_color", color)
+	_wave = create_tween().set_parallel()
+	_wave.tween_method(_set_wave.bind("wave_front"), 0.0, WAVE_REACH, WAVE_TIME).set_ease(Tween.EASE_OUT) \
+			.set_trans(Tween.TRANS_SINE)
+	_wave.tween_method(_set_wave.bind("wave_light"), strength, 0.0, WAVE_TIME).set_ease(Tween.EASE_IN)
+	if strength >= FLAMES_JOIN:
+		_moment_color = color
+		_moment = 1.0
+
+
+func _set_wave(value: float, parameter: String) -> void:
+	_stone.set_shader_parameter(parameter, value)
+	_ground.set_shader_parameter(parameter, value)
+
+
+func _color_flames() -> void:
+	var color := _calm_color.lerp(_moment_color, _moment)
+	for flame in _flames:
+		flame.set_shader_parameter("color", color)
+	for light in _lights:
+		light.light_color = color.lightened(0.25)
+
+
 func wound(player: int, lost: float) -> bool:
 	var deeper: bool = lost > _lost[player]
 	# Cracks do not close within a duel: only a new one begins with a whole table.
 	if deeper or lost == 0.0:
 		_lost[player] = lost
 		_stone.set_shader_parameter("damage", Vector2(_lost[0], _lost[1]))
+		_calm_color = DANGER_COLOR if maxf(_lost[0], _lost[1]) >= DANGER else AZURE
+		_color_flames()
 	if deeper:
 		create_tween().tween_method(_heat, 1.0, RESTING_HEAT, COOL_TIME).set_ease(Tween.EASE_IN)
 	return deeper
@@ -420,6 +465,9 @@ func _heat(value: float) -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	_age += delta
+	if _moment > 0.0:
+		_moment = maxf(_moment - delta / FLAME_FADE, 0.0)
+		_color_flames()
 	for i in _lights.size():
 		var unrest := sin(_age * 7.0 + i * 2.1) * 0.6 + sin(_age * 13.0 + i * 4.7) * 0.4
 		_lights[i].light_energy = FLAME_LIGHT * (1.0 + FLICKER * unrest + _glare)

@@ -76,6 +76,10 @@ const PHASE_PAUSE := 0.42
 const ACTIVATION_TIME := 1.05
 const WORD_REST := 0.22
 const RESOLVE_PAUSE := 0.5
+## How strongly the arena answers to a plain summon, an effect and a card that breaks; an ace is 1.
+const SUMMON_WAVE := 0.45
+const EFFECT_WAVE := 0.5
+const BROKEN_WAVE := 0.55
 ## Cards destroyed together burst almost at once.
 const DESTROYED_PAUSE := 0.07
 ## How much longer the scene is when the monster bursts out of its card.
@@ -387,6 +391,7 @@ func _shatter(card: Card3D) -> void:
 	effects.shatter(card.global_transform, card.picture(), SHARD_LIGHT)
 	effects.sparks(card.global_position, SHARD_LIGHT, 40, 6.0)
 	effects.blast(card.global_position, 5.2, SHARD_LIGHT)
+	arena.react(card.global_position, SHARD_LIGHT, BROKEN_WAVE)
 	# What is left of it reaches the Graveyard unseen.
 	card.visible = false
 	sounds.play("break", randf_range(0.9, 1.1))
@@ -456,6 +461,7 @@ func _fall(event: Dictionary, card: Card3D, at: Vector3, color: Color, ace: bool
 	effects.element(at, int(event.attribute), color, 60 if ace else 24)
 	effects.flash(at + Vector3.UP * 0.06, "smoke_09", 7.0 if ace else 4.2, Color(color, 0.4), 0.8, true)
 	bursts.summon(int(event.type), int(event.level), at, light)
+	arena.react(at, light, 1.0 if ace else SUMMON_WAVE)
 	if ace:
 		effects.sparks(at, color, 90, 8.0)
 		# After its own scene a phantom would only hide the summon's light.
@@ -531,6 +537,7 @@ func _on_chain(event: Dictionary) -> void:
 	if card and int(event.at.l) != Places.HAND:
 		card.flash(0.5)
 		effects.circle(at, 3.6, color, PLAIN_SEAL * 2, 1.2)
+		arena.react(at, color, EFFECT_WAVE)
 		if int(event.type) & SPELL:
 			bursts.spell(at, color)
 		elif int(event.type) & TRAP:
@@ -656,6 +663,7 @@ func _finish(loser: int) -> void:
 	effects.blast(at, DIRECT_SIZE, FINISH_COLOR, FINISH_TIME * 0.6, 0.6)
 	effects.dome(at, FINISH_SIZE, FINISH_COLOR, false, FINISH_TIME)
 	effects.sparks(at, FINISH_COLOR, 120, 12.0)
+	arena.react(at, FINISH_COLOR, 1.0)
 	await director.strike(at, Director.Weight.GRAND, 0.0, FINISH_COLOR)
 	await _pause(FINISH_REST)
 
@@ -789,6 +797,8 @@ func _on_battle(event: Dictionary) -> void:
 		effects.dome(goal, DIRECT_SIZE, color)
 	if target and event.to.get("lost", false):
 		_shatter(target)
+	# After the shatter, whose wave would replace that of the blow.
+	arena.react(goal, color, 1.0 if strong else BROKEN_WAVE)
 	await director.strike(goal, weight, (1.0 if strong else 0.6) if target else 0.0, color if strong else Color.TRANSPARENT)
 	await _pause(0.18)
 	card.travel(home, 0.3, 0.5)
