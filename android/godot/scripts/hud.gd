@@ -125,8 +125,9 @@ static func portrait_uniform(code: int) -> Vector4:
 
 
 static func window_of(code: int) -> Rect2:
-	if CardPictures.of(code).get("style") == CardPictures.WHOLE:
-		return WHOLE_WINDOW
+	var own := CardPictures.of(code)
+	if own:
+		return WHOLE_WINDOW if own.style == CardPictures.WHOLE else CardPictures.window(own)
 	return OVERFRAME_WINDOW if CardArt.is_overframe(code) else ART_WINDOW
 
 
@@ -145,6 +146,8 @@ func card_picture(code: int, small := false) -> TextureRect:
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	follow(picture, code, false)
 	picture.set_meta("small", small)
+	if not small:
+		picture.material = Finish.flat(code)
 	return picture
 
 
@@ -176,6 +179,8 @@ func _on_art_changed(code: int, small := false) -> void:
 	for picture: TextureRect in get_tree().get_nodes_in_group(PICTURES):
 		if picture.get_meta("code") == code and picture.get_meta("small", false) == small:
 			picture.texture = artwork(code) if picture.get_meta("cropped") else (thumbs if small else art).texture(code)
+			if picture.material is ShaderMaterial and picture.material.shader == Finish.FLAT:
+				Finish.dress(picture.material, code)
 
 
 func artwork(code: int) -> AtlasTexture:
@@ -529,7 +534,10 @@ static func card_words(info: Dictionary) -> String:
 	var numbers := ""
 	if info.atk != null:
 		numbers = "\n[color=#ffd37a]ATK %d   DEF %d[/color]" % [info.atk, info.def if info.def != null else 0]
-	return "[font_size=17]%s[/font_size]\n[color=#8fd0ff]%s[/color]%s\n\n%s" % [info.name, info.kind, numbers, info.text]
+	var rarity := Finish.rarity(int(info.code))
+	if rarity:
+		rarity = "[color=#%s]%s[/color]  " % [CardFacts.COLORS[rarity].to_html(false), rarity]
+	return "[font_size=17]%s[/font_size]\n%s[color=#8fd0ff]%s[/color]%s\n\n%s" % [info.name, rarity, info.kind, numbers, info.text]
 
 
 ## A card's picture, kind and text at the side of the display, away from the finger at `tapped`.

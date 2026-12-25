@@ -16,7 +16,6 @@ const TILT_FOLLOW := 5.0
 const DRAG := 0.012
 const DRAG_RETURN := 1.4
 const GRAVITY := 9.8
-const FOIL := 1.0
 
 var _art: CardArt
 var _camera: Camera3D
@@ -109,7 +108,6 @@ func show_card(code: int) -> void:
 	_picture.visible = false
 	_card.visible = true
 	_card.show_code(code)
-	_card.foil(FOIL)
 	_drag = Vector2.ZERO
 
 

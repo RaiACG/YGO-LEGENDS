@@ -173,7 +173,6 @@ func _take(at: Dictionary, code: int) -> Card3D:
 		add_child(card)
 		var from := location & ~Places.OVERLAY
 		card.transform = place_of(player, from if from else Places.DECK, sequence, int(at.pos))
-	card.stand(false)
 	if code:
 		card.show_code(code)
 	return card
@@ -248,9 +247,6 @@ func _on_move(event: Dictionary) -> void:
 	var goal := int(to.l)
 	var player := int(to.p)
 	var destroyed := Places.on_field(int(from.l)) and goal == Places.GRAVE
-	var lying := _card_from(from) if destroyed else null
-	if lying and lying.is_standing():
-		effects.shatter_figure(lying.figure(), SHARD_LIGHT)
 	var card := _take(from, int(event.code))
 	if goal == Places.HAND:
 		_hands[player].append(card)
@@ -335,7 +331,6 @@ func _on_summon(event: Dictionary) -> void:
 	effects.element(at, int(event.attribute), color, 60 if ace else 24)
 	effects.flash(at + Vector3.UP * 0.06, "smoke_09", 7.0 if ace else 4.2, Color(color, 0.42), 0.8, true)
 	effects.flash(at + Vector3.UP * 0.3, "star_09", 3.6 if ace else 2.2, Color(color, 0.55), 0.3)
-	card.stand(bool(card.pos & Places.FACE_UP) and Settings.value("figures"))
 	bursts.summon(type, int(event.level), at, seal[1] if seal[1] else color)
 	if ace:
 		effects.sparks(at, color, 90, 8.0)
@@ -518,8 +513,7 @@ func _on_battle(event: Dictionary) -> void:
 	strikes.charge(windup.origin, attribute, strong, charge)
 	if strong:
 		effects.circle(home.origin, 3.4, color, PLAIN_SEAL, 0.9)
-		if not card.is_standing():
-			effects.spirit(home.origin, card, SPIRIT_HEIGHT * 0.8, color, 0.9)
+		effects.spirit(home.origin, card, SPIRIT_HEIGHT * 0.8, color, 0.9)
 	await _pause(charge)
 	strikes.sound(attribute, "launch", strong)
 	# The camera follows the blow to its target.
@@ -597,7 +591,6 @@ func _sync_row(player: int, location: int, row: Array, seen: Dictionary) -> void
 		card.pos = int(info.pos)
 		if not card.transform.is_equal_approx(place):
 			card.travel(place, 0.2)
-		card.stand(location == Places.MONSTERS and bool(card.pos & Places.FACE_UP) and Settings.value("figures"))
 		_sync_materials(key, info.get("materials", []), place)
 
 

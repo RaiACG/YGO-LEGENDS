@@ -15,12 +15,12 @@ const OVERFRAME_FOLDER := "res://art/overframe"
 const OVERFRAME := OVERFRAME_FOLDER + "/%d.jpg"
 ## Large artworks of the decks' main monsters; their alpha is the monster's outline.
 const HERO := "res://art/heroes/%d.webp"
-## Monsters cut out of their artwork, as they stand on the field.
+## Monsters cut out of their artwork.
 const FIGURE := "res://art/figures/%d.webp"
 ## The size of the scans: every card is kept as sharp as it comes.
 const CARD_SIZE := Vector2i(813, 1185)
 const DOWNLOADS := 6
-## Cut-outs that still hold parts of their background: good enough on the field, not as a large picture.
+## Cut-outs that still hold parts of their background: good enough to guide an artwork's motion, not as a picture.
 const ROUGH_FIGURES: Array[int] = [
 	756652, 2311603, 3573512, 7902349, 10315429, 10476868, 12953226, 15383415, 17444133, 22587018, 22609617, 23289281,
 	31122090, 38035986, 38982356, 39175982, 40695128, 41396436, 43530283, 43716289, 43793530, 45141844, 47606319,
@@ -38,6 +38,8 @@ var _size := CARD_SIZE
 var _textures := {}
 var _queue: Array[int] = []
 var _busy := 0
+# The cards being fetched or read now.
+var _loading: Array[int] = []
 var _tasks: Array[int] = []
 
 
@@ -67,20 +69,30 @@ func texture(shown: int) -> Texture2D:
 	return _textures[code]
 
 
-## Makes a card's picture again after its own artwork changed. The old one shows until then.
+## Makes a card's picture again after its own artwork or its finish changed. The old one shows until then.
 func renew(code: int) -> void:
 	if _textures.has(code) and code not in _queue:
 		_queue.append(code)
 		_next()
 
 
+## Whether a card still shows the picture from before its last change.
+func is_renewing(code: int) -> bool:
+	return code in _queue or code in _loading
+
+
 func is_ready(code: int) -> bool:
 	return code == 0 or (_textures.has(code) and _textures[code] != blank)
 
 
-## Whether the card's artwork breaks out of its frame.
-static func is_overframe(code: int) -> bool:
+## Whether there is a scan of the card whose artwork breaks out of its frame.
+static func has_overframe(code: int) -> bool:
 	return ResourceLoader.exists(OVERFRAME % code) and not CardPictures.has(code)
+
+
+## Whether the card shows that scan.
+static func is_overframe(code: int) -> bool:
+	return has_overframe(code) and Finish.of(code) == Finish.FULL_FRAME
 
 
 static func has_hero(code: int) -> bool:
@@ -92,16 +104,18 @@ static func hero(code: int) -> Texture2D:
 
 
 static func has_figure(code: int) -> bool:
-	return ResourceLoader.exists(FIGURE % code) and not CardPictures.has(code)
+	if CardPictures.has(code):
+		return CardPictures.figure(code) != null
+	return ResourceLoader.exists(FIGURE % code)
 
 
 ## Whether the monster can step out of a large picture of its card.
 static func can_break_out(code: int) -> bool:
-	return has_figure(code) and not is_overframe(code) and code not in ROUGH_FIGURES
+	return has_figure(code) and not is_overframe(code) and (CardPictures.has(code) or code not in ROUGH_FIGURES)
 
 
 static func figure(code: int) -> Texture2D:
-	return load(FIGURE % code)
+	return CardPictures.figure(code) if CardPictures.has(code) else load(FIGURE % code)
 
 
 ## The sharpest picture of a card's artwork; Hud.portrait_uniform() tells which part of it to show.
@@ -132,12 +146,14 @@ func preload_cards(codes: Array) -> void:
 func _next() -> void:
 	while _busy < DOWNLOADS and not _queue.is_empty():
 		_busy += 1
+		_loading.append(_queue[0])
 		_load(_queue.pop_front())
 
 
 func _load(code: int) -> void:
 	var path := "%s/%d.jpg" % [_folder, code]
-	if is_overframe(code):
+	var overframe := is_overframe(code)
+	if overframe:
 		path = OVERFRAME % code
 	elif not FileAccess.file_exists(path):
 		var request := HTTPRequest.new()
@@ -151,25 +167,30 @@ func _load(code: int) -> void:
 				file.store_buffer(answer[3])
 				file.close()
 		request.queue_free()
-	if is_overframe(code) or FileAccess.file_exists(path):
+	if overframe or FileAccess.file_exists(path):
 		_tasks.append(WorkerThreadPool.add_task(_decode.bind(code, path, CardPictures.of(code))))
 	else:
 		# Asked for again the next time the card appears.
 		_textures.erase(code)
-		_done()
+		_done(code)
 
 
 # On a worker thread: decoding a scan would drop frames.
 func _decode(code: int, path: String, own: Dictionary) -> void:
 	var bundled := path.begins_with("res://")
 	var image: Image = load(path).get_image() if bundled else Image.load_from_file(path)
+	var monster: Image = null
+	var background: Image = null
 	if image:
 		if image.get_size() != _size:
 			image.resize(_size.x, _size.y, Image.INTERPOLATE_LANCZOS)
 		if own:
 			image = CardPictures.compose(own, image, _size == SMALL_SIZE)
+			if _size != SMALL_SIZE:
+				monster = CardPictures.cut_out(own)
+				background = CardPictures.continue_behind(monster) if monster else null
 		image.generate_mipmaps()
-	_show.call_deferred(code, image, own)
+	_show.call_deferred(code, image, bundled, own, monster, background)
 
 
 func _exit_tree() -> void:
@@ -177,14 +198,19 @@ func _exit_tree() -> void:
 		WorkerThreadPool.wait_for_task_completion(task)
 
 
-func _show(code: int, image: Image, own: Dictionary) -> void:
+func _show(code: int, image: Image, overframe: bool, own: Dictionary, monster: Image, background: Image) -> void:
 	# It may have left the list meanwhile, or got another artwork, which renew() has asked for.
-	if image and _textures.has(code) and own == CardPictures.of(code):
+	var current := overframe == is_overframe(code) and own == CardPictures.of(code)
+	if image and _textures.has(code) and current:
 		_textures[code] = ImageTexture.create_from_image(image)
+		if own and _size != SMALL_SIZE:
+			CardPictures.take_layers(code, monster, background)
+		_loading.erase(code)
 		changed.emit(code)
-	_done()
+	_done(code)
 
 
-func _done() -> void:
+func _done(code: int) -> void:
+	_loading.erase(code)
 	_busy -= 1
 	_next()

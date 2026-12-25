@@ -3,7 +3,8 @@
 #import <UIKit/UIKit.h>
 
 @interface PicturePicker : NSObject <PHPickerViewControllerDelegate>
-// `source`: "photos" or "clipboard". Writes a JPEG to `path`, then calls `done` on the main thread: whether there is
+// `source`: "photos" or "clipboard". Writes a JPEG to `path` and, where iOS finds somebody in the picture, who is in it
+// to `outline`, white on black; then calls `done` on the main thread: whether there is
 // one, or nil when the player chose nothing.
-- (void)pickFrom:(NSString *)source to:(NSString *)path done:(void (^)(NSNumber *found))done;
+- (void)pickFrom:(NSString *)source to:(NSString *)path outline:(NSString *)outline done:(void (^)(NSNumber *found))done;
 @end

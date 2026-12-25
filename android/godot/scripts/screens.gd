@@ -657,10 +657,8 @@ func card_pictures() -> void:
 
 
 func _edit_picture(code: int, back: Callable) -> void:
-	# Tells whether it is a Pendulum Monster, whose artwork is wider.
-	_hud.card_text(code)
 	_keep_picture = func() -> bool:
-		var kept := CardPictures.keep(code, "Pendulum" in _hud.card_text(code).get("kind", ""))
+		var kept := CardPictures.keep(code)
 		_hud.renew_card(code)
 		return kept
 	_show(func() -> void:

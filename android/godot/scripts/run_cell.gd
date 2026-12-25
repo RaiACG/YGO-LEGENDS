@@ -65,6 +65,11 @@ func _build() -> void:
 			var picture := _hud.card_picture(int(item.id), item.get("small", false))
 			picture.size = Vector2(size.x, size.x * SHAPES.card)
 			add_child(picture)
+			if item.get("small"):
+				# Master Duel's rarity.
+				var rarity := Finish.rarity(int(item.id))
+				if rarity:
+					_add_mark(rarity, CardFacts.COLORS[rarity], picture.size.y)
 		_:
 			_build_pane()
 	if item.has("price"):
@@ -177,12 +182,13 @@ func _add_price() -> void:
 	_add_line(item.price, 13, place, Hud.RED.lightened(0.4) if item.get("dear") else Hud.GOLD.lightened(0.3))
 
 
-func _add_mark(text: String, color: Color) -> void:
+# At the top right, unless `foot` tells how far down its lower edge is at the left.
+func _add_mark(text: String, color: Color, foot := 0.0) -> void:
 	var mark := CutPanel.new(color, 5.0)
 	mark.fill = DARK
 	mark.fill_end = DARK
 	mark.size = Vector2(18 + text.length() * 8, 22)
-	mark.position = Vector2(size.x - mark.size.x - 3, 4)
+	mark.position = Vector2(3, foot - mark.size.y - 3) if foot else Vector2(size.x - mark.size.x - 3, 4)
 	mark.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(mark)
 	_add_line(text, 12, mark.get_rect(), color.lightened(0.5))

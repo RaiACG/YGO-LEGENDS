@@ -6,7 +6,6 @@ const FACE := preload("res://shaders/card_face.gdshader")
 const OUTLINE := preload("res://shaders/outline.gdshader")
 const GLOW_SCALE := Vector2(1.42, 1.3)
 const THICKNESS := 0.012
-const FOIL := 0.55
 
 static var _quad: QuadMesh
 static var _glow_quad: QuadMesh
@@ -20,7 +19,6 @@ var _back: ShaderMaterial
 var _glow: ShaderMaterial
 var _glow_mesh: MeshInstance3D
 var _move: Tween
-var _figure: Figure
 
 
 ## The picture on its face now.
@@ -67,39 +65,13 @@ func _side(turn: float) -> ShaderMaterial:
 
 func _on_art_changed(ready_code: int) -> void:
 	if ready_code == code:
-		_front.set_shader_parameter("picture", _art.texture(code))
+		show_code(code)
 
 
 func show_code(value: int) -> void:
 	code = value
 	_front.set_shader_parameter("picture", _art.texture(code))
-	foil(FOIL if _art.is_overframe(code) else 0.0)
-
-
-## Lets the monster stand over its card, or puts it away.
-func stand(up: bool) -> void:
-	if _figure and (not up or _figure.code != code):
-		_figure.queue_free()
-		_figure = null
-	if up and not _figure and CardArt.has_figure(code):
-		_figure = Figure.new(self)
-		add_child(_figure)
-	if _figure:
-		_figure.guard(bool(pos & Places.DEFENSE))
-
-
-func is_standing() -> bool:
-	return _figure != null
-
-
-## The monster that stands over it now, or null.
-func figure() -> Figure:
-	return _figure
-
-
-## How strongly the face shimmers like a foil card.
-func foil(amount: float) -> void:
-	_front.set_shader_parameter("foil", amount)
+	Finish.dress(_front, code)
 
 
 func glow(color: Color) -> void:

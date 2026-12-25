@@ -47,7 +47,8 @@ func _add_card(room: Rect2) -> void:
 	add_child(_card)
 	if not _entry:
 		return
-	# Lies on the card and follows the finger at once; the card itself is made anew when the finger lets go.
+	# Lies on the card and follows the finger at once. The card itself is made anew when the finger lets go, and then
+	# lives under it.
 	var window := CardPictures.window(_entry)
 	_picture = TextureRect.new()
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -57,7 +58,15 @@ func _add_card(room: Rect2) -> void:
 	_picture.mouse_default_cursor_shape = CURSOR_DRAG
 	_picture.gui_input.connect(_on_dragged)
 	_card.add_child(_picture)
+	_cover(_hud.art.is_renewing(_code))
+	_hud.art.changed.connect(func(code: int) -> void:
+		if code == _code and not _hud.art.is_renewing(code):
+			_cover(false))
 	PictureBook.fetch(_entry.file, _show_picture)
+
+
+func _cover(covering: bool) -> void:
+	_picture.self_modulate.a = float(covering)
 
 
 func _show_picture(texture: Texture2D) -> void:
@@ -75,6 +84,7 @@ func _fit() -> void:
 
 func _on_dragged(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_cover(true)
 		_move(event.relative)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		_keep()
@@ -99,7 +109,7 @@ func _keep() -> void:
 	changed.emit()
 
 
-# Every button as [label, what it does].
+# Every button as [label, what it does]; the last one is as wide as two.
 func _buttons() -> Array:
 	var buttons := [["FROM PHOTOS", pick_asked.emit.bind("photos")], ["PASTE", pick_asked.emit.bind("clipboard")]]
 	if _entry:
@@ -109,13 +119,16 @@ func _buttons() -> Array:
 			["IN THE FRAME" if whole else "WHOLE CARD", _restyle.bind(CardPictures.IN_FRAME if whole else CardPictures.WHOLE)],
 			["ORIGINAL ART", _remove],
 		])
+	buttons.append(["FINISH:  %s" % Finish.NAMES[Finish.of(_code)], _refinish])
 	return buttons
 
 
 func _add_controls(buttons: Array, area: Rect2) -> void:
 	var width := (area.size.x - GAP) / 2
 	for i in buttons.size():
-		var place := Rect2(area.position + Vector2(i % 2 * (width + GAP), i / 2 * (BUTTON + GAP) + HINT_HEIGHT), Vector2(width, BUTTON))
+		var last := i == buttons.size() - 1
+		var room := Vector2(area.size.x if last else width, BUTTON)
+		var place := Rect2(area.position + Vector2(i % 2 * (width + GAP), i / 2 * (BUTTON + GAP) + HINT_HEIGHT), room)
 		var button := RunScreen.make_button({"label": buttons[i][0]}, Hud.BLUE, place, buttons[i][1])
 		button.pressed.connect(tapped.emit)
 		add_child(button)
@@ -132,6 +145,11 @@ func _zoom(way: int) -> void:
 	_entry.zoom = CardPictures.ZOOMS[clampi(step, 0, CardPictures.ZOOMS.size() - 1)]
 	_fit()
 	_keep()
+
+
+func _refinish() -> void:
+	Finish.choose_next(_code)
+	changed.emit()
 
 
 func _restyle(style: String) -> void:

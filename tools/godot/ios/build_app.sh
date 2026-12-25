@@ -23,7 +23,7 @@ done
 xcrun --sdk "$sdk" swiftc -target "$target" "$work/DuelEngine.o" "$work/PicturePicker.o" \
   "$libraries/libgodot.ios.release.xcframework/$slice/libgodot.a" \
   "$libraries/MoltenVK.xcframework/$slice/libMoltenVK.a" \
-  -lc++ -framework WebKit -framework PhotosUI -Xlinker -dead_strip -o "$app/LegendsDuel"
+  -lc++ -framework WebKit -framework PhotosUI -framework Vision -Xlinker -dead_strip -o "$app/LegendsDuel"
 cp "$packed/duel.pck" "$app/LegendsDuel.pck"
 cp -R "$packed/web" "$app/web"
 

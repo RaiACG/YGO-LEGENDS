@@ -165,12 +165,6 @@ func shatter(place: Transform3D, picture: Texture2D, color: Color, time := 0.95)
 	node.extra_cull_margin = 6.0
 
 
-## Bursts the monster that stands over a card, just as it stands.
-func shatter_figure(figure: Figure, color: Color, time := 1.1) -> void:
-	var place := figure.global_transform.scaled_local(Vector3(1.0 / Places.CARD.x, 1.0 / Places.CARD.y, 1.0))
-	shatter(place, CardArt.figure(figure.code), color, time)
-
-
 static func _shard_mesh() -> ArrayMesh:
 	if _shards:
 		return _shards

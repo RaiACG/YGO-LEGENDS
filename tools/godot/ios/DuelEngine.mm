@@ -195,6 +195,7 @@ static const CGFloat kHiddenSize = 16;
     if (![wish[@"t"] isEqual:kPickPicture]) return NO;
     [_pictures pickFrom:wish[@"from"]
                      to:wish[@"to"]
+                outline:wish[@"outline"]
                    done:^(NSNumber *found) {
                        if (!found) return;
                        [self tell:found.boolValue ? @"{\"t\":\"picture\",\"found\":true}"

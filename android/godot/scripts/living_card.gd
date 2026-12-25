@@ -30,6 +30,9 @@ func _init(hud: Hud, code: int, width: float) -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	var card := hud.card_picture(code)
 	card.size = size
+	if card.material:
+		# The monster is out of this artwork.
+		card.material.set_shader_parameter("living", 0.0)
 	add_child(card)
 	_shadow = _cut_out(code, 1.0)
 	_monster = _cut_out(code, 0.0)
@@ -38,7 +41,8 @@ func _init(hud: Hud, code: int, width: float) -> void:
 
 # The cut-out exactly over the monster in the card's artwork. It grows from the artwork's lower edge.
 func _cut_out(code: int, shadow: float) -> TextureRect:
-	var window := Hud.window_of(code)
+	var own := CardPictures.of(code)
+	var window := CardPictures.window(own) if own else Hud.window_of(code)
 	var picture := TextureRect.new()
 	picture.texture = CardArt.figure(code)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

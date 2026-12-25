@@ -64,6 +64,7 @@ func _ready() -> void:
 	Profile.read()
 	DeckBook.read()
 	CardPictures.read()
+	Finish.read()
 	_hud.art = _art
 	_board.art = _art
 	_board.effects = _effects
@@ -96,7 +97,7 @@ func _add_screens() -> void:
 	_screens.card_searched.connect(func(wish: Dictionary) -> void: _link.send(wish.merged({"t": "find"})))
 	_screens.title_asked.connect(_open_title)
 	_screens.picture_asked.connect(func(from: String) -> void:
-		_link.send({"t": "pick-picture", "from": from, "to": PickedPicture.path()}))
+		_link.send({"t": "pick-picture", "from": from, "to": PickedPicture.path(), "outline": PickedPicture.outline_path()}))
 	_screens.rematch_asked.connect(func() -> void: start(_last[0], _last[1]))
 	_screens.card_shown.connect(func(code: int) -> void:
 		_show_space(true)
