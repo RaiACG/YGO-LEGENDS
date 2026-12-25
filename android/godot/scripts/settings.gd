@@ -7,7 +7,7 @@ const SECTION := "duel"
 const CHOICES := {
 	"speed": ["Duel speed", [["Normal", 1.0], ["Fast", 1.5], ["Fastest", 2.2]]],
 	"arena": ["Arena", [["Veiled Court", "court"], ["Deep space", "space"]]],
-	"cut_ins": ["Summon scenes", [["Boss monsters", true], ["Off", false]]],
+	"scenes": ["Duel scenes", [["Cinematic", "cinematic"], ["Short", "short"], ["Off", "off"]]],
 	"figures": ["Monsters on the field", [["Standing", true], ["Cards only", false]]],
 	"chains": ["Ask to chain", [["Auto", "auto"], ["Always", "on"], ["Never", "off"]]],
 	"volume": ["Sound", [["Full", 1.0], ["Half", 0.4], ["Off", 0.0]]],

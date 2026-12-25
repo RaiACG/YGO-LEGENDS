@@ -29,6 +29,7 @@ void vertex() {
 
 void fragment() {
 	float hot = pow(1.0 - age, 5.0);
-	ALBEDO = texture(picture, UV).rgb * (1.0 - age * 0.4) + tint.rgb * hot * 1.8;
-	ALPHA = smoothstep(1.0, 0.55, age);
+	vec4 art = texture(picture, UV);
+	ALBEDO = art.rgb * (1.0 - age * 0.4) + tint.rgb * hot * 1.8;
+	ALPHA = smoothstep(1.0, 0.55, age) * art.a;
 }

@@ -1,6 +1,7 @@
 class_name DuelCamera
 extends Camera3D
-## The view over the table. It frames the whole field between the two hands on any display, and shakes on impact.
+## The view over the table. It frames the whole field between the two hands on any display, moves in
+## on what the director shows (director.gd) and shakes on impact.
 
 const FIELD_OF_VIEW := 38.0
 const PITCH_WIDE := 50.0
@@ -9,6 +10,10 @@ const FIT_STEPS := 24
 const HAND_DEPTH := 6.0
 const HAND_LEAN := 0.05
 const SHAKE_FADE := 2.6
+## How far the hands move to leave the view, in card heights.
+const HAND_AWAY := 2.2
+## How much closer still it comes on an upright display, where the table is small.
+const CLOSER_WHEN_TALL := 0.12
 const MENU_SPOT := Vector3(0, 3.4, 11.5)
 const MENU_VIEW := Vector3(0, 6.4, -27)
 const MENU_DRIFT := Vector3(0.5, 0.25, 0)
@@ -19,7 +24,14 @@ var hand_height := 120.0
 ## Where the CPU's hand is shown, whole.
 var far_hand_area := Rect2()
 var lifted := -1
+## Whether the hands have left the view.
+var hands_away := false
 var _home := Transform3D()
+# Where the camera is before it shakes, and the pitch it rests at.
+var _view := Transform3D()
+var _pitch := 0.0
+var _flight: Tween
+var _is_away := false
 var _shake := 0.0
 # In the main menu the camera looks at the star and drifts.
 var _in_menu := false
@@ -34,8 +46,8 @@ func _ready() -> void:
 
 ## Frames the field inside `area` (screen points).
 func fit(area: Rect2, size: Vector2) -> void:
-	var pitch := deg_to_rad(PITCH_TALL if size.y > size.x else PITCH_WIDE)
-	basis = Basis(Vector3.RIGHT, -pitch)
+	_pitch = deg_to_rad(PITCH_TALL if size.y > size.x else PITCH_WIDE)
+	basis = Basis(Vector3.RIGHT, -_pitch)
 	var distance := 18.0
 	position = basis.z * distance
 	for i in FIT_STEPS:
@@ -47,6 +59,10 @@ func fit(area: Rect2, size: Vector2) -> void:
 		position += basis.z * distance * (ratio - 1.0) * 0.8
 		distance *= 1.0 + (ratio - 1.0) * 0.8
 	_home = transform
+	if _is_away:
+		transform = _view
+	else:
+		_view = _home
 
 
 func _field_bounds() -> Rect2:
@@ -77,9 +93,11 @@ func hand_place(player: int, index: int, count: int, face_up: bool) -> Transform
 		middle.y += absf(offset) * height * 0.012
 		if index == lifted:
 			middle.y -= height * 0.22
+	if hands_away:
+		middle.y += height * HAND_AWAY * (1.0 if near_side else -1.0)
 	var depth := HAND_DEPTH - index * 0.02
 	var view := get_viewport().get_visible_rect().size
-	var unit := 2.0 * depth * tan(deg_to_rad(fov) / 2) / view.y
+	var unit := 2.0 * depth * tan(deg_to_rad(FIELD_OF_VIEW) / 2) / view.y
 	var size := height * unit / Places.CARD.y
 	var local := Vector3((middle.x - view.x / 2) * unit, (view.y / 2 - middle.y) * unit, -depth)
 	var turn := Basis(Vector3.BACK, -offset * HAND_LEAN * (1.0 if near_side else -1.0))
@@ -93,15 +111,48 @@ func hand_place(player: int, index: int, count: int, face_up: bool) -> Transform
 ## Looks at the star and its rings, for the main menu.
 func enter_menu() -> void:
 	_in_menu = true
+	_is_away = false
+	hands_away = false
+	if _flight:
+		_flight.kill()
 	_look_at_star()
 
 
 ## Flies from the main menu's view down to the table.
 func swoop() -> void:
 	_in_menu = false
-	var from := transform
-	create_tween().tween_method(func(t: float) -> void: transform = from.interpolate_with(_home, t), 0.0, 1.0, SWOOP_TIME) \
-			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_view = transform
+	_is_away = true
+	rest(SWOOP_TIME)
+
+
+## Moves in on a place: `closer` and `lower` are shares of the way there and of the pitch, `turn` goes around it.
+func focus(at: Vector3, closer: float, lower: float, turn: float, time: float) -> void:
+	var sight := Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, -_pitch * (1.0 - lower))
+	if _pitch > deg_to_rad(PITCH_WIDE):
+		closer += CLOSER_WHEN_TALL
+	var distance := _home.origin.distance_to(at) * (1.0 - closer)
+	_is_away = true
+	_fly(Transform3D(sight, at + sight.z * distance), time)
+
+
+## Goes back to where the whole field is seen.
+func rest(time: float) -> void:
+	if not _is_away:
+		return
+	_is_away = false
+	_fly(_home, time)
+
+
+func _fly(to: Transform3D, time: float) -> void:
+	if _flight:
+		_flight.kill()
+	var from := _view
+	_flight = create_tween()
+	var see := func(share: float) -> void:
+		_view = from.interpolate_with(to, share)
+		transform = _view
+	_flight.tween_method(see, 0.0, 1.0, time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
 
 func _look_at_star() -> void:
@@ -124,7 +175,7 @@ func _process(delta: float) -> void:
 	if _shake < 0.004:
 		_shake = 0.0
 	var jolt := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake
-	transform = _home.translated_local(jolt)
+	transform = _view.translated_local(jolt)
 
 
 ## The corners of a card or zone on screen, for taps.

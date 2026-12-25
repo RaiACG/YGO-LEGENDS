@@ -25,15 +25,16 @@ const SPELL_COLOR := Color(0.25, 0.95, 0.72)
 const TRAP_COLOR := Color(1.0, 0.35, 0.75)
 const SHARD_LIGHT := Color(0.7, 0.85, 1.0)
 const SPIRIT_HEIGHT := 4.6
-const HIT_STOP := 0.07
-const HIT_STOP_SPEED := 0.05
 ## How long an attack gathers, and that of a strong monster.
 const CHARGE := 0.24
 const STRONG_CHARGE := 0.45
 ## Life Points lost at once that crack the display.
 const HEAVY_DAMAGE := 2000
 const BATTLE_PHASE := 8
-const ACE_ATTACK := 2500
+## The camera moves around what it shows, towards the side the blow comes from.
+const STAGE_HEIGHT := Vector3(0, 0.8, 0)
+const SUMMON_TURN := 0.16
+const ATTACK_TURN := 0.22
 const ACE_TIME := 1.25
 ## How much longer the scene is when the monster bursts out of its card.
 const BURST_TIME := 0.5
@@ -51,6 +52,7 @@ var sounds: Sounds
 var hud: Hud
 var camera: DuelCamera
 var fx: ScreenFx
+var director := Director.new()
 var state := {}
 var _cards := {}
 var _hands: Array[Array] = [[], []]
@@ -60,6 +62,11 @@ var _materials := {}
 
 
 func _ready() -> void:
+	director.camera = camera
+	director.fx = fx
+	director.sounds = sounds
+	director.move_hands = _move_hands
+	add_child(director)
 	bursts.effects = effects
 	add_child(bursts)
 	strikes.effects = effects
@@ -81,6 +88,8 @@ func _ready() -> void:
 ## Moves the duel to an arena.
 func enter(new_arena: Arena) -> void:
 	arena = new_arena
+	director.arena = arena
+	sounds.surround(arena.ambience)
 	for zone: ShaderMaterial in _zones.values():
 		zone.set_shader_parameter("glass", arena.zone_glass)
 	for player in 2:
@@ -177,6 +186,13 @@ func layout_hand(player: int, time := 0.28) -> void:
 		card.travel(camera.hand_place(player, i, hand.size(), card.code != 0), time)
 
 
+# Takes both hands out of the view for a scene, or brings them back.
+func _move_hands(away: bool, time: float) -> void:
+	camera.hands_away = away
+	for player in 2:
+		layout_hand(player, time)
+
+
 func hands() -> Array[Array]:
 	return _hands
 
@@ -199,10 +215,12 @@ func reset() -> void:
 func play(step: Dictionary) -> void:
 	if state.is_empty():
 		state = step.state
-	for event: Dictionary in step.events:
+	for i: int in step.events.size():
+		var event: Dictionary = step.events[i]
 		var method := "_on_" + (event.k as String).replace("-", "_")
 		if has_method(method):
 			await call(method, event)
+		director.close(step.events[i + 1].k if i + 1 < step.events.size() else "")
 	sync(step.state)
 
 
@@ -229,6 +247,10 @@ func _on_move(event: Dictionary) -> void:
 	var to: Dictionary = event.to
 	var goal := int(to.l)
 	var player := int(to.p)
+	var destroyed := Places.on_field(int(from.l)) and goal == Places.GRAVE
+	var lying := _card_from(from) if destroyed else null
+	if lying and lying.is_standing():
+		effects.shatter_figure(lying.figure(), SHARD_LIGHT)
 	var card := _take(from, int(event.code))
 	if goal == Places.HAND:
 		_hands[player].append(card)
@@ -243,7 +265,6 @@ func _on_move(event: Dictionary) -> void:
 	if goal == 0 or goal & Places.OVERLAY:
 		await _absorb(card, to)
 		return
-	var destroyed := Places.on_field(int(from.l)) and goal == Places.GRAVE
 	if destroyed:
 		_shatter(card, to)
 	var key := Places.key_of(to)
@@ -290,11 +311,12 @@ func _on_summon(event: Dictionary) -> void:
 	var color: Color = ATTRIBUTE_COLORS.get(int(event.attribute), GOLD)
 	card.show_code(int(event.code))
 	var seal := _seal_of(type)
-	var ace: bool = seal[0] != PLAIN_SEAL or event.attack >= ACE_ATTACK
+	var ace: bool = seal[0] != PLAIN_SEAL or event.attack >= Director.GRAND_ATTACK
 	var spot := card.transform
 	var at := Places.spot(int(event.at.p), int(event.at.l), int(event.at.s))
 	effects.circle(at, 5.2 if ace else 3.0, seal[1] if seal[1] else color, seal[0], 2.6 if ace else 0.9)
 	if ace:
+		director.frame(at + STAGE_HEIGHT, Director.Weight.GRAND, 0.7, -SUMMON_TURN)
 		await _enter_ace(event, card, at, color)
 	else:
 		sounds.play("summon", 1.0 if event.how == "normal" else 1.12, -4)
@@ -311,17 +333,20 @@ func _on_summon(event: Dictionary) -> void:
 	sounds.play("slam", 0.85 if ace else 1.1, 0 if ace else -5)
 	effects.ring(at, 7.5 if ace else 4.0, color, 0.7)
 	effects.element(at, int(event.attribute), color, 60 if ace else 24)
-	effects.flash(at + Vector3.UP * 0.06, "smoke_09", 7.0 if ace else 4.2, Color(color, 0.6), 0.8, true)
+	effects.flash(at + Vector3.UP * 0.06, "smoke_09", 7.0 if ace else 4.2, Color(color, 0.42), 0.8, true)
 	effects.flash(at + Vector3.UP * 0.3, "star_09", 3.6 if ace else 2.2, Color(color, 0.55), 0.3)
-	camera.shake(0.2 if ace else 0.04)
+	card.stand(bool(card.pos & Places.FACE_UP) and Settings.value("figures"))
 	bursts.summon(type, int(event.level), at, seal[1] if seal[1] else color)
 	if ace:
-		fx.wave(camera.unproject_position(at))
 		effects.sparks(at, color, 90, 8.0)
 		# After its own scene a phantom would only hide the summon's light.
 		if not _breaks_out(int(event.code)):
 			effects.spirit(at, card, SPIRIT_HEIGHT, color)
-		await _hit_stop()
+		# The camera drifts on around it.
+		director.frame(at + STAGE_HEIGHT, Director.Weight.GRAND, 1.0, SUMMON_TURN)
+		await director.strike(at, Director.Weight.GRAND, 1.0)
+	else:
+		camera.shake(0.04)
 	await _pause(0.75 if ace else 0.25)
 
 
@@ -335,7 +360,7 @@ func _seal_of(type: int) -> Array:
 
 # Whether an ace's scene shows it bursting out of its card.
 func _breaks_out(code: int) -> bool:
-	return Settings.value("cut_ins") and CardArt.can_break_out(code)
+	return Director.shows_cut_ins() and CardArt.can_break_out(code)
 
 
 # A column of light swallows the zone while the artwork sweeps over the display.
@@ -343,9 +368,8 @@ func _enter_ace(event: Dictionary, card: Card3D, at: Vector3, color: Color) -> v
 	sounds.play("ace")
 	card.visible = false
 	effects.beam(at, 2.4, 10.0, color, 1.0)
-	arena.flare(1.0)
 	effects.lightning(at, 5.0, color, 7)
-	if Settings.value("cut_ins"):
+	if Director.shows_cut_ins():
 		var time := ACE_TIME + (BURST_TIME if _breaks_out(int(event.code)) else 0.0)
 		if _breaks_out(int(event.code)):
 			effects.after(Hud.BURST_DELAY, sounds.play.bind("burst"))
@@ -353,16 +377,6 @@ func _enter_ace(event: Dictionary, card: Card3D, at: Vector3, color: Color) -> v
 		await _pause(time)
 	else:
 		await _pause(0.4)
-
-
-# Everything stands still for a moment when a blow lands.
-func _hit_stop() -> void:
-	var speed := Engine.time_scale
-	Engine.time_scale = speed * HIT_STOP_SPEED
-	await get_tree().create_timer(HIT_STOP, true, false, true).timeout
-	# Unless the duel was left meanwhile.
-	if is_equal_approx(Engine.time_scale, speed * HIT_STOP_SPEED):
-		Engine.time_scale = speed
 
 
 func _on_position(event: Dictionary) -> void:
@@ -393,7 +407,7 @@ func _on_chain(event: Dictionary) -> void:
 			bursts.monster(at, int(event.attribute), ATTRIBUTE_COLORS.get(int(event.attribute), GOLD))
 	sounds.play("chain", 1.0 + 0.12 * (event.size - 1))
 	hud.chain.add(int(event.code), int(event.size))
-	if hud.chain.count() > 1 and Settings.value("cut_ins"):
+	if hud.chain.count() > 1 and Director.shows_cut_ins():
 		hud.end_activation()
 		await hud.chain.play()
 	else:
@@ -403,7 +417,7 @@ func _on_chain(event: Dictionary) -> void:
 
 func _on_resolve(_event: Dictionary) -> void:
 	hud.end_activation()
-	if Settings.value("cut_ins"):
+	if Director.shows_cut_ins():
 		await hud.chain.resolve()
 
 
@@ -493,10 +507,13 @@ func _on_battle(event: Dictionary) -> void:
 		target = _card_from(event.to)
 		goal = Places.spot(int(event.to.p), int(event.to.l), int(event.to.s)) + Vector3.UP * 0.35
 	var color: Color = Strikes.COLORS[attribute]
-	var strong := _attack_of(event.from) >= ACE_ATTACK
+	var weight := Director.weigh(_attack_of(event.from))
+	var strong := weight == Director.Weight.GRAND
 	var away := (goal - home.origin).normalized()
 	var windup := Transform3D(home.basis, home.origin - away * 0.7 + Vector3.UP * 0.9)
 	var charge := STRONG_CHARGE if strong else CHARGE
+	var turn := ATTACK_TURN * signf(goal.x - home.origin.x)
+	director.frame(home.origin.lerp(goal, 0.3) + STAGE_HEIGHT, weight, charge, turn)
 	card.travel(windup, 0.2)
 	strikes.charge(windup.origin, attribute, strong, charge)
 	if strong:
@@ -505,6 +522,8 @@ func _on_battle(event: Dictionary) -> void:
 			effects.spirit(home.origin, card, SPIRIT_HEIGHT * 0.8, color, 0.9)
 	await _pause(charge)
 	strikes.sound(attribute, "launch", strong)
+	# The camera follows the blow to its target.
+	director.frame(goal, weight, Strikes.FLIGHT, -turn * 0.5)
 	if Strikes.is_ranged(attribute):
 		strikes.launch(windup.origin + away * 0.6, goal, attribute, strong)
 		# The shot throws the attacker back a little.
@@ -516,14 +535,11 @@ func _on_battle(event: Dictionary) -> void:
 		await _pause(0.12)
 	strikes.sound(attribute, "hit", strong)
 	strikes.land(goal, attribute, strong)
-	camera.shake(0.2 if strong else 0.12)
-	arena.flare(0.4)
 	if target:
 		target.flash(0.35)
-		fx.wave(camera.unproject_position(goal), 1.0 if strong else 0.6)
 	else:
 		fx.crack(camera.unproject_position(goal))
-	await _hit_stop()
+	await director.strike(goal, weight, (1.0 if strong else 0.6) if target else 0.0)
 	await _pause(0.18)
 	card.travel(home, 0.3, 0.5)
 	await _pause(0.25)

@@ -30,7 +30,8 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 | `profile.gd`                                     | The deck in use, duels won and lost, the player's level                  |
 | `settings.gd`                                    | What the player set, kept on the device                                  |
 | `hud.gd`                                         | Life Points, phases, card panel, questions, summon cut-ins               |
-| `duel_camera.gd`                                 | Frames the field on any display; hand cards; shake                       |
+| `director.gd`                                    | Stages great moments: camera, hands, quiet, the stop of a blow           |
+| `duel_camera.gd`                                 | Frames the field on any display; moves in; hand cards; shake             |
 | `arena.gd`, `space_arena.gd`, `court_arena.gd`   | What every arena can do; deep space; the Veiled Court in the sky          |
 | `effects.gd`, `bursts.gd`, `strikes.gd`          | Shared effects; how each kind of card arrives; how each attribute attacks |
 | `chain_scene.gd`, `steel_chain.gd`               | The cards of a chain, bound by steel                                     |
@@ -41,4 +42,4 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 | `card_3d.gd`, `card_art.gd`                      | A card; its high-definition picture, downloaded once                     |
 | `figure.gd`                                      | The monster that stands over its card                                    |
 | `places.gd`                                      | Zones, positions and the engine's location codes                         |
-| `sounds.gd`, `autoplay.gd`                       | Sound effects; plays by itself                                           |
+| `sounds.gd`, `autoplay.gd`                       | Sound effects and ambience; plays by itself                              |

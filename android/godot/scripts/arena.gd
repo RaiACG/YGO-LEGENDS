@@ -9,6 +9,8 @@ const FLARE_FADE := 1.4
 
 ## How much the zones look like glass that lies on the table; 0 where the table has its own.
 var zone_glass := 1.0
+## The loop in res://sound that is heard here.
+var ambience := "ambience_space"
 var _table := Node3D.new()
 var _glare := 0.0
 

@@ -49,3 +49,5 @@ Booster pictures, December 2026: the existing pictures, enlarged with Real-ESRGA
 Veiled Court arena (`android/godot/art/court/`): the shape of the lion is "Lion Head" from Poly Haven (https://polyhaven.com), CC0 1.0, fetched by `tools/godot/court_assets.py`. Its colours, the table (`tools/godot/court_table.py`), the island and the sky are the game's own.
 
 Sounds of the duel's animations (`android/godot/sound/*.ogg`): mixed by `tools/godot/mix_sounds.py` from recordings that their packages state to be CC0 1.0: game-sound-effects 0.2.5 (sounds by Kenney, https://kenney.nl , and authors on OpenGameArt and Freesound) and @fastmotion/sfx 0.7.0 (SFX Kit by Wyzowl).
+
+Ambience of the arenas (`android/godot/sound/ambience_*.ogg`): composed by `tools/godot/compose_ambience.py`, the game's own.

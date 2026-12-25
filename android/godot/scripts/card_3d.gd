@@ -92,6 +92,11 @@ func is_standing() -> bool:
 	return _figure != null
 
 
+## The monster that stands over it now, or null.
+func figure() -> Figure:
+	return _figure
+
+
 ## How strongly the face shimmers like a foil card.
 func foil(amount: float) -> void:
 	_front.set_shader_parameter("foil", amount)
