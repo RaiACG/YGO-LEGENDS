@@ -43,7 +43,8 @@ func _add_row(hud: Hud, piece: String, place: Rect2) -> void:
 	_button("ADD", Hud.GOLD, add, add_asked.emit.bind(piece))
 	if count:
 		var wide := place.size.x * CLEAR_SHARE - GAP
-		_button("REMOVE", Hud.RED, Rect2(add.position.x - GAP - wide, add.position.y, wide, add.size.y), clear_asked.emit.bind(piece))
+		var beside := Rect2(add.position.x - GAP - wide, add.position.y, wide, add.size.y)
+		_button("REMOVE", Hud.RED, beside, clear_asked.emit.bind(piece))
 
 
 func _words(hud: Hud, text: String, letters: int, place: Rect2) -> Label:
