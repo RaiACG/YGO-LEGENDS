@@ -35,6 +35,7 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 | `hud.gd`                                           | Life Points, phases, card panel, questions                                      |
 | `summon_gate.gd`, `monster_reveal.gd`              | The full-screen scenes of a summon: its gate, then the monster                  |
 | `level_stars.gd`                                   | The stars that count a summoned ace's level                                     |
+| `material_sum.gd`                                  | Counts along while materials must add up to a Level                             |
 | `phase_banner.gd`, `flying_word.gd`                | The bands of turns and phases; CHAIN and RESOLVE letter by letter               |
 | `director.gd`                                      | Stages great moments: camera, hands, quiet, the stop of a blow                  |
 | `duel_camera.gd`                                   | Frames the field on any display; moves in; hand cards; shake                    |

@@ -6,6 +6,7 @@
 import { MASTER_RULE_5, TYPE_LINK, rulesFor } from "./modern-rules.js";
 import { trapReturnCompatibility } from "./trap-return-compat.js";
 import { lpCapRules } from "./lp-cap.js";
+import { scriptCompatibility } from "./script-compat.js";
 import { winSourceRules, parseWinSource } from "./win-source.js"; // Dec 23b
 import {
   forcedSourceRules,
@@ -348,6 +349,11 @@ export class DuelEngine {
     this.coreStep = "loading the base scripts";
     for (const name of ["constant.lua", "utility.lua"])
       this.core.loadScript(this.h, name, this.scripts[name]);
+    this.core.loadScript(
+      this.h,
+      "script-compat.lua",
+      scriptCompatibility(this.data),
+    );
     this.core.loadScript(this.h, "shadow-forced-source.lua", forcedSourceRules);
     for (const [team, duelists] of teams.entries())
       for (const [duelist, cards] of duelists.entries())
@@ -992,6 +998,13 @@ export class DuelEngine {
       "Unsupported engine prompt " + ocgMessageTypeStrings.get(prompt.type),
     );
   }
+  // The one or two values a card of SELECT_SUM can count as (the low and high 16 bits of `amount`).
+  sumWorths(card) {
+    return [
+      card.amount & 65535,
+      ...(card.amount >>> 16 ? [card.amount >>> 16] : []),
+    ];
+  }
   // For SELECT_SUM: whether the chosen cards add up to m.amount. A card's `amount` packs two values (low 16 bits and high 16 bits)
   // for cards that count as either (such as Ritual or Fusion materials with two levels).
   sumValid(prompt, indices) {
@@ -1005,11 +1018,7 @@ export class DuelEngine {
       ...indices.map((i) => prompt.selects[i]),
     ];
     if (!chosen.length) return false;
-    // The one or two values a card can count as (the low and high 16 bits of `amount`).
-    const options = (card) => [
-      card.amount & 65535,
-      ...(card.amount >>> 16 ? [card.amount >>> 16] : []),
-    ];
+    const options = this.sumWorths;
     if (prompt.select_max) {
       const low = chosen.map((card) => Math.min(...options(card))),
         high = chosen.map((card) => Math.max(...options(card)));

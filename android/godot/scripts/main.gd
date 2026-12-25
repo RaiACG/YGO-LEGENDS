@@ -615,7 +615,11 @@ func _on_table(at: Dictionary) -> bool:
 func _ask_on_table() -> void:
 	var buttons := []
 	if _ask.max > 1:
-		buttons.append(["OK %d" % _picks.size(), _confirm, Hud.GOLD])
+		var ready := Hud.complete(_ask, _picks)
+		var word := Hud.confirm_name(_ask, _picks)
+		if word == Hud.CONFIRM:
+			word += " %d" % _picks.size()
+		buttons.append([word, _confirm, Hud.GOLD if ready else Hud.BLUE])
 	if _ask.cancel:
 		buttons.append([Hud.cancel_name(_ask), answer.bind(null), Hud.GOLD if _ask.get("finish") else Hud.BLUE])
 	var in_hand := func(option: Dictionary) -> bool: return int(option.at.l) == Places.HAND
@@ -623,7 +627,7 @@ func _ask_on_table() -> void:
 
 
 func _confirm() -> void:
-	if _picks.size() >= _ask.min:
+	if Hud.complete(_ask, _picks):
 		answer(_picks.duplicate())
 
 

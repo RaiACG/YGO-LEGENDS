@@ -159,9 +159,9 @@ def _rows(database):
             "SELECT d.id,d.alias,setcode,type,atk,def,level,race,attribute,t.name,t.desc,"
             f"{strings} FROM datas d JOIN texts t USING(id) LEFT JOIN texts base ON base.id = d.alias "
             # An alias with the same name is an alternate artwork; another name is a card of its own (Magellanica
-            # is treated as Umi).
-            "WHERE ot & ? AND (d.alias = 0 OR t.name <> base.name) ORDER BY t.name",
-            (OCG_AND_TCG,),
+            # is treated as Umi). Scripts summon each Token by its own number, so all of them are needed.
+            "WHERE ot & ? AND (d.alias = 0 OR t.name <> base.name OR type & ?) ORDER BY t.name",
+            (OCG_AND_TCG, TOKEN),
         ).fetchall()
 
 

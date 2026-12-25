@@ -711,9 +711,15 @@ export class DuelHost {
         title: tribute
           ? `Choose Tributes (${prompt.min} needed)`
           : summing
-            ? "Choose materials"
+            ? `Choose materials (total ${prompt.amount}${prompt.select_max ? " or more" : ""})`
             : this.hint || "Choose a card",
-        options: prompt.selects.map((card) => this.cardOption(card)),
+        options: prompt.selects.map((card) =>
+          this.cardOption(
+            card,
+            summing ? { worths: this.engine.sumWorths(card) } : {},
+          ),
+        ),
+        ...(summing && { sum: this.sumGoal(prompt) }),
         // A Tribute can count as two and materials add up by Level: the answer is checked here, not by count.
         min: summing || tribute ? 1 : prompt.min,
         max: summing ? prompt.selects.length : prompt.max,
@@ -727,6 +733,18 @@ export class DuelHost {
           : prompt.can_cancel
             ? response(null)
             : null,
+    };
+  }
+
+  // What materials must add up to; android/godot/scripts/material_sum.gd counts along. `given`: the worths of the cards
+  // that are among them in any case.
+  sumGoal(prompt) {
+    return {
+      goal: prompt.amount,
+      more: !!prompt.select_max,
+      least: prompt.min,
+      most: prompt.max,
+      given: (prompt.selects_must || []).map(this.engine.sumWorths),
     };
   }
 

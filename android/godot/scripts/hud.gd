@@ -51,6 +51,7 @@ const ORIGINS := {
 const ORIGIN_COLORS := {
 	Places.DECK: GOLD, Places.HAND: GREEN, Places.GRAVE: Color(0.72, 0.55, 1.0), Places.BANISHED: Color(0.72, 0.76, 0.84),
 }
+const CONFIRM := "OK"
 const ORIGIN_HEIGHT := 22.0
 ## The least cards side by side in a sheet to choose from.
 const PICKER_COLUMNS := 3
@@ -956,6 +957,15 @@ func add_origin(picture: Control, at: Dictionary, room: Vector2) -> void:
 	picture.add_child(band)
 
 
+## Whether the chosen cards answer the question.
+static func complete(ask: Dictionary, picks: Array) -> bool:
+	return MaterialSum.fits(ask, picks) if ask.has("sum") else picks.size() >= ask.min
+
+
+static func confirm_name(ask: Dictionary, picks: Array) -> String:
+	return MaterialSum.progress(ask, picks) if ask.has("sum") and not complete(ask, picks) else CONFIRM
+
+
 ## Cards that are not all on the table (Deck, Graveyard ...), in a grid.
 func ask_cards(ask: Dictionary) -> void:
 	var options: Array = ask.options
@@ -978,9 +988,10 @@ func ask_cards(ask: Dictionary) -> void:
 	scroll.add_child(grid)
 	sheet.add_child(scroll)
 	var picks: Array[int] = []
-	var confirm := CutButton.new("OK", GOLD)
+	var confirm := CutButton.new(CONFIRM, GOLD)
 	var refresh := func() -> void:
-		confirm.modulate.a = 1.0 if picks.size() >= ask.min else 0.35
+		confirm.modulate.a = 1.0 if complete(ask, picks) else 0.35
+		confirm.text = confirm_name(ask, picks)
 	for i in options.size():
 		var picture := card_picture(int(options[i].code))
 		picture.custom_minimum_size = cell
@@ -1004,7 +1015,7 @@ func ask_cards(ask: Dictionary) -> void:
 	confirm.size = Vector2(120, 42)
 	confirm.position = Vector2(width / 2 - (126 if ask.cancel else 60), height - 52)
 	confirm.pressed.connect(func() -> void:
-		if picks.size() >= ask.min:
+		if complete(ask, picks):
 			answered.emit(picks))
 	sheet.add_child(confirm)
 	if ask.cancel:
