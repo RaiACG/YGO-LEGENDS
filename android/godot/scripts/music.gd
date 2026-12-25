@@ -7,7 +7,7 @@ extends Node
 const PIECE := "res://sound/music_%s.ogg"
 const FULL := "res://sound/music_%s_full.ogg"
 ## A piece that has others to take turns with.
-const TURNS := {"duel": ["duel", "sands"]}
+const TURNS := {"duel": ["duel", "sands", "deep", "summit"]}
 const BUS := &"Music"
 const LEVEL := -8.0
 const HUSHED_LEVEL := -16.0

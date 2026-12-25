@@ -651,6 +651,228 @@ def sands():
     )
 
 
+def deep():
+    """A quiet piece for duels: a temple under the sea, harp and bells drifting over a slow electronic beat."""
+    water = chords(
+        "A1 A3 C4 E4 B4 | F1 A3 C4 E4 G4 | D2 A3 D4 F4 E4 | E1 G#3 B3 E4 D4 |"
+        "A1 A3 C4 E4 B4 | F1 A3 C4 E4 G4 | G1 G3 B3 D4 A4 | E1 G#3 B3 E4 D4"
+    )
+    light = chords(
+        "F1 A3 C4 F4 E4 | G1 B3 D4 G4 A4 | C2 G3 C4 E4 B4 | A1 A3 C4 E4 G4 |"
+        "D2 A3 D4 F4 C4 | A1 A3 C4 E4 B4 | Bb1 Bb3 D4 F4 A4 | E1 G#3 B3 E4 D4"
+    )
+    drift = (
+        "E5:6 B4:2 | C5:3 D5:1 A4:4 | F5:4 E5:2 A4:2 | B4:6 -:2 |"
+        "E5:4 A5:4 | G5:3 E5:1 C5:4 | D5:4 B4:2 G5:2 | G#5:6 -:2"
+    )
+    rise = (
+        "A5:4 C6:2 A5:2 | B5:3 A5:1 G5:4 | E5:2 G5:2 B5:4 | C6:3 B5:1 A5:4 |"
+        "F5:2 A5:2 D6:4 | C6:3 B5:1 E5:4 | F5:2 D5:2 Bb5:3 A5:1 | G#5:4 B5:4"
+    )
+    song = [*water, *water, *light, *water, *light]
+    flowing = range(8, 40)
+    return Song(
+        84,
+        40,
+        [
+            Part(
+                "harp",
+                (0, 46),
+                -18,
+                -0.35,
+                0.6,
+                notes=broken(song, [0, 1, 2, 3, 4, 3, 2, 1], 0.25, 0, 0.6, 0, 2.0),
+            ),
+            Part(
+                "music box",
+                (0, 10),
+                -23,
+                0.4,
+                0.8,
+                notes=tune(drift, 0, 0.6, 12)
+                + tune(drift, 24, 0.6, 12)
+                + tune(rise, 32, 0.6),
+            ),
+            Part("pad", (0, 89), -20, 0.0, 0.6, notes=held(song, 0, 0.65)),
+            Part(
+                "voices",
+                (0, 53),
+                -20,
+                0.15,
+                0.8,
+                notes=tune(drift, 8, 0.7) + tune(rise, 16, 0.75),
+            ),
+            Part(
+                "deep bass",
+                (0, 38),
+                -17,
+                0.0,
+                0.03,
+                notes=pulse(song[8:], "x.....o...x.....", 8, 0.8, 12),
+            ),
+            Part(
+                "slow beat",
+                (128, 25),
+                -18,
+                0.0,
+                0.25,
+                notes=beat(KICK, "x.....x...o.....", flowing, 0.85)
+                + beat(SNARE, "........x.......", flowing, 0.7)
+                + beat(HAT, "x.o.x.o.x.o.x.oo", flowing, 0.4),
+            ),
+            Part(
+                "drops",
+                (0, 102),
+                -26,
+                -0.6,
+                0.9,
+                notes=broken(
+                    song, [4, None, None, 2, None, None, 3, None], 0.5, 0, 0.5, 12
+                ),
+            ),
+            Part(
+                "strings",
+                (0, 48),
+                -18,
+                -0.1,
+                0.6,
+                "full",
+                notes=held(song, 0, 0.75) + tune(rise, 16, 0.85) + tune(rise, 32, 0.85),
+            ),
+            Part("choir", (0, 52), -20, 0.1, 0.7, "full", notes=held(song, 0, 0.75)),
+            Part(
+                "taiko",
+                (0, 116),
+                -17,
+                0.0,
+                0.5,
+                "full",
+                notes=beat(TAIKO, "x.....x.x...x.o.", range(40), 0.9),
+            ),
+            Part(
+                "cellos",
+                (20, 48),
+                -21,
+                0.35,
+                0.3,
+                "full",
+                notes=pulse(song, "x.oox.oox.oox.oo", 0, 0.75, 12),
+            ),
+        ],
+    )
+
+
+def summit():
+    """A solemn piece for duels: a temple on a mountain, a wooden flute and koto in the wind, then horns and drums."""
+    ridge = chords(
+        "Eb2 Bb3 Eb4 Gb4 | B1 B3 Eb4 Gb4 | Ab1 Ab3 B3 Eb4 | Bb1 Bb3 Db4 F4 |"
+        "Eb2 Bb3 Eb4 Gb4 | Db2 Ab3 Db4 F4 | B1 B3 Eb4 Gb4 | Bb1 Bb3 D4 F4"
+    )
+    peak = chords(
+        "B1 B3 Eb4 Gb4 | Db2 Ab3 Db4 F4 | Eb2 Bb3 Eb4 Gb4 | Gb1 Bb3 Db4 Gb4 |"
+        "Ab1 Ab3 B3 Eb4 | Eb2 Bb3 Eb4 Gb4 | E2 B3 E4 G#4 | Bb1 Bb3 D4 F4"
+    )
+    wind = (
+        "Bb4:3 Db5:1 Eb5:4 | Gb5:3 F5:1 Eb5:4 | Ab5:4 Gb5:2 Eb5:2 | F5:6 -:2 |"
+        "Bb5:4 Ab5:1 Gb5:3 | F5:3 Eb5:1 Db5:4 | Eb5:2 Gb5:2 B5:4 | Bb5:6 -:2"
+    )
+    vow = (
+        "Eb5:4 Gb5:4 | F5:3 Gb5:1 Ab5:4 | Bb5:6 Gb5:2 | Db6:4 Bb5:4 |"
+        "B5:3 Bb5:1 Ab5:4 | Gb5:4 Eb5:4 | G#5:4 B5:4 | Bb5:4 D5:4"
+    )
+    song = [*ridge, *ridge, *peak, *ridge, *peak]
+    marching = range(8, 40)
+    return Song(
+        76,
+        40,
+        [
+            Part(
+                "koto",
+                (0, 107),
+                -20,
+                -0.4,
+                0.5,
+                notes=broken(song, [0, 2, 1, 2, 3, 2, 1, None], 0.5, 0, 0.65, 0, 1.5),
+            ),
+            Part(
+                "flute",
+                (0, 77),
+                -20,
+                0.25,
+                0.8,
+                notes=tune(wind, 0, 0.7) + tune(wind, 8, 0.75) + tune(wind, 24, 0.75),
+            ),
+            Part("pad", (0, 95), -22, 0.0, 0.6, notes=held(song, 0, 0.6)),
+            Part("strings", (0, 48), -20, -0.1, 0.5, notes=held(song[8:], 8, 0.6)),
+            Part(
+                "horns",
+                (0, 60),
+                -18,
+                0.2,
+                0.6,
+                notes=tune(vow, 16, 0.75, -12) + tune(vow, 32, 0.8, -12),
+            ),
+            Part(
+                "bass",
+                (0, 39),
+                -18,
+                0.0,
+                0.03,
+                notes=pulse(song[8:], "x.......x..o....", 8, 0.8, 12),
+            ),
+            Part(
+                "temple drum",
+                (0, 116),
+                -18,
+                0.0,
+                0.6,
+                notes=beat(TAIKO, "x.......x.o.....", range(40), 0.8),
+            ),
+            Part(
+                "beat",
+                (128, 24),
+                -20,
+                0.0,
+                0.25,
+                notes=beat(KICK, "x..o....x.o.....", marching, 0.85)
+                + beat(SNARE, "....x.......x...", marching, 0.6)
+                + beat(HAT, "o.x.o.x.o.x.o.xo", marching, 0.35),
+            ),
+            Part(
+                "great drums",
+                (0, 116),
+                -16,
+                0.0,
+                0.5,
+                "full",
+                notes=beat(TAIKO, "x..x..x.x..x.xx.", range(40), 0.95)
+                + beat(TAIKO_HIGH, "..o..o....o..o.o", range(40), 0.7),
+            ),
+            Part("choir", (0, 52), -18, 0.0, 0.7, "full", notes=held(song, 0, 0.8)),
+            Part(
+                "violins",
+                (20, 49),
+                -19,
+                -0.25,
+                0.5,
+                "full",
+                notes=broken(song, [0, 1, 2, 1, 3, 2, 1, 2], 0.25, 0, 0.65, 12, 0.8)
+                + tune(vow, 16, 0.85)
+                + tune(vow, 32, 0.85),
+            ),
+            Part(
+                "trombones",
+                (0, 57),
+                -20,
+                0.3,
+                0.4,
+                "full",
+                notes=pulse(song, "x.......x.......", 0, 0.8, 12),
+            ),
+        ],
+    )
+
+
 def win():
     """After a won duel: brass calls out, then a bright march goes on for as long as the page is open."""
     harmony = chords(
@@ -753,6 +975,8 @@ SONGS = {
     "music_menu": menu,
     "music_duel": duel,
     "music_sands": sands,
+    "music_deep": deep,
+    "music_summit": summit,
     "music_boss": boss,
     "music_win": win,
     "music_lose": lose,
