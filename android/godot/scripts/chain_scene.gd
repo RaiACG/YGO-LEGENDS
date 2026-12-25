@@ -22,6 +22,10 @@ const CHAIN_DELAY := 0.2
 const LOOK_TIME := 0.85
 const RESOLVE_TIME := 0.42
 const FADE_TIME := 0.16
+## The sparks that tear away from the newest card: their picture's size, as a multiple of the card's.
+const FRAME := preload("res://shaders/power_frame.gdshader")
+const FRAME_SCALE := Vector2(1.7, 1.5)
+const FRAME_TIME := 0.55
 const CORNER := Vector2(0.44, 0.45) # where a chain holds a card, as a share of its size from the middle
 ## The two turns of a chain around a corner: how much of the card's two edges each cuts off, in world units.
 const WRAPS: Array[Vector2] = [Vector2(0.95, 0.62), Vector2(0.58, 0.95)]
@@ -96,6 +100,7 @@ func play() -> void:
 	sounds.play("chain_shoot")
 	await _wait(ENTER_TIME)
 	newest.flash(0.3)
+	_power_up(newest)
 	_effects.sparks(rest.origin + Vector3.BACK * 0.3, POWER, 60, 7.0, 0.09)
 	_effects.lightning(rest.origin + Vector3.BACK * 0.4, 3.4, POWER, 4)
 	for i in range(_cards.size() - 1, 0, -1):
@@ -115,6 +120,7 @@ func resolve() -> void:
 		await _wait(FADE_TIME)
 		var at := _cards[0].position
 		_cards[0].flash(0.22)
+		_power_up(_cards[0])
 		_chains[-1].burst()
 		sounds.play("chain_burst", randf_range(0.95, 1.05))
 		_effects.sparks(at + Vector3.BACK * 0.4, POWER, 80, 8.0, 0.1)
@@ -122,6 +128,13 @@ func resolve() -> void:
 		await _wait(RESOLVE_TIME)
 		await _close()
 	_links.pop_back()
+
+
+# Sparks tear away from a card's edges.
+func _power_up(card: Card3D) -> void:
+	var frame := _effects.shader_quad(FRAME, Places.CARD * FRAME_SCALE, POWER, FRAME_TIME)
+	frame.material_override.set_shader_parameter("inner", Vector2.ONE / FRAME_SCALE)
+	frame.transform = card.transform.translated_local(Vector3.BACK * GLOW_DEPTH)
 
 
 func _wait(time: float) -> void:

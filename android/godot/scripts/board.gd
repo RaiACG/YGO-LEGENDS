@@ -41,9 +41,9 @@ const ATTACK_TURN := 0.22
 const PRESENT_HEIGHT := 3.2
 const PRESENT_SCALE := 2.0
 const PRESENT_TURN := 0.75
-const PRESENT_TIME := 0.26
-const PRESENT_REST := 0.24
-const FALL_TIME := 0.13
+const PRESENT_TIME := 0.24
+const PRESENT_REST := 0.36
+const FALL_TIME := 0.1
 const ACE_HEIGHT := 3.6
 ## A Tribute or a material turns into light.
 const OFFERINGS: Array[String] = ["material", "tribute"]
@@ -52,7 +52,16 @@ const ASCENT_TIME := 0.5
 const OFFERING_LIGHT := Color(0.75, 0.88, 1.0)
 ## How long the seal under it is seen before the gate opens.
 const GATE_DELAY := 0.22
-const ACE_TIME := 1.45
+const ACE_TIME := 1.6
+## The first phases of a turn follow each other quickly.
+const PHASE_TIME := 0.62
+const PHASE_PAUSE := 0.42
+## How long an activated card and what it does can be read, and how long CHAIN and RESOLVE stand.
+const ACTIVATION_TIME := 1.05
+const WORD_REST := 0.22
+const RESOLVE_PAUSE := 0.5
+## Cards destroyed together burst almost at once.
+const DESTROYED_PAUSE := 0.07
 ## How much longer the scene is when the monster bursts out of its card.
 const BURST_TIME := 0.5
 const ATTRIBUTE_COLORS := {
@@ -79,6 +88,10 @@ var _materials := {}
 # The pictures of the cards just given up for a summon, and whether the next card to move is the one summoned.
 var _offered: Array[Texture2D] = []
 var _entering := false
+var _turn_of := 0
+# The numbers over the cards of the chain (ChainMark), and whether it has begun to resolve.
+var _chain_marks: Array[ChainMark] = []
+var _resolving := false
 
 
 func _ready() -> void:
@@ -223,6 +236,7 @@ func hands() -> Array[Array]:
 func reset() -> void:
 	state = {}
 	_offered.clear()
+	_clear_marks_of_chain()
 	for cards: Array in _hands + _piles.values() + _materials.values() + [_cards.values()]:
 		for card: Card3D in cards:
 			card.queue_free()
@@ -315,7 +329,7 @@ func _on_move(event: Dictionary) -> void:
 	else:
 		sounds.play("card", 0.85, -4)
 		card.travel(place, 0.34, 0.8).tween_callback(card.queue_free)
-		await _pause(0.18)
+		await _pause(DESTROYED_PAUSE if destroyed else 0.18)
 
 
 # A card given up for a summon: it rises as light, or slips under an Xyz Monster that is there already.
@@ -342,7 +356,7 @@ func _absorb(card: Card3D) -> void:
 func _shatter(card: Card3D, to: Dictionary) -> void:
 	effects.shatter(card.global_transform, card.picture(), SHARD_LIGHT)
 	effects.sparks(card.global_position, SHARD_LIGHT, 40, 6.0)
-	effects.ring(card.global_position, 3.2, Color(SHARD_LIGHT, 0.8), 0.45)
+	effects.blast(card.global_position, 5.2, SHARD_LIGHT)
 	effects.wisp(card.global_position, Places.spot(int(to.p), int(to.l), 0), SHARD_LIGHT)
 	# What is left of it reaches the Graveyard unseen.
 	card.visible = false
@@ -408,6 +422,7 @@ func _fall(event: Dictionary, card: Card3D, at: Vector3, color: Color, ace: bool
 	card.travel(spot, FALL_TIME, 0.0, Tween.EASE_IN)
 	await _pause(FALL_TIME)
 	sounds.play("slam", 0.85 if ace else 1.1, 0 if ace else -3)
+	effects.dome(at, 6.4 if ace else 3.8, light)
 	effects.slam(spot, 8.0 if ace else 5.0, light, 0.8 if ace else 0.6)
 	effects.element(at, int(event.attribute), color, 60 if ace else 24)
 	effects.flash(at + Vector3.UP * 0.06, "smoke_09", 7.0 if ace else 4.2, Color(color, 0.4), 0.8, true)
@@ -495,18 +510,57 @@ func _on_chain(event: Dictionary) -> void:
 			bursts.monster(at, int(event.attribute), ATTRIBUTE_COLORS.get(int(event.attribute), GOLD))
 	sounds.play("chain", 1.0 + 0.12 * (event.size - 1))
 	hud.chain.add(int(event.code), int(event.size))
+	_mark_link(int(event.size), card.global_position if card else at)
 	if hud.chain.count() > 1 and Director.shows_cut_ins():
 		hud.end_activation()
+		hud.fly("CHAIN", ChainMark.COLOR, WORD_REST)
 		await hud.chain.play()
 	else:
-		hud.activation(int(event.code), event.name, int(event.size), int(event.at.p) == 1, color)
-		await _pause(0.75)
+		hud.activation(event, _on_display(card, at), color)
+		await _pause(ACTIVATION_TIME)
 
 
 func _on_resolve(_event: Dictionary) -> void:
 	hud.end_activation()
+	if _chain_marks.size() > 1 and not _resolving and Director.shows_cut_ins():
+		hud.fly("RESOLVE", GOLD, WORD_REST)
+		await _pause(RESOLVE_PAUSE)
+	_resolving = true
 	if Director.shows_cut_ins():
 		await hud.chain.resolve()
+	if _chain_marks:
+		_chain_marks.pop_back().burst(effects)
+
+
+# Puts the number of a new link over its card.
+func _mark_link(number: int, at: Vector3) -> void:
+	if number == 1:
+		_clear_marks_of_chain()
+	var mark := ChainMark.new(number, hud.headline)
+	add_child(mark)
+	mark.show_at(at, camera)
+	_chain_marks.append(mark)
+
+
+func _clear_marks_of_chain() -> void:
+	for mark in _chain_marks:
+		mark.queue_free()
+	_chain_marks.clear()
+	_resolving = false
+
+
+func _on_chain_end(_event: Dictionary) -> void:
+	_clear_marks_of_chain()
+
+
+# The place on the display that a card covers, or that a card would at `at`.
+func _on_display(card: Card3D, at: Vector3) -> Rect2:
+	var place := card.global_transform if card else Transform3D(Places.lie(0, Places.GRAVE, Places.FACE_UP), at)
+	var covered := Rect2(camera.unproject_position(place.origin), Vector2.ZERO)
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var half := Places.CARD / 2 * corner
+		covered = covered.expand(camera.unproject_position(place * Vector3(half.x, half.y, 0)))
+	return covered
 
 
 func _on_negated(_event: Dictionary) -> void:
@@ -526,15 +580,20 @@ func _on_turn(event: Dictionary) -> void:
 	_offered.clear()
 	sounds.play("turn")
 	arena.show_turn(int(event.p))
-	hud.turn_banner(int(event.p) == 0)
+	_turn_of = int(event.p)
+	hud.turn_banner(_turn_of == 0)
 	await _pause(0.9)
 
 
 func _on_phase(event: Dictionary) -> void:
 	hud.show_phase(int(event.phase))
+	if not Hud.PHASE_NAMES.has(int(event.phase)):
+		return
 	if int(event.phase) == BATTLE_PHASE:
 		sounds.play("attack", 0.7, -6)
-		hud.note("BATTLE PHASE", FAR_RIM)
+	hud.phase_banner(int(event.phase), _turn_of == 0, PHASE_TIME)
+	if Director.shows_cut_ins():
+		await _pause(PHASE_PAUSE)
 
 
 func _on_damage(event: Dictionary) -> void:

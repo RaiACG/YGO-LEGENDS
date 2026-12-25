@@ -89,3 +89,12 @@ test("every offer to activate a card says why it comes and what the card does", 
     }
   }
 });
+
+test("every activation tells what the card does", () => {
+  const activations = [6, 7, 8]
+    .flatMap(play)
+    .flatMap(({ events = [] }) => events)
+    .filter(({ k }) => k === "chain");
+  expect(activations.length).toBeGreaterThan(0);
+  for (const { effect } of activations) expect(effect).toBeTruthy();
+});

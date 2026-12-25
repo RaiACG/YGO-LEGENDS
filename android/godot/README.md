@@ -34,11 +34,14 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 | `settings.gd`                                    | What the player set, kept on the device                                  |
 | `hud.gd`                                         | Life Points, phases, card panel, questions                                |
 | `summon_gate.gd`, `monster_reveal.gd`            | The full-screen scenes of a summon: its gate, then the monster           |
+| `level_stars.gd`                                 | The stars that count a summoned ace's level                              |
+| `phase_banner.gd`, `flying_word.gd`              | The bands of turns and phases; CHAIN and RESOLVE letter by letter        |
 | `director.gd`                                    | Stages great moments: camera, hands, quiet, the stop of a blow           |
 | `duel_camera.gd`                                 | Frames the field on any display; moves in; hand cards; shake             |
 | `arena.gd`, `space_arena.gd`, `court_arena.gd`   | What every arena can do; deep space; the Veiled Court in the sky          |
 | `effects.gd`, `bursts.gd`, `strikes.gd`          | Shared effects; how each kind of card arrives; how each attribute attacks |
 | `chain_scene.gd`, `steel_chain.gd`               | The cards of a chain, bound by steel                                     |
+| `chain_mark.gd`                                  | The number of a chain's link over its card on the table                  |
 | `living_card.gd`                                 | A card whose monster steps out of its frame                              |
 | `screen_fx.gd`, `touch_glow.gd`                  | Ripples, cracks and pain over the picture; light under the finger        |
 | `cut_panel.gd`, `cut_button.gd`, `life_plate.gd` | Glass panels, buttons and Life Point plates                              |

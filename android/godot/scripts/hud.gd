@@ -18,13 +18,23 @@ const FONT := preload("res://art/SairaSemiCondensed-SemiBold.woff2")
 const HEADLINE_FONT := preload("res://art/SairaSemiCondensed-ExtraBold.woff2")
 ## How far the letters of headlines lean.
 const HEADLINE_LEAN := 0.16
-const CUT_IN := preload("res://shaders/cut_in.gdshader")
+const SPOTLIGHT := preload("res://shaders/spotlight.gdshader")
 const SEAL := preload("res://shaders/seal.gdshader")
 const BLUE := Color(0.3, 0.72, 1.0)
 const RED := Color(1.0, 0.36, 0.42)
 const GOLD := Color(1.0, 0.8, 0.38)
 const GREEN := Color(0.4, 1.0, 0.65)
 const PHASES := {1: "DRAW", 2: "STANDBY", 4: "MAIN 1", 8: "BATTLE", 256: "MAIN 2", 512: "END"}
+const PHASE_NAMES := {
+	1: "DRAW PHASE", 2: "STANDBY PHASE", 4: "MAIN PHASE 1", 8: "BATTLE PHASE", 256: "MAIN PHASE 2", 512: "END PHASE",
+}
+const BLUE_BAND := Color(0.2, 0.42, 1.0)
+const RED_BAND := Color(0.95, 0.12, 0.24)
+const TURN_LETTERS := 50
+const PHASE_LETTERS := 34
+## The letters of CHAIN and RESOLVE: at most this large, or this share of the display's width.
+const WORD_LETTERS := 104.0
+const WORD_SHARE := 0.15
 const ACTION_NAMES := {
 	"summon": "Summon", "special": "Special", "pendulum": "Pendulum Summon", "set": "Set",
 	"activate": "Activate", "effect": "Effect", "scale": "Pendulum",
@@ -60,6 +70,13 @@ const PLATE := Vector2(232, 62)
 const SMALL_PLATE := Vector2(190, 58)
 ## The seal behind an activated card, by the card's height.
 const ACTIVATION_SEAL := 1.35
+## Its height on an upright display, as a share of it.
+const ACTIVATION_TALL := 0.27
+## The strip that tells what an activated card does.
+const EFFECT_WIDTH := 430.0
+const EFFECT_LINES := 3
+const EFFECT_LETTERS := 14
+const SPOT_TIME := 0.16
 const NARROW := 560.0
 ## The height of the relics' row on an upright display.
 const RELIC_ROW := RelicBar.TILE + 17.0
@@ -99,6 +116,9 @@ var _detail_code := 0
 var _detail_tap := Vector2.INF
 var _texts := {}
 var _activation: Control
+var _effect: Control
+var _spotlight: ColorRect
+var _shown_banner: PhaseBanner
 var _phase_options: Array = []
 var _stats := {}
 var _menu_button: CutButton
@@ -426,40 +446,35 @@ func life_change(player: int, amount: int) -> void:
 # --- banners ---
 
 
-func _banner(text: String, color: Color, size: int, time: float) -> void:
-	var band := ColorRect.new()
-	var view := _root.size
-	band.size = Vector2(view.x, size * 2.0)
-	band.position = Vector2(0, view.y * 0.44 - size)
-	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var material := ShaderMaterial.new()
-	material.shader = CUT_IN
-	material.set_shader_parameter("tint", color)
-	band.material = material
-	_root.add_child(band)
-	var label := text_label(text, size)
+func _banner(text: String, color: Color, letters: int, time: float, from_right := false) -> void:
+	if is_instance_valid(_shown_banner):
+		_shown_banner.queue_free()
+	var label := text_label(text, letters)
 	label.add_theme_font_override("font", headline)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.size = band.size
-	band.add_child(label)
-	label.position.x = -view.x * 0.3
-	label.modulate.a = 0
-	var tween := band.create_tween()
-	tween.tween_method(func(v: float) -> void: material.set_shader_parameter("open", v), 0.0, 1.0, 0.16)
-	tween.parallel().tween_property(label, "position:x", 0.0, 0.24).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tween.parallel().tween_property(label, "modulate:a", 1.0, 0.15)
-	tween.tween_interval(time)
-	tween.tween_property(band, "modulate:a", 0.0, 0.2)
-	tween.tween_callback(band.queue_free)
+	_shown_banner = PhaseBanner.new(label, color, from_right)
+	_root.add_child(_shown_banner)
+	_shown_banner.play(letters, time)
 
 
 func turn_banner(own: bool) -> void:
-	_banner("YOUR TURN" if own else "OPPONENT'S TURN", BLUE if own else RED, 42, 0.45)
+	_banner("YOUR TURN" if own else "OPPONENT'S TURN", BLUE_BAND if own else RED_BAND, TURN_LETTERS, 0.95, not own)
+
+
+## `own`: whether it is the player's turn.
+func phase_banner(phase: int, own: bool, time: float) -> void:
+	if PHASE_NAMES.has(phase):
+		_banner(PHASE_NAMES[phase], BLUE_BAND if own else RED_BAND, PHASE_LETTERS, time, not own)
 
 
 func note(text: String, color: Color) -> void:
-	_banner(text, color, 30, 0.5)
+	_banner(text, color, PHASE_LETTERS, 0.75)
+
+
+## A word tumbles in letter by letter over the table: CHAIN, RESOLVE.
+func fly(text: String, color: Color, rest: float) -> void:
+	var word := FlyingWord.new()
+	_root.add_child(word)
+	word.play(self, text, _root.size * Vector2(0.5, 0.5), int(minf(_root.size.x * WORD_SHARE, WORD_LETTERS)), color, rest)
 
 
 ## The gate of a summon from the Extra Deck opens at `from` and draws in its materials; returns as it bursts.
@@ -479,34 +494,91 @@ func warm_up() -> void:
 func reveal(event: Dictionary, color: Color, time: float) -> void:
 	var scene := MonsterReveal.new(self, event, color)
 	_root.add_child(scene)
-	scene.play(event, color, time)
+	scene.play(event, time)
 
 
-## The card being activated, large at its owner's side with its chain number.
-func activation(code: int, title: String, size: int, foe: bool, color: Color) -> void:
+# The table darkens but for `spot`.
+func _light_up(spot: Rect2, color: Color) -> void:
+	_spotlight = ColorRect.new()
+	_spotlight.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_spotlight.size = _root.size
+	var look := ShaderMaterial.new()
+	look.shader = SPOTLIGHT
+	var middle := spot.get_center()
+	look.set_shader_parameter("size", _root.size)
+	look.set_shader_parameter("spot", Vector4(middle.x, middle.y, spot.size.x / 2, spot.size.y / 2))
+	look.set_shader_parameter("tint", color)
+	_spotlight.material = look
+	_spotlight.modulate.a = 0.0
+	_root.add_child(_spotlight)
+	# Life Points and everything else of the display stay above the darkness.
+	_root.move_child(_spotlight, 0)
+	_spotlight.create_tween().tween_property(_spotlight, "modulate:a", 1.0, SPOT_TIME)
+
+
+## A card is activated: it stays in the light at `spot`, its place on the display, and shows itself large with what it does,
+## at its owner's side or, on an upright display, away from its place.
+func activation(event: Dictionary, spot: Rect2, color: Color) -> void:
 	end_activation()
+	_light_up(spot, color)
+	var tall := safe.size.y > safe.size.x
+	var foe := int(event.at.p) == 1
+	var right := spot.get_center().x < safe.get_center().x if tall else foe
+	var number := int(event.size)
+	var effect: String = event.get("effect", "")
 	_activation = Control.new()
 	_activation.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var height := minf(safe.size.y * 0.42, 280.0)
-	var picture := large_card(code, height / Places.CARD.y)
+	var height := safe.size.y * ACTIVATION_TALL if tall else minf(safe.size.y * 0.42, 280.0)
+	var picture := large_card(int(event.code), height / Places.CARD.y)
 	picture.pivot_offset = picture.size / 2
 	picture.scale.x = 0.0
 	_activation.add_child(seal(picture.size / 2, height * ACTIVATION_SEAL, color, 6.0))
 	_activation.add_child(picture)
-	var label := text_label(title if size == 1 else "CHAIN %d · %s" % [size, title], 15, color.lightened(0.35))
+	var label := text_label(event.name if number == 1 else "CHAIN %d · %s" % [number, event.name], 15, color.lightened(0.35))
 	label.size = Vector2(picture.size.x, 40)
 	label.position.y = height + 5
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_activation.add_child(label)
 	_root.add_child(_activation)
-	var x := safe.end.x - picture.size.x - 16 if foe else safe.position.x + 16
-	_activation.position = Vector2(x + (60.0 if foe else -60.0), safe.get_center().y - height * 0.62)
+	var top := safe.get_center().y - height * 0.62
+	if effect:
+		_effect_strip(effect, right, color, picture.size.x)
+		if tall:
+			top = _effect.position.y + _effect.size.y + 2 * MARGIN
+	var x := safe.end.x - picture.size.x - 16 if right else safe.position.x + 16
+	_activation.position = Vector2(x + (60.0 if right else -60.0), top)
 	_activation.modulate.a = 0
 	var tween := _activation.create_tween().set_parallel()
 	tween.tween_property(_activation, "position:x", x, 0.22).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_activation, "modulate:a", 1.0, 0.12)
 	tween.tween_property(picture, "scale:x", 1.0, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# What the activated card does, beside it at the top of the table; on an upright display, above it.
+func _effect_strip(effect: String, card_right: bool, color: Color, card_width: float) -> void:
+	var strip := CutPanel.new(Color(color, 0.7), 10.0)
+	var text := text_label(effect, EFFECT_LETTERS)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.max_lines_visible = EFFECT_LINES
+	text.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
+	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var taken := 0.0 if safe.size.y > safe.size.x else card_width * ACTIVATION_SEAL
+	var width := minf(EFFECT_WIDTH, safe.size.x - 3 * MARGIN - taken)
+	var row := FONT.get_height(EFFECT_LETTERS)
+	var rows := FONT.get_multiline_string_size(effect, HORIZONTAL_ALIGNMENT_LEFT, width - 24, EFFECT_LETTERS).y / row
+	strip.size = Vector2(width, minf(ceilf(rows), EFFECT_LINES) * (row + 4) + 14)
+	text.position = Vector2(12, 7)
+	text.size = strip.size - Vector2(24, 14)
+	strip.add_child(text)
+	_effect = strip
+	_root.add_child(strip)
+	var x := safe.position.x + MARGIN if card_right else safe.end.x - width - MARGIN
+	strip.position = Vector2(x + (-60.0 if card_right else 60.0), safe.position.y + PLATE.y + 2 * MARGIN)
+	strip.modulate.a = 0.0
+	var tween := strip.create_tween().set_parallel()
+	tween.tween_property(strip, "position:x", x, 0.22).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tween.tween_property(strip, "modulate:a", 1.0, 0.14)
 
 
 ## The turning seal as an ornament around `centre`.
@@ -524,13 +596,20 @@ func seal(centre: Vector2, size: float, color: Color, points: float) -> ColorRec
 
 
 func end_activation() -> void:
-	if not _activation:
-		return
-	var old := _activation
+	_fade_away(_spotlight)
+	_fade_away(_activation)
+	_fade_away(_effect)
+	_spotlight = null
 	_activation = null
-	var tween := old.create_tween()
-	tween.tween_property(old, "modulate:a", 0.0, 0.18)
-	tween.tween_callback(old.queue_free)
+	_effect = null
+
+
+func _fade_away(node: Control) -> void:
+	if not node:
+		return
+	var tween := node.create_tween()
+	tween.tween_property(node, "modulate:a", 0.0, 0.18)
+	tween.tween_callback(node.queue_free)
 
 
 # --- the card panel ---

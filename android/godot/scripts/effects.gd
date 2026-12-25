@@ -12,9 +12,13 @@ const VORTEX := preload("res://shaders/vortex.gdshader")
 const STREAK := preload("res://shaders/streak.gdshader")
 const STREAM := preload("res://shaders/stream.gdshader")
 const SLAM := preload("res://shaders/slam.gdshader")
+const DOME := preload("res://shaders/dome.gdshader")
+const BLAST := preload("res://shaders/blast.gdshader")
 const SPRITES := "res://art/particles/%s.png"
 ## How much larger a monster itself appears than a phantom.
 const HERO_SCALE := 1.5
+## How large a dome is as it appears, as a share of its size.
+const DOME_START := 0.3
 const SHARD_COLUMNS := 6
 const SHARD_ROWS := 8
 const SHARD_JITTER := 0.36
@@ -77,7 +81,7 @@ static func _soft_dot() -> GradientTexture2D:
 ## Shows every kind of light once, too small and dark to see: the graphics chip prepares each at its first appearance,
 ## which would hold up the move it belongs to. `at` must be in view.
 func warm_up(at: Vector3, picture: Texture2D) -> void:
-	for shader: Shader in [RING, BEAM, CIRCLE, SLASH, SPIRIT, VORTEX, STREAK, STREAM, SLAM]:
+	for shader: Shader in [RING, BEAM, CIRCLE, SLASH, SPIRIT, VORTEX, STREAK, STREAM, SLAM, DOME, BLAST]:
 		shader_quad(shader, Vector2.ONE * UNSEEN, Color.BLACK, WARM_TIME).position = at
 	shatter(Transform3D(Basis.from_scale(Vector3.ONE * UNSEEN), at), picture, Color.BLACK, WARM_TIME)
 	for sprite in ResourceLoader.list_directory(SPRITES.get_base_dir()):
@@ -115,6 +119,24 @@ func slam(place: Transform3D, size: float, color: Color, time := 0.7) -> void:
 	var node := shader_quad(SLAM, Vector2.ONE * size, color, time)
 	node.material_override.set_shader_parameter("card", card / size)
 	node.transform = Transform3D(place.basis.orthonormalized(), place.origin + Vector3.UP * 0.05)
+
+
+## A dome of light swells over `at` and is gone.
+func dome(at: Vector3, size: float, color: Color, time := 0.7) -> void:
+	var node := shader_quad(DOME, Vector2.ONE, color, time)
+	node.mesh = SphereMesh.new()
+	node.position = at
+	node.scale = Vector3.ONE * size * DOME_START
+	node.create_tween().tween_property(node, "scale", Vector3.ONE * size, time).set_trans(Tween.TRANS_EXPO).set_ease(
+			Tween.EASE_OUT)
+
+
+## A white burst with a torn edge that lies on the table.
+func blast(at: Vector3, size: float, color: Color, time := 0.6) -> void:
+	var node := shader_quad(BLAST, Vector2.ONE * size, color, time)
+	node.material_override.set_shader_parameter("seed", randf() * 40.0)
+	node.position = at + Vector3.UP * 0.12
+	node.rotation.x = -PI / 2
 
 
 ## Two crossed columns, so the beam has body from any side.

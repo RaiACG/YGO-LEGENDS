@@ -3,7 +3,7 @@
 // player can choose. The transport is socket-link.js; tests call it directly.
 //
 // Sent:     {t:"step", events, state}   what happened since the last step, then the board after it.
-//                                       Moves carry why, summons arrows and a Pendulum Summon opens with its scales
+//                                       Moves carry why, chains effect (what the card does), summons arrows and a Pendulum Summon opens with its scales
 //           {t:"ask", id, kind, title, options, min, max, cancel, relic}
 //                                       relic (also on options): the player's relic behind it, if any
 //                                       whyCaption, why, whyFoe, whyCode: what a "chain" answers to, and its
@@ -359,6 +359,7 @@ export class DuelHost {
         type: this.engine.data[message.code]?.type || 0,
         level: this.engine.data[message.code]?.level || 0,
         attack: this.engine.data[message.code]?.attack || 0,
+        defense: this.engine.data[message.code]?.defense || 0,
         attribute: this.engine.data[message.code]?.attribute || 0,
         arrows: this.engine.data[message.code]?.link_marker || 0,
         name: this.engine.name(message.code),
@@ -398,6 +399,7 @@ export class DuelHost {
           type: this.engine.data[message.code]?.type || 0,
           attribute: this.engine.data[message.code]?.attribute || 0,
           name: this.engine.name(message.code),
+          effect: this.context.effect(message).text,
           at: cardPlace(message),
           size: message.chain_size,
         };

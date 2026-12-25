@@ -113,6 +113,7 @@ test("a Link Summon tells its arrows and which cards were its materials", () => 
     (e) => e.k === "summon" && e.code === DECODE_TALKER,
   );
   expect(told[summon]?.arrows).toBe(DECODE_TALKER_ARROWS);
+  expect(told[summon].level).toBe(3);
   const materials = told
     .slice(0, summon)
     .filter((e) => e.k === "move" && e.why === "material");
