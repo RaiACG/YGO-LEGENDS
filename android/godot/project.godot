@@ -9,6 +9,12 @@ config/features=PackedStringArray("4.7", "Mobile")
 boot_splash/bg_color=Color(0.02, 0.025, 0.05, 1)
 boot_splash/show_image=false
 
+[audio]
+
+; "Playback": iOS plays the game even while the phone is in silent mode, beside music of other apps.
+general/ios/session_category=3
+general/ios/mix_with_others=true
+
 [display]
 
 window/size/viewport_width=951

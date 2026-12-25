@@ -9,8 +9,8 @@ const FULL := "res://sound/music_%s_full.ogg"
 ## A piece that has others to take turns with.
 const TURNS := {"duel": ["duel", "sands", "deep", "summit"]}
 const BUS := &"Music"
-const LEVEL := -8.0
-const HUSHED_LEVEL := -16.0
+const LEVEL := -5.0
+const HUSHED_LEVEL := -14.0
 const SILENT := -60.0
 const FADE_TIME := 1.4
 const HUSH_TIME := 0.35
@@ -52,6 +52,7 @@ func play(piece: String) -> void:
 	var own := OwnMusic.pick(piece)
 	if own:
 		_streams.set_sync_stream(0, own)
+		_streams.set_sync_stream_volume(0, Loudness.gain(own))
 	else:
 		_take_piece(TURNS[piece].pick_random() if TURNS.has(piece) else piece)
 	_player = AudioStreamPlayer.new()
