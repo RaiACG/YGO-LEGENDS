@@ -232,7 +232,7 @@ SOUNDS = {
             ("impact-sounds/impactMetal_light_002", 0.1, 0.5, 1.2),
         ],
     ),
-    # --- the temple ---
+    # --- the table ---
     "crack": (
         1.2,
         [

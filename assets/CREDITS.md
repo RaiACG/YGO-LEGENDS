@@ -46,6 +46,6 @@ Opponents' deck plans (`android/web/src/ai/pilots/`): converted to JavaScript fr
 
 Booster pictures, December 2026: the existing pictures, enlarged with Real-ESRGAN (https://github.com/xinntao/Real-ESRGAN).
 
-Temple arena (`android/godot/art/temple/`): the statues, the obelisk and their pictures (`*.glb`, `*_shade.webp`, `ptol_*.webp`) are by Wildfire Games (http://www.wildfiregames.com/), from 0 A.D. alpha 26, licensed under Creative Commons Attribution-Share Alike 3.0 (http://creativecommons.org/licenses/by-sa/3.0/). They were converted and scaled by `tools/godot/temple_models.py`; the converted files are under the same licence. The table, the floor and the glyphs are drawn by `tools/godot/temple_stone.py`.
+Veiled Court arena (`android/godot/art/court/`): the shape of the lion is "Lion Head" from Poly Haven (https://polyhaven.com), CC0 1.0, fetched by `tools/godot/court_assets.py`. Its colours, the winged oracle (`tools/godot/sculpt_oracle.py`), the table (`tools/godot/court_table.py`), the island and the sky are the game's own.
 
 Sounds of the duel's animations (`android/godot/sound/*.ogg`): mixed by `tools/godot/mix_sounds.py` from recordings that their packages state to be CC0 1.0: game-sound-effects 0.2.5 (sounds by Kenney, https://kenney.nl , and authors on OpenGameArt and Freesound) and @fastmotion/sfx 0.7.0 (SFX Kit by Wyzowl).

@@ -31,7 +31,7 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 | `settings.gd`                                    | What the player set, kept on the device                                  |
 | `hud.gd`                                         | Life Points, phases, card panel, questions, summon cut-ins               |
 | `duel_camera.gd`                                 | Frames the field on any display; hand cards; shake                       |
-| `arena.gd`, `space_arena.gd`, `temple_arena.gd`  | What every arena can do; deep space; the stone temple with its cracks    |
+| `arena.gd`, `space_arena.gd`, `court_arena.gd`   | What every arena can do; deep space; the Veiled Court in the sky          |
 | `effects.gd`, `bursts.gd`, `strikes.gd`          | Shared effects; how each kind of card arrives; how each attribute attacks |
 | `chain_scene.gd`, `steel_chain.gd`               | The cards of a chain, bound by steel                                     |
 | `living_card.gd`                                 | A card whose monster steps out of its frame                              |
