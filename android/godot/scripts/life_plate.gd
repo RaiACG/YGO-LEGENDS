@@ -13,6 +13,7 @@ const TITLE_SIZE := 12 # smaller for a name that would not fit
 var title := ""
 var mirrored := false
 var _full := START
+var _life := START
 var _shown := START
 var _trail := START
 var _tween: Tween
@@ -57,17 +58,24 @@ func _place_portrait() -> void:
 	queue_redraw()
 
 
+## The share of the Life Points that is gone, once `more` are lost too.
+func lost(more := 0.0) -> float:
+	return clampf(1.0 - (_life - more) / _full, 0.0, 1.0)
+
+
 ## The Life Points a duel begins with, without rolling there.
 func start_life(value: float) -> void:
 	if _tween:
 		_tween.kill()
 	_full = value
+	_life = value
 	_shown = value
 	_trail = value
 	queue_redraw()
 
 
 func set_life(value: float, time := 0.7) -> void:
+	_life = value
 	if is_equal_approx(value, _shown):
 		return
 	if _tween:

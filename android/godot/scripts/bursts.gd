@@ -19,19 +19,25 @@ const SPELL_WAVES := 3
 const TRAP_LINES := 6
 
 var effects: Effects
+var sounds: Sounds
 
 
 ## The summon's own scene; false for a summon that has none. level: how many lights a Synchro Summon gathers.
 func summon(type: int, level: int, at: Vector3, color: Color) -> bool:
 	if type & FUSION:
+		sounds.play("fusion")
 		_fusion(at, color)
 	elif type & RITUAL:
+		sounds.play("ritual")
 		_ritual(at, color)
 	elif type & SYNCHRO:
+		sounds.play("synchro")
 		_synchro(at, color, clampi(level, 1, MOST_LIGHTS))
 	elif type & XYZ:
+		sounds.play("xyz")
 		_xyz(at, color)
 	elif type & LINK:
+		sounds.play("link")
 		_link(at, color)
 	else:
 		return false
@@ -40,6 +46,7 @@ func summon(type: int, level: int, at: Vector3, color: Color) -> bool:
 
 ## Waves of light run up from a Spell.
 func spell(at: Vector3, color: Color) -> void:
+	sounds.play("spell")
 	for i in SPELL_WAVES:
 		effects.after(i * 0.11, func() -> void: effects.ring(at + Vector3.UP * i * 0.55, 3.6 - i * 0.7, color, 0.55))
 	effects.beam(at, 1.2, 4.0, color, 0.7)
@@ -48,6 +55,7 @@ func spell(at: Vector3, color: Color) -> void:
 
 ## Lines snap shut over a Trap from all sides.
 func trap(at: Vector3, color: Color) -> void:
+	sounds.play("trap")
 	for i in TRAP_LINES:
 		var turn := TAU * i / TRAP_LINES + 0.3
 		var from := at + Vector3(cos(turn), 0, sin(turn)) * 2.6
@@ -59,6 +67,7 @@ func trap(at: Vector3, color: Color) -> void:
 
 ## A monster's effect: its attribute gathers and breaks out.
 func monster(at: Vector3, attribute: int, color: Color) -> void:
+	sounds.play("effect")
 	effects.gather(at, color, 5, 1.8, 0.24)
 	effects.after(0.24, func() -> void:
 		effects.ring(at, 3.8, color, 0.55)

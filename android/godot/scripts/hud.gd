@@ -282,6 +282,11 @@ func show_stats(stats: Dictionary) -> void:
 		_stats[key].position = stats[key].at - Vector2(55, 10)
 
 
+## The share of a player's Life Points that is gone, once `more` are lost too.
+func life_lost(player: int, more := 0.0) -> float:
+	return _plates[player].lost(more)
+
+
 func life_change(player: int, amount: int) -> void:
 	var plate := _plates[player]
 	var label := text_label("%+d" % amount, 34, GREEN if amount > 0 else Color(1.0, 0.45, 0.35))

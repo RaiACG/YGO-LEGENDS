@@ -23,6 +23,10 @@ const STREAMS := {
 	DARK: [2.2, {"ragged": 0.75, "wave": 0.14, "dark": 1.0}],
 	DIVINE: [2.6, {"heart": Color.WHITE, "ragged": 0.4, "wave": 0.05}],
 }
+const NAMES := {
+	EARTH: "earth", WATER: "water", FIRE: "fire", WIND: "wind", LIGHT: "light", DARK: "dark", DIVINE: "divine",
+}
+const STRONG_PITCH := 0.88
 const STREAM_TIME := 0.62
 ## When the current's head reaches its target.
 const FLIGHT := 0.2
@@ -35,6 +39,12 @@ const SPLASHES := 3
 const HIT_HEIGHT := Vector3.UP * 0.4
 
 var effects: Effects
+var sounds: Sounds
+
+
+## The sound of an attack as it sets off ("launch") or lands ("hit"); strong ones sound deeper.
+func sound(attribute: int, moment: String, strong: bool) -> void:
+	sounds.play("%s_%s" % [NAMES[attribute], moment], (STRONG_PITCH if strong else 1.0) * randf_range(0.96, 1.04))
 
 
 ## The attribute a monster attacks with: the first it has, Earth when it is unknown.
@@ -51,6 +61,7 @@ static func is_ranged(attribute: int) -> bool:
 
 func charge(at: Vector3, attribute: int, strong: bool, time: float) -> void:
 	var color: Color = COLORS[attribute]
+	sounds.play("charge", 0.8 if strong else 1.1, -6)
 	effects.gather(at, color, 10 if strong else 6, 2.4 if strong else 1.6, time)
 	if strong:
 		effects.element(at, attribute, color, 30)

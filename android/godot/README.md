@@ -31,7 +31,10 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 | `settings.gd`                                    | What the player set, kept on the device                                  |
 | `hud.gd`                                         | Life Points, phases, card panel, questions, summon cut-ins               |
 | `duel_camera.gd`                                 | Frames the field on any display; hand cards; shake                       |
-| `arena.gd`, `effects.gd`                         | Space around the table and the mats; seals, phantoms, shards and sparks  |
+| `arena.gd`, `space_arena.gd`, `temple_arena.gd`  | What every arena can do; deep space; the stone temple with its cracks    |
+| `effects.gd`, `bursts.gd`, `strikes.gd`          | Shared effects; how each kind of card arrives; how each attribute attacks |
+| `chain_scene.gd`, `steel_chain.gd`               | The cards of a chain, bound by steel                                     |
+| `living_card.gd`                                 | A card whose monster steps out of its frame                              |
 | `screen_fx.gd`, `touch_glow.gd`                  | Ripples, cracks and pain over the picture; light under the finger        |
 | `cut_panel.gd`, `cut_button.gd`, `life_plate.gd` | Glass panels, buttons and Life Point plates                              |
 | `icon_button.gd`                                 | Small buttons with a drawn symbol                                        |

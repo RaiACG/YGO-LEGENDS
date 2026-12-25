@@ -36,6 +36,7 @@ const THINNEST := 0.55
 const GLOW_DEPTH := 0.12
 const WRAPPED_CORNERS: Array[Vector2] = [Vector2(-1, 1), Vector2(1, -1)]
 
+var sounds: Sounds
 var _art: CardArt
 var _font: Font
 var _world := SubViewport.new()
@@ -92,6 +93,7 @@ func play() -> void:
 	var rest := newest.transform
 	newest.transform = Transform3D(rest.basis.rotated(Vector3.UP, PI * 0.8), rest.origin + Vector3(0, -1.5, 5.0))
 	newest.travel(rest, ENTER_TIME)
+	sounds.play("chain_shoot")
 	await _wait(ENTER_TIME)
 	newest.flash(0.3)
 	_effects.sparks(rest.origin + Vector3.BACK * 0.3, POWER, 60, 7.0, 0.09)
@@ -114,6 +116,7 @@ func resolve() -> void:
 		var at := _cards[0].position
 		_cards[0].flash(0.22)
 		_chains[-1].burst()
+		sounds.play("chain_burst", randf_range(0.95, 1.05))
 		_effects.sparks(at + Vector3.BACK * 0.4, POWER, 80, 8.0, 0.1)
 		_effects.flash(at + Vector3.BACK * 0.4, "star_09", 5.0, POWER, 0.4)
 		await _wait(RESOLVE_TIME)

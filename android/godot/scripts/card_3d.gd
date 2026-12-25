@@ -58,6 +58,8 @@ func _side(turn: float) -> ShaderMaterial:
 	mesh.mesh = _quad
 	mesh.material_override = material
 	mesh.rotation.y = turn
+	# The hand floats high over the table and would darken it.
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh.position = Vector3(0, 0, THICKNESS if turn == 0.0 else -THICKNESS)
 	add_child(mesh)
 	return material

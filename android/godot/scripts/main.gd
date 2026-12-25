@@ -10,6 +10,10 @@ const PILE_NAMES := {
 	Places.GRAVE: "Graveyard", Places.BANISHED: "Banished", Places.EXTRA: "Extra Deck", Places.DECK: "Deck",
 }
 const PHASE_ACTIONS := ["battle-phase", "main-2", "end-turn"]
+## The space between the display's safe area and what is drawn over the table, and that to the display's own edges: enough
+## that not even the roundest corners cut into a button.
+const EDGE := 8.0
+const ROUND_CORNER := 24.0
 const AUTOPLAY := "--autoplay"
 # The rules engine needs the processor more than the table does while it loads.
 const LOADING_FPS := 10
@@ -21,7 +25,8 @@ const TOUCH_LAYER := 3
 
 var _link := DuelLink.new()
 var _art := CardArt.new()
-var _arena := Arena.new()
+var _arena: Arena
+var _arena_kind := ""
 var _effects := Effects.new()
 var _sounds := Sounds.new()
 var _camera := DuelCamera.new()
@@ -58,13 +63,13 @@ func _ready() -> void:
 	_hud.art = _art
 	_board.art = _art
 	_board.effects = _effects
-	_board.arena = _arena
 	_board.sounds = _sounds
 	_board.hud = _hud
 	_board.camera = _camera
 	_board.fx = _fx
-	for node: Node in [_link, _art, _arena, _effects, _sounds, _camera, _hud, _fx, _board]:
+	for node: Node in [_link, _art, _effects, _sounds, _camera, _hud, _fx, _board]:
 		add_child(node)
+	_build_arena()
 	_camera.make_current()
 	_link.received.connect(_on_message)
 	_hud.answered.connect(answer)
@@ -109,8 +114,26 @@ func _apply_settings() -> void:
 	var volume: float = Settings.value("volume")
 	AudioServer.set_bus_mute(0, volume == 0.0)
 	AudioServer.set_bus_volume_linear(0, volume)
+	_build_arena()
 	_set_speed()
 	_link.send({"t": "chains", "mode": Settings.value("chains")})
+
+
+# Builds the arena that is set, unless it stands already.
+func _build_arena() -> void:
+	var kind: String = Settings.value("arena")
+	if kind == _arena_kind:
+		return
+	var shown := true
+	if _arena:
+		shown = _arena.visible
+		_arena.queue_free()
+	_arena_kind = kind
+	_arena = Arena.create(kind)
+	_arena.visible = shown
+	add_child(_arena)
+	_arena.show_table(_board.visible)
+	_board.enter(_arena)
 
 
 func _set_speed() -> void:
@@ -129,7 +152,8 @@ func _layout() -> void:
 		if argument.begins_with("--safe="):
 			var margins := argument.trim_prefix("--safe=").split_floats(",")
 			safe = Rect2(margins[0], margins[1], view.x - margins[0] - margins[2], view.y - margins[1] - margins[3])
-	safe = safe.grow(-8)
+	# The display's glass is round at its corners, which the safe area leaves out.
+	safe = safe.grow(-EDGE).intersection(Rect2(Vector2.ZERO, view).grow(-ROUND_CORNER))
 	_hud.layout(safe)
 	_screens.layout(safe, view)
 	_safe = safe
@@ -351,6 +375,7 @@ func _enter_duel() -> void:
 	_board.visible = true
 	_show_space(true)
 	_arena.show_table(true)
+	_board.enter(_arena)
 	_hud.start_duel()
 	_camera.swoop()
 

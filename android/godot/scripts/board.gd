@@ -63,6 +63,9 @@ func _ready() -> void:
 	bursts.effects = effects
 	add_child(bursts)
 	strikes.effects = effects
+	bursts.sounds = sounds
+	strikes.sounds = sounds
+	hud.chain.sounds = sounds
 	add_child(strikes)
 	for player in 2:
 		for sequence in 5:
@@ -73,6 +76,17 @@ func _ready() -> void:
 			_add_zone(player, location, 0)
 	for sequence: int in [5, 6]:
 		_add_zone(0, Places.MONSTERS, sequence, GOLD)
+
+
+## Moves the duel to an arena.
+func enter(new_arena: Arena) -> void:
+	arena = new_arena
+	for zone: ShaderMaterial in _zones.values():
+		zone.set_shader_parameter("glass", arena.zone_glass)
+	for player in 2:
+		arena.wound(player, hud.life_lost(player))
+	if state:
+		arena.show_turn(int(state.player))
 
 
 func _add_zone(player: int, location: int, sequence: int, color := Color.TRANSPARENT) -> void:
@@ -333,6 +347,8 @@ func _enter_ace(event: Dictionary, card: Card3D, at: Vector3, color: Color) -> v
 	effects.lightning(at, 5.0, color, 7)
 	if Settings.value("cut_ins"):
 		var time := ACE_TIME + (BURST_TIME if _breaks_out(int(event.code)) else 0.0)
+		if _breaks_out(int(event.code)):
+			effects.after(Hud.BURST_DELAY, sounds.play.bind("burst"))
 		hud.cut_in(int(event.code), event.name, color, time, int(event.at.p) == 1)
 		await _pause(time)
 	else:
@@ -420,6 +436,8 @@ func _on_phase(event: Dictionary) -> void:
 
 func _on_damage(event: Dictionary) -> void:
 	hud.life_change(int(event.p), -int(event.amount))
+	if arena.wound(int(event.p), hud.life_lost(int(event.p), event.amount)):
+		sounds.play("crack")
 	sounds.play("life")
 	camera.shake(clampf(event.amount / 8000.0, 0.04, 0.3))
 	if int(event.p) == 0:
@@ -482,12 +500,11 @@ func _on_battle(event: Dictionary) -> void:
 	card.travel(windup, 0.2)
 	strikes.charge(windup.origin, attribute, strong, charge)
 	if strong:
-		sounds.play("summon", 1.3, -6)
 		effects.circle(home.origin, 3.4, color, PLAIN_SEAL, 0.9)
 		if not card.is_standing():
 			effects.spirit(home.origin, card, SPIRIT_HEIGHT * 0.8, color, 0.9)
 	await _pause(charge)
-	sounds.play("attack")
+	strikes.sound(attribute, "launch", strong)
 	if Strikes.is_ranged(attribute):
 		strikes.launch(windup.origin + away * 0.6, goal, attribute, strong)
 		# The shot throws the attacker back a little.
@@ -497,7 +514,7 @@ func _on_battle(event: Dictionary) -> void:
 		effects.trail(card, color, 0.2, 0.24)
 		card.travel(Transform3D(home.basis, goal - away * 0.5), 0.13)
 		await _pause(0.12)
-	sounds.play("hit")
+	strikes.sound(attribute, "hit", strong)
 	strikes.land(goal, attribute, strong)
 	camera.shake(0.2 if strong else 0.12)
 	arena.flare(0.4)
