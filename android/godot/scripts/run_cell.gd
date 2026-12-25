@@ -65,7 +65,7 @@ func _build() -> void:
 			var picture := _hud.card_picture(int(item.id), item.get("small", false))
 			picture.size = Vector2(size.x, size.x * SHAPES.card)
 			add_child(picture)
-			if item.get("small"):
+			if item.get("small") or item.get("badge"):
 				# Master Duel's rarity.
 				var rarity := Finish.rarity(int(item.id))
 				if rarity:

@@ -14,6 +14,7 @@
 //           {t:"note", text}                  why something was refused
 //           {t:"run-duel", foe, own, boss}    a duel of the run begins, each side with its relics
 //                                             (campaign-items.js); DuelHost's messages follow
+//           {t:"legacy", rarities}            the rarities the player gave to legacy cards ({card id: rarity})
 //           {t:"look", cards}                 randomized cards: which real card's picture each one borrows
 import { isBossRound } from "../campaign/run-shape.js";
 import { eraRules, joinEras, showEras } from "./all-eras.js";
@@ -22,6 +23,7 @@ import { CardFinder } from "./card-finder.js";
 import { relicItem } from "./campaign-items.js";
 import { PLAYER } from "./duel-host.js";
 import { duelRelics } from "./duel-relics.js";
+import { toggled } from "./legacy-screens.js";
 
 const CPU = 1;
 const START_PYTHON =
@@ -58,13 +60,7 @@ const decode = (answer) =>
 // The order page after a search or after a card went in or out.
 function changedOrder(order, action, value) {
   if (action === "order-find") return { ...order, find: value };
-  const { cards } = order;
-  return {
-    ...order,
-    cards: cards.includes(value)
-      ? cards.filter((id) => id !== value)
-      : [...cards, value],
-  };
+  return { ...order, cards: toggled(order.cards, value) };
 }
 
 export class CampaignHost {
@@ -85,6 +81,7 @@ export class CampaignHost {
     this.page = "";
     this.choice = {};
     this.order = NO_ORDER;
+    this.legacy = [];
     this.opened = null;
   }
 
@@ -128,6 +125,10 @@ export class CampaignHost {
       this.order = changedOrder(this.order, action, value);
       return this.show();
     }
+    if (action === "legacy-toggle") {
+      this.legacy = toggled(this.legacy, value);
+      return this.show();
+    }
     if (action === "continue") {
       this.resetPage();
       return this.state.run.stage === "duel" ? this.duel() : this.show();
@@ -165,6 +166,7 @@ export class CampaignHost {
       };
       this.order = NO_ORDER;
     }
+    if (action === "legacy-keep") this.page = "legacy";
     if (["new", "champion", "next-loop"].includes(action)) this.resetPage();
     await this.save();
   }
@@ -239,8 +241,19 @@ export class CampaignHost {
     );
     if (answer.partial) Object.assign(this.state.run || {}, answer.runPatch);
     else this.state = answer;
+    this.tellRarities();
     if (this.state.randomCards !== this.randomCards) await this.learnCards();
     return answer.result;
+  }
+
+  // Tells the screen the rarities of the legacy cards when they have changed.
+  tellRarities() {
+    const chosen = Object.entries(this.state.profile.legacy?.rarities ?? {});
+    const text = JSON.stringify(chosen);
+    if (text === this.rarities) return;
+    this.rarities = text;
+    const rarities = chosen.map(([id, { shown }]) => [id, shown]);
+    this.send({ t: "legacy", rarities: Object.fromEntries(rarities) });
   }
 
   // The run's randomized cards join the rules engine and the screen's card list.

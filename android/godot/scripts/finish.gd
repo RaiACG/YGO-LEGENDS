@@ -1,14 +1,16 @@
 class_name Finish
 ## How a card is finished, as in Master Duel: basic, glossy, or royal with an artwork that lives (finish.gdshaderinc).
 ## A full-frame card, whose artwork breaks out of its frame, has the royal foil but does not move.
-## It follows the card's rarity unless the player chose another, which user://finishes.cfg keeps.
+## It follows the card's rarity unless the player chose another, which user://finishes.cfg keeps. The roguelike's legacy
+## cards have the rarity the player gave them (legacy_cards.py).
 
 enum {BASIC, GLOSSY, ROYAL, FULL_FRAME}
 
 const NAMES := ["BASIC", "GLOSSY", "ROYAL", "FULL FRAME"]
 const FILE := "user://finishes.cfg"
 const SECTION := "cards"
-const OF_RARITY := {"SR": GLOSSY, "UR": ROYAL}
+const LEGACY_SECTION := "legacy"
+const OF_RARITY := {"SR": GLOSSY, "UR": ROYAL, CardFacts.FULL_FRAME: FULL_FRAME}
 ## Values of the setting "finishes".
 const ALIVE := "alive"
 const FOIL := "foil"
@@ -20,21 +22,54 @@ const CUT_WINDOW := Rect2(0.1218, 0.1899, 0.7565, 0.5139)
 const BEHIND := "res://art/behind/%d.webp"
 
 static var _chosen := {}
+# The rarities of legacy cards.
+static var _legacy := {}
 
 
 static func read() -> void:
 	var file := ConfigFile.new()
 	file.load(FILE)
-	_chosen = {}
-	if file.has_section(SECTION):
-		for code in file.get_section_keys(SECTION):
-			_chosen[code.to_int()] = file.get_value(SECTION, code)
+	_chosen = _read_section(file, SECTION)
+	_legacy = _read_section(file, LEGACY_SECTION)
+
+
+static func _read_section(file: ConfigFile, section: String) -> Dictionary:
+	var values := {}
+	if file.has_section(section):
+		for code in file.get_section_keys(section):
+			values[code.to_int()] = file.get_value(section, code)
+	return values
+
+
+static func _save() -> void:
+	var file := ConfigFile.new()
+	for code: int in _chosen:
+		file.set_value(SECTION, str(code), _chosen[code])
+	for code: int in _legacy:
+		file.set_value(LEGACY_SECTION, str(code), _legacy[code])
+	file.save(FILE)
+
+
+## Takes the rarities of the legacy cards, {code: rarity}; returns the cards that look different now.
+static func take_legacy(rarities: Dictionary) -> Array[int]:
+	var changed: Array[int] = []
+	for key: Variant in rarities:
+		var code := int(key)
+		if _legacy.get(code) != rarities[key]:
+			_legacy[code] = rarities[key]
+			_chosen.erase(code)
+			changed.append(code)
+	if changed:
+		_save()
+	return changed
 
 
 static func of(code: int) -> int:
 	var full_frame := CardArt.has_overframe(code)
 	if _chosen.has(code) and (full_frame or _chosen[code] != FULL_FRAME):
 		return _chosen[code]
+	if _legacy.has(code) and (full_frame or _legacy[code] != CardFacts.FULL_FRAME):
+		return OF_RARITY.get(_legacy[code], BASIC)
 	# A card that is printed full-frame stays the way it is printed.
 	if full_frame:
 		return FULL_FRAME
@@ -55,17 +90,19 @@ static func has_aura(code: int) -> bool:
 
 ## The rarity shown for a card; being full-frame is one of its own.
 static func rarity(code: int) -> String:
-	return CardFacts.FULL_FRAME if of(code) == FULL_FRAME else CardFacts.rarity(code)
+	return CardFacts.FULL_FRAME if of(code) == FULL_FRAME else _legacy.get(code, CardFacts.rarity(code))
+
+
+## Whether a legacy card can change to a rarity: not the one it has, and only a card with a full-frame print to that.
+static func can_become(code: int, wanted: String) -> bool:
+	return wanted != rarity(code) and (wanted != CardFacts.FULL_FRAME or CardArt.has_overframe(code))
 
 
 ## Changes a card to the next finish it can have.
 static func choose_next(code: int) -> void:
 	var count := NAMES.size() if CardArt.has_overframe(code) else FULL_FRAME
 	_chosen[code] = (of(code) + 1) % count
-	var file := ConfigFile.new()
-	for one: int in _chosen:
-		file.set_value(SECTION, str(one), _chosen[one])
-	file.save(FILE)
+	_save()
 
 
 ## A finish for a card drawn flat, or null for a basic one.

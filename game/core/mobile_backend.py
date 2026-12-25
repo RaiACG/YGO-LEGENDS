@@ -228,6 +228,14 @@ def dispatch(raw):
         result = all_eras.pick_cards(run, value)
         g.save(run)
         return json.dumps(dict(**state(), result=result), ensure_ascii=False)
+    if action in ("legacy-keep", "legacy-rarity"):
+        import legacy_cards
+
+        if action == "legacy-keep":
+            legacy_cards.keep(value)
+        else:
+            legacy_cards.set_rarity(int(value["card"]), value["rarity"])
+        return json.dumps(state(), ensure_ascii=False)
     if action == "choose-monster-type":
         from feedback_update import choose_type
 

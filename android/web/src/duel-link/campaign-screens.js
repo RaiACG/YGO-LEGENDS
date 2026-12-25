@@ -35,6 +35,8 @@ import {
   wordItem,
 } from "./campaign-items.js";
 
+import { keepScreen, legacyButton, legacyScreen } from "./legacy-screens.js";
+
 const REWARD_REROLL = 15; // reward_slots.PRICE
 const ORDER_PRICE = 100; // all_eras.PICK_PRICE, up to ORDER_CARDS cards of the player's choice
 const ORDER_CARDS = 3; // all_eras.PICK_CARDS
@@ -98,6 +100,7 @@ function startScreen({ content, profile, run, allEras }) {
       },
     ],
     buttons: [
+      ...legacyButton(profile),
       ...(going
         ? [
             button(
@@ -658,7 +661,7 @@ function deckScreen(state) {
 
 // --- the end ---
 
-function endScreen({ content, run }) {
+function endScreen({ content, profile, run }) {
   const won = run.stage === "complete";
   const further = won && !run.final_loop && endlessAllowed(run, content);
   return {
@@ -689,23 +692,28 @@ function endScreen({ content, run }) {
               : button("FACE THE CHALLENGER", ["champion"]),
           ]
         : []),
-      button("NEW RUN", show("start"), { primary: true }),
+      ...legacyButton(profile),
+      button("NEW RUN", show("start"), {
+        primary: !profile.legacy?.offer?.length,
+      }),
     ],
     back: ["leave"],
   };
 }
 
 // state: {content, profile, run, finder: a CardFinder of the run's cards, allEras}. page: "" for wherever the run stands, "start", "duelist:<id>", "shop", "routes", "deck",
-// "relics", "order" or "opened" (the cards just bought). choice: the loadout and level picked so far; order: what was
-// looked for and chosen there; opened: card ids to look at.
+// "relics", "order", "legacy", "legacy-keep" or "opened" (the cards just bought). choice: the loadout and level picked so far; order: what was
+// looked for and chosen there; legacy: the cards picked so far to keep; opened: card ids to look at.
 export function campaignScreen(
   state,
-  { page = "", choice = {}, order = NO_ORDER, opened } = {},
+  { page = "", choice = {}, order = NO_ORDER, legacy = [], opened } = {},
 ) {
   const { run } = state;
   const build = () => {
     if (page.startsWith("duelist:"))
       return duelistScreen(state, Number(page.split(":")[1]), choice);
+    if (page === "legacy") return legacyScreen(state);
+    if (page === "legacy-keep") return keepScreen(state, legacy);
     if (!run || page === "start") return startScreen(state);
     if (opened) return cardsScreen(opened.title, opened.cards, opened.next);
     if (run.reward_slots?.pending) return rewardScreen(state);

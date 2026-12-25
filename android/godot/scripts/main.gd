@@ -275,6 +275,9 @@ func _on_message(message: Dictionary) -> void:
 			RunSave.write(message.text)
 		"note":
 			_screens.say(message.text)
+		"legacy":
+			for code in Finish.take_legacy(message.rarities):
+				_hud.renew_card(code)
 		"look":
 			for code: String in message.cards:
 				_art.looks[code.to_int()] = int(message.cards[code])

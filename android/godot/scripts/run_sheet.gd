@@ -97,7 +97,8 @@ func _buttons() -> Array:
 			"label": label, "send": _item.send, "primary": true, "disabled": _item.get("dear", false) or _item.get("sold", false),
 		})
 	if not _item.get("sold"):
-		buttons.append_array(_item.get("extras", []))
+		buttons.append_array(_item.get("extras", []).filter(func(what: Dictionary) -> bool:
+			return not what.has("rarity") or Finish.can_become(int(_item.id), what.rarity)))
 	buttons.append({"label": "BACK"})
 	return buttons
 

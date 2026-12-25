@@ -44,6 +44,7 @@ def banish_price(run: Run):
 
 
 import all_eras
+import legacy_cards
 import approved_relics as ar
 import cursed_relics
 import encounters
@@ -1278,6 +1279,9 @@ def install(g) -> None:
         # Final Hour starts with a Final Countdown in the pool.
         if "final_hour" in r["artifacts"]:
             r["pool"].append(g.BY_NAME["Final Countdown"]["id"])
+        # A duelist whose deck is always the opponent's or the engine's has no place for cards of the player's own.
+        if not (char.get("copycat") or char.get("engine_deck")):
+            legacy_cards.start(r)
         # Run rules from mods (mod_hooks.py run.json run_start): LP, coins, relics, cards.
         import mod_hooks
 
@@ -2201,6 +2205,7 @@ def install(g) -> None:
             )
             p["wins"] += 1
             p["won_as"] = list(set(p["won_as"] + [run["character"]]))
+            legacy_cards.award(p, run)
             run["profile_complete"] = True
         # The end screen celebrates the run that unlocked the second variant (Challenge LVL 2, or a full LVL -1 run).
         if (
