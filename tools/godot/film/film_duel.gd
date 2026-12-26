@@ -5,7 +5,7 @@ extends SceneTree
 ## With --fixed-fps every frame is one 60th of a second of the film, however long the computer takes to draw it.
 ## Each moment's frames go to FOLDER/<moment>-<number>.jpg; the log says how fast the computer drew the resting board.
 
-const MOMENTS: Array[String] = ["summon", "fusion", "attack", "chain", "direct"]
+const MOMENTS: Array[String] = ["summon", "fusion", "attack", "elements", "chain", "direct"]
 ## The phone's inner screen, in points, and its pixels per point.
 const SCREEN := Vector2i(951, 669)
 const DETAIL := 2
@@ -184,6 +184,17 @@ func _attack() -> void:
 		{"k": "damage", "p": 1, "amount": 500.0},
 		_to_graveyard(1, 2, DARK_MAGICIAN, "destroyed"),
 	])
+
+
+# One blow of middling strength from a monster of each attribute; the target withstands it.
+func _elements() -> void:
+	var from := _at(0, MONSTERS, 1)
+	var to := _at(1, MONSTERS, 2)
+	for attribute: int in Strikes.COLORS:
+		_state.sides[0].monsters[1] = _monster(BLUE_EYES, 2000, attribute)
+		_board.sync(_state)
+		await _play([{"k": "attack", "from": from, "to": to}, {"k": "battle", "from": from, "to": to}])
+		await _wait(REST)
 
 
 func _direct() -> void:
