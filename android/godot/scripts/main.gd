@@ -18,6 +18,9 @@ const ROUND_CORNER := 24.0
 const LOADING_FPS := 10
 ## How long the two decks face each other before the duel, and how fast an abandoned move plays out unseen.
 const VERSUS_TIME := 1.9
+## How hard the table shakes under a boss who has just stepped up.
+const BOSS_WAVE := 2.0
+const BOSS_SHAKE := 0.35
 const SKIP_SPEED := 20.0
 ## The coin toss: until it flies, how long it is looked at, and how long the word after it stays.
 const TOSS_DELAY := 0.7
@@ -373,14 +376,18 @@ func start(player: String, cpu: String) -> void:
 		_link.send({"t": "start", "player": player, "cpu": cpu, "seed": randi(), "first": first})
 
 
-# The two decks face each other, then the table appears.
-func _face_off(own: Dictionary, foe: Dictionary) -> void:
+# The two decks face each other, or a boss makes an entrance; then the table appears.
+func _face_off(own: Dictionary, foe: Dictionary, entrance := false) -> void:
 	_in_duel = false
 	_fighters = [own, foe]
-	_sounds.play("ace")
-	_screens.versus(_fighters)
 	_art.preload_cards(own.all + foe.all)
-	await get_tree().create_timer(VERSUS_TIME).timeout
+	if entrance and Director.shows_cut_ins():
+		_screens.boss(foe, _sounds)
+		await _screens.boss_entered
+	else:
+		_sounds.play("ace")
+		_screens.versus(_fighters)
+		await _wait(VERSUS_TIME)
 	_board.reset()
 	_screens.close()
 	_hud.show_fighters(own, foe)
@@ -463,7 +470,10 @@ func _start_run_duel(message: Dictionary) -> void:
 	_against_boss = message.boss
 	_queue.clear()
 	_waiting_for_table = true
-	await _face_off(message.own, message.foe)
+	await _face_off(message.own, message.foe, _against_boss and not message.resumed)
+	if _against_boss:
+		_arena.react(Vector3.ZERO, Hud.RED, BOSS_WAVE)
+		_camera.shake(BOSS_SHAKE)
 	if not message.resumed:
 		await _toss_coin(int(message.first), false)
 	_waiting_for_table = false

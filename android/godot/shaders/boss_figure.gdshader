@@ -1,0 +1,21 @@
+// A boss on their stage (boss_entrance.gd): a black shape with a burning edge until `lit` shows them.
+shader_type canvas_item;
+
+uniform float lit = 0.0;
+uniform float flash = 0.0;
+
+const vec3 SHAPE = vec3(0.015, 0.0, 0.02);
+const vec3 EDGE = vec3(1.0, 0.24, 0.16);
+const vec2 LIGHT_FROM = vec2(0.012, -0.012);
+const float FOOT = 0.72; // from here down the smoke swallows them
+
+void fragment() {
+	vec4 color = texture(TEXTURE, UV);
+	// The edge is where a step towards the light leaves the figure.
+	float left = texture(TEXTURE, UV + LIGHT_FROM * vec2(-1.0, 1.0)).a;
+	float right = texture(TEXTURE, UV + LIGHT_FROM).a;
+	float rim = color.a * (1.0 - min(left, right));
+	vec3 shown = mix(SHAPE, color.rgb, lit) + EDGE * rim * mix(1.5, 0.55, lit);
+	shown = mix(shown, vec3(1.0, 0.92, 0.95), flash * 0.85);
+	COLOR = vec4(shown, color.a * (1.0 - smoothstep(FOOT, 1.0, UV.y)) * COLOR.a);
+}

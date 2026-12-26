@@ -13,7 +13,8 @@
 //           {t:"saves", text}                 the save files to keep
 //           {t:"note", text}                  why something was refused
 //           {t:"run-duel", foe, own, boss, first, resumed}    a duel of the run begins, each side with its relics;
-//                                     first: who begins, 0 or 1; resumed: it goes on where it was left
+//                                     first: who begins, 0 or 1; resumed: it goes on where it was left;
+//                                     foe.champion: the card with the most ATK of the CPU's deck
 //                                             (campaign-items.js); DuelHost's messages follow
 //           {t:"legacy", rarities}            the rarities the player gave to legacy cards ({card id: rarity})
 //           {t:"look", cards}                 randomized cards: which real card's picture each one borrows
@@ -325,10 +326,23 @@ export class CampaignHost {
         ...person(run.character, duel.lp, PLAYER),
         all: [...duel.deck, ...duel.extra],
       },
-      foe: { ...person(run.opponent, duel.enemyLP, CPU), all: [] },
+      foe: {
+        ...person(run.opponent, duel.enemyLP, CPU),
+        champion: this.strongest([...duel.enemy, ...duel.enemyExtra]),
+        all: [],
+      },
     });
     this.host.startRun(duel, (duel.responses || []).map(decode), (answer) =>
       this.record(answer),
+    );
+  }
+
+  // The card with the most ATK of a deck: it looms behind a boss who steps up.
+  strongest(deck) {
+    const attack = (id) => this.host.engine.data[id]?.attack ?? 0;
+    return deck.reduce(
+      (best, id) => (attack(id) > attack(best) ? id : best),
+      0,
     );
   }
 

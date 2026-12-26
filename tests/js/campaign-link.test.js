@@ -55,6 +55,8 @@ test(
     await until(() => screen.title === "NEXT OPPONENT");
     run(...screen.sections[0].items[0].send);
     await until(() => question);
+    // The strongest card of their deck stands behind a boss.
+    expect(duel.foe.champion).toBeGreaterThan(0);
     const asked = question.title;
     receive({ t: "leave" });
     await until(() => JSON.parse(saves));

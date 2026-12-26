@@ -11,6 +11,7 @@ const SHADOW := preload("res://shaders/card_shadow.gdshader")
 const SHADOW_SCALE := Vector2(1.36, 1.25)
 const GLOW_SCALE := Vector2(1.42, 1.3)
 const AURA_SCALE := Vector2(1.5, 1.36)
+const MIST := preload("res://art/sanctum/mist.webp")
 const SMOKE_SCALE := Vector2(1.95, 1.65)
 const SMOKE_HEIGHT := 0.03
 const SHROUD_TIME := 0.6
@@ -180,7 +181,8 @@ func shroud(on: bool) -> void:
 		_smoke.material_override = ShaderMaterial.new()
 		_smoke.material_override.shader = SMOKE
 		_smoke.material_override.set_shader_parameter("inner", Vector2.ONE / SMOKE_SCALE)
-		_smoke.material_override.set_shader_parameter("phase", randf() * 60.0)
+		_smoke.material_override.set_shader_parameter("mist", MIST)
+		_smoke.material_override.set_shader_parameter("phase", randf())
 		_smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_smoke.position.z = SMOKE_HEIGHT
 		add_child(_smoke)

@@ -45,6 +45,7 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 | `effects.gd`, `bursts.gd`, `strikes.gd`            | Shared effects; how each kind of card arrives; how each attribute attacks       |
 | `impacts.gd`                                       | The heavy effects with a body: rays, explosions, walls, rock, debris, light     |
 | `chain_scene.gd`, `steel_chain.gd`                 | The cards of a chain, bound by steel                                            |
+| `boss_entrance.gd`                                 | A boss of the roguelike steps out of the dark before the duel                   |
 | `coin_toss.gd`, `outcome.gd`                       | A duel's start and end: the coin that decides who begins, YOU WIN! and YOU LOSE |
 | `aim_line.gd`, `sweeping_word.gd`, `final_blow.gd` | An attack: its line to the target, DIRECT ATTACK, the last blow's ribbons       |
 | `flying_number.gd`                                 | Life Points that slam onto the table and fly into their plate                   |

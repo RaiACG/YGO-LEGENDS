@@ -21,12 +21,12 @@ signal tapped
 signal card_shown(code: int)
 signal setting_changed(key: String)
 signal surrendered
+## A boss has made their entrance.
+signal boss_entered
 signal run_asked(action: String, value: Variant)
 
 const VERSUS := preload("res://shaders/versus.gdshader")
 const LOGO := preload("res://shaders/logo.gdshader")
-const LOGO_FONT := preload("res://art/Cinzel.woff2")
-const LOGO_WEIGHT := 900
 const GOLD := Hud.GOLD
 const BLUE := Hud.BLUE
 const RED := Hud.RED
@@ -275,9 +275,7 @@ func _build_title(line: String) -> void:
 	gold.shader = LOGO
 	logo.material = gold
 	var above := _hud.text_label("ROGUE DUELIST", int(letters * 0.26), Color(0.85, 0.92, 1.0))
-	var letters_of := FontVariation.new()
-	letters_of.base_font = LOGO_FONT
-	letters_of.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): LOGO_WEIGHT}
+	var letters_of := Hud.grand_font()
 	for label: Label in [logo, above]:
 		label.add_theme_font_override("font", letters_of)
 		add_child(label)
@@ -520,6 +518,16 @@ func versus(fighters: Array) -> void:
 		var tween := clash_sign.create_tween().set_parallel()
 		tween.tween_property(clash_sign, "scale", Vector2.ONE, 0.25).set_delay(0.3).set_ease(Tween.EASE_IN)
 		tween.tween_property(clash_sign, "modulate:a", 1.0, 0.2).set_delay(0.3), false)
+
+
+## A boss {title, subtitle, picture, champion} steps up alone; boss_entered follows.
+func boss(foe: Dictionary, sounds: Sounds) -> void:
+	_show(func() -> void:
+		_shade(Color.BLACK)
+		var entrance := BossEntrance.new(_hud, sounds, foe)
+		entrance.finished.connect(boss_entered.emit)
+		add_child(entrance)
+		entrance.play(_safe, size), false)
 
 
 func _show_fighters() -> void:

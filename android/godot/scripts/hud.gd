@@ -15,6 +15,8 @@ signal relic_tapped(player: int, item: Dictionary)
 
 const PICTURES := "card_pictures"
 const FONT := preload("res://art/SairaSemiCondensed-SemiBold.woff2")
+const GRAND_FONT := preload("res://art/Cinzel.woff2")
+const GRAND_WEIGHT := 900
 const HEADLINE_FONT := preload("res://art/SairaSemiCondensed-ExtraBold.woff2")
 ## How far the letters of headlines lean.
 const HEADLINE_LEAN := 0.16
@@ -175,6 +177,14 @@ func text_label(text: String, size: int, color := Color.WHITE) -> Label:
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
+
+
+## The capitals of the logo and of a boss's name.
+static func grand_font() -> FontVariation:
+	var letters := FontVariation.new()
+	letters.base_font = GRAND_FONT
+	letters.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): GRAND_WEIGHT}
+	return letters
 
 
 ## The same for CardArt.portrait().
