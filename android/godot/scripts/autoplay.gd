@@ -37,6 +37,10 @@ func _process(delta: float) -> void:
 
 
 func _choose(ask: Dictionary) -> Variant:
+	if ask.get("live"):
+		return null if ask.get("finish") else [_first_free(ask.options)]
+	if ask.has("sum"):
+		return _enough(ask)
 	if ask.kind != "command":
 		return null if ask.cancel and randf() < PASS_CHANCE else range(int(ask.min))
 	for action: String in ACTIONS:
@@ -44,6 +48,23 @@ func _choose(ask: Dictionary) -> Variant:
 			if ask.options[i].action == action:
 				return [i]
 	return [0]
+
+
+# Cards taken one at a time: the first that can still be chosen.
+func _first_free(options: Array) -> int:
+	for i in options.size():
+		if not options[i].get("on") and not options[i].get("off"):
+			return i
+	return 0
+
+
+# Materials from the first on until they are enough.
+func _enough(ask: Dictionary) -> Array:
+	var picks := []
+	for i in ask.options.size():
+		if not MaterialSum.fits(ask, picks):
+			picks.append(i)
+	return picks
 
 
 ## Says every few seconds how many frames were drawn, to tell a slow test computer from an app that hangs.

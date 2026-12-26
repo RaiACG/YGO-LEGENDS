@@ -65,7 +65,7 @@ func _init(hud: Hud, ask: Dictionary, area: Rect2) -> void:
 	_detail.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_detail)
 	top += PICTURE.y + GAP
-	_build_buttons(ask.cancel, "BACK" if ask.get("back") else "PASS", top)
+	_build_buttons(ask.cancel, "CANCEL" if ask.get("back") else "PASS", top)
 	size.y = top + BUTTON_HEIGHT + INSET
 	_choose(0)
 	# At the foot of the display: the far half of the field, with the card that is answered, stays in sight.

@@ -8,10 +8,14 @@
 //                                       relic (also on options): the player's relic behind it, if any
 //                                       whyCaption, why, whyFoe, whyCode: what a "chain" answers to, and its
 //                                       options' name, what and text: what each effect does (ask-context.js)
-import { ChainWindows } from "./chain-windows.js";
 //                                       pendulum: why a "command" offers no Pendulum Summon with both scales set
+//                                       card: what is chosen for ({code, name, text}); undo: the move can be taken
+//                                       back; sheet: all its cards on one sheet; live: every tap is an answer.
+//                                       Options are then on (number among the chosen) or off (not now)
 //           {t:"over", winner}          0 = player, 1 = CPU, else a draw
-// Received: {t:"answer", id, picks}     indices into options, or null to cancel or decline
+// Received: {t:"answer", id, picks}     indices into options, or null to cancel or decline; sure: the player has read
+//                                       what the effect does
+//           {t:"undo", id}              takes back the move the question belongs to (open-move.js)
 //           {t:"chains", mode}          "auto" (chain-windows.js), "on" or "off": when to offer cards that could be activated
 import { M, R, I, B, L } from "../engine/duel.js";
 import { shuffleCPUDeck } from "../ai/cpu-deck-model.js";
@@ -19,7 +23,10 @@ import { extraDeckPlay } from "../ai/pilots/extra-deck-play.js";
 import { Pilot } from "../ai/pilots/pilot.js";
 import { OcgAttribute, OcgRace } from "../../vendor/package/dist/index.js";
 import { AskContext } from "./ask-context.js";
+import { CardPicks } from "./card-picks.js";
+import { ChainWindows } from "./chain-windows.js";
 import { CPU_BEGINS, hiddenTurns } from "./coin-toss.js";
+import { OpenMove, needsMaterials, wantedCard } from "./open-move.js";
 import { pendulumAdvice } from "./pendulum-advice.js";
 import { actingRelic, optionRelic, relicByHand } from "./duel-relics.js";
 
@@ -111,6 +118,10 @@ export class DuelHost {
     this.askId = 0;
     this.chains = "auto";
     this.pilot = null;
+    this.move = null; // what the player is about to do (open-move.js)
+    this.picks = null; // cards chosen one at a time (card-picks.js)
+    this.given = []; // every answer of the duel
+    this.replaying = false;
     this.windows = new ChainWindows(engine);
     this.context = new AskContext(engine, (card) => {
       const code = this.seenCode({ position: 0, ...card });
@@ -118,25 +129,24 @@ export class DuelHost {
     });
     const read = engine.onMessage.bind(engine);
     engine.onMessage = (message) => {
+      if (this.replaying) return read(message);
       this.openPendulum(message);
       const event = this.event(message);
       if (event) this.events.push(event);
       const result = read(message);
       this.context.watch(message);
       this.windows.watch(message);
-      this.consult((pilot) => pilot.watch(message));
+      if (this.move) this.move.watch(message);
+      else this.consult((pilot) => pilot.watch(message));
       return result;
     };
   }
 
   // Plan: the CPU deck's own plan (ai/pilots/plans.js), or null to leave its duel to the general CPU. first: who begins.
   start(player, cpu, seed = Date.now() >>> 0, Plan = null, first = PLAYER) {
-    this.events = [];
-    this.turns = 0;
-    this.pendulumTurn = 0;
     this.pilot = Plan && new Pilot(Plan, this.engine, CPU, cpu);
     this.engine.humanSeats = [];
-    this.engine.start(
+    this.open(
       shuffleCPUDeck(player.main, seed, 0),
       shuffleCPUDeck(cpu.main, seed, 1),
       START_LP,
@@ -153,12 +163,9 @@ export class DuelHost {
   // A duel of the roguelike run (mobile_backend.py "begin"): its own decks, Life Points, relics and rules. answers: those
   // given before the app was closed. record(answer) is called with every new one, the CPU's too.
   startRun(duel, answers, record) {
-    this.events = [];
-    this.turns = 0;
-    this.pendulumTurn = 0;
     this.pilot = null;
     this.engine.humanSeats = [PLAYER];
-    this.engine.start(
+    this.open(
       duel.deck,
       duel.enemy,
       duel.lp,
@@ -173,8 +180,21 @@ export class DuelHost {
       duel.rules ?? null,
     );
     for (const answer of answers) this.engine.respond(answer);
+    this.given = [...answers];
     if (answers.length) this.events = [];
     this.begin(record);
+  }
+
+  // Starts the engine's duel; the same arguments and answers lead to the same duel again.
+  open(...duel) {
+    this.duel = duel;
+    this.given = [];
+    this.events = [];
+    this.turns = 0;
+    this.pendulumTurn = 0;
+    this.move = null;
+    this.picks = null;
+    this.engine.start(...duel);
   }
 
   begin(record = null) {
@@ -189,8 +209,124 @@ export class DuelHost {
       answer.type === R.SELECT_BATTLECMD && answer.action === B.SELECT_BATTLE;
     this.hint = attacking ? "Choose what to attack" : "";
     if (answer.type === R.SELECT_IDLECMD) this.scales = this.usedScales(answer);
+    const { player } = this.engine.pending;
     this.engine.respond(answer);
-    this.record?.(answer);
+    this.given.push(answer);
+    this.move?.answers(player, answer);
+    if (this.move) this.move.unsaved.push(answer);
+    else this.record?.(answer);
+  }
+
+  // --- taking a move back ---
+
+  // Where the duel stands, for restore().
+  mark() {
+    const { hint, scales, turns, pendulumTurn, picks } = this;
+    return {
+      answers: this.given.length,
+      events: this.events.length,
+      kept: { hint, scales, turns, pendulumTurn, picks },
+      cause: this.context.cause,
+      windows: { last: this.windows.last, offered: this.windows.offered },
+    };
+  }
+
+  // Brings the duel back to a mark: the engine cannot go back, so it plays the answers up to there once more.
+  restore(mark) {
+    this.given.length = mark.answers;
+    this.events.length = mark.events;
+    Object.assign(this, mark.kept);
+    this.context.cause = mark.cause;
+    Object.assign(this.windows, mark.windows);
+    this.replaying = true;
+    try {
+      this.engine.destroy();
+      this.engine.start(...this.duel);
+      this.engine.replayRecord = null;
+      for (const answer of this.given) this.engine.respond(answer);
+    } finally {
+      this.replaying = false;
+    }
+  }
+
+  takeBack() {
+    const { start } = this.move;
+    this.move = null;
+    this.restore(start);
+    this.advance();
+  }
+
+  // The move counts from now on: its answers are kept and the screen shows it.
+  cast() {
+    const { move } = this;
+    this.move = null;
+    for (const answer of move.unsaved) this.record?.(answer);
+    for (const message of move.unheard)
+      this.consult((pilot) => pilot.watch(message));
+  }
+
+  // Asks about the open move itself where the engine does not: whether the cards it was given are the right ones, and
+  // whether to use an effect that left nothing to choose. Returns whether it asked.
+  askAboutMove(prompt) {
+    const { move, picks } = this;
+    if (picks && !(prompt && this.goesOn(prompt))) {
+      this.sendOwnAsk(this.pickMessage(picks, true), (chosen) =>
+        chosen ? this.changePick(chosen[0]) : this.keepPicks(),
+      );
+      return true;
+    }
+    if (move.sure || !this.moveIsOver(prompt)) return false;
+    this.sendOwnAsk(
+      {
+        kind: "chain",
+        why: "",
+        whyFoe: false,
+        options: [move.option],
+        cancel: true,
+        back: true,
+      },
+      (chosen) => {
+        if (!chosen) return this.takeBack();
+        move.sure = true;
+        this.advance();
+      },
+    );
+    return true;
+  }
+
+  // prompt: what the engine asks now, or null when the duel is over.
+  moveIsOver(prompt) {
+    if (!prompt) return true;
+    const passed = prompt.player === PLAYER && this.declines(prompt);
+    return passed ? this.move.known : this.move.isOver(prompt);
+  }
+
+  goesOn(prompt) {
+    return (
+      prompt.type === M.SELECT_UNSELECT_CARD && !!this.picks?.goesOn(prompt)
+    );
+  }
+
+  keepPicks() {
+    this.picks = null;
+    this.advance();
+  }
+
+  // The last card completed the choice, and the player gives one of the cards back after all.
+  changePick(index) {
+    const { picks, move } = this;
+    if (!picks.chosen.includes(index)) return this.advance();
+    const last = picks.chosen.at(-1);
+    const { mark, move: before } = picks.before;
+    move.goBack(before);
+    this.restore(mark);
+    picks.toggle(last);
+    if (index !== last) {
+      picks.read(this.engine.pending);
+      const response = this.pickResponse(index);
+      if (response) this.respond(response);
+    }
+    this.advance();
   }
 
   // The two scales of the Pendulum Summon that an answer to an idle prompt begins, else null.
@@ -220,13 +356,25 @@ export class DuelHost {
 
   receive(message) {
     if (message.t === "chains") this.chains = message.mode;
-    if (message.t !== "answer" || message.id !== this.askId || !this.ask)
-      return;
+    if (message.id !== this.askId || !this.ask) return;
+    if (message.t === "undo" && this.move) {
+      this.ask = null;
+      return this.takeBack();
+    }
+    if (message.t !== "answer") return;
+    if (this.ask.act) {
+      const { act } = this.ask;
+      this.ask = null;
+      return act(message.picks);
+    }
     const response = this.response(message.picks);
     if (!response) return this.send(this.ask.message);
+    const { move } = this;
+    if (!move && OpenMove.begins(response)) this.move = this.openMove(message);
     try {
       this.respond(response);
     } catch {
+      this.move = move;
       // The engine refused it and still waits on the same prompt.
       return this.send(this.ask.message);
     }
@@ -261,8 +409,13 @@ export class DuelHost {
   // Lets the CPU play until the player has something to decide or the duel ends.
   advance() {
     for (;;) {
-      this.step();
       const { finished, pending } = this.engine;
+      if (this.move) {
+        const prompt = finished ? null : pending;
+        if (this.askAboutMove(prompt)) return;
+        if (this.moveIsOver(prompt)) this.cast();
+      }
+      if (!this.move) this.step();
       if (finished) return this.send({ t: "over", winner: finished.player });
       if (pending.player !== PLAYER) this.respondForCpu(pending);
       else if (this.declines(pending))
@@ -280,7 +433,11 @@ export class DuelHost {
   declines(prompt) {
     if (prompt.type !== M.SELECT_CHAIN || prompt.forced) return false;
     if (this.chains === "off") return true;
-    return this.chains === "auto" && !this.windows.asks(prompt);
+    if (this.chains !== "auto") return false;
+    // The windows offer a card once: they are asked only once about each prompt.
+    if (this.judged?.prompt !== prompt)
+      this.judged = { prompt, asks: this.windows.asks(prompt) };
+    return !this.judged.asks;
   }
 
   // --- what the player may see ---
@@ -488,8 +645,31 @@ export class DuelHost {
     };
   }
 
+  // What the player has just chosen to do.
+  openMove({ picks, sure }) {
+    const option = this.ask.message.options[picks[0]];
+    this.picks = null;
+    const move = new OpenMove(option, sure, this.mark());
+    const { code, text, at } = option;
+    move.card = wantedCard(this.engine, { code }, at.l === L.EXTRA ? "" : text);
+    return move;
+  }
+
   sendAsk(prompt) {
+    if (!this.goesOn(prompt)) this.picks = null;
     const built = this.build(prompt);
+    // Reading the choices is as good as reading the effect.
+    if (this.move && built.message.kind === "cards") this.move.sure = true;
+    this.deliver(built);
+  }
+
+  // A question of the host's own, whose answer the engine does not see.
+  sendOwnAsk(message, act) {
+    this.deliver({ message, act });
+  }
+
+  deliver(built) {
+    const { move } = this;
     this.ask = {
       ...built,
       message: {
@@ -501,6 +681,9 @@ export class DuelHost {
         max: 1,
         cancel: false,
         ...built.message,
+        ...(move && { undo: true, card: move.card }),
+        // The screen does not show yet what the move has changed.
+        ...(move?.moved && { sheet: true }),
       },
     };
     this.send(this.ask.message);
@@ -621,28 +804,8 @@ export class DuelHost {
       case M.SELECT_TRIBUTE:
       case M.SELECT_SUM:
         return this.buildCards(prompt);
-      case M.SELECT_UNSELECT_CARD: {
-        const cards = [...prompt.select_cards, ...prompt.unselect_cards],
-          done = { type: R.SELECT_UNSELECT_CARD, index: null };
-        return {
-          message: {
-            kind: "cards",
-            title: this.hint || "Choose a card",
-            options: cards.map((card, i) =>
-              this.cardOption(card, { on: i >= prompt.select_cards.length }),
-            ),
-            cancel: prompt.can_finish || prompt.can_cancel,
-            // Giving no card then means "these are all", not "never mind".
-            finish: prompt.can_finish,
-          },
-          answer: (picks) =>
-            picks?.length
-              ? { type: R.SELECT_UNSELECT_CARD, index: picks[0] }
-              : prompt.can_finish || prompt.can_cancel
-                ? done
-                : null,
-        };
-      }
+      case M.SELECT_UNSELECT_CARD:
+        return this.buildPicks(prompt);
       case M.SELECT_EFFECTYN:
         return {
           message: {
@@ -722,6 +885,55 @@ export class DuelHost {
     };
   }
 
+  // Cards the engine takes one at a time, on one sheet that stays the same until the choice is done.
+  buildPicks(prompt) {
+    this.picks ??= new CardPicks();
+    this.picks.read(prompt);
+    // A Synchro Summon first offers only the Tuners: the player sees all their monsters from the start.
+    if (this.move?.option.at.l === L.EXTRA)
+      this.picks.show(this.engine.query(PLAYER, L.MZONE).filter(Boolean));
+    this.picks.title = this.hint || this.picks.title || "Choose a card";
+    const { can_finish, can_cancel } = prompt;
+    return {
+      message: {
+        ...this.pickMessage(this.picks, false),
+        cancel: can_finish || can_cancel,
+        // Giving no card then means "these are all", not "never mind".
+        finish: can_finish,
+      },
+      answer: (picks) => {
+        if (picks?.length) return this.pickResponse(picks[0]);
+        if (!can_finish && !can_cancel) return null;
+        this.picks = null;
+        return { type: R.SELECT_UNSELECT_CARD, index: null };
+      },
+    };
+  }
+
+  // done: the choice is complete, and only the chosen cards can still be given back.
+  pickMessage(picks, done) {
+    return {
+      kind: "cards",
+      title: picks.title,
+      sheet: true,
+      live: true,
+      options: picks.cards.map((card, i) =>
+        this.cardOption(card, picks.marks(i, done)),
+      ),
+      cancel: done,
+      finish: done,
+    };
+  }
+
+  pickResponse(index) {
+    const { picks, move } = this;
+    const offer = picks.offer(index);
+    if (offer < 0) return null;
+    if (move) picks.before = { mark: this.mark(), move: move.mark() };
+    picks.toggle(index);
+    return { type: R.SELECT_UNSELECT_CARD, index: offer };
+  }
+
   buildCards(prompt) {
     const summing = prompt.type === M.SELECT_SUM,
       tribute = prompt.type === M.SELECT_TRIBUTE;
@@ -736,40 +948,56 @@ export class DuelHost {
           ? sum(picks.map((i) => prompt.selects[i].release_param || 1)) >=
             prompt.min
           : picks.length >= prompt.min;
+    const materials = summing || tribute;
+    const worthsOf = (card) =>
+      tribute ? [card.release_param || 1] : this.engine.sumWorths(card);
     return {
       message: {
         kind: "cards",
+        sheet: materials || prompt.max > 1,
         title: tribute
           ? `Choose Tributes (${prompt.min} needed)`
           : summing
             ? `Choose materials (total ${prompt.amount}${prompt.select_max ? " or more" : ""})`
             : this.hint || "Choose a card",
         options: prompt.selects.map((card) =>
-          this.cardOption(
-            card,
-            summing ? { worths: this.engine.sumWorths(card) } : {},
-          ),
+          this.cardOption(card, materials ? { worths: worthsOf(card) } : {}),
         ),
-        ...(summing && { sum: this.sumGoal(prompt) }),
-        // A Tribute can count as two and materials add up by Level: the answer is checked here, not by count.
-        min: summing || tribute ? 1 : prompt.min,
+        // A Tribute can count as two and materials add up by Level: the answer is checked by worth, not by count.
+        ...(materials && { sum: this.sumGoal(prompt, tribute) }),
+        min: materials ? 1 : prompt.min,
         max: summing ? prompt.selects.length : prompt.max,
         cancel: !!prompt.can_cancel,
       },
       answer: (picks) =>
         picks
-          ? enough(picks)
-            ? response(picks)
-            : null
+          ? this.choose(prompt, picks, enough) && response(picks)
           : prompt.can_cancel
             ? response(null)
             : null,
     };
   }
 
+  // Whether the picked cards are enough. One that needs materials itself is what the next choices are for.
+  choose(prompt, picks, enough) {
+    if (!enough(picks)) return false;
+    const card = prompt.selects[picks[0]];
+    if (this.move && picks.length === 1 && needsMaterials(this.engine, card))
+      this.move.card = wantedCard(this.engine, card);
+    return true;
+  }
+
   // What materials must add up to; android/godot/scripts/material_sum.gd counts along. `given`: the worths of the cards
   // that are among them in any case.
-  sumGoal(prompt) {
+  sumGoal(prompt, tribute) {
+    if (tribute)
+      return {
+        goal: prompt.min,
+        more: true,
+        least: 1,
+        most: prompt.max,
+        given: [],
+      };
     return {
       goal: prompt.amount,
       more: !!prompt.select_max,

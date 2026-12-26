@@ -4,7 +4,6 @@ extends Node3D
 
 const USABLE := Color(0.25, 0.75, 1.0, 1.0)
 const CHOOSABLE := Color(1.0, 0.78, 0.3, 1.0)
-const PICKED := Color(0.35, 1.0, 0.6, 1.0)
 const TAP_SLOP := 14.0
 const PILE_NAMES := {
 	Places.GRAVE: "Graveyard", Places.BANISHED: "Banished", Places.EXTRA: "Extra Deck", Places.DECK: "Deck",
@@ -53,7 +52,6 @@ var _playing := false
 var _ask := {}
 # Why the player's scales allow no Pendulum Summon now, or "".
 var _pendulum := ""
-var _picks: Array[int] = []
 var _in_duel := false
 var _loading := true
 var _last := ["", ""]
@@ -99,7 +97,8 @@ func _ready() -> void:
 	_camera.moved.connect(_place_stats)
 	_link.received.connect(_on_message)
 	_hud.answered.connect(answer)
-	_hud.command.connect(_command)
+	_hud.command.connect(func(option: int) -> void: answer([option]))
+	_hud.taken_back.connect(_take_back)
 	_hud.effects_tapped.connect(_choose_effect)
 	_hud.asking_tapped.connect(_change_asking)
 	_hud.wants_card.connect(func(code: int) -> void: _link.send({"t": "card", "code": code}))
@@ -373,6 +372,8 @@ func _play_queue() -> void:
 		var message: Dictionary = _queue.pop_front()
 		match message.t:
 			"step":
+				if message.events:
+					_hud.close_question()
 				await _board.play(message)
 				_hud.offer_extra(message.state.sides[0].get("extraCards", []))
 			"ask":
@@ -563,13 +564,13 @@ func _duel_facts(winner: int) -> String:
 func _show_ask(ask: Dictionary) -> void:
 	_drop_own_question()
 	_ask = ask
-	_picks.clear()
 	_board.clear_marks()
 	_hud.offer_phases([])
 	var options: Array = ask.options
 	_hud.offer_relics(_usable_relics(ask))
 	match ask.kind:
 		"command":
+			_hud.close_question()
 			var phases := []
 			for i in options.size():
 				if options[i].action in PHASE_ACTIONS:
@@ -582,23 +583,30 @@ func _show_ask(ask: Dictionary) -> void:
 		"zone":
 			for option: Dictionary in options:
 				_board.light_zone(option.at)
-			_hud.ask_on_table(ask.title, [], true)
+			_ask_on_table()
 		"position":
 			_hud.ask_position(ask)
+			_offer_undo()
 		"chain":
 			for option: Dictionary in options:
 				if _on_table(option.at):
 					_board.mark(option.at, CHOOSABLE)
 			_hud.ask_chain(ask)
 		"cards":
-			if options.all(func(option: Dictionary) -> bool: return _on_table(option.at)):
+			if not ask.get("sheet") and options.all(func(option: Dictionary) -> bool: return _on_table(option.at)):
 				for option: Dictionary in options:
-					_board.mark(option.at, PICKED if option.get("on") else CHOOSABLE)
+					_board.mark(option.at, CHOOSABLE)
 				_ask_on_table()
 			else:
 				_hud.ask_cards(ask)
 		_:
 			_hud.ask_buttons(ask)
+			_offer_undo()
+
+
+func _offer_undo() -> void:
+	if _ask.get("undo"):
+		_hud.offer_undo()
 
 
 # Says once why the two scales allow no Pendulum Summon; a tap on a scale says it again.
@@ -638,7 +646,7 @@ func _show_relic(player: int, item: Dictionary) -> void:
 # One of the options a relic gives: the player picks the card when there are several.
 func _use_relic(options: Array, title: String) -> void:
 	if options.size() == 1:
-		answer(options)
+		answer(options, true)
 	else:
 		_choose_option(options, title)
 
@@ -649,21 +657,22 @@ func _on_table(at: Dictionary) -> bool:
 
 func _ask_on_table() -> void:
 	var buttons := []
-	if _ask.max > 1:
-		var ready := Hud.complete(_ask, _picks)
-		var word := Hud.confirm_name(_ask, _picks)
-		if word == Hud.CONFIRM:
-			word += " %d" % _picks.size()
-		buttons.append([word, _confirm, Hud.GOLD if ready else Hud.BLUE])
-	if _ask.cancel:
-		buttons.append([Hud.cancel_name(_ask), answer.bind(null), Hud.GOLD if _ask.get("finish") else Hud.BLUE])
+	if _ask.get("undo"):
+		buttons.append(["CANCEL", _take_back, Hud.BLUE])
+	elif _ask.cancel:
+		buttons.append(["CANCEL", answer.bind(null), Hud.BLUE])
 	var in_hand := func(option: Dictionary) -> bool: return int(option.at.l) == Places.HAND
 	_hud.ask_on_table(_ask.title, buttons, not _ask.options.any(in_hand))
 
 
-func _confirm() -> void:
-	if Hud.complete(_ask, _picks):
-		answer(_picks.duplicate())
+# The move the question belongs to was not what the player hoped for: the duel goes back to before it.
+func _take_back() -> void:
+	if not _ask.get("undo"):
+		return
+	_sounds.play("tap")
+	var id: float = _ask.id
+	_clear_question()
+	_link.send({"t": "undo", "id": id})
 
 
 ## The question on screen, empty when there is none.
@@ -671,13 +680,18 @@ func question() -> Dictionary:
 	return _ask
 
 
-func answer(picks: Variant) -> void:
+## `sure`: the player has read what the effect they use does.
+func answer(picks: Variant, sure := false) -> void:
 	if _ask.is_empty():
 		return
 	_sounds.play("tap")
 	var id: float = _ask.id
-	_clear_question()
-	_link.send({"t": "answer", "id": id, "picks": picks})
+	if _ask.get("live") and picks != null:
+		# The next question goes on with the same sheet.
+		_ask = {}
+	else:
+		_clear_question()
+	_link.send({"t": "answer", "id": id, "picks": picks, "sure": sure})
 
 
 func _clear_question() -> void:
@@ -761,7 +775,7 @@ func _tap(point: Vector2) -> void:
 				return
 		"cards", "chain":
 			if options:
-				_pick(options, place)
+				_pick(options)
 		"command":
 			if options.size() > 1 and int(place.l) & Places.PILES:
 				_choose_option(options, PILE_NAMES[int(place.l)])
@@ -782,15 +796,6 @@ func _tap(point: Vector2) -> void:
 		_hud.show_extra()
 
 
-# One of the buttons over a card. An effect cannot be taken back, so a card that could do something else asks first.
-func _command(option: int) -> void:
-	var chosen: Dictionary = _ask.options[option]
-	if chosen.action != "effect" or _options_at(chosen.at).size() == 1:
-		answer([option])
-		return
-	_confirm_effect([option])
-
-
 # Everything the player can activate now. Copies of a card in the same place count once, and relics have a bar of their own.
 func _usable_effects() -> Array:
 	var found := []
@@ -809,39 +814,30 @@ func _usable_effects() -> Array:
 # Shows all effects to choose from.
 func _choose_effect() -> void:
 	if not _ask.is_empty() and not _choosing:
-		_confirm_effect(_usable_effects())
+		_read_effects(_usable_effects())
 
 
 # Shows what options do and uses the one the player settles on, if any.
-func _confirm_effect(options: Array) -> void:
+func _read_effects(options: Array) -> void:
 	_hud.clear_tools()
 	_hud.hide_card()
 	_lift(-1)
 	_hud.ask_effects(options.map(func(i: int) -> Dictionary: return _ask.options[i]))
 	var chosen: Variant = await _own_answer()
 	if chosen != null:
-		answer([options[chosen[0]]])
+		answer([options[chosen[0]]], true)
 
 
-func _pick(options: Array, place: Dictionary) -> void:
-	if _ask.max == 1:
-		# A card with several usable effects needs a second question.
-		if options.size() == 1:
-			answer([options[0]])
-		else:
-			var labels := options.map(func(i: int) -> Dictionary: return {"label": _ask.options[i].label})
-			_hud.ask_buttons({"title": "Which effect?", "options": labels})
-			var chosen: Variant = await _own_answer()
-			if chosen != null:
-				answer([options[chosen[0]]])
+func _pick(options: Array) -> void:
+	# A card with several usable effects needs a second question.
+	if options.size() == 1:
+		answer([options[0]])
 		return
-	var option: int = options[0]
-	if option in _picks:
-		_picks.erase(option)
-	elif _picks.size() < _ask.max:
-		_picks.append(option)
-	_board.mark(place, PICKED if option in _picks else CHOOSABLE)
-	_ask_on_table()
+	var labels := options.map(func(i: int) -> Dictionary: return {"label": _ask.options[i].label})
+	_hud.ask_buttons({"title": "Which effect?", "options": labels})
+	var chosen: Variant = await _own_answer()
+	if chosen != null:
+		answer([options[chosen[0]]])
 
 
 # Whoever waits for an answer to a question of the screen's own gets none: the duel goes on, and the next answer is for

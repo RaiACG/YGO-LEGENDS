@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { beforeAll, expect, test } from "vitest";
 import { DuelHost } from "../../android/web/src/duel-link/duel-host.js";
 import { MobileDuel } from "../../android/web/src/engine/duel.js";
+import { nextCard } from "./random-player.js";
 
 const STARGAZER = 94415058, // Scale 1, Level 5
   TIMEGAZER = 20409757, // Scale 8, Level 3
@@ -61,7 +62,9 @@ function pendulumDuel(link) {
   // The lower scale first, in the left zone: with the higher one there, a right scale read as 0 went unnoticed.
   const scales = [STARGAZER, TIMEGAZER];
   let summoned = false;
-  const answer = ({ kind, options, min }) => {
+  const answer = (ask) => {
+    const { kind, options, min } = ask;
+    if (ask.live) return nextCard(ask);
     if (kind !== "command")
       return options.length ? [...Array(Math.max(1, min)).keys()] : null;
     const find = (test) => options.findIndex(test);

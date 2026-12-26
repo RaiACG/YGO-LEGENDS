@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Everything drawn flat over the table: Life Points, phase button, card panel, questions, summon cut-ins and banners.
 
 signal answered(picks: Variant)
+## The player takes back the move they are being asked about.
+signal taken_back
 signal command(option: int)
 ## The player wants to see everything they can activate.
 signal effects_tapped
@@ -55,10 +57,9 @@ const ORIGINS := {
 const ORIGIN_COLORS := {
 	Places.DECK: GOLD, Places.HAND: GREEN, Places.GRAVE: Color(0.72, 0.55, 1.0), Places.BANISHED: Color(0.72, 0.76, 0.84),
 }
-const CONFIRM := "OK"
+const CONFIRM := "CONFIRM"
 const ORIGIN_HEIGHT := 22.0
-## The least cards side by side in a sheet to choose from.
-const PICKER_COLUMNS := 3
+const UNDO_BUTTON := Vector2(132, 44)
 const PHASE_BUTTON := Vector2(104, 46)
 const ACTION_WIDTH := 92.0
 const ACTION_HEIGHT := 40.0
@@ -857,11 +858,6 @@ func clear_tools() -> void:
 	_show_extra_button()
 
 
-## The button that answers without a card: cards chosen one at a time are done with it.
-static func cancel_name(ask: Dictionary) -> String:
-	return "Done" if ask.get("finish") else "Cancel"
-
-
 ## Buttons over a tapped card. `options` are [option index, action] pairs.
 func show_actions(options: Array, at: Vector2) -> void:
 	clear_tools()
@@ -1145,71 +1141,23 @@ func add_origin(picture: Control, at: Dictionary, room: Vector2) -> void:
 	picture.add_child(band)
 
 
-## Whether the chosen cards answer the question.
-static func complete(ask: Dictionary, picks: Array) -> bool:
-	return MaterialSum.fits(ask, picks) if ask.has("sum") else picks.size() >= ask.min
-
-
-static func confirm_name(ask: Dictionary, picks: Array) -> String:
-	return MaterialSum.progress(ask, picks) if ask.has("sum") and not complete(ask, picks) else CONFIRM
-
-
-## Cards that are not all on the table (Deck, Graveyard ...), in a grid.
+## All cards of a choice on one sheet, which stays when `ask` only goes on with the choice it shows.
 func ask_cards(ask: Dictionary) -> void:
-	var options: Array = ask.options
-	var cell := Vector2(96, 140)
-	var width := safe.size.x - 24
-	var columns := clampi(int((width - 36) / (cell.x + 8)), PICKER_COLUMNS, maxi(options.size(), 4))
-	# On a narrow display the cards are a little smaller.
-	cell *= minf(1.0, ((width - 36) / columns - 8) / cell.x)
-	var rows := ceili(options.size() / float(columns))
-	width = columns * (cell.x + 8) + 36
-	var height := minf(124 + rows * (cell.y + 8), safe.size.y - 20)
-	var sheet := _sheet(ask.title, Vector2(width, height))
-	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(18, 58)
-	scroll.size = Vector2(width - 28, height - 118)
-	var grid := GridContainer.new()
-	grid.columns = columns
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	scroll.add_child(grid)
-	sheet.add_child(scroll)
-	var picks: Array[int] = []
-	var confirm := CutButton.new(CONFIRM, GOLD)
-	var refresh := func() -> void:
-		confirm.modulate.a = 1.0 if complete(ask, picks) else 0.35
-		confirm.text = confirm_name(ask, picks)
-	for i in options.size():
-		var picture := card_picture(int(options[i].code))
-		picture.custom_minimum_size = cell
-		picture.mouse_filter = Control.MOUSE_FILTER_PASS
-		if options[i].has("at"):
-			add_origin(picture, options[i].at, cell)
-		if options[i].get("on", false):
-			picture.modulate = Color(1.0, 0.85, 0.5)
-		on_tap(picture, func() -> void:
-			show_card(int(options[i].code))
-			if i in picks:
-				picks.erase(i)
-			else:
-				if picks.size() >= ask.max:
-					var dropped: int = picks.pop_front()
-					grid.get_child(dropped).modulate = Color.WHITE
-				picks.append(i)
-			picture.modulate = Color(0.55, 0.9, 1.0) if i in picks else Color.WHITE
-			refresh.call())
-		grid.add_child(picture)
-	confirm.size = Vector2(120, 42)
-	confirm.position = Vector2(width / 2 - (126 if ask.cancel else 60), height - 52)
-	confirm.pressed.connect(func() -> void:
-		if complete(ask, picks):
-			answered.emit(picks))
-	sheet.add_child(confirm)
-	if ask.cancel:
-		var cancel := CutButton.new(cancel_name(ask), BLUE)
-		cancel.size = Vector2(120, 42)
-		cancel.position = Vector2(width / 2 + 6, height - 52)
-		cancel.pressed.connect(func() -> void: answered.emit(null))
-		sheet.add_child(cancel)
-	refresh.call()
+	if _question is CardChoice and _question.goes_on(ask):
+		_question.go_on(ask)
+	else:
+		close_question()
+		_question = CardChoice.new(self, ask, safe)
+		_question.chosen.connect(answered.emit)
+		_question.taken_back.connect(taken_back.emit)
+		_root.add_child(_question)
+	_place_extra()
+
+
+## Lets the player take their move back instead of answering the question on screen: a button right below it.
+func offer_undo() -> void:
+	var button := CutButton.new("CANCEL", BLUE)
+	button.size = UNDO_BUTTON
+	button.position = Vector2(_question.size.x / 2 - button.size.x / 2, _question.size.y + ACTION_GAP)
+	button.pressed.connect(taken_back.emit)
+	_question.add_child(button)

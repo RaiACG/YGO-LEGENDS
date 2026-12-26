@@ -8,6 +8,12 @@ export const random = (seed) => () => {
   return seed / 2 ** 32;
 };
 
+// The answer to a sheet that takes cards one at a time: the next card that can be chosen, or null once there is none.
+export function nextCard({ options }) {
+  const free = options.findIndex(({ on, off }) => !on && !off);
+  return free < 0 ? null : [free];
+}
+
 // Answers every question the host asks. sent: the messages the host has sent so far, which it keeps adding to.
 export function answerAll(host, sent, next) {
   let refused = 0;

@@ -63,7 +63,8 @@ test("a relic's effect on a Normal Monster is offered on the relic", () => {
   expect(effects[0]).toMatchObject({ relic: RELIC, at: { p: 0, l: 0, s: 0 } });
 
   const picks = [ask.options.indexOf(effects[0])];
-  host.receive({ t: "answer", id: ask.id, picks });
+  // The screen has shown what the relic does.
+  host.receive({ t: "answer", id: ask.id, picks, sure: true });
   const steps = sent.filter((message) => message.t === "step");
   const events = steps.flatMap((step) => step.events);
   expect(events.find(({ k }) => k === "chain")).toMatchObject({ relic: RELIC });
