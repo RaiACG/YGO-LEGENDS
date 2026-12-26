@@ -30,7 +30,7 @@ TEXTS = all_cards.ENGLISH
 # The iOS app shows these cards' own pictures instead of downloading the scan.
 KEPT_ON_IOS = ROOT / "tools/ios/keep-pictures.json"
 PICTURES = all_cards.ENGLISH_PICTURES
-CARD_LIST = "https://db.ygoprodeck.com/api/v7/cardinfo.php"
+CARD_LIST = "https://db.ygoprodeck.com/api/v7/cardinfo.php?misc=yes"
 PICTURE = "https://images.ygoprodeck.com/images/cards/%d.jpg"
 DOWNLOADS = 12
 
@@ -43,8 +43,16 @@ CARD_BACKS = (19438484,)
 REPLACED_SCANS = (95658967,)
 # Entries of the list that are wrong: two cards mixed up, and Greek letters spelled out.
 KEEP_NAMES = (48739627, 74733322, 86170989, 98535702)
+# Entries whose names have a Japanese dot that the game's fonts lack (Trap Reactor Y FI and the cards that name it).
+KEEP_NAMES += (15175429, 16898077, 41234315, 52286175, 89493368)
+# Announced cards the list has under their passcode only: {BabelCDB's number: passcode}.
+PASSCODES = {101403041: 94078362, 101403048: 59128241}
 # Archetype names the databases and the list spell differently.
-WORDS = {"Happiña": "Happy Pinya", "Piña": "Pinya"}
+WORDS = {
+    "Happiña": "Happy Pinya",
+    "Piña": "Pinya",
+    "LP减半": "Halve your opponent's LP",
+}
 
 OCG, TCG = 1, 2
 SPELL, TRAP, RITUAL = 0x2, 0x4, 0x80
@@ -381,10 +389,18 @@ def main():
     entries = json.loads(download(CARD_LIST, cache / "list.json").read_text("utf8"))
     listed = defaultdict(dict)
     for entry in entries["data"]:
-        for image in entry["card_images"]:
-            listed[image["id"]] = entry
+        # BabelCDB keeps a new set's cards under the numbers they had before the passcodes were known.
+        announced = [info.get("beta_id") for info in entry.get("misc_info", [])]
+        for code in (*announced, *(image["id"] for image in entry["card_images"])):
+            if code:
+                listed[code] = entry
     cards = json.loads(all_cards.TARGET.read_text("utf8"))["cards"]
-    texts = dict(cards=official_texts(cards, listed), words=WORDS)
+    listed |= {code: listed[passcode] for code, passcode in PASSCODES.items()}
+    # The cards read above already have the texts found earlier, so those stay unless the list has changed them.
+    known = json.loads(TEXTS.read_text("utf8"))["cards"]
+    for code, change in official_texts(cards, listed).items():
+        known[code] = known.get(code, {}) | change
+    texts = dict(cards=known, words=WORDS)
     TEXTS.write_text(
         json.dumps(texts, ensure_ascii=False, indent=1) + "\n", encoding="utf8"
     )

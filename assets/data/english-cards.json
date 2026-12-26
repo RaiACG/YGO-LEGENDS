@@ -578,7 +578,8 @@
    "name": "Synchronized Realm"
   },
   "101403041": {
-   "desc": "2 Level 10 Plant monsters\r\nYou can also Xyz Summon this card by using \"Teardrop the Rikka Queen\" you control (transfer its materials). (Quick Effect): You can detach up to 6 materials from this card; send that many Spells/Traps from the field to the GY, then you can Tribute 1 monster on either field. You can only use this effect of \"Teardrop the Rikka Sacred Queen\" once per turn. Each time a monster(s) is Tributed: Attach 1 card from your opponent's GY to 1 Plant Xyz Monster you control."
+   "desc": "2 Level 10 Plant monsters\r\nYou can also Xyz Summon this card by using \"Teardrop the Rikka Queen\" you control (transfer its materials). (Quick Effect): You can detach up to 6 materials from this card; send that many Spells/Traps from the field to the GY, then you can Tribute 1 monster on either field. You can only use this effect of \"Teardrop the Rikka Sacred Queen\" once per turn. Each time a monster(s) is Tributed: Attach 1 card from your opponent's GY to 1 Plant Xyz Monster you control.",
+   "name": "Teardrop the Rikka Sacred Queen"
   },
   "93871599": {
    "name": "The Guiding Flute of Summoning Dragons",
@@ -668,6 +669,149 @@
   "1710647": {
    "name": "Yoa the Plague Ashtra",
    "desc": "You can Special Summon this card (from your hand) by revealing 1 face-down card you control and returning it to the hand or Extra Deck. You can only Special Summon \"Yoa the Plague Ashtra\" once per turn this way. You can only use each of the following effects of \"Yoa the Plague Ashtra\" once per turn. During your Main Phase: You can Set 1 \"Ashtra\" Spell/Trap from your Deck. During your opponent's turn (Quick Effect): You can target 1 face-up monster on the field; increase or decrease its Level by 1."
+  },
+  "101403038": {
+   "name": "Aitvaras, Knight of the Winter Raven",
+   "desc": "1 Illusion Tuner + 1+ non-Tuners\r\nIf this card is Special Summoned: You can target 1 card you control and 1 card your opponent controls; return them to the hand. If this card is sent to the GY: You can activate this effect based on where it was sent from;\r\n● Field: Target 1 card on the field; shuffle it into the Deck.\r\n● Extra Deck: Special Summon 1 \"Winter Raven\" monster from your GY.\r\nYou can only use each effect of \"Aitvaras, Knight of the Winter Raven\" once per turn."
+  },
+  "101403011": {
+   "name": "Anu, Knight of the Winter Raven",
+   "desc": "You can reveal this card in your hand; Special Summon 1 \"Winter Raven\" monster from your hand, except \"Anu, Knight of the Winter Raven\". During the Main Phase (Quick Effect): You can target 1 \"Winter Raven\" monster you control; place it face-up in its owner's Spell & Trap Zone as a Continuous Spell, and if you do, Special Summon 1 \"Winter Raven\" monster from your hand or GY, except \"Anu, Knight of the Winter Raven\". You can only use each effect of \"Anu, Knight of the Winter Raven\" once per turn."
+  },
+  "100200293": {
+   "desc": "You can Tribute Summon this card face-up by Tributing 1 Beast-Warrior monster. If this card battles a monster, any battle damage it inflicts to your opponent is doubled. If a Beast-Warrior monster(s) is Normal or Special Summoned to your field while this card is in your GY (except during the Damage Step): You can add this card to your hand, then immediately after this effect resolves, you can Tribute Summon this card face-up, and if you do, it gains 500 ATK, also banish it when it leaves the field. You can only use this effect of \"Assault Lion\" once per turn."
+  },
+  "100200299": {
+   "desc": "During your Main Phase: You can add 1 \"Magician Girl\" monster from your Deck to your hand. You can only use this effect of \"B.L.A.C.K. Parfait\" once per turn. If your opponent Normal or Special Summons a monster(s) (except during the Damage Step): You can Special Summon 1 \"Magician Girl\" monster from your hand with a different Attribute from the monsters you control, then if you control \"Dark Magician Girl\", you can negate the effects of 1 other face-up card on the field until the end of this turn."
+  },
+  "101403066": {
+   "desc": "While you control 2 or more non-Token Normal Monsters, draw 2 cards instead of 1 for your normal draw during your Draw Phase. You can only use each of the following effects of \"Bunnillin Extract\" once per turn. If a card(s) is sent from your opponent's Deck to the GY (except during the Damage Step): You can Special Summon 1 Normal Monster from your hand or Deck. If a Level 5 or higher Normal Monster(s) with 2000 or less original ATK/DEF is Special Summoned (except during the Damage Step) or declares an attack: You can target 1 card your opponent controls; destroy it."
+  },
+  "101403080": {
+   "desc": "While you control 2 or more non-Token Normal Monsters, Normal Monsters you control gain 1000 ATK. You can only use each of the following effects of \"Bunnillin Soft\" once per turn. You can target 2 Normal Monsters in your GY with different Types, Attributes, and Levels; Special Summon them. If a Level 5 or higher Normal Monster(s) with 2000 or less original ATK/DEF is Special Summoned (except during the Damage Step) or declares an attack: You can add 1 card from your GY to your hand."
+  },
+  "101403020": {
+   "desc": "You can send 1 Normal Monster with 2000 or less ATK from your Deck to the GY; Special Summon this card from your hand. If this card is Normal or Special Summoned: You can place 1 \"Bunnillin\" Continuous Spell/Trap from your Deck or GY face-up on your field. If your opponent Special Summons an Effect Monster(s), while this card is in the Monster Zone (except during the Damage Step): You can Tribute this card; Special Summon 1 Normal Monster from your GY. You can only use each effect of \"Bunnillin: Mocha MOD\" once per turn."
+  },
+  "101403069": {
+   "desc": "You can choose either 5, 10, or 15 and banish (face-down) the same number of cards from the top your Deck, then target 1 face-up monster on the field; apply the appropriate effect to it.\r\n● 5: Its ATK/DEF become 0.\r\n● 10: Negate its effects.\r\n● 15: Banish it (face-down).\r\nYou can only use this effect of \"Card Crawl\" once per turn."
+  },
+  "100464003": {
+   "desc": "1 Tuner + 1+ non-Tuners\r\nWhen the fourth attack of each turn is declared: You can make this card's ATK become 4000. You can banish up to 4 cards from your hand, then activate this effect based on the number banished (but you can only use each of these effects of \"Craydeath the Four Dimensional Dragon\" once per turn);\r\n● 1: Special Summon 1 Level 4 or lower monster from your hand.\r\n● 2: Banish 1 Level 4 or lower monster on the field.\r\n● 3: Send 1 DARK monster from your Deck to the GY.\r\n● 4: Draw 5 cards instead of 1 for your normal draw during your next Draw Phase."
+  },
+  "100460006": {
+   "desc": "When this card is activated: You can send 1 \"Cubic\" card from your Deck to the GY. Once per turn: You can discard 1 card; place 1 Cubic Counter on 1 face-up monster your opponent controls (monsters with a Cubic Counter cannot attack, also negate their effects). If a \"Cubic\" monster(s) is Special Summoned to your field (except during the Damage Step): You can Fusion Summon 1 \"Cubic\" Fusion Monster from your Extra Deck, using monsters from your hand or field. You can only activate 1 \"Cubic Bodhi\" per turn."
+  },
+  "100465006": {
+   "desc": "Cannot be Normal Summoned/Set. Must first be Special Summoned (from your hand) while you control a Machine \"Cyber\" monster. If this card is Special Summoned: You can add 1 \"Cyber Emergency\" from your Deck to your hand. If this card is banished: You can activate this effect; during the End Phase of this turn, shuffle up to 7 of your banished Machine \"Cyber\" monsters into the Deck. You can only use each effect of \"Cyber Alnair\" once per turn."
+  },
+  "100465007": {
+   "desc": "Cannot be Normal Summoned/Set. Must first be Special Summoned (from your hand) while you control a Machine \"Cyber\" monster. If this card is Special Summoned: You can add 1 \"Born from Draconis\" from your Deck to your hand. If this card is banished: You can activate this effect; until the end of your turn, the next battle damage your Level 10 LIGHT Machine monster inflicts to your opponent is doubled. You can only use each effect of \"Cyber Alsafi\" once per turn."
+  },
+  "101403034": {
+   "name": "Diabellze, Heiress of the Winter Raven's Forest",
+   "desc": "1 Fusion or Synchro Monster + 1 Spellcaster or Illusion monster\r\nThis face-up Fusion Summoned card cannot be used as Fusion Material. Gains 700 ATK/DEF for each Spell/Trap on the field. If this card is Special Summoned: You can place any number of monsters you control face-up in their owners' Spell & Trap Zones as Continuous Spells, then you can return cards from the field to the hand, up to the number of Spells/Traps you control. You can only use this effect of \"Diabellze, Heiress of the Winter Raven's Forest\" once per turn."
+  },
+  "101403009": {
+   "name": "Purifire of the Winter Raven's Forest",
+   "desc": "If you control a \"Winter Raven\" card, you can Special Summon this card (from your hand). You can only Special Summon \"Purifire of the Winter Raven's Forest\" once per turn this way. You can only use each of the following effects of \"Purifire of the Winter Raven's Forest\" once per turn. If this card is Normal or Special Summoned: You can add 1 \"Winter Raven\" Spell/Trap or 1 \"Sinful Spoils\" card from your Deck to your hand. You can target 1 \"Winter Raven\" Monster Card or 1 Level 7 or 8 Monster Card in the Spell & Trap Zone; Special Summon it to your field."
+  },
+  "100460053": {
+   "desc": "Once while face-up on the field, during your Main Phase: You can add 1 \"Ghostrick\" monster from your Deck to your hand. If a monster(s) is sent to the GY by an opponent's card effect (except during the Damage Step): You can activate 1 of these effects;\r\n● Change 1 face-up or face-down \"Ghostrick\" monster you control to face-up or face-down Defense Position.\r\n● Attach the top card of your Deck to 1 \"Ghostrick\" Xyz Monster you control.\r\nYou can only activate 1 \"Ghostrick Garden\" per turn."
+  },
+  "100463009": {
+   "desc": "Activate 1 of these effects, then send 1 card from your hand to the GY;\r\n● Target 1 monster in either GY; Special Summon it to your field.\r\n● Fusion Summon 1 Fusion Monster from your Extra Deck, using monsters from your hand or field.\r\n● Ritual Summon 1 Ritual Monster from your hand, by Tributing monsters from your hand or field whose total Levels equal or exceed its Level."
+  },
+  "101403078": {
+   "name": "Illusion of the Winter Raven Witch",
+   "desc": "Fusion Summon 1 Illusion Fusion Monster from your Extra Deck, using monsters from your Extra Deck and/or field, also you cannot activate monster effects in the hand or GY for the rest of this turn after this card resolves, except Illusion monsters'. If the activation of this card in its owner's possession was negated by an opponent's card effect and sent to your GY: You can Set this card, and if you do, return all cards your opponent controls to the hand. You can only activate 1 \"llusion of the Winter Raven Witch\" per turn."
+  },
+  "101403010": {
+   "name": "Mart, Knight of the Winter Raven",
+   "desc": "You can send 1 other card from your hand or field to the GY; place this card face-up in its owner's Spell & Trap Zone as a Continuous Spell, and if you do, Special Summon up to 2 \"Winter Raven\" monsters with different names from each other from your Deck, except \"Mart, Knight of the Winter Raven\". When a monster declares an attack and this card is a Continuous Spell: You can target 1 \"Winter Raven\" Monster Card in your Spell & Trap Zone; Special Summon it. You can only use each effect of \"Mart, Knight of the Winter Raven\" once per turn."
+  },
+  "100464001": {
+   "desc": "''Records everything in this world and makes judgments on the souls that travel to the underworld. The voice that hands down the verdict has a \"Gwawwaa\" sound to it.''"
+  },
+  "101403067": {
+   "desc": "Declare 2, 3, or 4 Attributes; apply the appropriate effects.\r\n● 2: Target 1 monster on the field; banish it.\r\n● 3: Draw 2 cards, then discard 1 card.\r\n● 4: Negate the effects of 2 face-up cards on the field.\r\nYou can only activate 1 \"Power of the Duelist\" per turn. During the End Phase of this turn, check all monster effects you activated on the field or in the GY this turn. Unless they included monsters from every Attribute you declared when activating this card, you must send all cards you control to the GY."
+  },
+  "101403015": {
+   "name": "Primrose the Rikka Fairy Duo",
+   "desc": "If a monster(s) is Tributed (except during the Damage Step): You can Special Summon in Defense Position, both this card from your hand and 1 \"Rikka\" monster from your Deck, except \"Primrose the Rikka Fairy Duo\", also you cannot Special Summon for the rest of this turn, except Plant monsters. You can target 1 Plant monster you control; increase or decrease its Level by 2. During your opponent's Main Phase, you can (Quick Effect): Immediately after this effect resolves, Xyz Summon 1 Plant Xyz Monster. You can only use each effect of \"Primrose the Rikka Fairy Duo\" once per turn."
+  },
+  "101403024": {
+   "desc": "You can Ritual Summon this card with \"Reindsurm Conquest\". If this card is Ritual Summoned: You can add 2 non-WIND \"Reindsurm\" monsters from your Deck to your hand. If this card is sent to the GY, except by battle (except during the Damage Step): You can Ritual Summon 1 Insect Ritual Monster from your hand, by Tributing monsters from your hand or field, and/or shuffling Insect and/or Dragon monsters from your GY into the Deck, whose total Levels equal or exceed its Level. You can only use each effect of \"Reindsurm Amurusa\" once per turn."
+  },
+  "101403026": {
+   "desc": "You can Ritual Summon this card with \"Reindsurm Conquest\". If this card is Ritual Summoned: You can send 2 \"Reindsurm\" cards from your Deck to the GY. If this card is sent to the GY, except by battle (except during the Damage Step): You can Ritual Summon 1 Insect Ritual Monster from your hand, by Tributing monsters from your hand or field, and/or shuffling Insect and/or Dragon monsters from your GY into the Deck, whose total Levels equal or exceed its Level. You can only use each effect of \"Reindsurm Carcasas\" once per turn."
+  },
+  "101403025": {
+   "desc": "You can Ritual Summon this card with \"Reindsurm Conquest\". If this card is Ritual Summoned: You can add 2 \"Reindsurm\" Spells/Traps from your Deck to your hand. If this card is sent to the GY, except by battle (except during the Damage Step): You can Ritual Summon 1 Insect Ritual Monster from your hand, by Tributing monsters from your hand or field, and/or shuffling Insect and/or Dragon monsters from your GY into the Deck, whose total Levels equal or exceed its Level. You can only use each effect of \"Reindsurm Luvian\" once per turn."
+  },
+  "101403042": {
+   "name": "Rikka Sacred Queen Strenna",
+   "desc": "2 Level 6 Plant monsters\r\nYou can detach 2 materials from this card; Special Summon 1 Plant Xyz Monster from your Extra Deck in Defense Position, except \"Rikka Sacred Queen Strenna\", then if you Special Summoned a \"Rikka\" Xyz Monster, you can attach 1 \"Rikka\" monster from your Deck to it. If a monster(s) is Tributed (except during the Damage Step): You can Set 1 \"Rikka\" Trap from your Deck or GY. You can only use each effect of \"Rikka Sacred Queen Strenna\" once per turn."
+  },
+  "101403064": {
+   "name": "Rikka Moonlit Waters",
+   "desc": "When you activate this card, you can also Tribute 1 Plant monster; take 2 \"Rikka\" monsters with the same Level but different names from your Deck, add 1 of them to your hand, and send the other to the GY. If you Tributed a monster at activation, your opponent cannot target \"Rikka\" monsters you control with card effects this turn. For the rest of this turn after this card resolves, you cannot Special Summon from the Extra Deck, except Plant Xyz Monsters. You can only activate 1 \"Rikka Moonlit Waters\" per turn."
+  },
+  "100465019": {
+   "desc": "If this card is Normal or Special Summoned: You can add 1 card that mentions \"Spell Counter\" in its effect  or 1 \"Endymion\" card from your Deck to your hand, except \"Rogue, the Dagger of Endymion\". During the Main Phase, if you have \"Regulus, the Prince of Endymion\" in your field or GY (Quick Effect): You can target 1 card your opponent controls; give control of this card to your opponent, and if you do, destroy that card. You can only use 1 \"Rogue, the Dagger of Endymion\" effect per turn, and only once that turn."
+  },
+  "101403012": {
+   "name": "Sinful Spoils of the Winter Raven's Forest",
+   "desc": "You can Special Summon this card (from your hand) by placing 1 Level 1 FIRE Monster Card from your face-up field or GY on the bottom of the Deck. You can only Special Summon \"Sinful Spoils of the Winter Raven's Forest\" once per turn this way. When your opponent activates a card or effect (Quick Effect): You can return this card from the field to the hand, then target 1 face-up monster on the field or in either GY; place it face-up in its owner's Spell & Trap Zone as a Continuous Spell. You can only use this effect of \"Sinful Spoils of the Winter Raven's Forest\" once per turn."
+  },
+  "101403077": {
+   "name": "Splendor of the Winter Raven Witch",
+   "desc": "You can activate 1 of these effects;\r\n● Special Summon 1 \"Winter Raven\" monster from your hand or GY.\r\n● Fusion Summon 1 \"Diabell\" Fusion Monster from your Extra Deck, using up to 1 \"Winter Raven\" monster each from your hand, Extra Deck, and/or field.\r\n● If you control a \"Diabell\" monster: Target 1 face-up card on the field; negate its effects until the end of this turn.\r\nYou can only use this effect of \"Splendor of the Winter Raven Witch\" once per turn."
+  },
+  "100350263": {
+   "desc": "''A dragon from another star that awoke from within a sealed underground world. It's a well-known fact even in Dimension Zeta that when you first wake up, you can only exert one-thousandth of your true strength.''"
+  },
+  "101403059": {
+   "name": "Deep Forest of the Winter Raven",
+   "desc": "When this card is activated: You can add 1 \"Winter Raven\" monster from your Deck to your hand. \"Winter Raven\" Monster Cards you control cannot be destroyed by card effects. During your End Phase: You can Set 1 \"Winter Raven\" Trap from your Deck or GY. You can only use this effect of \"Deep Forest of the Winter Raven\" once per turn. You can only activate 1 \"Deep Forest of the Winter Raven\" per turn."
+  },
+  "101403048": {
+   "name": "King of Beasts, Risen from the Valley of Flames",
+   "desc": "3 FIRE Effect Monsters\r\n(This card is always treated as \"Salamangreat Heatleo\".)\r\nAll face-up monsters on the field become FIRE. During the Main Phase, if you control this card that was Link Summoned using \"Salamangreat Heatleo\" as material (Quick Effect): You can target 1 card your opponent controls; shuffle it into the Deck, then you can make the ATK of 1 FIRE monster your opponent controls become equal to 1 monster in your GY. You can only use this effect of \"King of Beasts, Risen from the Valley of Flames\" once per turn."
+  },
+  "101403002": {
+   "name": "Makyura, Destructor of the Sun God",
+   "desc": "If this card is Normal or Special Summoned, or sent from the hand or field to the GY: You can Set 1 \"Sun God\" Spell/Trap from your hand or Deck, and if you Set a Trap or Quick-Play Spell, it can be activated this turn. During the End Phase, if \"The Immortal Sun God\" was sent to your GY this turn: You can add this card from the GY to your hand. You can only use each effect of \"Makyura, Destructor of the Sun God\" once per turn."
+  },
+  "101403001": {
+   "name": "Helpoemer, Chanter of the Sun God",
+   "desc": "If this card is in your hand: You can discard 1 other card; Special Summon this card. If this card is Special Summoned: You can add 1 \"Sun God\" card from your Deck to your hand, except \"Helpoemer, Chanter of the Sun God\", then if your opponent's LP are at least 2000 higher than yours, you can discard 1 random card from their hand. During the End Phase, if \"The Immortal Sun God\" was sent to your GY this turn: You can add this card from the GY to your hand. You can only use each effect of \"Helpoemer, Chanter of the Sun God\" once per turn."
+  },
+  "101403073": {
+   "name": "Egyptian God Slime, Protector of the Sun God",
+   "desc": "Special Summon this card in Defense Position as an Effect Monster (Aqua/WATER/Level 10/ATK 3000/DEF 3000) with the following effects (this card is also still a Trap).\r\n● If this card is Special Summoned: You can add 1 \"Sun God\" card from your Deck to your hand, then if you added a monster by this effect during your opponent's turn, you can Special Summon it.\r\n● Cannot be destroyed by card effects.\r\nYou can only activate 1 \"Egyptian God Slime, Protector of the Sun God\" per turn."
+  },
+  "101403031": {
+   "name": "Lava Golem, Steelcage of the Sun God",
+   "desc": "1 \"Sun God\" monster you control + 2 face-up monsters on the field\r\nCannot be used as Fusion Material. Must be either Special Summoned (from your Extra Deck, to your opponent's Main Monster Zone, by sending the above cards from either field to the GY, after which you can only Special Summon once more the rest of this turn), or Fusion Summoned. You can only Special Summon \"Lava Golem, Steelcage of the Sun God\" once per turn this way, no matter which method you use. Once per turn, during your Standby Phase: Take 1000 damage."
+  },
+  "101403003": {
+   "name": "Gil Garth, Exterminator of the Sun God",
+   "desc": "If this card is in your hand and you control a \"Sun God\" card: You can Special Summon this card. You can Tribute this card, then target 1 other card in either GY; send 1 \"Sun God\" card from your Deck to the GY, and if you do, place the targeted card on the bottom of the Deck. During the End Phase, if \"The Immortal Sun God\" was sent to your GY this turn: You can add this card from your GY to your hand. You can only use each effect of \"Gil Garth, Exterminator of the Sun God\" once per turn."
+  },
+  "101403004": {
+   "name": "Viser Des Shock, Tormentor of the Sun God",
+   "desc": "Cannot be destroyed by battle. You can only use each of the following effects of \"Viser Des Shock, Tormentor of the Sun God\" once per turn. If a monster(s) is sent to your opponent's GY and you control a \"Sun God\" card, even during the Damage Step: You can Special Summon this card from your hand, and if you do, return 1 other card on the field to the hand/Extra Deck, and if you do that, inflict 800 damage to your opponent. During the End Phase, if \"The Immortal Sun God\" was sent to your GY this turn: You can add this card from your GY to your hand."
+  },
+  "100464004": {
+   "desc": "2 Effect Monsters\r\nIf this card is Special Summoned: You can discard 1 card; this card gains this effect based on the discarded card's type (Monster, Spell, Trap).\r\n● Monster: Gains 800 ATK.\r\n● Spell: If a monster(s) you control would be destroyed by card effect, you can destroy this card instead.\r\n● Trap: Once per turn, if a monster(s) is Special Summoned to a zone(s) this card points to (except during the Damage Step): You can destroy all monsters this card points to.\r\nYou can only use this effect of \"Triad Proteus\" once per turn."
+  },
+  "100465015": {
+   "desc": "Special Summon up to 2 Level 4 or lower WATER monsters from your hand, then if you control 2 or more monsters with the same name, you can treat 1 of them as a Tuner. If a WATER monster(s) is Special Summoned from your GY while this card is in your GY, and you have another monster in your field or GY with the same name as 1 of them (except during the Damage Step): You can banish this card from your GY; draw 2 cards. You can only use each effect of \"White Prosperity\" once per turn."
+  },
+  "101403037": {
+   "name": "Zaltys, Knight of the Winter Raven",
+   "desc": "1 Illusion Tuner + 1+ non-Tuners\r\nIf this card is Special Summoned: You can target up to 2 Spells/Traps on the field; return them to the hand. If this card is sent to the GY: You can activate this effect based on where it was sent from;\r\n● Field: Set 1 \"Winter Raven\" Trap from your Deck.\r\n● Extra Deck: Add 1 \"Winter Raven\" card from your GY to your hand.\r\nYou can only use each effect of \"Zaltys, Knight of the Winter Raven\" once per turn."
   }
  },
  "words": {

@@ -22,6 +22,8 @@ ENGLISH = ROOT / "assets/data/english-cards.json"
 ENGLISH_PICTURES = ROOT / "assets/img/cards-english"
 OCG_AND_TCG = 3
 TOKEN = 0x4000
+# Where a row of _rows has the name, after its first four columns.
+NAME_IN_REST = 5
 PENDULUM = 0x1000000
 LINK = 0x4000000
 ATTRIBUTES = {
@@ -151,18 +153,31 @@ def _card(row):
     )
 
 
-def _rows(database):
-    """The OCG and TCG cards of one database, by name."""
+def _names():
+    """{code: name} of every card. A new set's card can be treated as one of cards.cdb, so no single database will do."""
+    names = {}
+    for name in (*card_databases.new_sets(), "cards.cdb"):
+        with sqlite3.connect(card_databases.TARGET / name) as db:
+            names.update(db.execute("SELECT id,name FROM texts"))
+    return names
+
+
+def _rows(database, names):
+    """The OCG and TCG cards of one database, by name. `names`: _names()."""
     strings = ",".join(f"t.str{i}" for i in range(1, 17))
     with sqlite3.connect(database) as db:
-        return db.execute(
+        rows = db.execute(
             "SELECT d.id,d.alias,setcode,type,atk,def,level,race,attribute,t.name,t.desc,"
-            f"{strings} FROM datas d JOIN texts t USING(id) LEFT JOIN texts base ON base.id = d.alias "
-            # An alias with the same name is an alternate artwork; another name is a card of its own (Magellanica
-            # is treated as Umi). Scripts summon each Token by its own number, so all of them are needed.
-            "WHERE ot & ? AND (d.alias = 0 OR t.name <> base.name OR type & ?) ORDER BY t.name",
-            (OCG_AND_TCG, TOKEN),
+            f"{strings} FROM datas d JOIN texts t USING(id) WHERE ot & ? ORDER BY t.name",
+            (OCG_AND_TCG,),
         ).fetchall()
+    # An alias with the same name is an alternate artwork; another name is a card of its own (Magellanica is treated as
+    # Umi). Scripts summon each Token by its own number, so all of them are needed.
+    return [
+        (code, alias, setcode, card_type, *rest)
+        for code, alias, setcode, card_type, *rest in rows
+        if not alias or card_type & TOKEN or rest[NAME_IN_REST] != names.get(alias)
+    ]
 
 
 def translate(cards, texts):
@@ -197,7 +212,7 @@ def _artworks(cards):
                 (OCG_AND_TCG,),
             )
             for code, alias, card_name in rows:
-                card = alias if alias in ids else by_name.get(card_name)
+                card = by_name.get(card_name) or (alias if alias in ids else None)
                 if card and code not in ids:
                     codes[code] = card
     return codes
@@ -208,9 +223,10 @@ def write(pool, known_tokens):
     ids = {c["id"] for c in pool} | {c["id"] for c in known_tokens}
     names = {c["name"] for c in pool}
     cards, tokens = [], []
+    all_names = _names()
     # cards.cdb first: a new set can repeat a card that has its final passcode there.
     for name in ("cards.cdb", *card_databases.new_sets()):
-        for row in _rows(card_databases.TARGET / name):
+        for row in _rows(card_databases.TARGET / name, all_names):
             card = _card(row)
             if card["id"] in ids:
                 continue
