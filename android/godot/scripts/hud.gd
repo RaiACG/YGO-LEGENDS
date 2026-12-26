@@ -98,6 +98,7 @@ const RELIC_ROW := RelicBar.TILE + 17.0
 ## How much taller a question is that names the relic it comes from.
 const RELIC_LINE := 26.0
 const MENU_BUTTON := Vector2(46, 42)
+const NOWHERE := Vector2.INF
 const ASKING_BUTTON := Vector2(46, 30)
 ## When to ask whether to activate a card (Settings "chains"): the button's name, its colour and what it means.
 const ASKING := {
@@ -488,15 +489,20 @@ func life_lost(player: int, more := 0.0) -> float:
 	return _plates[player].lost(more)
 
 
-func life_change(player: int, amount: int) -> void:
+## `at`: where on the display the blow landed that did it, or NOWHERE for the middle of the player's side.
+func life_change(player: int, amount: int, at := NOWHERE) -> void:
 	var field := field_area()
 	var letters := int(minf(field.size.x, field.size.y) * FlyingNumber.LETTERS)
 	var number := FlyingNumber.new(amount, letters, GREEN if amount > 0 else LifePlate.HURT)
 	_root.add_child(number)
 	var plate := _plates[player]
 	# The plate counts to a fixed number, so that it does no harm if the engine's own count is there first.
+	var from := field.position + field.size * Vector2(0.5, 0.72 if player == 0 else 0.28)
+	if at != NOWHERE:
+		var room := Vector2(letters * FlyingNumber.HALF_WIDTH, letters)
+		from = at.clamp(safe.position + room, safe.end - room)
 	number.play(
-			field.position + field.size * Vector2(0.5, 0.72 if player == 0 else 0.28), plate_centre(player),
+			from, plate_centre(player),
 			plate.set_life.bind(plate.after(amount)))
 
 

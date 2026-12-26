@@ -3,6 +3,7 @@ extends Label
 ## Life Points that change: the number slams onto the loser's side of the table, then flies into their plate.
 
 const LETTERS := 0.15 # of the field's shorter side
+const HALF_WIDTH := 1.5 # of a letter, for five characters
 const OUTLINE := 0.2 # of a letter
 const LEAN := -0.07
 const SLAM_SCALE := 2.6

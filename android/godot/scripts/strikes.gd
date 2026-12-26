@@ -1,7 +1,7 @@
 class_name Strikes
 extends Node3D
-## How a monster of each attribute attacks: its power gathers (`charge`), crosses the table (`launch`) and lands
-## (`land`). impacts.gd gives it a body. Earth has no current to send: such a monster strikes its target itself.
+## How a monster of each attribute attacks: its power gathers (`charge`), it flies at its target (`launch`) and
+## the blow lands (`land`). impacts.gd gives it a body.
 
 const EARTH := 1
 const WATER := 2
@@ -31,14 +31,11 @@ const HEARTS := {
 ## What an explosion cools down to; that of light burns out in gold and leaves no smoke.
 const GOLDEN: Array[int] = [LIGHT, DIVINE]
 const EMBER := Color(1.0, 0.48, 0.1)
-## The attributes whose current has a solid ray in its middle: its share of the current's width and how torn it is.
-const RAY_FORMS := {WATER: [0.3, 0.5], FIRE: [0.34, 0.9], LIGHT: [0.4, 0.1], DARK: [0.34, 0.8], DIVINE: [0.4, 0.35]}
-const RAY_LENGTH := 0.55
 ## Walls that stand up where a blow lands (Impacts.funnel).
 const SPLASH_WALL := {"foot": 0.9, "mouth": 2.1, "height": 2.6, "spin": 0.15, "slant": 0.6, "torn": 0.9, "falls": 1.0}
 const TORNADO := {"foot": 0.45, "mouth": 1.7, "height": 4.4, "spin": 2.2, "slant": 7.0, "torn": 0.25}
 const FIRE_WALL := {"foot": 1.1, "mouth": 1.5, "height": 2.3, "spin": 0.4, "slant": 1.5, "torn": 1.0}
-const LIGHT_WALL := {"foot": 1.0, "mouth": 1.15, "height": 5.5, "spin": 0.5, "slant": 0.0, "torn": 0.7}
+const LIGHT_WALL := {"foot": 0.8, "mouth": 0.95, "height": 4.2, "spin": 0.5, "slant": 0.0, "torn": 0.7}
 const DARK_WALL := {"foot": 1.7, "mouth": 0.7, "height": 3.2, "spin": -1.4, "slant": 5.0, "torn": 0.9}
 const ROCK_WALL := {"foot": 1.2, "mouth": 2.3, "height": 1.9, "spin": 0.2, "slant": 0.5, "torn": 1.0, "falls": 1.0}
 const WALLS := {
@@ -59,9 +56,16 @@ const NAMES := {
 	EARTH: "earth", WATER: "water", FIRE: "fire", WIND: "wind", LIGHT: "light", DARK: "dark", DIVINE: "divine",
 }
 const STRONG_PITCH := 0.88
-const STREAM_TIME := 0.62
-## When the current's head reaches its target.
+const STREAM_TIME := 0.5
+## How long the monster flies at its target.
 const FLIGHT := 0.2
+## The current follows in its wake: its share of its own width, and of the flight that is over as it starts.
+const WAKE := 0.4
+const WAKE_DELAY := 0.45
+const LAUNCH_SIZE := 2.6
+const BLOW_SIZE := 6.0
+## The attribute's power breaks out this long after the blow.
+const ANSWER_DELAY := 0.16
 const STRONG_SCALE := 1.45
 const CRACKS := 9
 const RAYS := 12
@@ -99,10 +103,6 @@ static func smoke_of(attribute: int) -> Color:
 	return EMBER if attribute in GOLDEN else Impacts.SMOKE
 
 
-static func is_ranged(attribute: int) -> bool:
-	return STREAMS.has(attribute)
-
-
 func charge(at: Vector3, attribute: int, strong: bool, time: float) -> void:
 	var color: Color = COLORS[attribute]
 	sounds.play("charge", 0.8 if strong else 1.1, -6)
@@ -112,25 +112,34 @@ func charge(at: Vector3, attribute: int, strong: bool, time: float) -> void:
 		effects.element(at, attribute, color, 30)
 
 
-func launch(from: Vector3, to: Vector3, attribute: int, strong: bool) -> void:
+## The monster itself flies at its target, wrapped in the current of its attribute; Earth leaves a trail of dust.
+func launch(card: Card3D, from: Vector3, to: Vector3, attribute: int, strong: bool) -> void:
 	var color: Color = COLORS[attribute]
-	var look: Array = STREAMS[attribute]
-	var width: float = look[0] * (STRONG_SCALE if strong else 1.0)
-	effects.flash(from, "star_09", width * 1.3, color, 0.3)
-	effects.stream(from, to, width, color, STREAM_TIME, look[1])
+	var size := STRONG_SCALE if strong else 1.0
+	effects.flash(from, "star_09", LAUNCH_SIZE * size, color, 0.25)
+	effects.trail(card, color, FLIGHT)
 	impacts.lamp(from, color, LAUNCH_LAMP, STREAM_TIME)
-	impacts.shock(from, width * 1.6, color, 0.35)
-	if RAY_FORMS.has(attribute):
-		var form: Array = RAY_FORMS[attribute]
-		impacts.ray(from, to, width * form[0], color, HEARTS[attribute], RAY_LENGTH, form[1])
+	if STREAMS.has(attribute):
+		var look: Array = STREAMS[attribute]
+		effects.after(
+				FLIGHT * WAKE_DELAY,
+				func() -> void: effects.stream(from, to, look[0] * WAKE * size, color, STREAM_TIME, look[1]))
 
 
+## First the blow alone, clear to see, then what its attribute does to the place.
 func land(at: Vector3, attribute: int, strong: bool) -> void:
 	var color: Color = COLORS[attribute]
 	var size := STRONG_SCALE if strong else 1.0
+	effects.hit(at + HIT_HEIGHT, BLOW_SIZE * size, color, HEARTS[attribute])
+	effects.ring(at, BLOW_SIZE * size, color, 0.45)
 	impacts.lamp(at, color, HIT_LAMP * size, HIT_LAMP_TIME)
-	impacts.shock(at, HIT_SIZE * 2.2 * size, color)
 	impacts.scorch(at, SCORCH_SIZE * size, color)
+	effects.after(ANSWER_DELAY, _answer.bind(at, attribute, size))
+
+
+func _answer(at: Vector3, attribute: int, size: float) -> void:
+	var color: Color = COLORS[attribute]
+	impacts.shock(at, HIT_SIZE * 2.2 * size, color)
 	impacts.debris(at, color, int(DEBRIS * size), DEBRIS_SPEED * size)
 	match attribute:
 		EARTH:
@@ -212,8 +221,8 @@ func _gale(at: Vector3, color: Color, size: float) -> void:
 # A column of light with rays to all sides.
 func _dawn(at: Vector3, color: Color, size: float) -> void:
 	impacts.funnel(at, color, HEARTS[LIGHT], _sized(LIGHT_WALL, size), 0.7)
-	impacts.explode(at, HIT_SIZE * 0.8 * size, color, HEARTS[LIGHT], smoke_of(LIGHT), 0.65)
-	effects.beam(at, 2.0 * size, 7.0, color, 0.7)
+	impacts.explode(at, HIT_SIZE * 0.55 * size, color, HEARTS[LIGHT], smoke_of(LIGHT), 0.6)
+	effects.beam(at, 1.1 * size, 5.0, color, 0.6)
 	effects.flash(at + HIT_HEIGHT, "star_09", 5.0 * size, color, 0.4)
 	for i in RAYS:
 		effects.streak(at, TAU * i / RAYS, (3.6 if i % 2 else 2.4) * size, 0.7, color, 0.55)

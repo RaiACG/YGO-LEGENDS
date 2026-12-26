@@ -34,6 +34,10 @@ const AIM_PAUSE := 0.36
 const SWEEP_PAUSE := 0.3
 const CHARGE := 0.24
 const STRONG_CHARGE := 0.45
+## How far the attacker leans back before it flies, how long its blow stands alone, and its way home.
+const DRAW_TILT := 0.6
+const BLOW_REST := 0.1
+const HOME_TIME := 0.5
 ## Life Points lost at once that crack the display.
 const HEAVY_DAMAGE := 2000
 const BATTLE_PHASE := 8
@@ -129,6 +133,9 @@ var _turn_of := NOBODY
 # The numbers over the cards of the chain (ChainMark), and whether it has begun to resolve.
 var _chain_marks: Array[ChainMark] = []
 var _resolving := false
+# Where the last blow landed, and the monster that will burst from it.
+var _struck_at := Vector3.INF
+var _beaten: Card3D
 # Points from the attacker to its target while an attack is under way, and the attacker's place (Places.key).
 var _aim: AimLine
 var _attacker := ""
@@ -297,6 +304,7 @@ func play(step: Dictionary) -> void:
 		for player in 2:
 			_sync_pile(player, Places.DECK, 0)
 			_sync_pile(player, Places.EXTRA, 0)
+	_struck_at = Vector3.INF
 	for i: int in step.events.size():
 		var event: Dictionary = step.events[i]
 		var method := "_on_" + (event.k as String).replace("-", "_")
@@ -379,8 +387,8 @@ func _on_move(event: Dictionary) -> void:
 	if goal == 0:
 		await _absorb(card)
 		return
-	# A monster beaten in battle has burst already.
-	if destroyed and card.visible:
+	if destroyed or card == _beaten:
+		_beaten = null
 		_shatter(card)
 	var key := Places.key_of(to)
 	var place := place_of(player, goal, int(to.s), int(to.pos))
@@ -673,6 +681,7 @@ func _on_turn(event: Dictionary) -> void:
 
 
 func _on_phase(event: Dictionary) -> void:
+	_beaten = null
 	_end_aim()
 	hud.show_phase(int(event.phase))
 	if not Hud.PHASE_NAMES.has(int(event.phase)):
@@ -687,7 +696,7 @@ func _on_phase(event: Dictionary) -> void:
 
 
 func _on_damage(event: Dictionary) -> void:
-	hud.life_change(int(event.p), -int(event.amount))
+	hud.life_change(int(event.p), -int(event.amount), _struck_on_display())
 	if arena.wound(int(event.p), hud.life_lost(int(event.p), event.amount)):
 		sounds.play("crack")
 	sounds.play("life")
@@ -726,6 +735,13 @@ static func _duelist_place(player: int) -> Vector3:
 	return Vector3(0, 0.6, 6.2 if player == 0 else -6.2)
 
 
+# Where on the display the last blow landed, once; NOWHERE when the damage comes from no blow.
+func _struck_on_display() -> Vector2:
+	var at := _struck_at
+	_struck_at = Vector3.INF
+	return camera.unproject_position(at) if at.is_finite() else Hud.NOWHERE
+
+
 func _on_pay(event: Dictionary) -> void:
 	hud.life_change(int(event.p), -int(event.amount))
 	sounds.play("life", 1.2, -6)
@@ -749,6 +765,7 @@ func _on_dice(event: Dictionary) -> void:
 
 
 func _on_attack(event: Dictionary) -> void:
+	_beaten = null
 	var card := _card_from(event.from)
 	if not card:
 		return
@@ -798,48 +815,60 @@ func _end_aim() -> void:
 	_aim = null
 
 
-# The attacker rises, its attribute's power gathers and strikes the target (or the duelist), and it returns.
+# The attacker draws back, flies at its target (or the duelist) and glides home while the damage shows; only then does a
+# beaten monster burst (_on_move).
 func _on_battle(event: Dictionary) -> void:
 	var card := _card_from(event.from)
 	if not card:
 		return
-	var player := int(event.from.p)
 	var attribute := _attribute_at(event.from)
 	var home := card.transform
-	var goal := _duelist_place(1 - player)
-	var target: Card3D = null
+	var target: Card3D = _card_from(event.to) if event.to else null
+	var goal := _duelist_place(1 - int(event.from.p))
 	if event.to:
-		target = _card_from(event.to)
 		goal = Places.spot(int(event.to.p), int(event.to.l), int(event.to.s)) + Vector3.UP * 0.35
-	var color: Color = Strikes.COLORS[attribute]
 	var weight := Director.weigh(_attack_of(event.from))
-	var strong := weight == Director.Weight.GRAND
 	var away := (goal - home.origin).normalized()
-	var windup := Transform3D(home.basis, home.origin - away * 0.7 + Vector3.UP * 0.9)
-	var charge := STRONG_CHARGE if strong else CHARGE
 	var turn := ATTACK_TURN * signf(goal.x - home.origin.x)
-	director.frame(home.origin.lerp(goal, 0.3) + STAGE_HEIGHT, weight, charge, turn)
-	card.travel(windup, 0.2)
-	strikes.charge(windup.origin, attribute, strong, charge)
-	if strong:
-		effects.circle(home.origin, 3.4, color, PLAIN_SEAL, 0.9)
-		effects.spirit(home.origin, card, SPIRIT_HEIGHT * 0.8, color, charge + ATTACK_SPIRIT)
-		if Director.shows_cut_ins():
-			fx.rush(camera.unproject_position(windup.origin), charge + RUSH_TIME)
-	await _pause(charge)
+	var windup := Transform3D(home.basis * Basis(Vector3.RIGHT, DRAW_TILT), home.origin - away * 0.9 + Vector3.UP * 1.1)
+	await _draw_back(card, attribute, windup, goal, weight, turn)
 	_end_aim()
+	var strong := weight == Director.Weight.GRAND
 	strikes.sound(attribute, "launch", strong)
 	# The camera follows the blow to its target.
 	director.frame(goal, weight, Strikes.FLIGHT, -turn * 0.5)
-	if Strikes.is_ranged(attribute):
-		strikes.launch(windup.origin + away * 0.6, goal, attribute, strong)
-		# The shot throws the attacker back a little.
-		card.travel(windup.translated(-away * 0.35), 0.08)
-		await _pause(Strikes.FLIGHT)
-	else:
-		effects.trail(card, color, 0.2, 0.24)
-		card.travel(Transform3D(home.basis, goal - away * 0.5), 0.13)
-		await _pause(0.12)
+	strikes.launch(card, windup.origin, goal, attribute, strong)
+	card.travel(Transform3D(home.basis, goal - away * 0.6 + Vector3.UP * 0.3), Strikes.FLIGHT, 0.0, Tween.EASE_IN, 1)
+	await _pause(Strikes.FLIGHT)
+	await _land_blow(goal, attribute, weight, target)
+	if target and event.to.get("lost", false):
+		_beaten = target
+	card.travel(home, HOME_TIME, 0.7)
+
+
+# A great monster's phantom rises behind it as it gathers its power.
+func _draw_back(
+		card: Card3D, attribute: int, windup: Transform3D, goal: Vector3, weight: Director.Weight, turn: float) -> void:
+	var strong := weight == Director.Weight.GRAND
+	var charge := STRONG_CHARGE if strong else CHARGE
+	var from := card.position
+	director.frame(from.lerp(goal, 0.3) + STAGE_HEIGHT, weight, charge, turn)
+	card.travel(windup, charge * 0.8, 0.0, Tween.EASE_OUT)
+	strikes.charge(windup.origin, attribute, strong, charge)
+	if strong:
+		var color: Color = Strikes.COLORS[attribute]
+		effects.circle(from, 3.4, color, PLAIN_SEAL, 0.9)
+		effects.spirit(from, card, SPIRIT_HEIGHT * 0.8, color, charge + ATTACK_SPIRIT)
+		if Director.shows_cut_ins():
+			fx.rush(camera.unproject_position(windup.origin), charge + RUSH_TIME)
+	await _pause(charge)
+
+
+# `target`: the monster that is struck, or none when it is the duelist.
+func _land_blow(goal: Vector3, attribute: int, weight: Director.Weight, target: Card3D) -> void:
+	var strong := weight == Director.Weight.GRAND
+	var color: Color = Strikes.COLORS[attribute]
+	_struck_at = goal
 	strikes.sound(attribute, "hit", strong)
 	strikes.land(goal, attribute, strong)
 	if target:
@@ -848,15 +877,9 @@ func _on_battle(event: Dictionary) -> void:
 		fx.crack(camera.unproject_position(goal))
 		effects.blast(goal, DIRECT_SIZE, color)
 		effects.dome(goal, DIRECT_SIZE, color)
-		strikes.impacts.explode(goal, DIRECT_SIZE * 0.6, color, Strikes.HEARTS[attribute], Strikes.smoke_of(attribute))
-	if target and event.to.get("lost", false):
-		_shatter(target)
-	# After the shatter, whose wave would replace that of the blow.
 	arena.react(goal, color, 1.0 if strong else BROKEN_WAVE)
 	await director.strike(goal, weight, (1.0 if strong else 0.6) if target else 0.0, color if strong else Color.TRANSPARENT)
-	await _pause(0.18)
-	card.travel(home, 0.3, 0.5)
-	await _pause(0.25)
+	await _pause(BLOW_REST)
 
 
 func _attack_of(at: Dictionary) -> int:

@@ -238,8 +238,8 @@ func ascend(up: Vector3, time: float) -> void:
 	travel(thin, time).tween_callback(queue_free)
 
 
-## Moves to a transform in an arc of the given height.
-func travel(to: Transform3D, time: float, arc := 0.0, ease := Tween.EASE_IN_OUT) -> Tween:
+## Moves to a transform in an arc of the given height; `rolls`: how often it turns over about its long side on the way.
+func travel(to: Transform3D, time: float, arc := 0.0, ease := Tween.EASE_IN_OUT, rolls := 0) -> Tween:
 	if _move:
 		_move.kill()
 	var from := transform
@@ -249,7 +249,8 @@ func travel(to: Transform3D, time: float, arc := 0.0, ease := Tween.EASE_IN_OUT)
 	var scale_to := to.basis.get_scale()
 	var follow := func(t: float) -> void:
 		var origin := from.origin.lerp(to.origin, t) + Vector3.UP * arc * sin(t * PI)
-		var turn := Basis(turn_from.slerp(turn_to, t)).scaled_local(scale_from.lerp(scale_to, t))
+		var way := turn_from.slerp(turn_to, t) * Quaternion(Vector3.UP, TAU * rolls * t)
+		var turn := Basis(way).scaled_local(scale_from.lerp(scale_to, t))
 		transform = Transform3D(turn, origin)
 	_move = create_tween()
 	_move.tween_method(follow, 0.0, 1.0, time).set_trans(Tween.TRANS_CUBIC).set_ease(ease)

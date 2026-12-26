@@ -46,7 +46,7 @@ chip, to judge the animations in motion. It runs when either file changes, and i
 | `arena.gd`, `space_arena.gd`, `sanctum_arena.gd`   | What every arena can do; deep space; the Celestial Sanctum above the clouds     |
 | `sanctum_shapes.gd`                                | The Sanctum's solid shapes: slabs, mouldings, towers                            |
 | `effects.gd`, `bursts.gd`, `strikes.gd`            | Shared effects; how each kind of card arrives; how each attribute attacks       |
-| `impacts.gd`                                       | The heavy effects with a body: rays, explosions, walls, rock, debris, light     |
+| `impacts.gd`                                       | The heavy effects with a body: explosions, walls, rock, debris, light     |
 | `chain_scene.gd`, `steel_chain.gd`                 | The cards of a chain, bound by steel                                            |
 | `boss_entrance.gd`                                 | A boss of the roguelike steps out of the dark before the duel                   |
 | `coin_toss.gd`, `outcome.gd`                       | A duel's start and end: the coin that decides who begins, YOU WIN! and YOU LOSE |

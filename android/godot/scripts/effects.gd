@@ -15,6 +15,7 @@ const SLAM := preload("res://shaders/slam.gdshader")
 const DOME := preload("res://shaders/dome.gdshader")
 const BLAST := preload("res://shaders/blast.gdshader")
 const SWORDS := preload("res://shaders/swords.gdshader")
+const HIT := preload("res://shaders/hit.gdshader")
 const SPRITES := "res://art/particles/%s.png"
 ## How much larger a monster itself appears than a phantom.
 const HERO_SCALE := 1.5
@@ -85,7 +86,7 @@ static func _soft_dot() -> GradientTexture2D:
 ## which would hold up the move it belongs to. `at` must be in view.
 func warm_up(at: Vector3, picture: Texture2D) -> void:
 	for shader: Shader in [
-		RING, BEAM, CIRCLE, SLASH, SPIRIT, VORTEX, STREAK, STREAM, SLAM, DOME, BLAST, SWORDS, AimLine.SHADER,
+		RING, BEAM, CIRCLE, SLASH, SPIRIT, VORTEX, STREAK, STREAM, SLAM, DOME, BLAST, SWORDS, HIT, AimLine.SHADER,
 	]:
 		shader_quad(shader, Vector2.ONE * UNSEEN, Color.BLACK, WARM_TIME).position = at
 	shatter(Transform3D(Basis.from_scale(Vector3.ONE * UNSEEN), at), picture, Color.BLACK, WARM_TIME)
@@ -144,6 +145,14 @@ func blast(at: Vector3, size: float, color: Color, time := 0.6, white := 1.0) ->
 	node.material_override.set_shader_parameter("seed", randf() * 40.0)
 	node.position = at + Vector3.UP * 0.12
 	node.rotation.x = -PI / 2
+
+
+## Drawn spikes burst out of the place where a blow lands, turned to the camera.
+func hit(at: Vector3, size: float, color: Color, heart: Color, time := 0.5) -> void:
+	var node := shader_quad(HIT, Vector2.ONE * size, color, time)
+	node.material_override.set_shader_parameter("heart", heart)
+	node.material_override.set_shader_parameter("seed", randf() * 40.0)
+	node.position = at
 
 
 ## Two swords clash over `at`, turned to the camera.

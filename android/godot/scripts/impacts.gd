@@ -1,10 +1,9 @@
 class_name Impacts
 extends Node3D
-## The heavy effects of a battle, with a body of their own: rays, explosions, walls of water and wind, spikes of rock,
+## The heavy effects of a battle, with a body of their own: explosions, walls of water and wind, spikes of rock,
 ## waves of pressure, debris that falls on the table and lamps that light it up. strikes.gd puts them together.
 
 const FIREBALL := preload("res://shaders/fireball.gdshader")
-const RAY := preload("res://shaders/ray.gdshader")
 const FUNNEL := preload("res://shaders/funnel.gdshader")
 const SHOCK := preload("res://shaders/shock.gdshader")
 const SCORCH := preload("res://shaders/scorch.gdshader")
@@ -16,10 +15,6 @@ const BALLS := 6
 const BALLS_AWAY := 0.62
 const BALLS_LATE := 0.12
 const BALL_START := 0.25
-const RAY_SIDES := 28
-const RAY_RINGS := 40
-## A ray's glow is this much wider than its heart.
-const GLOW_WIDTH := 1.9
 const FUNNEL_RINGS := 28
 const FUNNEL_SIDES := 80
 const SPIKES := 11
@@ -73,29 +68,6 @@ func gather(at: Vector3, size: float, color: Color, heart: Color, time: float) -
 	light.light_energy = 0.0
 	ball.add_child(light)
 	light.create_tween().tween_property(light, "light_energy", 5.0, time)
-
-
-## A ray that stands from one place to another; `ragged` is how much its surface is torn.
-func ray(from: Vector3, to: Vector3, width: float, color: Color, heart: Color, time: float, ragged := 0.4) -> void:
-	var way := to - from
-	for part: float in [1.0, GLOW_WIDTH]:
-		var node := effects.shader_quad(RAY, Vector2.ONE, color if part == 1.0 else Color(color, 0.45), time)
-		var tube := CylinderMesh.new()
-		tube.height = way.length()
-		tube.top_radius = width * part / 2
-		tube.bottom_radius = tube.top_radius
-		tube.radial_segments = RAY_SIDES
-		tube.rings = RAY_RINGS
-		tube.cap_top = false
-		tube.cap_bottom = false
-		node.mesh = tube
-		var look: ShaderMaterial = node.material_override
-		look.set_shader_parameter("heart", heart if part == 1.0 else Color.BLACK)
-		look.set_shader_parameter("reach", way.length() / width)
-		look.set_shader_parameter("ragged", ragged)
-		node.position = (from + to) / 2
-		node.quaternion = Quaternion(Vector3.UP, way.normalized())
-		node.extra_cull_margin = width
 
 
 ## Billows out in all directions and cools down to `smoke`.
@@ -261,7 +233,6 @@ func scorch(at: Vector3, size: float, color: Color, time := 3.0) -> void:
 func warm_up(at: Vector3) -> void:
 	var tiny := Effects.UNSEEN
 	explode(at, tiny, Color.BLACK, Color.BLACK, Color.BLACK, Effects.WARM_TIME)
-	ray(at, at + Vector3.UP * tiny, tiny, Color.BLACK, Color.BLACK, Effects.WARM_TIME)
 	funnel(at, Color(Color.BLACK, 0), Color.BLACK, {"height": tiny, "foot": tiny, "mouth": tiny}, Effects.WARM_TIME)
 	shock(at, tiny, Color.BLACK, Effects.WARM_TIME)
 	scorch(at, tiny, Color.BLACK, Effects.WARM_TIME)
