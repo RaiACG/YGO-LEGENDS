@@ -12,6 +12,8 @@ const HEAD := Vector2(56, 50)
 const CHIP := Vector2(96, 44)
 const FOOT_BUTTON := 54.0
 const FOOT_WIDTH := 210.0
+## Buttons may be this narrow when that puts all of them in one row, which leaves the list more room.
+const FOOT_LEAST := 160.0
 ## A line of the note with some air: a Label leaves out a line it has not quite the height for.
 const NOTE_LINE := 26.0
 ## About how many points a letter of the note takes.
@@ -146,6 +148,8 @@ func _build_foot() -> float:
 	if buttons.is_empty():
 		return 0.0
 	var columns := mini(buttons.size(), maxi(int(_area.size.x / FOOT_WIDTH), 2))
+	if (_area.size.x + GAP) / buttons.size() - GAP >= FOOT_LEAST:
+		columns = buttons.size()
 	var rows := ceili(buttons.size() / float(columns))
 	var height := rows * (FOOT_BUTTON + GAP)
 	var width := minf((_area.size.x - GAP * (columns - 1)) / columns, FOOT_WIDTH * 1.5)
