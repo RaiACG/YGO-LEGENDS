@@ -6,6 +6,7 @@ const FACE := preload("res://shaders/card_face.gdshader")
 const AURA := preload("res://shaders/aura.gdshader")
 const SMOKE := preload("res://shaders/smoke.gdshader")
 const OUTLINE := preload("res://shaders/outline.gdshader")
+const EDGE := preload("res://shaders/card_edge.gdshader")
 const SHADOW := preload("res://shaders/card_shadow.gdshader")
 const SHADOW_SCALE := Vector2(1.36, 1.25)
 const GLOW_SCALE := Vector2(1.42, 1.3)
@@ -13,7 +14,10 @@ const AURA_SCALE := Vector2(1.5, 1.36)
 const SMOKE_SCALE := Vector2(1.95, 1.65)
 const SMOKE_HEIGHT := 0.03
 const SHROUD_TIME := 0.6
-const THICKNESS := 0.012
+## Half of it: thicker than a real card, so that it is seen on the table.
+const THICKNESS := 0.02
+## The edge ends a little inside the faces, whose corners are round.
+const EDGE_SIZE := 0.985
 const WAKE_TIME := 0.5
 const LYING_HEIGHT := 0.3
 
@@ -22,6 +26,7 @@ static var _glow_quad: QuadMesh
 static var _aura_quad: QuadMesh
 static var _smoke_quad: QuadMesh
 static var _shadow_quad: QuadMesh
+static var _edge_mesh: BoxMesh
 
 var code := 0
 var pos := Places.FACE_UP
@@ -62,6 +67,7 @@ func _init(art: CardArt, on_table := true) -> void:
 		_shadow_quad.size = Places.CARD * SHADOW_SCALE
 	if on_table:
 		_add_shadow()
+	_add_edge()
 	_front = _side(0.0)
 	_back = _side(PI)
 	_back.set_shader_parameter("picture", art.back)
@@ -88,6 +94,18 @@ func _add_shadow() -> void:
 	shadow.material_override.render_priority = -1
 	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(shadow)
+
+
+func _add_edge() -> void:
+	if not _edge_mesh:
+		_edge_mesh = BoxMesh.new()
+		_edge_mesh.size = Vector3(Places.CARD.x * EDGE_SIZE, Places.CARD.y * EDGE_SIZE, THICKNESS * 1.96)
+		_edge_mesh.material = ShaderMaterial.new()
+		_edge_mesh.material.shader = EDGE
+	var edge := MeshInstance3D.new()
+	edge.mesh = _edge_mesh
+	edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(edge)
 
 
 func _side(turn: float) -> ShaderMaterial:

@@ -10,6 +10,7 @@ const SURFACE := preload("res://shaders/sanctum_board.gdshader")
 const CLOUDS := preload("res://shaders/cloud_sea.gdshader")
 const CRYSTAL := preload("res://shaders/crystal.gdshader")
 const HALO := preload("res://shaders/halo.gdshader")
+const SHAFT := preload("res://shaders/light_shaft.gdshader")
 
 const GOLD := Color(0.84, 0.63, 0.29)
 const PEARL := Color(0.4, 0.36, 0.72)
@@ -37,7 +38,7 @@ const FEET_STEPS := 720
 const PETALS := 28
 ## Each tier from above: [the petals' picture, depth, size, how far out its feet stand, whether between those above].
 const TIERS := [["star", -0.62, 0.86, 0.0, false], ["moon", -1.35, 1.2, 0.3, true]]
-const PETAL_SHADE := 0.85 # so that the board stays the brightest
+const PETAL_SHADE := 0.6 # so that the board stays the brightest
 const ORBIT_SIZE := 13.2
 const ORBIT_SPOT := Vector3(0, -3.2, 0)
 const ORBIT_SPEED := 0.02
@@ -54,6 +55,16 @@ const TOWERS := [
 ]
 const TURRET_FAR := 1.55
 const TURRET_SIZE := 0.46
+## Shafts of light: [place, width, lean, strength]. None crosses the cards.
+const SHAFTS := [
+	[Vector3(-11, 3, -9), 4.5, -0.35, 0.3], [Vector3(-5.5, 5, -14), 3.0, -0.3, 0.22], [Vector3(3.5, 5, -15), 5.0, -0.3, 0.2],
+	[Vector3(11.5, 3, -10), 3.4, -0.28, 0.26],
+]
+const SHAFT_LENGTH := 26.0
+const SHAFT_LIGHT := Color(0.72, 0.62, 1.0)
+const GLEAM_SPOT := Vector3(-2.5, 9, -5)
+const GLEAM := 7.0
+const GLEAM_ANGLE := 42.0
 const RING_CORNERS := 28
 const MOTES := 90
 const SHADOW_FAR := 30.0
@@ -107,6 +118,31 @@ func _ready() -> void:
 	_add_towers()
 	_add_drift(Effects.spark_mesh(0.05, Color(0.85, 0.78, 1.0, 0.7)), MOTES, 12.0, Vector3(0, 1, -2), Vector3(12, 4, 10))
 	_color_lanterns()
+	for shaft: Array in SHAFTS:
+		_add_shaft(shaft)
+	_add_gleam()
+
+
+# Light that falls from the sky beside and behind the board.
+func _add_shaft(shaft: Array) -> void:
+	var node := _add_mesh(self, _quad(Vector2(shaft[1], SHAFT_LENGTH)), SHAFT, shaft[0])
+	node.rotation.z = shaft[2]
+	node.material_override.set_shader_parameter("mist", _picture("mist"))
+	node.material_override.set_shader_parameter("tint", Color(SHAFT_LIGHT, shaft[3]))
+	node.material_override.set_shader_parameter("phase", shaft[1])
+
+
+# A lamp high over the middle: the gold and the enamel shine there and fade towards the rim.
+func _add_gleam() -> void:
+	var lamp := SpotLight3D.new()
+	lamp.position = GLEAM_SPOT
+	lamp.light_color = SUNLIGHT
+	lamp.light_energy = GLEAM
+	lamp.spot_range = GLEAM_SPOT.length() * 2.0
+	lamp.spot_angle = GLEAM_ANGLE
+	lamp.spot_attenuation = 0.4
+	add_child(lamp)
+	lamp.look_at_from_position(GLEAM_SPOT, Vector3.ZERO, Vector3.FORWARD)
 
 
 func _add_sky() -> void:
@@ -174,6 +210,7 @@ func _surface(name_text: String, glow: float) -> ShaderMaterial:
 	look.set_shader_parameter("picture", _picture(name_text))
 	look.set_shader_parameter("parts", _picture(name_text + "_parts"))
 	look.set_shader_parameter("relief", _picture(name_text + "_normal"))
+	look.set_shader_parameter("mist", _picture("mist"))
 	look.set_shader_parameter("near_color", NEAR_COLOR)
 	look.set_shader_parameter("far_color", FAR_COLOR)
 	look.set_shader_parameter("glow", glow)
