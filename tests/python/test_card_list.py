@@ -1,5 +1,5 @@
-"""The card list the game ships (tools/all_cards.py makes it; test_all_cards.py tests the tool): every official card of the databases is there (user, 2026-12-26: "make sure all
-card are in completely")."""
+"""The card list the game ships (tools/all_cards.py makes it; test_all_cards.py tests that tool): every official card of
+the databases is there (user, 2026-12-26: "make sure all card are in completely")."""
 
 import json
 import re
