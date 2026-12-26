@@ -136,6 +136,7 @@ func _add_gleam() -> void:
 	lamp.spot_range = GLEAM_SPOT.length() * 2.0
 	lamp.spot_angle = GLEAM_ANGLE
 	lamp.spot_attenuation = 0.4
+	lamp.light_volumetric_fog_energy = 0.0
 	add_child(lamp)
 	lamp.look_at_from_position(GLEAM_SPOT, Vector3.ZERO, Vector3.FORWARD)
 
@@ -175,6 +176,8 @@ func _add_light(way: Vector3, color: Color, energy: float, shadows: bool) -> voi
 	light.light_color = color
 	light.light_energy = energy
 	light.light_specular = 0.5
+	# Only blows light up the haze of the picture "Max": in daylight it would lie like milk over the table.
+	light.light_volumetric_fog_energy = 0.0
 	light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	light.shadow_enabled = shadows
 	light.shadow_blur = 1.6

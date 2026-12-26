@@ -57,7 +57,14 @@ func depth_of(point: Vector3) -> float:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSFORM_CHANGED:
+		if attributes:
+			attributes.dof_blur_far_distance = Lavish.blur_from(self)
 		moved.emit()
+
+
+## Whether the distance behind the table is soft; the menus' picture is sharp all over.
+func look_through(soft: bool) -> void:
+	attributes = Lavish.eye(self) if soft else null
 
 
 func _ready() -> void:

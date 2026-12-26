@@ -9,6 +9,8 @@ const SHOCK := preload("res://shaders/shock.gdshader")
 const SCORCH := preload("res://shaders/scorch.gdshader")
 const STONE := preload("res://shaders/rock.gdshader")
 const SMOKE := Color(0.12, 0.07, 0.24)
+## How strongly a lamp lights up the haze of the picture "Max".
+const AIR_LIGHT := 9.0
 const LAMP_HEIGHT := Vector3.UP * 1.3
 ## An explosion is one large ball among smaller ones: how many, how far from its middle, how much later at most.
 const BALLS := 6
@@ -29,6 +31,16 @@ const DEBRIS_LIFE := 1.7
 const CHUNK_GLOW := 0.22
 ## The box under the table's face that debris bounces on.
 const FLOOR := Vector3(16, 1, 16)
+## The stones of the picture "Max" leave embers behind and raise dust that rolls out over the table.
+const EMBERS := 900
+const EMBERS_A_SECOND := 24.0
+const EMBER_SIZE := 0.12
+const EMBER_LIFE := 0.7
+const DUST := 44
+const DUST_LIFE := 1.5
+const DUST_SIZE := 2.1
+const DUST_LIGHT := 0.34
+const DUST_SHARE := 0.75 # of the stones' speed
 const SCORCH_HEIGHT := Vector3.UP * 0.035
 
 var effects: Effects
@@ -48,6 +60,8 @@ func lamp(at: Vector3, color: Color, power: float, time: float, reach := 9.0) ->
 	light.omni_range = reach
 	light.light_energy = power
 	light.position = at + LAMP_HEIGHT
+	light.shadow_enabled = Lavish.on
+	light.light_volumetric_fog_energy = AIR_LIGHT
 	add_child(light)
 	var tween := light.create_tween()
 	tween.tween_property(light, "light_energy", 0.0, time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
@@ -171,7 +185,8 @@ func _spike(at: Vector3, way: Vector3, tall: float, color: Color, late: float) -
 ## Chunks of the table fly up, fall and bounce; their light goes out as they cool.
 func debris(at: Vector3, color: Color, count: int, speed: float, size := 0.13) -> void:
 	var burst := GPUParticles3D.new()
-	burst.amount = count
+	burst.amount = Lavish.count(count)
+	burst.fixed_fps = Effects.PARTICLE_FPS
 	burst.lifetime = DEBRIS_LIFE
 	burst.one_shot = true
 	burst.explosiveness = 0.95
@@ -206,8 +221,48 @@ func debris(at: Vector3, color: Color, count: int, speed: float, size := 0.13) -
 	burst.draw_pass_1 = chunk
 	burst.position = at
 	add_child(burst)
+	if Lavish.on:
+		_add_embers(burst, color)
+		_dust(at, color, speed * DUST_SHARE)
 	burst.create_tween().tween_property(rock, "emission_energy_multiplier", 0.0, DEBRIS_LIFE * 0.7)
 	burst.finished.connect(burst.queue_free)
+
+
+# Every stone of `stones` leaves a trail of glowing dots.
+func _add_embers(stones: GPUParticles3D, color: Color) -> void:
+	var embers := effects.emitter(color, EMBERS, EMBER_LIFE, EMBER_SIZE)
+	embers.emitting = false
+	var drift: ParticleProcessMaterial = embers.process_material
+	drift.gravity = Vector3(0, -1.5, 0)
+	drift.initial_velocity_max = 0.4
+	stones.add_child(embers)
+	stones.sub_emitter = stones.get_path_to(embers)
+	var motion: ParticleProcessMaterial = stones.process_material
+	motion.sub_emitter_mode = ParticleProcessMaterial.SUB_EMITTER_CONSTANT
+	motion.sub_emitter_frequency = EMBERS_A_SECOND
+
+
+# Dust rolls out over the table in all directions and thins.
+func _dust(at: Vector3, color: Color, speed: float) -> void:
+	var cloud := effects.emitter(Color(color, DUST_LIGHT), DUST, DUST_LIFE, DUST_SIZE, "smoke_04")
+	cloud.one_shot = true
+	cloud.explosiveness = 1.0
+	var motion: ParticleProcessMaterial = cloud.process_material
+	motion.direction = Vector3.RIGHT
+	motion.spread = 180.0
+	motion.flatness = 1.0
+	motion.gravity = Vector3.UP * 0.35
+	motion.initial_velocity_min = speed * 0.5
+	motion.initial_velocity_max = speed
+	motion.damping_min = speed * 0.7
+	motion.damping_max = speed * 0.9
+	# No hard line where a cloud meets the table.
+	var look: StandardMaterial3D = cloud.draw_pass_1.material
+	look.proximity_fade_enabled = true
+	look.proximity_fade_distance = 0.7
+	cloud.position = at + Vector3.UP * 0.25
+	add_child(cloud)
+	cloud.finished.connect(cloud.queue_free)
 
 
 # Whole for most of its life, then gone.

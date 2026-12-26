@@ -86,6 +86,7 @@ const EFFECT_WIDTH := 430.0
 const EFFECT_LINES := 3
 const EFFECT_LETTERS := 14
 const SPOT_TIME := 0.16
+const MOST_LIT := 6 # as in the shader
 const NARROW := 560.0
 ## News over the field (tell): about how wide a letter is, how long it stays, and how far down it stands.
 const NEWS_WIDTH := 520.0
@@ -130,6 +131,7 @@ var _over_all := CanvasLayer.new()
 var _scenes := Control.new()
 var _extra: Array = []
 var _extra_button: CutButton
+var _phases_open := false
 var _extra_sheet: CardSheet
 var chain: ChainScene
 var _root := Control.new()
@@ -150,6 +152,7 @@ var _texts := {}
 var _activation: Control
 var _effect: Control
 var _spotlight: ColorRect
+var _lock: TargetLock
 var _final_blow: FinalBlow
 var _shown_banner: PhaseBanner
 var _phase_options: Array = []
@@ -621,9 +624,8 @@ func _light_up(spot: Rect2, color: Color) -> void:
 	_spotlight.size = _root.size
 	var look := ShaderMaterial.new()
 	look.shader = SPOTLIGHT
-	var middle := spot.get_center()
 	look.set_shader_parameter("size", _root.size)
-	look.set_shader_parameter("spot", Vector4(middle.x, middle.y, spot.size.x / 2, spot.size.y / 2))
+	look.set_shader_parameter("spot", _as_spot(spot))
 	look.set_shader_parameter("tint", color)
 	_spotlight.material = look
 	_spotlight.modulate.a = 0.0
@@ -631,6 +633,28 @@ func _light_up(spot: Rect2, color: Color) -> void:
 	# Life Points and everything else of the display stay above the darkness.
 	_root.move_child(_spotlight, 0)
 	_spotlight.create_tween().tween_property(_spotlight, "modulate:a", 1.0, SPOT_TIME)
+
+
+# A card's place for the spotlight: its middle and half its size.
+static func _as_spot(place: Rect2) -> Vector4:
+	var middle := place.get_center()
+	return Vector4(middle.x, middle.y, place.size.x / 2, place.size.y / 2)
+
+
+## The acting card at `from` picks the cards at `places`: they are locked on and come out of the dark.
+func lock_on(from: Vector2, places: Array[Rect2], color: Color) -> void:
+	_fade_away(_lock)
+	_lock = TargetLock.new(color)
+	_root.add_child(_lock)
+	_lock.play(from, places)
+	if not _spotlight:
+		return
+	var spots: Array[Vector4] = []
+	for place in places.slice(0, MOST_LIT):
+		spots.append(_as_spot(place))
+	_spotlight.material.set_shader_parameter("target_count", spots.size())
+	spots.resize(MOST_LIT)
+	_spotlight.material.set_shader_parameter("targets", spots)
 
 
 ## A card is activated: it stays in the light at `spot`, its place on the display, and shows itself large with what it does,
@@ -655,17 +679,19 @@ func activation(event: Dictionary, spot: Rect2, color: Color) -> void:
 	_activation.add_child(picture)
 	var label := text_label(title if number == 1 else "CHAIN %d · %s" % [number, title], 15, color.lightened(0.35))
 	label.size = Vector2(picture.size.x, 40)
-	label.position.y = height + 5
+	label.position.y = height * (1 + ACTIVATION_SEAL) / 2
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_activation.add_child(label)
 	_root.add_child(_activation)
 	var top := safe.get_center().y - height * 0.62
 	if effect:
-		_effect_strip(effect, right, color, picture.size.x)
+		_effect_strip(effect, right, color, height * ACTIVATION_SEAL)
 		if tall:
 			top = _effect.position.y + _effect.size.y + 2 * MARGIN
-	var x := safe.end.x - picture.size.x - 16 if right else safe.position.x + 16
+	# On a wide display there is room for its whole seal.
+	var inset := 16.0 if tall else (height * ACTIVATION_SEAL - picture.size.x) / 2
+	var x := safe.end.x - picture.size.x - inset if right else safe.position.x + inset
 	_activation.position = Vector2(x + (60.0 if right else -60.0), top)
 	_activation.modulate.a = 0
 	var tween := _activation.create_tween().set_parallel()
@@ -675,14 +701,14 @@ func activation(event: Dictionary, spot: Rect2, color: Color) -> void:
 
 
 # What the activated card does, beside it at the top of the table; on an upright display, above it.
-func _effect_strip(effect: String, card_right: bool, color: Color, card_width: float) -> void:
+func _effect_strip(effect: String, card_right: bool, color: Color, card_room: float) -> void:
 	var strip := CutPanel.new(Color(color, 0.7), 10.0)
 	var text := text_label(effect, EFFECT_LETTERS)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.max_lines_visible = EFFECT_LINES
 	text.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var taken := 0.0 if safe.size.y > safe.size.x else card_width * ACTIVATION_SEAL
+	var taken := 0.0 if safe.size.y > safe.size.x else card_room
 	var width := minf(EFFECT_WIDTH, safe.size.x - 3 * MARGIN - taken)
 	var row := FONT.get_height(EFFECT_LETTERS)
 	var rows := FONT.get_multiline_string_size(effect, HORIZONTAL_ALIGNMENT_LEFT, width - 24, EFFECT_LETTERS).y / row
@@ -716,15 +742,17 @@ func seal(centre: Vector2, size: float, color: Color, points: float) -> ColorRec
 
 func end_activation() -> void:
 	_fade_away(_spotlight)
+	_fade_away(_lock)
 	_fade_away(_activation)
 	_fade_away(_effect)
 	_spotlight = null
+	_lock = null
 	_activation = null
 	_effect = null
 
 
 func _fade_away(node: Control) -> void:
-	if not node:
+	if not is_instance_valid(node):
 		return
 	var tween := node.create_tween()
 	tween.tween_property(node, "modulate:a", 0.0, 0.18)
@@ -825,6 +853,8 @@ func clear_tools() -> void:
 			tool.queue_free()
 	_tools.clear()
 	_effects_button.visible = _effects_offered
+	_phases_open = false
+	_show_extra_button()
 
 
 ## The button that answers without a card: cards chosen one at a time are done with it.
@@ -877,8 +907,10 @@ func offer_effects(count: int) -> void:
 
 func _open_phases() -> void:
 	clear_tools()
-	# The phases stand in its place.
+	# The phases stand in the place of both buttons.
 	_effects_button.visible = false
+	_phases_open = true
+	_show_extra_button()
 	var size := Vector2(150, 44)
 	for i in _phase_options.size():
 		var option: Array = _phase_options[i]
@@ -908,9 +940,13 @@ func offer_extra(codes: Array) -> void:
 	var changed := codes != _extra
 	_extra = codes
 	_extra_button.text = "EXTRA  %d" % codes.size()
-	_extra_button.visible = not codes.is_empty() and _phase.visible
+	_show_extra_button()
 	if _extra_sheet and changed:
 		show_extra()
+
+
+func _show_extra_button() -> void:
+	_extra_button.visible = not _extra.is_empty() and _phase.visible and not _phases_open
 
 
 # The button's place is above the turn's number; a question that would lie under it moves it to right above itself.

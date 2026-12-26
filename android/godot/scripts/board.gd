@@ -112,6 +112,11 @@ const EFFECT_WAVE := 0.5
 const BROKEN_WAVE := 0.55
 ## Cards destroyed together burst almost at once.
 const DESTROYED_PAUSE := 0.07
+## An effect strikes the card it destroys with a bolt from above.
+const BOLT_HEIGHT := 9.0
+const BOLT_TIME := 0.4
+const BOLT_BLOW := 4.6
+const TARGET_TIME := 0.5
 ## How much longer the scene is when the monster bursts out of its card.
 const BURST_TIME := 0.5
 const ATTRIBUTE_COLORS := {
@@ -144,6 +149,9 @@ var _entering := false
 var _turn_of := NOBODY
 # The numbers over the cards of the chain (ChainMark), and whether it has begun to resolve.
 var _chain_marks: Array[ChainMark] = []
+# Each link's colour and place on the table, and the colour of the one that takes effect now (no colour: none does).
+var _acts: Array[Dictionary] = []
+var _effect_color := Color.TRANSPARENT
 var _resolving := false
 # Where the last blow landed, and the monster that will burst from it.
 var _struck_at := Vector3.INF
@@ -294,6 +302,8 @@ func hands() -> Array[Array]:
 
 ## Clears the table for another duel.
 func reset() -> void:
+	_effect_color = Color.TRANSPARENT
+	_acts.clear()
 	_let_go()
 	state = {}
 	_offered.clear()
@@ -457,11 +467,22 @@ func _absorb(card: Card3D) -> void:
 func _shatter(card: Card3D) -> void:
 	effects.shatter(card.global_transform, card.picture(), SHARD_LIGHT)
 	effects.sparks(card.global_position, SHARD_LIGHT, 40, 6.0)
-	effects.blast(card.global_position, 5.2, SHARD_LIGHT)
+	if _effect_color.a:
+		_strike_down(card.global_position)
+	else:
+		effects.blast(card.global_position, 5.2, SHARD_LIGHT)
 	arena.react(card.global_position, SHARD_LIGHT, BROKEN_WAVE)
 	# What is left of it reaches the Graveyard unseen.
 	card.visible = false
 	sounds.play("break", randf_range(0.9, 1.1))
+
+
+# The effect that takes place now destroys what lies at `at`.
+func _strike_down(at: Vector3) -> void:
+	effects.beam(at, 1.4, BOLT_HEIGHT, _effect_color, BOLT_TIME)
+	effects.lightning(at, 2.6, _effect_color, 4)
+	effects.hit(at + Strikes.HIT_HEIGHT, BOLT_BLOW, _effect_color, _effect_color.lightened(0.7))
+	strikes.impacts.lamp(at, _effect_color, SUMMON_LAMP, BOLT_TIME)
 
 
 func _on_summon(event: Dictionary) -> void:
@@ -647,6 +668,8 @@ func _on_chain(event: Dictionary) -> void:
 			bursts.monster(at, int(event.attribute), ATTRIBUTE_COLORS.get(int(event.attribute), GOLD))
 	sounds.play("chain", 1.0 + 0.12 * (event.size - 1))
 	hud.chain.add(int(event.code), int(event.size))
+	_acts.resize(int(event.size) - 1)
+	_acts.append({"color": color, "at": card.global_position if card else at})
 	_mark_link(int(event.size), card.global_position if card else at)
 	if hud.chain.count() > 1 and Director.shows_cut_ins():
 		hud.end_activation()
@@ -658,7 +681,9 @@ func _on_chain(event: Dictionary) -> void:
 		await _pause(ACTIVATION_TIME)
 
 
-func _on_resolve(_event: Dictionary) -> void:
+func _on_resolve(event: Dictionary) -> void:
+	var number := int(event.get("size", 0))
+	_effect_color = _acts[number - 1].color if number and number <= _acts.size() else SHARD_LIGHT
 	hud.end_activation()
 	if _chain_marks.size() > 1 and not _resolving and Director.shows_cut_ins():
 		hud.fly("RESOLVE", GOLD, WORD_REST)
@@ -689,6 +714,8 @@ func _clear_marks_of_chain() -> void:
 
 
 func _on_chain_end(_event: Dictionary) -> void:
+	_effect_color = Color.TRANSPARENT
+	_acts.clear()
 	_clear_marks_of_chain()
 
 
@@ -702,17 +729,27 @@ func _on_display(card: Card3D, at: Vector3) -> Rect2:
 	return covered
 
 
-func _on_negated(_event: Dictionary) -> void:
-	hud.note("NEGATED", FAR_RIM)
-	await _pause(0.5)
+func _on_negated(event: Dictionary) -> void:
+	if not Director.shows_cut_ins():
+		hud.note("NEGATED", FAR_RIM)
+		await _pause(0.5)
+		return
+	hud.fly("NEGATED", FAR_RIM, WORD_REST)
+	await hud.chain.negate(int(event.size))
 
 
 func _on_target(event: Dictionary) -> void:
+	var places: Array[Rect2] = []
 	for at: Dictionary in event.cards:
 		var card := _card_from(at)
 		if card:
 			effects.ring(card.global_position, 2.8, FAR_RIM, 0.6)
-	await _pause(0.3)
+			places.append(_on_display(card, card.global_position))
+	if places:
+		var from := camera.unproject_position(_acts.back().at) if _acts else Hud.NOWHERE
+		hud.lock_on(from, places, FAR_RIM)
+		sounds.play("aim", 1.25, -4)
+	await _pause(TARGET_TIME)
 
 
 func _on_turn(event: Dictionary) -> void:

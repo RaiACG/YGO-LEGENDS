@@ -190,6 +190,7 @@ func _build_arena() -> void:
 func _set_speed() -> void:
 	Engine.time_scale = Settings.value("speed") if _in_duel else 1.0
 	_pace.measuring = _in_duel
+	_camera.look_through(Lavish.on and _in_duel)
 
 
 func _layout() -> void:

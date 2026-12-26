@@ -22,6 +22,13 @@ const CHAIN_DELAY := 0.2
 const LOOK_TIME := 0.85
 const RESOLVE_TIME := 0.42
 const FADE_TIME := 0.16
+## A negated card hangs alone in the middle, is cut through, turns grey and breaks.
+const NEGATED := [Vector2(0.5, 0.5), 0.56, 0.06]
+const NEGATED_COLOR := Color(1.0, 0.3, 0.36)
+const NEGATED_GREY := 0.55
+const CUT_TURN := -0.7
+const CUT_TIME := 0.24
+const BREAK_TIME := 0.5
 ## The sparks that tear away from the newest card: their picture's size, as a multiple of the card's.
 const FRAME := preload("res://shaders/power_frame.gdshader")
 const FRAME_SCALE := Vector2(1.7, 1.5)
@@ -48,6 +55,8 @@ var _camera := Camera3D.new()
 var _effects := Effects.new()
 var _shade := ColorRect.new()
 var _links: Array[Dictionary] = []
+# The cards of the whole chain, also of links that have taken effect.
+var _codes: Array[int] = []
 var _cards: Array[Card3D] = []
 var _chains: Array[SteelChain] = []
 var _fade: Tween
@@ -84,6 +93,8 @@ func _ready() -> void:
 func add(code: int, number: int) -> void:
 	_links.resize(number - 1)
 	_links.append({"code": code})
+	_codes.resize(number - 1)
+	_codes.append(code)
 
 
 func count() -> int:
@@ -130,6 +141,30 @@ func resolve() -> void:
 	_links.pop_back()
 
 
+## Link `number` is stopped: its card is cut through and breaks.
+func negate(number: int) -> void:
+	if number < 1 or number > _codes.size():
+		return
+	_show_world()
+	_hang(_codes[number - 1], number, NEGATED, 0)
+	var card := _cards[0]
+	var at := card.position + Vector3.BACK * 0.5
+	var width := card.basis.y.length() * Places.CARD.y
+	card.glow(NEGATED_COLOR)
+	await _wait(FADE_TIME)
+	sounds.play("clash", 1.2)
+	_effects.slash(at, width * 1.7, NEGATED_COLOR, CUT_TURN)
+	card.dim(NEGATED_GREY)
+	_effects.sparks(at, NEGATED_COLOR, 40, 7.0, 0.08)
+	await _wait(CUT_TIME)
+	sounds.play("break", 0.85)
+	_effects.shatter(card.transform, card.picture(), NEGATED_COLOR)
+	_effects.flash(at, "star_09", width, NEGATED_COLOR, 0.35)
+	card.visible = false
+	await _wait(BREAK_TIME)
+	await _close()
+
+
 # Sparks tear away from a card's edges.
 func _power_up(card: Card3D) -> void:
 	var frame := _effects.shader_quad(FRAME, Places.CARD * FRAME_SCALE, POWER, FRAME_TIME)
@@ -143,6 +178,13 @@ func _wait(time: float) -> void:
 
 # Hangs up the newest cards of the chain.
 func _open() -> void:
+	_show_world()
+	var places: Array = WIDE if size.x > size.y else TALL
+	for i in mini(_links.size(), places.size()):
+		_hang(_links[-1 - i].code, _links.size() - i, places[i], i)
+
+
+func _show_world() -> void:
 	_clear()
 	if _fade:
 		_fade.kill()
@@ -154,9 +196,6 @@ func _open() -> void:
 	_fade = create_tween()
 	_fade.tween_property(self, "modulate:a", 1.0, FADE_TIME)
 	_camera.make_current()
-	var places: Array = WIDE if size.x > size.y else TALL
-	for i in mini(_links.size(), places.size()):
-		_hang(_links[-1 - i].code, _links.size() - i, places[i], i)
 
 
 func _hang(code: int, number: int, place: Array, back: int) -> void:

@@ -30,6 +30,12 @@ const TRAIL_LIFE := 0.45
 ## While the lights are prepared: their size, and how long they stay.
 const UNSEEN := 0.01
 const WARM_TIME := 0.3
+## Particles move this often a second: at the usual 30 what trails a fast card falls into clumps.
+const PARTICLE_FPS := 60
+const SPARK_SHAPE := Vector2(0.6, 3.6)
+## How long the shards of a card fly, and how long those of the picture "Max" take to fall and lie still.
+const SHATTER_TIME := 0.95
+const SETTLE_TIME := 1.7
 ## How each attribute's light moves: [pull along the vertical, speed, spread, swirl, size, picture].
 const ELEMENTS := {
 	1: [-14.0, 6.5, 70.0, 0.0, 0.42, "dirt_02"], # Earth: heavy chunks
@@ -89,7 +95,7 @@ func warm_up(at: Vector3, picture: Texture2D) -> void:
 		RING, BEAM, CIRCLE, SLASH, SPIRIT, VORTEX, STREAK, STREAM, SLAM, DOME, BLAST, SWORDS, HIT, AimLine.SHADER,
 	]:
 		shader_quad(shader, Vector2.ONE * UNSEEN, Color.BLACK, WARM_TIME).position = at
-	shatter(Transform3D(Basis.from_scale(Vector3.ONE * UNSEEN), at), picture, Color.BLACK, WARM_TIME)
+	shatter(Transform3D(Basis.from_scale(Vector3.ONE * UNSEEN), at), picture, Color.BLACK)
 	for sprite in ResourceLoader.list_directory(SPRITES.get_base_dir()):
 		if sprite.get_extension() == "png":
 			flash(at, sprite.get_basename(), UNSEEN, Color.BLACK, WARM_TIME)
@@ -240,8 +246,13 @@ func spirit(at: Vector3, card: Card3D, height: float, color: Color, time := 1.5)
 
 
 ## Bursts a card lying at `place` into shards of its own picture.
-func shatter(place: Transform3D, picture: Texture2D, color: Color, time := 0.95) -> void:
+func shatter(place: Transform3D, picture: Texture2D, color: Color) -> void:
+	# Only a card that lies has a table for its shards to fall on.
+	var falls := Lavish.on and place.basis.z.normalized().y > 0.9
+	var time := SETTLE_TIME if falls else SHATTER_TIME
 	var node := shader_quad(SHATTER, Vector2.ONE, color, time)
+	node.material_override.set_shader_parameter("settle_time", time if falls else 0.0)
+	node.material_override.set_shader_parameter("lift", place.origin.y)
 	node.mesh = _shard_mesh()
 	node.material_override.set_shader_parameter("picture", picture)
 	node.transform = place
@@ -284,7 +295,7 @@ static func _on_card(share: Vector2) -> Vector2:
 
 ## Sparks that stream from a moving node until `time` is over.
 func trail(node: Node3D, color: Color, time: float, size := 0.16) -> void:
-	var stream := _emitter(color, 90, TRAIL_LIFE, size)
+	var stream := emitter(color, 90, TRAIL_LIFE, size)
 	var motion: ParticleProcessMaterial = stream.process_material
 	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	motion.emission_sphere_radius = 0.35
@@ -364,7 +375,7 @@ func after(time: float, what: Callable) -> void:
 ## A burst that behaves like the monster's attribute.
 func element(at: Vector3, attribute: int, color: Color, count: int) -> void:
 	var way: Array = ELEMENTS.get(attribute, ELEMENTS[16])
-	var burst := _emitter(color, count, 1.3, way[4], way[5])
+	var burst := emitter(color, count, 1.3, way[4], way[5])
 	burst.one_shot = true
 	burst.explosiveness = 0.8
 	var motion: ParticleProcessMaterial = burst.process_material
@@ -385,7 +396,7 @@ func element(at: Vector3, attribute: int, color: Color, count: int) -> void:
 
 
 func sparks(at: Vector3, color: Color, count := 40, speed := 5.0, size := 0.12) -> void:
-	var burst := _emitter(color, count, 0.8, size)
+	var burst := emitter(color, count, 0.8, size)
 	burst.one_shot = true
 	burst.explosiveness = 0.95
 	var motion: ParticleProcessMaterial = burst.process_material
@@ -394,16 +405,34 @@ func sparks(at: Vector3, color: Color, count := 40, speed := 5.0, size := 0.12) 
 	# From a small ball: in a single point they would add up to a white blot.
 	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	motion.emission_sphere_radius = 0.6
+	if Lavish.on:
+		_let_bounce(burst, size)
 	burst.position = at
 	add_child(burst)
 	burst.finished.connect(burst.queue_free)
 
 
-# Glowing dots that start bright, take the colour and fade.
-func _emitter(color: Color, count: int, life: float, size: float, picture := "") -> GPUParticles3D:
-	var emitter := GPUParticles3D.new()
-	emitter.amount = count
-	emitter.lifetime = life
+# Sparks of the picture "Max" are drawn out along their way, and those that hit the table (Impacts) bounce off it.
+func _let_bounce(burst: GPUParticles3D, size: float) -> void:
+	burst.lifetime *= 1.6
+	burst.collision_base_size = size / 2
+	burst.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
+	var streak: QuadMesh = burst.draw_pass_1
+	streak.size *= SPARK_SHAPE
+	streak.material.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	var motion: ParticleProcessMaterial = burst.process_material
+	motion.gravity = Vector3(0, -12, 0)
+	motion.collision_mode = ParticleProcessMaterial.COLLISION_RIGID
+	motion.collision_bounce = 0.55
+	motion.collision_friction = 0.1
+
+
+## Glowing dots that start bright, take the colour and fade.
+func emitter(color: Color, count: int, life: float, size: float, picture := "") -> GPUParticles3D:
+	var dots := GPUParticles3D.new()
+	dots.amount = Lavish.count(count)
+	dots.fixed_fps = PARTICLE_FPS
+	dots.lifetime = life
 	var motion := ParticleProcessMaterial.new()
 	motion.direction = Vector3.UP
 	motion.spread = 85.0
@@ -418,8 +447,8 @@ func _emitter(color: Color, count: int, life: float, size: float, picture := "")
 	var ramp := GradientTexture1D.new()
 	ramp.gradient = fade
 	motion.color_ramp = ramp
-	emitter.process_material = motion
-	emitter.draw_pass_1 = spark_mesh(size, Color.WHITE, picture)
+	dots.process_material = motion
+	dots.draw_pass_1 = spark_mesh(Lavish.size(size), Color.WHITE, picture)
 	if picture:
 		motion.angle_max = 360.0
-	return emitter
+	return dots

@@ -70,3 +70,5 @@ chip, to judge the animations in motion. It runs when either file changes, and i
 | `card_sheet.gd`                                    | The player's Extra Deck, to look through at any time of a duel                  |
 | `relic_bar.gd`, `relic_sheet.gd`                   | The relics of a run's duel                                                      |
 | `veil.gd`                                          | The darkness behind a card that is held up over the table                       |
+| `lavish.gd`                                        | What the picture setting "Max" adds: lit air, more particles, a soft distance   |
+| `target_lock.gd`                                   | Which cards an effect picks: a line to each, brackets around it                 |

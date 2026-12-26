@@ -16,12 +16,15 @@ const LEVELS := [
 	[0.59, Viewport.MSAA_2X, false, false],
 	[0.5, Viewport.MSAA_DISABLED, false, false],
 ]
-## What the setting "Picture" holds; "ultra" draws every point of the display.
+## What the setting "Picture" holds; "ultra" draws every point of the display, "max" adds what Lavish has.
 const HELD := {
 	"finest": [0.77, Viewport.MSAA_4X, true, true],
 	"ultra": [1.0, Viewport.MSAA_4X, true, true],
+	"max": [1.0, Viewport.MSAA_4X, true, true],
 }
+const LAVISH := "max"
 const FIRST := 1
+## Frames a second: a steady 60, so that the graphics chip has time for more in each.
 const FRAMES := 60
 ## A frame this many times too long is late; one far longer than that is a moment of loading, which no level changes.
 const LATE := 1.35
@@ -87,6 +90,8 @@ func _apply() -> void:
 	if _environment and _environment.background_mode == Environment.BG_SKY:
 		_environment.ssr_enabled = level[2]
 		_environment.ssao_enabled = level[3]
+	if _environment:
+		Lavish.apply(_picture == LAVISH, view, _environment)
 
 
 func _process(delta: float) -> void:

@@ -6,6 +6,8 @@ const COLOR := Color(0.35, 0.95, 1.0)
 const DISC := preload("res://shaders/chain_mark.gdshader")
 const SIZE := 1.05
 const HEIGHT := 0.35
+## Nearer to the camera than this, as over a hand, it is smaller, so that it looks the same size everywhere.
+const FULL_DEPTH := 14.0
 const LETTERS := 120
 const APPEAR_TIME := 0.24
 
@@ -34,10 +36,11 @@ func _init(number: int, font: Font) -> void:
 
 
 ## Appears over `at`, turned to the camera.
-func show_at(at: Vector3, camera: Camera3D) -> void:
+func show_at(at: Vector3, camera: DuelCamera) -> void:
 	global_transform = Transform3D(camera.global_basis.orthonormalized(), at + Vector3.UP * HEIGHT)
 	scale = Vector3.ONE * 0.01
-	create_tween().tween_property(self, "scale", Vector3.ONE, APPEAR_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var full := Vector3.ONE * minf(camera.depth_of(at) / FULL_DEPTH, 1.0)
+	create_tween().tween_property(self, "scale", full, APPEAR_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func burst(effects: Effects) -> void:

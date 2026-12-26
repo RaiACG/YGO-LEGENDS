@@ -1,12 +1,13 @@
 extends SceneTree
 ## Films made-up moments of a duel on the real screen, to judge the animations in motion (.github/workflows/film-duel.yml).
 ## Start tools/godot/duel_host.mjs first, then:
-##   godot --path android/godot --fixed-fps 60 --script tools/godot/film/film_duel.gd -- --out=FOLDER [--only=attack,summon]
+##   godot --path android/godot --fixed-fps 60 --script tools/godot/film/film_duel.gd -- --out=FOLDER [--only=attack,summon] [--picture=max]
 ## With --fixed-fps every frame is one 60th of a second of the film, however long the computer takes to draw it.
 ## Each moment's frames go to FOLDER/<moment>-<number>.jpg; the log says how fast the computer drew the resting board.
 
 const MOMENTS: Array[String] = [
 	"minor", "summon", "fusion", "ritual", "synchro", "xyz", "link", "attack", "elements", "chain", "direct",
+	"trap", "negated",
 ]
 ## The phone's inner screen, in points, and its pixels per point.
 const SCREEN := Vector2i(951, 669)
@@ -36,6 +37,7 @@ const LINK_MONSTER := 67108865
 ## Up, down to the left and down to the right.
 const LINK_ARROWS := 133
 const SPELL := 2
+const TRAP := 4
 const LIGHT := 16
 const DARK := 32
 
@@ -47,6 +49,8 @@ const STARDUST := 44508094
 const UTOPIA := 84013237
 const DECODE_TALKER := 1861629
 const CALLED_BY_THE_GRAVE := 24224830
+const RAIGEKI_BREAK := 4178474
+const ASH_BLOSSOM := 14558127
 
 var _phone := Window.new()
 var _main: Node
@@ -54,6 +58,8 @@ var _board: Node
 var _state: Dictionary
 var _out := "film"
 var _filming := false
+## What the setting "Picture" is held at.
+var _picture := "max"
 
 
 func _initialize() -> void:
@@ -63,6 +69,8 @@ func _initialize() -> void:
 			_out = argument.trim_prefix("--out=")
 		elif argument.begins_with("--only="):
 			wanted.assign(argument.trim_prefix("--only=").split(","))
+		elif argument.begins_with("--picture="):
+			_picture = argument.trim_prefix("--picture=")
 	DirAccess.make_dir_recursive_absolute(_out)
 	_film_all.call_deferred(wanted)
 
@@ -101,6 +109,8 @@ func _open_duel() -> void:
 	while _main.question().is_empty():
 		await process_frame
 	_main._hud.clear_tools()
+	_main._pace.hold(_picture)
+	_main._set_speed()
 	_board = _main._board
 	_state = _board.state.duplicate(true)
 	_state.sides[0].monsters[1] = _monster(BLUE_EYES, 3000, LIGHT)
@@ -108,6 +118,7 @@ func _open_duel() -> void:
 	_state.sides[1].monsters[2] = _monster(DARK_MAGICIAN, 2500, DARK)
 	var shown: Array[int] = [
 		BLUE_EYES, ULTIMATE, DARK_MAGICIAN, CHAOS_MAX, STARDUST, UTOPIA, DECODE_TALKER, CALLED_BY_THE_GRAVE,
+		RAIGEKI_BREAK, ASH_BLOSSOM,
 	]
 	for code in shown:
 		_board.art.texture(code)
@@ -261,11 +272,37 @@ func _direct() -> void:
 
 
 func _chain() -> void:
-	_state.sides[0].spells[2] = _monster(CALLED_BY_THE_GRAVE, 0, 0).merged({"type": SPELL, "pos": FACE_UP}, true)
-	_board.sync(_state)
+	_lay_spell(CALLED_BY_THE_GRAVE, SPELL)
 	await _play([_chain_link(1, CALLED_BY_THE_GRAVE, "Called by the Grave", SPELL, _at(0, SPELLS, 2, FACE_UP))])
 	await _play([_chain_link(2, DARK_MAGICIAN, "Dark Magician", NORMAL_MONSTER, _at(1, MONSTERS, 2))])
 	await _play([{"k": "resolve"}, {"k": "resolve"}, {"k": "chain-end"}])
+
+
+# A Trap picks a monster and destroys it.
+func _trap() -> void:
+	_lay_spell(RAIGEKI_BREAK, TRAP)
+	var victim := _at(1, MONSTERS, 2)
+	await _play([_chain_link(1, RAIGEKI_BREAK, "Raigeki Break", TRAP, _at(0, SPELLS, 2, FACE_UP))])
+	await _play([{"k": "target", "cards": [victim]}])
+	_state.sides[1].monsters[2] = null
+	await _play([
+		{"k": "resolve", "size": 1.0}, _to_graveyard(1, 2, DARK_MAGICIAN, "destroyed"), {"k": "chain-end"},
+	])
+
+
+# The opponent stops a Spell from their hand.
+func _negated() -> void:
+	_lay_spell(CALLED_BY_THE_GRAVE, SPELL)
+	await _play([_chain_link(1, CALLED_BY_THE_GRAVE, "Called by the Grave", SPELL, _at(0, SPELLS, 2, FACE_UP))])
+	await _play([_chain_link(2, ASH_BLOSSOM, "Ash Blossom & Joyous Spring", NORMAL_MONSTER, _at(1, DECK_HAND, 0))])
+	await _play([
+		{"k": "resolve", "size": 2.0}, {"k": "resolve", "size": 1.0}, {"k": "negated", "size": 1.0}, {"k": "chain-end"},
+	])
+
+
+func _lay_spell(code: int, type: int) -> void:
+	_state.sides[0].spells[2] = _monster(code, 0, 0).merged({"type": type, "pos": FACE_UP}, true)
+	_board.sync(_state)
 
 
 func _chain_link(size: int, code: int, title: String, type: int, at: Dictionary) -> Dictionary:
