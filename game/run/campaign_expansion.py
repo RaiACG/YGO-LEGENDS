@@ -1359,6 +1359,17 @@ def install(g) -> None:
         rng.shuffle(result)
         return result
 
+    def opponent_extra(run: Run):
+        """The Extra Deck (card ids) of the run's opponent; android/web/src/duel-link/extra-decks.js gives most theirs."""
+        rd, loop = deck_round(run), run.get("loop", 0)
+        if rd == 0 and not loop:
+            from deck_files import read
+
+            variants = run.get("tutorial_variants", {})
+            n = variants.get(str(run["opponent"]), 0) % len(encounters.TUTORIALS)
+            return read("tutorial-" + str(n + 1), encounters.TUTORIALS[n])["extra"][:]
+        return opponent_record(rd, run["opponent"], loop)["extra"][:]
+
     def boss_curse_block(run: Run, opponent):
         """Curses this boss never rolls, judged on the deck it will play (a fallen collector's, in loops)."""
         if run.get("challenge_level", 0) >= 2:
@@ -1402,17 +1413,7 @@ def install(g) -> None:
                     loop=run.get("loop", 0),
                 )
             )
-            extra = (
-                encore["extra"][:]
-                if encore
-                else (
-                    []
-                    if deck_round(run) == 0 and not run.get("loop")
-                    else opponent_record(
-                        deck_round(run), run["opponent"], run.get("loop", 0)
-                    )["extra"]
-                )
-            )
+            extra = encore["extra"][:] if encore else opponent_extra(run)
         signature = g.BY_NAME["Copycat"]["id"]
         if main.count(signature) >= 3:
             main.remove(signature)
@@ -1873,13 +1874,7 @@ def install(g) -> None:
                 run.get("tutorial_variants", {}).get(str(run["opponent"]), 0),
                 loop=run.get("loop", 0),
             )
-            enemy_extra = (
-                []
-                if deck_round(run) == 0 and not run.get("loop")
-                else opponent_record(
-                    deck_round(run), run["opponent"], run.get("loop", 0)
-                )["extra"]
-            )
+            enemy_extra = opponent_extra(run)
         rng.shuffle(enemy)
         run["new_cards_from"] = len(run["pool"])
         request["enemy_deck"] = enemy[:] + enemy_extra[:]
@@ -4056,6 +4051,7 @@ def install(g) -> None:
         "routes",
         "prepare_duel",
         "opponent_deck",
+        "opponent_extra",
         "rewards",
         "finish_duel",
         "restock",

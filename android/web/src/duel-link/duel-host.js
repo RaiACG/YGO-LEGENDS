@@ -14,6 +14,7 @@
 //           {t:"chains", mode}          "auto", "on" or "off": when to offer cards that could be activated
 import { M, R, I, B, L } from "../engine/duel.js";
 import { shuffleCPUDeck } from "../ai/cpu-deck-model.js";
+import { extraDeckPlay } from "../ai/pilots/extra-deck-play.js";
 import { Pilot } from "../ai/pilots/pilot.js";
 import { OcgAttribute, OcgRace } from "../../vendor/package/dist/index.js";
 import { AskContext } from "./ask-context.js";
@@ -241,7 +242,9 @@ export class DuelHost {
   }
 
   respondForCpu(prompt) {
-    const planned = this.consult((pilot) => pilot.answer(prompt));
+    const planned = this.pilot
+      ? this.consult((pilot) => pilot.answer(prompt))
+      : extraDeckPlay(this.engine, prompt);
     if (planned) {
       try {
         return this.respond(planned);
