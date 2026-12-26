@@ -1129,7 +1129,14 @@ def install(g) -> None:
         if char.get("randomized"):
             random_cards.uninstall()
         for _ in range(0 if char.get("randomized") else 500):
-            packs = [open_pack(pack, rng) for pack in pack_ids]
+            packs = shop_boosters.starting_packs(
+                index,
+                signatures,
+                pack_ids,
+                [open_pack(p, rng) for p in pack_ids],
+                rng,
+                char.get("theme_cards", ()),
+            )
             counts = Counter(
                 g.card_identity(cid)
                 for cid in signatures + sum(packs, [])

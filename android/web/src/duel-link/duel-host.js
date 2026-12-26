@@ -324,7 +324,7 @@ export class DuelHost {
       turn: snapshot.turn - hiddenTurns(this.engine),
       phase: snapshot.phase,
       player: snapshot.player,
-      sides: snapshot.players.map((side) => ({
+      sides: snapshot.players.map((side, player) => ({
         monsters: side.monsters.map((card) => this.cardState(card)),
         spells: side.spells.map((card) => this.cardState(card)),
         hand: side.hand.map((card) => this.cardState(card)),
@@ -334,8 +334,17 @@ export class DuelHost {
           .map((card) => this.seenCode(card)),
         deck: side.deck,
         extra: side.extra,
+        ...(player === PLAYER && { extraCards: this.ownExtra() }),
       })),
     };
+  }
+
+  // The player's Extra Deck, which they may look through at any time.
+  ownExtra() {
+    return this.engine
+      .query(PLAYER, L.EXTRA)
+      .filter(Boolean)
+      .map((card) => card.code);
   }
 
   // --- what happened ---

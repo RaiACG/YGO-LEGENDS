@@ -13,6 +13,7 @@ const HAND = 5;
 // Without a first turn's Battle Phase, Twin Dawn waits for your second turn.
 const LAST_TURN = 3;
 const GEMINI_ELF = 69140098;
+const ECCLESIA = 60303688; // Dogmatika Ecclesia, the Virtuous
 const PYTHON = `import sys,json
 sys.path.insert(0,'game')
 import game_path
@@ -41,14 +42,20 @@ const [scripts, passives] = JSON.parse(
   ),
 );
 const deck = Array(40).fill(GEMINI_ELF);
+// What the Creed of the Dogmatika looks for. It lies under the cards drawn first.
+const DECKS = {
+  dogmatika_creed: [...Array(6).fill(ECCLESIA), ...deck.slice(6)],
+};
 let duel;
 
 beforeAll(async () => {
   const content = json("content.json");
-  duel = await new MobileDuel([...content.cards, ...content.tokenCards]).init([
-    json("engine-data.json"),
-    json("scripts.json"),
-  ]);
+  const all = json("all-cards.json");
+  duel = await new MobileDuel([
+    ...content.cards,
+    ...content.tokenCards,
+    ...all.cards,
+  ]).init([json("engine-data.json"), json("scripts.json")]);
 }, 60000);
 
 // What has to be true before some relics are offered.
@@ -66,7 +73,8 @@ function offered(relic) {
     `Duel.MoveToField(Duel.CreateToken(${player},${GEMINI_ELF}),${player},${player},LOCATION_MZONE,POS_FACEUP_ATTACK,true)`;
   const setup = first(`${place(0)} ${place(1)} ${NEEDS[relic] || ""}`);
   const lua = `${setup}\n${scripts[relic]}`;
-  duel.start(deck, deck, START_LP, START_LP, HAND, 7, [], [], lua);
+  const own = DECKS[relic] || deck;
+  duel.start(own, deck, START_LP, START_LP, HAND, 7, [], [], lua);
   const yours = () =>
     duel.pending.type === M.SELECT_IDLECMD && duel.pending.player === 0;
   while (!(yours() && places(relic).length) && duel.turn <= LAST_TURN)
@@ -109,6 +117,32 @@ test("Master's Exchange keeps the hand as large as it was", () => {
   const before = count(0, L.HAND);
   use(index);
   expect(count(0, L.HAND)).toBe(before);
+});
+
+test("the Creed of the Dogmatika swaps a card for one of the archetype, which it strengthens", () => {
+  const [index] = offered("dogmatika_creed");
+  const before = count(0, L.HAND);
+  use(index);
+  expect(count(0, L.HAND)).toBe(before);
+  const held = duel.query(0, L.HAND).filter((card) => card?.code === ECCLESIA);
+  expect(held).not.toEqual([]);
+  const { attack: printed } = json("all-cards.json").cards.find(
+    (card) => card.id === ECCLESIA,
+  ).data;
+  const call = `Duel.SpecialSummon(Duel.CreateToken(0,${ECCLESIA}),0,0,0,false,false,POS_FACEUP_ATTACK)`;
+  duel.start(
+    deck,
+    deck,
+    START_LP,
+    START_LP,
+    HAND,
+    7,
+    [],
+    [],
+    `${first(call)}\n${scripts.dogmatika_creed}`,
+  );
+  while (duel.pending.type !== M.SELECT_IDLECMD) duel.respond(duel.auto());
+  expect(attack()).toBe(printed + 400);
 });
 
 test("Wheel of Fate empties one side of the field", () => {

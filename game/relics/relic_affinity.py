@@ -357,6 +357,7 @@ RULES.update(
         "heirs_of_the_throne": (("level:high",), COMMON),
         "courtly_welcome": (("level:high",), COMMON),
         "plain_truth": (("normal",), COMMON),
+        "dogmatika_creed": (("set:326",), NARROW),
     }
 )
 # Relics with a Deck theme that help any Deck.

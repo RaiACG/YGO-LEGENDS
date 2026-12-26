@@ -61,6 +61,7 @@ const PHASE_BUTTON := Vector2(104, 46)
 const ACTION_WIDTH := 92.0
 const ACTION_HEIGHT := 40.0
 const ACTION_GAP := 6.0
+const EXTRA_HEIGHT := 34.0
 ## A name of more letters gets a button of this width.
 const LONG_NAME := 12
 const LONG_ACTION := 160.0
@@ -113,6 +114,11 @@ var look: Theme
 var headline := FontVariation.new()
 var safe := Rect2()
 var _news: CutPanel
+# What lies over every question: the button of the player's Extra Deck, and its cards.
+var _over_all := CanvasLayer.new()
+var _extra: Array = []
+var _extra_button: CutButton
+var _extra_sheet: CardSheet
 var chain: ChainScene
 var _root := Control.new()
 var _plates: Array[LifePlate] = []
@@ -176,6 +182,14 @@ func _ready() -> void:
 		node.visible = false
 		_root.add_child(node)
 	_root.add_child(_effects_button)
+	_extra_button = CutButton.new("", BLUE)
+	_extra_button.font_size = 15
+	_extra_button.visible = false
+	_extra_button.pressed.connect(show_extra)
+	_extra_button.theme = theme
+	_over_all.layer = layer + 1
+	_over_all.add_child(_extra_button)
+	add_child(_over_all)
 
 
 func text_label(text: String, size: int, color := Color.WHITE) -> Label:
@@ -280,6 +294,7 @@ func artwork(code: int) -> AtlasTexture:
 
 func layout(area: Rect2) -> void:
 	safe = area
+	close_extra()
 	var tall := safe.size.y > safe.size.x
 	var plate := PLATE if safe.size.x > NARROW else SMALL_PLATE
 	_plates[0].size = plate
@@ -294,7 +309,9 @@ func layout(area: Rect2) -> void:
 		_plates[0].position.y -= hand_room() + MARGIN
 		_phase.position.y -= hand_room() + MARGIN
 	_turn_label.position = _phase.position - Vector2(-4, 19)
-	_effects_button.position = Vector2(safe.end.x, _turn_label.position.y - 4) - _effects_button.size
+	_extra_button.size = Vector2(PHASE_BUTTON.x, EXTRA_HEIGHT)
+	_extra_button.position = Vector2(safe.end.x, _turn_label.position.y - 4) - _extra_button.size
+	_effects_button.position = _extra_button.position - Vector2(0, _effects_button.size.y + ACTION_GAP)
 	_place_relics(tall)
 	if _question:
 		_place_question()
@@ -345,6 +362,7 @@ func _duel_parts() -> Array[Control]:
 func _show_duel(shown: bool) -> void:
 	for node in _duel_parts():
 		node.visible = shown
+	offer_extra([])
 
 
 func end_duel() -> void:
@@ -734,7 +752,7 @@ func show_card(code: int, tapped := Vector2.INF) -> void:
 		panel.position.y = clampf(tapped.y - ACTIONS_ROOM - panel.size.y, safe.position.y, panel.position.y)
 	elif room.has_point(tapped):
 		panel.position = Vector2(safe.end.x - panel.size.x, safe.position.y + PLATE.y + MARGIN)
-		panel.size.y = _turn_label.position.y - MARGIN - panel.position.y
+		panel.size.y = _extra_button.position.y - MARGIN - panel.position.y
 	var width := 104.0 if tall else 150.0
 	var picture := large_card(code, width)
 	picture.position = Vector2(8, 8) if tall else Vector2((panel.size.x - width) / 2, 10)
@@ -750,7 +768,7 @@ func show_card(code: int, tapped := Vector2.INF) -> void:
 	text.size = panel.size - Vector2(left + 8, top + 8)
 	panel.add_child(text)
 	_detail = panel
-	_root.add_child(panel)
+	(_extra_sheet if _extra_sheet else _root).add_child(panel)
 	# Taps go to the last child: the panel must not take those meant for a button drawn over it.
 	for tool in _tools:
 		if is_instance_valid(tool):
@@ -845,6 +863,34 @@ func _open_phases() -> void:
 
 
 # --- questions ---
+
+
+## Offers the player's Extra Deck. Its button lies over every question, so that it can be read before an answer.
+func offer_extra(codes: Array) -> void:
+	var changed := codes != _extra
+	_extra = codes
+	_extra_button.text = "EXTRA  %d" % codes.size()
+	_extra_button.visible = not codes.is_empty() and _phase.visible
+	if _extra_sheet and changed:
+		show_extra()
+
+
+func show_extra() -> void:
+	close_extra()
+	if _extra.is_empty():
+		return
+	hide_card()
+	_extra_sheet = CardSheet.new(self, "YOUR EXTRA DECK  ·  %d" % _extra.size(), _extra, safe)
+	_extra_sheet.closed.connect(close_extra)
+	_extra_sheet.tapped.connect(show_card)
+	_over_all.add_child(_extra_sheet)
+
+
+func close_extra() -> void:
+	if _extra_sheet:
+		hide_card()
+		_extra_sheet.queue_free()
+		_extra_sheet = null
 
 
 func close_question() -> void:

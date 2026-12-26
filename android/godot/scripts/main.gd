@@ -26,12 +26,12 @@ const SKIP_SPEED := 20.0
 const TOSS_DELAY := 0.7
 const TOSS_REST := 0.45
 const TOSS_WORD := 0.75
-const SCREENS_LAYER := 2
+const SCREENS_LAYER := 3
 ## The heroines behind the title, in turn: Dark Magician Girl the Dragon Knight, Silent Magician, Selene and Kagari.
 const TITLE_ART: Array[int] = [43892408, 41175645, 45819647, 63288573]
 ## Behind the home screen: Blue-Eyes White Dragon.
 const HOME_ART: Array[int] = [89631139]
-const TOUCH_LAYER := 3
+const TOUCH_LAYER := 4
 
 var _link := DuelLink.new()
 var _art := CardArt.new()
@@ -360,6 +360,7 @@ func _play_queue() -> void:
 		match message.t:
 			"step":
 				await _board.play(message)
+				_hud.offer_extra(message.state.sides[0].get("extraCards", []))
 			"ask":
 				_hud.end_activation()
 				_show_ask(message)
@@ -763,6 +764,8 @@ func _tap(point: Vector2) -> void:
 			_hud.tell(_pendulum)
 	elif options.is_empty() and int(place.l) & (Places.GRAVE | Places.BANISHED):
 		_browse(place)
+	elif options.is_empty() and int(place.l) == Places.EXTRA and int(place.p) == 0:
+		_hud.show_extra()
 
 
 # One of the buttons over a card. An effect cannot be taken back, so a card that could do something else asks first.

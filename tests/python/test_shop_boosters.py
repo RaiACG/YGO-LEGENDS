@@ -1,4 +1,4 @@
-"""A booster bought in a run's shop holds better cards of its set than one opened for a starting Deck."""
+"""A booster bought in a run's shop, or opened for a starting Deck, holds better cards of its set than chance gives."""
 
 import random
 
@@ -12,6 +12,7 @@ import single_prices
 OPENED = 60
 PACK = "EN-MRD"
 STRONG_TIER = 3
+WEAK_BODY = 1200
 
 
 @pytest.fixture
@@ -52,3 +53,44 @@ def test_ultra_rares_stay_as_drawn(opened):
     ultra = lambda cards: [cid for cid in cards if cid in card_rarity.ULTRA_RARES]
     for drawn, better in opened:
         assert sorted(ultra(better)) == sorted(ultra(drawn))
+
+
+def _weak(cards):
+    """Basic monsters nobody would play: a poor body, and no staple."""
+    return sum(
+        campaign.normal_starter(cid)
+        and not shop_boosters.is_staple(cid)
+        and max(
+            campaign.BY_ID[cid]["data"]["attack"],
+            campaign.BY_ID[cid]["data"]["defense"],
+        )
+        < WEAK_BODY
+        for cid in cards
+    )
+
+
+def _start(rng, theme=()):
+    """The packs of a starting Deck as drawn and as the run gets them."""
+    packs = [PACK] * 4
+    drawn = [campaign.open_pack(pack, rng) for pack in packs]
+    signatures = list(theme)[:3]
+    return drawn, shop_boosters.starting_packs(0, signatures, packs, drawn, rng, theme)
+
+
+def test_a_starting_deck_gets_fewer_weak_monsters_and_as_many_basic_ones():
+    rng = random.Random(5)
+    basics = lambda cards: sum(map(campaign.normal_starter, cards))
+    weak_drawn = weak_better = 0
+    for _ in range(OPENED // 4):
+        for drawn, better in zip(*_start(rng)):
+            assert basics(better) >= basics(drawn)
+            weak_drawn += _weak(drawn)
+            weak_better += _weak(better)
+    assert weak_better < weak_drawn / 2
+
+
+def test_the_first_starting_packs_bring_cards_of_the_theme():
+    harpies = [card["id"] for card in campaign.CARDS if "Harpie" in card["name"]]
+    _, better = _start(random.Random(5), harpies)
+    themed = [len(set(cards) & set(harpies)) for cards in better]
+    assert min(themed[: shop_boosters.THEME_PACKS]) >= 2

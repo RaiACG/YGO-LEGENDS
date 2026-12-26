@@ -78,6 +78,16 @@ describe("duel host", () => {
     }
   });
 
+  test("tells the player what is in their Extra Deck, and nothing of the CPU's", () => {
+    for (const { t, state } of play(5)) {
+      if (t !== "step") continue;
+      const [own, foe] = [state.sides[PLAYER], state.sides[1 - PLAYER]];
+      expect(own.extraCards).toHaveLength(own.extra);
+      expect(own.extraCards.every(Boolean)).toBe(true);
+      expect(foe).not.toHaveProperty("extraCards");
+    }
+  });
+
   test("ignores an answer to an old question and repeats a refused one", () => {
     const sent = [];
     const host = new DuelHost(engine, (message) => sent.push(message));

@@ -107,7 +107,7 @@ const CHAMPIONS = [
 ];
 // The packs a duelist starts with: two of the one that fits their decks best, one of the next best, one of the first
 // years, whose cards every deck can use.
-const FIRST_YEARS_PACK = "EN-LOB";
+const FIRST_YEARS_PACK = "EN-MFC";
 const OWN_DECK = /^data\/decks\/.*\.ydk$/;
 const DECK = /^decks\/(.*)\.ydk$/;
 

@@ -64,4 +64,5 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 | `own_music.gd`, `music_page.gd`                    | The player's own songs in place of the game's music, and the page to add them   |
 | `loudness.gd`                                      | Matches the player's own songs to the loudness of the game's music              |
 | `music.gd`, `pace.gd`                              | The music and its tense layer; detail given up for fluid duels                  |
+| `card_sheet.gd`                                    | The player's Extra Deck, to look through at any time of a duel                  |
 | `relic_bar.gd`, `relic_sheet.gd`                   | The relics of a run's duel                                                      |

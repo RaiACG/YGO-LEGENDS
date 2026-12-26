@@ -12,6 +12,7 @@ player's own}], "active": the build in use, "wins", "goals", "title"}.
 
 import duelists_resolve
 import own_goals
+import relics_dec25
 import storage
 import trophies
 from game_types import Rng, Run
@@ -22,8 +23,8 @@ MOST_BUILDS = 8
 NAME = "My Duelist"
 LONGEST_NAME = 18
 RANDOM_RELIC = "random"
-# Every duelist starts with a booster of the first years, whose cards any Deck can use.
-FIRST_YEARS_PACK = "EN-LOB"
+# Sets of the first years with cards that any Deck can use.
+FIRST_YEARS_PACKS = ("EN-MFC", "EN-DCR", "EN-LON", "EN-DR1")
 
 # Where the screen keeps a picture of the player's own (android/godot/scripts/own_look.gd).
 PHOTOS = "user://looks/"
@@ -59,6 +60,7 @@ def relics(profile):
 
     found = {
         *trophies.relics(profile),
+        *relics_dec25.ARCHETYPES,
         *(goal.reward for goal in own_goals.reached(of(profile), own_goals.RELIC)),
     }
     for character in content.CHARACTERS:
@@ -165,6 +167,27 @@ def change(value) -> None:
 # --- a run with it ---
 
 
+def _archetypes(cards):
+    import campaign as g
+
+    return {code for cid in cards for code in g.BY_ID[cid]["data"]["setcodes"]}
+
+
+def theme(cards):
+    """The cards that go with these: those of their archetypes, and those that name them or that they name."""
+    import campaign as g
+    import relic_affinity
+
+    archetypes = _archetypes(cards)
+    first_print, links = relic_affinity.related_index()
+    related = set().union(*(links.get(first_print[cid], ()) for cid in cards))
+    return [
+        card["id"]
+        for card in g.CARDS
+        if card["id"] in related or not archetypes.isdisjoint(card["data"]["setcodes"])
+    ]
+
+
 def _fit(pack, archetypes) -> float:
     """How well a booster suits Decks of these archetypes: how many of its cards belong to one, less for a big one."""
     import campaign as g
@@ -177,17 +200,14 @@ def _fit(pack, archetypes) -> float:
 
 
 def _boosters(cards, rng: Rng):
-    """Two of the booster that fits the cards best and one of the next best; any ones for cards of no archetype."""
-    import campaign as g
+    """The two boosters that fit the cards best, any ones for cards of no archetype, and two of the first years."""
     import content
 
-    archetypes = {code for cid in cards for code in g.BY_ID[cid]["data"]["setcodes"]}
+    archetypes = _archetypes(cards)
     packs = [pack for pack in content.PACKS if pack.get("era")]
     rng.shuffle(packs)
-    best, following = sorted(
-        packs, key=lambda pack: _fit(pack, archetypes), reverse=True
-    )[:2]
-    return [best["id"], best["id"], following["id"], FIRST_YEARS_PACK]
+    fitting = sorted(packs, key=lambda pack: _fit(pack, archetypes), reverse=True)[:2]
+    return [pack["id"] for pack in fitting] + rng.sample(FIRST_YEARS_PACKS, 2)
 
 
 def dressed(character, profile, rng: Rng):
@@ -204,6 +224,7 @@ def dressed(character, profile, rng: Rng):
         "starting_relic": chosen.get("relic", RANDOM_RELIC),
         "more_starting_relics": [duelists_resolve.KEY],
         "starting_packs": _boosters(cards, rng),
+        "theme_cards": theme(cards),
     }
 
 

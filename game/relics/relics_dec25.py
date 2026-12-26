@@ -1,4 +1,4 @@
-"""Original relics of 2026-12-25: they let Decks of the first years keep up with later eras, and eleven of them are used by hand.
+"""Original relics of 2026-12-25: they let Decks of the first years keep up with later eras, and twelve of them are used by hand.
 
 A relic used by hand is an Ignition Effect of a card that is in no pile (ignition below): the core lists it at location 0
 during your Main Phase, and its description (passives.py --[[relic-use]]) tells the client which relic it is, so that the
@@ -217,7 +217,17 @@ ROWS = [
         "Reverse Trap",
         "defense",
     ),
+    (
+        "dogmatika_creed",
+        "Creed of the Dogmatika",
+        140,
+        '"Dogmatika" monsters you control gain 400 ATK/DEF. Once per turn, during your Main Phase: You can send 1 card from your hand or 1 monster from your Extra Deck to the GY; add 1 "Dogmatika" card from your Deck to your hand.',
+        "Horn of Heaven",
+        "draw",
+    ),
 ]
+CREED_BOOST = 400
+DOGMATIKA = 0x146  # the archetype's set code
 CROWN_BOOST = 700
 EQUALIZER_LOSS = 500
 BELL_BOOST = 1000
@@ -233,6 +243,7 @@ CROWD = 3
 # What a Deck needs before the relic is offered.
 TRAPS_NEEDED = 4
 EXTRA_NEEDED = 3
+DOGMATIKA_NEEDED = 3
 TYPE_TRAP = 0x4
 TYPES_EXTRA = 0x4802040  # Fusion, Synchro, Xyz and Link
 # The first era's opponents have next to nothing in their Extra Decks.
@@ -253,7 +264,10 @@ BY_HAND = {
     "rod_of_command": 87910978,  # Brain Control
     "wheel_of_fate": 46303688,  # Roulette Barrel
     "blood_for_power": 85605684,  # Berserk Dragon
+    "dogmatika_creed": 1984618,  # Nadir Servant
 }
+# The relics for one archetype, which the player's own duelist may start with (own_duelist.py).
+ARCHETYPES = ("dogmatika_creed",)
 offers_by_hand = False
 DUEL_COUNT = (
     190092500  # the first of the numbers under which the core counts uses per Duel
@@ -279,6 +293,8 @@ def eligible(run: Run, key: str):
         return deck_holds(
             run, lambda card: card["data"]["type"] & TYPE_TRAP, TRAPS_NEEDED
         )
+    if key == "dogmatika_creed":
+        return deck_holds(run, is_dogmatika, DOGMATIKA_NEEDED)
     if key == "grand_entrance":
         return deck_holds(run, extra_deck_card, EXTRA_NEEDED)
     return None
@@ -287,6 +303,10 @@ def eligible(run: Run, key: str):
 def extra_deck_card(card) -> bool:
     """Whether the card goes to the Extra Deck."""
     return bool(card["data"]["type"] & TYPES_EXTRA)
+
+
+def is_dogmatika(card) -> bool:
+    return DOGMATIKA in card["data"]["setcodes"]
 
 
 def deck_holds(run: Run, test, needed: int) -> bool:
@@ -584,6 +604,27 @@ def crowd_pleaser() -> str:
     )
 
 
+def dogmatika_creed() -> str:
+    from approved_relic_effects import stat
+
+    member = f"c:IsSetCard({DOGMATIKA})"
+    found = f"function(c) return {member} and c:IsAbleToHand() end"
+    return "\n".join(
+        (
+            stat("EFFECT_UPDATE_ATTACK", CREED_BOOST, member),
+            stat("EFFECT_UPDATE_DEFENSE", CREED_BOOST, member),
+            ignition(
+                "dogmatika_creed",
+                f"Duel.IsExistingMatchingCard({found},tp,LOCATION_DECK,0,1,nil) and Duel.IsExistingMatchingCard(Card.IsAbleToGrave,tp,LOCATION_HAND|LOCATION_EXTRA,0,1,nil)",
+                f"""Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE) local s=Duel.SelectMatchingCard(tp,Card.IsAbleToGrave,tp,LOCATION_HAND|LOCATION_EXTRA,0,1,1,nil)
+ if #s==0 or Duel.SendtoGrave(s,REASON_EFFECT)==0 then return end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND) local g=Duel.SelectMatchingCard(tp,{found},tp,LOCATION_DECK,0,1,1,nil)
+ if #g>0 then Duel.SendtoHand(g,nil,REASON_EFFECT) Duel.ConfirmCards(1-tp,g) end""",
+            ),
+        )
+    )
+
+
 def quick_fuse() -> str:
     return """do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_TRAP_ACT_IN_SET_TURN) e:SetProperty(EFFECT_FLAG_SET_AVAILABLE)
 e:SetTargetRange(LOCATION_SZONE,0) Duel.RegisterEffect(e,0) end"""
@@ -625,6 +666,7 @@ EFFECTS = {
     "grand_entrance": grand_entrance,
     "crowd_pleaser": crowd_pleaser,
     "quick_fuse": quick_fuse,
+    "dogmatika_creed": dogmatika_creed,
 }
 
 

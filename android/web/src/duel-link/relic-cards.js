@@ -44,6 +44,7 @@ export const RELIC_CARDS = {
   map: 54762426, // Treasure Map
   last_word: 85602018, // Last Will
   duelists_resolve: 88851326, // Legacy of the Duelist
+  dogmatika_creed: 1984618, // Nadir Servant
   solo: 35762283, // Heart of the Underdog
   menagerie: 24094653, // Polymerization
   epitaph: 96765646, // Swing of Memories
