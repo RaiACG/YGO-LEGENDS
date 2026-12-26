@@ -8,12 +8,14 @@ extends Arena
 const ART := "res://art/sanctum/%s.webp"
 const SURFACE := preload("res://shaders/sanctum_board.gdshader")
 const CLOUDS := preload("res://shaders/cloud_sea.gdshader")
+const TOWER := preload("res://shaders/tower.gdshader")
 const CRYSTAL := preload("res://shaders/crystal.gdshader")
 const HALO := preload("res://shaders/halo.gdshader")
 const SHAFT := preload("res://shaders/light_shaft.gdshader")
 
 const GOLD := Color(0.84, 0.63, 0.29)
-const PEARL := Color(0.4, 0.36, 0.72)
+const TOWER_STONE := Color(0.27, 0.23, 0.5)
+const TOWER_ROOF := Color(0.13, 0.1, 0.36)
 const ROOF := Color(0.36, 0.2, 0.74)
 const AZURE := Color(0.35, 0.62, 1.0)
 const SUNLIGHT := Color(1.0, 0.93, 0.8)
@@ -45,6 +47,7 @@ const ORBIT_SPEED := 0.02
 ## Lanterns on the left, mirrored on the right.
 const LANTERNS := [Vector3(-8.3, 0.8, -2.7), Vector3(-6.6, -0.4, -10.8), Vector3(-8.2, 0.2, 7.6)]
 const LANTERN_SIZE := 0.5
+const TOWER_WINDOWS := 1.6
 const CLOUD_DEPTH := -24.0
 const CLOUD_SIZE := 420.0
 ## Floating towers: [place, size].
@@ -171,7 +174,7 @@ func _add_sky() -> void:
 	environment.ssao_intensity = 2.0
 	var clouds := _add_mesh(self, _quad(Vector2.ONE * CLOUD_SIZE), CLOUDS, Vector3(0, CLOUD_DEPTH, 0))
 	clouds.rotation.x = -PI / 2
-	clouds.material_override.set_shader_parameter("tile", _picture("cloud_sea"))
+	clouds.material_override.set_shader_parameter("mist", _picture("mist"))
 
 
 func _add_light(way: Vector3, color: Color, energy: float, shadows: bool) -> void:
@@ -400,15 +403,24 @@ func _add_towers() -> void:
 		for i in 4:
 			var at := Vector3.FORWARD.rotated(Vector3.UP, TAU * (i + 0.5) / 4) * TURRET_FAR
 			turrets.append(place * Transform3D(Basis.from_scale(Vector3.ONE * TURRET_SIZE), at))
-	var pearl := _solid(PEARL, 0.0, 0.7)
+	var stone := _tower_look(TOWER_STONE, 0.0)
 	var base := SanctumShapes.rounded(0.02, 2.3, -3.6, 0.0, -0.45) + [[2.3, 0.18], [0.0, 0.18]]
-	_place_many(SanctumShapes.turned(base), pearl, bases)
+	_place_many(SanctumShapes.turned(base), stone, bases)
 	_place_many(_rings([[2.32, 0.1]], Vector2(0.09, 0.13)), _gold, bases)
 	var shaft := [[0.95, 0.0], [0.95, 0.35], [0.7, 0.5], [0.62, 3.4], [0.88, 3.75], [0.88, 4.0], [0.0, 4.0]]
-	_place_many(SanctumShapes.turned(shaft), pearl, turrets)
+	_place_many(SanctumShapes.turned(shaft), _tower_look(TOWER_STONE, TOWER_WINDOWS), turrets)
 	var dome := SanctumShapes.rounded(0.72, 0.1, 4.0, 5.9, 0.36) + [[0.03, 7.0], [0.0, 7.3]]
-	_place_many(SanctumShapes.turned(dome), _solid(ROOF, 0.1, 0.45), turrets)
+	_place_many(SanctumShapes.turned(dome), _tower_look(TOWER_ROOF, 0.0), turrets)
 	_place_many(_rings([[0.98, 0.3], [0.67, 1.9], [0.9, 3.9]], Vector2(0.06, 0.08)), _gold, turrets)
+
+
+func _tower_look(stone: Color, windows: float) -> ShaderMaterial:
+	var look := ShaderMaterial.new()
+	look.shader = TOWER
+	look.set_shader_parameter("stone", stone)
+	look.set_shader_parameter("haze", HAZE)
+	look.set_shader_parameter("windows", windows)
+	return look
 
 
 ## Golden rings around an upright body; each is [radius, height].

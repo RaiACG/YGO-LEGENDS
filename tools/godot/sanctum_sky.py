@@ -1,4 +1,4 @@
-"""Paints the sky of the Celestial Sanctum (android/godot/art/sanctum): the panorama and the sea of clouds below.
+"""Paints the sky of the Celestial Sanctum (android/godot/art/sanctum).
 
 usage: sanctum_sky.py
 
@@ -11,7 +11,6 @@ from PIL import Image
 from sanctum_board import TARGET, blurred, noise, save, step
 
 SKY_SIZE = (4096, 2048)
-SEA_SIDE = 1536
 SEED = 5
 # From shade to light.
 CLOUD_TONES = np.array(
@@ -91,18 +90,6 @@ def lit(height, softness):
     return np.clip(0.42 + 0.42 * (normal @ LIGHT) + 0.5 * hollow, 0, 1)
 
 
-def paint_sea():
-    """A tile of the cloud sea, seen from above."""
-    chance = np.random.default_rng(SEED)
-    side = SEA_SIDE
-    heaps = [(*(chance.random(2) * side), chance.uniform(70, 190)) for _ in range(46)]
-    height = billows((side, side), heaps, SEED)
-    color = toned(lit(height, 1.6), CLOUD_TONES, CLOUD_STEPS)
-    # Low clouds sink into the violet depth.
-    deep = step(130, 10, blurred(height, 5))[..., None] * 0.85
-    save("cloud_sea", color * (1 - deep) + CLOUD_TONES[0] * 0.8 * deep)
-
-
 def paint_sky():
     width, tall = SKY_SIZE
     level = np.linspace(0, 1, tall)[:, None] * np.ones(width)
@@ -147,5 +134,4 @@ def paint_sky():
 
 
 if __name__ == "__main__":
-    paint_sea()
     paint_sky()
