@@ -2467,32 +2467,37 @@ export function smartContext(e, p, L, prompt = null) {
     !c.is_disabled &&
     (!(data(c).type & TYPE_MONSTER) || effectsEnabled(c.controller ?? p));
   // Traps are negated: the Traps No More relic, Jinzo, or Royal Decree.
-  const trapNegated =
-    [0, 1].some((side) => relic(side, "traps_no_more")) ||
+  const everyTrapNegated =
     [...own, ...enemy].some((c) => enabled(c) && name(c) === "Jinzo") ||
     [...back, ...theirBack].some(
       (c) => enabled(c) && name(c) === "Royal Decree",
     );
+  // Traps No More and Spells No More stop only the cards of their owner's opponent.
+  const trapsStopped = (side) =>
+      everyTrapNegated || relic(1 - side, "traps_no_more"),
+    trapNegated = trapsStopped(p),
+    theirTrapNegated = trapsStopped(1 - p);
   // Imperial Order in play: it negates every Spell.
   const imperialUp = [...back, ...theirBack].some(
     (c) => enabled(c) && name(c) === "Imperial Order",
   );
   // Silent Swordsman LV7 negates every Spell on the field while face-up: a Messenger of Peace across from it locks nothing
   // (outside network benchmark, 2026-11-28: answer 378 went to Main Phase 2 with LV7, LV5 and a 3500 Silent Magician).
-  const spellNegated =
-    [0, 1].some((side) => relic(side, "spells_no_more")) ||
+  const everySpellNegated =
     [...own, ...enemy].some(
       (c) =>
         enabled(c) &&
         ["Spell Canceller", "Silent Swordsman LV7"].includes(name(c)),
-    ) ||
-    imperialUp;
+    ) || imperialUp;
+  const spellsStopped = (side) =>
+      everySpellNegated || relic(1 - side, "spells_no_more"),
+    spellNegated = spellsStopped(p);
   // Face-up Spell/Trap cards on either side whose continuous effect is actually working.
   const activeLocks = [...back, ...theirBack].filter(
     (c) =>
       enabled(c) &&
-      !(data(c).type & TYPE_TRAP && trapNegated) &&
-      !(data(c).type & TYPE_SPELL && spellNegated),
+      !(data(c).type & TYPE_TRAP && trapsStopped(c.controller)) &&
+      !(data(c).type & TYPE_SPELL && spellsStopped(c.controller)),
   );
   // "Once per turn, this card cannot be destroyed by card effects" (The Seal of Orichalcos): duel.js records the turn a
   // destroy effect aimed at the card resolved without moving it, which spent the count.
@@ -2892,7 +2897,7 @@ export function smartContext(e, p, L, prompt = null) {
   // review Dec 23b (2df923a4, d2dee468): Tornado Wall's controller takes no battle damage while "Umi" (or A Legendary Ocean)
   // is face-up. The CPU counted 5200 into 4200 LP through it and never used Raigeki Break on the Wall.
   const walledFromBattle = (side, removed = []) =>
-    !trapNegated &&
+    !trapsStopped(side) &&
     q(side, L.SZONE).some(
       (x) =>
         enabled(x) &&
@@ -8958,8 +8963,7 @@ export function smartContext(e, p, L, prompt = null) {
     )
       return -1;
     if (
-      (cardData.type & TYPE_SPELL &&
-        [0, 1].some((side) => relic(side, "spells_no_more"))) ||
+      (cardData.type & TYPE_SPELL && relic(1 - p, "spells_no_more")) ||
       (cardData.type & TYPE_TRAP && trapNegated)
     )
       return -1;
@@ -8978,7 +8982,7 @@ export function smartContext(e, p, L, prompt = null) {
       // The revived monster's overflow into their weakest Attack Position monster finishes them (no hidden monster or live Set
       // Trap; Reflect Bounder's reflection must not finish us first).
       const overflow = (a) =>
-        (trapNegated || !theirBack.some((x) => !face(x))) &&
+        (theirTrapNegated || !theirBack.some((x) => !face(x))) &&
         !enemy.some((x) => !face(x)) &&
         enemy.some(
           (t) =>
@@ -16382,7 +16386,7 @@ export function smartContext(e, p, L, prompt = null) {
     const gain = battleDamage(finisher - atk(t)) + targetValue(t);
     return finisher > atk(t) &&
       !ready.some((b) => combatPower(b, t) < combatPower(a, t)) &&
-      (trapNegated || !theirBack.some((x) => !face(x))) &&
+      (theirTrapNegated || !theirBack.some((x) => !face(x))) &&
       reflect < e.lp[p] * 0.4 &&
       gain > reflect + 500 &&
       attackAllowed(a, false)
@@ -20115,10 +20119,10 @@ export function smartContext(e, p, L, prompt = null) {
         const cardName = name(x);
         if (
           (cardName === "Dragon's Rage" &&
-            !trapNegated &&
+            !trapsStopped(controller) &&
             race(c) === "Dragon" &&
             (c.controller ?? p) === controller) ||
-          (!spellNegated &&
+          (!spellsStopped(controller) &&
             ["Fairy Meteor Crush", "Big Bang Shot"].includes(cardName) &&
             same(x.equipCard || x.equip_card, c))
         )
@@ -21238,7 +21242,7 @@ export function smartContext(e, p, L, prompt = null) {
       face(target) &&
       e.player === p &&
       e.cpuReviewRules?.mirrorWall !== false &&
-      !trapNegated &&
+      !theirTrapNegated &&
       theirBack.some((x) => enabled(x) && name(x) === "Mirror Wall")
     ) {
       const reduced = Math.floor(combatPower(attacker, target) / 2),
@@ -21259,7 +21263,7 @@ export function smartContext(e, p, L, prompt = null) {
       target &&
       face(target) &&
       e.player === p &&
-      !trapNegated &&
+      !theirTrapNegated &&
       !(dmg > 0 && dmg >= e.lp[1 - p]) &&
       theirBack.some(
         (x) =>
@@ -21533,7 +21537,7 @@ export function smartContext(e, p, L, prompt = null) {
     if (
       target &&
       !face(target) &&
-      !trapNegated &&
+      !theirTrapNegated &&
       theirBack.some(
         (x) => enabled(x) && name(x) === "Continuous Destruction Punch",
       )

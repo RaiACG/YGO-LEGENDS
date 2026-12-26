@@ -478,14 +478,15 @@ e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_CHANGE_DAMAGE)
 e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(1,0)
 e:SetValue(function(e,re,val,r) if (r&REASON_EFFECT)~=0 then return math.max(0,val-{amount}) end return val end)
 Duel.RegisterEffect(e,0) end""")
+        # The opponent's only (user, 2026-12-26): a relic should not stop its owner's own cards.
         elif kind in ("trap_negate", "spell_negate"):
             target = "TRAP" if kind == "trap_negate" else "SPELL"
             lines.append(
-                f"""do local d=Effect.GlobalEffect() d:SetType(EFFECT_TYPE_FIELD) d:SetCode(EFFECT_DISABLE) d:SetTargetRange(LOCATION_ONFIELD,LOCATION_ONFIELD) d:SetTarget(function(e,c) return c:IsType(TYPE_{target}) end) Duel.RegisterEffect(d,0) local e=d:Clone() e:SetCode(EFFECT_DISABLE_EFFECT) Duel.RegisterEffect(e,0) end"""
+                f"""do local d=Effect.GlobalEffect() d:SetType(EFFECT_TYPE_FIELD) d:SetCode(EFFECT_DISABLE) d:SetTargetRange(0,LOCATION_ONFIELD) d:SetTarget(function(e,c) return c:IsType(TYPE_{target}) end) Duel.RegisterEffect(d,0) local e=d:Clone() e:SetCode(EFFECT_DISABLE_EFFECT) Duel.RegisterEffect(e,0) end"""
             )
             lines.append(f"""do local e=Effect.GlobalEffect()
 e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_CHAIN_SOLVING)
-e:SetCondition(function(e,tp,eg,ep,ev,re) return re:IsActiveType(TYPE_{target}) end)
+e:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) return rp==1 and re:IsActiveType(TYPE_{target}) end)
 e:SetOperation(function(e,tp,eg,ep,ev,re) Duel.NegateEffect(ev) end)
 Duel.RegisterEffect(e,0) end""")
         # A mod relic's own Lua (relics/<key>.lua in a trusted mod, mod_hooks.py), written for the owner as player 0, with

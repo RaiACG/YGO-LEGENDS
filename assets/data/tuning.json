@@ -628,7 +628,7 @@
     "traps_no_more": {
       "name": "Traps No More",
       "price": 300,
-      "description": "Negate all Trap effects on the field and all activated Trap effects.",
+      "description": "Negate your opponent's Trap effects on the field and their activated Trap effects.",
       "art": "Royal Decree",
       "effect": "trap_negate",
       "amount": 0,
@@ -639,7 +639,7 @@
     "spells_no_more": {
       "name": "Spells No More",
       "price": 300,
-      "description": "Negate all Spell effects on the field and all activated Spell effects.",
+      "description": "Negate your opponent's Spell effects on the field and their activated Spell effects.",
       "art": "Imperial Order",
       "effect": "spell_negate",
       "amount": 0,
