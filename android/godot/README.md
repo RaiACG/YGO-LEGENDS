@@ -19,6 +19,9 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 `tools/godot/pack_app.sh` and, on a Mac, `tools/godot/ios/build_app.sh`; there a hidden web view
 (`tools/godot/ios/DuelEngine.mm`) runs the rules engine. `--autoplay` after `--` makes the app play by itself, for tests.
 
+`.github/workflows/film-duel.yml` films made-up moments of a duel (`tools/godot/film/film_duel.gd`) on a Mac with a graphics
+chip, to judge the animations in motion. It runs when either file changes, and its videos are the release `film-N`.
+
 | Script                                             | What it does                                                                    |
 | -------------------------------------------------- | ------------------------------------------------------------------------------- |
 | `main.gd`                                          | Connects everything; turns taps into answers                                    |

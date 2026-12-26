@@ -1,0 +1,48 @@
+# Films the duel screen on a Mac with a graphics chip (tools/godot/film/film_duel.gd), to judge the animations in motion.
+# Builds no app. Runs when the film's own files change, as only workflows of the main branch can be started by hand.
+name: Film the duel screen
+on:
+  push:
+    paths: [.github/workflows/film-duel.yml, tools/godot/film/**]
+permissions:
+  contents: write
+jobs:
+  film:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      GODOT_RELEASE: https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_macos.universal.zip
+      GODOT: godot/Godot.app/Contents/MacOS/Godot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install pillow && npm ci
+      - run: python tools/build_android.py --sync-only
+      - run: curl -sfL "$GODOT_RELEASE" -o godot.zip && unzip -q godot.zip -d godot && brew install --quiet ffmpeg
+      - run: $GODOT --headless --path android/godot --import > /dev/null
+      - name: Film
+        timeout-minutes: 15
+        run: |
+          system_profiler SPDisplaysDataType
+          node tools/godot/duel_host.mjs &
+          $GODOT --path android/godot --fixed-fps 60 --disable-vsync --audio-driver Dummy \
+            --script "$PWD/tools/godot/film/film_duel.gd" -- --out="$PWD/film" 2>&1 | tee film.log
+          kill %1
+          grep -q "FILM done" film.log
+      - name: Make the videos
+        run: |
+          mkdir videos
+          for first in film/*-0000.jpg; do
+            moment=$(basename "$first" -0000.jpg)
+            ffmpeg -v error -framerate 60 -i "film/$moment-%04d.jpg" -crf 18 -pix_fmt yuv420p "videos/$moment.mp4"
+          done
+      - name: Publish for download
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "film-${{ github.run_number }}" film.log $(ls videos/*.mp4 || true) --prerelease
+          --target "$GITHUB_REF_NAME" --title "Film ${{ github.run_number }}" --notes "Filmed from $GITHUB_SHA"
