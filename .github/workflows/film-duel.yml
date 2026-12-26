@@ -8,7 +8,8 @@ permissions:
   contents: write
 jobs:
   film:
-    runs-on: macos-26
+    # The newer Macs are scarce: GitHub drops a job that finds none within 15 minutes.
+    runs-on: macos-15
     timeout-minutes: 45
     env:
       GODOT_RELEASE: https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_macos.universal.zip
