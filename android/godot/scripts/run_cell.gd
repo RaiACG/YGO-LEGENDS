@@ -122,14 +122,16 @@ func _build_pane() -> void:
 		stage.modulate = SHADOWED
 		_add_progress(picture_height)
 	var tags: Array = item.get("tags", [])
-	var line: String = " · ".join(tags) if tags else str(item.get("text", "")) if item.kind != "relic" else ""
+	# What relics and packs do is for the closer look; their names have both lines.
+	var text := "" if item.kind in ["relic", "pack"] else str(item.get("text", ""))
+	var line: String = " · ".join(tags) if tags else text
 	if item.has("unlock"):
 		line = item.unlock.text
 	var top := picture_height + 3
 	var name_height := foot - 5 if line.is_empty() else 24.0
 	_add_line(item.name, 14, Rect2(6, top, size.x - 12, name_height))
 	if line:
-		_add_line(line, 11, Rect2(6, top + 25, size.x - 12, foot - 30), 
+		_add_line(line, 11, Rect2(6, top + 25, size.x - 12, foot - 30),
 				Color(Hud.GOLD if tags or item.has("unlock") else Color.WHITE, 0.85))
 	if item.get("curses"):
 		var warn := CutPanel.new(Hud.RED, 6.0)

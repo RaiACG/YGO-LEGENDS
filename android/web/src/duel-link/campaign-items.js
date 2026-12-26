@@ -3,6 +3,9 @@
 
 import { RELIC_CARDS } from "./relic-cards.js";
 
+// Every booster of a run holds as many (campaign_expansion.open_pack), whatever the real one held.
+export const PACK_CARDS = 9;
+
 export const cardItem = (id, more = {}) => ({ kind: "card", id, ...more });
 
 export function relicItem(content, key, more = {}) {
@@ -23,7 +26,9 @@ export function packItem(content, id, more = {}) {
     kind: "pack",
     id,
     name: pack?.name || id,
-    text: pack ? `${pack.size || 9} cards, some chosen for your Deck` : "",
+    text: pack
+      ? `${PACK_CARDS} cards: staples and cards that fit your Deck`
+      : "",
     picture: `packs/${id}.jpg`,
     ...more,
   };

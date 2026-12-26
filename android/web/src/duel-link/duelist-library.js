@@ -68,6 +68,13 @@ export const CAST = [
 
 // Relics whose picture shows a card that already stands for another relic: the card they show here.
 const OWN_ART = {
+  rd_all_01: 59353647, // Amazoness Pet Liger King
+  rd_all_02: 25861589, // Aroma Blend
+  rd_all_03: 46874015, // Return of the Six Samurai
+  rd_all_04: 24285858, // Gladiator's Return
+  rd_all_05: 81994591, // Diamond Core of Koa'ki Meiru
+  rd_all_06: 37890974, // Training Fur Hire, Fur All Your Training Needs
+  rd_all_07: 15754711, // Dragonmaid Send-Off
   rder_ar_007: 99249638, // Union Driver
   rder_ar_023: 41578483, // Millennium-Eyes Restrict
   rder_ar_062: 32022366, // Gravity Axe - Grarl
@@ -267,6 +274,9 @@ export const modFiles = (texts) =>
     ]),
   );
 
+// A card in the name of a relic's picture ("rd-icon-76925842.webp"); a shorter number only counts pictures.
+const CARD_NUMBER = /\d{4,}/;
+
 // The card each of the mod's relics shows: the one its picture was made from ("rd-icon-<card id>.webp"), like the game's
 // own relics (relic-cards.js), or another one where that card already stands for a relic. taken: {relic: card id}.
 export function relicCards(mod, taken) {
@@ -274,7 +284,7 @@ export function relicCards(mod, taken) {
   const used = new Set(Object.values(taken));
   const cards = {};
   for (const { key, art } of add) {
-    const card = OWN_ART[key] ?? Number(/\d+/.exec(art || "")?.[0]);
+    const card = OWN_ART[key] ?? Number(CARD_NUMBER.exec(art || "")?.[0]);
     if (!card || used.has(card)) continue;
     used.add(card);
     cards[key] = card;

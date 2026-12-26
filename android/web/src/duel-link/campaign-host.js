@@ -58,9 +58,13 @@ const decode = (answer) =>
       : value,
   );
 
-// The order page after a search or after a card went in or out.
+const ORDER_ACTIONS = ["order-find", "order-more", "order-toggle"];
+
+// The order page after a search, after a card went in or out, or with more of the cards found.
 function changedOrder(order, action, value) {
-  if (action === "order-find") return { ...order, find: value };
+  if (action === "order-find")
+    return { ...order, find: value, shown: NO_ORDER.shown };
+  if (action === "order-more") return { ...order, shown: value };
   const { cards } = order;
   return {
     ...order,
@@ -127,7 +131,7 @@ export class CampaignHost {
       this.choice = value;
       return this.show();
     }
-    if (action === "order-find" || action === "order-toggle") {
+    if (ORDER_ACTIONS.includes(action)) {
       this.order = changedOrder(this.order, action, value);
       return this.show();
     }

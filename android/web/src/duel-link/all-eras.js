@@ -1,7 +1,7 @@
 // The roguelike's journey through every era of the card game, for the Godot screen: two mods laid over the campaign's
 // files (mods/mod-merge.js).
-//   erasMod()      this game's own part: the real boosters of the later eras (assets/data/era-packs.json), the cards in
-//                  them, and the run's route from the first years to today (a run timeline, game/run/run_timeline.py)
+//   erasMod()      this game's own part: the real boosters of the later eras (assets/data/era-packs.json), every card of
+//                  the game, and the run's route from the first years to today (a run timeline, game/run/run_timeline.py)
 //   duelistsMod()  "Rogue Duelist All-in-One" by tKwNw, downloaded once to the phone (duelist-library.js): its duelists,
 //                  decks and relics. Its packs are left out: every duelist opens ours of the same era.
 import {
@@ -150,10 +150,7 @@ function timeline(duelists) {
 
 // packs: era-packs.json. allCards: the cards of all-cards.json. known: the card ids the campaign already has.
 function erasMod({ packs, allCards, known, duelists }) {
-  const wanted = new Set(
-    packs.flatMap((pack) => [...pack.common, ...pack.rare]),
-  );
-  const cards = allCards.filter(({ id }) => wanted.has(id) && !known.has(id));
+  const cards = allCards.filter(({ id }) => !known.has(id));
   return mod(
     MOD_ID,
     "All Eras",

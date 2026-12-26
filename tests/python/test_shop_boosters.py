@@ -11,6 +11,7 @@ import single_prices
 
 OPENED = 60
 PACK = "EN-MRD"
+STRONG_TIER = 3
 
 
 @pytest.fixture
@@ -25,7 +26,7 @@ def opened():
 
 
 def _strong(cards):
-    return sum(single_prices.tier(cid) >= shop_boosters.STRONG_TIER for cid in cards)
+    return sum(single_prices.tier(cid) >= STRONG_TIER for cid in cards)
 
 
 def test_every_pack_holds_a_strong_card(opened):
@@ -42,8 +43,12 @@ def test_cards_come_from_the_set_without_repeats(opened):
         assert set(better) <= listed | set(drawn)
 
 
-def test_rare_slot_and_ultra_rares_stay_as_drawn(opened):
+def test_every_pack_holds_staples_real_decks_play(opened):
+    staples = lambda cards: sum(map(shop_boosters.is_staple, cards))
+    assert all(staples(better) >= shop_boosters.STAPLES for _, better in opened)
+
+
+def test_ultra_rares_stay_as_drawn(opened):
     ultra = lambda cards: [cid for cid in cards if cid in card_rarity.ULTRA_RARES]
     for drawn, better in opened:
-        assert better[-1] == drawn[-1]
         assert sorted(ultra(better)) == sorted(ultra(drawn))

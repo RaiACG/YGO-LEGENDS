@@ -27,6 +27,7 @@ import { revealPrice } from "../relics/jar-relics.js";
 import { relicBanishPrice } from "../relics/relic-lock.js";
 import { hasXray } from "../shop/xray-glasses.js";
 import {
+  PACK_CARDS,
   button,
   cardItem,
   packItem,
@@ -40,7 +41,7 @@ import { keepScreen, legacyButton, legacyScreen } from "./legacy-screens.js";
 const REWARD_REROLL = 15; // reward_slots.PRICE
 const ORDER_PRICE = 100; // all_eras.PICK_PRICE, up to ORDER_CARDS cards of the player's choice
 const ORDER_CARDS = 3; // all_eras.PICK_CARDS
-const ORDER_SHOWN = 60; // cards found that the order book lists
+const ORDER_SHOWN = 60; // cards found that the order book lists, and how many more each time
 const LP_PER_COIN = 10; // Blood Toll: coins are paid in LP (payment.py)
 const COIN_FACES = [
   ["Heads", 1],
@@ -48,7 +49,7 @@ const COIN_FACES = [
 ];
 const DIE_FACES = [1, 2, 3, 4, 5, 6].map((face) => [String(face), face]);
 
-export const NO_ORDER = { find: "", cards: [] };
+export const NO_ORDER = { find: "", cards: [], shown: ORDER_SHOWN };
 
 const paysInLP = (run) => run.artifacts.includes("cursed_blood_toll");
 const canPay = (run, cost) =>
@@ -548,7 +549,7 @@ function shopScreen({ content, run }) {
         ? []
         : [
             {
-              title: "Booster packs",
+              title: `Booster packs  ·  ${PACK_CARDS} cards each`,
               items: of("pack", "deck"),
               beside: true,
             },
@@ -578,7 +579,7 @@ const canOrder = (run) =>
   String(run.card_order) !== String([run.loop || 0, run.round]);
 
 // The shop's order book: up to three cards, from every card the run knows.
-function orderScreen({ run, finder }, { find, cards }) {
+function orderScreen({ run, finder }, { find, cards, shown }) {
   const { cards: found } = finder.find({
     text: find,
     order: find ? "name" : "atk",
@@ -599,15 +600,25 @@ function orderScreen({ run, finder }, { find, cards }) {
       },
       {
         title:
-          found.length > ORDER_SHOWN
-            ? `THE FIRST ${ORDER_SHOWN} OF ${found.length} CARDS  ·  type a name to find others`
+          found.length > shown
+            ? `FIRST ${shown} OF ${found.length} CARDS  ·  type to find others`
             : `${found.length} CARDS`,
-        items: found.slice(0, ORDER_SHOWN).map((id) =>
+        items: found.slice(0, shown).map((id) =>
           cardItem(id, {
             owned: run.pool.filter((own) => own === id).length,
             ...(full ? {} : { send: ["order-toggle", id], verb: "CHOOSE" }),
           }),
         ),
+      },
+      {
+        items:
+          found.length > shown
+            ? [
+                wordItem(`SHOW ${ORDER_SHOWN} MORE`, {
+                  send: ["order-more", shown + ORDER_SHOWN],
+                }),
+              ]
+            : [],
       },
     ],
     buttons: [
