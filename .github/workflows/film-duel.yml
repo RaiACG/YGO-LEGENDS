@@ -30,28 +30,23 @@ jobs:
           key: godot-import-${{ github.sha }}
           restore-keys: godot-import-
       - run: $GODOT --headless --path android/godot --import > /dev/null
-      # The Mac's virtual graphics chip takes fewer textures than a phone's: not every way of drawing shows everything.
+      # Vulkan shows everything here; with Metal the Mac's virtual graphics chip takes too few textures for some shaders.
       - name: Film
-        timeout-minutes: 25
+        timeout-minutes: 15
         run: |
-          system_profiler SPDisplaysDataType
-          film() {
-            node tools/godot/duel_host.mjs &
-            $GODOT --path android/godot --fixed-fps 60 --disable-vsync --audio-driver Dummy "${@:2}" \
-              --script "$PWD/tools/godot/film/film_duel.gd" -- --out="$PWD/film/$1" > "$1.log" 2>&1 || true
-            kill %% && wait || true
-            grep -E "FILM|SCRIPT" "$1.log" || true
-            echo "$1: $(grep -c 'Error compiling shader' "$1.log" || true) shaders missing"
-          }
-          film vulkan --rendering-driver vulkan
-          film mobile --rendering-method mobile
+          node tools/godot/duel_host.mjs &
+          $GODOT --path android/godot --rendering-driver vulkan --fixed-fps 60 --disable-vsync --audio-driver Dummy \
+            --script "$PWD/tools/godot/film/film_duel.gd" -- --out="$PWD/film" > film.log 2>&1 || true
+          kill %% || true
+          grep -E "FILM|SCRIPT" film.log || true
+          echo "$(grep -c 'Error compiling shader' film.log || true) shaders missing"
       - name: Make the videos
+        if: always()
         run: |
           mkdir videos
-          for first in film/*/*-0000.jpg; do
+          for first in film/*-0000.jpg; do
             name=${first%-0000.jpg}
-            ffmpeg -v error -framerate 60 -i "$name-%04d.jpg" -crf 18 -pix_fmt yuv420p \
-              "videos/$(basename "$(dirname "$name")")-$(basename "$name").mp4"
+            ffmpeg -v error -framerate 60 -i "$name-%04d.jpg" -crf 18 -pix_fmt yuv420p "videos/$(basename "$name").mp4"
           done
       - name: Publish for download
         if: always()
