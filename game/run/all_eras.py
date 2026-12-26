@@ -17,6 +17,7 @@ FIRST_YEARS_SHARE = 0.25
 BOSS_LIFE_STEP = 500
 
 PICK_PRICE = 100  # user, 2026-12-24: "a store option for 100 coins" to "pick 2-3 cards from any era"
+PICK_PRICE_STEP = 50  # each pick of a run makes the next one dearer (user, 2026-12-26), so that relics are given up for it
 PICK_CARDS = 3
 
 
@@ -57,6 +58,11 @@ def can_pick(run: Run) -> bool:
     return run.get("stage") == "shop" and run.get("card_order") != _visit(run)
 
 
+def pick_price(run: Run) -> int:
+    """What the next pick costs; android/web/src/duel-link/campaign-screens.js (orderPrice) shows the same."""
+    return PICK_PRICE + PICK_PRICE_STEP * run.get("card_orders", 0)
+
+
 def pick_cards(run: Run, cards):
     """Buys up to three cards of the player's choice, one copy each, from every card the run knows."""
     import campaign as g
@@ -71,8 +77,9 @@ def pick_cards(run: Run, cards):
     for cid in cards:
         if cid not in g.BY_ID or cid == ANCIENT_TREASURE or random_cards.is_random(cid):
             raise ValueError("That card cannot be chosen.")
-    payment.pay(run, PICK_PRICE, "these cards")
+    payment.pay(run, pick_price(run), "these cards")
     run["card_order"] = _visit(run)
+    run["card_orders"] = run.get("card_orders", 0) + 1
     run["pool"] += cards
     run["purchased"] = run.get("purchased", 0) + len(cards)
     return cards

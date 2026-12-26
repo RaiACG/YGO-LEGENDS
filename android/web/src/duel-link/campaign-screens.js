@@ -39,7 +39,10 @@ import {
 import { keepScreen, legacyButton, legacyScreen } from "./legacy-screens.js";
 
 const REWARD_REROLL = 15; // reward_slots.PRICE
-const ORDER_PRICE = 100; // all_eras.PICK_PRICE, up to ORDER_CARDS cards of the player's choice
+// The price of up to ORDER_CARDS cards of the player's choice, and how much dearer each order of a run makes the next one
+// (game/run/all_eras.py).
+const ORDER_PRICE = 100;
+const ORDER_PRICE_STEP = 50;
 const ORDER_CARDS = 3; // all_eras.PICK_CARDS
 const ORDER_SHOWN = 60; // cards found that the order book lists, and how many more each time
 const LP_PER_COIN = 10; // Blood Toll: coins are paid in LP (payment.py)
@@ -564,7 +567,7 @@ function shopScreen({ content, run }) {
     buttons: [
       paid(run, "REROLL", shopRerollPrice(run), ["shop-reroll"]),
       ...(!fixed && canOrder(run)
-        ? [paid(run, "ANY 3 CARDS", ORDER_PRICE, show("order"))]
+        ? [paid(run, "ANY 3 CARDS", orderPrice(run), show("order"))]
         : []),
       button("RELICS", show("relics")),
       ...(fixed ? [] : [button("DECK", show("deck"))]),
@@ -578,6 +581,9 @@ function shopScreen({ content, run }) {
 const canOrder = (run) =>
   String(run.card_order) !== String([run.loop || 0, run.round]);
 
+const orderPrice = (run) =>
+  ORDER_PRICE + ORDER_PRICE_STEP * (run.card_orders || 0);
+
 // The shop's order book: up to three cards, from every card the run knows.
 function orderScreen({ run, finder }, { find, cards, shown }) {
   const { cards: found } = finder.find({
@@ -585,9 +591,10 @@ function orderScreen({ run, finder }, { find, cards, shown }) {
     order: find ? "name" : "atk",
   });
   const full = cards.length >= ORDER_CARDS;
+  const price = orderPrice(run);
   return {
     title: "CARDS FROM ANY ERA",
-    note: `Choose up to ${ORDER_CARDS} cards. This shop takes one order.`,
+    note: `Choose up to ${ORDER_CARDS} cards. This shop takes one order, and the next one costs ${priceText(run, price + ORDER_PRICE_STEP)}.`,
     stats: stats(run),
     find: "order-find",
     text: find,
@@ -622,9 +629,9 @@ function orderScreen({ run, finder }, { find, cards, shown }) {
       },
     ],
     buttons: [
-      paid(run, "ORDER", ORDER_PRICE, ["pick-cards", cards], {
+      paid(run, "ORDER", price, ["pick-cards", cards], {
         primary: true,
-        disabled: !cards.length || !canPay(run, ORDER_PRICE),
+        disabled: !cards.length || !canPay(run, price),
       }),
     ],
     back: show("shop"),
