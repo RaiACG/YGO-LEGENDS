@@ -139,7 +139,7 @@ but downloads their whole history (over 200 MB more).
 - `Build Android and Web.cmd` builds the APK into `releases/` and the webapp into `releases/web-<VERSION>`. Releases
   still come from the Python build (`tools/build_android.py`, `tools/build_pwa.py`), not from Vite.
 - `python -B tools/build_android.py --sync-only` refreshes the client's data and assets without packaging an APK.
-- `python -B tools/card_scripts.py` regenerates only the card scripts (`runtime/script/` and `android/web/public/scripts.json`) after a change in `card-scripts/`, `python -B tools/card_databases.py` only the card databases (`runtime/expansions/`), `python tools/english_cards.py CACHE_FOLDER` the official English names and pictures of cards only printed in Japan, and `python -B tools/ocgcore_package.py` only the duel engine (`android/web/vendor/`).
+- `python -B tools/card_scripts.py` regenerates only the card scripts (`runtime/script/` and `android/web/public/scripts.json`) after a change in `card-scripts/`, `python -B tools/card_databases.py` only the card databases (`runtime/expansions/`), `python tools/english_cards.py CACHE_FOLDER` the official English names and pictures of cards only printed in Japan, `python tools/original_artworks.py CACHE_FOLDER` the Japanese artworks of cards altered for other countries, and `python -B tools/ocgcore_package.py` only the duel engine (`android/web/vendor/`).
 
 Publishing is a separate step. See [tools/BUILDING.md](tools/BUILDING.md), [tools/pwa/README.md](tools/pwa/README.md) and [docs/ANDROID-DELTA-UPDATES.md](docs/ANDROID-DELTA-UPDATES.md).
 
