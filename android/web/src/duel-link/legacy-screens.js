@@ -14,11 +14,17 @@ const RARITIES = [
 
 const pointsText = (points) => `${points} ${points === 1 ? "point" : "points"}`;
 
-// The way to these pages, for whoever has won a run.
+const chooseText = (picks) =>
+  picks > 1 ? `CHOOSE ${picks} LEGACY CARDS` : "CHOOSE A LEGACY CARD";
+
+// How many of a run's cards the player may still choose.
+export const legacyCount = ({ legacy }) => legacy.picks;
+
+// The way to these pages, for whoever has beaten a boss.
 export function legacyButton({ legacy }) {
   if (legacy?.picks)
     return [
-      button("CHOOSE A LEGACY CARD", ["show", "legacy-keep"], {
+      button(chooseText(legacy.picks), ["show", "legacy-keep"], {
         primary: true,
       }),
     ];
@@ -68,14 +74,19 @@ export function legacyScreen({ profile }) {
   };
 }
 
-// The choice after a win, among the run's cards.
+// The choice a boss or a win gives, among the run's cards.
 export function keepScreen({ profile }) {
-  const { chosen, offer, points } = profile.legacy;
+  const { chosen, offer, points, picks, finds } = profile.legacy;
   const copies = (id) => chosen.filter((one) => one === id).length;
   return {
     title: "YOUR LEGACY",
-    note: "Keep one card for good. Two random ones join it.",
-    stats: [["POINTS", points]],
+    note: finds
+      ? "Every later run has the card you keep. Two random ones join it."
+      : "Every later run has the card you keep.",
+    stats: [
+      ["TO CHOOSE", picks],
+      ["POINTS", points],
+    ],
     sections: [
       {
         title: "CARDS OF YOUR RUN",

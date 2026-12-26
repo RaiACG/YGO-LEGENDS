@@ -176,7 +176,9 @@ export class CampaignHost {
       this.opened = {
         title: "NEW LEGACY CARDS",
         cards: result,
-        next: ["show", "legacy"],
+        next: this.state.profile.legacy.picks
+          ? ["show", "legacy-keep"]
+          : ["show", "legacy"],
       };
     if (["new", "champion", "next-loop"].includes(action)) this.resetPage();
     await this.save();

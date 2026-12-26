@@ -40,7 +40,7 @@ def test_the_new_relics_their_prices_and_recipes():
 
 
 def test_impossible_shuffle_allows_500_cards(run):
-    assert mod_deck_rules.main_max(run) == 60
+    assert mod_deck_rules.main_max(run) == mod_deck_rules.MAIN_MAX
     run["artifacts"].append("impossible_shuffle")
     assert mod_deck_rules.main_max(run) == relics_dec24b.DECK_LIMIT
 

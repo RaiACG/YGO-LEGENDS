@@ -1,8 +1,9 @@
-"""Legacy cards: every run won adds three cards that all later runs start with, one of the player's choice from that run and
-two random ones, and points that raise their rarity (user, 2026-12-25).
+"""Legacy cards: cards that all later runs start with. Every boss beaten on the way adds one of the player's choice from that
+run, whether it is won or lost later (user, 2026-12-26); a run won adds a chosen one, two random ones and points that raise
+their rarity (user, 2026-12-25).
 
 The profile's "legacy" holds it all: "chosen" and "found" (the cards of either kind, one entry a copy), "picks" (choices
-still to make), "offer" (the cards of the last run won), "points" and "rarities" ({card id: {"shown": rarity, "paid":
+still to make), "finds" (how many of those bring random cards), "offer" (the cards of the last run that earned any), "points" and "rarities" ({card id: {"shown": rarity, "paid":
 points}}). A rarity changes how a card looks (finish.gd), not how it plays."""
 
 import random
@@ -23,6 +24,8 @@ def of(profile):
     legacy = profile.get("legacy")
     if not isinstance(legacy, dict):
         legacy = profile["legacy"] = {}
+    # Before bosses gave cards, every choice came from a win.
+    legacy.setdefault("finds", legacy.get("picks", 0))
     for key, empty in {
         "chosen": [],
         "found": [],
@@ -47,12 +50,33 @@ def _is_real(cid):
     )
 
 
+def _offer(legacy, run: Run) -> None:
+    legacy["offer"] = sorted({cid for cid in run["pool"] if _is_real(cid)})
+
+
+def beat_boss(run: Run) -> None:
+    """A boss on the way was beaten: a card to choose, which the player keeps even if the run is lost or left."""
+    profile = storage.profile()
+    legacy = of(profile)
+    legacy["picks"] += 1
+    _offer(legacy, run)
+    storage.write(storage.ROOT / "profile.json", profile)
+
+
+def run_lost(profile, run: Run) -> None:
+    """The choices still to make are among the cards the run had at its end."""
+    legacy = of(profile)
+    if legacy["picks"]:
+        _offer(legacy, run)
+
+
 def award(profile, run: Run) -> None:
-    """A run was won: points, and a card to choose from it."""
+    """A run was won: points, and a card to choose from it that brings random ones."""
     legacy = of(profile)
     legacy["points"] += WIN_POINTS + max(0, int(run.get("challenge_level") or 0))
     legacy["picks"] += 1
-    legacy["offer"] = sorted({cid for cid in run["pool"] if _is_real(cid)})
+    legacy["finds"] += 1
+    _offer(legacy, run)
 
 
 def _find(owned, rng: Rng):
@@ -66,11 +90,11 @@ def _find(owned, rng: Rng):
 
 
 def keep(cid, rng: Rng = random):
-    """The player's choice after a win. Returns the new cards: it and the random ones."""
+    """The player's choice. Returns the new cards: it and, for each win, the random ones."""
     profile = storage.profile()
     legacy = of(profile)
     if not legacy["picks"]:
-        raise ValueError("Win a run to choose a legacy card.")
+        raise ValueError("Beat a boss to choose a legacy card.")
     if cid not in legacy["offer"]:
         raise ValueError("That card was not in the run.")
     if legacy["chosen"].count(cid) >= COPIES:
@@ -78,7 +102,9 @@ def keep(cid, rng: Rng = random):
     legacy["picks"] -= 1
     legacy["chosen"].append(cid)
     new = [cid]
-    for _ in range(FOUND_EACH_WIN):
+    finds = FOUND_EACH_WIN if legacy["finds"] else 0
+    legacy["finds"] = max(0, legacy["finds"] - 1)
+    for _ in range(finds):
         found = _find(legacy["chosen"] + legacy["found"], rng)
         legacy["found"].append(found)
         new.append(found)
@@ -103,20 +129,33 @@ def set_rarity(cid, rarity) -> None:
     storage.write(storage.ROOT / "profile.json", profile)
 
 
+def _has_room(run: Run, cid) -> bool:
+    """Whether the deck of a new run takes this card too."""
+    import campaign as g
+
+    from mod_deck_rules import extra_max, main_max
+
+    deck = [run["pool"][at] for at in run["selected"]]
+    alike = [one for one in deck if g.is_extra(one) == g.is_extra(cid)]
+    name = g.limit_identity(cid)
+    return (
+        len(alike) < (extra_max(run) if g.is_extra(cid) else main_max(run))
+        and sum(g.limit_identity(one) == name for one in deck) < COPIES
+    )
+
+
 def start(run: Run) -> None:
-    """Adds the legacy cards to a new run: the chosen ones are in its deck, the found ones wait in the collection. A card
+    """Adds the legacy cards to a new run: the chosen ones are in its deck, the latest first, while it has room; the found
+    ones wait in the collection. A card
     this game does not know now (its duelists are not installed) stays out."""
     import campaign as g
 
     legacy = of(storage.profile())
-    for cid in legacy["chosen"]:
+    for cid in reversed(legacy["chosen"]):
         if cid not in g.BY_ID:
             continue
+        fits = _has_room(run, cid)
         run["pool"].append(cid)
-        name = g.limit_identity(cid)
-        copies = sum(
-            g.limit_identity(run["pool"][at]) == name for at in run["selected"]
-        )
-        if copies < COPIES:
+        if fits:
             run["selected"].append(len(run["pool"]) - 1)
     run["pool"] += [cid for cid in legacy["found"] if cid in g.BY_ID]

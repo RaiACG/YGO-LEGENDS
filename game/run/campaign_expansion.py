@@ -2229,6 +2229,8 @@ def install(g) -> None:
             p["won_as"] = list(set(p["won_as"] + [run["character"]]))
             legacy_cards.award(p, run)
             run["profile_complete"] = True
+        elif run["stage"] == "gameover":
+            legacy_cards.run_lost(p, run)
         # The end screen celebrates the run that unlocked the second variant (Challenge LVL 2, or a full LVL -1 run).
         if (
             not had_variant
@@ -2538,6 +2540,8 @@ def install(g) -> None:
                 else:
                     run.pop("last_stop_heal", None)
             endless.mark_final(run)
+            if boss and run["stage"] == "shop" and not mod_modes.no_progress(run):
+                legacy_cards.beat_boss(run)
             # Award collection progress before generating this victory's shop.
             update_profile(run, True)
             if run["stage"] == "shop":

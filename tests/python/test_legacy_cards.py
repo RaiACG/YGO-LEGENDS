@@ -1,8 +1,10 @@
-"""Legacy cards (game/run/legacy_cards.py): every win adds a chosen and two random cards to all later runs, and points."""
+"""Legacy cards (game/run/legacy_cards.py): a boss beaten adds a chosen card to all later runs, a win also two random ones
+and points."""
 
 import campaign as g
 import campaign_expansion  # noqa: F401  (adds new_run and the run rules to campaign)
 import legacy_cards
+import mod_deck_rules
 import pytest
 import storage
 
@@ -75,3 +77,38 @@ def test_only_cards_of_the_run_can_be_chosen(save_dir):
     missing = next(cid for cid in g.BY_ID if cid not in legacy()["offer"])
     with pytest.raises(ValueError):
         legacy_cards.keep(missing)
+
+
+def test_a_boss_on_the_way_gives_one_choice_that_a_lost_run_keeps(save_dir):
+    run = g.new_run(0)
+    legacy_cards.beat_boss(run)
+    late = next(cid for cid in g.BY_ID if cid not in run["pool"])
+    run["pool"].append(late)
+    run["stage"] = "gameover"
+    g.update_profile(run)
+    assert legacy()["picks"] == 1
+    assert legacy_cards.keep(late) == [late]
+    assert legacy()["picks"] == legacy()["points"] == 0
+
+
+def test_random_cards_come_with_wins_only(save_dir):
+    legacy_cards.beat_boss(g.new_run(0))
+    win()
+    assert sorted(len(legacy_cards.keep(cid)) for cid in legacy()["offer"][:2]) == [
+        1,
+        3,
+    ]
+
+
+def test_a_choice_from_before_bosses_gave_any_still_brings_random_cards(save_dir):
+    assert legacy_cards.of({"legacy": {"picks": 2}})["finds"] == 2
+
+
+def test_chosen_cards_never_overfill_a_new_deck(save_dir):
+    profile = storage.profile()
+    cards = [card["id"] for card in g.CARDS if not g.is_extra(card["id"])]
+    legacy_cards.of(profile)["chosen"] = cards[: mod_deck_rules.MAIN_MAX * 2]
+    storage.write(storage.ROOT / "profile.json", profile)
+    run = g.new_run(0)
+    assert len(run["selected"]) == mod_deck_rules.MAIN_MAX
+    assert set(cards[: mod_deck_rules.MAIN_MAX * 2]) <= set(run["pool"])

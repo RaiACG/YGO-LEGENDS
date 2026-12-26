@@ -36,7 +36,12 @@ import {
   wordItem,
 } from "./campaign-items.js";
 
-import { keepScreen, legacyButton, legacyScreen } from "./legacy-screens.js";
+import {
+  keepScreen,
+  legacyButton,
+  legacyCount,
+  legacyScreen,
+} from "./legacy-screens.js";
 
 const REWARD_REROLL = 15; // reward_slots.PRICE
 // The price of up to ORDER_CARDS cards of the player's choice, and how much dearer each order of a run makes the next one
@@ -225,7 +230,7 @@ function duelistScreen(state, id, choice) {
 
 // --- moments a run waits on ---
 
-function rewardScreen({ content, run }) {
+function rewardScreen({ content, profile, run }) {
   const offer = run.reward_slots;
   const earned = Object.entries(run.last_rewards || {}).filter(
     ([, coins]) => coins,
@@ -258,7 +263,10 @@ function rewardScreen({ content, run }) {
     };
   return {
     title: "VICTORY",
-    note: "These cards are yours.",
+    note:
+      isBossRound(run, run.round - 1) && profile.legacy?.picks
+        ? `Boss beaten! You will keep ${legacyCount(profile)} of this run's cards for good.`
+        : "These cards are yours.",
     stats: stats(run),
     sections: [
       {

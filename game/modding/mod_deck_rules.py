@@ -4,7 +4,7 @@ card and Forbidden/Limited/Semi-Limited lists, each able to change during a run.
 mod-merge.js writes mods/deck-rules.json: [{"mod": name, "data": <the mod's deck-rules.json>}] in load order. A mod's
 file:
 
-  {"min": 20, "max": 60, "extra": 15, "copies": 3, "banlist": "opening",
+  {"min": 20, "max": 40, "extra": 15, "copies": 3, "banlist": "opening",
    "changes": [
      {"every": "duel", "add": {"min": 1}},                       every duel played adds 1 to the minimum
      {"if": {"duel": {"min": 4}}, "set": {"banlist": "late"}},    from duel 4 on, another list
@@ -12,7 +12,7 @@ file:
      {"if": {"character": ["aria", 2]}, "set": {"copies": 2}}],   if: duel, bosses, challenge_level, character, loadout, loop
    "banlists": {"opening": {"forbidden": [ids or names], "limited": [...], "semi_limited": [...], "limits": {"id": n}}}}
 
-Only the fields a mod sets replace the game's; the rest keep the game's rules (minimum 20/30/40 by bosses, at most 60
+Only the fields a mod sets replace the game's; the rest keep the game's rules (minimum 20/30/40 by bosses, at most 40
 and 15, 3 copies, no list). Relics still work on top (approved_relics.minimum / copy_limit / card_limit): Collector's
 Burden +10, Deck Thinning -10, Singleton Pact 1 copy, Broken Limiter no copy limit (a list's limits still apply).
 """
@@ -28,7 +28,9 @@ FIELDS = ("min", "max", "extra", "copies")
 # What an "every" step counts (see counts()).
 EVERY = ("duel", "boss", "level", "loop")
 # The game's own Main Deck maximum and Extra Deck size; a mod can lower them but never raise them above these.
-MAIN_MAX, EXTRA_MAX = 60, 15
+MAIN_MAX, EXTRA_MAX = 40, 15  # (user, 2026-12-26: "decks should only be 40")
+# As far as relics that raise the minimum take the Main Deck maximum along.
+MAIN_CEILING = 60
 # The game's own Main Deck minimum: 20, then 10 more per boss beaten, up to 40 (always 40 in Endless loops).
 MAIN_MIN_START = 20
 MAIN_MIN_PER_BOSS = 10
@@ -309,14 +311,14 @@ def attach(run: Run | None):
 
 
 def main_max(run: Run):
-    """Largest Main Deck allowed: the mods' maximum, or more if relics raise the minimum above it (capped at 60)."""
+    """Largest Main Deck allowed: the mods' maximum, or more if relics raise the minimum above it (up to MAIN_CEILING)."""
     from approved_relics import minimum
     from relics_dec24b import deck_limit
 
     # Impossible Shuffle (relics_dec24b) raises it to 500.
     return deck_limit(
         run,
-        max(int(current(run).get("max", MAIN_MAX)), min(MAIN_MAX, minimum(run))),
+        max(int(current(run).get("max", MAIN_MAX)), min(MAIN_CEILING, minimum(run))),
     )
 
 

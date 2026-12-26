@@ -6,7 +6,8 @@ const BASE_MINIMUM = 20; // smallest Main Deck at the start of a run, and the fl
 const FULL_MINIMUM = 40; // the minimum once grown, and from the second loop on
 const MINIMUM_STEP = 10; // cards per minimum step and per relic copy
 const ROUNDS_PER_STEP = 3; // rounds played per minimum step
-const DEFAULT_MAIN_MAX = 60;
+const DEFAULT_MAIN_MAX = 40;
+const MAIN_CEILING = 60; // as far as relics that raise the minimum take the maximum along
 const IMPOSSIBLE_SHUFFLE_MAX = 500; // Impossible Shuffle's Main Deck maximum (relics_dec24b.DECK_LIMIT)
 const DEFAULT_EXTRA_MAX = 15;
 const DEFAULT_COPY_LIMIT = 3;
@@ -50,12 +51,12 @@ export function deckMinimum(run, character = {}) {
   );
 }
 // mod_deck_rules.main_max / extra_max.
-// Largest Main Deck: the mod's max (default 60), never below the minimum; 500 with Impossible Shuffle.
+// Largest Main Deck: the mod's max (default 40), never below the minimum; 500 with Impossible Shuffle.
 export function deckMaximum(run, character = {}) {
   if (copies(run, "impossible_shuffle")) return IMPOSSIBLE_SHUFFLE_MAX;
   return Math.max(
     modRules(run).max ?? DEFAULT_MAIN_MAX,
-    Math.min(DEFAULT_MAIN_MAX, deckMinimum(run, character)),
+    Math.min(MAIN_CEILING, deckMinimum(run, character)),
   );
 }
 // Largest Extra Deck: the mod's value, 15 by default.

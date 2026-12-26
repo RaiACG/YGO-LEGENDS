@@ -83,7 +83,7 @@ func play(area: Rect2, view: Vector2) -> void:
 	_place_figure(view)
 	_show_champion(int(_foe.get("champion", 0)))
 	_hud.art.changed.connect(_show_champion)
-	PictureBook.fetch(_foe.get("picture", ""), func(picture: Texture2D) -> void: _figure.texture = picture)
+	PictureBook.fetch(_foe.get("picture", ""), _show_boss)
 	_sounds.play("charge")
 	_run(_look, "dread", 0.0, 1.0, DAWN)
 	_figure.modulate.a = 0.0
@@ -113,6 +113,11 @@ func _place_figure(view: Vector2) -> void:
 	_figure.size = Vector2.ONE * view.y * (FIGURE_TALL if tall else FIGURE_WIDE)
 	_figure.position = view * HEART - _figure.size / 2
 	_figure.pivot_offset = _figure.size * Vector2(0.5, 1)
+
+
+func _show_boss(picture: Texture2D) -> void:
+	_figure.texture = picture
+	_figure_look.set_shader_parameter("foot", picture.get_image().get_used_rect().end.y / float(picture.get_height()))
 
 
 # Its scan may arrive while the boss stands there already.
