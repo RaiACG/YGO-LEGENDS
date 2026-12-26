@@ -6,7 +6,7 @@ Yugipedia. The scan stays; only the places where the two artworks differ are tak
 its sharpness.
 
     python tools/original_artworks.py CACHE_FOLDER   (downloads go there; about 60 MB)
-Writes a picture <id>.jpg in all_cards.ENGLISH_PICTURES, from where the apps take pictures of their own.
+Writes a picture <id>.jpg in the Godot game's art/original, which it shows instead of the scan (card_art.gd).
 """
 
 import hashlib
@@ -22,6 +22,7 @@ import cv2
 import numpy as np
 
 LIST = all_cards.ROOT / "assets/data/original-artworks.json"
+PICTURES = all_cards.ROOT / "android/godot/art/original"
 WIKI = "https://img.yugipedia.com/%s/%s/%s"
 SCAN = "https://images.ygoprodeck.com/images/cards/%s.jpg"
 CLIENT = {"User-Agent": "card-art-tool/1.0"}
@@ -33,7 +34,7 @@ CORNER = (96, 216)
 WIDTHS = range(609, 634)
 SEARCH = 12  # points around CORNER that are tried
 RIM = 24  # of the artwork, left out when it is looked for: the card's frame covers some of it
-FRAME = 6  # the frame's points inside the artwork, which stay
+FRAME = 16  # the frame's points inside the artwork, which stay
 DIFFERENT = 12  # levels of brightness
 GROWTH = 21  # points a different place is grown by, and how softly it ends
 SOFTNESS = 5
@@ -94,7 +95,7 @@ def restore(card: str, files, cache: Path) -> None:
     share = _changes(original, altered)
     area = scan[y : y + width, x : x + width]
     area[:] = np.rint(original * share + area * (1 - share)).astype(np.uint8)
-    target = all_cards.ENGLISH_PICTURES / f"{card}.jpg"
+    target = PICTURES / f"{card}.jpg"
     cv2.imwrite(str(target), scan, [cv2.IMWRITE_JPEG_QUALITY, QUALITY])
 
 

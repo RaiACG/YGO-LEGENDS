@@ -15,6 +15,8 @@ const SMALL_SIZE := Vector2i(268, 391)
 const OVERFRAME_FOLDER := "res://art/overframe"
 const OVERFRAME := OVERFRAME_FOLDER + "/%d.jpg"
 const SHIPPED := "res://art/shipped/%d.jpg"
+## The cards whose scan shows an artwork altered for other countries, with the Japanese one (tools/original_artworks.py).
+const ORIGINAL := "res://art/original/%d.jpg"
 ## Large artworks of the decks' main monsters; their alpha is the monster's outline.
 const HERO := "res://art/heroes/%d.webp"
 ## Monsters cut out of their artwork.
@@ -187,6 +189,8 @@ func _load(code: int) -> void:
 	var overframe := is_overframe(code)
 	if overframe:
 		path = OVERFRAME % code
+	elif ResourceLoader.exists(ORIGINAL % code):
+		path = ORIGINAL % code
 	elif ResourceLoader.exists(SHIPPED % code):
 		path = SHIPPED % code
 	elif not FileAccess.file_exists(path):

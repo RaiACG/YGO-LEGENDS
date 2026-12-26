@@ -12,7 +12,8 @@ Try it on a computer: open this folder in Godot 4.7, press Play, and start the r
 `--safe=left,top,right,bottom` after `--` on Godot's command line tries out a display's margins.
 
 Cards whose artwork breaks out of its frame (Over-Frame) come with the app: `art/overframe/<card id>.jpg`, from
-`tools/godot/overframe_cards.py`.
+`tools/godot/overframe_cards.py`. So do
+cards whose scan shows an artwork altered outside Japan: `art/original/<card id>.jpg`, from `tools/original_artworks.py`.
 
 The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `tools/godot/ios/fetch_godot.sh`,
 `tools/godot/pack_app.sh` and, on a Mac, `tools/godot/ios/build_app.sh`; there a hidden web view
