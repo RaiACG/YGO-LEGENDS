@@ -51,12 +51,13 @@ func frame(at: Vector3, weight: Weight, time: float, turn := 0.0) -> void:
 	if weight == Weight.ROUTINE or not is_cinematic():
 		return
 	var shot: Array = SHOTS[weight]
-	if weight == Weight.GRAND and not _staged:
+	if not _staged:
 		_staged = true
 		if _hands_back:
 			_hands_back.kill()
-		sounds.hush(true)
 		move_hands.call(true, HANDS_TIME)
+	if weight == Weight.GRAND:
+		sounds.hush(true)
 	camera.focus(at, shot[0], shot[1], turn, time)
 
 

@@ -9,8 +9,8 @@ const FULL := "res://sound/music_%s_full.ogg"
 ## A piece that has others to take turns with.
 const TURNS := {"duel": ["duel", "sands", "deep", "summit"]}
 const BUS := &"Music"
-const LEVEL := -5.0
-const HUSHED_LEVEL := -14.0
+const LEVEL := -3.0
+const HUSHED_LEVEL := -12.0
 const SILENT := -60.0
 const FADE_TIME := 1.4
 const HUSH_TIME := 0.35

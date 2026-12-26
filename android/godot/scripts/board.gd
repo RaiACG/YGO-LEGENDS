@@ -27,6 +27,8 @@ const SPELL_COLOR := Color(0.25, 0.95, 0.72)
 const TRAP_COLOR := Color(1.0, 0.35, 0.75)
 const SHARD_LIGHT := Color(0.7, 0.85, 1.0)
 const SPIRIT_HEIGHT := 4.6
+## How long an attacker's phantom stays once its blow is under way: it must not hide it.
+const ATTACK_SPIRIT := 0.2
 ## How long an attack gathers, and that of a strong monster.
 const AIM_PAUSE := 0.36
 const SWEEP_PAUSE := 0.3
@@ -52,6 +54,9 @@ const OFFERINGS: Array[String] = ["material", "tribute"]
 const ASCENT := 2.4
 const ASCENT_TIME := 0.5
 const OFFERING_LIGHT := Color(0.75, 0.88, 1.0)
+## How brightly a plain summon lights the table, and the chunks an ace throws up.
+const SUMMON_LAMP := 4.0
+const ACE_DEBRIS := 40
 ## How long the seal under it is seen before the gate opens.
 const GATE_DELAY := 0.22
 const ACE_TIME := 1.6
@@ -62,6 +67,9 @@ const DIRECT_SIZE := 7.0
 const FINISH_SIZE := 17.0
 const FINISH_TIME := 1.2
 const FINISH_REST := 0.7
+const FINISH_LAMP := 14.0
+const FINISH_DEBRIS := 110
+const FINISH_THROW := 14.0
 const FINISH_COLOR := Color(1.0, 0.16, 0.2)
 ## The size of the swords over an attacking monster, and the speed lines after them.
 const SWORDS_SIZE := 2.2
@@ -499,8 +507,12 @@ func _fall(event: Dictionary, card: Card3D, at: Vector3, color: Color, ace: bool
 	effects.flash(at + Vector3.UP * 0.06, "smoke_09", 7.0 if ace else 4.2, Color(color, 0.4), 0.8, true)
 	bursts.summon(int(event.type), int(event.level), at, light)
 	arena.react(at, light, 1.0 if ace else SUMMON_WAVE)
+	strikes.impacts.lamp(at, light, SUMMON_LAMP * (2.0 if ace else 1.0), 0.7)
+	strikes.impacts.shock(at, 9.0 if ace else 4.5, light)
 	if ace:
 		effects.sparks(at, color, 90, 8.0)
+		strikes.impacts.debris(at, light, ACE_DEBRIS, 8.0)
+		strikes.arrive(at, Strikes.attribute_of(int(event.attribute)), light)
 		# After its own scene a phantom would only hide the summon's light.
 		if not _breaks_out(int(event.code)):
 			effects.spirit(at, card, SPIRIT_HEIGHT, color)
@@ -699,6 +711,10 @@ func _finish(loser: int) -> void:
 	effects.blast(at, FINISH_SIZE, FINISH_COLOR.darkened(0.25), FINISH_TIME, 0.0)
 	effects.blast(at, DIRECT_SIZE, FINISH_COLOR, FINISH_TIME * 0.6, 0.6)
 	effects.dome(at, FINISH_SIZE, FINISH_COLOR, false, FINISH_TIME)
+	strikes.impacts.explode(at, FINISH_SIZE * 0.45, FINISH_COLOR, Color.WHITE, Impacts.SMOKE, FINISH_TIME)
+	strikes.impacts.shock(at, FINISH_SIZE, FINISH_COLOR, FINISH_TIME * 0.7)
+	strikes.impacts.lamp(at, FINISH_COLOR, FINISH_LAMP, FINISH_TIME, FINISH_SIZE)
+	strikes.impacts.debris(at, FINISH_COLOR, FINISH_DEBRIS, FINISH_THROW)
 	effects.sparks(at, FINISH_COLOR, 120, 12.0)
 	arena.react(at, FINISH_COLOR, 1.0)
 	await director.strike(at, Director.Weight.GRAND, 0.0, FINISH_COLOR)
@@ -807,7 +823,7 @@ func _on_battle(event: Dictionary) -> void:
 	strikes.charge(windup.origin, attribute, strong, charge)
 	if strong:
 		effects.circle(home.origin, 3.4, color, PLAIN_SEAL, 0.9)
-		effects.spirit(home.origin, card, SPIRIT_HEIGHT * 0.8, color, 0.9)
+		effects.spirit(home.origin, card, SPIRIT_HEIGHT * 0.8, color, charge + ATTACK_SPIRIT)
 		if Director.shows_cut_ins():
 			fx.rush(camera.unproject_position(windup.origin), charge + RUSH_TIME)
 	await _pause(charge)
@@ -832,6 +848,7 @@ func _on_battle(event: Dictionary) -> void:
 		fx.crack(camera.unproject_position(goal))
 		effects.blast(goal, DIRECT_SIZE, color)
 		effects.dome(goal, DIRECT_SIZE, color)
+		strikes.impacts.explode(goal, DIRECT_SIZE * 0.6, color, Strikes.HEARTS[attribute], Strikes.smoke_of(attribute))
 	if target and event.to.get("lost", false):
 		_shatter(target)
 	# After the shatter, whose wave would replace that of the blow.

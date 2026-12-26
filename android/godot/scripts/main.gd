@@ -146,7 +146,7 @@ func _apply_settings() -> void:
 	AudioServer.set_bus_volume_linear(0, volume)
 	Music.set_volume(Settings.value("music"))
 	_build_arena()
-	_pace.hold_finest(Settings.value("picture") == "finest")
+	_pace.hold(Settings.value("picture"))
 	_set_speed()
 	_link.send({"t": "chains", "mode": Settings.value("chains")})
 
@@ -503,6 +503,7 @@ func _enter_duel() -> void:
 	if not _warm:
 		_warm = true
 		_effects.warm_up(Vector3.UP, _art.back)
+		_board.strikes.impacts.warm_up(Vector3.UP)
 		_hud.warm_up()
 	_camera.swoop()
 

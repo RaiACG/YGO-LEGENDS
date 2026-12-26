@@ -2,8 +2,8 @@ class_name Pace
 extends Node
 ## Keeps the duel fluid. The table is drawn with fewer points than the display has and sharpened by the graphics chip
 ## (MetalFX); words and buttons over it stay as sharp as the display. When too many frames come late the picture gives
-## up one step of LEVELS, and the step that proved fluid is kept for the next start. The setting "Picture" can hold the
-## finest step instead.
+## up one step of LEVELS, and the step that proved fluid is kept for the next start. The setting "Picture" can hold one of
+## HELD instead.
 
 const FILE := "user://pace.cfg"
 const SECTION := "pace"
@@ -16,6 +16,11 @@ const LEVELS := [
 	[0.59, Viewport.MSAA_2X, false, false],
 	[0.5, Viewport.MSAA_DISABLED, false, false],
 ]
+## What the setting "Picture" holds; "ultra" draws every point of the display.
+const HELD := {
+	"finest": [0.77, Viewport.MSAA_4X, true, true],
+	"ultra": [1.0, Viewport.MSAA_4X, true, true],
+}
 const FIRST := 1
 const FRAMES := 60
 ## A frame this many times too long is late; one far longer than that is a moment of loading, which no level changes.
@@ -33,7 +38,7 @@ var measuring := false:
 		_late = 0
 		_apply()
 var _level := FIRST
-var _finest := false
+var _picture := ""
 # Computers and the test on the simulator draw as they are told.
 var _on_phone := OS.has_feature("mobile") and not Autoplay.is_on()
 var _environment: Environment
@@ -56,9 +61,9 @@ func take(environment: Environment) -> void:
 	_apply()
 
 
-## Holds the finest picture, however late its frames come.
-func hold_finest(finest: bool) -> void:
-	_finest = finest
+## Holds a picture of HELD, however late its frames come; any other name lets the pace choose.
+func hold(picture: String) -> void:
+	_picture = picture
 	_apply()
 
 
@@ -73,7 +78,7 @@ func _give_up_a_step() -> void:
 func _apply() -> void:
 	if not is_inside_tree():
 		return
-	var level: Array = LEVELS[0 if _finest else _level]
+	var level: Array = HELD.get(_picture, LEVELS[_level])
 	var view := get_viewport()
 	if _on_phone:
 		# The pictures behind the menus are as sharp as the display.
@@ -85,7 +90,7 @@ func _apply() -> void:
 
 
 func _process(delta: float) -> void:
-	if not measuring or _finest or not _on_phone:
+	if not measuring or HELD.has(_picture) or not _on_phone:
 		return
 	# The duel's speed setting and the pause of a hit stretch the time.
 	var time := delta / Engine.time_scale * FRAMES
