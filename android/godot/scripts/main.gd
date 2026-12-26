@@ -96,6 +96,7 @@ func _ready() -> void:
 		add_child(node)
 	_build_arena()
 	_camera.make_current()
+	_camera.moved.connect(_place_stats)
 	_link.received.connect(_on_message)
 	_hud.answered.connect(answer)
 	_hud.command.connect(_command)
@@ -910,6 +911,11 @@ func _lift(index: int) -> void:
 
 
 func _process(_delta: float) -> void:
+	_place_stats()
+
+
+# Also after each move of the camera: tweens move it later in the frame than _process, and the numbers would trail.
+func _place_stats() -> void:
 	var stats := {}
 	# In a close-up they would stand before the scene.
 	if not _board.state.is_empty() and not _board.director.is_staged() and not _board.holds_up_card:

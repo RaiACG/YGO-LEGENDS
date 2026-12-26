@@ -49,6 +49,9 @@ const ATTACK_TURN := 0.22
 const PRESENT_HEIGHT := 3.2
 const PRESENT_SCALE := 2.0
 const PRESENT_TURN := 0.75
+## How far it is drawn to the middle of the view, clear of the panels, and how far behind it the darkness starts.
+const PRESENT_CENTRING := 0.75
+const PRESENT_CLEARANCE := 1.2
 const PRESENT_TIME := 0.24
 const PRESENT_REST := 0.36
 const FALL_TIME := 0.1
@@ -129,6 +132,7 @@ var director := Director.new()
 var state := {}
 ## Whether a summoned card is held up over the table, where the monsters' numbers would cover it.
 var holds_up_card := false
+var _veil := Veil.new()
 var _cards := {}
 var _hands: Array[Array] = [[], []]
 var _piles := {}
@@ -151,6 +155,7 @@ var _attacker := ""
 
 func _ready() -> void:
 	director.camera = camera
+	camera.add_child(_veil)
 	director.fx = fx
 	director.sounds = sounds
 	director.move_hands = _move_hands
@@ -289,7 +294,7 @@ func hands() -> Array[Array]:
 
 ## Clears the table for another duel.
 func reset() -> void:
-	holds_up_card = false
+	_let_go()
 	state = {}
 	_offered.clear()
 	_end_aim()
@@ -492,24 +497,37 @@ func _present(event: Dictionary, card: Card3D, at: Vector3, color: Color) -> voi
 	sounds.play("summon", 1.0 if event.how == "normal" else 1.12, -4)
 	effects.circle(at, 3.4, color, PLAIN_SEAL, 1.0)
 	effects.beam(at, 1.4, 5.0, color, 0.6)
-	holds_up_card = true
-	card.travel(_held_up(event, card, at), PRESENT_TIME, 0.6)
+	card.travel(_hold_up(event, card, at), PRESENT_TIME, 0.6)
 	card.flash(0.4)
 	await _pause(PRESENT_TIME + PRESENT_REST)
 
 
-# Where a card shows itself above its zone at `at`.
+# The table darkens behind a card that shows itself above its zone at `at`; returns the card's place.
+func _hold_up(event: Dictionary, card: Card3D, at: Vector3) -> Transform3D:
+	holds_up_card = true
+	var place := _held_up(event, card, at)
+	_veil.fall(camera.depth_of(place.origin) + PRESENT_CLEARANCE)
+	return place
+
+
+func _let_go() -> void:
+	holds_up_card = false
+	_veil.lift()
+
+
 func _held_up(event: Dictionary, card: Card3D, at: Vector3) -> Transform3D:
 	var lie := Places.lie(int(event.at.p), int(event.at.l), card.pos)
 	# Not all the way towards the camera: it stays above the table.
 	var facing := lie.slerp(camera.basis.orthonormalized(), PRESENT_TURN)
 	var toward := (camera.position - at).normalized()
-	return Transform3D(facing.scaled_local(Vector3.ONE * PRESENT_SCALE), at + toward * PRESENT_HEIGHT)
+	var above := at + toward * PRESENT_HEIGHT
+	var middle := camera.position - camera.basis.z * camera.depth_of(above)
+	return Transform3D(facing.scaled_local(Vector3.ONE * PRESENT_SCALE), above.lerp(middle, PRESENT_CENTRING))
 
 
 # A great monster's card comes out of the light of its scene and hangs over its zone for a moment.
 func _hang(event: Dictionary, card: Card3D, at: Vector3, color: Color) -> void:
-	card.transform = _held_up(event, card, at)
+	card.transform = _hold_up(event, card, at)
 	card.visible = true
 	card.flash(ACE_REST)
 	effects.lightning(card.position, 3.4, color, 5)
@@ -526,7 +544,7 @@ func _fall(event: Dictionary, card: Card3D, at: Vector3, color: Color, ace: bool
 	effects.trail(card, color, fall)
 	card.travel(spot, fall, 0.0, Tween.EASE_IN)
 	await _pause(fall)
-	holds_up_card = false
+	_let_go()
 	sounds.play("slam", 0.85 if ace else 1.1, 0 if ace else -3)
 	effects.dome(at, 6.4 if ace else 3.8, light, bool(int(event.type) & Bursts.LINK))
 	effects.slam(spot, 8.0 if ace else 5.0, light, 0.8 if ace else 0.6)

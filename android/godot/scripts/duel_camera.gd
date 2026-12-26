@@ -3,6 +3,9 @@ extends Camera3D
 ## The view over the table. It frames the whole field between the two hands on any display, moves in
 ## on what the director shows (director.gd) and shakes on impact.
 
+## It has moved, after everything else of this frame.
+signal moved
+
 const FIELD_OF_VIEW := 38.0
 const PITCH_WIDE := 50.0
 const PITCH_TALL := 76.0
@@ -47,7 +50,18 @@ var _in_menu := false
 var _age := 0.0
 
 
+## How far in front of the camera a point is.
+func depth_of(point: Vector3) -> float:
+	return (point - position).dot(-basis.z.normalized())
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED:
+		moved.emit()
+
+
 func _ready() -> void:
+	set_notify_transform(true)
 	fov = FIELD_OF_VIEW
 	near = 0.1
 	far = 120.0

@@ -14,7 +14,13 @@ const FUSION_FIRE := Color(1.0, 0.5, 0.2)
 const STAR_POINTS := 6
 const RITUAL_STEP := 0.05
 const RITUAL_RADIUS := 2.5
-const MOST_LIGHTS := 12
+const MOST_STARS := 12
+const SYNCHRO_RINGS := 4
+const SYNCHRO_STEP := 0.07
+const SYNCHRO_RISE := 0.7
+const SYNCHRO_RADIUS := 2.6
+const LEVEL_STEP := 0.035
+const LEVEL_STAR := 1.5
 const LINK_LINES := 8
 const XYZ_RAYS := 10
 const SPELL_WAVES := 3
@@ -29,14 +35,14 @@ func herald(kind: int) -> void:
 	sounds.play(SOUNDS[kind])
 
 
-## The summon's own scene; false for a summon that has none. level: how many lights a Synchro Summon gathers.
+## The summon's own scene; false for a summon that has none. level: how many stars a Synchro Summon lights.
 func summon(type: int, level: int, at: Vector3, color: Color) -> bool:
 	if type & FUSION:
 		_fusion(at, color)
 	elif type & RITUAL:
 		_ritual(at, color)
 	elif type & SYNCHRO:
-		_synchro(at, color, clampi(level, 1, MOST_LIGHTS))
+		_synchro(at, color, clampi(level, 1, MOST_STARS))
 	elif type & XYZ:
 		_xyz(at, color)
 	elif type & LINK:
@@ -98,20 +104,23 @@ func _star_point(at: Vector3, number: int) -> Vector3:
 	return at + Vector3(cos(turn), 0, sin(turn)) * RITUAL_RADIUS
 
 
-# As many lights as the monster has Levels climb in a spiral and meet above it.
+# Rings climb around the monster, and as many stars as it has Levels light up in a circle, one after another.
 func _synchro(at: Vector3, color: Color, level: int) -> void:
+	for i in SYNCHRO_RINGS:
+		effects.after(i * SYNCHRO_STEP, func() -> void:
+			effects.ring(at + Vector3.UP * i * SYNCHRO_RISE, SYNCHRO_RADIUS * 2.0, color, 0.75))
 	for i in level:
-		var turn := TAU * i / level
-		var from := at + Vector3(cos(turn) * 2.4, 0.2, sin(turn) * 2.0)
-		effects.after(i * 0.03, func() -> void: effects.wisp(from, at + Vector3.UP * 2.6, color, 0.42))
-	effects.after(0.45, func() -> void:
-		effects.flash(at + Vector3.UP * 2.2, "star_09", 4.0, color, 0.45)
-		effects.beam(at, 1.6, 7.0, color, 0.7))
+		var turn := TAU * i / level - PI / 2
+		var spot := at + Vector3(cos(turn), 0.12, sin(turn)) * Vector3(SYNCHRO_RADIUS, 1, SYNCHRO_RADIUS)
+		effects.after(i * LEVEL_STEP, func() -> void:
+			effects.flash(spot, "star_09", LEVEL_STAR, color.lightened(0.35), 0.8)
+			effects.sparks(spot, color, 5, 2.0, 0.07))
+	effects.after(level * LEVEL_STEP, func() -> void: effects.beam(at, 0.6, 7.0, color, 0.6))
 
 
-# Everything near is drawn into one point, which breaks open in rays.
+# A dark whirl swallows the light around the monster and breaks open in rays.
 func _xyz(at: Vector3, color: Color) -> void:
-	effects.gather(at, color, XYZ_RAYS, 3.4, 0.4)
+	effects.swallow(at, color)
 	effects.after(0.4, func() -> void:
 		effects.flash(at + Vector3.UP * 0.4, "star_06", 4.6, color, 0.5)
 		for i in XYZ_RAYS:

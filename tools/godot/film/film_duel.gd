@@ -5,7 +5,9 @@ extends SceneTree
 ## With --fixed-fps every frame is one 60th of a second of the film, however long the computer takes to draw it.
 ## Each moment's frames go to FOLDER/<moment>-<number>.jpg; the log says how fast the computer drew the resting board.
 
-const MOMENTS: Array[String] = ["minor", "summon", "fusion", "attack", "elements", "chain", "direct"]
+const MOMENTS: Array[String] = [
+	"minor", "summon", "fusion", "ritual", "synchro", "xyz", "link", "attack", "elements", "chain", "direct",
+]
 ## The phone's inner screen, in points, and its pixels per point.
 const SCREEN := Vector2i(951, 669)
 const DETAIL := 2
@@ -27,6 +29,12 @@ const FACE_DOWN := 10
 ## Card kinds and attributes, as the rules engine writes them.
 const NORMAL_MONSTER := 17
 const FUSION_MONSTER := 65
+const RITUAL_MONSTER := 129
+const SYNCHRO_MONSTER := 8193
+const XYZ_MONSTER := 8388609
+const LINK_MONSTER := 67108865
+## Up, down to the left and down to the right.
+const LINK_ARROWS := 133
 const SPELL := 2
 const LIGHT := 16
 const DARK := 32
@@ -34,6 +42,10 @@ const DARK := 32
 const BLUE_EYES := 89631139
 const ULTIMATE := 23995346
 const DARK_MAGICIAN := 46986414
+const CHAOS_MAX := 55410871
+const STARDUST := 44508094
+const UTOPIA := 84013237
+const DECODE_TALKER := 1861629
 const CALLED_BY_THE_GRAVE := 24224830
 
 var _phone := Window.new()
@@ -94,7 +106,10 @@ func _open_duel() -> void:
 	_state.sides[0].monsters[1] = _monster(BLUE_EYES, 3000, LIGHT)
 	_state.sides[0].monsters[3] = _monster(BLUE_EYES, 3000, LIGHT)
 	_state.sides[1].monsters[2] = _monster(DARK_MAGICIAN, 2500, DARK)
-	for code: int in [BLUE_EYES, ULTIMATE, DARK_MAGICIAN, CALLED_BY_THE_GRAVE]:
+	var shown: Array[int] = [
+		BLUE_EYES, ULTIMATE, DARK_MAGICIAN, CHAOS_MAX, STARDUST, UTOPIA, DECODE_TALKER, CALLED_BY_THE_GRAVE,
+	]
+	for code in shown:
 		_board.art.texture(code)
 		while not _board.art.is_ready(code):
 			await process_frame
@@ -155,7 +170,8 @@ func _enter(code: int, title: String, type: int, attack: int, from: Dictionary) 
 		{"k": "move", "code": code, "from": from, "to": to},
 		{
 			"k": "summon", "code": code, "name": title, "type": type, "attribute": LIGHT, "attack": float(attack),
-			"level": 8.0, "arrows": 0.0, "how": "normal" if type == NORMAL_MONSTER else "special", "at": to
+			"level": 8.0, "arrows": float(LINK_ARROWS if type == LINK_MONSTER else 0),
+			"how": "normal" if type == NORMAL_MONSTER else "special", "at": to
 		},
 	]
 
@@ -172,12 +188,37 @@ func _minor() -> void:
 
 
 func _fusion() -> void:
+	await _give_up_for(_enter(ULTIMATE, "Blue-Eyes Ultimate Dragon", FUSION_MONSTER, 4500, _extra_deck()))
+
+
+func _ritual() -> void:
+	var hand := _at(0, DECK_HAND, 1, FACE_DOWN)
+	await _give_up_for(_enter(CHAOS_MAX, "Blue-Eyes Chaos MAX Dragon", RITUAL_MONSTER, 4000, hand))
+
+
+func _synchro() -> void:
+	await _give_up_for(_enter(STARDUST, "Stardust Dragon", SYNCHRO_MONSTER, 2500, _extra_deck()))
+
+
+func _xyz() -> void:
+	await _give_up_for(_enter(UTOPIA, "Number 39: Utopia", XYZ_MONSTER, 2500, _extra_deck()))
+
+
+func _link() -> void:
+	await _give_up_for(_enter(DECODE_TALKER, "Decode Talker", LINK_MONSTER, 2300, _extra_deck()))
+
+
+func _extra_deck() -> Dictionary:
+	return _at(0, EXTRA_DECK, 0, FACE_DOWN)
+
+
+# Both monsters of the player's are the materials of the one that enters.
+func _give_up_for(entrance: Array) -> void:
 	var events := []
 	for zone: int in [1, 3]:
 		_state.sides[0].monsters[zone] = null
 		events.append(_to_graveyard(0, zone, BLUE_EYES, "material"))
-	var extra := _at(0, EXTRA_DECK, 0, FACE_DOWN)
-	await _play(events + _enter(ULTIMATE, "Blue-Eyes Ultimate Dragon", FUSION_MONSTER, 4500, extra))
+	await _play(events + entrance)
 
 
 func _to_graveyard(player: int, zone: int, code: int, why: String) -> Dictionary:
@@ -222,12 +263,12 @@ func _direct() -> void:
 func _chain() -> void:
 	_state.sides[0].spells[2] = _monster(CALLED_BY_THE_GRAVE, 0, 0).merged({"type": SPELL, "pos": FACE_UP}, true)
 	_board.sync(_state)
-	await _play([_link(1, CALLED_BY_THE_GRAVE, "Called by the Grave", SPELL, _at(0, SPELLS, 2, FACE_UP))])
-	await _play([_link(2, DARK_MAGICIAN, "Dark Magician", NORMAL_MONSTER, _at(1, MONSTERS, 2))])
+	await _play([_chain_link(1, CALLED_BY_THE_GRAVE, "Called by the Grave", SPELL, _at(0, SPELLS, 2, FACE_UP))])
+	await _play([_chain_link(2, DARK_MAGICIAN, "Dark Magician", NORMAL_MONSTER, _at(1, MONSTERS, 2))])
 	await _play([{"k": "resolve"}, {"k": "resolve"}, {"k": "chain-end"}])
 
 
-func _link(size: int, code: int, title: String, type: int, at: Dictionary) -> Dictionary:
+func _chain_link(size: int, code: int, title: String, type: int, at: Dictionary) -> Dictionary:
 	return {
 		"k": "chain", "code": code, "name": title, "size": float(size), "type": type, "attribute": LIGHT, "at": at,
 		"effect": ""
