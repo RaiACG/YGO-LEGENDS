@@ -66,6 +66,8 @@ const LONG_NAME := 12
 const LONG_ACTION := 160.0
 ## The artwork's window on a card scan, as shares of its width and height.
 const ART_WINDOW := Rect2(0.115, 0.185, 0.77, 0.525)
+## The wider and lower one of a Pendulum Monster, whose text begins right below it.
+const WIDE_WINDOW := Rect2(0.07, 0.185, 0.86, 0.43)
 ## The same for an Over-Frame card, whose monster reaches beyond that window.
 const OVERFRAME_WINDOW := Rect2(0.08, 0.125, 0.84, 0.577)
 ## The same for a card the player covered with a picture.
@@ -203,12 +205,18 @@ static func window_of(code: int) -> Rect2:
 	var own := CardPictures.of(code)
 	if own:
 		return WHOLE_WINDOW if own.style == CardPictures.WHOLE else CardPictures.window(own)
-	return OVERFRAME_WINDOW if CardArt.is_overframe(code) else ART_WINDOW
+	if CardArt.is_overframe(code):
+		return OVERFRAME_WINDOW
+	return WIDE_WINDOW if CardFacts.is_wide(code) else ART_WINDOW
 
 
-## window_of() as the shaders want it.
+## window_of() as the shaders want it: a square, the middle of a wide one.
 static func window_uniform(code: int) -> Vector4:
 	var window := window_of(code)
+	var card := Vector2(CardArt.CARD_SIZE)
+	var spare := window.size.x - window.size.y * card.y / card.x
+	if spare > 0.0:
+		window = window.grow_individual(-spare / 2, 0, -spare / 2, 0)
 	return Vector4(window.position.x, window.position.y, window.size.x, window.size.y)
 
 
