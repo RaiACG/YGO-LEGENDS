@@ -30,6 +30,8 @@ const FILL := Color(0.018, 0.026, 0.058, 0.97)
 const WORDS := Color(1, 1, 1, 0.82)
 const UNCHOSEN := Color(0.5, 0.54, 0.64)
 
+## Where its upper edge comes to rest after it has risen.
+var rest := 0.0
 var _hud: Hud
 var _options: Array
 var _accent: Color
@@ -71,7 +73,7 @@ func _init(hud: Hud, ask: Dictionary, area: Rect2) -> void:
 
 
 func _ready() -> void:
-	var rest := position.y
+	rest = position.y
 	position.y += RISE
 	modulate.a = 0
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)

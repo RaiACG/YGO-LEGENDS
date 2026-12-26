@@ -13,6 +13,8 @@ ERAS = ("dm", "gx", "synchro", "xyz", "pendulum", "link", "modern")
 # Shops of the later eras: the share that may stock any one pack of the first years, so that old Decks still find theirs
 # among the packs of the era and the one before it.
 FIRST_YEARS_SHARE = 0.25
+# The era a run begins with (GX), whose shops stock every pack of the first years: only their duelists left the way.
+FIRST_ON_THE_WAY = 1
 
 # What each era on the way adds to the Life Points of its boss, whose Decks grow stronger too.
 BOSS_LIFE_STEP = 500
@@ -38,7 +40,7 @@ def pack_offered(run: Run, pack, rng: Rng) -> bool:
         return True
     at = ERAS.index(era)
     if own is None:
-        return at == 0 or rng.random() < FIRST_YEARS_SHARE
+        return at <= FIRST_ON_THE_WAY or rng.random() < FIRST_YEARS_SHARE
     return ERAS.index(own) in (at - 1, at)
 
 

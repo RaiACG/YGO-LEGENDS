@@ -6,6 +6,8 @@ signal answered(picks: Variant)
 signal command(option: int)
 ## The player wants to see everything they can activate.
 signal effects_tapped
+## The player wants to be asked more or less often whether to activate a card.
+signal asking_tapped
 signal paused
 signal wants_card(code: int)
 ## A card's text has come (learn()).
@@ -96,6 +98,13 @@ const RELIC_ROW := RelicBar.TILE + 17.0
 ## How much taller a question is that names the relic it comes from.
 const RELIC_LINE := 26.0
 const MENU_BUTTON := Vector2(46, 42)
+const ASKING_BUTTON := Vector2(46, 30)
+## When to ask whether to activate a card (Settings "chains"): the button's name, its colour and what it means.
+const ASKING := {
+	"auto": ["AUTO", BLUE, "Auto: you are asked when your opponent does something you can answer."],
+	"on": ["ON", GOLD, "On: you are asked every time a card can be activated."],
+	"off": ["OFF", RED, "Off: you are never asked, except for effects that must happen."],
+}
 const MARGIN := 10.0
 const FAR_HAND := 56.0 # height of the CPU's hand cards
 ## How far from the card panel a tapped card's buttons still fit.
@@ -127,6 +136,7 @@ var _phase: CutButton
 var _turn_label: Label
 # Opens the sheet of everything the player can activate now.
 var _effects_button: CutButton
+var _asking_button: CutButton
 var _effects_offered := false
 var _tools: Array[Control] = []
 var _question: Control
@@ -178,6 +188,10 @@ func _ready() -> void:
 	_menu_button = IconButton.new("menu", BLUE)
 	_menu_button.size = MENU_BUTTON
 	_menu_button.pressed.connect(paused.emit)
+	_asking_button = CutButton.new("", BLUE)
+	_asking_button.font_size = 13
+	_asking_button.size = ASKING_BUTTON
+	_asking_button.pressed.connect(asking_tapped.emit)
 	for node in _duel_parts():
 		node.visible = false
 		_root.add_child(node)
@@ -302,6 +316,7 @@ func layout(area: Rect2) -> void:
 	_plates[1].position = Vector2(safe.end.x - plate.x, safe.position.y)
 	_plates[0].position = Vector2(safe.position.x, safe.end.y - plate.y)
 	_menu_button.position = safe.position
+	_asking_button.position = Vector2(safe.position.x, _menu_button.get_rect().end.y + ACTION_GAP)
 	_phase.size = PHASE_BUTTON
 	_phase.position = Vector2(safe.end.x - _phase.size.x, safe.end.y - _phase.size.y)
 	if tall:
@@ -310,7 +325,7 @@ func layout(area: Rect2) -> void:
 		_phase.position.y -= hand_room() + MARGIN
 	_turn_label.position = _phase.position - Vector2(-4, 19)
 	_extra_button.size = Vector2(PHASE_BUTTON.x, EXTRA_HEIGHT)
-	_extra_button.position = Vector2(safe.end.x, _turn_label.position.y - 4) - _extra_button.size
+	_place_extra()
 	_effects_button.position = _extra_button.position - Vector2(0, _effects_button.size.y + ACTION_GAP)
 	_place_relics(tall)
 	if _question:
@@ -324,7 +339,7 @@ func _place_relics(tall: bool) -> void:
 		_relics[0].place(own.position - Vector2(0, RELIC_ROW - RelicBar.GAP), safe.size.x, true, 1)
 	else:
 		var bottom := own.position.y - MARGIN
-		_relics[0].place(Vector2(own.position.x, bottom), bottom - _menu_button.get_rect().end.y - MARGIN, false, -1)
+		_relics[0].place(Vector2(own.position.x, bottom), bottom - _asking_button.get_rect().end.y - MARGIN, false, -1)
 	var foe := _plates[1].get_rect()
 	_relics[1].place(Vector2(foe.end.x, foe.end.y + RelicBar.GAP), foe.size.x, true, -1)
 
@@ -356,7 +371,7 @@ func field_area() -> Rect2:
 
 
 func _duel_parts() -> Array[Control]:
-	return [_relics[0], _relics[1], _plates[0], _plates[1], _phase, _turn_label, _menu_button]
+	return [_relics[0], _relics[1], _plates[0], _plates[1], _phase, _turn_label, _menu_button, _asking_button]
 
 
 func _show_duel(shown: bool) -> void:
@@ -865,6 +880,15 @@ func _open_phases() -> void:
 # --- questions ---
 
 
+## Shows when the player is asked whether to activate a card: a key of ASKING. `aloud`: with what it means.
+func show_asking(mode: String, aloud := false) -> void:
+	var words: Array = ASKING[mode]
+	_asking_button.text = words[0]
+	_asking_button.rim = words[1]
+	if aloud:
+		tell(words[2])
+
+
 ## Offers the player's Extra Deck. Its button lies over every question, so that it can be read before an answer.
 func offer_extra(codes: Array) -> void:
 	var changed := codes != _extra
@@ -873,6 +897,18 @@ func offer_extra(codes: Array) -> void:
 	_extra_button.visible = not codes.is_empty() and _phase.visible
 	if _extra_sheet and changed:
 		show_extra()
+
+
+# The button's place is above the turn's number; a question that would lie under it moves it to right above itself.
+func _place_extra() -> void:
+	_extra_button.position = Vector2(safe.end.x, _turn_label.position.y - 4) - _extra_button.size
+	if not _question:
+		return
+	var area := _question.get_rect()
+	if _question is ChainSheet:
+		area.position.y = _question.rest
+	if area.intersects(_extra_button.get_rect()):
+		_extra_button.position.y = maxf(area.position.y - _extra_button.size.y - ACTION_GAP, safe.position.y)
 
 
 func show_extra() -> void:
@@ -897,6 +933,7 @@ func close_question() -> void:
 	if _question:
 		_question.queue_free()
 		_question = null
+		_place_extra()
 
 
 ## A line at the top of the field with a question that is answered on the table, and buttons beside it.
@@ -932,6 +969,7 @@ func _place_question() -> void:
 		_question.position.y = safe.end.y - _question.size.y
 		if _question.get_meta("over_hand") == false:
 			_question.position.y -= hand_room()
+	_place_extra()
 
 
 func _sheet(title: String, size: Vector2, heading := 48.0) -> CutPanel:
@@ -959,6 +997,7 @@ func ask_chain(ask: Dictionary) -> void:
 	_question = ChainSheet.new(self, ask, safe)
 	_question.chosen.connect(answered.emit)
 	_root.add_child(_question)
+	_place_extra()
 
 
 ## Shows what effects do before one is used, with a way back.

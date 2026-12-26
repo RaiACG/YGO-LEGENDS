@@ -246,7 +246,7 @@ EXTRA_NEEDED = 3
 DOGMATIKA_NEEDED = 3
 TYPE_TRAP = 0x4
 TYPES_EXTRA = 0x4802040  # Fusion, Synchro, Xyz and Link
-# The first era's opponents have next to nothing in their Extra Decks.
+# The first opponents have next to nothing in their Extra Decks, except on the journey through the eras.
 EXTRA_DECK_ROUND = 3
 AGAINST_EXTRA_DECKS = ("border_toll", "great_equalizer")
 # The relics used by hand, each with the card that holds its effect: the one whose artwork the relic shows
@@ -286,8 +286,12 @@ def eligible(run: Run, key: str):
     if key in BY_HAND and (not offers_by_hand or run.get("history_mode") == "tag"):
         return False
     if key in AGAINST_EXTRA_DECKS:
+        import all_eras
+
         return (
-            int(run.get("round", 0) or 0) >= EXTRA_DECK_ROUND or run.get("loop", 0) > 0
+            int(run.get("round", 0) or 0) >= EXTRA_DECK_ROUND
+            or run.get("loop", 0) > 0
+            or all_eras.current(run) is not None
         )
     if key == "quick_fuse":
         return deck_holds(

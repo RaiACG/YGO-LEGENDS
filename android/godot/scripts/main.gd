@@ -100,6 +100,7 @@ func _ready() -> void:
 	_hud.answered.connect(answer)
 	_hud.command.connect(_command)
 	_hud.effects_tapped.connect(_choose_effect)
+	_hud.asking_tapped.connect(_change_asking)
 	_hud.wants_card.connect(func(code: int) -> void: _link.send({"t": "card", "code": code}))
 	_hud.relic_tapped.connect(_show_relic)
 	_hud.paused.connect(_pause)
@@ -154,6 +155,17 @@ func _apply_settings() -> void:
 	_pace.hold(Settings.value("picture"))
 	_set_speed()
 	_link.send({"t": "chains", "mode": Settings.value("chains")})
+	_hud.show_asking(Settings.value("chains"))
+
+
+# The next way of asking the player whether to activate a card, from the button on the field.
+func _change_asking() -> void:
+	var modes := Hud.ASKING.keys()
+	var mode: String = modes[(modes.find(Settings.value("chains")) + 1) % modes.size()]
+	Settings.change("chains", mode)
+	_sounds.play("tap")
+	_link.send({"t": "chains", "mode": mode})
+	_hud.show_asking(mode, true)
 
 
 # Builds the arena that is set, unless it stands already.

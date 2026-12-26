@@ -1,7 +1,7 @@
 // The roguelike's journey through every era of the card game, for the Godot screen: two mods laid over the campaign's
 // files (mods/mod-merge.js).
 //   erasMod()      this game's own part: the real boosters of the later eras (assets/data/era-packs.json), every card of
-//                  the game, the player's own duelist (own-duelist.js), and the run's route from the first years to today (a run timeline, game/run/run_timeline.py)
+//                  the game, the player's own duelist (own-duelist.js), and the run's route from GX to today (a run timeline, game/run/run_timeline.py)
 //   duelistsMod()  "Rogue Duelist All-in-One" by tKwNw, downloaded once to the phone (duelist-library.js): its duelists,
 //                  decks and relics. Its packs are left out: every duelist opens ours of the same era.
 import {
@@ -18,12 +18,13 @@ import { RELIC_CARDS } from "./relic-cards.js";
 import { variedDecks } from "./rival-decks.js";
 
 const MOD_ID = "all-eras";
-const TIMELINE = "all-eras";
+const TIMELINE = "journey";
+// The route before the first years left it (user, 2026-12-26: "there is legit no interaction"), for the runs begun on it.
+const OLD_TIMELINE = "all-eras";
 const BASE_ERA = "dm";
 const LAST_ERA = "modern";
-// Whom the last duel of a run may be against: Yami Yugi and the hero of every later show.
+// Whom the last duel of a run may be against: the hero of every show after the first.
 const HEROES = [
-  0,
   "rd-gx-01",
   "rd-5ds-01",
   "rd-zexal-01",
@@ -83,12 +84,8 @@ const ERAS = [
     bosses: HEROES,
   },
 ];
-// Who waits at the end: each show's heroes and their rivals. The game's own duelists go by number (game/run/cast.py).
+// Who waits at the end: each show's heroes and their rivals.
 const CHAMPIONS = [
-  0, // Yami Yugi
-  1, // Seto Kaiba
-  7, // Maximillion Pegasus
-  11, // Yami Marik
   "rd-gx-01", // Jaden Yuki
   "rd-gx-02", // Zane Truesdale
   "rd-gx-55", // Supreme King Jaden
@@ -126,28 +123,40 @@ const mod = (id, name, files) => ({
 
 const eraOf = (key) => ERAS.find((era) => era.keys && key.startsWith(era.keys));
 
-// The run's route. duelists: the keys of all downloaded duelists, of whom only those in CAST appear.
-function timeline(duelists) {
-  // Whom each era brings; the first years keep the game's own choice.
+// The run's routes. duelists: the keys of all downloaded duelists, of whom only those in CAST appear.
+function timelines(duelists) {
+  // Whom each era brings; the first years kept the game's own choice.
   const cast = (era) => {
     if (era.id === BASE_ERA) return { remove: duelists };
     if (era.id === LAST_ERA) return { opponents: CHAMPIONS };
     return { opponents: CAST.filter((key) => key.startsWith(era.keys)) };
   };
-  const stops = ERAS.flatMap((era) =>
-    era.tiers.map((tier, at) => ({
-      type: "duel",
-      name: era.name,
-      code: era.id,
-      tier,
-      boss: at === era.tiers.length - 1,
-      fill: false, // never anyone else, however few are left
-      ...(at < era.tiers.length - 1 ? cast(era) : { opponents: era.bosses }),
-    })),
-  );
+  const stops = (eras) =>
+    eras.flatMap((era) =>
+      era.tiers.map((tier, at) => ({
+        type: "duel",
+        name: era.name,
+        code: era.id,
+        tier,
+        boss: at === era.tiers.length - 1,
+        fill: false, // never anyone else, however few are left
+        ...(at < era.tiers.length - 1 ? cast(era) : { opponents: era.bosses }),
+      })),
+    );
+  const route = (id, eras) => ({
+    id,
+    name: "All Eras",
+    endless: true,
+    unlocks: true,
+    stops: stops(eras),
+  });
   return {
     timelines: [
-      { id: TIMELINE, name: "All Eras", endless: true, unlocks: true, stops },
+      route(
+        TIMELINE,
+        ERAS.filter((era) => era.id !== BASE_ERA),
+      ),
+      route(OLD_TIMELINE, ERAS),
     ],
     default: TIMELINE,
   };
@@ -163,7 +172,7 @@ function erasMod({ packs, allCards, known, duelists }) {
       ["packs.json", file({ add: packs })],
       ["characters.json", file({ add: [ownCharacter(packs)] })],
       ["cards/cards.json", file({ add: cards })],
-      ["timeline.json", file(timeline(duelists))],
+      ["timeline.json", file(timelines(duelists))],
     ]),
   );
 }

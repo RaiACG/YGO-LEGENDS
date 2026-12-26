@@ -8,10 +8,11 @@
 //                                       relic (also on options): the player's relic behind it, if any
 //                                       whyCaption, why, whyFoe, whyCode: what a "chain" answers to, and its
 //                                       options' name, what and text: what each effect does (ask-context.js)
+import { ChainWindows } from "./chain-windows.js";
 //                                       pendulum: why a "command" offers no Pendulum Summon with both scales set
 //           {t:"over", winner}          0 = player, 1 = CPU, else a draw
 // Received: {t:"answer", id, picks}     indices into options, or null to cancel or decline
-//           {t:"chains", mode}          "auto", "on" or "off": when to offer cards that could be activated
+//           {t:"chains", mode}          "auto" (chain-windows.js), "on" or "off": when to offer cards that could be activated
 import { M, R, I, B, L } from "../engine/duel.js";
 import { shuffleCPUDeck } from "../ai/cpu-deck-model.js";
 import { extraDeckPlay } from "../ai/pilots/extra-deck-play.js";
@@ -110,6 +111,7 @@ export class DuelHost {
     this.askId = 0;
     this.chains = "auto";
     this.pilot = null;
+    this.windows = new ChainWindows(engine);
     this.context = new AskContext(engine, (card) => {
       const code = this.seenCode({ position: 0, ...card });
       return code ? engine.name(code) : "";
@@ -121,6 +123,7 @@ export class DuelHost {
       if (event) this.events.push(event);
       const result = read(message);
       this.context.watch(message);
+      this.windows.watch(message);
       this.consult((pilot) => pilot.watch(message));
       return result;
     };
@@ -273,16 +276,11 @@ export class DuelHost {
     this.events = [];
   }
 
-  // Whether to pass on an optional activation without asking. "auto" asks for triggers, in a chain and on the CPU's turn.
+  // Whether to pass on an optional activation without asking.
   declines(prompt) {
     if (prompt.type !== M.SELECT_CHAIN || prompt.forced) return false;
     if (this.chains === "off") return true;
-    return (
-      this.chains === "auto" &&
-      !prompt.spe_count &&
-      !this.engine.chainDepth &&
-      this.engine.player === PLAYER
-    );
+    return this.chains === "auto" && !this.windows.asks(prompt);
   }
 
   // --- what the player may see ---
