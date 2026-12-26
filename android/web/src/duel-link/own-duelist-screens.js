@@ -9,7 +9,7 @@ import {
   wordItem,
 } from "./campaign-items.js";
 import { foundSections } from "./found-cards.js";
-import { buildsOf, nameOf, ownId, pictureOf } from "./own-duelist.js";
+import { buildsOf, isPhoto, nameOf, ownId, pictureOf } from "./own-duelist.js";
 import { chosenLevel, levelSection, startButton } from "./start-parts.js";
 
 const RESOLVE = "duelists_resolve"; // duelists_resolve.KEY
@@ -130,8 +130,9 @@ function cardsScreen(state, { order }) {
 
 const relicScreen = (state) => ({
   title: "STARTING RELIC",
-  note: "Tap a relic to read what it does. Trophies and goals unlock more.",
+  note: "Scroll through all of them and tap one to read what it does. Trophies and goals unlock more.",
   search: true,
+  all: true,
   sections: [
     {
       items: [RANDOM_RELIC, ...state.ownDuelist.relics].map((key) =>
@@ -154,7 +155,7 @@ function lookScreen({ content, profile }) {
   );
   // Godot removes the player's pictures that no build wears any more.
   const worn = buildsOf(profile).builds.map(({ look }) => look ?? "");
-  const pick = (from) => ["pick-look", { from, worn }];
+  const pick = (from, look) => ["pick-look", { from, worn, look }];
   return {
     title: "CHOOSE YOUR LOOK",
     note: "Use a picture of your own, or look like one of the duelists.",
@@ -169,6 +170,9 @@ function lookScreen({ content, profile }) {
     buttons: [
       button("FROM PHOTOS", pick("photos"), { primary: true }),
       button("PASTE", pick("clipboard")),
+      ...(isPhoto(buildsOf(profile).build.look)
+        ? [button("CROP", pick("crop", buildsOf(profile).build.look))]
+        : []),
     ],
     back: show("own"),
   };

@@ -51,6 +51,8 @@ var _showcase: Showcase
 var _queue: Array[Dictionary] = []
 var _playing := false
 var _ask := {}
+# Why the player's scales allow no Pendulum Summon now, or "".
+var _pendulum := ""
 var _picks: Array[int] = []
 var _in_duel := false
 var _loading := true
@@ -561,6 +563,7 @@ func _show_ask(ask: Dictionary) -> void:
 					_board.mark(options[i].at, USABLE)
 			_hud.offer_phases(phases)
 			_hud.offer_effects(_usable_effects().size())
+			_tell_pendulum(ask.get("pendulum", ""))
 		"zone":
 			for option: Dictionary in options:
 				_board.light_zone(option.at)
@@ -581,6 +584,13 @@ func _show_ask(ask: Dictionary) -> void:
 				_hud.ask_cards(ask)
 		_:
 			_hud.ask_buttons(ask)
+
+
+# Says once why the two scales allow no Pendulum Summon; a tap on a scale says it again.
+func _tell_pendulum(reason: String) -> void:
+	if reason and reason != _pendulum:
+		_hud.tell(reason)
+	_pendulum = reason
 
 
 # The relic an option comes from, or "".
@@ -749,6 +759,8 @@ func _tap(point: Vector2) -> void:
 	var card := _board.card_at(int(place.p), int(place.l), int(place.s))
 	if card and card.code:
 		_hud.show_card(card.code, point)
+		if _pendulum and int(place.p) == 0 and int(place.l) == Places.SPELLS and int(place.s) in Places.SCALES:
+			_hud.tell(_pendulum)
 	elif options.is_empty() and int(place.l) & (Places.GRAVE | Places.BANISHED):
 		_browse(place)
 

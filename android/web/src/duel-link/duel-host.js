@@ -8,6 +8,7 @@
 //                                       relic (also on options): the player's relic behind it, if any
 //                                       whyCaption, why, whyFoe, whyCode: what a "chain" answers to, and its
 //                                       options' name, what and text: what each effect does (ask-context.js)
+//                                       pendulum: why a "command" offers no Pendulum Summon with both scales set
 //           {t:"over", winner}          0 = player, 1 = CPU, else a draw
 // Received: {t:"answer", id, picks}     indices into options, or null to cancel or decline
 //           {t:"chains", mode}          "auto", "on" or "off": when to offer cards that could be activated
@@ -17,6 +18,7 @@ import { Pilot } from "../ai/pilots/pilot.js";
 import { OcgAttribute, OcgRace } from "../../vendor/package/dist/index.js";
 import { AskContext } from "./ask-context.js";
 import { CPU_BEGINS, hiddenTurns } from "./coin-toss.js";
+import { pendulumAdvice } from "./pendulum-advice.js";
 import { actingRelic, optionRelic, relicByHand } from "./duel-relics.js";
 
 export const PLAYER = 0;
@@ -127,6 +129,7 @@ export class DuelHost {
   start(player, cpu, seed = Date.now() >>> 0, Plan = null, first = PLAYER) {
     this.events = [];
     this.turns = 0;
+    this.pendulumTurn = 0;
     this.pilot = Plan && new Pilot(Plan, this.engine, CPU, cpu);
     this.engine.humanSeats = [];
     this.engine.start(
@@ -148,6 +151,7 @@ export class DuelHost {
   startRun(duel, answers, record) {
     this.events = [];
     this.turns = 0;
+    this.pendulumTurn = 0;
     this.pilot = null;
     this.engine.humanSeats = [PLAYER];
     this.engine.start(
@@ -206,6 +210,7 @@ export class DuelHost {
     if (!this.scales || message.type !== M.MOVE) return;
     if (message.to.location !== L.MZONE) return;
     this.events.push(this.scales);
+    this.pendulumTurn = this.engine.turn;
     this.scales = null;
   }
 
@@ -533,7 +538,17 @@ export class DuelHost {
           });
         });
         return {
-          message: { kind: "command", options },
+          message: {
+            kind: "command",
+            options,
+            pendulum: idle
+              ? pendulumAdvice(
+                  engine,
+                  prompt,
+                  this.pendulumTurn === engine.turn,
+                )
+              : "",
+          },
           answer: pickResponse(choices),
         };
       }

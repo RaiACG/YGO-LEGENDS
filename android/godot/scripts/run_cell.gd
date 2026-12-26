@@ -29,6 +29,7 @@ const ROOM_FOR_TWO_LINES := 30.0
 var item: Dictionary
 var _hud: Hud
 var _color: Color
+var _stage: TextureRect
 var _press := 0
 
 
@@ -118,6 +119,7 @@ func _build_pane() -> void:
 	for look: ShaderMaterial in [stage.material, stage.get_child(0).material]:
 		CutPanel.frame(look, stage.position, room, CORNER)
 	add_child(stage)
+	_stage = stage
 	if item.has("unlock"):
 		stage.modulate = SHADOWED
 		_add_progress(picture_height)
@@ -148,6 +150,18 @@ func _build_pane() -> void:
 func _add_progress(foot: float) -> void:
 	if int(item.unlock.target) > 1:
 		_add_mark("%d / %d" % [item.unlock.value, item.unlock.target], Hud.GOLD, foot)
+
+
+## Shows a relic's picture, or lets go of it while the relic is far from the display.
+func show_picture(on: bool) -> void:
+	if not _stage or not item.has("art"):
+		return
+	if on:
+		_stage.texture = _hud.artwork(int(item.art))
+		_hud.follow(_stage, int(item.art), true)
+	else:
+		_stage.remove_from_group(Hud.PICTURES)
+		_stage.texture = null
 
 
 ## The item's picture on a lit stage, where a duelist without a background stands in the light. A relic shows a card's

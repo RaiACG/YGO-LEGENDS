@@ -27,6 +27,7 @@ signal run_asked(action: String, value: Variant)
 
 ## The action of a button of own-duelist-screens.js.
 const PICK_LOOK := "pick-look"
+const CROP := "crop"
 const VERSUS := preload("res://shaders/versus.gdshader")
 const LOGO := preload("res://shaders/logo.gdshader")
 const GOLD := Hud.GOLD
@@ -630,12 +631,27 @@ func _on_run_asked(action: String, value: Variant) -> void:
 	if action != PICK_LOOK:
 		run_asked.emit(action, value)
 		return
+	if value.from == CROP:
+		_crop_look(value.look, value.worn)
+		return
 	_keep_picture = func() -> bool:
 		var file := OwnLook.keep(value.worn)
 		if file:
-			run_asked.emit("own-duelist", {"look": file})
+			_crop_look.call_deferred(file, value.worn)
 		return file != ""
 	picture_asked.emit(value.from)
+
+
+# The player chooses which part of their picture everybody sees.
+func _crop_look(file: String, worn: Array) -> void:
+	_keep_picture = Callable()
+	_show(func() -> void:
+		_head("CROP YOUR PICTURE", BLUE, func() -> void: run_asked.emit("show", "own-look"))
+		var editor := LookEditor.new(_hud, file, _safe.grow_side(SIDE_TOP, -TITLE_HEIGHT - MARGIN))
+		editor.saved.connect(func(view: Dictionary) -> void:
+			tapped.emit()
+			run_asked.emit("own-duelist", {"look": OwnLook.crop(file, view, worn)}))
+		add_child(editor))
 
 
 ## A line of news over the page, such as why something was refused.

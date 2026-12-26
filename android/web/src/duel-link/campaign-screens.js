@@ -5,7 +5,8 @@
 // A screen: {page, title, note, stats: [[label, value]], sections: [{title, items, big}], buttons, back}
 // Items and buttons: campaign-items.js; an item with a `verb` opens a closer look first, whose button says that word, and
 // `extras` are further buttons there. A section may also have `tasks`: [{text, reward, value, target}]. A page with `find`
-// has a field whose text is sent as [find, text] (`hint` is what it says while empty); `search`
+// has a field whose text is sent as [find, text] (`hint` is what it says while empty);
+// one with `search` filters its items by name and shows the first ones, or with `all` every one; `search`
 // narrows the list on the spot. page "deck" lets the player pick from the pool: {pool, selected, min, max}.
 import { levelDescription } from "../campaign/challenge-level.js";
 import {

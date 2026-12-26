@@ -24,6 +24,9 @@ export function buildsOf({ own_duelist: own }) {
   return { builds, active, build: builds[active] ?? {} };
 }
 
+// Whether a look is a picture of the player's own (own_duelist.PHOTOS).
+export const isPhoto = (look) => !!look?.startsWith("user://looks/");
+
 // A build's name and picture. pictures: the folder of the downloaded ones.
 export const nameOf = ({ name } = {}) => name || OWN_NAME;
 export function pictureOf({ look } = {}, pictures = "") {

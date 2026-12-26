@@ -59,6 +59,7 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 | `places.gd`                                        | Zones, positions and the engine's location codes                                |
 | `sounds.gd`, `autoplay.gd`                         | Sound effects and ambience; plays by itself                                     |
 | `task_row.gd`                                      | One goal of a roguelike page, with its reward and progress                      |
+| `look_editor.gd`                                   | The page that cuts the player's own duelist out of a picture                    |
 | `own_look.gd`                                      | The player's own picture for their duelist of the roguelike                     |
 | `own_music.gd`, `music_page.gd`                    | The player's own songs in place of the game's music, and the page to add them   |
 | `loudness.gd`                                      | Matches the player's own songs to the loudness of the game's music              |

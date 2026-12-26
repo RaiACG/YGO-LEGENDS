@@ -49,6 +49,8 @@ var _more: CutButton
 # Where each titled section starts in the list: [title, top].
 var _marks: Array = []
 var _search := ""
+# The items around the display, on a page that lists very many.
+var _near := []
 var _field: LineEdit
 var _animated := true
 
@@ -198,7 +200,10 @@ func _build_hero(body: Rect2) -> Rect2:
 	picture.position = place.position
 	picture.size = place.size
 	# A wide band would cut the head off.
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if OwnLook.is_own(_screen.hero.get("picture", "")) and not tall:
+		OwnLook.fill(picture, _screen.hero.picture)
+	else:
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	add_child(picture)
 	var text: String = _screen.hero.get("text", "") if _screen.hero.get("text") else ""
 	var foot := _line(self, text, 15, Rect2(place.position + Vector2(8, place.size.y - 30), Vector2(place.size.x - 16, 26)))
@@ -243,7 +248,9 @@ func _build_scroll(place: Rect2) -> void:
 	_more.font_size = 15
 	_more.pressed.connect(_show_more)
 	add_child(_more)
-	_scroll.get_v_scroll_bar().value_changed.connect(func(_value: float) -> void: _point_below())
+	_scroll.get_v_scroll_bar().value_changed.connect(func(_value: float) -> void:
+		_point_below()
+		_show_near())
 
 
 # The next section out of sight, or null.
@@ -295,6 +302,25 @@ func _fill() -> void:
 		shown += section.get("items", []).size()
 	_content.custom_minimum_size = Vector2(_scroll.size.x, top)
 	_point_below()
+	_near.clear()
+	_show_near()
+
+
+# Hundreds of relics would fill the memory with their pictures: on a page with `all` only those around the display have one.
+func _show_near() -> void:
+	if not _screen.get("all"):
+		return
+	var top := _scroll.scroll_vertical - _scroll.size.y
+	var end := _scroll.scroll_vertical + _scroll.size.y * 2
+	var near := _content.get_children().filter(func(cell: Node) -> bool:
+		return cell is RunCell and cell.position.y < end and cell.position.y + cell.size.y > top)
+	if near == _near:
+		return
+	_near = near
+	_hud.art.preload_cards(near.map(func(cell: RunCell) -> int: return int(cell.item.get("art", 0))))
+	for cell: Node in _content.get_children():
+		if cell is RunCell:
+			cell.show_picture(cell in near)
 
 
 # On a wide display a section marked `beside` stands next to the one before it.
@@ -331,7 +357,7 @@ func _add_cells(section: Dictionary, place: Rect2, before: int) -> float:
 	var items: Array = section.get("items", [])
 	if _search:
 		items = items.filter(func(item: Dictionary) -> bool: return _search in str(item.get("name", "")).to_lower())
-	if _screen.get("search"):
+	if _screen.get("search") and not _screen.get("all"):
 		items = items.slice(0, SEARCH_LIMIT)
 	if items.is_empty():
 		return top

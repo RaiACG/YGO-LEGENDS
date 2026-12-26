@@ -7,6 +7,8 @@ const HAND := 2
 const MONSTERS := 4
 const SPELLS := 8
 const GRAVE := 16
+## The Spell & Trap Zones that are Pendulum Zones too.
+const SCALES := [0, 4]
 const BANISHED := 32
 const EXTRA := 64
 const OVERLAY := 128

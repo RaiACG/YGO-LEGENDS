@@ -82,6 +82,12 @@ const EFFECT_LINES := 3
 const EFFECT_LETTERS := 14
 const SPOT_TIME := 0.16
 const NARROW := 560.0
+## News over the field (tell): about how wide a letter is, how long it stays, and how far down it stands.
+const NEWS_WIDTH := 520.0
+const NEWS_LINE := 21.0
+const NEWS_LETTER := 7.8
+const NEWS_TIME := 7.0
+const NEWS_TOP := 96.0
 ## The height of the relics' row on an upright display.
 const RELIC_ROW := RelicBar.TILE + 17.0
 ## How much taller a question is that names the relic it comes from.
@@ -104,6 +110,7 @@ var look: Theme
 ## The letters of titles and banners.
 var headline := FontVariation.new()
 var safe := Rect2()
+var _news: CutPanel
 var chain: ChainScene
 var _root := Control.new()
 var _plates: Array[LifePlate] = []
@@ -473,6 +480,32 @@ func turn_banner(own: bool) -> void:
 func phase_banner(phase: int, own: bool, time: float) -> void:
 	if PHASE_NAMES.has(phase):
 		_banner(PHASE_NAMES[phase], BLUE_BAND if own else RED_BAND, PHASE_LETTERS, time, not own)
+
+
+## News at the top of the field that stays long enough to be read; the next one takes its place.
+func tell(text: String) -> void:
+	if is_instance_valid(_news):
+		_news.queue_free()
+	var width := minf(safe.size.x - 20, NEWS_WIDTH)
+	var height := 20 + NEWS_LINE * ceilf(text.length() * NEWS_LETTER / (width - 28))
+	_news = CutPanel.new(Color(GOLD, 0.9), 10.0)
+	_news.fill = Color(0.02, 0.03, 0.065, 0.96)
+	_news.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_news.z_index = ABOVE_PANELS
+	_news.size = Vector2(width, height)
+	_news.position = Vector2(safe.get_center().x - width / 2, safe.position.y + NEWS_TOP)
+	var label := text_label(text, 15)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.position = Vector2(14, 0)
+	label.size = Vector2(width - 28, height)
+	_news.add_child(label)
+	_root.add_child(_news)
+	var tween := _news.create_tween()
+	tween.tween_interval(NEWS_TIME)
+	tween.tween_property(_news, "modulate:a", 0.0, 0.4)
+	tween.tween_callback(_news.queue_free)
 
 
 func note(text: String, color: Color) -> void:
