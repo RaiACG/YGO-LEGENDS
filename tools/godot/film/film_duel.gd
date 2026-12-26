@@ -36,6 +36,7 @@ const ULTIMATE := 23995346
 const DARK_MAGICIAN := 46986414
 const CALLED_BY_THE_GRAVE := 24224830
 
+var _phone := Window.new()
 var _main: Node
 var _board: Node
 var _state: Dictionary
@@ -74,9 +75,13 @@ func _film_all(moments: Array[String]) -> void:
 
 func _open_duel() -> void:
 	_main = load("res://main.tscn").instantiate()
-	root.add_child(_main)
-	root.size = SCREEN * DETAIL
-	root.content_scale_factor = DETAIL
+	# A window within the window: the system would cut one that is larger than the display.
+	root.gui_embed_subwindows = true
+	_phone.borderless = true
+	_phone.size = SCREEN * DETAIL
+	_phone.content_scale_factor = DETAIL
+	root.add_child(_phone)
+	_phone.add_child(_main)
 	while _main._loading:
 		await process_frame
 	_win_toss()
@@ -111,14 +116,14 @@ func _measure() -> void:
 	var seconds := (Time.get_ticks_usec() - start) / 1e6
 	var graphics := RenderingServer.get_video_adapter_name()
 	print("FILM graphics: %s, %s" % [graphics, RenderingServer.get_current_rendering_driver_name()])
-	print("FILM size: %s, frames a second: %.1f" % [root.size, MEASURED_FRAMES / seconds])
+	print("FILM size: %s, frames a second: %.1f" % [_phone.size, MEASURED_FRAMES / seconds])
 
 
 func _save_frames(moment: String) -> void:
 	var number := 0
 	while _filming:
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_jpg("%s/%s-%04d.jpg" % [_out, moment, number], JPG_QUALITY)
+		_phone.get_texture().get_image().save_jpg("%s/%s-%04d.jpg" % [_out, moment, number], JPG_QUALITY)
 		number += 1
 	print("FILM %s: %d frames" % [moment, number])
 

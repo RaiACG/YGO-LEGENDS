@@ -23,27 +23,40 @@ jobs:
       - run: pip install pillow && npm ci
       - run: python tools/build_android.py --sync-only
       - run: curl -sfL "$GODOT_RELEASE" -o godot.zip && unzip -q godot.zip -d godot && brew install --quiet ffmpeg
+      # Importing all pictures takes ten minutes: what is unchanged since the last film is kept.
+      - uses: actions/cache@v4
+        with:
+          path: android/godot/.godot
+          key: godot-import-${{ github.sha }}
+          restore-keys: godot-import-
       - run: $GODOT --headless --path android/godot --import > /dev/null
+      # The Mac's virtual graphics chip takes fewer textures than a phone's: not every way of drawing shows everything.
       - name: Film
-        timeout-minutes: 15
+        timeout-minutes: 25
         run: |
           system_profiler SPDisplaysDataType
-          node tools/godot/duel_host.mjs &
-          $GODOT --path android/godot --fixed-fps 60 --disable-vsync --audio-driver Dummy \
-            --script "$PWD/tools/godot/film/film_duel.gd" -- --out="$PWD/film" 2>&1 | tee film.log
-          kill %1
-          grep -q "FILM done" film.log
+          film() {
+            node tools/godot/duel_host.mjs &
+            $GODOT --path android/godot --fixed-fps 60 --disable-vsync --audio-driver Dummy "${@:2}" \
+              --script "$PWD/tools/godot/film/film_duel.gd" -- --out="$PWD/film/$1" > "$1.log" 2>&1 || true
+            kill %% && wait || true
+            grep -E "FILM|SCRIPT" "$1.log" || true
+            echo "$1: $(grep -c 'Error compiling shader' "$1.log" || true) shaders missing"
+          }
+          film vulkan --rendering-driver vulkan
+          film mobile --rendering-method mobile
       - name: Make the videos
         run: |
           mkdir videos
-          for first in film/*-0000.jpg; do
-            moment=$(basename "$first" -0000.jpg)
-            ffmpeg -v error -framerate 60 -i "film/$moment-%04d.jpg" -crf 18 -pix_fmt yuv420p "videos/$moment.mp4"
+          for first in film/*/*-0000.jpg; do
+            name=${first%-0000.jpg}
+            ffmpeg -v error -framerate 60 -i "$name-%04d.jpg" -crf 18 -pix_fmt yuv420p \
+              "videos/$(basename "$(dirname "$name")")-$(basename "$name").mp4"
           done
       - name: Publish for download
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          gh release create "film-${{ github.run_number }}" film.log $(ls videos/*.mp4 || true) --prerelease
+          gh release create "film-${{ github.run_number }}" *.log $(ls videos/*.mp4 || true) --prerelease
           --target "$GITHUB_REF_NAME" --title "Film ${{ github.run_number }}" --notes "Filmed from $GITHUB_SHA"
