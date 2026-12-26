@@ -25,9 +25,10 @@ import { campaignScreen, NO_ORDER } from "./campaign-screens.js";
 import { CardFinder } from "./card-finder.js";
 import { curseItem, relicItem } from "./campaign-items.js";
 import { afterChange } from "./own-duelist-screens.js";
-import { dressOwn } from "./own-duelist.js";
+import { buildsOf, dressOwn } from "./own-duelist.js";
 import { PLAYER } from "./duel-host.js";
 import { duelRelics } from "./duel-relics.js";
+import { isRival } from "./run-marks.js";
 
 const CPU = 1;
 const START_PYTHON =
@@ -35,10 +36,9 @@ const START_PYTHON =
 // What the screens show of the mods' duelists, packs and relics (the web client's mod_hooks.ui_content_json also writes
 // every relic's Lua, which takes seconds).
 const MOD_CONTENT = `
-import json, content, mod_hooks, own_duelist
+import json, content, mod_hooks
 json.dumps(dict(characters=content.CHARACTERS, playable=mod_hooks.display_order(content), packs=content.PACKS,
-    artifacts=content.ARTIFACTS, curses=content.CURSES,
-    ownRelics=sorted(own_duelist.relics())))`;
+    artifacts=content.ARTIFACTS, curses=content.CURSES))`;
 const WARM_UP = "import relic_affinity\nrelic_affinity.warm_up()";
 const STARTS = { prepare: true, open: true };
 const DISPATCH = "mobile_backend.dispatch(request_json)";
@@ -62,6 +62,8 @@ const decode = (answer) =>
       : value,
   );
 
+// The pages about duelists rather than the run, where the player's own one looks as it is now.
+const BEFORE_RUN = /^(start|records|own|duelist:)/;
 const ORDER_ACTIONS = ["order-find", "order-more", "order-toggle"];
 
 // The order page after a search, after a card went in or out, or with more of the cards found.
@@ -149,7 +151,9 @@ export class CampaignHost {
       await this.save();
       return this.duel();
     }
-    await this.perform(action, value);
+    if (action === "own-name")
+      await this.perform("own-duelist", { name: value });
+    else await this.perform(action, value);
     return this.show();
   }
 
@@ -232,6 +236,9 @@ export class CampaignHost {
   }
 
   show() {
+    const { run, profile } = this.state;
+    const now = BEFORE_RUN.test(this.page) || !run?.own_build;
+    dressOwn(this.content, now ? buildsOf(profile).build : run.own_build);
     this.send({
       t: "screen",
       ...campaignScreen(
@@ -260,7 +267,6 @@ export class CampaignHost {
     if (answer.partial) Object.assign(this.state.run || {}, answer.runPatch);
     else this.state = answer;
     this.tellRarities();
-    dressOwn(this.content, this.state.profile);
     if (this.state.randomCards !== this.randomCards) await this.learnCards();
     return answer.result;
   }
@@ -317,6 +323,7 @@ export class CampaignHost {
     const { run } = this.state;
     const duel = run.mobile_duel;
     const relicsOf = duelRelics(duel.passives);
+    if (run.own_build) dressOwn(this.content, run.own_build);
     const person = (id, life, side) => {
       const { name, sprite } = this.content.characters[id];
       return {
@@ -331,6 +338,8 @@ export class CampaignHost {
       curseItem(this.content, key, run.challenge_level || 0),
     );
     const foe = person(run.opponent, duel.enemyLP, CPU);
+    const own = person(run.character, duel.lp, PLAYER);
+    const { title } = run.own_build ?? {};
     this.dueling = true;
     this.useScripts(this.runScripts);
     this.send({
@@ -339,12 +348,17 @@ export class CampaignHost {
       first: run.first_player ?? PLAYER,
       resumed: !!duel.responses?.length,
       own: {
-        ...person(run.character, duel.lp, PLAYER),
+        ...own,
+        ...(title && { subtitle: `${title} · ${own.subtitle}` }),
         all: [...duel.deck, ...duel.extra],
       },
       foe: {
         ...foe,
-        subtitle: [foe.subtitle, ...curses.map(({ name }) => name)].join(" · "),
+        subtitle: [
+          ...(isRival(run, run.opponent) ? ["YOUR RIVAL"] : []),
+          foe.subtitle,
+          ...curses.map(({ name }) => name),
+        ].join(" · "),
         relics: [...curses, ...foe.relics],
         champion: this.strongest([...duel.enemy, ...duel.enemyExtra]),
         all: [],

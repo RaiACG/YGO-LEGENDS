@@ -1,6 +1,6 @@
 """Shared per-character challenge progression; missing levels remain level zero.
 
-Challenge Level (LVL) 0 to 6 sets a run's difficulty; LVL -1 is the relicless run (no relics or curses). The profile
+Challenge Level (LVL) 0 to 10 sets a run's difficulty; LVL -1 is the relicless run (no relics or curses). The profile
 keeps each duelist's best cleared level in profile['character_levels'] (string duelist index -> level).
 campaign_expansion.py checks and awards levels, android/mobile_backend.py serves the pickers and the modifier list.
 """
@@ -10,6 +10,10 @@ from game_types import Profile, Run
 
 # Player-facing text of each level, indexed by level number.
 AMPLIFIED_LEVEL = 2  # Amplified Boss Curses: curses count twice from this level
+BOSS_OPENING_LEVEL = 7  # boss_opening.py
+DEARER_SHOP_LEVEL = 9  # shop_price
+BOSS_DECKS_LEVEL = 10  # run_timeline.tier_round
+DEARER_PERCENT = 25
 SLEEVE_LEVEL = 6  # clearing this level gives the duelist's card sleeve
 # Withering Soul: LP lost per copy (times the curse scale), and the LP it never takes you below (lower when amplified).
 DRAIN_LP = 1000
@@ -23,13 +27,17 @@ DESCRIPTIONS = [
     "Start with 4000 LP; between-duel healing capped at 4000 LP",
     "Opponents receive a thematic combat relic",
     "Start with a chosen curse. Curses persist through every duel; each boss adds one.",
+    "Bosses open with their best monster in hand, which needs no Tributes, and their Field Spell in play",
+    "Opponents receive a second combat relic",
+    "Shop prices are 25% higher",
+    "Every opponent plays a boss-strength Deck",
 ]
 
 
-# Mods may add levels after 6 (challenges.json, mod_hooks.content_loaded appends their texts; user 2026-12-07): the top
-# level is the last text. Level 6 keeps its own rewards (the sleeve) and sharing stops at SHARED_CAP as before.
+# Mods may add levels after the last (challenges.json, mod_hooks.content_loaded appends their texts; user 2026-12-07): the top
+# level is the last text. Level 6 keeps its own reward (the sleeve).
 def top():
-    """The highest level there is (6, or more when a mod adds levels)."""
+    """The highest level there is (10, or more when a mod adds levels)."""
     return len(DESCRIPTIONS) - 1
 
 
@@ -40,39 +48,22 @@ def highest(profile: Profile, character):
     )
 
 
-# Shared Challenge Level starts (user, 2026-11-26): once 3 different characters have beaten Level X, every character can
-# start at X, up to 5 (Level 6 is never shared). This only unlocks levels: character_levels still holds each character's
-# own clears, which the roster colours, "Completed" marks, sleeves and alternates read (user: colours change only when that
-# character beats a run). android/web/src/campaign/difficulty-preference.js sharedStart mirrors this.
-SHARED_CHARACTERS, SHARED_CAP = 3, 5
+# Beating Level X with one duelist opens Level X+1 for everyone (user, 2026-12-26: three different duelists had to beat it
+# before). This only unlocks levels: character_levels still holds each character's own clears, which the roster colours,
+# "Completed" marks, sleeves and alternates read. android/web/src/campaign/difficulty-preference.js unlockedLevel mirrors it.
+def unlocked(profile: Profile):
+    """The highest level every duelist may start at."""
+    beaten = [
+        highest(profile, character)
+        for character in profile.get("character_levels") or {}
+    ]
+    return min(top(), max(beaten, default=-1) + 1)
 
 
-def shared_start(profile: Profile):
-    """The highest level every duelist may start at because enough different duelists cleared the one before."""
-    levels = []
-    for value in (profile.get("character_levels") or {}).values():
-        try:
-            levels.append(max(-1, min(top(), int(value))))
-        except (TypeError, ValueError):
-            pass
-    # User, 2026-11-30: 3 characters beating Level X let every character try the NEXT level (X+1), still capped at 5 (Level 6
-    # is never shared). Before, they could only start at X itself.
-    return min(
-        SHARED_CAP,
-        max(
-            [
-                level + 1
-                for level in range(0, SHARED_CAP + 1)
-                if sum(best >= level for best in levels) >= SHARED_CHARACTERS
-            ],
-            default=0,
-        ),
-    )
-
-
-def unlocked(profile: Profile, character):
-    """Highest level this duelist may start now: one above their own best, or the shared start if that is higher."""
-    return min(top(), max(highest(profile, character) + 1, shared_start(profile)))
+def shop_price(run: Run, coins: int) -> int:
+    """A price of the shop as this level has it, rounded down."""
+    dearer = run.get("challenge_level", 0) >= DEARER_SHOP_LEVEL
+    return coins * (100 + DEARER_PERCENT) // 100 if dearer else coins
 
 
 def validate(character, level: int):
@@ -80,8 +71,8 @@ def validate(character, level: int):
     level = int(level)
     if level == -1 and storage.profile().get("relicless_unlocked"):
         return -1
-    if not 0 <= level <= unlocked(storage.profile(), character):
-        raise ValueError("Beat the previous level with this character first.")
+    if not 0 <= level <= unlocked(storage.profile()):
+        raise ValueError("Beat the previous level first.")
     return level
 
 
@@ -190,11 +181,11 @@ def active_modifiers(run: Run):
             )
         )
     from content import ARTIFACTS
-    from feedback_update import opponent_relic
+    from feedback_update import opponent_relics
 
-    key = opponent_relic(run)
+    received = opponent_relics(run)
     copied = run.get("mirrored_relics", []) if "relic_mirror" in keys else []
-    for relic in dict.fromkeys(([key] if key else []) + copied):
+    for relic in dict.fromkeys(received + copied):
         # Keep the canonical effect wording so the client can translate it from the catalog.
         # A string rewritten here would no longer match the localized relic text.
         rows.append(

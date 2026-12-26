@@ -1204,6 +1204,8 @@ def price_mult(run: Run):
 
 def price(run: Run, kind: str, value):
     """A shop price after relics; `kind` is 'single' or 'pack' (some relics only change one of them). At least 1 coin."""
+    import challenge_levels
+
     mult = price_mult(run)
     if kind == "single":
         mult *= 1.5 ** copies(run, "cursed_cursed_refund") * 0.6 ** copies(
@@ -1211,7 +1213,7 @@ def price(run: Run, kind: str, value):
         )
     if kind == "pack":
         mult *= BLACK_MARKET_SEAL_PACK_PRICE ** copies(run, "cursed_black_market_seal")
-    return max(1, round(value * mult))
+    return max(1, challenge_levels.shop_price(run, round(value * mult)))
 
 
 COLLECTORS_BURDEN_FIRST_ROUND = 6  # Collector's Burden is not offered before this round

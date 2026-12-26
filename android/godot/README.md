@@ -41,7 +41,7 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 | `director.gd`                                      | Stages great moments: camera, hands, quiet, the stop of a blow                  |
 | `duel_camera.gd`                                   | Frames the field on any display; moves in; hand cards; shake                    |
 | `arena.gd`, `space_arena.gd`, `sanctum_arena.gd`   | What every arena can do; deep space; the Celestial Sanctum above the clouds     |
-| `sanctum_shapes.gd`                                | The Sanctum's solid shapes: slabs, mouldings, petals, towers                    |
+| `sanctum_shapes.gd`                                | The Sanctum's solid shapes: slabs, mouldings, towers                            |
 | `effects.gd`, `bursts.gd`, `strikes.gd`            | Shared effects; how each kind of card arrives; how each attribute attacks       |
 | `impacts.gd`                                       | The heavy effects with a body: rays, explosions, walls, rock, debris, light     |
 | `chain_scene.gd`, `steel_chain.gd`                 | The cards of a chain, bound by steel                                            |
@@ -58,6 +58,7 @@ The iPhone app: `.github/workflows/ios-ipa.yml` with "duel_screen" on. It runs `
 | `figure.gd`                                        | The monster that stands over its card                                           |
 | `places.gd`                                        | Zones, positions and the engine's location codes                                |
 | `sounds.gd`, `autoplay.gd`                         | Sound effects and ambience; plays by itself                                     |
+| `task_row.gd`                                      | One goal of a roguelike page, with its reward and progress                      |
 | `own_look.gd`                                      | The player's own picture for their duelist of the roguelike                     |
 | `own_music.gd`, `music_page.gd`                    | The player's own songs in place of the game's music, and the page to add them   |
 | `loudness.gd`                                      | Matches the player's own songs to the loudness of the game's music              |

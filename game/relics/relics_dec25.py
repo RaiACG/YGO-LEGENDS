@@ -299,20 +299,25 @@ def deck_holds(run: Run, test, needed: int) -> bool:
 
 
 # ---- duel scripts ------------------------------------------------------------------------------------------------------
+def by_hand(holder: int, count: str, condition: str, operation: str) -> str:
+    """An effect you activate in your Main Phase while the Lua `condition` holds, as often as `count` (SetCountLimit) says.
+    `holder` is the card it hangs on. The core makes no cards before a Duel begins, so it is registered at the first Draw
+    Phase."""
+    return f"""do local s=Effect.GlobalEffect() s:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) s:SetCode(EVENT_PHASE_START|PHASE_DRAW)
+s:SetOperation(function(s) s:Reset() local holder=Duel.CreateToken(0,{holder})
+local x=Effect.CreateEffect(holder) x:SetType(EFFECT_TYPE_IGNITION) --[[relic-use]] x:SetProperty(EFFECT_FLAG_UNCOPYABLE|EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_CANNOT_INACTIVATE)
+x:SetCountLimit({count}) x:SetCondition(function(e,tp) return {condition} end)
+x:SetOperation(function(e,tp) --[[relic-hint]] {operation} end) Duel.RegisterEffect(x,0) end) Duel.RegisterEffect(s,0) end"""
+
+
 def ignition(key: str, condition: str, operation: str, per_duel=False) -> str:
-    """An effect of the relic `key` that you activate in your Main Phase while the Lua `condition` holds.
-    The core makes no cards before a Duel begins, so it is registered at the first Draw Phase.
-    """
+    """by_hand() for the relic `key` of this file: once per turn, or once per Duel."""
     count = (
         f"1,{DUEL_COUNT + list(BY_HAND).index(key)},EFFECT_COUNT_CODE_DUEL"
         if per_duel
         else "1"
     )
-    return f"""do local s=Effect.GlobalEffect() s:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) s:SetCode(EVENT_PHASE_START|PHASE_DRAW)
-s:SetOperation(function(s) s:Reset() local holder=Duel.CreateToken(0,{BY_HAND[key]})
-local x=Effect.CreateEffect(holder) x:SetType(EFFECT_TYPE_IGNITION) --[[relic-use]] x:SetProperty(EFFECT_FLAG_UNCOPYABLE|EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_CANNOT_INACTIVATE)
-x:SetCountLimit({count}) x:SetCondition(function(e,tp) return {condition} end)
-x:SetOperation(function(e,tp) --[[relic-hint]] {operation} end) Duel.RegisterEffect(x,0) end) Duel.RegisterEffect(s,0) end"""
+    return by_hand(BY_HAND[key], count, condition, operation)
 
 
 def crown() -> str:

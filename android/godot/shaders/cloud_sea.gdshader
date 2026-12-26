@@ -5,7 +5,7 @@ render_mode unshaded, shadows_disabled, fog_disabled;
 
 uniform sampler2D mist : filter_linear_mipmap, repeat_enable; // clouds, veils
 uniform vec3 haze : source_color = vec3(0.55, 0.32, 0.72);
-uniform float shade = 0.38; // the board shall stay the brightest thing in sight
+uniform float shade = 0.27; // the board shall stay the brightest thing in sight
 
 const int STEPS = 7;
 const float HIDDEN = 0.03; // nothing below is seen any more

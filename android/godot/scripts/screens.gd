@@ -631,11 +631,11 @@ func _on_run_asked(action: String, value: Variant) -> void:
 		run_asked.emit(action, value)
 		return
 	_keep_picture = func() -> bool:
-		var file := OwnLook.keep()
+		var file := OwnLook.keep(value.worn)
 		if file:
 			run_asked.emit("own-duelist", {"look": file})
 		return file != ""
-	picture_asked.emit(value)
+	picture_asked.emit(value.from)
 
 
 ## A line of news over the page, such as why something was refused.

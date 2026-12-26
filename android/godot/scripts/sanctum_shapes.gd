@@ -1,15 +1,7 @@
 class_name SanctumShapes
-## The solid shapes of the Celestial Sanctum, built from outlines: slabs, golden mouldings, curved petals, flat rings and
+## The solid shapes of the Celestial Sanctum, built from outlines: slabs, golden mouldings, flat rings and
 ## turned towers.
 
-const PETAL := Vector2(0.72, 3.0) # as in tools/godot/sanctum_art.py: half its width, and its length
-const PETAL_ACROSS := 12
-const PETAL_ALONG := 20
-const PETAL_FOLD := 0.3 # how far its spine stands over its edges
-const PETAL_CREST := 1.25 # 1: folded sharply like a blade, 2: round
-const PETAL_LIFT := 1.1 # how far it rises towards its tip ...
-const PETAL_CURL := 0.55 # ... which bends down again
-const PETAL_THICKNESS := 0.09
 const TUBE_SIDES := 8
 const TURNED_SIDES := 28
 
@@ -91,55 +83,6 @@ static func _add_strip(
 		]:
 			tool.set_normal(corner[1][corner[2]])
 			tool.add_vertex(corner[0][corner[2]])
-
-
-static func _petal_width(share: float) -> float:
-	return PETAL.x * (0.66 + 0.34 * sin(PI * 0.8 * share)) * pow(1.0 - pow(share, 4.0), 0.9)
-
-
-## A place on a petal; `across` runs from -1 to 1.
-static func _petal_spot(across: float, share: float) -> Vector3:
-	var fold := PETAL_FOLD * (1.0 - pow(absf(across), PETAL_CREST)) * (1.0 - share * share)
-	var rise := PETAL_LIFT * share * share - PETAL_CURL * pow(share, 6.0)
-	return Vector3(across * _petal_width(share), fold + rise, share * PETAL.y)
-
-
-## An enamel petal that grows from the origin along +z.
-static func petal() -> ArrayMesh:
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for row in PETAL_ALONG + 1:
-		for column in PETAL_ACROSS + 1:
-			var at := _petal_spot(column * 2.0 / PETAL_ACROSS - 1.0, row / float(PETAL_ALONG))
-			tool.set_uv(Vector2(at.x / PETAL.x / 2 + 0.5, at.z / PETAL.y))
-			tool.add_vertex(at)
-	for row in PETAL_ALONG:
-		for column in PETAL_ACROSS:
-			var corner := row * (PETAL_ACROSS + 1) + column
-			var above := corner + PETAL_ACROSS + 1
-			for index: int in [corner, corner + 1, above, above, corner + 1, above + 1]:
-				tool.add_index(index)
-	tool.generate_normals()
-	tool.generate_tangents()
-	return tool.commit()
-
-
-## The golden rim of a petal.
-static func petal_rim() -> ArrayMesh:
-	var line := PackedVector3Array()
-	for row in PETAL_ALONG * 2 + 1:
-		line.append(_petal_spot(-1.0, row / float(PETAL_ALONG * 2)))
-	for row in range(PETAL_ALONG * 2 - 1, -1, -1):
-		line.append(_petal_spot(1.0, row / float(PETAL_ALONG * 2)))
-	return moulding([line], Vector2(0.03, PETAL_THICKNESS), false)
-
-
-## The golden spine along a petal's fold, from its foot to its sign.
-static func petal_spine() -> ArrayMesh:
-	var line := PackedVector3Array()
-	for row in PETAL_ALONG / 2 + 1:
-		line.append(_petal_spot(0.0, row / float(PETAL_ALONG)))
-	return moulding([line], Vector2(0.03, 0.04), false)
 
 
 static func circle(radius: float, corners: int, height := 0.0) -> PackedVector3Array:

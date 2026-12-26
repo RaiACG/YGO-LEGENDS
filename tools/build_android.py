@@ -424,6 +424,13 @@ def sync():
             (ROOT / "assets/data/content-era.json").read_text(encoding="utf8")
         ).get("excluded_pack_ids", [])
     )
+    # The later eras sell one of them.
+    excluded_packs -= {
+        pack["id"]
+        for pack in json.loads(
+            (ROOT / "assets/data/era-packs.json").read_text(encoding="utf8")
+        )
+    }
     selected_music = set(
         json.loads(
             (ROOT / "assets/audio/music/soundtrack.json").read_text(encoding="utf8")

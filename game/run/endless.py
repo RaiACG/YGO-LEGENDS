@@ -13,6 +13,7 @@ from game_types import Run
 
 ROOT = game_path.ROOT
 import content
+import own_duelist
 from deck_files import read
 
 # The World Championship opponent (data/champion.json), the challenger of loop 1.
@@ -136,6 +137,8 @@ def next_loop(g, run: Run):
         nxt.get("defeated_opponents", [])
     )
     nxt["defeated_opponents"] = []
+    if own_duelist.is_own(content.CHARACTERS[nxt["character"]]):
+        own_duelist.loop_begun()
     g.routes(nxt)
     g.restock(nxt)
     g.save(nxt)

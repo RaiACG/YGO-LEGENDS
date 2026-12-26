@@ -2,7 +2,7 @@
 // relic-inspect.js.
 // Challenge level texts and the LVL badge, in one place for the level select (mobile.js levelMenu) and the run's
 // level shown in the Relics window (relic-inspect.js, 2026-11-16). i18n.js translates the texts on screen.
-// Index = challenge level 0..6; each text is the rule that level adds to the run.
+// Index = challenge level 0..10; each text is the rule that level adds to the run.
 export const levelText = [
   "No modifiers",
   "All enemies start with 8000 LP",
@@ -11,6 +11,10 @@ export const levelText = [
   "Start with 4000 LP; between-duel healing cap 4000 LP",
   "Opponents receive a thematic combat relic",
   "Start with a chosen curse; curses persist and each boss adds one",
+  "Bosses open with their best monster in hand, which needs no Tributes, and their Field Spell in play",
+  "Opponents receive a second combat relic",
+  "Shop prices are 25% higher",
+  "Every opponent plays a boss-strength Deck",
 ];
 // Shown for level -1, the run without relics or curses.
 export const relicFreeText = "Disable all relics or curses";

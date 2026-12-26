@@ -48,8 +48,13 @@ def banish_price(run: Run):
 
 
 import all_eras
+import boss_opening
+import duelists_resolve
 import legacy_cards
 import own_duelist
+import own_goals
+import rival
+import trophies
 import approved_relics as ar
 import cursed_relics
 import encounters
@@ -1321,6 +1326,9 @@ def install(g) -> None:
             )
         # A mod's run timeline (its mode's, or the mods' default; run_timeline.py) sets the run's duels from here on.
         run_timeline.start(r)
+        rival.start(r, storage.profile())
+        if own:
+            own_duelist.start(r, storage.profile())
         mod_hooks.run_started(r, rng)
         # Starting choice relics (the loadout's, a mod's or a random one) ask for their pick now, as when bought.
         import choice_relics
@@ -1521,6 +1529,7 @@ def install(g) -> None:
             import relics_dec10_b
 
             total += relics_dec10_b.OPENING_BONUS * ar.copies(run, "destiny_draw")
+            total += duelists_resolve.opening_bonus(run)
         # Mod relics' run-wide shop blocks (mod_relic_blocks.PASSIVE_ACTIONS); 0 without mods.
         if mod_hooks.RELIC_PASSIVES or mod_hooks.RELIC_PY or mod_hooks.level_passives():
             total += mod_hooks.relic_amount(run, kind)
@@ -1740,7 +1749,7 @@ def install(g) -> None:
             - amount(duel_run, "enemy_lp")
         )
         enemy_lp = max(1, enemy_lp + 4000 * ar.copies(duel_run, "cursed_loaded_purse"))
-        enemy_lp += all_eras.boss_life(run)
+        enemy_lp += all_eras.boss_life(run) + rival.life(run)
         if owns(mirror, "glass_shard"):
             enemy_lp = ART_INFO["glass_shard"]["amount"]
         enemy_lp = max(
@@ -1874,6 +1883,7 @@ def install(g) -> None:
         rng.shuffle(enemy)
         run["new_cards_from"] = len(run["pool"])
         request["enemy_deck"] = enemy[:] + enemy_extra[:]
+        boss_opening.prepare(run, enemy)
         # CPU Stats (user, 2026-11-24): the tier of the deck this CPU plays, for the anonymous per-opponent win/loss counts
         # (global-stats.js recordCpuResult): 0 the opening starter deck, 1-3 the run tiers, 4 any later loop. Left out for
         # duels that don't count: Tag, easy runs, the shopkeeper's secret, Fallen Collectors and the loop challenge.
@@ -2232,9 +2242,12 @@ def install(g) -> None:
             p["wins"] += 1
             p["won_as"] = list(set(p["won_as"] + [run["character"]]))
             legacy_cards.award(p, run)
+            if own_duelist.is_own(CHARACTERS[run["character"]]):
+                own_duelist.run_won(p, run)
             run["profile_complete"] = True
         elif run["stage"] == "gameover":
             legacy_cards.run_lost(p, run)
+            rival.lost(p, run)
         # The end screen celebrates the run that unlocked the second variant (Challenge LVL 2, or a full LVL -1 run).
         if (
             not had_variant
@@ -2297,6 +2310,23 @@ def install(g) -> None:
             return "Available from the beginning"
         return PROGRESSION["unlocks"][str(i)]["description"]
 
+    def note_progress(run: Run, result, won: bool, boss: bool, against_rival: bool):
+        """What a finished duel means for the trophies and the goals of the player's own duelist."""
+        run.pop("new_trophy", None)
+        if mod_modes.no_progress(run):
+            return
+        p = storage.profile()
+        if won and boss and rival.counts(run):
+            trophies.beat(p, run)
+        if own_duelist.is_own(CHARACTERS[run["character"]]):
+            own_goals.duel_ended(own_duelist.of(p), run, result, won, against_rival)
+        storage.write(storage.ROOT / "profile.json", p)
+
+    def pay_rival(run: Run) -> None:
+        p = storage.profile()
+        rival.beaten(p, run)
+        storage.write(storage.ROOT / "profile.json", p)
+
     def finish_duel(run: Run, result, rng: Rng = random):
         """Apply a duel result {protocol, id, winner (0 = the player), lp, events, reason} to the run: payout, reward cards,
         next round or game over. Raises ValueError for a result that is not this run's current duel.
@@ -2317,6 +2347,8 @@ def install(g) -> None:
         boss = run_timeline.is_boss(run)
         run["lp"] = max(0, int(result["lp"]))
         won = result["winner"] == 0 and run["lp"] > 0
+        against_rival = rival.awaits(run)
+        note_progress(run, result, won, boss, against_rival)
         # Solo duels report the save itself (passives.py hint 900000001). Only Tag duels, whose relic scripts carry no
         # such signal, still treat a win at 1,000 LP or less as the save; a plain low-LP win must not spend it.
         saved = any(
@@ -2421,6 +2453,8 @@ def install(g) -> None:
             )
             run["last_gold"] = gold
             run["gold"] += gold
+            if against_rival:
+                pay_rival(run)
             run["shop_reward"] = run.get("route_rewards", {}).get(
                 str(run["opponent"]), shop_rewards.reward_for(run["opponent"])
             )

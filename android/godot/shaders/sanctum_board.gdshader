@@ -18,8 +18,7 @@ uniform vec2 damage = vec2(0.0);
 uniform float heat = 0.12;
 uniform float flare = 0.0;
 uniform float glow = 0.5; // of the engraved lines
-uniform float shade = 1.0; // of the enamel; the gold keeps its light
-uniform float foot_shade = 0.0; // 1 where the surface sinks into darkness at its foot
+uniform float two_sided = 0.0; // 1 on the board: each half has its player's colour, and they meet in the middle
 uniform bool cut_out = false; // the picture is see-through in places
 
 const vec3 SIDE = vec3(0.035, 0.025, 0.12); // the plain enamel of a plate's sides
@@ -29,7 +28,7 @@ const vec3 MOONLIGHT = vec3(0.42, 0.5, 1.0);
 // The light falls on the middle of the board; around it the arena sinks into dusk.
 const vec2 POOL_SHAPE = vec2(0.82, 1.0);
 const float POOL_FAR = 10.5;
-const float DUSK = 0.12;
+const float DUSK = 0.2;
 // The enamel is deep: clouds and stars drift this far below its surface.
 const float BELOW = 0.55;
 const vec3 ABYSS = vec3(0.004, 0.005, 0.03);
@@ -38,7 +37,13 @@ const vec3 NEBULA_LIGHT = vec3(0.02, 0.1, 0.3);
 // The zones are wells of this depth, whose walls are seen from the side; the picture shows this much of the table.
 const float WELL = 0.2;
 const vec2 PICTURE = vec2(14.4, 11.0);
-const vec3 WALL = vec3(0.21, 0.14, 0.48);
+const vec3 WALL = vec3(0.15, 0.11, 0.38);
+// How much of its player's colour a half takes on, more towards its own rim; and the stream of light where they meet.
+const float SIDE_TINT = 0.2;
+const float SIDE_FAR = 5.0;
+const float MEETING = 1.3; // how gradually one colour turns into the other
+const float FRONT_WIDTH = 0.34;
+const float FRONT_LIGHT = 0.5;
 const vec3 LIP = vec3(0.1, 0.12, 0.42);
 // The rim of a zone throws its shadow onto the sunken floor, away from the sun.
 const vec2 TO_SUN = vec2(0.0036, 0.0062);
@@ -79,7 +84,6 @@ void fragment() {
 		ALPHA = drawn.a;
 		ALPHA_SCISSOR_THRESHOLD = 0.5;
 	}
-	float depth = mix(1.0, mix(0.22, 1.0, smoothstep(0.05, 0.62, UV.y)), foot_shade);
 	float gold = part.r;
 	float pool = mix(DUSK, 1.0, smoothstep(POOL_FAR, 1.5, length(spot * POOL_SHAPE)));
 	vec3 eye = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
@@ -97,7 +101,9 @@ void fragment() {
 		// The star chart is engraved in the floor, not in the air above it.
 		vec3 below = mix(glaze, texture(picture, lower).rgb, sunken * floor_there);
 		glow_there = mix(part.g, texture(parts, lower).g * floor_there, sunken);
-		vec3 enamel = below * mix(0.62, 0.1, sunken) + inside(spot, eye) * mix(0.35, 1.0, sunken);
+		vec3 enamel = below * mix(0.36, 0.03, sunken) + inside(spot, eye) * mix(0.3, 0.32, sunken);
+		vec3 owner = mix(near_color, far_color, smoothstep(MEETING, -MEETING, spot.y));
+		enamel += owner * SIDE_TINT * two_sided * (0.35 + 0.65 * smoothstep(0.0, SIDE_FAR, abs(spot.y))) * mix(0.5, 0.13, sunken);
 		glaze = mix(glaze, enamel, (1.0 - gold) * flat_there);
 		glaze *= 1.0 - 0.85 * under_rim;
 		glaze = mix(glaze, WALL * (0.4 + 0.6 * textureLod(parts, lower, 3.0).b), wall);
@@ -108,7 +114,7 @@ void fragment() {
 	float worn = texture(mist, spot * 0.31).r;
 	float grain = texture(mist, spot * 0.9).b;
 	glaze *= mix(1.0, 0.62 + worn * 0.62 + grain * 0.12, gold);
-	ALBEDO = glaze * depth * pool * mix(shade, 1.0, gold) * mix(1.0, 0.04, split);
+	ALBEDO = glaze * pool * mix(1.0, 0.04, split);
 	NORMAL_MAP = mix(vec3(0.5, 0.5, 1.0), texture(relief, UV).rgb, COLOR.r);
 	NORMAL_MAP_DEPTH = 1.35;
 	METALLIC = gold * 0.85;
@@ -124,9 +130,13 @@ void fragment() {
 	float run = pow(0.5 + 0.5 * sin(length(spot) * 1.5 - TIME * 1.1), 6.0);
 	float breath = 0.6 + 0.9 * run;
 	EMISSION = mix(MOONLIGHT, side, turn * 0.75) * glow_there * breath * (glow + turn * 0.3 + flare) * pool;
-	EMISSION += SHEEN * edge * (1.0 - gold) * depth * 0.35 * pool;
+	EMISSION += SHEEN * edge * (1.0 - gold) * 0.35 * pool;
 	EMISSION += LIP * lip * pool;
 	EMISSION += wave_color * (gold * 0.5 + glow_there) * wave_there(spot) * 2.6;
+	// The two halves meet in a stream of light that flows out from the middle, under the gold and beside the zones.
+	float drift_there = texture(mist, vec2(abs(spot.x) * 0.16 - TIME * 0.05, spot.y * 0.45)).g;
+	float front = exp(-pow(spot.y / FRONT_WIDTH, 2.0)) * smoothstep(7.0, 2.0, abs(spot.x)) * (1.0 - gold) * (1.0 - part.b);
+	EMISSION += mix(near_color, far_color, smoothstep(MEETING, -MEETING, spot.y)) * front * drift_there * two_sided * FRONT_LIGHT * flat_there;
 	// A crack is black; only deep inside it light is left.
 	float heart = smoothstep(0.42, 0.8, crack.r) * open;
 	EMISSION += mix(side, vec3(1.0), 0.35) * (1.7 * split * smoothstep(0.2, 1.0, heat) + heart * (0.35 + heat));

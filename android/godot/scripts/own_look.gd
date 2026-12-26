@@ -5,11 +5,13 @@ class_name OwnLook
 const FOLDER := "user://looks"
 
 
-## Keeps the picture just picked in place of the last one; returns its file, or "" when it cannot be read.
-static func keep() -> String:
+## Keeps the picture just picked; returns its file, or "" when it cannot be read. Of the others only those in `worn` stay:
+## the looks of the duelist's builds.
+static func keep(worn: Array) -> String:
 	var file := PickedPicture.keep_in(FOLDER)
 	if file:
 		for name in DirAccess.get_files_at(FOLDER):
-			if name != file.get_file():
-				DirAccess.remove_absolute(FOLDER.path_join(name))
+			var other := FOLDER.path_join(name)
+			if other != file and other not in worn:
+				DirAccess.remove_absolute(other)
 	return file

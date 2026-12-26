@@ -81,6 +81,7 @@ DUEL_KEYS = (
 )
 TIMELINE_KEYS = ("id", "name", "description", "endless", "unlocks", "stops")
 # The game round whose opponents, decks and LP a duel of each tier uses (ordinary duel, boss duel).
+TOP_TIER = 3
 TIER_ROUNDS = {0: (0, 0), 1: (1, 2), 2: (3, 5), 3: (6, 8)}
 _data = None
 
@@ -446,13 +447,21 @@ def tier(run: Run, rd=None):
 
 def tier_round(run: Run, rd=None):
     """The game round whose opponents, decks and LP this duel uses (the round itself without a timeline)."""
+    import challenge_levels
+    import rival
+
     rd = _rd(run, rd)
+    boss = int(is_boss(run, rd))
+    harder = (run or {}).get("challenge_level", 0) >= challenge_levels.BOSS_DECKS_LEVEL
+    ahead = harder + rival.awaits(run, rd)
+    if ahead:
+        return TIER_ROUNDS[min(TOP_TIER, tier(run, rd) + ahead)][boss or harder]
     if not journey(run):
         return rd
     d = duel(run, rd)
     if not d:
         return min(rd, RUN_LENGTH - 1)
-    return TIER_ROUNDS[d["tier"]][1 if d["boss"] else 0]
+    return TIER_ROUNDS[d["tier"]][boss]
 
 
 def boss_number(run: Run, rd=None):

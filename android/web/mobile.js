@@ -476,8 +476,6 @@ import {
   hasReliclessClear,
   hasEasyClear,
   alternateUnlocked,
-  sharedStart,
-  sharedBeaten,
   unlockedLevel,
 } from "./src/campaign/difficulty-preference.js";
 import {
@@ -1124,13 +1122,13 @@ let selectedLevels = {},
 // start (user, 2026-11-27): opened from the level badge in the difficulty dialog, picking a level starts the run on it.
 function levelMenu({ start = false } = {}) {
   const beaten = state.profile.character_levels?.[selected] ?? -1,
-    open = unlockedLevel(state.profile, selected);
+    open = unlockedLevel(state.profile);
   // One level button; a locked level says which level to beat first.
   const row = (level, text, locked = false) =>
     `<button data-do="${start ? "choose-level-start" : "choose-level"}" data-level="${level}" ${locked ? "disabled" : ""}>${levelBadge(level)}<span class="challenge-level-copy"><b>${locked ? "Beat lvl " + (level - 1) + " to unlock" : text}</b>${locked ? "<small>??????????</small>" : level > 1 ? "<small>Includes all previous modifiers</small>" : ""}${level >= 0 && level <= beaten ? "<small>Completed</small>" : ""}</span></button>`;
   dialog(
     "Challenge level",
-    `<p>Modifiers accumulate. Clear a full run to unlock the next level for this character.</p>${sharedStart(state.profile) > beaten + 1 ? `<p class="muted" data-no-i18n>${translateWith("Three of your duelists have beaten Level {0}, so every duelist can start at Level {1}.", sharedBeaten(state.profile), sharedStart(state.profile))}</p>` : ""}<div class="level-list">${state.profile.relicless_unlocked ? row(-1, relicFreeText) : ""}${levelText.map((text, i) => row(i, text, i > open)).join("")}</div>`,
+    `<p>Modifiers accumulate. Clear a full run to unlock the next level for every duelist.</p><div class="level-list">${state.profile.relicless_unlocked ? row(-1, relicFreeText) : ""}${levelText.map((text, i) => row(i, text, i > open)).join("")}</div>`,
   );
 }
 

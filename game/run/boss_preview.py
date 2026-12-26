@@ -11,6 +11,7 @@ At LVL 6 the first boss of a run must not repeat the curse taken in Duel 1, whic
 starts. The plan then keeps one roll per opening curse ('variants') and settles on the one taken after Duel 1.
 """
 
+import rival
 import run_timeline
 from content import BOSS_EVERY, CURSES, eligible_opponents
 from game_types import Rng, Run
@@ -129,7 +130,12 @@ def ensure_opponent(run: Run, rng: Rng, choose, avoid=()):
         run.pop("next_boss", None)
         return None  # a run timeline with no boss left
     boss = dict(run, round=rd)
-    choices = [i for i in choose(boss, rng) if i not in avoid] or choose(boss, rng)
+    rival_boss = rival.opponent(run, rd)
+    choices = (
+        [rival_boss]
+        if rival_boss is not None
+        else [i for i in choose(boss, rng) if i not in avoid] or choose(boss, rng)
+    )
     import stall_weights  # stall decks are drawn half as often (user, Dec 15)
 
     run["next_boss"] = plan = dict(

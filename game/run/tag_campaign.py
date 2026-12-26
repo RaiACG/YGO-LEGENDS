@@ -95,7 +95,7 @@ class TagCampaign:
         if not (mode and mod_modes.fixed_level(mode, None) is not None) and not (
             level == -1
             and profiles[0].get("relicless_unlocked")
-            or 0 <= level <= challenge_levels.unlocked(profiles[0], characters[0])
+            or 0 <= level <= challenge_levels.unlocked(profiles[0])
         ):
             raise ValueError("The host has not unlocked this level.")
 

@@ -4,6 +4,7 @@ the shop's pick of cards from any era.
 Each duel of the journey's timeline (run_timeline.py) names its era in "code"; the later eras' packs carry the same name
 in "era". The game's own packs, from the first years, have none."""
 
+import challenge_levels
 import payment
 import run_timeline
 from game_types import Rng, Run
@@ -60,7 +61,9 @@ def can_pick(run: Run) -> bool:
 
 def pick_price(run: Run) -> int:
     """What the next pick costs; android/web/src/duel-link/campaign-screens.js (orderPrice) shows the same."""
-    return PICK_PRICE + PICK_PRICE_STEP * run.get("card_orders", 0)
+    return challenge_levels.shop_price(
+        run, PICK_PRICE + PICK_PRICE_STEP * run.get("card_orders", 0)
+    )
 
 
 def pick_cards(run: Run, cards):

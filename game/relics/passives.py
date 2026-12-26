@@ -9,6 +9,8 @@ relic ones (1800000000 + the relic's index in ART_INFO says which relic acted).
 """
 
 from artifact_effects import effect as expanded_effect
+import boss_opening
+import duelists_resolve
 import relic_fusions
 import relic_signatures
 from content import ART_INFO
@@ -71,12 +73,12 @@ def ai_modifiers(run: Run):
     run = duel_run(run)
     from approved_relics import has
     from endless import LOOP
-    from feedback_update import opponent_relic
+    from feedback_update import opponent_relics
 
-    enemy = opponent_relic(run)
+    received = opponent_relics(run)
     from approved_relics import mirror_view
 
-    rivals = ([enemy] if enemy else []) + mirror_view(run)["artifacts"]
+    rivals = received + mirror_view(run)["artifacts"]
     # nameChanges: Name Changer's archetypes per side, for the client's stat forecasts (flag Dec 7, a9b1a82b74).
     return {
         "relicFeedback": list(ART_INFO),
@@ -332,6 +334,9 @@ Duel.RegisterEffect(e,0) end""")
             condition = f"c:IsRace({RACES[filter] + ('|RACE_BEASTWARRIOR' if filter in ('Warrior', 'Beast') else '')})"
         elif filter:
             condition = f"c:IsAttribute(ATTRIBUTE_{filter})"
+        if kind == duelists_resolve.KEY:
+            lines.append(feedback(duelists_resolve.script(run)))
+            continue
         expanded = expanded_effect(
             kind, amount, filter
         )  # None when the kind is one of the plain ones handled below
@@ -607,6 +612,7 @@ end
 
     if not run.get("mirror_only"):
         lines.append(opponent_script(run))
+        lines.append(boss_opening.script(run))
     # Curses from mods (mod_hooks.curses_loaded): their blocks' or trusted Lua, for the player (0).
     import mod_hooks
 
@@ -775,7 +781,7 @@ def mirror_relics(run: Run):
     usable = [
         key
         for key in usable
-        if key != "ring_of_defense"
+        if key not in ("ring_of_defense", duelists_resolve.KEY)
         and not (key == "magic_mirror" and copy == "ring_of_defense")
     ]
     # Defense Proficiency on both sides on top of Mercy left battle damage near zero and the duel crawled into the

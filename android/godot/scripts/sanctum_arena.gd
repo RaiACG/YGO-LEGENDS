@@ -1,9 +1,9 @@
 class_name SanctumArena
 extends Arena
-## The Celestial Sanctum: a ceremonial board of enamel and gold in the heart of a flower of petals, high above a sea of
-## clouds. A ring with the moon's phases orbits it, lanterns of crystal hover around it and floating towers stand in the
-## distance. What happens on the board runs through its gold as a wave of light; it cracks as Life Points are lost, and
-## the lanterns turn red once a duelist is close to defeat.
+## The Celestial Sanctum: a ceremonial board of enamel and gold, high above a sea of clouds. A ring with the moon's phases
+## orbits it, lanterns of crystal hover around it and floating towers stand in the distance. What happens on the board
+## runs through its gold as a wave of light; it cracks as Life Points are lost, and the lanterns turn red once a duelist
+## is close to defeat.
 
 const ART := "res://art/sanctum/%s.webp"
 const SURFACE := preload("res://shaders/sanctum_board.gdshader")
@@ -14,6 +14,7 @@ const HALO := preload("res://shaders/halo.gdshader")
 const SHAFT := preload("res://shaders/light_shaft.gdshader")
 
 const GOLD := Color(0.84, 0.63, 0.29)
+const DUSKY_GOLD := Color(0.36, 0.25, 0.2) # of all that lies around the board
 const TOWER_STONE := Color(0.27, 0.23, 0.5)
 const TOWER_ROOF := Color(0.13, 0.1, 0.36)
 const ROOF := Color(0.36, 0.2, 0.74)
@@ -33,14 +34,6 @@ const COLLAR_DEPTH := -0.3
 const COLLAR_THICKNESS := 0.5
 const PEDESTAL := 0.3 # its size; one stands on each corner of the collar
 const JEWEL := 0.085
-## The petals' feet stand on a rounded box.
-const FEET := Vector2(6.9, 5.3)
-const FEET_POWER := 5.0
-const FEET_STEPS := 720
-const PETALS := 28
-## Each tier from above: [the petals' picture, depth, size, how far out its feet stand, whether between those above].
-const TIERS := [["star", -0.62, 0.86, 0.0, false], ["moon", -1.35, 1.2, 0.3, true]]
-const PETAL_SHADE := 0.6 # so that the board stays the brightest
 const ORBIT_SIZE := 13.2
 const ORBIT_SPOT := Vector3(0, -3.2, 0)
 const ORBIT_SPEED := 0.02
@@ -92,6 +85,7 @@ var _orbit: MeshInstance3D
 var _lanterns: Array[Node3D] = []
 var _lights: Array[ShaderMaterial] = []
 var _gold := _solid(GOLD, 0.8, 0.4)
+var _far_gold := _solid(DUSKY_GOLD, 0.7, 0.55)
 # The lanterns' colour between two moments, and how much of a moment's colour they still have.
 var _calm_color := AZURE
 var _moment_color := AZURE
@@ -112,8 +106,6 @@ func _ready() -> void:
 	_add_light(FILL, SHADE_LIGHT, 0.45, false)
 	add_child(_table)
 	_add_board()
-	for tier: Array in TIERS:
-		_add_petals(tier)
 	_add_orbit()
 	for side: float in [1.0, -1.0]:
 		for spot: Vector3 in LANTERNS:
@@ -250,6 +242,7 @@ func _place_many(mesh: Mesh, look: Material, places: Array[Transform3D], shadows
 # ---- the board ----
 func _add_board() -> void:
 	_board = _surface("board", 0.2)
+	_board.set_shader_parameter("two_sided", 1.0)
 	_board.set_shader_parameter("cracks", _picture("board_cracks"))
 	var field := SanctumShapes.cut_box(Places.MAT, CUT)
 	var collar := SanctumShapes.cut_box(Places.MAT + Vector2.ONE * COLLAR, CUT + 0.3)
@@ -319,49 +312,13 @@ func _add_jewel(at: Vector3, size: float) -> void:
 
 
 # ---- around the board ----
-## A tier of petals that grow outward around the board.
-func _add_petals(tier: Array) -> void:
-	var places := _petal_places(tier)
-	var face := _surface("petal_" + tier[0], 0.15)
-	face.set_shader_parameter("shade", PETAL_SHADE)
-	face.set_shader_parameter("foot_shade", 1.0)
-	var gold_parts := [[SanctumShapes.petal_rim(), _gold], [SanctumShapes.petal_spine(), _gold]]
-	for part: Array in [[SanctumShapes.petal(), face]] + gold_parts:
-		# The thin gold throws no shadow that anyone would see.
-		_place_many(part[0], part[1], places, part[1] == face)
-
-
-## Where a tier's petals stand: at even steps along a rounded box, each facing straight away from it.
-func _petal_places(tier: Array) -> Array[Transform3D]:
-	var half: Vector2 = FEET + Vector2.ONE * tier[3]
-	var rim: Array[Vector2] = []
-	var lengths: Array[float] = [0.0]
-	for i in FEET_STEPS + 1:
-		var way := Vector2.from_angle(TAU * i / FEET_STEPS)
-		var far := pow(pow(absf(way.x) / half.x, FEET_POWER) + pow(absf(way.y) / half.y, FEET_POWER), -1.0 / FEET_POWER)
-		rim.append(way * far)
-		if i:
-			lengths.append(lengths[-1] + rim[i].distance_to(rim[i - 1]))
-	var places: Array[Transform3D] = []
-	for i in PETALS:
-		var there := lengths[-1] * (i + (0.5 if tier[4] else 0.0)) / PETALS
-		var step := clampi(lengths.bsearch(there), 1, FEET_STEPS - 1)
-		var along := (rim[step + 1] - rim[step - 1]).normalized()
-		var out := Vector2(along.y, -along.x)
-		# Near the corners the petals fan out.
-		out = out.lerp(rim[step].normalized(), 0.35).normalized()
-		var turn := Basis(Vector3.UP, atan2(out.x, out.y)).scaled(Vector3.ONE * tier[2])
-		places.append(Transform3D(turn, Vector3(rim[step].x, tier[1], rim[step].y)))
-	return places
-
-
 func _add_orbit() -> void:
-	var look := _surface("orbit", 0.25)
+	var look := _surface("orbit", 0.7)
 	look.set_shader_parameter("cut_out", true)
 	_orbit = _place(self, _quad(Vector2.ONE * ORBIT_SIZE * 2), look, ORBIT_SPOT, false)
 	_orbit.rotation = Vector3(-PI / 2, 0, 0)
 	for radius: float in [11.0, 13.2]:
-		_place(self, SanctumShapes.moulding([SanctumShapes.circle(radius, 120)], Vector2(0.09, 0.16)), _gold, ORBIT_SPOT, false)
+		_place(self, SanctumShapes.moulding([SanctumShapes.circle(radius, 120)], Vector2(0.09, 0.16)), _far_gold, ORBIT_SPOT, false)
 
 
 ## A crystal that hovers within two golden hoops.

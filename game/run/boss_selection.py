@@ -7,6 +7,7 @@ import random
 from copy import deepcopy
 
 import approved_relics as ar
+import rival
 from game_types import Rng, Run
 
 
@@ -51,6 +52,7 @@ def reroll(game, run: Run, rng: Rng = random):
         payment.pay(run, cost, "a boss reroll")
     # Generate and validate before charging, without mutating the live save on failure.
     candidate = deepcopy(run)
+    rival.avoided(candidate)
     game.routes(
         candidate,
         rng,
@@ -67,6 +69,7 @@ def reroll(game, run: Run, rng: Rng = random):
     else:
         candidate["boss_rerolls"] = candidate.get("boss_rerolls", 0) + 1
     run.update(candidate)
+    rival.avoided(run)
     if "fallen_routes" not in candidate:
         run.pop("fallen_routes", None)
     return cost

@@ -43,6 +43,7 @@ export const RELIC_CARDS = {
   bandage: 38199696, // Red Medicine
   map: 54762426, // Treasure Map
   last_word: 85602018, // Last Will
+  duelists_resolve: 88851326, // Legacy of the Duelist
   solo: 35762283, // Heart of the Underdog
   menagerie: 24094653, // Polymerization
   epitaph: 96765646, // Swing of Memories

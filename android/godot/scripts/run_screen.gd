@@ -49,6 +49,7 @@ var _more: CutButton
 # Where each titled section starts in the list: [title, top].
 var _marks: Array = []
 var _search := ""
+var _field: LineEdit
 var _animated := true
 
 
@@ -183,6 +184,8 @@ static func make_button(what: Dictionary, color: Color, place: Rect2, action: Ca
 func _press(what: Dictionary) -> void:
 	if what.get("confirm"):
 		_open_sheet({"kind": "word", "name": "ARE YOU SURE?", "text": what.confirm, "verb": what.label, "send": what.send})
+	elif what.get("typed"):
+		_send([what.send[0], _field.text])
 	else:
 		_send(what.send)
 
@@ -214,7 +217,7 @@ func _build_search(place: Rect2) -> void:
 	field.add_theme_font_size_override("font_size", 18)
 	if _screen.get("find"):
 		# The host searches, among more cards than the page holds.
-		field.placeholder_text = "Type a card's name"
+		field.placeholder_text = _screen.get("hint", "Type a card's name")
 		field.text = _screen.get("text", "")
 		field.text_submitted.connect(func(text: String) -> void: asked.emit(_screen.find, text))
 	else:
@@ -223,6 +226,7 @@ func _build_search(place: Rect2) -> void:
 			_animated = false
 			_fill())
 	add_child(field)
+	_field = field
 
 
 func _build_scroll(place: Rect2) -> void:
@@ -312,6 +316,11 @@ func _add_section(section: Dictionary, place: Rect2, before: int) -> float:
 		var value := _line(_content, line[1], 15, Rect2(left + 4, top, minf(place.size.x, 420.0) - 8, LINE_HEIGHT), Hud.GOLD)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		top += LINE_HEIGHT
+	for task: Dictionary in section.get("tasks", []):
+		var row := TaskRow.new(_hud, task, place.size.x, _color)
+		row.position = Vector2(left, top)
+		_content.add_child(row)
+		top += row.size.y + 6
 	return _add_cells(section, Rect2(left, top, place.size.x, 0), before) + GAP
 
 

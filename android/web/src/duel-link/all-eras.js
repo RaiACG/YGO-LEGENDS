@@ -243,9 +243,8 @@ export function joinEras(files, texts, allCards) {
 // (campaign-host.js). pictures: the folder of the downloaded portraits.
 export function showEras(content, mods, built, pictures) {
   patchContent(content, mods);
-  const { characters, playable, packs, artifacts, curses, ownRelics } = built;
+  const { characters, playable, packs, artifacts, curses } = built;
   Object.assign(content, {
-    ownRelics,
     pictures,
     characters,
     packs,

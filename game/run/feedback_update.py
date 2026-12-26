@@ -57,6 +57,7 @@ ATTRIBUTE_VALUES = {
 TYPE_MONSTER = 0x1
 RITUAL_SPELL = 0x82
 OPPONENT_RELIC_LEVEL = 5  # from this Challenge Level opponents get a combat relic
+SECOND_RELIC_LEVEL = 8  # and from this one two
 
 
 def nonstackable_curses(challenge_level=0):
@@ -286,11 +287,24 @@ def opponent_relic(run: Run):
     return mapping.get(races.most_common(1)[0][0] if races else "", "sword")
 
 
+def opponent_relics(run: Run):
+    """The combat relics this run's opponent has: none, the one of their most common monster Type, and from Challenge
+    Level 8 a second one that serves every monster."""
+    first = opponent_relic(run)
+    if not first:
+        return []
+    if run.get("challenge_level", 0) < SECOND_RELIC_LEVEL:
+        return [first]
+    return [first, "sword" if first != "sword" else "buckler"]
+
+
 def opponent_script(run: Run) -> str:
-    """Lua for the duel: the opponent's matching Types gain the relic's ATK (registered for player 1); '' if no relic."""
-    key = opponent_relic(run)
-    if not key:
-        return ""
+    """Lua for the duel: the ATK the opponent's relics give their monsters; '' without any."""
+    return "\n".join(map(_opponent_relic_script, opponent_relics(run)))
+
+
+def _opponent_relic_script(key: str) -> str:
+    """The relic's ATK (or DEF) for the matching Types (registered for player 1)."""
     from content import ART_INFO
 
     info = ART_INFO[key]
@@ -299,6 +313,7 @@ def opponent_script(run: Run) -> str:
         races.append("Beast-Warrior")
     mask = sum(RACE_VALUES[race] for race in set(races) if race in RACE_VALUES)
     condition = f"c:IsRace({mask})" if mask else "true"
-    return f"""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_UPDATE_ATTACK)
+    stat = "DEFENSE" if info["effect"] == "def" else "ATTACK"
+    return f"""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_UPDATE_{stat})
 e:SetTargetRange(LOCATION_MZONE,0) e:SetTarget(function(e,c) return {condition} end)
 e:SetValue({info["amount"]}) Duel.RegisterEffect(e,1) end"""

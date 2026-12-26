@@ -4,7 +4,8 @@
 //
 // A screen: {page, title, note, stats: [[label, value]], sections: [{title, items, big}], buttons, back}
 // Items and buttons: campaign-items.js; an item with a `verb` opens a closer look first, whose button says that word, and
-// `extras` are further buttons there. A page with `find` has a search field whose text is sent as [find, text]; `search`
+// `extras` are further buttons there. A section may also have `tasks`: [{text, reward, value, target}]. A page with `find`
+// has a field whose text is sent as [find, text] (`hint` is what it says while empty); `search`
 // narrows the list on the spot. page "deck" lets the player pick from the pool: {pool, selected, min, max}.
 import { levelDescription } from "../campaign/challenge-level.js";
 import {
@@ -40,7 +41,10 @@ import {
 } from "./legacy-screens.js";
 
 import { SHOWN, foundSections } from "./found-cards.js";
-import { ownId, ownPage, ownItem } from "./own-duelist-screens.js";
+import { ownPage, ownItem } from "./own-duelist-screens.js";
+import { ownId } from "./own-duelist.js";
+import { recordsScreen } from "./records-screen.js";
+import { dearerShop, isRival, rivalTag } from "./run-marks.js";
 import { chosenLevel, levelSection, startButton } from "./start-parts.js";
 
 const REWARD_REROLL = 15; // reward_slots.PRICE
@@ -144,10 +148,11 @@ function startScreen(state) {
     ],
     buttons: [
       ...legacyButton(profile),
+      button("RECORDS", show("records")),
       ...(going
         ? [
             button(
-              `CONTINUE  ·  ${content.characters[run.character].name}`,
+              `CONTINUE  ·  ${run.own_build?.name ?? content.characters[run.character].name}`,
               ["continue"],
               { primary: true },
             ),
@@ -213,6 +218,13 @@ function duelistScreen(state, id, choice) {
 
 // --- moments a run waits on ---
 
+function victoryNote(run, profile) {
+  if (!isBossRound(run, run.round - 1) || !profile.legacy?.picks)
+    return "These cards are yours.";
+  const trophy = run.new_trophy ? " Their trophy is on your wall." : "";
+  return `Boss beaten!${trophy} You will keep ${legacyCount(profile)} of this run's cards for good.`;
+}
+
 function rewardScreen({ content, profile, run }) {
   const offer = run.reward_slots;
   const earned = Object.entries(run.last_rewards || {}).filter(
@@ -246,10 +258,7 @@ function rewardScreen({ content, profile, run }) {
     };
   return {
     title: "VICTORY",
-    note:
-      isBossRound(run, run.round - 1) && profile.legacy?.picks
-        ? `Boss beaten! You will keep ${legacyCount(profile)} of this run's cards for good.`
-        : "These cards are yours.",
+    note: victoryNote(run, profile),
     stats: stats(run),
     sections: [
       {
@@ -437,10 +446,11 @@ function cardsScreen(title, ids, next) {
 
 // --- between duels ---
 
-function routesScreen({ content, run }) {
+function routesScreen({ content, run, bossWarning }) {
   const boss = isBossRound(run) && !run.encore_active;
   return {
     title: boss ? "BOSS DUEL" : "NEXT OPPONENT",
+    note: bossWarning,
     danger: boss,
     stats: stats(run),
     sections: [
@@ -452,6 +462,7 @@ function routesScreen({ content, run }) {
           const peek = canPeekDeck(run, id);
           return personItem(content, id, {
             tags: [
+              isRival(run, id) && rivalTag,
               reward?.label,
               reward?.relic && content.artifacts[reward.relic]?.[0],
             ].filter(Boolean),
@@ -486,7 +497,7 @@ function routesScreen({ content, run }) {
   };
 }
 
-function shopScreen({ content, run }) {
+function shopScreen({ content, run, bossWarning }) {
   const fixed = fixedDeck(run, content.characters[run.character]);
   const locked = (item) =>
     !!run.restock_bought &&
@@ -533,6 +544,7 @@ function shopScreen({ content, run }) {
     goods.filter((_, at) => kinds.includes(run.shop[at].kind));
   return {
     title: "SHOP",
+    note: bossWarning && `Next boss: ${bossWarning}`,
     stats: stats(run),
     // Relics first: the cards alone fill the screen.
     sections: [
@@ -572,8 +584,8 @@ function shopScreen({ content, run }) {
 const canOrder = (run) =>
   String(run.card_order) !== String([run.loop || 0, run.round]);
 
-const orderPrice = (run) =>
-  ORDER_PRICE + ORDER_PRICE_STEP * (run.card_orders || 0);
+const orderPrice = (run, orders = run.card_orders || 0) =>
+  dearerShop(run, ORDER_PRICE + ORDER_PRICE_STEP * orders);
 
 // The shop's order book: up to three cards, from every card the run knows.
 function orderScreen({ run, finder }, { find, cards, shown }) {
@@ -581,7 +593,7 @@ function orderScreen({ run, finder }, { find, cards, shown }) {
   const price = orderPrice(run);
   return {
     title: "CARDS FROM ANY ERA",
-    note: `Choose up to ${ORDER_CARDS} cards. This shop takes one order, and the next one costs ${priceText(run, price + ORDER_PRICE_STEP)}.`,
+    note: `Choose up to ${ORDER_CARDS} cards. This shop takes one order, and the next one costs ${priceText(run, orderPrice(run, (run.card_orders || 0) + 1))}.`,
     stats: stats(run),
     find: "order-find",
     text: find,
@@ -737,7 +749,7 @@ function endScreen({ content, profile, run }) {
 }
 
 // state: {content, profile, run, finder: a CardFinder of the run's cards, allEras}. page: "" for wherever the run stands, "start", "duelist:<id>", "shop", "routes", "deck",
-// "relics", "order", "legacy", "legacy-keep" or "opened" (the cards just bought). choice: the loadout and level picked so far; order: what was
+// "relics", "order", "records", "legacy", "legacy-keep" or "opened" (the cards just bought). choice: the loadout and level picked so far; order: what was
 // looked for and chosen there; opened: card ids to look at.
 export function campaignScreen(
   state,
@@ -750,6 +762,7 @@ export function campaignScreen(
     const own = ownPage(page, state, { choice, order });
     if (own) return own;
     if (opened) return cardsScreen(opened.title, opened.cards, opened.next);
+    if (page === "records") return recordsScreen(state);
     if (page === "legacy") return legacyScreen(state);
     if (page === "legacy-keep") return keepScreen(state);
     if (!run || page === "start") return startScreen(state);

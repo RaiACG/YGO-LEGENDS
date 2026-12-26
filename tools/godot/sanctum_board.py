@@ -17,7 +17,6 @@ from PIL import Image
 TARGET = Path(__file__).resolve().parents[2] / "android/godot/art/sanctum"
 QUALITY = 93
 BOARD_PIXELS = 230  # for each world unit
-PETAL_PIXELS = 340
 ORBIT_PIXELS = 116
 CRACK_CELLS = 95
 # The painted shade: how far it falls, in world units, how dark each step of it is, and how dark hollows are.
@@ -137,15 +136,6 @@ def main():
     x, y = art.BOARD
     shape = save_drawing("board", art.board(), (-x, -y), (2 * x, 2 * y), BOARD_PIXELS)
     save_cracks(shape)
-    wide, length = art.PETAL
-    for kind in art.PETAL_KINDS:
-        save_drawing(
-            f"petal_{kind}",
-            art.petal(kind),
-            (-wide, 0),
-            (2 * wide, length),
-            PETAL_PIXELS,
-        )
     far = art.ORBIT[1]
     save_drawing(
         "orbit", art.orbit(), (-far, -far), (2 * far, 2 * far), ORBIT_PIXELS, True

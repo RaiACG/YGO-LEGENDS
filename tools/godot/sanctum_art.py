@@ -1,9 +1,9 @@
-"""Draws the ornaments of the Celestial Sanctum as SVG, in world units: the board seen from above, the petals around it
-and the ring that orbits it.
+"""Draws the ornaments of the Celestial Sanctum as SVG, in world units: the board seen from above and the
+ring that orbits it.
 
 sanctum_board.py renders them into the pictures of the Godot app. Every shape has a class that says what it is made of,
 so that the same drawing gives its colours (COLORS) and its parts (PARTS): gold, light and sunken floors. The places of
-the zones are those of android/godot/scripts/places.gd, the petal's outline is that of sanctum_shapes.gd.
+the zones are those of android/godot/scripts/places.gd.
 """
 
 import math
@@ -20,8 +20,6 @@ COLLAR = 0.62  # the floor around the field
 BOARD = (7.2, 5.5)  # half of what the board's picture shows
 
 # --- around it ---
-PETAL = (0.72, 3.0)  # half its width, and its length
-PETAL_KINDS = ("star", "moon")
 ORBIT = (11.0, 13.2)  # the ring's inner and outer radius
 ORBIT_MARKS = 48
 MEDALLION = 0.72
@@ -332,41 +330,6 @@ def board():
 
 
 # ---- around the board --------------------------------------------------------------------------------------------------
-def petal_width(share):
-    """Half a petal's width at a share of its length; sanctum_shapes.gd builds the same outline."""
-    return (
-        PETAL[0]
-        * (0.66 + 0.34 * math.sin(math.pi * 0.8 * share))
-        * (1 - share**4) ** 0.9
-    )
-
-
-def petal_outline(inset=0.0):
-    """A petal from its foot at the origin along +y, drawn in from its edge."""
-    length = PETAL[1]
-    shares = [i / 60 for i in range(61)]
-    side = [
-        (max(petal_width(share) - inset, 0), share * (length - 2.4 * inset))
-        for share in shares
-    ]
-    return side + [(-x, y) for x, y in reversed(side)]
-
-
-def petal(kind):
-    """An enamel petal: a star or a moon near its tip, over the tendrils at its foot. Its spine and its rim are solid."""
-    parts = polygon(petal_outline(), "violet" if kind == "star" else "indigo")
-    parts += path(petal_outline(0.12), 0.02)
-    parts += placed(flourish(0.56), 0, 0.72, 90)
-    if kind == "star":
-        sign = placed(sparkle(0.22, 0.24), turn=45) + sparkle(0.4, 0.18)
-        return parts + placed(sign + disc(0, 0, 0.075, "gem"), 0, 2.0)
-    return (
-        parts
-        + placed(crescent(0.23), 0.0, 2.0, 90)
-        + placed(sparkle(0.12, 0.22), 0, 1.92)
-    )
-
-
 def orbit():
     """A flat ring that carries the moon's phases and a scale of stars."""
     near, far = ORBIT

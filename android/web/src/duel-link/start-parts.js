@@ -9,13 +9,13 @@ import { button, wordItem } from "./campaign-items.js";
 export const chosenLevel = (profile, id, choice) =>
   Math.min(
     choice.level ?? rememberedLevel(profile, id),
-    unlockedLevel(profile, id),
+    unlockedLevel(profile),
   );
 
 // pick({level}): the `send` that chooses a level.
 export const levelSection = (profile, id, level, pick) => ({
   title: "Challenge level",
-  items: Array.from({ length: unlockedLevel(profile, id) + 1 }, (_, at) =>
+  items: Array.from({ length: unlockedLevel(profile) + 1 }, (_, at) =>
     wordItem(`Level ${at}`, {
       chosen: at === level,
       send: pick({ level: at }),

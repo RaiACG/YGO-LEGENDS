@@ -366,6 +366,8 @@ RETIRED_ARTIFACTS = frozenset(
         "rulebook",
         "third_gate",
         "waning_star",
+        # Belongs to the player's own duelist alone.
+        "duelists_resolve",
     }
 )
 # Relics (called artifacts in the code): ARTIFACTS maps relic id -> (name, price, description); ART_INFO maps it to the
@@ -1308,6 +1310,10 @@ install_dec24b_relics(artifact)
 from relics_dec25 import install as install_dec25_relics
 
 install_dec25_relics(artifact)
+# The relic of the player's own duelist (duelists_resolve.py).
+from duelists_resolve import install as install_duelists_resolve
+
+install_duelists_resolve(artifact)
 # Pure Chaos (user, 2026-12-14): a new effect for the run's Deck after every duel, made of relic blocks (pure_chaos.py).
 import pure_chaos as _pure_chaos
 

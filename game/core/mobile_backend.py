@@ -5,11 +5,14 @@ import random
 import re
 
 import achievement_model
+import boss_warning
 import campaign as g
 import content
+import own_duelist
 import passives
 import random_cards
 import storage
+import trophies
 
 # Longest active playtime one finished duel may add to a run's "Run time" (seconds; a day).
 MAX_DUEL_PLAYTIME = 86400
@@ -95,6 +98,9 @@ def state():
         profile=profile,
         settings=storage.settings(),
         achievements=achievement_model.entries(profile),
+        ownDuelist=own_duelist.view(profile),
+        trophies=trophies.view(profile),
+        bossWarning=boss_warning.warning(run),
         randomCards=random_cards.client_key(run),
     )
 

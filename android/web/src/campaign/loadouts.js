@@ -107,6 +107,6 @@ export function randomDuelist(profile, content, current, random = Math.random) {
     variant: decks.length
       ? decks[Math.floor(random() * decks.length)].variant
       : 0,
-    level: unlockedLevel(profile, character),
+    level: unlockedLevel(profile),
   };
 }
