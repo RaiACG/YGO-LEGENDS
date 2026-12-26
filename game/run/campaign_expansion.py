@@ -26,6 +26,7 @@ import card_rarity
 import cast
 import mod_hooks
 import relic_affinity
+import shop_boosters
 import shop_rewards
 import single_prices
 
@@ -762,7 +763,13 @@ def install(g) -> None:
         """The cards a shop pack gives when it is bought (X-Ray Glasses rolls them before)."""
         if item["id"] == random_cards.RANDOM_PACK:
             return random_cards.open_pack(run, rng)
-        return open_pack(item["id"], rng)
+        import mod_shop
+
+        cards = open_pack(item["id"], rng)
+        pack = PACK_BY_ID[item["id"]]
+        if mod_shop.custom(pack):
+            return cards
+        return shop_boosters.improve(run, pack, cards, rng)
 
     def xray_pack(run: Run, index: int, rng: Rng = random):
         """X-Ray Glasses: the cards shop pack `index` holds (relics_dec24.xray_pack); saved with the run."""

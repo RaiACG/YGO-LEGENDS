@@ -23,7 +23,7 @@ export function packItem(content, id, more = {}) {
     kind: "pack",
     id,
     name: pack?.name || id,
-    text: pack ? `${pack.size || 9} cards` : "",
+    text: pack ? `${pack.size || 9} cards, some chosen for your Deck` : "",
     picture: `packs/${id}.jpg`,
     ...more,
   };
