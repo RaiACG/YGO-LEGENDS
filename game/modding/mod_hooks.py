@@ -1088,6 +1088,9 @@ def relics_reloaded(content):
 # Duel hints the page reads as relic cues (passives.py, duel.js): one of these plus the relic's place in ART_INFO.
 RELIC_ACTED_HINT = 1800000000  # the relic acted: its icon flashes
 RELIC_ASKS_HINT = 1850000000  # the relic is about to ask something: its picture shows
+RELIC_USE = (
+    1870000000  # as the description of an effect: the player uses the relic by hand
+)
 
 
 def relic_lua(key: str):
@@ -1113,9 +1116,10 @@ def relic_block(owner, code) -> str:
 
     relic_index = list(content.ART_INFO).index(owner)
     return (
-        f'{STAT_TAGS}do local Effect=ShadowRelicEffect("{owner}") '
+        f'{STAT_TAGS}ShadowRelicUse["{owner}"]={RELIC_USE + relic_index} ShadowRelicNow={RELIC_USE + relic_index} '
+        f'do local Effect=ShadowRelicEffect("{owner}") '
         f'local Relic={{key="{owner}",Flash=function() Duel.Hint(HINT_MESSAGE,0,{RELIC_ACTED_HINT + relic_index}) end,'
-        f'Show=function() Duel.Hint(HINT_MESSAGE,0,{RELIC_ASKS_HINT + relic_index}) end,Forecast=ShadowForecast("{owner}")}}\n{code}\nend'
+        f'Show=function() Duel.Hint(HINT_MESSAGE,0,{RELIC_ASKS_HINT + relic_index}) end,Forecast=ShadowForecast("{owner}")}}\n{code}\nend ShadowRelicNow=nil'
     )
 
 
@@ -1134,6 +1138,13 @@ STAT_TAGS = (
     "CreateEffect=function(...) return tag(E.CreateEffect(...)) end},{__index=E}) end "
     "E.Clone=function(e,...) local n=clone(e,...) if n and ShadowRelicFx[e] then ShadowRelicFx[n]=ShadowRelicFx[e] end "
     "return n end "
+    # A mod relic used by hand hangs its effect on one of your cards. As the effect is registered it gets the relic's own
+    # description, so the client offers it on the relic and not as an effect of that card (duel-relics.js relicByHand).
+    # ShadowRelicNow: that description while the relic's own code runs, for code it shares (all-eras.js nameEraRelics).
+    "ShadowRelicUse={} for _,T in ipairs{Card,Duel} do local put=T.RegisterEffect T.RegisterEffect=function(c,e,...) "
+    "if T==Duel then c,e=e,c end local use=ShadowRelicUse[ShadowRelicFx[e] or 0] "
+    "if use and e:GetType()&(EFFECT_TYPE_IGNITION|EFFECT_TYPE_QUICK_O|EFFECT_TYPE_TRIGGER_O)~=0 then e:SetDescription(use) end "
+    "if T==Duel then c,e=e,c end return put(c,e,...) end end "
     # Relic.Forecast(f): f(c, how) -> ATK, DEF the relic will give c once it is Summoned ("how": normal, tribute,
     # special, fusion, ritual or flip), for the "On the field" stats of a card not on the field yet (engine.js
     # relicForecast). For boosts the relic's code gives at Summon time, which the core cannot be asked about.

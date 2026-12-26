@@ -1,6 +1,8 @@
 // What the roguelike's screens (campaign-screens.js) are made of: cards, relics, packs, people and buttons as plain JSON
 // for Godot. `send` on an item or button is [action, value], which Godot sends back when it is tapped.
 
+import { curseDescription } from "../packs/experience-ui.js";
+import { CURSE_CARDS } from "./curse-cards.js";
 import { RELIC_CARDS } from "./relic-cards.js";
 
 // Every booster of a run holds as many (campaign_expansion.open_pack), whatever the real one held.
@@ -17,6 +19,18 @@ export function relicItem(content, key, more = {}) {
     text,
     art: RELIC_CARDS[key] ?? content.relicCards?.[key],
     ...more,
+  };
+}
+
+// A boss curse, which the duel shows among the boss's relics.
+export function curseItem(content, key, level) {
+  const [name] = content.curses[key] || [key];
+  return {
+    kind: "relic",
+    id: `curse:${key}`,
+    name: `Curse: ${name}`,
+    text: curseDescription(content, key, level),
+    ...(CURSE_CARDS[key] && { art: CURSE_CARDS[key] }),
   };
 }
 

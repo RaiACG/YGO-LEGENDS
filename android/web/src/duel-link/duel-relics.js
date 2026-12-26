@@ -22,12 +22,16 @@ export const actingRelic = (engine, message) =>
     ? engine.aiModifiers?.relicFeedback?.[Number(message.hint) - RELIC_HINT]
     : undefined;
 
+// The relic an effect with this description belongs to, for relics used by hand, or undefined. The card such an effect
+// hangs on has nothing to do with it.
+export const relicByHand = (engine, { description } = {}) =>
+  engine.aiModifiers?.relicFeedback?.[Number(description) - RELIC_USE];
+
 // The player's relic that gives the option `entry` of the prompt's list `list`, or undefined. Without a list: the relic
 // whose question the whole prompt is.
 export function optionRelic(engine, prompt, list, entry) {
-  const byHand = Number(entry?.description) - RELIC_USE;
-  if (byHand >= 0 && engine.aiModifiers?.relicFeedback?.[byHand])
-    return engine.aiModifiers.relicFeedback[byHand];
+  const byHand = relicByHand(engine, entry);
+  if (byHand) return byHand;
   const owned = engine.aiModifiers?.activeRelics?.[0] || [];
   if (!owned.length) return undefined;
   const only = list

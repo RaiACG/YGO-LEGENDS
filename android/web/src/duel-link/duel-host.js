@@ -17,7 +17,7 @@ import { Pilot } from "../ai/pilots/pilot.js";
 import { OcgAttribute, OcgRace } from "../../vendor/package/dist/index.js";
 import { AskContext } from "./ask-context.js";
 import { CPU_BEGINS, hiddenTurns } from "./coin-toss.js";
-import { actingRelic, optionRelic } from "./duel-relics.js";
+import { actingRelic, optionRelic, relicByHand } from "./duel-relics.js";
 
 export const PLAYER = 0;
 const CPU = 1;
@@ -94,6 +94,9 @@ const cardPlace = (card) => ({
   l: card.location,
   s: card.sequence,
 });
+
+// The place of an option that belongs to no card on the table.
+const NOWHERE = { p: PLAYER, l: 0, s: 0 };
 
 export class DuelHost {
   // engine: an initialised MobileDuel. send: called with every message for the screen.
@@ -410,6 +413,7 @@ export class DuelHost {
           attribute: this.engine.data[message.code]?.attribute || 0,
           name: this.engine.name(message.code),
           effect: this.context.effect(message).text,
+          relic: relicByHand(this.engine, message),
           at: cardPlace(message),
           size: message.chain_size,
         };
@@ -524,6 +528,8 @@ export class DuelHost {
             label,
             ...this.wayToAct(action, entry),
             relic: optionRelic(engine, prompt, lists[response.action], entry),
+            // Offered on the relic bar, not over the card it hangs on.
+            ...(relicByHand(engine, entry) && { at: NOWHERE }),
           });
         });
         return {

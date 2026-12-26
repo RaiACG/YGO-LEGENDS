@@ -13,6 +13,7 @@ import {
 } from "../mods/mod-merge.js";
 import { CAST, modFiles, relicCards } from "./duelist-library.js";
 import { RELIC_CARDS } from "./relic-cards.js";
+import { variedDecks } from "./rival-decks.js";
 
 const MOD_ID = "all-eras";
 const TIMELINE = "all-eras";
@@ -221,10 +222,11 @@ function duelistsMod(texts, packs) {
 // all-cards.json. Returns the mods, in load order.
 export function joinEras(files, texts, allCards) {
   const packs = JSON.parse(files["data/era-packs.json"]);
-  const library = duelistsMod(texts, packs);
   const own = ["data/era-cards.json", "data/custom-cards.json"].flatMap(
     (name) => JSON.parse(files[name]),
   );
+  const cards = new Map([...allCards, ...own].map((card) => [card.id, card]));
+  const library = duelistsMod(variedDecks(texts, cards), packs);
   const added = modCards([library.mod]).added.map(({ card }) => card);
   const known = new Set([...own, ...added].map(({ id }) => id));
   const { duelists } = library;
@@ -256,6 +258,25 @@ export function showEras(content, mods, built, pictures) {
   content.relicCards = relicCards(mods[0], RELIC_CARDS);
 }
 
+// The relics of the later eras share the code that hangs their effects on a card (bind). It learns here which relic it
+// works for, and gives the effect that relic's description (mod_hooks.STAT_TAGS) instead of a nameless one.
+const BINDS = "R.installed[id]=true";
+const REMEMBERS =
+  "R.installed[id]=true R.relicUse=R.relicUse or {} R.relicUse[id]=ShadowRelicNow";
+const EFFECT_TEXT =
+  /(e:SetDescription\()(R\.prompts\[id\] or 1150|\d+)(\)\s*e:SetType\(EFFECT_TYPE_(?:IGNITION|QUICK_O)\))/g;
+const RULE = /R\.rules\["([^"]+)"\]/g;
+export function nameEraRelics(script) {
+  if (!script.includes(BINDS)) return script;
+  return script
+    .replace(EFFECT_TEXT, (_all, before, text, after, at) => {
+      const rule = [...script.slice(0, at).matchAll(RULE)].at(-1)?.[1];
+      const id = text.startsWith("R.") ? "id" : JSON.stringify(rule);
+      return `${before}R.relicUse[${id}] or ${text}${after}`;
+    })
+    .replaceAll(BINDS, REMEMBERS);
+}
+
 // What the rules engine needs of the mods: the cards it does not know with their numbers, and every rule and card script
 // of theirs.
 export function eraRules(engine, content, mods) {
@@ -268,6 +289,8 @@ export function eraRules(engine, content, mods) {
     { "utility.lua": engine.scripts["utility.lua"] },
     mods,
   );
+  for (const [name, script] of Object.entries(scripts))
+    scripts[name] = nameEraRelics(script);
   const cards = [...content.cards, ...content.tokenCards].filter(
     ({ id }) => id in data,
   );

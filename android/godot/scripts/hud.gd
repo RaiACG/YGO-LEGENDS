@@ -554,7 +554,9 @@ func activation(event: Dictionary, spot: Rect2, color: Color) -> void:
 	var foe := int(event.at.p) == 1
 	var right := spot.get_center().x < safe.get_center().x if tall else foe
 	var number := int(event.size)
-	var effect: String = event.get("effect", "")
+	var acting := relic(event.get("relic", ""))
+	var title: String = acting.name if acting else event.name
+	var effect: String = acting.text if acting else event.get("effect", "")
 	_activation = Control.new()
 	_activation.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var height := safe.size.y * ACTIVATION_TALL if tall else minf(safe.size.y * 0.42, 280.0)
@@ -563,7 +565,7 @@ func activation(event: Dictionary, spot: Rect2, color: Color) -> void:
 	picture.scale.x = 0.0
 	_activation.add_child(seal(picture.size / 2, height * ACTIVATION_SEAL, color, 6.0))
 	_activation.add_child(picture)
-	var label := text_label(event.name if number == 1 else "CHAIN %d · %s" % [number, event.name], 15, color.lightened(0.35))
+	var label := text_label(title if number == 1 else "CHAIN %d · %s" % [number, title], 15, color.lightened(0.35))
 	label.size = Vector2(picture.size.x, 40)
 	label.position.y = height + 5
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

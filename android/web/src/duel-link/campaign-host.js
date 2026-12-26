@@ -12,7 +12,8 @@
 // Sent:     {t:"screen", ...}                 campaign-screens.js
 //           {t:"saves", text}                 the save files to keep
 //           {t:"note", text}                  why something was refused
-//           {t:"run-duel", foe, own, boss, first, resumed}    a duel of the run begins, each side with its relics;
+//           {t:"run-duel", foe, own, boss, first, resumed}    a duel of the run begins, each side with its relics,
+//                                     the CPU's after its curses on the player;
 //                                     first: who begins, 0 or 1; resumed: it goes on where it was left;
 //                                     foe.champion: the card with the most ATK of the CPU's deck
 //                                             (campaign-items.js); DuelHost's messages follow
@@ -22,7 +23,7 @@ import { isBossRound } from "../campaign/run-shape.js";
 import { eraRules, joinEras, showEras } from "./all-eras.js";
 import { campaignScreen, NO_ORDER } from "./campaign-screens.js";
 import { CardFinder } from "./card-finder.js";
-import { relicItem } from "./campaign-items.js";
+import { curseItem, relicItem } from "./campaign-items.js";
 import { PLAYER } from "./duel-host.js";
 import { duelRelics } from "./duel-relics.js";
 
@@ -321,6 +322,10 @@ export class CampaignHost {
         relics: relicsOf[side].map((key) => relicItem(this.content, key)),
       };
     };
+    const curses = (run.curses || []).map((key) =>
+      curseItem(this.content, key, run.challenge_level || 0),
+    );
+    const foe = person(run.opponent, duel.enemyLP, CPU);
     this.dueling = true;
     this.useScripts(this.runScripts);
     this.send({
@@ -333,7 +338,9 @@ export class CampaignHost {
         all: [...duel.deck, ...duel.extra],
       },
       foe: {
-        ...person(run.opponent, duel.enemyLP, CPU),
+        ...foe,
+        subtitle: [foe.subtitle, ...curses.map(({ name }) => name)].join(" · "),
+        relics: [...curses, ...foe.relics],
         champion: this.strongest([...duel.enemy, ...duel.enemyExtra]),
         all: [],
       },
