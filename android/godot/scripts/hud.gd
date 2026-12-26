@@ -126,6 +126,8 @@ var safe := Rect2()
 var _news: CutPanel
 # What lies over every question: the button of the player's Extra Deck, and its cards.
 var _over_all := CanvasLayer.new()
+# Summons that fill the display, above every button.
+var _scenes := Control.new()
 var _extra: Array = []
 var _extra_button: CutButton
 var _extra_sheet: CardSheet
@@ -204,6 +206,12 @@ func _ready() -> void:
 	_extra_button.theme = theme
 	_over_all.layer = layer + 1
 	_over_all.add_child(_extra_button)
+	# It would shine through the darkness of a chain.
+	chain.visibility_changed.connect(func() -> void: _extra_button.modulate.a = 0.0 if chain.visible else 1.0)
+	_scenes.theme = theme
+	_scenes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scenes.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_over_all.add_child(_scenes)
 	add_child(_over_all)
 
 
@@ -590,7 +598,7 @@ func call_off_final_blow() -> void:
 func gate(kind: int, event: Dictionary, from: Vector2, pictures: Array[Texture2D]) -> void:
 	var scene := SummonGate.new(kind, int(event.get("level", 0)), int(event.get("arrows", 0)))
 	scene.font = headline
-	_root.add_child(scene)
+	_scenes.add_child(scene)
 	await scene.play(from, pictures, event.get("scales", []))
 
 
@@ -602,7 +610,7 @@ func warm_up() -> void:
 ## A summoned ace fills the display for `time` seconds.
 func reveal(event: Dictionary, color: Color, time: float) -> void:
 	var scene := MonsterReveal.new(self, event, color)
-	_root.add_child(scene)
+	_scenes.add_child(scene)
 	scene.play(event, time)
 
 

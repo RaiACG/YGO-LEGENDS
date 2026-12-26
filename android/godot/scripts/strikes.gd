@@ -42,7 +42,7 @@ const WALLS := {
 	EARTH: ROCK_WALL, WATER: SPLASH_WALL, FIRE: FIRE_WALL, WIND: TORNADO, LIGHT: LIGHT_WALL, DARK: DARK_WALL,
 	DIVINE: LIGHT_WALL,
 }
-const ARRIVAL_TIME := 1.1
+const ARRIVAL_TIME := 0.75
 const ARRIVAL_SIZE := 5.0
 ## How brightly a blow lights the table, and for how long.
 const HIT_LAMP := 9.0

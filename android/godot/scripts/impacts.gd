@@ -26,7 +26,7 @@ const SPIKE_REST := 0.55
 const SPIKE_SINK := 0.35
 const ROCK := Color(0.2, 0.15, 0.3)
 const DEBRIS_LIFE := 1.7
-const CHUNK_GLOW := 0.7
+const CHUNK_GLOW := 0.22
 ## The box under the table's face that debris bounces on.
 const FLOOR := Vector3(16, 1, 16)
 const SCORCH_HEIGHT := Vector3.UP * 0.035

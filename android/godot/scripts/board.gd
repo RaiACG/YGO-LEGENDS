@@ -52,7 +52,13 @@ const PRESENT_TURN := 0.75
 const PRESENT_TIME := 0.24
 const PRESENT_REST := 0.36
 const FALL_TIME := 0.1
-const ACE_HEIGHT := 3.6
+## A great monster hangs over its zone after its scene, then strikes the table: how long each takes.
+const ACE_REST := 0.42
+## The card appears this long before its scene has faded.
+const ACE_OVERLAP := 0.14
+const ACE_FALL_TIME := 0.15
+const ACE_BLOW := 8.5
+const BLOW := 5.0
 ## A Tribute or a material turns into light.
 const OFFERINGS: Array[String] = ["material", "tribute"]
 const ASCENT := 2.4
@@ -121,6 +127,8 @@ var camera: DuelCamera
 var fx: ScreenFx
 var director := Director.new()
 var state := {}
+## Whether a summoned card is held up over the table, where the monsters' numbers would cover it.
+var holds_up_card := false
 var _cards := {}
 var _hands: Array[Array] = [[], []]
 var _piles := {}
@@ -281,6 +289,7 @@ func hands() -> Array[Array]:
 
 ## Clears the table for another duel.
 func reset() -> void:
+	holds_up_card = false
 	state = {}
 	_offered.clear()
 	_end_aim()
@@ -461,6 +470,7 @@ func _on_summon(event: Dictionary) -> void:
 	card.show_code(int(event.code))
 	if ace:
 		await _enter_ace(event, card, at, color)
+		await _hang(event, card, at, color)
 	else:
 		await _present(event, card, at, color)
 	await _fall(event, card, at, color, ace)
@@ -482,14 +492,28 @@ func _present(event: Dictionary, card: Card3D, at: Vector3, color: Color) -> voi
 	sounds.play("summon", 1.0 if event.how == "normal" else 1.12, -4)
 	effects.circle(at, 3.4, color, PLAIN_SEAL, 1.0)
 	effects.beam(at, 1.4, 5.0, color, 0.6)
+	holds_up_card = true
+	card.travel(_held_up(event, card, at), PRESENT_TIME, 0.6)
+	card.flash(0.4)
+	await _pause(PRESENT_TIME + PRESENT_REST)
+
+
+# Where a card shows itself above its zone at `at`.
+func _held_up(event: Dictionary, card: Card3D, at: Vector3) -> Transform3D:
 	var lie := Places.lie(int(event.at.p), int(event.at.l), card.pos)
 	# Not all the way towards the camera: it stays above the table.
 	var facing := lie.slerp(camera.basis.orthonormalized(), PRESENT_TURN)
 	var toward := (camera.position - at).normalized()
-	card.travel(
-			Transform3D(facing.scaled_local(Vector3.ONE * PRESENT_SCALE), at + toward * PRESENT_HEIGHT), PRESENT_TIME, 0.6)
-	card.flash(0.4)
-	await _pause(PRESENT_TIME + PRESENT_REST)
+	return Transform3D(facing.scaled_local(Vector3.ONE * PRESENT_SCALE), at + toward * PRESENT_HEIGHT)
+
+
+# A great monster's card comes out of the light of its scene and hangs over its zone for a moment.
+func _hang(event: Dictionary, card: Card3D, at: Vector3, color: Color) -> void:
+	card.transform = _held_up(event, card, at)
+	card.visible = true
+	card.flash(ACE_REST)
+	effects.lightning(card.position, 3.4, color, 5)
+	await _pause(ACE_REST)
 
 
 # It falls onto its zone, and the table answers.
@@ -497,32 +521,25 @@ func _fall(event: Dictionary, card: Card3D, at: Vector3, color: Color, ace: bool
 	var seal := _seal_of(int(event.type))
 	var light: Color = seal[1] if seal[1] else color
 	var spot := place_of(int(event.at.p), int(event.at.l), int(event.at.s), card.pos)
-	if ace:
-		# It comes from high above, out of the light of its scene.
-		var high := spot.scaled_local(Vector3.ONE * PRESENT_SCALE)
-		high.origin += Vector3.UP * ACE_HEIGHT
-		card.transform = high
-		card.visible = true
-		card.flash(0.5)
+	var fall := ACE_FALL_TIME if ace else FALL_TIME
 	card.wake(bool(card.pos & Places.FACE_UP))
-	effects.trail(card, color, FALL_TIME)
-	card.travel(spot, FALL_TIME, 0.0, Tween.EASE_IN)
-	await _pause(FALL_TIME)
+	effects.trail(card, color, fall)
+	card.travel(spot, fall, 0.0, Tween.EASE_IN)
+	await _pause(fall)
+	holds_up_card = false
 	sounds.play("slam", 0.85 if ace else 1.1, 0 if ace else -3)
 	effects.dome(at, 6.4 if ace else 3.8, light, bool(int(event.type) & Bursts.LINK))
 	effects.slam(spot, 8.0 if ace else 5.0, light, 0.8 if ace else 0.6)
-	effects.element(at, int(event.attribute), color, 60 if ace else 24)
 	effects.flash(at + Vector3.UP * 0.06, "smoke_09", 7.0 if ace else 4.2, Color(color, 0.4), 0.8, true)
-	bursts.summon(int(event.type), int(event.level), at, light)
 	arena.react(at, light, 1.0 if ace else SUMMON_WAVE)
 	strikes.impacts.lamp(at, light, SUMMON_LAMP * (2.0 if ace else 1.0), 0.7)
 	strikes.impacts.shock(at, 9.0 if ace else 4.5, light)
+	# First the blow alone, clear to see, then what the monster's kind and attribute do.
+	effects.after(Strikes.ANSWER_DELAY, _answer_summon.bind(event, at, color, light, ace))
+	effects.hit(at + Strikes.HIT_HEIGHT, ACE_BLOW if ace else BLOW, light, light.lightened(0.7))
 	if ace:
-		effects.sparks(at, color, 90, 8.0)
-		strikes.impacts.debris(at, light, ACE_DEBRIS, 8.0)
-		strikes.arrive(at, Strikes.attribute_of(int(event.attribute)), light)
 		# After its own scene a phantom would only hide the summon's light.
-		if not _breaks_out(int(event.code)):
+		if not Director.shows_cut_ins():
 			effects.spirit(at, card, SPIRIT_HEIGHT, color)
 		# The camera drifts on around it.
 		director.frame(at + STAGE_HEIGHT, Director.Weight.GRAND, 1.0, SUMMON_TURN)
@@ -530,6 +547,15 @@ func _fall(event: Dictionary, card: Card3D, at: Vector3, color: Color, ace: bool
 	else:
 		camera.shake(0.06)
 	await _pause(0.75 if ace else 0.25)
+
+
+func _answer_summon(event: Dictionary, at: Vector3, color: Color, light: Color, ace: bool) -> void:
+	effects.element(at, int(event.attribute), color, 60 if ace else 24)
+	bursts.summon(int(event.type), int(event.level), at, light)
+	if ace:
+		effects.sparks(at, color, 90, 8.0)
+		strikes.impacts.debris(at, light, ACE_DEBRIS, 8.0)
+		strikes.arrive(at, Strikes.attribute_of(int(event.attribute)), light)
 
 
 # The seal's corners and, for the kinds of the Extra Deck, its own colour.
@@ -570,7 +596,7 @@ func _enter_ace(event: Dictionary, card: Card3D, at: Vector3, color: Color) -> v
 	if breaks_out:
 		effects.after(MonsterReveal.BURST_DELAY, sounds.play.bind("burst"))
 	hud.reveal(event, color, time)
-	await _pause(time)
+	await _pause(time - ACE_OVERLAP)
 
 
 func _on_position(event: Dictionary) -> void:

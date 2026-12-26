@@ -5,7 +5,7 @@ extends SceneTree
 ## With --fixed-fps every frame is one 60th of a second of the film, however long the computer takes to draw it.
 ## Each moment's frames go to FOLDER/<moment>-<number>.jpg; the log says how fast the computer drew the resting board.
 
-const MOMENTS: Array[String] = ["summon", "fusion", "attack", "elements", "chain", "direct"]
+const MOMENTS: Array[String] = ["minor", "summon", "fusion", "attack", "elements", "chain", "direct"]
 ## The phone's inner screen, in points, and its pixels per point.
 const SCREEN := Vector2i(951, 669)
 const DETAIL := 2
@@ -163,6 +163,12 @@ func _enter(code: int, title: String, type: int, attack: int, from: Dictionary) 
 func _summon() -> void:
 	var hand := _at(0, DECK_HAND, 1, FACE_DOWN)
 	await _play(_enter(BLUE_EYES, "Blue-Eyes White Dragon", NORMAL_MONSTER, 3000, hand))
+
+
+# A monster that is too weak for a scene of its own.
+func _minor() -> void:
+	var hand := _at(0, DECK_HAND, 1, FACE_DOWN)
+	await _play(_enter(DARK_MAGICIAN, "Dark Magician", NORMAL_MONSTER, 1800, hand))
 
 
 func _fusion() -> void:
