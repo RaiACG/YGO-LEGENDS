@@ -142,6 +142,9 @@ func _write() -> void:
 			parts.append("[color=#ffd37a]Reward: %s[/color]" % ", ".join(_item.tags))
 		if _item.get("text"):
 			parts.append(_item.text)
+		if _item.has("unlock"):
+			var task: Dictionary = _item.unlock
+			parts.append("[color=#ffd37a]How to unlock  ·  %d / %d[/color]\n%s" % [task.value, task.target, task.text])
 		for curse: Dictionary in _item.get("curses", []):
 			parts.append("[color=#ff8088]%s[/color]\n%s" % [curse.name, curse.text])
 	_text.text = "\n\n".join(parts)

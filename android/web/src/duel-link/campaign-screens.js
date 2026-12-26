@@ -78,8 +78,38 @@ function stats(run) {
 
 // --- before a run ---
 
-function startScreen({ content, profile, run, allEras }) {
+// How a locked duelist joins and how far the player is: {text, value, target}. A downloaded duelist's lock names an
+// achievement (game/modding/mod_unlocks.py), the game's own have one by their number (achievement_model.py).
+function unlockOf({ achievements, profile }, id) {
+  const lock = profile.mod_locks?.[`duelist:${id}`];
+  const row = achievements.find(
+    (one) => one.id === (lock?.id ?? `character:${id}`),
+  );
+  const text =
+    row?.description || lock?.text || "Win runs to meet more duelists";
+  return {
+    text: text.replace(/\.$/, ""),
+    value: Math.min(row?.value ?? 0, row?.target ?? 1),
+    target: row?.target ?? 1,
+  };
+}
+
+function startScreen(state) {
+  const { content, profile, run, allEras } = state;
   const open = (id) => profile.unlocked.includes(id);
+  const free = content.playable.filter(open);
+  const share = ({ unlock }) => unlock.value / unlock.target;
+  const locked = content.playable
+    .filter((id) => !open(id))
+    .map((id) =>
+      personItem(content, id, {
+        text: content.characters[id].theme,
+        locked: true,
+        unlock: unlockOf(state, id),
+      }),
+    )
+    // Those the player has nearly earned come first.
+    .toSorted((a, b) => share(b) - share(a));
   const going = run && !["gameover", "complete"].includes(run.stage);
   return {
     title: "CHOOSE YOUR DUELIST",
@@ -88,16 +118,17 @@ function startScreen({ content, profile, run, allEras }) {
       : "Win nine duels. Build your deck and collect relics on the way.",
     sections: [
       {
-        items: content.playable
-          .toSorted((a, b) => open(b) - open(a))
-          .map((id) =>
-            personItem(content, id, {
-              text: content.characters[id].theme,
-              locked: !open(id),
-              send: show(`duelist:${id}`),
-            }),
-          ),
+        title: `Your duelists  ·  ${free.length} of ${content.playable.length}`,
+        items: free.map((id) =>
+          personItem(content, id, {
+            text: content.characters[id].theme,
+            send: show(`duelist:${id}`),
+          }),
+        ),
       },
+      ...(locked.length
+        ? [{ title: "Still to unlock  ·  tap for details", items: locked }]
+        : []),
     ],
     buttons: [
       ...legacyButton(profile),
@@ -124,7 +155,8 @@ function startScreen({ content, profile, run, allEras }) {
   };
 }
 
-function duelistScreen({ content, profile, run }, id, choice) {
+function duelistScreen(state, id, choice) {
+  const { content, profile, run } = state;
   const base = content.characters[id];
   const locked = !profile.unlocked.includes(id);
   const variant = choice.variant ?? 0;
@@ -137,7 +169,7 @@ function duelistScreen({ content, profile, run }, id, choice) {
   return {
     title: base.name.toUpperCase(),
     note: locked
-      ? "Locked. Win runs to meet more duelists."
+      ? `Locked. ${unlockOf(state, id).text}.`
       : `Level ${level}: ${levelDescription(level)}`,
     hero: personItem(content, id, { text: played.theme || base.theme }),
     sections: [
@@ -664,6 +696,7 @@ function deckScreen(state) {
 function endScreen({ content, profile, run }) {
   const won = run.stage === "complete";
   const further = won && !run.final_loop && endlessAllowed(run, content);
+  const joined = run.unlocks_earned ?? [];
   return {
     title: won ? "RUN COMPLETE" : "RUN OVER",
     danger: !won,
@@ -675,6 +708,19 @@ function endScreen({ content, profile, run }) {
     hero: personItem(content, run.character, {}),
     stats: stats(run),
     sections: [
+      ...(joined.length
+        ? [
+            {
+              title: "New duelists joined you",
+              items: joined.map((id) =>
+                personItem(content, id, {
+                  text: content.characters[id].theme,
+                  fresh: true,
+                }),
+              ),
+            },
+          ]
+        : []),
       {
         title: "Your relics",
         items: run.artifacts.map((key) => relicItem(content, key)),

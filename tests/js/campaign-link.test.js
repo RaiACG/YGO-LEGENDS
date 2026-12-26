@@ -45,7 +45,14 @@ afterAll(() => {
 test(
   "a run starts, is duelled, left and picked up where it stopped",
   async () => {
-    const free = screen.sections[0].items.find((duelist) => !duelist.locked);
+    const [yours, others] = screen.sections;
+    const [free] = yours.items;
+    // Everyone still locked says how to unlock them.
+    expect(others.items.length).toBeGreaterThan(0);
+    for (const { unlock } of others.items) {
+      expect(unlock.text).not.toMatch(/Win runs to meet/);
+      expect(unlock.target).toBeGreaterThan(0);
+    }
     run(...free.send);
     await until(() => screen.title === free.name.toUpperCase());
     press("START RUN");

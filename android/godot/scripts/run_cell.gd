@@ -14,11 +14,13 @@ const CORNER := 10.0
 const PACK_MARGIN := 9
 const RIM := 1.5
 const PICTURE_INSET := Vector2(3, RIM) # inside the frame, whose left side is a bar
-const TALL_FOOT := 56.0
+const TALL_FOOT := 64.0
 const PRICE_HEIGHT := 24.0
 const RELIC := Color(0.72, 0.5, 1.0)
 const DARK := Color(0.02, 0.03, 0.06, 0.82)
 const FADED := Color(0.42, 0.45, 0.55)
+## A locked duelist stands in the dark; how to unlock them stays bright.
+const SHADOWED := Color(0.3, 0.32, 0.42)
 ## Height for a width, by kind.
 const SHAPES := {"card": 1185.0 / 813.0, "pack": 1.68, "relic": 0.97, "person": 1.12}
 const WORD_HEIGHT := 54.0
@@ -41,7 +43,7 @@ func _init(hud: Hud, what: Dictionary, width: float, color: Color) -> void:
 		if _press >= 0:
 			tapped.emit())
 	_build()
-	if item.get("locked") or item.get("sold"):
+	if (item.get("locked") and not item.has("unlock")) or item.get("sold"):
 		modulate = FADED
 
 
@@ -116,13 +118,19 @@ func _build_pane() -> void:
 	for look: ShaderMaterial in [stage.material, stage.get_child(0).material]:
 		CutPanel.frame(look, stage.position, room, CORNER)
 	add_child(stage)
+	if item.has("unlock"):
+		stage.modulate = SHADOWED
+		_add_progress(picture_height)
 	var tags: Array = item.get("tags", [])
 	var line: String = " · ".join(tags) if tags else str(item.get("text", "")) if item.kind != "relic" else ""
+	if item.has("unlock"):
+		line = item.unlock.text
 	var top := picture_height + 3
 	var name_height := foot - 5 if line.is_empty() else 24.0
 	_add_line(item.name, 14, Rect2(6, top, size.x - 12, name_height))
 	if line:
-		_add_line(line, 11, Rect2(6, top + 25, size.x - 12, foot - 30), Color(Hud.GOLD if tags else Color.WHITE, 0.85))
+		_add_line(line, 11, Rect2(6, top + 25, size.x - 12, foot - 30), 
+				Color(Hud.GOLD if tags or item.has("unlock") else Color.WHITE, 0.85))
 	if item.get("curses"):
 		var warn := CutPanel.new(Hud.RED, 6.0)
 		warn.fill = Hud.RED.darkened(0.7)
@@ -132,6 +140,12 @@ func _build_pane() -> void:
 		add_child(warn)
 		_add_line(" · ".join(item.curses.map(func(curse: Dictionary) -> String: return curse.name)), 11,
 				Rect2(warn.position + Vector2(4, 0), warn.size - Vector2(8, 0)), Color(1, 0.8, 0.8))
+
+
+# How far the player is with a locked duelist's task, where it takes more than one step.
+func _add_progress(foot: float) -> void:
+	if int(item.unlock.target) > 1:
+		_add_mark("%d / %d" % [item.unlock.value, item.unlock.target], Hud.GOLD, foot)
 
 
 ## The item's picture on a lit stage, where a duelist without a background stands in the light. A relic shows a card's

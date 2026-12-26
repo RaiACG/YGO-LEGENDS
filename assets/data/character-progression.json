@@ -65,9 +65,9 @@
    "description": "Win a run with Bandit Keith"
   },
   "7": {
-   "metric": "won_as:5",
+   "metric": "won_as:3",
    "target": 1,
-   "description": "Win a run with Lumis and Umbra"
+   "description": "Win a run with Mai Valentine"
   },
   "8": {
    "metric": "won_as:6",
@@ -85,9 +85,9 @@
    "description": "Win a run with Rex Raptor"
   },
   "11": {
-   "metric": "won_as:9",
+   "metric": "won_as:7",
    "target": 1,
-   "description": "Win a run with Bonz"
+   "description": "Win a run with Maximillion Pegasus"
   },
   "12": {
    "metric": "won_as:10",
