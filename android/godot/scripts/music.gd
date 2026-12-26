@@ -60,11 +60,13 @@ func play(piece: String) -> void:
 	_player.bus = BUS
 	_player.volume_db = SILENT
 	add_child(_player)
+	# Only a song of the player's that has others to take turns with ever ends.
+	_player.finished.connect(renew)
 	_player.play()
 	_fade_to(LEVEL, FADE_TIME)
 
 
-## Begins the piece anew after the player's songs for it changed.
+## Begins the piece anew: the player's songs for it changed, or the next of them is due.
 func renew() -> void:
 	var piece := _piece
 	_piece = ""
@@ -118,6 +120,7 @@ func _fade_to(level: float, time: float) -> void:
 func _leave(player: AudioStreamPlayer) -> void:
 	if _fade:
 		_fade.kill()
+	player.finished.disconnect(renew)
 	var leaving := create_tween()
 	leaving.tween_property(player, "volume_linear", 0.0, FADE_TIME)
 	leaving.tween_callback(player.queue_free)

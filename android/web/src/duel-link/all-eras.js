@@ -1,7 +1,7 @@
 // The roguelike's journey through every era of the card game, for the Godot screen: two mods laid over the campaign's
 // files (mods/mod-merge.js).
 //   erasMod()      this game's own part: the real boosters of the later eras (assets/data/era-packs.json), every card of
-//                  the game, and the run's route from the first years to today (a run timeline, game/run/run_timeline.py)
+//                  the game, the player's own duelist (own-duelist.js), and the run's route from the first years to today (a run timeline, game/run/run_timeline.py)
 //   duelistsMod()  "Rogue Duelist All-in-One" by tKwNw, downloaded once to the phone (duelist-library.js): its duelists,
 //                  decks and relics. Its packs are left out: every duelist opens ours of the same era.
 import {
@@ -12,6 +12,7 @@ import {
   patchScripts,
 } from "../mods/mod-merge.js";
 import { CAST, modFiles, relicCards } from "./duelist-library.js";
+import { OWN_KEY, ownCharacter } from "./own-duelist.js";
 import { RELIC_CARDS } from "./relic-cards.js";
 import { variedDecks } from "./rival-decks.js";
 
@@ -157,6 +158,7 @@ function erasMod({ packs, allCards, known, duelists }) {
     "All Eras",
     new Map([
       ["packs.json", file({ add: packs })],
+      ["characters.json", file({ add: [ownCharacter(packs)] })],
       ["cards/cards.json", file({ add: cards })],
       ["timeline.json", file(timeline(duelists))],
     ]),
@@ -241,13 +243,15 @@ export function joinEras(files, texts, allCards) {
 // (campaign-host.js). pictures: the folder of the downloaded portraits.
 export function showEras(content, mods, built, pictures) {
   patchContent(content, mods);
-  const { characters, playable, packs, artifacts, curses } = built;
+  const { characters, playable, packs, artifacts, curses, ownRelics } = built;
   Object.assign(content, {
+    ownRelics,
+    pictures,
     characters,
     packs,
     playable: playable.filter((id) => {
       const key = characters[id].mod_key;
-      return !key || CAST.includes(key);
+      return !key || key === OWN_KEY || CAST.includes(key);
     }),
   });
   Object.assign(content.artifacts, artifacts);

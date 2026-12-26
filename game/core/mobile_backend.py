@@ -228,6 +228,11 @@ def dispatch(raw):
         result = all_eras.pick_cards(run, value)
         g.save(run)
         return json.dumps(dict(**state(), result=result), ensure_ascii=False)
+    if action == "own-duelist":
+        import own_duelist
+
+        own_duelist.change(value)
+        return json.dumps(state(), ensure_ascii=False)
     if action in ("legacy-keep", "legacy-rarity"):
         import legacy_cards
 

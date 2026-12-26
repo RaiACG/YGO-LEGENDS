@@ -25,6 +25,8 @@ signal surrendered
 signal boss_entered
 signal run_asked(action: String, value: Variant)
 
+## The action of a button of own-duelist-screens.js.
+const PICK_LOOK := "pick-look"
 const VERSUS := preload("res://shaders/versus.gdshader")
 const LOGO := preload("res://shaders/logo.gdshader")
 const GOLD := Hud.GOLD
@@ -619,8 +621,21 @@ func run_page(screen: Dictionary) -> void:
 		_shade(DEEP_SHADE)
 		_run = RunScreen.new(_hud, screen, _safe, scrolled, not same)
 		_run.tapped.connect(tapped.emit)
-		_run.asked.connect(run_asked.emit)
+		_run.asked.connect(_on_run_asked)
 		add_child(_run), not same)
+
+
+# The run's own page answers everything but the wish for a picture of the player's own, which their duelist then wears.
+func _on_run_asked(action: String, value: Variant) -> void:
+	if action != PICK_LOOK:
+		run_asked.emit(action, value)
+		return
+	_keep_picture = func() -> bool:
+		var file := OwnLook.keep()
+		if file:
+			run_asked.emit("own-duelist", {"look": file})
+		return file != ""
+	picture_asked.emit(value)
 
 
 ## A line of news over the page, such as why something was refused.

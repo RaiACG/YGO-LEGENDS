@@ -1,6 +1,7 @@
 """Shop single prices by tier (user, Dec 23): a card's tier comes from assets/data/card-price-tiers.json (written by
 tools/card_price_tiers.py; a card not listed is tier 2), and a single costs a random price inside its tier's range when
-the shop stocks it: tier 1 8-12 (stinkers), tier 2 10-15, tier 3 13-20, tier 4 20-30 (very strong cards only)."""
+the shop stocks it: tier 1 8-12 (stinkers), tier 2 10-15, tier 3 13-20, tier 4 20-30 (very strong cards only).
+"""
 
 import json
 
@@ -14,7 +15,9 @@ def _data():
     global _DATA
     if _DATA is None:
         try:
-            _DATA = json.loads((game_path.DATA / "card-price-tiers.json").read_text(encoding="utf8"))
+            _DATA = json.loads(
+                (game_path.DATA / "card-price-tiers.json").read_text(encoding="utf8")
+            )
         except (OSError, ValueError):
             _DATA = {"ranges": {"2": [10, 15]}, "tiers": {}}
     return _DATA

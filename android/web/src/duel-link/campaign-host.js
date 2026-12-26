@@ -24,6 +24,8 @@ import { eraRules, joinEras, showEras } from "./all-eras.js";
 import { campaignScreen, NO_ORDER } from "./campaign-screens.js";
 import { CardFinder } from "./card-finder.js";
 import { curseItem, relicItem } from "./campaign-items.js";
+import { afterChange } from "./own-duelist-screens.js";
+import { dressOwn } from "./own-duelist.js";
 import { PLAYER } from "./duel-host.js";
 import { duelRelics } from "./duel-relics.js";
 
@@ -33,9 +35,10 @@ const START_PYTHON =
 // What the screens show of the mods' duelists, packs and relics (the web client's mod_hooks.ui_content_json also writes
 // every relic's Lua, which takes seconds).
 const MOD_CONTENT = `
-import json, content, mod_hooks
+import json, content, mod_hooks, own_duelist
 json.dumps(dict(characters=content.CHARACTERS, playable=mod_hooks.display_order(content), packs=content.PACKS,
-    artifacts=content.ARTIFACTS, curses=content.CURSES))`;
+    artifacts=content.ARTIFACTS, curses=content.CURSES,
+    ownRelics=sorted(own_duelist.relics())))`;
 const WARM_UP = "import relic_affinity\nrelic_affinity.warm_up()";
 const STARTS = { prepare: true, open: true };
 const DISPATCH = "mobile_backend.dispatch(request_json)";
@@ -181,6 +184,7 @@ export class CampaignHost {
           ? ["show", "legacy-keep"]
           : ["show", "legacy"],
       };
+    if (action === "own-duelist") this.page = afterChange(value);
     if (["new", "champion", "next-loop"].includes(action)) this.resetPage();
     await this.save();
   }
@@ -256,6 +260,7 @@ export class CampaignHost {
     if (answer.partial) Object.assign(this.state.run || {}, answer.runPatch);
     else this.state = answer;
     this.tellRarities();
+    dressOwn(this.content, this.state.profile);
     if (this.state.randomCards !== this.randomCards) await this.learnCards();
     return answer.result;
   }

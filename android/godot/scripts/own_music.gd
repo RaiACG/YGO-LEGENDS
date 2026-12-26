@@ -36,14 +36,16 @@ static func clear(piece: String) -> void:
 		DirAccess.remove_absolute(file)
 
 
-## One of the player's songs for a piece as a loop, not the last one again if there is another; null without any.
+## One of the player's songs for a piece, not the last one again if there is another; null without any. A song that has
+## none to take turns with is a loop.
 static func pick(piece: String) -> AudioStream:
 	var files := songs(piece)
-	if files.size() > 1:
+	var alone := files.size() == 1
+	if not alone:
 		files.erase(_last.get(piece, ""))
 	files.shuffle()
 	for file in files:
-		var stream := _read(file)
+		var stream := _read(file, alone)
 		if stream:
 			_last[piece] = file
 			return stream
@@ -51,21 +53,21 @@ static func pick(piece: String) -> AudioStream:
 
 
 # Null for a file that cannot be played.
-static func _read(file: String) -> AudioStream:
+static func _read(file: String, loop: bool) -> AudioStream:
 	match file.get_extension().to_lower():
 		"mp3":
 			var song := AudioStreamMP3.load_from_file(file)
 			if song and song.get_length() > 0.0:
-				song.loop = true
+				song.loop = loop
 				return song
 		"ogg":
 			var song := AudioStreamOggVorbis.load_from_file(file)
 			if song:
-				song.loop = true
+				song.loop = loop
 			return song
 		"wav":
 			var song := AudioStreamWAV.load_from_file(file)
-			if song:
+			if song and loop:
 				song.loop_mode = AudioStreamWAV.LOOP_FORWARD
 				song.loop_end = roundi(song.get_length() * song.mix_rate)
 			return song

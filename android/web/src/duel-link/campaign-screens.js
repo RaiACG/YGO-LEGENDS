@@ -8,10 +8,6 @@
 // narrows the list on the spot. page "deck" lets the player pick from the pool: {pool, selected, min, max}.
 import { levelDescription } from "../campaign/challenge-level.js";
 import {
-  rememberedLevel,
-  unlockedLevel,
-} from "../campaign/difficulty-preference.js";
-import {
   loadoutCharacter,
   loadoutList,
   loadoutLockText,
@@ -43,13 +39,16 @@ import {
   legacyScreen,
 } from "./legacy-screens.js";
 
+import { SHOWN, foundSections } from "./found-cards.js";
+import { ownId, ownPage, ownItem } from "./own-duelist-screens.js";
+import { chosenLevel, levelSection, startButton } from "./start-parts.js";
+
 const REWARD_REROLL = 15; // reward_slots.PRICE
 // The price of up to ORDER_CARDS cards of the player's choice, and how much dearer each order of a run makes the next one
 // (game/run/all_eras.py).
 const ORDER_PRICE = 100;
 const ORDER_PRICE_STEP = 50;
 const ORDER_CARDS = 3; // all_eras.PICK_CARDS
-const ORDER_SHOWN = 60; // cards found that the order book lists, and how many more each time
 const LP_PER_COIN = 10; // Blood Toll: coins are paid in LP (payment.py)
 const COIN_FACES = [
   ["Heads", 1],
@@ -57,7 +56,7 @@ const COIN_FACES = [
 ];
 const DIE_FACES = [1, 2, 3, 4, 5, 6].map((face) => [String(face), face]);
 
-export const NO_ORDER = { find: "", cards: [], shown: ORDER_SHOWN };
+export const NO_ORDER = { find: "", cards: [], shown: SHOWN };
 
 const paysInLP = (run) => run.artifacts.includes("cursed_blood_toll");
 const canPay = (run, cost) =>
@@ -106,9 +105,10 @@ function unlockOf({ achievements, profile }, id) {
 function startScreen(state) {
   const { content, profile, run, allEras } = state;
   const open = (id) => profile.unlocked.includes(id);
-  const free = content.playable.filter(open);
+  const cast = content.playable.filter((id) => id !== ownId(content));
+  const free = cast.filter(open);
   const share = ({ unlock }) => unlock.value / unlock.target;
-  const locked = content.playable
+  const locked = cast
     .filter((id) => !open(id))
     .map((id) =>
       personItem(content, id, {
@@ -127,13 +127,16 @@ function startScreen(state) {
       : "Win nine duels. Build your deck and collect relics on the way.",
     sections: [
       {
-        title: `Your duelists  ·  ${free.length} of ${content.playable.length}`,
-        items: free.map((id) =>
-          personItem(content, id, {
-            text: content.characters[id].theme,
-            send: show(`duelist:${id}`),
-          }),
-        ),
+        title: `Your duelists  ·  ${free.length} of ${cast.length}`,
+        items: [
+          ...ownItem(state),
+          ...free.map((id) =>
+            personItem(content, id, {
+              text: content.characters[id].theme,
+              send: show(`duelist:${id}`),
+            }),
+          ),
+        ],
       },
       ...(locked.length
         ? [{ title: "Still to unlock  ·  tap for details", items: locked }]
@@ -169,11 +172,9 @@ function duelistScreen(state, id, choice) {
   const base = content.characters[id];
   const locked = !profile.unlocked.includes(id);
   const variant = choice.variant ?? 0;
-  const top = unlockedLevel(profile, id);
-  const level = Math.min(choice.level ?? rememberedLevel(profile, id), top);
+  const level = chosenLevel(profile, id, choice);
   const played = loadoutCharacter(base, variant);
   const byName = new Map(content.cards.map((card) => [card.name, card.id]));
-  const replaces = run && !["gameover", "complete"].includes(run.stage);
   const pick = (change) => ["choose-start", { variant, level, ...change }];
   return {
     title: base.name.toUpperCase(),
@@ -194,15 +195,7 @@ function duelistScreen(state, id, choice) {
           });
         }),
       },
-      {
-        title: "Challenge level",
-        items: Array.from({ length: top + 1 }, (_, at) =>
-          wordItem(`Level ${at}`, {
-            chosen: at === level,
-            send: pick({ level: at }),
-          }),
-        ),
-      },
+      levelSection(profile, id, level, pick),
       {
         title: "Starts with",
         items: [
@@ -213,17 +206,7 @@ function duelistScreen(state, id, choice) {
         ],
       },
     ],
-    buttons: [
-      button(
-        "START RUN",
-        ["new", { character: id, variant, level, replace: true }],
-        {
-          primary: true,
-          disabled: locked,
-          confirm: replaces ? "Your current run will be replaced." : "",
-        },
-      ),
-    ],
+    buttons: [startButton(run, { character: id, variant, level }, locked)],
     back: show("start"),
   };
 }
@@ -594,10 +577,6 @@ const orderPrice = (run) =>
 
 // The shop's order book: up to three cards, from every card the run knows.
 function orderScreen({ run, finder }, { find, cards, shown }) {
-  const { cards: found } = finder.find({
-    text: find,
-    order: find ? "name" : "atk",
-  });
   const full = cards.length >= ORDER_CARDS;
   const price = orderPrice(run);
   return {
@@ -613,28 +592,12 @@ function orderScreen({ run, finder }, { find, cards, shown }) {
           cardItem(id, { send: ["order-toggle", id], verb: "TAKE BACK" }),
         ),
       },
-      {
-        title:
-          found.length > shown
-            ? `FIRST ${shown} OF ${found.length} CARDS  ·  type to find others`
-            : `${found.length} CARDS`,
-        items: found.slice(0, shown).map((id) =>
-          cardItem(id, {
-            owned: run.pool.filter((own) => own === id).length,
-            ...(full ? {} : { send: ["order-toggle", id], verb: "CHOOSE" }),
-          }),
-        ),
-      },
-      {
-        items:
-          found.length > shown
-            ? [
-                wordItem(`SHOW ${ORDER_SHOWN} MORE`, {
-                  send: ["order-more", shown + ORDER_SHOWN],
-                }),
-              ]
-            : [],
-      },
+      ...foundSections(finder, { find, shown }, (id) =>
+        cardItem(id, {
+          owned: run.pool.filter((own) => own === id).length,
+          ...(full ? {} : { send: ["order-toggle", id], verb: "CHOOSE" }),
+        }),
+      ),
     ],
     buttons: [
       paid(run, "ORDER", price, ["pick-cards", cards], {
@@ -784,6 +747,8 @@ export function campaignScreen(
   const build = () => {
     if (page.startsWith("duelist:"))
       return duelistScreen(state, Number(page.split(":")[1]), choice);
+    const own = ownPage(page, state, { choice, order });
+    if (own) return own;
     if (opened) return cardsScreen(opened.title, opened.cards, opened.next);
     if (page === "legacy") return legacyScreen(state);
     if (page === "legacy-keep") return keepScreen(state);

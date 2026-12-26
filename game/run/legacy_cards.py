@@ -39,7 +39,7 @@ def of(profile):
     return legacy
 
 
-def _is_real(cid):
+def is_real(cid):
     """A card that exists in every run: none made for one run, and not the All Spells pack's own prize."""
     import campaign as g
     import random_cards
@@ -51,7 +51,7 @@ def _is_real(cid):
 
 
 def _offer(legacy, run: Run) -> None:
-    legacy["offer"] = sorted({cid for cid in run["pool"] if _is_real(cid)})
+    legacy["offer"] = sorted({cid for cid in run["pool"] if is_real(cid)})
 
 
 def beat_boss(run: Run) -> None:
@@ -83,7 +83,7 @@ def _find(owned, rng: Rng):
     """A random card the player does not have yet; once they have every card, one they have the fewest of."""
     import campaign as g
 
-    cards = [cid for cid in g.BY_ID if _is_real(cid)]
+    cards = [cid for cid in g.BY_ID if is_real(cid)]
     copies = Counter(owned)
     fewest = min(copies[cid] for cid in cards)
     return rng.choice([cid for cid in cards if copies[cid] == fewest])

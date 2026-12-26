@@ -11,7 +11,7 @@ const CHOICES := {
 	"scenes": ["Duel scenes", [["Cinematic", "cinematic"], ["Short", "short"], ["Off", "off"]]],
 	"finishes": ["Card finishes", [["Animated", "alive"], ["Foil only", "foil"], ["Off", "off"]]],
 	"chains": ["Ask to chain", [["Auto", "auto"], ["Always", "on"], ["Never", "off"]]],
-	"music": ["Music", [["Full", 1.0], ["Half", 0.4], ["Off", 0.0]]],
+	"music": ["Music", [["Full", 1.0], ["Loud", 1.7], ["Half", 0.4], ["Off", 0.0]]],
 	"volume": ["Sound", [["Full", 1.0], ["Half", 0.4], ["Off", 0.0]]],
 }
 

@@ -49,6 +49,7 @@ def banish_price(run: Run):
 
 import all_eras
 import legacy_cards
+import own_duelist
 import approved_relics as ar
 import cursed_relics
 import encounters
@@ -1095,13 +1096,16 @@ def install(g) -> None:
         import character_variants
 
         char = character_variants.loadout(CHARACTERS, index, variant, storage.profile())
+        own = own_duelist.is_own(char)
+        if own:
+            char = own_duelist.dressed(char, storage.profile(), rng)
         # Mods may provide an additional fixed starter core besides the short signature list.
         signatures = [
             g.BY_NAME[n]["id"] for n in char["cards"] + char.get("starter_core", [])
         ]
         pack_ids = (
             char.get("starting_packs")
-            if variant and char.get("starting_packs")
+            if (variant or own) and char.get("starting_packs")
             else starting_packs(index, rng)
         )
         # Ryou Bakura's Fortune's Favorite (user, 2026-11-18): 4 copies of one random character's draft pack, and a starting
